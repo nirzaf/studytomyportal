@@ -16,6 +16,14 @@ type BuilderOptions = {
 
 type Receipt = { assignment_uuid: string; title: string; total_marks: number; question_count: number }
 
+const invalidPreviewCodes = new Set([
+  'EXAM_PAPER_REVIEW_REQUIRED',
+  'EXAM_DRAFT_NOT_EMPTY',
+  'EXAM_BLUEPRINT_UNAVAILABLE',
+  'EXAM_BANK_COVERAGE_INCOMPLETE',
+  'POLICY_NOT_APPROVED',
+])
+
 const selectClass = 'min-h-11 rounded-md border border-input bg-background px-3 py-2 text-sm'
 
 export function ExamPaperDetails({ paper }: { paper: ExamPaperPreview }) {
@@ -100,7 +108,20 @@ export default function ExamPaperBuilder({ client, courseUuid, curriculumUuid }:
     try {
       await action(controller.signal)
     } catch (failure) {
-      if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : 'The exam request failed.')
+      if (!controller.signal.aborted) {
+        if (failure instanceof AdaptiveRequestError) {
+          if ([401, 403, 404].includes(failure.status)) {
+            setOptions(undefined)
+            setAssignment('')
+            setBlueprint('')
+            setReceipt(undefined)
+            setPaper(undefined)
+          } else if (failure.status === 409 && invalidPreviewCodes.has(failure.code ?? '')) {
+            setPaper(undefined)
+          }
+        }
+        setError(failure instanceof Error ? failure.message : 'The exam request failed.')
+      }
     } finally {
       pending.current = null
       if (!controller.signal.aborted) setBusy(false)
@@ -110,23 +131,13 @@ export default function ExamPaperBuilder({ client, courseUuid, curriculumUuid }:
   function load() {
     return run(async signal => {
       setPaper(undefined)
-      try {
-        const result = await client<BuilderOptions>(path, 'GET', undefined, undefined, signal)
-        if (signal.aborted) return
-        setOptions(result)
-        setAssignment(current => result.drafts.some(row => row.assignment_uuid === current) ? current : '')
-        setBlueprint(current => result.blueprints.some(row =>
-          row.curriculum_uuid === curriculumUuid && row.key === current
-        ) ? current : '')
-      } catch (failure) {
-        if (!signal.aborted && failure instanceof AdaptiveRequestError && [401, 403, 404].includes(failure.status)) {
-          setOptions(undefined)
-          setAssignment('')
-          setBlueprint('')
-          setReceipt(undefined)
-        }
-        throw failure
-      }
+      const result = await client<BuilderOptions>(path, 'GET', undefined, undefined, signal)
+      if (signal.aborted) return
+      setOptions(result)
+      setAssignment(current => result.drafts.some(row => row.assignment_uuid === current) ? current : '')
+      setBlueprint(current => result.blueprints.some(row =>
+        row.curriculum_uuid === curriculumUuid && row.key === current
+      ) ? current : '')
     })
   }
 

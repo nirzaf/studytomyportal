@@ -399,3 +399,7 @@ A synthetic learner started a one-minute timed exam in Chromium, saved a numeric
 ### Refreshing the exam builder
 
 A signed teacher opened the exam builder and then created a second private assignment through the native API. The previous build had no way to refresh the list. The new build discovered the draft, kept the original eligible selection, and removed the old preview until the teacher reviewed it again. The same synthetic journey assembled the original paper, produced separate A4 question and marking copies, recorded independent approval, obtained guardian consent, and graded the learner's released paper at 10/10. The learner did not receive the marking keys. The browser used the real local API and disposable PostgreSQL 19. The exam assembly regression, 818 web tests, scoped lint, production build and secret scan passed.
+
+### Exam preview after a private question changes
+
+A signed teacher changed a reviewed bank question through the native API after previewing a synthetic paper. The assembly endpoint returned 409. The previous build retained its old preview and save action. The new build removed the preview and both print actions. The teacher restored the exact reviewed question, obtained a fresh preview and assembled the paper. An independent reviewer released it, a verified guardian granted learning consent, and the learner scored 10/10 without receiving marking keys. The browser used actual loopback API responses and disposable PostgreSQL 19. The production build, 818 web tests, scoped lint and changed-source secret scan passed.
