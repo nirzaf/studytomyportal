@@ -560,3 +560,9 @@ An embedded mixed-content lesson reproduced a TipTap static-renderer failure on 
 A two-replica Yjs regression merged a collaborator's code and file-name edits with the author's line-number and highlight edits. Both replicas reconstructed identical TipTap JSON with the merged source text and no presentation widgets in the document. This verifies the representation and merge behavior. The current Hocuspocus server still serves boards, and live collaborative activity editing remains open.
 
 Chromium verified the same saved lesson in the course reader and a real anonymous embed backed by the API. The embed rendered the numbered and highlighted code with verbatim source text, opened a disclosure, switched tabs and displayed the chart caption. The fixture contained an empty gallery. Hosted gallery and comparison images were not re-exercised in this embed run. All 852 web tests, the production build, TypeScript and ten bundle checks passed. Scoped lint reported one existing console warning and zero errors.
+
+### UP-08 hosted images in anonymous embeds
+
+Chromium exercised a synthetic lesson against local Next.js, FastAPI, PostgreSQL and Redis at product revision `c1bd866e0`. An administrator uploaded a gallery image and both comparison images in the lesson editor. After saving, all three distinct hosted images decoded in the course reader and in the anonymous embed. Each embed image URL returned HTTP 200, and the comparison slider responded to the right arrow key.
+
+The administrator then locked the lesson through the activity API. A fresh anonymous context received HTTP 403 when requesting each of the same three image URLs directly. This verifies denial for new anonymous requests after the lock takes effect. The check used local media storage and synthetic image files.
