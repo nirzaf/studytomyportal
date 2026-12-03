@@ -870,7 +870,7 @@ class TestGovernanceLifecycleAndDestructiveGuards:
         now = datetime.now(UTC)
         cutover = now + timedelta(days=1)
         key = StudyPolicyKey.D_16
-        await _seed_active_owner(db, org, regular_user.id, admin_user.id, StudyOwnerFunction.EDUCATION)
+        owner = await _seed_active_owner(db, org, regular_user.id, admin_user.id, StudyOwnerFunction.EDUCATION)
         approval = StudyPolicyApprovalRequest(
             responsibility=StudyOwnerFunction.EDUCATION,
             evidence_reference="Fixture approval", rationale="Verified synthetic package permission.",
@@ -891,6 +891,35 @@ class TestGovernanceLifecycleAndDestructiveGuards:
         replacement = await approve("b" * 64, cutover, old.policy_uuid)
         assert (await _active_policy(db, org, key, cutover - timedelta(seconds=1))).policy_uuid == old.policy_uuid
         assert (await _active_policy(db, org, key, cutover)).policy_uuid == replacement.policy_uuid
+
+        owner.effective_to = cutover
+        await db.flush()
+        with pytest.raises(HTTPException) as expired:
+            await _active_policy(db, org, key, cutover)
+        assert expired.value.detail["code"] == "POLICY_APPROVER_NO_LONGER_ACTIVE"
+
+        owner.effective_to = None
+        membership = (await db.execute(select(UserOrganization).where(
+            UserOrganization.org_id == org.id,
+            UserOrganization.user_id == regular_user.id,
+        ))).scalar_one()
+        await db.delete(membership)
+        await db.flush()
+        with pytest.raises(HTTPException) as removed:
+            await _active_policy(db, org, key, cutover)
+        assert removed.value.detail["code"] == "POLICY_APPROVER_NO_LONGER_ACTIVE"
+
+        replacement_policy_id = (await db.execute(select(StudyPolicyVersion.id).where(
+            StudyPolicyVersion.policy_uuid == replacement.policy_uuid,
+        ))).scalar_one()
+        evidence = (await db.execute(select(StudyPolicyApproval).where(
+            StudyPolicyApproval.policy_version_id == replacement_policy_id,
+        ))).scalar_one()
+        await db.delete(evidence)
+        await db.flush()
+        with pytest.raises(HTTPException) as missing:
+            await _active_policy(db, org, key, cutover)
+        assert missing.value.detail["code"] == "POLICY_APPROVAL_EVIDENCE_MISSING"
 
     def test_policy_decision_values_require_explicit_evidence(self):
         with pytest.raises(ValidationError):
