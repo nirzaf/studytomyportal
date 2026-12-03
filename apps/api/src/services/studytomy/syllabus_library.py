@@ -17,7 +17,7 @@ from uuid import uuid4
 from fastapi import HTTPException, Request, UploadFile
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 from redis.exceptions import RedisError
-from sqlalchemy import String, case, column, func, literal_column, or_, select, values
+from sqlalchemy import String, case, column, func, literal_column, or_, select, tuple_, values
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from config.config import get_learnhouse_config
@@ -62,6 +62,7 @@ from src.services.studytomy.privacy import is_protected_studytomy_learner
 
 _PDF_LIMIT = 4 * 1024 * 1024
 _MAX_RESULTS = 8
+_LEXICAL_CANDIDATE_LIMIT = 32
 _SEMANTIC_DISTANCE_THRESHOLD = 0.35
 _OCR_GUIDANCE = "This PDF has no extractable text. Run OCR or upload a searchable PDF, then retry."
 _INDEX_FAILURE = "Indexing could not finish. Check the organization's embedding provider, then retry."
@@ -1660,15 +1661,44 @@ async def _retrieve(
     exact_identifiers = [StudySyllabusChunk.chunk_text.ilike(_literal_like_pattern(identifier), escape="\\")
                          for identifier in _query_identifiers(search_text)]
     exact = or_(*(exact_phrases + exact_identifiers)) if exact_phrases or exact_identifiers else lexical
+    lexical_score = func.ts_rank_cd(tsvector, tsquery) + case((exact, 1.0), else_=0.0)
     lexical_rows = (await db.execute(
         select(StudySyllabusChunk, StudySyllabusSourceVersion, StudySyllabusSource)
         .where(*base, or_(lexical, exact))
-        .order_by(
-            (func.ts_rank_cd(tsvector, tsquery) + case((exact, 1.0), else_=0.0)).desc(),
-            StudySyllabusChunk.id,
-        )
-        .limit(32)
+        .order_by(lexical_score.desc(), StudySyllabusChunk.id)
+        .limit(_LEXICAL_CANDIDATE_LIMIT)
     )).all()
+    if len(lexical_rows) == _LEXICAL_CANDIDATE_LIMIT and len({
+        (chunk.source_version_id, chunk.page_number) for chunk, _version, _source in lexical_rows
+    }) < _LEXICAL_CANDIDATE_LIMIT:
+        # Repeated chunks can exhaust the cap. Widen page coverage only
+        # in that case, keeping the same authorized corpus and row limit.
+        page_ranks = (
+            select(
+                StudySyllabusChunk.id.label("chunk_id"),
+                lexical_score.label("score"),
+                func.row_number().over(
+                    partition_by=(StudySyllabusChunk.source_version_id, StudySyllabusChunk.page_number),
+                    order_by=(lexical_score.desc(), StudySyllabusChunk.id),
+                ).label("page_rank"),
+            )
+            .where(*base, or_(lexical, exact))
+            .subquery()
+        )
+        page_candidates = (
+            select(page_ranks)
+            .order_by(page_ranks.c.page_rank, page_ranks.c.score.desc(), page_ranks.c.chunk_id)
+            .limit(_LEXICAL_CANDIDATE_LIMIT)
+            .subquery()
+        )
+        lexical_rows = (await db.execute(
+            select(StudySyllabusChunk, StudySyllabusSourceVersion, StudySyllabusSource)
+            .select_from(page_candidates)
+            .join(StudySyllabusChunk, StudySyllabusChunk.id == page_candidates.c.chunk_id)
+            .join(StudySyllabusSourceVersion, StudySyllabusSourceVersion.id == StudySyllabusChunk.source_version_id)
+            .join(StudySyllabusSource, StudySyllabusSource.id == StudySyllabusSourceVersion.source_id)
+            .order_by(page_candidates.c.page_rank, page_candidates.c.score.desc(), page_candidates.c.chunk_id)
+        )).all()
     ranked: dict[tuple[int, int, int], tuple[float, tuple]] = {}
     identifiers = _query_identifiers(search_text)
     for rank, row in enumerate(lexical_rows, 1):
@@ -1937,8 +1967,9 @@ async def _topic_term_frequencies(
         .join(StudySyllabusSourceVersion.__table__, StudySyllabusChunk.source_version_id == StudySyllabusSourceVersion.id)
         .join(StudySyllabusSource.__table__, StudySyllabusSourceVersion.source_id == StudySyllabusSource.id)
     )
+    page = tuple_(StudySyllabusChunk.source_version_id, StudySyllabusChunk.page_number)
     corpus_size = int((await db.execute(
-        select(func.count(func.distinct(StudySyllabusChunk.id)))
+        select(func.count(func.distinct(page)))
         .select_from(scoped_from)
         .where(*base_filters)
     )).scalar_one())
@@ -1953,7 +1984,7 @@ async def _topic_term_frequencies(
     term_vector = func.to_tsvector(search_config, StudySyllabusChunk.chunk_text)
     term_query = func.plainto_tsquery(search_config, term_values.c.lexeme)
     term_frequencies = (await db.execute(
-        select(term_values.c.term, func.count(func.distinct(StudySyllabusChunk.id)))
+        select(term_values.c.term, func.count(func.distinct(page)))
         .select_from(term_values.join(StudySyllabusChunk.__table__, term_vector.bool_op("@@")(term_query)))
         .join(StudySyllabusSourceVersion.__table__, StudySyllabusChunk.source_version_id == StudySyllabusSourceVersion.id)
         .join(StudySyllabusSource.__table__, StudySyllabusSourceVersion.source_id == StudySyllabusSource.id)

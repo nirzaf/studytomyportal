@@ -287,8 +287,9 @@ async def test_topic_retrieval_evaluation_covers_paraphrases_scopes_codes_and_no
                     created_at=now,
                 ))
             await db.flush()
-            for index in range(1, 9):
-                # Simulate repeated spans from overlapping ingestion windows.
+            for index in range(1, 40):
+                # Exceed the SQL candidate cap before a later relevant page.
+                # Repeated spans model overlapping ingestion windows.
                 passage = triangle_pages[1]["text"]
                 duplicate = passage.upper() if index % 2 else passage
                 db.add(StudySyllabusChunk(
