@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 import logging
 import os
+from pathlib import Path
 from threading import Lock
 from typing import TYPE_CHECKING, cast
 from weakref import WeakKeyDictionary
@@ -170,6 +171,25 @@ def google_provider(api_key: str) -> Provider[Client]:
     )
 
 
+def _bedrock_config_fingerprint() -> tuple[str, ...] | None:
+    """Watch the SDK's region and endpoint configuration even for explicit credentials."""
+    files = (
+        os.getenv("AWS_CONFIG_FILE") or "~/.aws/config",
+        os.getenv("AWS_SHARED_CREDENTIALS_FILE") or "~/.aws/credentials",
+    )
+    fingerprint = []
+    for filename in files:
+        try:
+            path = Path(os.path.expandvars(filename)).expanduser().absolute()
+            metadata = path.stat()
+            fingerprint.append(repr((path, metadata.st_dev, metadata.st_ino, metadata.st_ctime_ns)))
+        except FileNotFoundError:
+            fingerprint.append(str(path))
+        except (OSError, RuntimeError):
+            return None
+    return tuple(fingerprint)
+
+
 class AINotConfiguredError(Exception):
     """Raised when the configured AI provider is missing its API key."""
 
@@ -199,10 +219,31 @@ def build_model(model_name: str) -> Model:
         from pydantic_ai.models.bedrock import BedrockConverseModel
         from pydantic_ai.providers.bedrock import BedrockProvider
 
-        provider_kwargs = {}
-        if api_key:
-            provider_kwargs["api_key"] = api_key
-        return BedrockConverseModel(model_name, provider=BedrockProvider(**provider_kwargs))
+        def build_bedrock() -> BedrockProvider:
+            return BedrockProvider(api_key=api_key) if api_key else BedrockProvider()
+
+        # Keep SDK profile/role discovery per construction. Explicit bearer or
+        # environment credentials can be scoped without looking up a principal.
+        explicit = (
+            api_key or os.getenv("AWS_BEARER_TOKEN_BEDROCK")
+            or (os.getenv("AWS_ACCESS_KEY_ID") and os.getenv("AWS_SECRET_ACCESS_KEY"))
+        )
+        fingerprint = _bedrock_config_fingerprint() if explicit and not os.getenv("AWS_DATA_PATH") else None
+        if fingerprint is None:
+            return BedrockConverseModel(model_name, provider=build_bedrock())
+
+        def connect_bedrock() -> _Connection[BedrockProvider]:
+            gateway = build_bedrock()
+
+            async def close() -> None:
+                await asyncio.to_thread(gateway.client.close)
+
+            return _Connection(gateway, lambda: False, close)
+
+        gateway = _shared_provider(
+            ("bedrock", api_key, *fingerprint), ("AWS_",), build_bedrock, connect_bedrock,
+        )
+        return BedrockConverseModel(model_name, provider=gateway)
 
     # The google provider falls back to the legacy gemini_api_key so upgrades are seamless.
     if provider_id in _GOOGLE_ALIASES and not api_key:

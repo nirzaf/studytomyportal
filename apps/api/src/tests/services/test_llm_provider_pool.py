@@ -243,3 +243,101 @@ async def test_native_http_provider_reuses_and_closes_transport(monkeypatch, bac
             await client.aclose()
 
     assert not unclosed
+
+
+async def test_bedrock_pool_tracks_credential_and_endpoint_scope(monkeypatch, tmp_path):
+    from botocore.client import BaseClient
+
+    config_file = tmp_path / "config"
+    config_file.write_text("[default]\nregion = us-east-1\n")
+    monkeypatch.setenv("SYNTHETIC_AWS_CONFIG", str(config_file))
+    monkeypatch.setenv("AWS_CONFIG_FILE", "$SYNTHETIC_AWS_CONFIG")
+    monkeypatch.setenv("AWS_SHARED_CREDENTIALS_FILE", str(tmp_path / "missing-credentials"))
+    monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
+    monkeypatch.setenv("AWS_PROFILE", "default")
+    monkeypatch.setenv("AWS_DEFAULT_PROFILE", "default")
+    monkeypatch.setenv("AWS_EC2_METADATA_DISABLED", "true")
+    monkeypatch.setenv("AWS_ENDPOINT_URL_BEDROCK_RUNTIME", "http://127.0.0.1:4011")
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "synthetic-access")
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "synthetic-secret")
+    monkeypatch.setenv("AWS_SESSION_TOKEN", "synthetic-first-token")
+    monkeypatch.delenv("AWS_BEARER_TOKEN_BEDROCK", raising=False)
+    config = SimpleNamespace(ai_config=SimpleNamespace(provider="bedrock", api_key=None))
+    monkeypatch.setattr(provider, "get_learnhouse_config", lambda: config)
+    closed = []
+    original_close = BaseClient.close
+
+    def close(client):
+        closed.append(client)
+        original_close(client)
+
+    monkeypatch.setattr(BaseClient, "close", close)
+    clients = set()
+
+    def build(name="synthetic-bedrock-model"):
+        client = provider.build_model(name).client
+        clients.add(client)
+        return client
+
+    provider.start_provider_pool()
+    try:
+        first = build()
+        assert build("different-model") is first
+        monkeypatch.setenv("AWS_SESSION_TOKEN", "synthetic-rotated-token")
+        rotated = build()
+        assert rotated is not first
+        assert build() is rotated
+
+        monkeypatch.setenv("AWS_ENDPOINT_URL_BEDROCK_RUNTIME", "http://127.0.0.1:4012")
+        moved = build()
+        assert moved is not rotated
+        assert moved.meta.endpoint_url == "http://127.0.0.1:4012"
+
+        config_file.write_text("[default]\nregion = us-east-1\noutput = json\n")
+        refreshed = build()
+        assert refreshed is not moved
+        assert build() is refreshed
+
+        config.ai_config.api_key = "synthetic-bearer"
+        bearer = build()
+        assert bearer is not refreshed
+        assert build() is bearer
+        config.ai_config.api_key = "synthetic-other-bearer"
+        rotated_bearer = build()
+        assert rotated_bearer is not bearer
+        assert build() is rotated_bearer
+    finally:
+        await provider.close_provider_pool()
+        owned = set(closed)
+        for client in clients - owned:
+            client.close()
+
+    assert owned == clients
+
+
+async def test_bedrock_keeps_profile_credentials_under_sdk_discovery(monkeypatch, tmp_path):
+    credentials = tmp_path / "credentials"
+    credentials.write_text(
+        "[synthetic-profile]\naws_access_key_id = synthetic-id\naws_secret_access_key = synthetic-secret\n"
+    )
+    monkeypatch.setenv("AWS_PROFILE", "synthetic-profile")
+    monkeypatch.setenv("AWS_DEFAULT_PROFILE", "synthetic-profile")
+    monkeypatch.setenv("AWS_CONFIG_FILE", str(tmp_path / "missing-config"))
+    monkeypatch.setenv("AWS_SHARED_CREDENTIALS_FILE", str(credentials))
+    monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
+    monkeypatch.setenv("AWS_EC2_METADATA_DISABLED", "true")
+    for key in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN", "AWS_BEARER_TOKEN_BEDROCK"):
+        monkeypatch.delenv(key, raising=False)
+    config = SimpleNamespace(ai_config=SimpleNamespace(provider="bedrock", api_key=None))
+    monkeypatch.setattr(provider, "get_learnhouse_config", lambda: config)
+
+    clients = []
+    provider.start_provider_pool()
+    try:
+        for _ in range(2):
+            clients.append(provider.build_model("synthetic-bedrock-model").client)
+        assert clients[0] is not clients[1]
+    finally:
+        await provider.close_provider_pool()
+        for client in clients:
+            client.close()
