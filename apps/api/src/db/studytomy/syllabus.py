@@ -57,8 +57,13 @@ class StudySyllabusSourceVersion(SQLModel, table=True):
         ),
         UniqueConstraint("org_id", "id", name="uq_st_syllabus_version_org_id"),
         UniqueConstraint("source_id", "version_number", name="uq_st_syllabus_version_number"),
-        UniqueConstraint("org_id", "content_sha256", name="uq_st_syllabus_org_digest"),
         UniqueConstraint("version_uuid", name="uq_st_syllabus_version_uuid"),
+        Index(
+            "uq_st_syllabus_legacy_pdf_digest", "org_id", "content_sha256", unique=True,
+            postgresql_where=text("package_fingerprint IS NULL"),
+            sqlite_where=text("package_fingerprint IS NULL"),
+        ),
+        UniqueConstraint("org_id", "package_fingerprint", name="uq_st_syllabus_package_fingerprint"),
         Index(
             "uq_st_syllabus_approved_version",
             "source_id",
@@ -69,10 +74,19 @@ class StudySyllabusSourceVersion(SQLModel, table=True):
         Index("ix_st_syllabus_version_search", "org_id", "jurisdiction", "grade", "subject", "syllabus_edition"),
         CheckConstraint("version_number > 0", name="ck_st_syllabus_version_number"),
         CheckConstraint("length(content_sha256) = 64", name="ck_st_syllabus_digest"),
-        CheckConstraint("size_bytes > 0 AND size_bytes <= 4194304", name="ck_st_syllabus_size"),
         CheckConstraint(
-            "page_count BETWEEN 0 AND 200 AND (page_count > 0 OR ingestion_status = 'failed')",
+            "size_bytes > 0 AND size_bytes <= CASE WHEN package_fingerprint IS NULL THEN 4194304 ELSE 100663296 END",
+            name="ck_st_syllabus_size",
+        ),
+        CheckConstraint(
+            "page_count BETWEEN 0 AND CASE WHEN package_fingerprint IS NULL THEN 200 ELSE 1200 END "
+            "AND (page_count > 0 OR ingestion_status = 'failed')",
             name="ck_st_syllabus_pages",
+        ),
+        CheckConstraint(
+            "(package_fingerprint IS NULL AND package_metadata IS NULL) OR "
+            "(package_fingerprint IS NOT NULL AND length(package_fingerprint) = 64 AND package_metadata IS NOT NULL)",
+            name="ck_st_syllabus_package_identity",
         ),
         CheckConstraint(
             "source_type IN ('syllabus', 'textbook', 'resource_book', 'supplementary', 'teacher_guide')",
@@ -119,6 +133,8 @@ class StudySyllabusSourceVersion(SQLModel, table=True):
     original_filename: str = Field(max_length=180)
     storage_reference: str = Field(max_length=500)
     content_sha256: str = Field(max_length=64)
+    package_fingerprint: str | None = Field(default=None, max_length=64)
+    package_metadata: dict | None = Field(default=None, sa_column=Column(JSON(none_as_null=True), nullable=True))
     size_bytes: int
     page_count: int
     ingestion_status: str = Field(default="processing", max_length=16)

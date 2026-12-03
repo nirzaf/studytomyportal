@@ -14,7 +14,7 @@ const { OrgContext } = await import('../components/Contexts/OrgContext')
 const { SessionContext } = await import('../components/Contexts/LHSessionContext')
 const { default: ExploreTopics } = await import('../components/Studytomy/ExploreTopics')
 const { default: SyllabusLibraryManager } = await import('../components/Studytomy/SyllabusLibraryManager')
-const { buildExploreTopicsPayload } = await import('../components/Studytomy/exploreTopicsRequest')
+const { buildExploreTopicsPayload, buildSourceExplanationPayload } = await import('../components/Studytomy/exploreTopicsRequest')
 
 const session = {
   status: 'authenticated',
@@ -83,6 +83,18 @@ test('learning context does not silently narrow search scope', () => {
   expect(payload).not.toHaveProperty('jurisdiction')
 })
 
+test('source explanation keeps the submitted question and binds just the chosen version', () => {
+  const request = buildExploreTopicsPayload('  Why is it different?  ', {
+    selectedCurriculumUuid: 'curriculum-12', searchScope: 'selected_syllabus',
+  }, { previousQuestion: 'Compare carbon isotopes.', sourceVersionUuids: ['version-a', 'version-b'] })
+  expect(buildSourceExplanationPayload(request, 'version-b', true)).toEqual({
+    query: 'Why is it different?', context_question: 'Compare carbon isotopes.',
+    selected_curriculum_uuid: 'curriculum-12', search_scope: 'selected_syllabus',
+    source_version_uuids: ['version-b'], sources_only: false, include_visuals: true,
+  })
+  expect(request.source_version_uuids).toEqual(['version-a', 'version-b'])
+})
+
 test('Educator source manager waits for server authorization before showing controls', () => {
   const markup = render(createElement(SyllabusLibraryManager))
 
@@ -92,7 +104,7 @@ test('Educator source manager waits for server authorization before showing cont
 
   const source = readFileSync(new URL('../components/Studytomy/SyllabusLibraryManager.tsx', import.meta.url), 'utf8')
   expect(source).toContain('/syllabus-library/access')
-  expect(source).toContain('access?.can_author && <section')
+  expect(source).toMatch(/access\?\.can_author && <div[^>]*>\s*<SyllabusPackageStaging/)
   expect(source).toContain('access?.can_review && mapping.status')
   expect(source).toContain('Independently verified license / permission reference')
   expect(source).toContain('Approve for student retrieval')
@@ -101,7 +113,8 @@ test('Educator source manager waits for server authorization before showing cont
 
 test('Explore Topics drops stale results and follow-up scope when learning filters change', () => {
   const source = readFileSync(new URL('../components/Studytomy/ExploreTopics.tsx', import.meta.url), 'utf8')
-  expect(source).toContain('setFollowUpContext(null)\n                setResult(null)')
+  expect(source.match(/clearSearchResult\(\)/g)).toHaveLength(4)
+  expect(source).toContain('topicRequest.current?.abort()')
   expect(source).toContain('key={citation.reference}')
   expect(source).toContain('This approved PDF is no longer available. Search again to refresh the source list.')
 })

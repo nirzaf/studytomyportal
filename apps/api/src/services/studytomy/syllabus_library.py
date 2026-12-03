@@ -15,9 +15,11 @@ from typing import Annotated, Literal
 from uuid import uuid4
 
 from fastapi import HTTPException, Request, UploadFile
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError, model_validator
+from pydantic_ai import BinaryContent
 from redis.exceptions import RedisError
-from sqlalchemy import String, case, column, func, literal_column, or_, select, tuple_, values
+from sqlalchemy import JSON, String, case, column, func, literal_column, or_, select, tuple_, values
+from sqlalchemy.orm import aliased
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from config.config import get_learnhouse_config
@@ -44,7 +46,9 @@ from src.security.studytomy_access import (
     evaluate_studytomy_staff_access,
 )
 from src.services.ai.llm import AINotConfiguredError, generate, resolve_model_for_org
-from src.services.ai.llm.embeddings import DEFAULT_EMBEDDING_DIMENSIONS, embedding_provenance
+from src.services.ai.llm.embeddings import (
+    DEFAULT_EMBEDDING_DIMENSIONS, LOCAL_EMBEDDING_PROVIDER, embedding_provenance, local_syllabus_document_windows,
+)
 from src.services.ai.rag.embedding_service import chunk_text, embed_single_text, generate_embeddings
 from src.services.ai.rag.formats import GroundingPDFError, pdf_pages
 from src.services.ai.rag.gating import ai_block_reason
@@ -57,8 +61,9 @@ from src.services.security.rate_limiting import enforce_ai_rate_limit, get_redis
 from src.services.studytomy.business_events import append_business_event
 from src.services.studytomy.consents import has_current_consent_scope
 from src.services.studytomy.learners import _active_policy
-from src.services.studytomy.policies import lock_organization
+from src.services.studytomy.policies import lock_organization, syllabus_exploration_approval
 from src.services.studytomy.privacy import is_protected_studytomy_learner
+from src.services.studytomy.syllabus_packages import MAX_PAGES, Identifier, PackageReviewBlockers, package_review_blockers
 
 _PDF_LIMIT = 4 * 1024 * 1024
 _MAX_RESULTS = 8
@@ -140,11 +145,20 @@ class SyllabusSourceVersionRead(BaseModel):
     revoked_at: datetime | None
     created_at: datetime
     duplicate: bool = False
+    package_fingerprint: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    package_review_ready: bool | None = Field(default=None, exclude_if=lambda value: value is None)
+    package_review_blockers: PackageReviewBlockers | None = Field(default=None, exclude_if=lambda value: value is None)
+    package_has_newer_revision: bool | None = Field(default=None, exclude_if=lambda value: value is None)
+    source_uses_packages: bool = False
 
 
 class SyllabusSourcePage(BaseModel):
     page: int
     text: str
+    printed_page: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    status: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    figure_ids: list[str] | None = Field(default=None, exclude_if=lambda value: value is None)
+    original_figure_id: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class SyllabusSourcePages(BaseModel):
@@ -197,10 +211,11 @@ class SyllabusMappingCreate(BaseModel):
     version_uuid: Annotated[str, StringConstraints(min_length=1, max_length=80)]
     curriculum_uuid: Annotated[str, StringConstraints(min_length=1, max_length=64)]
     concept_uuid: Annotated[str, StringConstraints(min_length=1, max_length=64)]
-    page_start: Annotated[int, Field(strict=True, ge=1, le=200)]
-    page_end: Annotated[int, Field(strict=True, ge=1, le=200)]
+    page_start: Annotated[int, Field(strict=True, ge=1, le=MAX_PAGES)]
+    page_end: Annotated[int, Field(strict=True, ge=1, le=MAX_PAGES)]
     evidence_kind: Literal["official", "supplementary"]
     evidence_quote: Annotated[str, StringConstraints(strip_whitespace=True, min_length=15, max_length=1000)]
+    package_candidate_id: Identifier | None = None
 
 
 class SyllabusMappingReview(BaseModel):
@@ -246,7 +261,14 @@ class SyllabusMappingRead(BaseModel):
     revoked_at: datetime | None
 
 
+class ActivitySyllabusPageImage(BaseModel):
+    page: int
+    figure_id: str
+    curriculum_uuid: str
+
+
 class ActivitySyllabusSourceRead(BaseModel):
+    mapping_uuid: str
     source_uuid: str
     version_uuid: str
     title: str
@@ -258,7 +280,39 @@ class ActivitySyllabusSourceRead(BaseModel):
     evidence_kind: Literal["official", "supplementary"]
     evidence_quote: str
     curriculum_label: str
-    pdf_url: str
+    pdf_url: str | None
+    cited_page_image: ActivitySyllabusPageImage | None = None
+
+
+class ReleaseSyllabusCitation(BaseModel):
+    mapping_uuid: str
+    source_version_uuid: str
+    source_sha256: str
+    package_fingerprint: str | None
+    title: str
+    publisher: str
+    syllabus_edition: str
+    concept_uuid: str
+    concept_title: str
+    activity_uuids: list[str]
+    page_start: int
+    page_end: int
+    evidence_kind: Literal["official", "supplementary"]
+    evidence_quote: str
+
+
+class LearnerSyllabusCitation(BaseModel):
+    mapping_uuid: str
+    title: str
+    publisher: str
+    syllabus_edition: str
+    concept_title: str
+    page_start: int
+    page_end: int
+    evidence_kind: Literal["official", "supplementary"]
+    evidence_quote: str
+    original_page: int | None = None
+    pdf_available: bool = False
 
 
 class ExploreTopicRequest(BaseModel):
@@ -266,6 +320,7 @@ class ExploreTopicRequest(BaseModel):
 
     query: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=500)]
     sources_only: bool = False
+    include_visuals: bool = False
     context_question: Annotated[str | None, StringConstraints(strip_whitespace=True, max_length=500)] = None
     search_scope: Literal["all_approved", "selected_syllabus", "selected_subject"] = "all_approved"
     jurisdiction: Annotated[str | None, StringConstraints(strip_whitespace=True, max_length=120)] = None
@@ -275,6 +330,12 @@ class ExploreTopicRequest(BaseModel):
     syllabus_edition: Annotated[str | None, StringConstraints(strip_whitespace=True, max_length=64)] = None
     selected_curriculum_uuid: Annotated[str | None, StringConstraints(min_length=1, max_length=64)] = None
     source_version_uuids: list[Annotated[str, StringConstraints(min_length=1, max_length=80)]] = Field(default_factory=list, max_length=10)
+
+
+class ExploreCitationFigure(BaseModel):
+    id: str
+    alt_text: str
+    url: str
 
 
 class ExploreCitation(BaseModel):
@@ -292,8 +353,10 @@ class ExploreCitation(BaseModel):
     syllabus_edition: str
     page: int
     excerpt: str
-    pdf_url: str
+    pdf_url: str | None
     coverage: Literal["confirmed_selected_syllabus", "other_approved_syllabus", "supplementary", "unverified"]
+    printed_page: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    figures: list[ExploreCitationFigure] = Field(default_factory=list, exclude_if=lambda value: not value)
 
 
 class ExploreAnswerBlock(BaseModel):
@@ -369,7 +432,10 @@ def _read_version(
     version: StudySyllabusSourceVersion,
     *,
     duplicate: bool = False,
+    has_newer_revision: bool | None = None,
+    source_uses_packages: bool = False,
 ) -> SyllabusSourceVersionRead:
+    blockers = _version_review_blockers(version) if version.package_fingerprint else None
     return SyllabusSourceVersionRead(
         source_uuid=source.source_uuid,
         version_uuid=version.version_uuid,
@@ -404,6 +470,11 @@ def _read_version(
         revoked_at=version.revoked_at,
         created_at=version.created_at,
         duplicate=duplicate,
+        package_fingerprint=version.package_fingerprint,
+        package_review_ready=blockers.ready if blockers else None,
+        package_review_blockers=blockers,
+        package_has_newer_revision=has_newer_revision if version.package_fingerprint else None,
+        source_uses_packages=source_uses_packages or version.package_fingerprint is not None,
     )
 
 
@@ -489,10 +560,21 @@ def _extract_pdf(file: UploadFile) -> tuple[bytes, list[dict], str | None, str |
     return data, page_data, None, None
 
 
-def _indexable_chunks(pages: list[dict]) -> list[tuple[int, int, str]]:
+def _indexable_chunks(pages: list[dict], *, check_model_window: bool = True) -> list[tuple[int, int, str]]:
     result: list[tuple[int, int, str]] = []
     for page in pages:
-        for index, chunk in enumerate(chunk_text(page["text"].replace("\x00", ""))):
+        if page.get("status") in {"excluded", "restricted"}:
+            continue
+        text = page["text"].replace("\x00", "")
+        if "figure_ids" in page:
+            from src.services.ai.rag.text_chunking import split_text
+
+            chunks = split_text(text, 350, 45)
+            if check_model_window:
+                chunks = [span for candidate in chunks for span in local_syllabus_document_windows(candidate)]
+        else:
+            chunks = chunk_text(text)
+        for index, chunk in enumerate(chunks):
             if chunk.strip():
                 result.append((int(page["page"]), index, chunk))
     return result
@@ -545,13 +627,17 @@ async def _reusable_syllabus_vectors(
 
 async def _embedding_batch(
     chunks: list[tuple[int, int, str]], *, reuse: tuple[str, dict[str, list[float]]] | None = None,
+    local_only: bool = False,
 ) -> tuple[str, list[list[float]]]:
     space, provenance = embedding_provenance()
+    if local_only and provenance["provider"] != LOCAL_EMBEDDING_PROVIDER:
+        raise AINotConfiguredError("Private syllabus documents require local embeddings.")
     if provenance.get("dimensions") != DEFAULT_EMBEDDING_DIMENSIONS:
         raise ValueError("Configured embedding dimensions do not match the syllabus vector index.")
     vectors = dict(reuse[1]) if reuse and reuse[0] == space else {}
     missing = [text for text in dict.fromkeys(text for _, _, text in chunks) if text not in vectors]
-    generated = await generate_embeddings(missing) if missing else []
+    provider_options = {"local_only": True} if local_only else {}
+    generated = await generate_embeddings(missing, **provider_options) if missing else []
     if len(generated) != len(missing) or any(not _usable_syllabus_vector(vector) for vector in generated):
         raise ValueError("The embedding provider returned an incompatible vector batch.")
     if embedding_provenance()[0] != space:
@@ -560,19 +646,70 @@ async def _embedding_batch(
     return space, [vectors[text] for _, _, text in chunks]
 
 
+def _has_newer_source_revision(version):
+    newer = aliased(StudySyllabusSourceVersion)
+    return select(newer.id).where(
+        newer.org_id == version.org_id,
+        newer.source_id == version.source_id,
+        newer.version_number > version.version_number,
+    ).exists()
+
+
+def _source_has_packages(source):
+    package = aliased(StudySyllabusSourceVersion)
+    return select(package.id).where(
+        package.org_id == source.org_id,
+        package.source_id == source.id,
+        package.package_fingerprint.is_not(None),
+    ).exists()
+
+
+async def _plain_pdf_source(db: AsyncSession, org_id: int, source_uuid: str, *, lock: bool = False) -> StudySyllabusSource:
+    query = select(StudySyllabusSource, _source_has_packages(StudySyllabusSource)).where(
+        StudySyllabusSource.org_id == org_id,
+        StudySyllabusSource.source_uuid == source_uuid,
+    )
+    if lock:
+        query = query.with_for_update(of=StudySyllabusSource)
+    row = (await db.execute(query)).one_or_none()
+    if row is None:
+        raise HTTPException(404, "Syllabus source not found in this organization.")
+    source, uses_packages = row
+    if uses_packages:
+        raise HTTPException(409, "Stage a sealed syllabus package to revise this source.")
+    return source
+
+
 async def list_source_versions(
-    db: AsyncSession, org: Organization, actor: PublicUser, *, limit: int = 100, offset: int = 0
+    db: AsyncSession, org: Organization, actor: PublicUser, *,
+    limit: int = 100, offset: int = 0, flagged_packages_only: bool = False, pending_packages_only: bool = False,
 ) -> SyllabusSourceList:
     await require_source_manager(db, org, actor, mode="view")
     page_size = min(max(limit, 1), 100)
+    version = StudySyllabusSourceVersion
+    has_newer = _has_newer_source_revision(version)
+    query = (
+        select(StudySyllabusSource, version, has_newer, _source_has_packages(StudySyllabusSource))
+        .join(version, version.source_id == StudySyllabusSource.id)
+        .where(StudySyllabusSource.org_id == org.id, version.org_id == org.id)
+    )
+    if pending_packages_only or flagged_packages_only:
+        query = query.where(
+            version.package_fingerprint.is_not(None),
+            version.review_status == "pending_review",
+            ~has_newer,
+        )
+    if flagged_packages_only:
+        pages = func.json_array_elements(version.extracted_pages).table_valued(column("value", JSON))
+        flagged_page = select(pages.c.value).where(pages.c.value["status"].as_string() == "review_required").exists()
+        query = query.where(
+            or_(version.package_metadata["unresolved_issues"].as_integer() > 0, flagged_page),
+        )
     rows = (await db.execute(
-        select(StudySyllabusSource, StudySyllabusSourceVersion)
-        .join(StudySyllabusSourceVersion, StudySyllabusSourceVersion.source_id == StudySyllabusSource.id)
-        .where(StudySyllabusSource.org_id == org.id, StudySyllabusSourceVersion.org_id == org.id)
-        .order_by(
+        query.order_by(
             StudySyllabusSource.title,
             StudySyllabusSource.source_uuid,
-            StudySyllabusSourceVersion.version_number.desc(),
+            version.version_number.desc(),
         )
         .offset(max(offset, 0))
         .limit(page_size + 1)
@@ -580,7 +717,8 @@ async def list_source_versions(
     has_more = len(rows) > page_size
     rows = rows[:page_size]
     return SyllabusSourceList(
-        sources=[_read_version(source, version) for source, version in rows],
+        sources=[_read_version(source, version, has_newer_revision=has_newer, source_uses_packages=uses_packages)
+                 for source, version, has_newer, uses_packages in rows],
         next_offset=offset + page_size if has_more else None,
     )
 
@@ -612,6 +750,8 @@ async def upload_syllabus_source(
     release_read_transactions: bool = False,
 ) -> SyllabusSourceVersionRead:
     await require_source_manager(db, org, actor)
+    if command.source_uuid:
+        await _plain_pdf_source(db, org.id, command.source_uuid)
     if release_read_transactions:
         await _end_syllabus_read(db, "Syllabus upload")
     data, pages, error_code, error_message = await asyncio.to_thread(_extract_pdf, file)
@@ -624,7 +764,8 @@ async def upload_syllabus_source(
     existing = (await db.execute(
         select(StudySyllabusSource, StudySyllabusSourceVersion)
         .join(StudySyllabusSourceVersion, StudySyllabusSourceVersion.source_id == StudySyllabusSource.id)
-        .where(StudySyllabusSourceVersion.org_id == org.id, StudySyllabusSourceVersion.content_sha256 == digest)
+        .where(StudySyllabusSourceVersion.org_id == org.id, StudySyllabusSourceVersion.content_sha256 == digest,
+               StudySyllabusSourceVersion.package_fingerprint.is_(None))
     )).one_or_none()
     if existing is not None:
         return _read_version(*existing, duplicate=True)
@@ -677,19 +818,15 @@ async def upload_syllabus_source(
         existing = (await db.execute(
             select(StudySyllabusSource, StudySyllabusSourceVersion)
             .join(StudySyllabusSourceVersion, StudySyllabusSourceVersion.source_id == StudySyllabusSource.id)
-            .where(StudySyllabusSourceVersion.org_id == org.id, StudySyllabusSourceVersion.content_sha256 == digest)
+            .where(StudySyllabusSourceVersion.org_id == org.id, StudySyllabusSourceVersion.content_sha256 == digest,
+                   StudySyllabusSourceVersion.package_fingerprint.is_(None))
         )).one_or_none()
         if existing is not None:
             return _read_version(*existing, duplicate=True)
 
         source = None
         if command.source_uuid:
-            source = (await db.execute(select(StudySyllabusSource).where(
-                StudySyllabusSource.org_id == org.id,
-                StudySyllabusSource.source_uuid == command.source_uuid,
-            ).with_for_update())).scalar_one_or_none()
-            if source is None:
-                raise HTTPException(404, "Syllabus source not found in this organization.")
+            source = await _plain_pdf_source(db, org.id, command.source_uuid, lock=True)
         else:
             source = StudySyllabusSource(
                 org_id=org.id, source_uuid=source_uuid, title=command.title, created_by_user_id=actor.id,
@@ -784,7 +921,8 @@ async def upload_syllabus_source(
 
 
 async def read_source_pages(
-    db: AsyncSession, org: Organization, actor: PublicUser, version_uuid: str
+    db: AsyncSession, org: Organization, actor: PublicUser, version_uuid: str, *,
+    page_number: int | None = None,
 ) -> SyllabusSourcePages:
     await require_source_manager(db, org, actor, mode="view")
     version = (await db.execute(select(StudySyllabusSourceVersion).where(
@@ -793,9 +931,24 @@ async def read_source_pages(
     ))).scalar_one_or_none()
     if version is None:
         raise HTTPException(404, "Syllabus source version not found.")
+    pages = version.extracted_pages
+    original_figure_id = None
+    if page_number is not None:
+        pages = [page for page in pages if page["page"] == page_number]
+        if len(pages) != 1:
+            raise HTTPException(404, "The retained PDF page was not found.")
+        if version.package_fingerprint:
+            original_figure_id = next((
+                figure["id"] for figure in version.package_metadata["figures"]
+                if figure["page"] == page_number and figure["kind"] == "page_evidence"
+            ), None)
     return SyllabusSourcePages(
         version_uuid=version.version_uuid,
-        pages=[SyllabusSourcePage(page=int(page["page"]), text=str(page["text"])) for page in version.extracted_pages],
+        pages=[SyllabusSourcePage(
+            page=int(page["page"]), text=str(page["text"]), printed_page=page.get("printed_page"),
+            status=page.get("status"), figure_ids=page.get("figure_ids"),
+            original_figure_id=original_figure_id,
+        ) for page in pages],
     )
 
 
@@ -807,7 +960,7 @@ async def retry_syllabus_index(
     *,
     commit_snapshot: bool = True,
 ) -> SyllabusSourceVersionRead:
-    await require_source_manager(db, org, actor, mode="review")
+    await require_source_manager(db, org, actor, mode="view")
     # Take an unlocked immutable snapshot before invoking the embedding provider.
     # Write locks are acquired only for the short compare-and-replace phase below.
     source_version_query = (
@@ -823,6 +976,9 @@ async def retry_syllabus_index(
     if rows is None:
         raise HTTPException(404, "Syllabus source version not found.")
     source, version = rows
+    mode = ("author" if version.package_fingerprint and version.review_status == "pending_review"
+            and version.uploaded_by_user_id == actor.id else "review")
+    await require_source_manager(db, org, actor, mode=mode)
     reindexing_ready_version = version.ingestion_status == "ready"
     if not reindexing_ready_version:
         if version.ingestion_status != "failed":
@@ -842,6 +998,7 @@ async def retry_syllabus_index(
     storage_reference = version.storage_reference
     content_digest = version.content_sha256
     pages = version.extracted_pages
+    is_package = bool(version.package_fingerprint)
     if commit_snapshot:
         await _end_syllabus_read(db, "Index retry")
 
@@ -857,13 +1014,19 @@ async def retry_syllabus_index(
     if not chunks:
         raise HTTPException(409, _OCR_GUIDANCE)
     if commit_snapshot:
-        await require_source_manager(db, org, actor, mode="review")
-    current_space, _ = embedding_provenance()
+        await require_source_manager(db, org, actor, mode=mode)
+    try:
+        current_space, provenance = embedding_provenance()
+    except (AINotConfiguredError, ImportError, OSError, ValueError):
+        raise HTTPException(409, "A compatible embedding configuration is required to refresh the source index.") from None
+    if is_package and provenance["provider"] != LOCAL_EMBEDDING_PROVIDER:
+        raise HTTPException(409, "Private package indexing requires the configured local embedding provider.")
     old_chunks = (await db.execute(select(
         StudySyllabusChunk.page_number,
         StudySyllabusChunk.chunk_index,
         StudySyllabusChunk.text_sha256,
         StudySyllabusChunk.embedding_space,
+        StudySyllabusChunk.embedding,
     ).where(
         StudySyllabusChunk.org_id == org.id,
         StudySyllabusChunk.source_version_id == version_id,
@@ -871,9 +1034,9 @@ async def retry_syllabus_index(
     expected_positions = {
         (page, index, hashlib.sha256(text.encode()).hexdigest()) for page, index, text in chunks
     }
-    actual_positions = {(int(page), int(index), digest) for page, index, digest, _space in old_chunks}
+    actual_positions = {(int(page), int(index), digest) for page, index, digest, _space, _vector in old_chunks}
     if reindexing_ready_version and actual_positions == expected_positions and all(
-        embedding_space == current_space for _page, _index, _digest, embedding_space in old_chunks
+        embedding_space == current_space for _page, _index, _digest, embedding_space, _vector in old_chunks
     ):
         raise HTTPException(409, "This source already has a complete index for the current embedding model.")
 
@@ -884,14 +1047,15 @@ async def retry_syllabus_index(
         await _end_syllabus_read(db, "Index retry")
     embedding_failed = False
     try:
-        embedding_space, vectors = await _embedding_batch(chunks, reuse=reuse)
+        provider_options = {"local_only": True} if is_package else {}
+        embedding_space, vectors = await _embedding_batch(chunks, reuse=reuse, **provider_options)
     except Exception:
         if reindexing_ready_version:
             raise HTTPException(503, "Replacement indexing failed; the previous complete index remains available.") from None
         embedding_failed = True
 
-    await lock_organization(db, org.id)
-    await require_source_manager(db, org, actor, mode="review")
+    locked_org = await lock_organization(db, org.id)
+    await require_source_manager(db, locked_org, actor, mode=mode)
     current = (await db.execute(
         source_version_query.with_for_update().execution_options(populate_existing=True)
     )).one_or_none()
@@ -978,13 +1142,23 @@ async def review_syllabus_source(
 
     now = datetime.now(UTC)
     if command.decision == "approve":
-        await _active_policy(db, org, StudyPolicyKey.D_16, now)
+        if version.package_fingerprint and (await db.execute(select(_has_newer_source_revision(version)))).scalar_one():
+            raise HTTPException(409, "A newer package revision is staged. Review the latest revision for approval.")
+        if not version.package_fingerprint and (await db.execute(select(_source_has_packages(source)))).scalar_one():
+            raise HTTPException(409, "This source requires a sealed syllabus package for approval.")
+        rights_policy = await _active_policy(db, org, StudyPolicyKey.D_16, now)
         if version.ingestion_status != "ready":
             raise HTTPException(409, "Only fully indexed PDFs can be approved.")
         # The uploader's rights fields are claims only. The independent reviewer
         # supplies the permission evidence that changes the version to permitted.
         if not command.rights_reference:
             raise HTTPException(422, "The independent reviewer must record the permitted-use evidence reference.")
+        if version.package_fingerprint:
+            if not _version_review_blockers(version).ready:
+                raise HTTPException(409, "Resolve page, curriculum and source review gaps in a new package revision.")
+            permissions = _package_permissions(rights_policy.body)
+            if "retrieval" not in permissions.get((version.package_fingerprint, command.rights_reference), ()):
+                raise HTTPException(409, "D-16 must approve retrieval for the exact package and rights evidence.")
         current = (await db.execute(select(StudySyllabusSourceVersion).where(
             StudySyllabusSourceVersion.org_id == org.id,
             StudySyllabusSourceVersion.source_id == source.id,
@@ -1144,12 +1318,22 @@ async def create_syllabus_mapping(
     revision, concept = revision_concept
     if command.page_end < command.page_start or command.page_end > version.page_count:
         raise HTTPException(422, "Mapping page range is outside the PDF.")
+    if version.package_fingerprint:
+        await _require_package_mapping_access(db, org, version, revision, command.page_start, command.page_end)
     if command.evidence_kind == "official" and not _official_mapping_compatible(version, revision):
         raise HTTPException(
             422,
             "Official mappings require a compatible approved syllabus source and matching jurisdiction, grade, subject, language, edition, and cohort. Use supplementary evidence for cross-syllabus reuse.",
         )
     quote = command.evidence_quote.strip()
+    provenance = {}
+    if command.package_candidate_id is not None:
+        from src.services.studytomy.syllabus_package_import import require_package_candidate_evidence
+
+        await require_package_candidate_evidence(
+            org, version, command.package_candidate_id, command.page_start, command.page_end, quote,
+        )
+        provenance = {"package_candidate_id": command.package_candidate_id, "package_fingerprint": version.package_fingerprint}
     pages = {int(row["page"]): str(row["text"]) for row in version.extracted_pages}
     if not any(quote in pages.get(page, "") for page in range(command.page_start, command.page_end + 1)):
         raise HTTPException(422, "The evidence quote must appear verbatim on a mapped PDF page.")
@@ -1177,7 +1361,7 @@ async def create_syllabus_mapping(
         resource_uuid=mapping.mapping_uuid,
         action="studytomy.syllabus.create_mapping",
         reason_code="CURRICULUM_MAPPING_CREATED",
-        after_state={"status": "pending_review", "source_mapping_id": mapping.id},
+        after_state={"status": "pending_review", "source_mapping_id": mapping.id, **provenance},
     )
     return _mapping_read(mapping, version, revision, concept)
 
@@ -1249,6 +1433,8 @@ async def review_syllabus_mapping(
         await _active_policy(db, org, StudyPolicyKey.D_02, datetime.now(UTC))
         if version.review_status != "approved" or revision.status != "published" or concept.archived:
             raise HTTPException(409, "The source or curriculum is no longer eligible for this mapping.")
+        if version.package_fingerprint:
+            await _require_package_mapping_access(db, org, version, revision, mapping.page_start, mapping.page_end)
         if mapping.evidence_kind == "official" and not _official_mapping_compatible(version, revision):
             raise HTTPException(409, "The official mapping no longer matches the source and curriculum metadata.")
         if not _concept_evidence_is_relevant(concept, mapping.evidence_quote):
@@ -1341,12 +1527,167 @@ async def list_syllabus_mappings(
     )
 
 
+async def capture_release_syllabus_citations(
+    db: AsyncSession, org_id: int, binding: dict,
+) -> list[ReleaseSyllabusCitation]:
+    """Capture current approved citations for the exact retained lesson and concept map."""
+    if not binding["activity_concepts"]:
+        return []
+    org = await db.get(Organization, org_id)
+    return [citation for citation, _, _ in await _resolve_current_release_syllabus_citations(db, org, binding)]
+
+
+async def _resolve_current_release_syllabus_citations(
+    db: AsyncSession, org: Organization, binding: dict, *, mapping_uuids: list[str] | None = None,
+) -> list[tuple[ReleaseSyllabusCitation, StudySyllabusSourceVersion, StudyCurriculumRevision]]:
+    activities_by_concept: dict[str, list[str]] = {}
+    for activity_uuid, lesson in binding["activity_concepts"].items():
+        for concept_uuid in lesson["concept_uuids"]:
+            activities_by_concept.setdefault(concept_uuid, []).append(activity_uuid)
+    if not activities_by_concept:
+        return []
+    permissions = await _current_package_permissions(db, org)
+    org_id = org.id
+    query = (
+        select(StudySyllabusConceptMapping, StudySyllabusSourceVersion, StudyCurriculumRevision, StudyConcept)
+        .join(StudySyllabusSourceVersion, StudySyllabusSourceVersion.id == StudySyllabusConceptMapping.source_version_id)
+        .join(StudyCurriculumRevision, StudyCurriculumRevision.id == StudySyllabusConceptMapping.curriculum_revision_id)
+        .join(StudyConcept, StudyConcept.id == StudySyllabusConceptMapping.concept_id)
+        .where(
+            StudySyllabusConceptMapping.org_id == org_id,
+            StudySyllabusConceptMapping.status == "approved",
+            StudyCurriculumRevision.org_id == org_id,
+            StudyCurriculumRevision.id == binding["curriculum_revision_id"],
+            StudyCurriculumRevision.uuid == binding["curriculum_revision_uuid"],
+            StudyCurriculumRevision.status == "published",
+            StudyConcept.org_id == org_id,
+            StudyConcept.uuid.in_(activities_by_concept),
+            StudyConcept.archived.is_(False),
+            StudySyllabusSourceVersion.org_id == org_id,
+            StudySyllabusSourceVersion.ingestion_status == "ready",
+            StudySyllabusSourceVersion.review_status == "approved",
+            StudySyllabusSourceVersion.rights_status == "verified_permitted",
+            _package_retrieval_filter(permissions),
+        ).order_by(StudyConcept.code, StudySyllabusSourceVersion.title, StudySyllabusConceptMapping.page_start,
+                   StudySyllabusConceptMapping.mapping_uuid)
+    )
+    if mapping_uuids is not None:
+        query = query.where(StudySyllabusConceptMapping.mapping_uuid.in_(mapping_uuids))
+    rows = (await db.execute(query)).all()
+    return [
+        (ReleaseSyllabusCitation(
+            mapping_uuid=mapping.mapping_uuid,
+            source_version_uuid=version.version_uuid,
+            source_sha256=version.content_sha256,
+            package_fingerprint=version.package_fingerprint,
+            title=version.title,
+            publisher=version.publisher,
+            syllabus_edition=version.syllabus_edition,
+            concept_uuid=concept.uuid,
+            concept_title=concept.title,
+            activity_uuids=sorted(activities_by_concept[concept.uuid]),
+            page_start=mapping.page_start,
+            page_end=mapping.page_end,
+            evidence_kind=mapping.evidence_kind,
+            evidence_quote=mapping.evidence_quote,
+        ), version, revision)
+        for mapping, version, revision, concept in rows
+        if not version.package_fingerprint or (
+            package_matches_curriculum(version, revision) and _package_mapping_pages(version, mapping.page_start, mapping.page_end)
+        )
+    ]
+
+
+async def _learner_release_syllabus_entries(
+    db: AsyncSession, org: Organization, snapshot: dict, activity_uuid: str, *, mapping_uuid: str | None = None,
+    concept_uuid: str | None = None,
+) -> list[tuple[LearnerSyllabusCitation, StudySyllabusSourceVersion, ActivitySyllabusPageImage | None]]:
+    records = snapshot.get("syllabus_citations")
+    binding = snapshot.get("curriculum_binding")
+    if not isinstance(records, list) or not isinstance(binding, dict):
+        return []
+    retained = {}
+    for row in records:
+        if not isinstance(row, dict) or (mapping_uuid is not None and row.get("mapping_uuid") != mapping_uuid):
+            continue
+        try:
+            citation = ReleaseSyllabusCitation.model_validate(row)
+        except ValidationError:
+            continue
+        if activity_uuid in citation.activity_uuids and (concept_uuid is None or citation.concept_uuid == concept_uuid):
+            retained[citation.mapping_uuid] = citation
+    if not retained:
+        return []
+    current = await _resolve_current_release_syllabus_citations(
+        db, org, binding, mapping_uuids=list(retained),
+    )
+    permissions = await _current_package_permissions(db, org) if any(version.package_fingerprint for _, version, _ in current) else {}
+    result = []
+    for citation, version, revision in current:
+        if citation != retained[citation.mapping_uuid]:
+            continue
+        original = _activity_syllabus_page_image(citation.page_start, citation.page_end, citation.evidence_quote, version, revision)
+        projection = LearnerSyllabusCitation.model_validate(citation, from_attributes=True)
+        projection.pdf_available = not version.package_fingerprint or _package_can_open_original(version, permissions)
+        if original is not None:
+            projection.original_page = original.page
+        result.append((projection, version, original))
+    return result
+
+
+async def learner_release_syllabus_citations(
+    db: AsyncSession, org: Organization, snapshot: dict, activity_uuid: str,
+) -> list[LearnerSyllabusCitation]:
+    return [citation for citation, _, _ in await _learner_release_syllabus_entries(db, org, snapshot, activity_uuid)]
+
+
+async def guidance_release_syllabus_citations(
+    db: AsyncSession, org: Organization, snapshot: dict, activity_uuid: str, concept_uuid: str,
+    approved_versions: list[str],
+) -> tuple[LearnerSyllabusCitation, ...]:
+    entries = await _learner_release_syllabus_entries(db, org, snapshot, activity_uuid, concept_uuid=concept_uuid)
+    if not entries:
+        return ()
+    permissions = await _current_package_permissions(db, org)
+    return tuple(
+        citation for citation, version, _ in entries
+        if version.package_fingerprint and version.version_uuid in approved_versions
+        and {"retrieval", "external_model"} <= permissions.get(_package_key(version), frozenset())
+        and 16 <= len(citation.evidence_quote) <= 1000
+    )[:3]
+
+
+async def read_learner_release_syllabus_page(
+    db: AsyncSession, org: Organization, snapshot: dict, activity_uuid: str, mapping_uuid: str,
+) -> bytes:
+    for _, version, original in await _learner_release_syllabus_entries(
+        db, org, snapshot, activity_uuid, mapping_uuid=mapping_uuid,
+    ):
+        if original is not None:
+            figure = next(item for item in _source_figures(version, original.page) if item["id"] == original.figure_id)
+            return await read_package_figure_asset(version, figure)
+    raise HTTPException(404, "Syllabus page unavailable.", headers={"Cache-Control": "private, no-store"})
+
+
+async def read_learner_release_syllabus_pdf(
+    db: AsyncSession, org: Organization, snapshot: dict, activity_uuid: str, mapping_uuid: str,
+) -> tuple[bytes, str]:
+    for citation, version, _ in await _learner_release_syllabus_entries(
+        db, org, snapshot, activity_uuid, mapping_uuid=mapping_uuid,
+    ):
+        if citation.pdf_available:
+            return await _read_verified_syllabus_pdf(version)
+    raise HTTPException(404, "Syllabus PDF unavailable.", headers={"Cache-Control": "private, no-store"})
+
+
 async def list_activity_syllabus_sources(
     request: Request,
     db: AsyncSession,
     org: Organization,
     actor: PublicUser,
     activity_uuid: str,
+    *,
+    activity_version: int | None = None,
 ) -> list[ActivitySyllabusSourceRead]:
     """Expose only approved source evidence linked through current curriculum activity maps."""
     from src.services.courses.activities.access import verify_activity_reader_access_by_uuid
@@ -1357,7 +1698,10 @@ async def list_activity_syllabus_sources(
     )
     if course.org_id != org.id:
         raise HTTPException(404, "Activity not found.")
+    if activity_version is not None and activity.current_version != activity_version:
+        raise HTTPException(409, "The lesson has changed. Reload the editor to see its current syllabus evidence.")
     digest = curriculum_activity_digest(activity)
+    permissions = await _current_package_permissions(db, org)
     rows = (await db.execute(
         select(
             StudySyllabusConceptMapping,
@@ -1388,6 +1732,7 @@ async def list_activity_syllabus_sources(
             StudySyllabusSourceVersion.ingestion_status == "ready",
             StudySyllabusSourceVersion.review_status == "approved",
             StudySyllabusSourceVersion.rights_status == "verified_permitted",
+            _package_retrieval_filter(permissions),
             StudyCurriculumRevision.org_id == org.id,
             StudyCurriculumRevision.status == "published",
         )
@@ -1396,6 +1741,7 @@ async def list_activity_syllabus_sources(
     )).all()
     return [
         ActivitySyllabusSourceRead(
+            mapping_uuid=mapping.mapping_uuid,
             source_uuid=source.source_uuid,
             version_uuid=version.version_uuid,
             title=version.title,
@@ -1407,13 +1753,31 @@ async def list_activity_syllabus_sources(
             evidence_kind=mapping.evidence_kind,
             evidence_quote=mapping.evidence_quote,
             curriculum_label=f"{revision.subject} · {revision.level} · {revision.curriculum_key} v{revision.revision}",
-            pdf_url=(
-                f"/api/v1/studytomy/orgs/{org.org_uuid}/syllabus-sources/"
-                f"{version.version_uuid}/pdf#page={mapping.page_start}"
+            pdf_url=_source_pdf_url(org, version, mapping.page_start, permissions),
+            cited_page_image=_activity_syllabus_page_image(
+                mapping.page_start, mapping.page_end, mapping.evidence_quote, version, revision,
             ),
         )
         for mapping, version, source, revision in rows
+        if not version.package_fingerprint or (
+            package_matches_curriculum(version, revision) and _package_mapping_pages(version, mapping.page_start, mapping.page_end)
+        )
     ]
+
+
+def _activity_syllabus_page_image(
+    page_start: int, page_end: int, quote: str, version: StudySyllabusSourceVersion, revision: StudyCurriculumRevision,
+) -> ActivitySyllabusPageImage | None:
+    if not version.package_fingerprint:
+        return None
+    for row in version.extracted_pages[page_start - 1:page_end]:
+        if quote not in row["text"]:
+            continue
+        page = row["page"]
+        figure = next((figure for figure in _source_figures(version, page) if figure["kind"] == "page_evidence"), None)
+        if figure is not None:
+            return ActivitySyllabusPageImage(page=page, figure_id=figure["id"], curriculum_uuid=revision.uuid)
+    return None
 
 
 async def read_syllabus_pdf(
@@ -1436,17 +1800,82 @@ async def read_syllabus_pdf(
     if row is None:
         raise HTTPException(404, "Syllabus source version not found.")
     version, source = row
-    if version.review_status != "approved" or version.rights_status != "verified_permitted":
+    is_approved = version.review_status == "approved" and version.rights_status == "verified_permitted"
+    if is_approved and version.package_fingerprint:
+        permissions = await _current_package_permissions(db, org)
+        is_approved = _package_can_open_original(version, permissions)
+    if not is_approved:
         try:
             await require_source_manager(db, org, actor, mode="view")
         except HTTPException:
             raise HTTPException(404, "Syllabus source version not found.") from None
+    return await _read_verified_syllabus_pdf(version)
+
+
+async def _read_verified_syllabus_pdf(version: StudySyllabusSourceVersion) -> tuple[bytes, str]:
     content = await asyncio.to_thread(read_file_content, version.storage_reference)
     if not content:
         raise HTTPException(404, "Privately stored syllabus PDF not found.")
     if hashlib.sha256(content).hexdigest() != version.content_sha256:
         raise HTTPException(409, "The stored PDF failed its source-version integrity check.")
     return content, _clean_filename(version.original_filename)
+
+
+def _version_review_blockers(version: StudySyllabusSourceVersion) -> PackageReviewBlockers:
+    return package_review_blockers(
+        version.package_metadata["manifest"],
+        pages_for_review=sum(page.get("status") == "review_required" for page in version.extracted_pages),
+        unresolved_issues=version.package_metadata.get("unresolved_issues", 1),
+    )
+
+
+def _package_key(version: StudySyllabusSourceVersion) -> tuple[str, str]:
+    return (version.package_fingerprint or "", version.rights_reference)
+
+
+def _package_permissions(policy_body: dict) -> dict[tuple[str, str], frozenset[str]]:
+    approvals = StudyPolicyBody.model_validate(policy_body).specified_value("review_approvals")
+    entries = approvals.get("syllabus_packages") if isinstance(approvals, dict) else None
+    permissions = {}
+    if isinstance(entries, list):
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            fingerprint, reference, uses = (entry.get(key) for key in ("fingerprint", "rights_reference", "allowed_uses"))
+            if (isinstance(fingerprint, str) and re.fullmatch(r"[a-f0-9]{64}", fingerprint)
+                    and isinstance(reference, str) and 1 <= len(reference) <= 500
+                    and isinstance(uses, list) and all(isinstance(use, str) for use in uses)):
+                key = (fingerprint, reference)
+                permissions[key] = frozenset(uses) if key not in permissions else frozenset()
+    return permissions
+
+
+async def _current_package_permissions(db: AsyncSession, org: Organization) -> dict[tuple[str, str], frozenset[str]]:
+    try:
+        policy = await _active_policy(db, org, StudyPolicyKey.D_16, datetime.now(UTC))
+        return _package_permissions(policy.body)
+    except (HTTPException, ValueError):
+        return {}
+
+
+def _package_retrieval_filter(permissions: dict[tuple[str, str], frozenset[str]]):
+    unrestricted = StudySyllabusSourceVersion.package_fingerprint.is_(None)
+    allowed = [key for key, uses in permissions.items() if "retrieval" in uses]
+    if not allowed:
+        return unrestricted
+    return or_(unrestricted, tuple_(StudySyllabusSourceVersion.package_fingerprint,
+                                   StudySyllabusSourceVersion.rights_reference).in_(allowed))
+
+
+def _package_can_open_original(version: StudySyllabusSourceVersion, permissions: dict) -> bool:
+    return ({"retrieval", "publication"} <= permissions.get(_package_key(version), frozenset())
+            and all(page.get("status") != "restricted" for page in version.extracted_pages))
+
+
+def _source_pdf_url(org: Organization, version: StudySyllabusSourceVersion, page: int, permissions: dict) -> str | None:
+    if version.package_fingerprint and not _package_can_open_original(version, permissions):
+        return None
+    return f"/api/v1/studytomy/orgs/{org.org_uuid}/syllabus-sources/{version.version_uuid}/pdf#page={page}"
 
 
 async def _published_curriculum(
@@ -1464,17 +1893,54 @@ async def _published_curriculum(
     return revision
 
 
-class _ExplorationApproval(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
+def package_matches_curriculum(version: StudySyllabusSourceVersion, revision: StudyCurriculumRevision) -> bool:
+    from src.services.studytomy.adaptive_curriculum import curriculum_is_effective_on
 
-    supervision: Literal["independent"]
-    curriculum_uuid: Annotated[str, StringConstraints(min_length=1, max_length=64)]
-    source_version_uuids: Annotated[list[str], Field(min_length=1, max_length=100)]
-    max_requests_per_day: Annotated[int, Field(ge=1, le=1000)]
-    provider: Annotated[str, StringConstraints(min_length=1, max_length=32)]
-    model: Annotated[str, StringConstraints(min_length=1, max_length=120)]
-    base_url: Annotated[str, StringConstraints(min_length=1, max_length=300)] | None = None
-    embedding_space: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+    programme = _programme_metadata(revision)
+    manifest = version.package_metadata["manifest"]
+    expected = {"exam_board": programme.get("authority"), "jurisdiction": revision.jurisdiction,
+                "subject": revision.subject, "language": revision.language,
+                "syllabus_edition": programme.get("syllabus_edition"), "effective_cohort": programme.get("effective_cohort")}
+    return (curriculum_is_effective_on(programme, datetime.now(UTC).date())
+            and _grade_key(version.grade) == _grade_key(revision.level)
+            and all(value and _metadata_key(value) == _metadata_key(manifest.get(key)) for key, value in expected.items()))
+
+
+def _package_mapping_pages(version: StudySyllabusSourceVersion, first: int, last: int) -> bool:
+    return 1 <= first <= last <= len(version.extracted_pages) and all(
+        page.get("status") in {"native_text", "ocr_text", "reviewed_text"} for page in version.extracted_pages[first - 1:last]
+    )
+
+
+async def _require_package_mapping_access(
+    db: AsyncSession, org: Organization, version: StudySyllabusSourceVersion,
+    revision: StudyCurriculumRevision, first: int, last: int,
+) -> None:
+    permissions = await _current_package_permissions(db, org)
+    if "retrieval" not in permissions.get(_package_key(version), ()) or not package_matches_curriculum(version, revision):
+        raise HTTPException(409, "This package lacks current retrieval permission for the selected curriculum.")
+    if not _package_mapping_pages(version, first, last):
+        raise HTTPException(422, "The selected range includes a page unavailable for learner retrieval.")
+
+
+async def read_package_figure_asset(version: StudySyllabusSourceVersion, figure: dict, *, limit: int | None = None) -> bytes:
+    descriptor = next((item for item in version.package_metadata["manifest"]["files"] if item["path"] == figure["path"]), None)
+    if descriptor is None or (limit is not None and descriptor["size_bytes"] > limit):
+        raise HTTPException(409, "Package figure is unavailable at the required size.")
+    path = version.storage_reference.removesuffix(".pdf") + "/" + figure["path"]
+    data = await asyncio.to_thread(read_file_content, path)
+    if not data or hashlib.sha256(data).hexdigest() != descriptor["sha256"]:
+        raise HTTPException(409, "Package figure failed its integrity check.")
+    return data
+
+
+def _source_figures(version: StudySyllabusSourceVersion, page: int) -> list[dict]:
+    if not version.package_fingerprint:
+        return []
+    row = version.extracted_pages[page - 1]
+    if row.get("status") in {"excluded", "restricted", "review_required"}:
+        return []
+    return [figure for figure in version.package_metadata["figures"] if figure["id"] in row["figure_ids"]]
 
 
 def _consume_exploration_allowance(org_id: int, user_id: int, limit: int) -> bool:
@@ -1524,24 +1990,9 @@ async def _current_ai_consent(
             db, org, profile, StudyConsentPurpose.AI_ASSISTANCE, "syllabus_exploration", now=now
         ):
             return False, "Current syllabus-exploration consent is unavailable. Showing approved source excerpts only."
-        policy = StudyPolicyBody.model_validate(policies[StudyPolicyKey.D_10].body)
-
-        def rule(area: str):
-            value = policy.specified_value(area)
-            return value.get("syllabus_exploration") if isinstance(value, dict) else None
-
-        materials, review = rule("materials"), rule("review")
-        if (
-            not isinstance(materials, dict)
-            or set(materials) != {"curriculum_uuid", "source_version_uuids"}
-            or not isinstance(review, dict)
-            or not set(review).issubset({"provider", "model", "base_url", "embedding_space"})
-        ):
+        approval = syllabus_exploration_approval(StudyPolicyBody.model_validate(policies[StudyPolicyKey.D_10].body))
+        if approval is None:
             raise ValueError("Missing syllabus exploration policy")
-        approval = _ExplorationApproval.model_validate({
-            **materials, **review, "supervision": rule("supervision"),
-            "max_requests_per_day": rule("usage_limits"),
-        })
         if (
             command.search_scope != "selected_syllabus"
             or command.selected_curriculum_uuid != approval.curriculum_uuid
@@ -1587,6 +2038,24 @@ async def _current_ai_consent(
     return True, None
 
 
+def syllabus_source_scope(curriculum: StudyCurriculumRevision) -> list | None:
+    metadata = _programme_metadata(curriculum)
+    if not curriculum.jurisdiction or not metadata.get("syllabus_edition") or not metadata.get("effective_cohort"):
+        return None
+    version = StudySyllabusSourceVersion
+    return [
+        func.lower(func.trim(version.jurisdiction)) == _metadata_key(curriculum.jurisdiction),
+        func.lower(func.trim(version.subject)) == _metadata_key(curriculum.subject),
+        func.lower(func.trim(version.language)) == _metadata_key(curriculum.language),
+        func.lower(func.trim(version.syllabus_edition)) == _metadata_key(metadata.get("syllabus_edition")),
+        func.lower(func.trim(version.effective_cohort)) == _metadata_key(metadata.get("effective_cohort")),
+        func.replace(func.replace(func.lower(func.trim(version.grade)), "grade", ""), " ", "") == _grade_key(curriculum.level),
+        or_(version.package_fingerprint.is_(None),
+            func.lower(func.trim(version.package_metadata["manifest"]["exam_board"].as_string()))
+            == _metadata_key(metadata.get("authority"))),
+    ]
+
+
 async def _retrieve(
     db: AsyncSession,
     org: Organization,
@@ -1601,6 +2070,11 @@ async def _retrieve(
     distinctive_alias_terms = _topic_alias_terms(search_text)
     if not terms:
         return []
+    from src.services.studytomy.adaptive_curriculum import curriculum_is_effective_on
+
+    exact_syllabus = (selected is not None and command.search_scope == "selected_syllabus"
+                      and curriculum_is_effective_on(_programme_metadata(selected), datetime.now(UTC).date()))
+    package_rights = await _current_package_permissions(db, org) if exact_syllabus else {}
     base = [
         StudySyllabusChunk.org_id == org.id,
         StudySyllabusSourceVersion.org_id == org.id,
@@ -1610,21 +2084,15 @@ async def _retrieve(
         StudySyllabusSourceVersion.ingestion_status == "ready",
         StudySyllabusSourceVersion.review_status == "approved",
         StudySyllabusSourceVersion.rights_status == "verified_permitted",
+        _package_retrieval_filter(package_rights),
     ]
     if command.search_scope == "selected_syllabus":
         if selected is None:
             raise HTTPException(422, "Select a published syllabus before searching within it.")
-        metadata = _programme_metadata(selected)
-        if not selected.jurisdiction or not metadata.get("syllabus_edition") or not metadata.get("effective_cohort"):
+        scope = syllabus_source_scope(selected)
+        if scope is None:
             raise HTTPException(409, "This curriculum does not have verified jurisdiction, edition, and cohort metadata for a syllabus-only search. Choose all approved resources instead.")
-        base.extend([
-            func.lower(func.trim(StudySyllabusSourceVersion.jurisdiction)) == _metadata_key(selected.jurisdiction),
-            func.lower(func.trim(StudySyllabusSourceVersion.subject)) == _metadata_key(selected.subject),
-            func.lower(func.trim(StudySyllabusSourceVersion.language)) == _metadata_key(selected.language),
-            func.lower(func.trim(StudySyllabusSourceVersion.syllabus_edition)) == _metadata_key(metadata.get("syllabus_edition")),
-            func.lower(func.trim(StudySyllabusSourceVersion.effective_cohort)) == _metadata_key(metadata.get("effective_cohort")),
-            func.replace(func.replace(func.lower(func.trim(StudySyllabusSourceVersion.grade)), "grade", ""), " ", "") == _grade_key(selected.level),
-        ])
+        base.extend(scope)
     elif command.search_scope == "selected_subject":
         if selected is None:
             raise HTTPException(422, "Select a curriculum context before searching its subject across grades.")
@@ -2241,6 +2709,8 @@ async def _answer(
     candidates: list[dict],
     language: str,
     grade: str | None,
+    *,
+    include_visuals: bool = False,
 ) -> tuple[list[ExploreAnswerBlock] | None, str | None]:
     if not candidates:
         return None, None
@@ -2257,6 +2727,30 @@ async def _answer(
         {"reference": index, "page": row["chunk"].page_number, "text": row["chunk"].chunk_text}
         for index, row in enumerate(candidates, 1)
     ]
+    visual_parts = []
+    seen_figures = set()
+    if include_visuals:
+        for excerpt, row in zip(excerpts, candidates, strict=True):
+            version = row["version"]
+            figures = _source_figures(version, excerpt["page"])
+            if not figures:
+                continue
+            figure = figures[0]
+            key = (version.version_uuid, figure["id"])
+            if key in seen_figures:
+                continue
+            try:
+                content = await read_package_figure_asset(version, figure, limit=2 * 1024 * 1024)
+            except HTTPException:
+                continue
+            seen_figures.add(key)
+            visual_parts.extend([f"Original figure {figure['id']} for source reference {excerpt['reference']}.",
+                                 BinaryContent(data=content, media_type="image/jpeg")])
+            if len(seen_figures) >= 2:
+                break
+    warning = "No verified source image was available. Use the cited text for this answer." if include_visuals and not visual_parts else None
+    prompt = json.dumps({"previous_question_context": context_question, "question": query, "authorized_excerpts": excerpts},
+                        ensure_ascii=False)
     try:
         await _end_syllabus_read(db, "Syllabus answer generation")
         proposal = await generate(
@@ -2272,20 +2766,18 @@ async def _answer(
                 "Keep every claim directly relevant to the learner's question. Paraphrase only when the quoted words support every fact; an example or term definition is optional and must be directly supported. "
                 "Return zero claims when the excerpts do not directly contain evidence that answers the question. "
                 "Do not add a separate summary, unsupported examples, learning questions, or curriculum claims. "
-                "Do not invent syllabus inclusion, definitions, facts, references, or page numbers."
+                "Do not invent syllabus inclusion, definitions, facts, references, or page numbers. "
+                "When images are attached, use them as source evidence alongside their corresponding excerpts. "
+                "Abstain from interpreting a visual relationship when the authorized evidence does not verify it."
             ),
-            user_prompt=json.dumps({
-                "previous_question_context": context_question,
-                "question": query,
-                "authorized_excerpts": excerpts,
-            }, ensure_ascii=False),
+            user_prompt=[prompt, *visual_parts] if visual_parts else prompt,
         )
         proposal = _GeneratedAnswer.model_validate(proposal)
         question_context = " ".join(part for part in (context_question, query) if part)
         blocks = _validate_generated_claims(proposal, candidates, question_context)
         if not blocks:
-            return [], None
-        return blocks, None
+            return [], warning
+        return blocks, warning
     except asyncio.CancelledError:
         _refund_reserved_syllabus_credit(org.id)
         raise
@@ -2352,8 +2844,16 @@ async def explore_topic(
             ai_unavailable_reason=ai_reason,
         )
     answer_reason = None
+    has_packages = any(row["version"].package_fingerprint for row in source_rows)
+    permissions = await _current_package_permissions(db, org) if has_packages else {}
     if ai_allowed:
         ai_allowed, ai_reason = await _current_ai_consent(db, org, actor, command)
+    if ai_allowed and any(
+        row["version"].package_fingerprint and not {"retrieval", "external_model"} <= permissions.get(
+            _package_key(row["version"]), frozenset()
+        ) for row in source_rows
+    ):
+        ai_allowed, ai_reason = False, "The source's current rights allow approved excerpts only."
     if ai_allowed:
         blocks, answer_reason = await _answer(
             db,
@@ -2364,6 +2864,7 @@ async def explore_topic(
             source_rows,
             command.language or (selected.language if selected else "en"),
             command.grade or (selected.level if selected else source_rows[0]["version"].grade),
+            **({"include_visuals": True} if command.include_visuals else {}),
         )
     else:
         blocks = None
@@ -2377,7 +2878,21 @@ async def explore_topic(
             blocks = None
             ai_reason = current_reason
     # Recheck after retrieval/provider work so revoked sources never leave the service.
-    current_version_ids = await _eligible_topic_source_ids(db, org.id, source_rows)
+    if has_packages:
+        permissions = await _current_package_permissions(db, org)
+        if blocks and any(row["version"].package_fingerprint and "external_model" not in permissions.get(
+            _package_key(row["version"]), ()
+        ) for row in source_rows):
+            blocks = None
+            ai_reason = "The source's model-processing permission changed while answering."
+    current_version_ids = set((await db.execute(select(StudySyllabusSourceVersion.id).where(
+        StudySyllabusSourceVersion.org_id == org.id,
+        StudySyllabusSourceVersion.id.in_({int(row["version"].id) for row in source_rows}),
+        StudySyllabusSourceVersion.ingestion_status == "ready",
+        StudySyllabusSourceVersion.review_status == "approved",
+        StudySyllabusSourceVersion.rights_status == "verified_permitted",
+        _package_retrieval_filter(permissions),
+    ))).scalars().all())
     eligible_rows = [
         (reference, row)
         for reference, row in enumerate(source_rows, 1)
@@ -2431,7 +2946,14 @@ async def explore_topic(
             syllabus_edition=row["version"].syllabus_edition,
             page=row["chunk"].page_number,
             excerpt=row["chunk"].chunk_text,
-            pdf_url=f"/api/v1/studytomy/orgs/{org.org_uuid}/syllabus-sources/{row['version'].version_uuid}/pdf#page={row['chunk'].page_number}",
+            pdf_url=_source_pdf_url(org, row["version"], row["chunk"].page_number, permissions),
+            printed_page=(row["version"].extracted_pages[row["chunk"].page_number - 1].get("printed_page")
+                          if row["version"].package_fingerprint else None),
+            figures=[ExploreCitationFigure(
+                id=figure["id"], alt_text=figure["alt_text"],
+                url=(f"/api/v1/studytomy/orgs/{org.org_uuid}/syllabus-sources/{row['version'].version_uuid}"
+                     f"/figures/{figure['id']}?curriculum_uuid={selected.uuid}"),
+            ) for figure in _source_figures(row["version"], row["chunk"].page_number)[:3]] if selected else [],
             coverage=per_chunk.get((int(row["version"].id), int(row["chunk"].id)), "unverified"),
         )
         for reference, row in shown_rows
