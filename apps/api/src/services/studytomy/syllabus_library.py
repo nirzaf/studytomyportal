@@ -584,10 +584,10 @@ async def list_source_versions(
     )
 
 
-async def _end_syllabus_upload_read(db: AsyncSession) -> None:
+async def _end_syllabus_read(db: AsyncSession, operation: str) -> None:
     """Release the request's read-only snapshot before external work."""
     if db.new or db.dirty or db.deleted:
-        raise HTTPException(409, "Syllabus upload requires a session without unrelated pending writes.")
+        raise HTTPException(409, f"{operation} requires a session without unrelated pending writes.")
     await db.commit()
 
 
@@ -602,7 +602,7 @@ async def upload_syllabus_source(
 ) -> SyllabusSourceVersionRead:
     await require_source_manager(db, org, actor)
     if release_read_transactions:
-        await _end_syllabus_upload_read(db)
+        await _end_syllabus_read(db, "Syllabus upload")
     data, pages, error_code, error_message = await asyncio.to_thread(_extract_pdf, file)
     digest = hashlib.sha256(data).hexdigest()
     chunks = await asyncio.to_thread(_indexable_chunks, pages) if error_code is None else []
@@ -634,7 +634,7 @@ async def upload_syllabus_source(
         reuse = await _reusable_syllabus_vectors(db, org_id=org.id, source_id=source_id, chunks=chunks)
     if chunks:
         if release_read_transactions:
-            await _end_syllabus_upload_read(db)
+            await _end_syllabus_read(db, "Syllabus upload")
         try:
             embedding_space, vectors = await _embedding_batch(chunks, reuse=reuse)
         except Exception:
@@ -775,7 +775,7 @@ async def retry_syllabus_index(
     await require_source_manager(db, org, actor, mode="review")
     # Take an unlocked immutable snapshot before invoking the embedding provider.
     # Write locks are acquired only for the short compare-and-replace phase below.
-    rows = (await db.execute(
+    source_version_query = (
         select(StudySyllabusSource, StudySyllabusSourceVersion)
         .join(StudySyllabusSourceVersion, StudySyllabusSourceVersion.source_id == StudySyllabusSource.id)
         .where(
@@ -783,7 +783,8 @@ async def retry_syllabus_index(
             StudySyllabusSourceVersion.org_id == org.id,
             StudySyllabusSourceVersion.version_uuid == version_uuid,
         )
-    )).one_or_none()
+    )
+    rows = (await db.execute(source_version_query)).one_or_none()
     if rows is None:
         raise HTTPException(404, "Syllabus source version not found.")
     source, version = rows
@@ -802,17 +803,26 @@ async def retry_syllabus_index(
         version.ingestion_attempts, version.content_sha256, version.review_status,
     )
 
-    pdf = await asyncio.to_thread(read_file_content, version.storage_reference)
+    source_id, version_id = source.id, version.id
+    storage_reference = version.storage_reference
+    content_digest = version.content_sha256
+    pages = version.extracted_pages
+    if commit_snapshot:
+        await _end_syllabus_read(db, "Index retry")
+
+    pdf = await asyncio.to_thread(read_file_content, storage_reference)
     if not pdf:
         raise HTTPException(503, "The privately stored PDF is unavailable.")
-    if hashlib.sha256(pdf).hexdigest() != version.content_sha256:
+    if hashlib.sha256(pdf).hexdigest() != content_digest:
         raise HTTPException(409, "The stored PDF hash no longer matches this immutable source version.")
 
     # Extraction and page provenance are immutable. Reindex the exact accepted
     # text snapshot instead of reparsing the blob and rewriting source identity.
-    chunks = _indexable_chunks(version.extracted_pages)
+    chunks = await asyncio.to_thread(_indexable_chunks, pages)
     if not chunks:
         raise HTTPException(409, _OCR_GUIDANCE)
+    if commit_snapshot:
+        await require_source_manager(db, org, actor, mode="review")
     current_space, _ = embedding_provenance()
     old_chunks = (await db.execute(select(
         StudySyllabusChunk.page_number,
@@ -821,7 +831,7 @@ async def retry_syllabus_index(
         StudySyllabusChunk.embedding_space,
     ).where(
         StudySyllabusChunk.org_id == org.id,
-        StudySyllabusChunk.source_version_id == version.id,
+        StudySyllabusChunk.source_version_id == version_id,
     ))).all()
     expected_positions = {
         (page, index, hashlib.sha256(text.encode()).hexdigest()) for page, index, text in chunks
@@ -833,60 +843,36 @@ async def retry_syllabus_index(
         raise HTTPException(409, "This source already has a complete index for the current embedding model.")
 
     reuse = await _reusable_syllabus_vectors(
-        db, org_id=org.id, source_id=source.id, current_version_id=version.id, chunks=chunks,
+        db, org_id=org.id, source_id=source_id, current_version_id=version_id, chunks=chunks,
     )
     if commit_snapshot:
-        # The endpoint has made no writes at this point. End the read transaction
-        # before awaiting a provider so it holds no database locks during embedding.
-        if db.new or db.dirty or db.deleted:
-            raise HTTPException(409, "Index retry requires a session without unrelated pending writes.")
-        await db.commit()
+        await _end_syllabus_read(db, "Index retry")
+    embedding_failed = False
     try:
         embedding_space, vectors = await _embedding_batch(chunks, reuse=reuse)
     except Exception:
         if reindexing_ready_version:
             raise HTTPException(503, "Replacement indexing failed; the previous complete index remains available.") from None
-        await lock_organization(db, org.id)
-        current = (await db.execute(
-            select(StudySyllabusSource, StudySyllabusSourceVersion)
-            .join(StudySyllabusSourceVersion, StudySyllabusSourceVersion.source_id == StudySyllabusSource.id)
-            .where(
-                StudySyllabusSource.org_id == org.id,
-                StudySyllabusSourceVersion.org_id == org.id,
-                StudySyllabusSourceVersion.version_uuid == version_uuid,
-            )
-            .with_for_update()
-            .execution_options(populate_existing=True)
-        )).one_or_none()
-        if current is None:
-            raise HTTPException(404, "Syllabus source version not found.")
-        source, version = current
-        if not _same_syllabus_index_snapshot(version, snapshot):
-            raise HTTPException(409, "The source changed while indexing. Refresh its status before retrying.")
-        version.ingestion_attempts += 1
-        version.ingestion_error_code = "embedding_failed"
-        version.ingestion_error_message = _INDEX_FAILURE
-        version.updated_at = datetime.now(UTC)
-        await db.flush()
-        return _read_version(source, version)
+        embedding_failed = True
 
     await lock_organization(db, org.id)
+    await require_source_manager(db, org, actor, mode="review")
     current = (await db.execute(
-        select(StudySyllabusSource, StudySyllabusSourceVersion)
-        .join(StudySyllabusSourceVersion, StudySyllabusSourceVersion.source_id == StudySyllabusSource.id)
-        .where(
-            StudySyllabusSource.org_id == org.id,
-            StudySyllabusSourceVersion.org_id == org.id,
-            StudySyllabusSourceVersion.version_uuid == version_uuid,
-        )
-        .with_for_update()
-        .execution_options(populate_existing=True)
+        source_version_query.with_for_update().execution_options(populate_existing=True)
     )).one_or_none()
     if current is None:
         raise HTTPException(404, "Syllabus source version not found.")
     source, version = current
     if not _same_syllabus_index_snapshot(version, snapshot):
         raise HTTPException(409, "The source changed while indexing. Refresh its status before retrying.")
+
+    if embedding_failed:
+        version.ingestion_attempts += 1
+        version.ingestion_error_code = "embedding_failed"
+        version.ingestion_error_message = _INDEX_FAILURE
+        version.updated_at = datetime.now(UTC)
+        await db.flush()
+        return _read_version(source, version)
 
     await db.execute(
         StudySyllabusChunk.__table__.delete().where(

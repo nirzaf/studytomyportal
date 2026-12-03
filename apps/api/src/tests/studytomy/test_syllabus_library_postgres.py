@@ -1,3 +1,4 @@
+import asyncio
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from io import BytesIO
@@ -428,18 +429,44 @@ async def test_topic_retrieval_evaluation_covers_paraphrases_scopes_codes_and_no
         pass
 
 
+async def _seed_source_review_decisions(db, org, creator_id, reviewer_owner, now):
+    responsibility = StudyOwnerFunction.EDUCATION.value
+    # Synthetic decisions in the disposable test database.
+    for key in (
+        StudyPolicyKey.D_02, StudyPolicyKey.D_10,
+        StudyPolicyKey.D_15, StudyPolicyKey.D_16,
+    ):
+        policy = StudyPolicyVersion(
+            org_id=org.id, policy_key=key.value, scope_uuid=org.org_uuid,
+            status=StudyPolicyStatus.APPROVED.value,
+            evidence_reference=f"TEST only {key.value}",
+            effective_from=now - timedelta(minutes=1), effective_to=now + timedelta(hours=1),
+            created_by_user_id=creator_id, approved_by_user_id=reviewer_owner.user_id, approved_at=now,
+            body={"decision_items": {
+                area: {
+                    "state": "not_applicable", "rationale": "Not a live policy decision.",
+                    "evidence_reference": f"TEST-{key.value}-{area}",
+                }
+                for area in POLICY_REQUIRED_DECISION_AREAS[key]
+            }},
+        )
+        db.add(policy)
+        await db.flush()
+        db.add(StudyPolicyApproval(
+            org_id=org.id, policy_version_id=policy.id, owner_assignment_id=reviewer_owner.id,
+            responsibility=responsibility, approver_user_id=reviewer_owner.user_id,
+            evidence_reference=f"TEST {key.value} decision", rationale="Synthetic fixture only",
+            approved_at=now,
+        ))
+    await db.flush()
+
+
 @pytest.mark.studytomy_postgres
-async def test_reindex_releases_read_transaction_before_embedding_provider(
-    postgres_session_factory, postgres_test_rows, monkeypatch,
+@pytest.mark.parametrize("revocation", ["none", "storage", "provider", "provider_failure"])
+async def test_reindex_releases_storage_and_provider_connections_and_rechecks_access(
+    postgres_session_factory, postgres_test_rows, monkeypatch, revocation,
 ):
     now = datetime.now(UTC)
-    org = Organization(
-        id=postgres_test_rows.org_id,
-        name="Synthetic",
-        slug="synthetic",
-        org_uuid="synthetic",
-        email="synthetic@example.invalid",
-    )
     pdf = make_pdf(["The atomic number is the number of protons in an atom."])
     source_uuid = f"syllabus_{uuid4()}"
     version_uuid = f"syllabus_version_{uuid4()}"
@@ -448,10 +475,11 @@ async def test_reindex_releases_read_transaction_before_embedding_provider(
         org_id=postgres_test_rows.org_id,
         role_type=RoleTypeEnum.TYPE_ORGANIZATION,
         role_uuid=f"syllabus_reindex_{uuid4()}",
-        rights={"courses": {"action_update": True}},
+        rights={"studytomy": {"content_release_review": True}},
     )
     async with postgres_session_factory() as setup_db:
         user = await setup_db.get(User, postgres_test_rows.user_id)
+        org = await setup_db.get(Organization, postgres_test_rows.org_id)
         setup_db.add(role)
         await setup_db.flush()
         setup_db.add(UserOrganization(
@@ -461,6 +489,21 @@ async def test_reindex_releases_read_transaction_before_embedding_provider(
             creation_date=now.isoformat(),
             update_date=now.isoformat(),
         ))
+        owner = StudyOwnerAssignment(
+            org_id=org.id, user_id=user.id, responsibility=StudyOwnerFunction.EDUCATION.value,
+            scope_uuid=org.org_uuid, evidence_reference="TEST syllabus retry assignment",
+            effective_from=now - timedelta(minutes=1), assigned_by_user_id=user.id,
+        )
+        setup_db.add(owner)
+        await setup_db.flush()
+        scope = StudyStaffScope(
+            org_id=org.id, assignment_id=owner.id,
+            capability=StudytomyCapabilityName.CONTENT_RELEASE_REVIEW.value,
+            scope_kind="function", scope_uuid="syllabus_library",
+            evidence_reference="TEST syllabus retry scope", created_by_user_id=user.id,
+        )
+        setup_db.add(scope)
+        await _seed_source_review_decisions(setup_db, org, user.id, owner, now)
         source = StudySyllabusSource(
             org_id=postgres_test_rows.org_id,
             source_uuid=source_uuid,
@@ -504,41 +547,84 @@ async def test_reindex_releases_read_transaction_before_embedding_provider(
         setup_db.add(version)
         await setup_db.commit()
 
-    monkeypatch.setattr(library, "read_file_content", lambda _reference: pdf)
+    pool = postgres_session_factory.kw["bind"].pool
+    storage_checkouts = []
+    provider_calls = []
+    loop = asyncio.get_running_loop()
+
+    async def revoke_review_scope():
+        async with postgres_session_factory() as permission_db, permission_db.begin():
+            current_scope = await permission_db.get(StudyStaffScope, scope.id)
+            current_scope.status = "revoked"
+            current_scope.revoked_by_user_id = postgres_test_rows.user_id
+            current_scope.revoked_at = datetime.now(UTC)
+            current_scope.revocation_evidence_reference = "TEST reindex scope withdrawal"
+
+    def read_file(_reference):
+        storage_checkouts.append(pool.checkedout())
+        if revocation == "storage":
+            asyncio.run_coroutine_threadsafe(revoke_review_scope(), loop).result(timeout=10)
+        return pdf
+
+    async def embedding_batch(chunks, *, reuse=None):
+        provider_calls.append(pool.checkedout())
+        if revocation in ("provider", "provider_failure"):
+            await revoke_review_scope()
+        if revocation == "provider_failure":
+            raise RuntimeError("Synthetic provider failure")
+        return "e" * 64, [[1.0] + [0.0] * 767 for _ in chunks]
+
+    monkeypatch.setattr(library, "read_file_content", read_file)
+    monkeypatch.setattr(library, "_embedding_batch", embedding_batch)
     monkeypatch.setattr(library, "embedding_provenance", lambda: ("e" * 64, {"dimensions": 768}))
 
-    async with postgres_session_factory() as db:
-        actor_row = await db.get(User, postgres_test_rows.user_id)
-        actor = PublicUser.model_validate(actor_row, from_attributes=True)
+    try:
+        async with postgres_session_factory() as db:
+            actor_row = await db.get(User, postgres_test_rows.user_id)
+            actor = PublicUser.model_validate(actor_row, from_attributes=True)
+            operation = library.retry_syllabus_index(db, org, actor, version_uuid)
+            if revocation == "none":
+                result = await operation
+                assert result.ingestion_status == "ready"
+                assert result.ingestion_attempts == 2
+                await db.commit()
+            else:
+                with pytest.raises(HTTPException) as failure:
+                    await operation
+                assert failure.value.status_code == 403
+                await db.rollback()
+                persisted = (await db.execute(select(StudySyllabusSourceVersion).where(
+                    StudySyllabusSourceVersion.version_uuid == version_uuid,
+                ))).scalar_one()
+                assert persisted.ingestion_status == "failed"
+                assert persisted.ingestion_attempts == 1
+                assert (await db.execute(select(StudySyllabusChunk.id).where(
+                    StudySyllabusChunk.source_version_id == persisted.id,
+                ))).all() == []
 
-        async def embedding_batch(chunks, *, reuse=None):
-            assert not db.in_transaction(), "Provider operation must run outside the read/write transaction."
-            return "e" * 64, [[1.0] + [0.0] * 767 for _ in chunks]
+    finally:
+        async with postgres_session_factory() as cleanup_db, cleanup_db.begin():
+            source_id = (await cleanup_db.execute(
+                select(StudySyllabusSource.id).where(StudySyllabusSource.source_uuid == source_uuid)
+            )).scalar_one()
+            version_id = (await cleanup_db.execute(
+                select(StudySyllabusSourceVersion.id).where(StudySyllabusSourceVersion.version_uuid == version_uuid)
+            )).scalar_one()
+            await cleanup_db.execute(delete(StudySyllabusChunk).where(StudySyllabusChunk.source_version_id == version_id))
+            await cleanup_db.execute(delete(StudySyllabusSourceVersion).where(StudySyllabusSourceVersion.id == version_id))
+            await cleanup_db.execute(delete(StudySyllabusSource).where(StudySyllabusSource.id == source_id))
+            await cleanup_db.execute(delete(UserOrganization).where(
+                UserOrganization.org_id == postgres_test_rows.org_id,
+                UserOrganization.role_id == role.id,
+            ))
+            await cleanup_db.execute(delete(StudyPolicyApproval).where(StudyPolicyApproval.org_id == org.id))
+            await cleanup_db.execute(delete(StudyPolicyVersion).where(StudyPolicyVersion.org_id == org.id))
+            await cleanup_db.execute(delete(StudyStaffScope).where(StudyStaffScope.id == scope.id))
+            await cleanup_db.execute(delete(StudyOwnerAssignment).where(StudyOwnerAssignment.id == owner.id))
+            await cleanup_db.execute(delete(Role).where(Role.id == role.id))
 
-        monkeypatch.setattr(library, "_embedding_batch", embedding_batch)
-        # This test isolates the unlocked indexing transaction. Authorization is
-        # exercised by the source-library workflow test below.
-        monkeypatch.setattr(library, "require_source_manager", AsyncMock())
-        result = await library.retry_syllabus_index(db, org, actor, version_uuid)
-        assert result.ingestion_status == "ready"
-        assert result.ingestion_attempts == 2
-        await db.commit()
-
-    async with postgres_session_factory() as cleanup_db, cleanup_db.begin():
-        source_id = (await cleanup_db.execute(
-            select(StudySyllabusSource.id).where(StudySyllabusSource.source_uuid == source_uuid)
-        )).scalar_one()
-        version_id = (await cleanup_db.execute(
-            select(StudySyllabusSourceVersion.id).where(StudySyllabusSourceVersion.version_uuid == version_uuid)
-        )).scalar_one()
-        await cleanup_db.execute(delete(StudySyllabusChunk).where(StudySyllabusChunk.source_version_id == version_id))
-        await cleanup_db.execute(delete(StudySyllabusSourceVersion).where(StudySyllabusSourceVersion.id == version_id))
-        await cleanup_db.execute(delete(StudySyllabusSource).where(StudySyllabusSource.id == source_id))
-        await cleanup_db.execute(delete(UserOrganization).where(
-            UserOrganization.org_id == postgres_test_rows.org_id,
-            UserOrganization.role_id == role.id,
-        ))
-        await cleanup_db.execute(delete(Role).where(Role.id == role.id))
+    assert storage_checkouts == [0]
+    assert provider_calls == ([] if revocation == "storage" else [0])
 
 
 @pytest.mark.studytomy_postgres
@@ -698,35 +784,7 @@ async def test_uploaded_syllabus_requires_review_and_revocation_removes_learner_
             assert policy_missing.value.status_code == 409
             assert policy_missing.value.detail["code"] == "POLICY_NOT_APPROVED"
 
-            responsibility = StudyOwnerFunction.EDUCATION.value
-            # Test-only rollback-scoped policies and assignment; never a live policy issuance.
-            for key in (
-                StudyPolicyKey.D_02, StudyPolicyKey.D_10,
-                StudyPolicyKey.D_15, StudyPolicyKey.D_16,
-            ):
-                policy = StudyPolicyVersion(
-                    org_id=org.id, policy_key=key.value, scope_uuid=org.org_uuid,
-                    status=StudyPolicyStatus.APPROVED.value,
-                    evidence_reference=f"TEST only {key.value}",
-                    effective_from=now - timedelta(minutes=1), effective_to=now + timedelta(hours=1),
-                    created_by_user_id=uploader.id, approved_by_user_id=reviewer.id, approved_at=now,
-                    body={"decision_items": {
-                        area: {
-                            "state": "not_applicable", "rationale": "Not a live policy decision.",
-                            "evidence_reference": f"TEST-{key.value}-{area}",
-                        }
-                        for area in POLICY_REQUIRED_DECISION_AREAS[key]
-                    }},
-                )
-                db.add(policy)
-                await db.flush()
-                db.add(StudyPolicyApproval(
-                    org_id=org.id, policy_version_id=policy.id, owner_assignment_id=reviewer_owner.id,
-                    responsibility=responsibility, approver_user_id=reviewer.id,
-                    evidence_reference=f"TEST {key.value} decision", rationale="Synthetic fixture only",
-                    approved_at=now,
-                ))
-            await db.flush()
+            await _seed_source_review_decisions(db, org, uploader.id, reviewer_owner, now)
 
             reviewer_access = await library.syllabus_library_access(db, org, reviewer)
             assert reviewer_access.can_view and reviewer_access.can_review and not reviewer_access.can_author
