@@ -189,3 +189,5 @@ Focused checks cover PDFs, package validation, citations, coverage and PostgreSQ
 The strict local authoring audit on 3 December 2026 reconciled all 77 supplied PDFs and 7,902 physical pages with the sealed archives and the private PostgreSQL catalog. It recorded 12,892 vectors at 768 dimensions and checked 14,999 private files. The packages contain 501 OCR pages and 64 pages flagged for source review. All 77 source versions were pending review with unverified rights at that checkpoint.
 
 A separate encrypted checkpoint rehearsal verified the restored database, exact vector bytes, private asset hashes, sample retrieval order and a retrieved figure. The rehearsal reused the stored vectors. These checks cover private authoring and recovery. Learner access requires verified rights, independent educator approval, published curriculum and applicable disclosure permissions.
+
+A follow-up read-only SQL check against the live loopback authoring database confirmed that all 77 package versions and 12,892 vectors are still present. Every stored vector has 768 dimensions. Zero versions currently meet both the verified-rights and educator-approval requirements.
