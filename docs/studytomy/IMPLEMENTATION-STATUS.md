@@ -377,3 +377,9 @@ The course evidence HTTP regression now uses the configured filesystem adapter i
   legacy links are gone. The older activity export TODO needs a defined quiz
   export contract before changing behavior. The React package license TODO
   remains pending maintainer confirmation.
+
+## Integrated local acceptance
+
+The integrated checkout passed the production web build, 818 web tests, Playwright type checking and the CLI build and test suite with 855 passes and one skip. The first API and migration run passed 585 cases. Its 13 failures traced to the test harness's approved lab-origin override and a temporary directory path that exceeded the Unix socket limit. All 13 cases passed on a fresh disposable PostgreSQL 19 and pgvector 0.8.7 database after correcting those settings. The changed-source secret scan and Ruff checks passed. Scoped web lint reported no errors and 89 warnings. The production build reported four filesystem tracing warnings.
+
+Three signed Chromium cases used the actual application APIs, disposable PostgreSQL and isolated Redis. They exercised a reviewed release, diagnosis and reassessment, educator feedback and authorised progress-report delivery, stale curriculum-mapping recovery, and a pending guardian request without report authority. Curriculum rights, official applicability, real-provider answer quality and pilot acceptance still require external evidence. Production deployment and production migration remain pending.
