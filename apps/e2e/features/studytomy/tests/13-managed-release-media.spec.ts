@@ -271,3 +271,68 @@ test('a learner can recheck scheduled access and open the course from access his
   await expect(page.getByText('Scheduled', { exact: true })).toHaveCount(0)
   await expect(refreshAccess).toHaveCount(0)
 })
+
+test('returns to a timed assessment with the saved answer and current access', async ({ page }) => {
+  const { org_uuid: orgUuid } = await getOrg()
+  const release = { course_uuid: `course_${randomUUID()}`, release_uuid: randomUUID(), name: 'Timed assessment course' }
+  const activityUuid = `activity_${randomUUID()}`
+  const base = `**/studytomy/orgs/${orgUuid}/learning`
+  const releaseUrl = `${base}/courses/${release.course_uuid}/releases/${release.release_uuid}`
+  const assignmentUrl = `${releaseUrl}/assignments/${activityUuid}`
+  const timing = {
+    duration_minutes: 10, server_now: '2026-12-03T08:00:00Z',
+    startable: false, started_at: '2026-12-03T08:00:00Z', expires_at: '2026-12-03T08:10:00Z',
+  }
+  const acceptedTask = {
+    assignment_task_uuid: randomUUID(), title: 'Fractions', description: '', assignment_type: 'NUMBER_ANSWER',
+    max_grade_value: 1, student_grade: null, teacher_feedback: null, submitted_answer: { answer: '42' },
+  }
+  const attempt = {
+    ...release, activity_uuid: activityUuid, assignment_uuid: `assignment_${randomUUID()}`,
+    submission_uuid: `assignmentusersubmission_${randomUUID()}`, title: 'Timed fractions', description: '',
+    due_date: null, grading_type: 'NUMERIC', submission_status: 'PENDING', attempt_number: 1,
+    grade: null, overall_feedback: null, past_due: false, can_submit: true,
+    tasks: [acceptedTask], accepted_file_formats: [], manual_review_note: '', exam_timing: timing,
+  }
+
+  let opened = 0
+  let revoked = false
+  await page.route(`${base}/releases`, route => route.fulfill({ json: { releases: [release], next_cursor: null } }))
+  await page.route(`${releaseUrl}/lessons`, route => route.fulfill({ json: {
+    requires_first_use: false, lessons: [],
+    assessments: [{ activity_uuid: activityUuid, title: attempt.title, availability: 'in_progress' }],
+  } }))
+  await page.route(`${assignmentUrl}/open`, route => {
+    opened += 1
+    return route.fulfill({ json: attempt })
+  })
+  await page.route(assignmentUrl, route => {
+    expect(route.request().method()).toBe('GET')
+    return revoked
+      ? route.fulfill({ status: 404 })
+      : route.fulfill({ json: {
+        ...attempt, past_due: true, can_submit: false,
+        exam_timing: { ...timing, server_now: timing.expires_at },
+      } })
+  })
+
+  await page.goto(new URL('/account/learning', BASE_URL).href, { waitUntil: 'domcontentloaded' })
+  await page.getByRole('button', { name: release.name, exact: true }).click()
+  await page.getByRole('button', { name: 'Open Timed fractions', exact: true }).click()
+  const answer = page.getByRole('textbox', { name: 'Numeric answer' })
+  await expect(answer).toHaveValue('42')
+  await expect(answer).toBeEnabled()
+  await expect(page.getByRole('timer')).toBeVisible()
+
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect(page.getByText('The exam time has ended. You can still view your saved answers.')).toBeVisible()
+  await expect(answer).toHaveValue('42')
+  await expect(answer).toBeDisabled()
+  expect(opened).toBe(1)
+
+  revoked = true
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect(page.getByText('Learning is unavailable for this account.')).toBeVisible()
+  await expect(answer).toHaveCount(0)
+  expect(opened).toBe(1)
+})

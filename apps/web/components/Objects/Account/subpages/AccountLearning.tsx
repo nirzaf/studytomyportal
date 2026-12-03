@@ -177,6 +177,10 @@ type View = (
   | { kind: 'assignment'; panelId: symbol; release: Release; assignment: LinkedAssignment; returnLab?: VirtualLabLesson }
 ) & { fromPath?: boolean }
 
+type LearningResumeTarget =
+  | { kind: 'lesson'; target: ManagedLessonTarget }
+  | { kind: 'exam'; release: Release; activityUuid: string; fromPath?: boolean }
+
 function isApprovedLabEntryUrl(url: string): boolean {
   try {
     const parsed = new URL(url)
@@ -233,13 +237,19 @@ function LearningView({
   const pending = useRef<AbortController | null>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const moveFocus = useRef(false)
-  const currentResumableLesson = useEffectEvent((): ManagedLessonTarget | null | undefined => {
+  const currentResumeTarget = useEffectEvent((): LearningResumeTarget | null | undefined => {
     if (view.kind === 'loading') return undefined
+    if (view.kind === 'assignment' && view.assignment.exam_timing && !view.returnLab) {
+      return { kind: 'exam', release: view.release, activityUuid: view.assignment.activity_uuid, fromPath: view.fromPath }
+    }
     if (view.kind !== 'lesson' && view.kind !== 'media') return null
     return {
-      course_uuid: view.release.course_uuid,
-      release_uuid: view.release.release_uuid,
-      activity_uuid: view.lesson.activity_uuid,
+      kind: 'lesson',
+      target: {
+        course_uuid: view.release.course_uuid,
+        release_uuid: view.release.release_uuid,
+        activity_uuid: view.lesson.activity_uuid,
+      },
     }
   })
 
@@ -493,29 +503,37 @@ function LearningView({
       pending.current?.abort()
       setView({ kind: 'loading' })
     }
-    let returningLesson: ManagedLessonTarget | undefined
-    function rememberLessonAndClear() {
-      const current = currentResumableLesson()
-      if (current !== undefined) returningLesson = current ?? undefined
+    let returnTarget: LearningResumeTarget | undefined
+    function rememberViewAndClear() {
+      const current = currentResumeTarget()
+      if (current !== undefined) returnTarget = current ?? undefined
       clear()
     }
     function refresh(event?: Event) {
-      if (event) rememberLessonAndClear()
+      if (event) rememberViewAndClear()
       else clear()
-      if (document.visibilityState !== 'hidden') {
-        const target = returningLesson ?? initialLesson
+      if (document.visibilityState === 'hidden') return
+      if (returnTarget?.kind === 'exam') {
+        const { release, activityUuid, fromPath } = returnTarget
+        void load<LinkedAssignment>(`${pathFor(release)}/assignments/${encodeURIComponent(activityUuid)}`, assignment => {
+          if (assignment.activity_uuid !== activityUuid || assignment.course_uuid !== release.course_uuid ||
+              assignment.release_uuid !== release.release_uuid) return { kind: 'unavailable' }
+          return { kind: 'assignment', panelId: Symbol(), release, assignment, fromPath }
+        })
+      } else {
+        const target = returnTarget?.target ?? initialLesson
         if (target) void openInitialLesson(target)
         else void showCatalog()
       }
     }
     refresh()
     document.addEventListener('visibilitychange', refresh)
-    window.addEventListener('pagehide', rememberLessonAndClear)
+    window.addEventListener('pagehide', rememberViewAndClear)
     window.addEventListener('pageshow', refresh)
     return () => {
       pending.current?.abort()
       document.removeEventListener('visibilitychange', refresh)
-      window.removeEventListener('pagehide', rememberLessonAndClear)
+      window.removeEventListener('pagehide', rememberViewAndClear)
       window.removeEventListener('pageshow', refresh)
     }
     // Refresh on credential changes and when returning to the page.
