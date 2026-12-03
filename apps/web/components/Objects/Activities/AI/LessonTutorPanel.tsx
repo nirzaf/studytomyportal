@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import useSWR from 'swr'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { Button } from '@components/ui/button'
+import SyllabusFigurePreview from '@components/Studytomy/SyllabusFigurePreview'
 import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope'
 import { AdaptiveRequestError, adaptiveRequest, type AdaptiveRequest } from '@services/studytomy/adaptive'
 
@@ -25,6 +26,7 @@ const feedbackIssues = ['inaccurate', 'unclear', 'unsafe'] as const
 type FeedbackIssue = typeof feedbackIssues[number]
 type FeedbackReceipt = { turn_uuid: string; issue_code: FeedbackIssue; received_at: string }
 type ReleaseScope = { course_uuid: string; course_release_uuid: string }
+type SyllabusEvidence = { endpoint: string; token: string }
 
 type Turn = {
   operation_uuid: string
@@ -37,7 +39,7 @@ type Turn = {
     context_limited: boolean
     hint_level: number | null
     source_quote?: string
-    syllabus_citation?: { title: string; page_start: number; page_end: number }
+    syllabus_citation?: { title: string; page_start: number; page_end: number; mapping_uuid?: string; original_page?: number }
   } | null
 }
 
@@ -100,9 +102,10 @@ function loadStored(key: string, activityUuid: string): Stored | undefined {
   }
 }
 
-export function LessonTutorContent({ tutor, activityUuid }: {
+export function LessonTutorContent({ tutor, activityUuid, syllabusEvidence }: {
   tutor: ReturnType<typeof useLessonTutor>
   activityUuid: string
+  syllabusEvidence?: SyllabusEvidence
 }) {
   const { t } = useTranslation()
   const { options, client, key, error, release, refreshOptions } = tutor
@@ -115,12 +118,13 @@ export function LessonTutorContent({ tutor, activityUuid }: {
     </p>
   }
   const sessionKey = `lesson-tutor:${key}:${options.practice_attempt_uuid ?? ''}`
-  return <GuidedLesson key={sessionKey} {...{ client, activityUuid, options, sessionKey, release, refreshOptions }} />
+  return <GuidedLesson key={sessionKey} {...{ client, activityUuid, options, sessionKey, release, refreshOptions, syllabusEvidence }} />
 }
 
-function GuidedLesson({ client, activityUuid, options, sessionKey, release, refreshOptions }: {
+function GuidedLesson({ client, activityUuid, options, sessionKey, release, refreshOptions, syllabusEvidence }: {
   client: AdaptiveRequest; activityUuid: string; options: Options; sessionKey: string
   release?: ReleaseScope
+  syllabusEvidence?: SyllabusEvidence
   refreshOptions: () => Promise<Options | undefined>
 }) {
   const { t } = useTranslation()
@@ -360,6 +364,13 @@ function GuidedLesson({ client, activityUuid, options, sessionKey, release, refr
             : `pages ${result.syllabus_citation.page_start}–${result.syllabus_citation.page_end}`}`
           : t('ai.guided.sourceExcerpt', 'From this reviewed lesson')}</figcaption>
         <blockquote className="whitespace-pre-wrap"><bdi>{result.source_quote}</bdi></blockquote>
+        {release && syllabusEvidence && result.syllabus_citation?.mapping_uuid
+          && result.syllabus_citation.original_page != null && <SyllabusFigurePreview
+            key={turn.operation_uuid}
+            endpoint={`${syllabusEvidence.endpoint}/${encodeURIComponent(result.syllabus_citation.mapping_uuid)}/page`}
+            token={syllabusEvidence.token}
+            label={t('ai.guided.inspectSyllabusPage', 'Inspect cited PDF page {{page}}', { page: result.syllabus_citation.original_page })}
+            alt={t('ai.guided.originalSyllabusPage', 'Original rendering of PDF page {{page}}', { page: result.syllabus_citation.original_page })} />}
       </figure>}
       {result.check_prompt && <p><bdi>{result.check_prompt}</bdi></p>}
       {stored && turn.state === 'completed' && (

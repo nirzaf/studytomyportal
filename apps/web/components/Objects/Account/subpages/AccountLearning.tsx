@@ -833,6 +833,7 @@ function LearningView({
           orgUuid={orgUuid}
           activityUuid={view.lesson.activity_uuid}
           release={adaptiveRelease}
+          syllabusEvidence={token ? { endpoint: syllabusPathFor(view.release, view.lesson.activity_uuid), token } : undefined}
         />}
         {adaptiveRelease && <AdaptiveAttemptPanel orgUuid={orgUuid} activityUuid={view.lesson.activity_uuid}
           release={adaptiveRelease} onOpenRecommendation={openManagedRecommendation}
@@ -1101,13 +1102,15 @@ function ManagedLessonTutor({
   orgUuid,
   activityUuid,
   release,
+  syllabusEvidence,
 }: {
   orgUuid: string
   activityUuid: string
   release: { course_uuid: string; course_release_uuid: string }
+  syllabusEvidence?: { endpoint: string; token: string }
 }) {
   const tutor = useLessonTutor(orgUuid, activityUuid, release)
-  return <LessonTutorContent tutor={tutor} activityUuid={activityUuid} />
+  return <LessonTutorContent tutor={tutor} activityUuid={activityUuid} syllabusEvidence={syllabusEvidence} />
 }
 
 function ManagedLessonSyllabusEvidence({ endpoint, token, citations }: {

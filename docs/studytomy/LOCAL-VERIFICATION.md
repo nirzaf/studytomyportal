@@ -1034,3 +1034,9 @@ Ran the web and API source from `75d928fe3` on loopback with a disposable Postgr
 - A signed-in learner received HTTP 403 from the source search route. Page review returned HTTP 403 for the learner and HTTP 401 without sign-in.
 
 The first browser script waited for a second page-review request by checking a box that the flagged queue had already selected. The corrected run observed the initial request and passed. Rights, independent approval, and learner visibility for the National Syllabus corpus were outside this synthetic search check.
+
+## Opening the cited syllabus page from guided help (3 December 2026)
+
+An independently reviewed synthetic managed lesson exposed a permitted page from a separate reviewed syllabus package. After guardian consent, the learner requested a further explanation. The deterministic provider fixture supplied the exact quote from physical PDF page 201. Chromium opened that image beside the quote through the authenticated course release, lesson and mapping route. A fresh browser restored the same response and image action without charging another turn. After the reviewer revoked the mapping, the page route returned HTTP 404 and the retained response was withheld. A separate authority check denied session recovery after consent withdrawal.
+
+The first browser login failed while the development login route was compiling. The successful retry warmed the route before starting the browser. Verification used an isolated synthetic PostgreSQL 19 database, local source assets and provider fixtures.
