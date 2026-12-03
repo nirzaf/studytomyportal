@@ -6,6 +6,22 @@ Reviewed on 3 December 2026. The local integration worktree starts at Studytomy 
 
 Both reviewed upstream branches declare AGPL-3.0. Feature and edition compatibility still require path-level review. Preserve Studytomy’s covered source notices, permission checks and approval gates. The current target reports Alembic head `2d6a1b7c9e40`. Schema-dependent features must be reviewed against that head and a restored disposable database.
 
+## Integrated workflow evidence
+
+The current application checkpoint is `24f18fe16`. The integration branch also contains verification and test updates. Evidence below comes from disposable PostgreSQL 19 and Redis instances, synthetic sessions and local builds.
+
+The full API suite on this exact application revision passed 11,009 tests with 30 skips and 209 warnings in 16 minutes 58 seconds. The current production build, all ten bundle budgets, and all 863 web tests also passed.
+
+| Workflow | Current verification | Outstanding real-world acceptance |
+|---|---|---|
+| Curriculum, learning and assessment | Independent course and curriculum review, managed orientation, diagnostic and reassessment, learning path, timed recovery, manual rubric marking and an independent appeal passed in Chromium. | Education decisions for cohort, course scope, syllabus rights, assessment rules and release schedule. |
+| Syllabus and AI | The read-only audit reconciled all 77 queued PDFs and 12,892 vectors. A reviewed synthetic source passed citation, tutoring recovery, source revocation and consent revocation with a local model stub. | Rights clearance and educator review for the staged library, independent retrieval and answer-quality labels, and real provider acceptance under the AI policy. |
+| Laboratories and awards | The verified momentum build passed its deterministic model tests. The browser completed the sandboxed experiment, linked assessment and private award workflow. | Educator and accessibility acceptance for the intended curriculum and deployment. |
+| Reports, privacy and support | A verified guardian received a reviewed report and lost access after revocation. An independent learner withdrew a sharing choice after a lost acknowledgement. A learner with revoked learning authority filed a scoped support case. | Named family, privacy and support owners, approved authority and disclosure rules, response targets and safeguarding routing. |
+| Orders, entitlements and recovery | Disposable tests covered retained terms, confirmation before allocation, receipt privacy, refunds and sibling entitlement isolation. A populated guardian database restored with matching table fingerprints and access controls. | Approved commercial scope, provider settlement, a recovery rehearsal for the chosen deployment and operational acceptance. |
+
+For accountable roles and the full policy list, see the [business decision register](../../Studytomy-FAMILY-LEARNING-ATOMIC-IMPLEMENTATION-SPEC.md#2-business-decisions--all-open). The staged curriculum remains private pending those approvals. The individual verification sections retain test revisions, limitations and rollback details.
+
 ## Candidate inventory
 
 | Work item | Upstream PR and merge revision | Target classification and next verification |
