@@ -56,6 +56,7 @@ from src.services.studytomy.releases import (
     _NATIVE_ACTIVITY_MEDIA,
     _RELEASE_MEDIA_TYPES,
     _ready_caption_codes,
+    _release_caption_path,
 )
 from src.services.utils.upload_content import open_content_stream
 
@@ -811,9 +812,10 @@ def _project_media_activity(
     if caption_code is not None:
         if subtype != "SUBTYPE_VIDEO_HOSTED" or caption_code not in _ready_caption_codes(activity):
             raise _unavailable()
-        source_reference = (
-            f"courses/{release.course_uuid}/activities/{activity_uuid}/video/captions/{caption_code}.vtt"
-        )
+        caption_path = _release_caption_path(activity, caption_code)
+        if caption_path is None:
+            raise _unavailable()
+        source_reference = f"courses/{release.course_uuid}/activities/{activity_uuid}/video/{caption_path}"
         media_type = "text/vtt"
     media = release.media_manifest.get(source_reference)
     if (

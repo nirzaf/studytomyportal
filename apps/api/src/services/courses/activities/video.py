@@ -336,6 +336,10 @@ async def update_video_activity(
                 course.course_uuid,
             )
             new_content = dict(activity.content) if activity.content else {}
+            if new_content.get("filename") != saved_filename:
+                from src.services.courses.activities.caption_storage import invalidate_replaced_video_captions
+
+                activity.extra_metadata = invalidate_replaced_video_captions(activity.extra_metadata)
             new_content["filename"] = saved_filename
             activity.content = new_content
             from sqlalchemy.orm.attributes import flag_modified

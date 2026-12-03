@@ -354,10 +354,14 @@ async def capture_native_release_media(
                 raise _release_media_unsupported()
             delivery_media_types[source_reference] = media_type
             if activity["activity_sub_type"] == "SUBTYPE_VIDEO_HOSTED":
-                caption_directory = f"{root}/activities/{activity['activity_uuid']}/video/captions"
+                video_directory = f"{root}/activities/{activity['activity_uuid']}/video"
                 for code in _ready_caption_codes(activity):
-                    references.add((caption_directory, f"{code}.vtt"))
-                    delivery_media_types[f"{caption_directory}/{code}.vtt"] = "text/vtt"
+                    path = _release_caption_path(activity, code)
+                    if path is None:
+                        raise _release_media_unsupported()
+                    directory, filename = path.rsplit("/", 1)
+                    references.add((f"{video_directory}/{directory}", filename))
+                    delivery_media_types[f"{video_directory}/{path}"] = "text/vtt"
     for assignment in assignments.values():
         if assignment.get("solution_file"):
             activity = activities.get(assignment["activity_id"])
@@ -411,6 +415,14 @@ async def capture_native_release_media(
             item["media_type"] = media_type
         manifest[reference] = item
     return manifest
+
+
+def _release_caption_path(activity: dict, code: str) -> str | None:
+    from src.services.courses.activities.caption_storage import ready_caption_path
+
+    metadata = activity.get("extra_metadata") or {}
+    content = activity.get("content") or {}
+    return ready_caption_path(metadata.get("captions"), content.get("filename"), code)
 
 
 def _ready_caption_codes(activity: dict) -> list[str]:

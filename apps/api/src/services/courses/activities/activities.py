@@ -547,6 +547,16 @@ async def update_activity(
         )
 
     content = update_data.get("content")
+    if (
+        activity.activity_sub_type == ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED
+        and isinstance(content, dict)
+        and content.get("filename") != (activity.content or {}).get("filename")
+    ):
+        from src.services.courses.activities.caption_storage import invalidate_replaced_video_captions
+
+        update_data["extra_metadata"] = invalidate_replaced_video_captions(
+            update_data.get("extra_metadata", activity.extra_metadata)
+        )
     if isinstance(content, dict):
         from src.services.courses.activities.chart_data import document_chart_problem
 

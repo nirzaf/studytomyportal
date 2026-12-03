@@ -159,6 +159,7 @@ async def test_release_media_manifest_binds_native_file_bytes(tmp_path, monkeypa
     assert missing.value.status_code == 404
 
 
+@pytest.mark.parametrize("generation", [None, "a" * 32])
 @pytest.mark.parametrize("code, track, valid", [
     ("en-AU", b"WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHello\n", True),
     ("../en", b"WEBVTT\n", False),
@@ -166,7 +167,7 @@ async def test_release_media_manifest_binds_native_file_bytes(tmp_path, monkeypa
     ("en-AU", b"WEBVTT\n\n", False),
 ])
 async def test_release_media_manifest_binds_ready_caption_bytes(
-    tmp_path, monkeypatch, code, track, valid,
+    tmp_path, monkeypatch, code, track, valid, generation,
 ):
     monkeypatch.chdir(tmp_path)
     config = SimpleNamespace(hosting_config=SimpleNamespace(
@@ -175,9 +176,10 @@ async def test_release_media_manifest_binds_ready_caption_bytes(
     monkeypatch.setattr(upload_content, "get_learnhouse_config", lambda: config)
     base = "courses/course_fixture/activities/activity_fixture/video"
     directory = tmp_path / "content" / "orgs" / "org_fixture" / base
-    (directory / "captions").mkdir(parents=True)
+    path = f"captions/{generation}/en-AU.vtt" if generation else "captions/en-AU.vtt"
+    (directory / path).parent.mkdir(parents=True)
     (directory / "lesson.mp4").write_bytes(b"synthetic video")
-    (directory / "captions" / "en-AU.vtt").write_bytes(track)
+    (directory / path).write_bytes(track)
     snapshot = {
         "course": {"course_uuid": "course_fixture"},
         "activities": [{
@@ -193,14 +195,18 @@ async def test_release_media_manifest_binds_ready_caption_bytes(
         "assignments": [],
         "assignment_tasks": [],
     }
+    if generation:
+        snapshot["activities"][0]["extra_metadata"]["captions"].update(
+            storage_generation=generation, storage_filename="lesson.mp4",
+        )
     if not valid:
         with pytest.raises(HTTPException) as blocked:
             await capture_native_release_media("org_fixture", snapshot)
         assert blocked.value.detail["code"] == "RELEASE_MEDIA_UNSUPPORTED"
         return
     manifest = await capture_native_release_media("org_fixture", snapshot)
-    assert set(manifest) == {f"{base}/lesson.mp4", f"{base}/captions/en-AU.vtt"}
-    assert manifest[f"{base}/captions/en-AU.vtt"] == {
+    assert set(manifest) == {f"{base}/lesson.mp4", f"{base}/{path}"}
+    assert manifest[f"{base}/{path}"] == {
         "sha256": hashlib.sha256(track).hexdigest(),
         "size_bytes": len(track),
         "media_type": "text/vtt",

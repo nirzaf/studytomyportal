@@ -287,6 +287,10 @@ async def _check_content_access(
         # The files under an activity (HLS segments and key, captions, block
         # uploads) are the activity: apply the activity's own gate (course
         # read, published, paywall, locks), not just "public course or member".
+        if len(parts) >= 9 and parts[6:8] == ["video", "captions"]:
+            # Caption artifacts are served through the route that resolves the
+            # current published generation, including legacy caption URLs.
+            raise HTTPException(status_code=404, detail="Caption track not found")
         course_uuid, activity_uuid = parts[3], parts[5]
         await verify_activity_reader_access_by_uuid(
             request, activity_uuid, current_user, db_session, course_uuid=course_uuid
