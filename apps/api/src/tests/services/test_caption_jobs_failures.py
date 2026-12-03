@@ -238,8 +238,38 @@ async def test_generate_upload_failure_refunds(bound, org, course, engine_mocks,
     monkeypatch.setattr(cj, "upload_directory_to_s3", lambda d, p: False)
     await _add(bound, org, course, "upfail", captions=_enabled("fr"))
     assert await cj.generate_activity_captions("upfail") is False
-    assert (await _captions(bound, "upfail"))["error"] == "upload_failed"
+    cap = await _captions(bound, "upfail")
+    assert cap["error"] == "upload_failed"
+    assert all(language["status"] != "ready" for language in cap["languages"])
     assert engine_mocks["refunds"] == [3]
+
+
+async def test_ready_tracks_are_published_only_after_storage_finishes(bound, org, course, engine_mocks, monkeypatch):
+    from threading import Event
+
+    loop = asyncio.get_running_loop()
+    entered = asyncio.Event()
+    release = Event()
+
+    def upload(directory, prefix):
+        loop.call_soon_threadsafe(entered.set)
+        return release.wait(timeout=5)
+
+    monkeypatch.setattr(cj, "upload_directory_to_s3", upload)
+    await _add(bound, org, course, "delayedupload", captions=_enabled("fr", "de"))
+    task = asyncio.create_task(cj.generate_activity_captions("delayedupload"))
+    try:
+        await asyncio.wait_for(entered.wait(), timeout=5)
+        pending = await _captions(bound, "delayedupload")
+        assert pending["status"] == "processing"
+        assert all(language["status"] == "queued" for language in pending["languages"])
+    finally:
+        release.set()
+        assert await task is True
+
+    ready = await _captions(bound, "delayedupload")
+    assert ready["status"] == "ready"
+    assert all(language["status"] == "ready" for language in ready["languages"])
 
 
 async def test_generate_filesystem_mode_copies_vtts(bound, org, course, engine_mocks, monkeypatch, tmp_path):

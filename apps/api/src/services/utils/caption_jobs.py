@@ -79,7 +79,9 @@ def _now() -> str:
 # Status writes (activity.extra_metadata['captions'])
 # --------------------------------------------------------------------------
 
-async def _patch_captions(activity_uuid: str, **patch) -> None:
+async def _patch_captions(
+    activity_uuid: str, *, language_statuses: dict[str, str] | None = None, **patch,
+) -> None:
     """Shallow-merge `patch` into extra_metadata['captions'] (creating it if absent)."""
     async with _async_session_factory() as db:
         activity = (
@@ -90,6 +92,13 @@ async def _patch_captions(activity_uuid: str, **patch) -> None:
         meta = dict(activity.extra_metadata or {})
         captions = dict(meta.get("captions") or {})
         captions.update(patch)
+        if language_statuses:
+            captions["languages"] = [
+                {**language, "status": language_statuses[language["code"]]}
+                if isinstance(language, dict) and isinstance(language.get("code"), str)
+                and language["code"] in language_statuses else language
+                for language in (captions.get("languages") or [])
+            ]
         captions["updated_at"] = _now()
         meta["captions"] = captions
         activity.extra_metadata = meta
@@ -100,25 +109,7 @@ async def _patch_captions(activity_uuid: str, **patch) -> None:
 
 async def _set_lang_status(activity_uuid: str, code: str, status: str) -> None:
     """Update one target language's status in-place (keeps the rest untouched)."""
-    async with _async_session_factory() as db:
-        activity = (
-            await db.execute(select(Activity).where(Activity.activity_uuid == activity_uuid))
-        ).scalars().first()
-        if not activity:
-            return
-        meta = dict(activity.extra_metadata or {})
-        captions = dict(meta.get("captions") or {})
-        langs = [dict(x) for x in (captions.get("languages") or [])]
-        for lang in langs:
-            if lang.get("code") == code:
-                lang["status"] = status
-        captions["languages"] = langs
-        captions["updated_at"] = _now()
-        meta["captions"] = captions
-        activity.extra_metadata = meta
-        flag_modified(activity, "extra_metadata")
-        db.add(activity)
-        await db.commit()
+    await _patch_captions(activity_uuid, language_statuses={code: status})
 
 
 # --------------------------------------------------------------------------
@@ -294,9 +285,9 @@ async def generate_activity_captions(activity_uuid: str) -> bool:
             out_dir = os.path.join(td, "captions")
             os.makedirs(out_dir, exist_ok=True)
             done = 0
+            language_statuses: dict[str, str] = {}
             for t in targets:
                 code = t["code"]
-                await _set_lang_status(activity_uuid, code, "processing")
                 try:
                     if source_language != "auto" and code == source_language:
                         vtt = source_vtt
@@ -305,14 +296,16 @@ async def generate_activity_captions(activity_uuid: str) -> bool:
                     vtt_path = _vtt_path(out_dir, code)
                     with open(vtt_path, "w", encoding="utf-8") as f:
                         f.write(vtt)
-                    await _set_lang_status(activity_uuid, code, "ready")
+                    language_statuses[code] = "ready"
                     done += 1
                 except Exception as e:  # one language failing must not sink the rest
                     logger.error("Captions: %s lang %s failed: %s", activity_uuid, code, e)
-                    await _set_lang_status(activity_uuid, code, "failed")
+                    language_statuses[code] = "failed"
 
             if done == 0:
-                await _patch_captions(activity_uuid, status="failed", error="all_languages_failed")
+                await _patch_captions(
+                    activity_uuid, status="failed", error="all_languages_failed", language_statuses=language_statuses,
+                )
                 if reserved:
                     refund_ai_credit(org_id, amount=reserved)
                 return False
@@ -325,7 +318,10 @@ async def generate_activity_captions(activity_uuid: str) -> bool:
                 await asyncio.to_thread(shutil.copytree, out_dir, captions_prefix, dirs_exist_ok=True)
                 ok = True
             if not ok:
-                await _patch_captions(activity_uuid, status="failed", error="upload_failed")
+                await _patch_captions(
+                    activity_uuid, status="failed", error="upload_failed",
+                    language_statuses={target["code"]: "failed" for target in targets if target.get("status") != "ready"},
+                )
                 if reserved:
                     refund_ai_credit(org_id, amount=reserved)
                 return False
@@ -334,6 +330,7 @@ async def generate_activity_captions(activity_uuid: str) -> bool:
             activity_uuid,
             status="ready" if done == len(targets) else "partial",
             error=None,
+            language_statuses=language_statuses,
         )
         logger.info("Captions ready for %s (%s/%s langs)", activity_uuid, done, len(targets))
         index_activity(info["activity_id"])
