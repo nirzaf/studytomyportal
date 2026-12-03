@@ -20,6 +20,7 @@ from sqlmodel import select
 from src.core.events.database import get_db_session
 from src.db.courses.activities import Activity, ActivitySubTypeEnum, ActivityTypeEnum
 from src.db.courses.assignments import Assignment, AssignmentTask, GradingTypeEnum
+from src.db.courses.chapter_activities import ChapterActivity
 from src.db.courses.chapters import Chapter
 from src.db.courses.courses import Course
 from src.db.organizations import Organization
@@ -76,7 +77,7 @@ async def test_upload_retains_one_private_source_version(postgres_session_factor
             Role(id=20_000 + int(tag[:7], 16) + index, name=label, org_id=org.id, role_type=RoleTypeEnum.TYPE_ORGANIZATION,
                  role_uuid=f"role_{uuid4()}", rights={"courses": rights, "activities": rights})
             for index, (label, rights) in enumerate((
-                ("Teacher", {"action_read": True, "action_update": True}),
+                ("Teacher", {"action_read": True, "action_update": True, "action_create": True}),
                 ("Learner", {"action_read": True}),
             ))
         ]
@@ -238,6 +239,52 @@ async def test_upload_retains_one_private_source_version(postgres_session_factor
             async with postgres_session_factory() as reset:
                 await reset.execute(role_statement.values(role_id=membership[0].id))
                 await reset.commit()
+
+        from src.services.studytomy.media_templates import attachment
+
+        attach_path = template + "/attach"
+        attach_command = {**command, "title": "Equivalent fractions draft"}
+        headers = {"Idempotency-Key": "fraction-video-attachment"}
+        assert (await client.post(attach_path, json=attach_command, headers=headers)).status_code == 409
+        async with postgres_session_factory() as store:
+            store.add(ChapterActivity(
+                chapter_id=chapter.id, activity_id=lesson.id,
+                course_id=course.id, org_id=org.id, order=1,
+                creation_date="", update_date="",
+            ))
+            await store.commit()
+        stored = {}
+
+        async def render_attachments(project, *, narrate=False):
+            target = BytesIO(project)
+            with ZipFile(target, "a") as archive:
+                archive.writestr("equivalent-fractions.mp4", b"fixture video")
+                archive.writestr("equivalent-fractions-thumb.png", b"fixture poster")
+            return target.getvalue()
+
+        with monkeypatch.context() as attach_fixture:
+            rendered = AsyncMock(side_effect=render_attachments)
+            attach_fixture.setattr(attachment, "render_fraction_project", rendered)
+            attach_fixture.setattr(attachment, "write_file_content", lambda key, data: stored.setdefault(key, data) is data)
+            attach_fixture.setattr(attachment, "delete_storage_file", lambda key: stored.pop(key, None))
+            actor = PublicUser.model_validate(learner)
+            assert (await client.post(attach_path, json=attach_command, headers=headers)).status_code == 403
+            actor = PublicUser.model_validate(teacher)
+            created = await client.post(attach_path, json=attach_command, headers=headers)
+            assert created.status_code == 201, created.text
+            assert created.headers["cache-control"] == "private, no-store"
+            replayed = await client.post(attach_path, json=attach_command, headers=headers)
+            assert replayed.json() == created.json()
+            assert (await client.post(attach_path, json={**attach_command, "title": "Different"}, headers=headers)).status_code == 409
+            rendered.assert_awaited_once()
+        assert len(stored) == 3
+        new_uuid = created.json()["activity_uuid"]
+        async with postgres_session_factory() as confirmed:
+            attached = (await confirmed.exec(select(Activity).where(Activity.activity_uuid == new_uuid))).one()
+            assert not attached.published and attached.activity_sub_type == ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED
+            assert attached.extra_metadata["studytomy_rendered_media"]["activity_uuid"] == lesson.activity_uuid
+            assert attached.extra_metadata["captions"]["languages"][0]["status"] == "ready"
+            assert (await confirmed.exec(select(ChapterActivity).where(ChapterActivity.activity_id == attached.id))).one().chapter_id == chapter.id
 
         unsupported = await client.post(path, files={"file": ("source.txt", b"source", "text/plain")})
         assert unsupported.status_code == 415

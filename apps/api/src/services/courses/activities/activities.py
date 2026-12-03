@@ -15,7 +15,7 @@ from src.security.auth import resolve_acting_user_id
 from fastapi import HTTPException, Request
 from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel
-from uuid import uuid4
+from uuid import UUID, uuid4
 from dataclasses import replace
 from collections.abc import Awaitable, Callable
 from datetime import datetime
@@ -79,6 +79,7 @@ async def create_activity(
     db_session: AsyncSession,
     *,
     transactional_draft: bool = False,
+    draft_uuid: UUID | None = None,
 ):
 
     # CHeck if org exists
@@ -113,7 +114,7 @@ async def create_activity(
     # Create Activity
     activity = Activity(**activity_object.model_dump())
 
-    activity.activity_uuid = str(f"activity_{uuid4()}")
+    activity.activity_uuid = f"activity_{draft_uuid if transactional_draft and draft_uuid else uuid4()}"
     activity.extra_metadata = initial_activity_metadata(
         activity.extra_metadata, course, activity.activity_sub_type, current_user,
     )
@@ -494,7 +495,7 @@ async def get_activityby_id(
 
 
 _SERVER_OWNED_METADATA_KEYS = (
-    "captions", "chapters", "hls", "studytomy_pdf_creator_uuid", "studytomy_exam_paper",
+    "captions", "chapters", "hls", "studytomy_pdf_creator_uuid", "studytomy_exam_paper", "studytomy_rendered_media",
 )
 
 

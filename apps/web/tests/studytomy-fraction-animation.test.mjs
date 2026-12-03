@@ -27,6 +27,8 @@ test('an animation download uses the draft revision and never downloads a confli
     .mockResolvedValueOnce(new Response('fixture zip', { headers: { 'Content-Type': 'application/zip' } }))
     .mockResolvedValueOnce(Response.json({}, { status: 429 }))
     .mockResolvedValueOnce(new Response('rendered zip', { headers: { 'Content-Type': 'application/zip' } }))
+    .mockResolvedValueOnce(Response.json({}, { status: 503 }))
+    .mockResolvedValueOnce(Response.json({ activity_uuid: 'activity_hosted', title: 'Equivalent fractions' }, { status: 201 }))
   const download = spyOn(dom.HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
   const click = (label) => [...dom.document.querySelectorAll('button')].find(item => item.textContent === label).click()
   try {
@@ -54,6 +56,20 @@ test('an animation download uses the draft revision and never downloads a confli
     await act(async () => dom.document.querySelector('input[name=narrate]').click())
     await act(async () => click('Render video'))
     expect(fetch.mock.calls[3][0]).toEndWith('/media-templates/equivalent-fractions?render=true&narrate=true')
+    expect(download).toHaveBeenCalledTimes(2)
+    await act(async () => click('Add as video draft'))
+    const [attachUrl, attachInit] = fetch.mock.calls[4]
+    expect(attachUrl).toEndWith('/media-templates/equivalent-fractions/attach')
+    expect(JSON.parse(attachInit.body)).toEqual({
+      numerator: 1, denominator: 2, scale: 2, expected_current_version: 5,
+      title: 'Equivalent fractions', narrate: true,
+    })
+    const key = new Headers(attachInit.headers).get('Idempotency-Key')
+    expect(key).toBeTruthy()
+    expect(dom.document.querySelector('[role=alert]')).toBeTruthy()
+    await act(async () => click('Add as video draft'))
+    expect(new Headers(fetch.mock.calls[5][1].headers).get('Idempotency-Key')).toBe(key)
+    expect(dom.document.querySelector('[role=status]').textContent).toContain('unpublished video in this chapter')
     expect(download).toHaveBeenCalledTimes(2)
   } finally {
     await act(async () => root.unmount())

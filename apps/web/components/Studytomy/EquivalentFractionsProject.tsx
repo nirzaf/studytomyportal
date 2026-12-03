@@ -26,6 +26,13 @@ const fields = [
 export default function EquivalentFractionsProject(props: ProjectScope) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  const attachmentRef = useRef<{ payload: string; key: string } | null>(null)
+  function attachmentKey(payload: string) {
+    if (attachmentRef.current?.payload !== payload) {
+      attachmentRef.current = { payload, key: crypto.randomUUID() }
+    }
+    return attachmentRef.current.key
+  }
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -34,17 +41,20 @@ export default function EquivalentFractionsProject(props: ProjectScope) {
       <DialogContent>
         <DialogTitle>{t('editor.fraction_project.title')}</DialogTitle>
         <DialogDescription>{t(props.renderAvailable ? 'editor.fraction_project.render_description' : 'editor.fraction_project.description')}</DialogDescription>
-        {open && <ProjectDownloadForm {...props} />}
+        {open && <ProjectDownloadForm {...props} attachmentKey={attachmentKey} />}
       </DialogContent>
     </Dialog>
   )
 }
 
-function ProjectDownloadForm({ orgUuid, courseUuid, activityUuid, version, token, renderAvailable, narrationAvailable }: ProjectScope) {
+function ProjectDownloadForm({ orgUuid, courseUuid, activityUuid, version, token, renderAvailable, narrationAvailable, attachmentKey }: ProjectScope & {
+  attachmentKey: (_payload: string) => string
+}) {
   const { t } = useTranslation()
-  const [busy, setBusy] = useState<'render' | 'project'>()
+  const [busy, setBusy] = useState<'render' | 'project' | 'attach'>()
   const [error, setError] = useState<string>()
   const [downloaded, setDownloaded] = useState(false)
+  const [createdTitle, setCreatedTitle] = useState<string>()
   const pending = useRef<AbortController | null>(null)
 
   useEffect(() => () => {
@@ -57,9 +67,17 @@ function ProjectDownloadForm({ orgUuid, courseUuid, activityUuid, version, token
     if (pending.current) return
     setError(undefined)
     setDownloaded(false)
-    const render = renderAvailable && (event.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'render'
+    setCreatedTitle(undefined)
+    const action = (event.nativeEvent as SubmitEvent).submitter?.getAttribute('value')
+    const attach = renderAvailable && action === 'attach'
+    const render = renderAvailable && action === 'render'
     const form = new FormData(event.currentTarget)
-    const narrate = render && narrationAvailable && form.get('narrate') === 'on'
+    const narrate = Boolean((render || attach) && narrationAvailable && form.get('narrate') === 'on')
+    const title = String(form.get('title') ?? '').trim()
+    if (attach && !title) {
+      setError(t('editor.fraction_project.title_required'))
+      return
+    }
     const numerator = Number(form.get('numerator'))
     const denominator = Number(form.get('denominator'))
     const scale = Number(form.get('scale'))
@@ -69,21 +87,32 @@ function ProjectDownloadForm({ orgUuid, courseUuid, activityUuid, version, token
     }
     const controller = new AbortController()
     pending.current = controller
-    setBusy(render ? 'render' : 'project')
+    setBusy(attach ? 'attach' : render ? 'render' : 'project')
 
     try {
       const route = `studytomy/orgs/${encodeURIComponent(orgUuid)}/courses/${encodeURIComponent(courseUuid)}/lessons/${encodeURIComponent(activityUuid)}/media-templates/equivalent-fractions`
       const query = render ? (narrate ? '?render=true&narrate=true' : '?render=true') : ''
-      const response = await secureFetch(getAPIUrl() + route + query, {
-        ...RequestBodyWithAuthHeader('POST', {
-          numerator, denominator, scale, expected_current_version: version,
-        }, null, token),
+      const payload = { numerator, denominator, scale, expected_current_version: version }
+      const request = RequestBodyWithAuthHeader('POST', attach ? { ...payload, title, narrate } : payload, null, token)
+      const headers = new Headers(request.headers)
+      if (attach) headers.set('Idempotency-Key', attachmentKey(route + request.body))
+      const response = await secureFetch(getAPIUrl() + route + (attach ? '/attach' : query), {
+        ...request,
+        headers,
         redirect: 'error',
         signal: controller.signal,
       })
       if (response.status === 429) throw new Error(t('editor.fraction_project.render_busy'))
       if (response.status === 409) throw new Error(t('editor.fraction_project.stale'))
-      if (!response.ok || response.headers.get('content-type')?.split(';')[0] !== 'application/zip') {
+      if (attach && response.ok) {
+        const result = await response.json()
+        if (typeof result.activity_uuid !== 'string' || typeof result.title !== 'string') {
+          throw new Error(t('editor.fraction_project.unavailable'))
+        }
+        if (!controller.signal.aborted) setCreatedTitle(result.title)
+        return
+      }
+      if (attach || !response.ok || response.headers.get('content-type')?.split(';')[0] !== 'application/zip') {
         throw new Error(t('editor.fraction_project.unavailable'))
       }
 
@@ -125,6 +154,15 @@ function ProjectDownloadForm({ orgUuid, courseUuid, activityUuid, version, token
           {t('editor.fraction_project.narrate')}
         </label>
       )}
+      {renderAvailable && (
+        <label className="block space-y-1 text-sm">
+          <span>{t('editor.fraction_project.draft_title')}</span>
+          <input name="title" maxLength={160} disabled={!!busy}
+            defaultValue={t('editor.fraction_project.default_draft_title')}
+            className="block w-full rounded-md border bg-background px-3 py-2" />
+        </label>
+      )}
+      {createdTitle && <p role="status" className="text-sm">{t('editor.fraction_project.attached', { title: createdTitle })}</p>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {downloaded && <p role="status" className="text-sm">{t('editor.fraction_project.downloaded')}</p>}
       <div className="flex flex-wrap gap-2">
@@ -134,6 +172,11 @@ function ProjectDownloadForm({ orgUuid, courseUuid, activityUuid, version, token
         {renderAvailable && (
           <Button type="submit" value="render" disabled={!!busy}>
             {t(busy === 'render' ? 'editor.fraction_project.rendering' : 'editor.fraction_project.render')}
+          </Button>
+        )}
+        {renderAvailable && (
+          <Button type="submit" value="attach" disabled={!!busy || !!createdTitle}>
+            {t(busy === 'attach' ? 'editor.fraction_project.attaching' : 'editor.fraction_project.attach')}
           </Button>
         )}
       </div>

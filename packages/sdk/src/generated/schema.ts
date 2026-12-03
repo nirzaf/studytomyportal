@@ -2337,6 +2337,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/studytomy/orgs/{org_uuid}/courses/{course_uuid}/lessons/{lesson_uuid}/media-templates/equivalent-fractions/attach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a hosted video draft in the same chapter from a rendered template */
+        post: operations["attach_equivalent_fractions_video_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__lessons__lesson_uuid__media_templates_equivalent_fractions_attach_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/studytomy/orgs/{org_uuid}/courses/{course_uuid}/lessons/{lesson_uuid}/draft-sources": {
         parameters: {
             query?: never;
@@ -17938,6 +17955,24 @@ export interface components {
             /** Selected */
             selected: number;
         };
+        /** FractionVideoAttachment */
+        FractionVideoAttachment: {
+            /** Numerator */
+            numerator: number;
+            /** Denominator */
+            denominator: number;
+            /** Scale */
+            scale: number;
+            /** Expected Current Version */
+            expected_current_version: number;
+            /** Title */
+            title: string;
+            /**
+             * Narrate
+             * @default false
+             */
+            narrate?: boolean;
+        };
         /** FullCourseRead */
         FullCourseRead: {
             /** Name */
@@ -22133,6 +22168,13 @@ export interface components {
             message_uuid?: string | null;
             /** Tz */
             tz?: string | null;
+        };
+        /** RenderedVideoDraft */
+        RenderedVideoDraft: {
+            /** Activity Uuid */
+            activity_uuid: string;
+            /** Title */
+            title: string;
         };
         /** ReportApproval */
         ReportApproval: {
@@ -31367,6 +31409,45 @@ export interface operations {
                 };
                 content: {
                     "application/zip": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    attach_equivalent_fractions_video_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__lessons__lesson_uuid__media_templates_equivalent_fractions_attach_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                org_uuid: string;
+                course_uuid: string;
+                lesson_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FractionVideoAttachment"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RenderedVideoDraft"];
                 };
             };
             /** @description Validation Error */
