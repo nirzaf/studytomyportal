@@ -1024,3 +1024,13 @@ Ran the read-only `audit-catalog` command from `e90104d4e` against the complete 
 | Pages marked for review | 64 |
 
 The ordered stored-vector digest matched the prior checkpoint. This run inspected the current catalog and storage without writing, embedding or performing a new restore. All 77 versions remain pending review, with rights unverified. The owner-only metadata evidence lists edition, applicable cohort, publisher and exam-board fields for review across all 77 packages, with grade also missing in eight. These review inputs and the 64 flagged pages require educator verification before learner access.
+
+## Syllabus review search browser acceptance (3 December 2026)
+
+Ran the web and API source from `75d928fe3` on loopback with a disposable PostgreSQL 19 database and pgvector 0.8.7. A synthetic educator used the normal login and staged a one-page PDF with a flagged OCR issue. Staging used a deterministic embedding fixture. Chromium called the real source library API and loaded assets through the authenticated routes.
+
+- An unmatched title showed the empty result. Switching to flagged packages and submitting a mixed-case search with surrounding spaces returned the staged source. The response included `Cache-Control: private, no-store`.
+- The educator opened the result's review panel, saw that **Needs review only** was already selected, and inspected and closed the original page image. The page review and image requests both returned HTTP 200.
+- A signed-in learner received HTTP 403 from the source search route. Page review returned HTTP 403 for the learner and HTTP 401 without sign-in.
+
+The first browser script waited for a second page-review request by checking a box that the flagged queue had already selected. The corrected run observed the initial request and passed. Rights, independent approval, and learner visibility for the National Syllabus corpus were outside this synthetic search check.
