@@ -137,8 +137,9 @@ async def test_catalog_audit_compares_sealed_package_and_stored_vectors(
     from scripts import studytomy_syllabus_catalog as catalog
     from scripts.studytomy_syllabus_packages import _verified_corpus
 
-    original = make_pdf(["A triangle has three sides."])
-    archive = _fixture(original=original)
+    second_page = "A rectangle has four sides."
+    original = make_pdf(["A triangle has three sides.", second_page])
+    archive = _fixture(original=original, second_page=second_page)
     package = validate_syllabus_package(archive)
     inputs, packages = tmp_path / "input", tmp_path / "packages"
     inputs.mkdir()
@@ -162,9 +163,9 @@ async def test_catalog_audit_compares_sealed_package_and_stored_vectors(
         return True
 
     monkeypatch.setattr(importer, "write_file_content", write_asset)
-    monkeypatch.setattr(importer, "_embedding_batch", AsyncMock(return_value=(space, [[1.] + [0.] * 767])))
+    monkeypatch.setattr(importer, "_embedding_batch", AsyncMock(return_value=(space, [[1.] + [0.] * 767] * 2)))
     monkeypatch.setattr(importer, "embedding_provenance", lambda: (space, {"provider": importer.LOCAL_EMBEDDING_PROVIDER}))
-    monkeypatch.setattr(importer, "_indexable_chunks", lambda pages: [(1, 0, pages[0]["text"])])
+    monkeypatch.setattr("src.services.studytomy.syllabus_library.local_syllabus_document_windows", lambda chunk: [chunk])
     monkeypatch.setattr(importer, "append_business_event", AsyncMock())
     try:
         async with postgres_session_factory() as db:
@@ -176,7 +177,8 @@ async def test_catalog_audit_compares_sealed_package_and_stored_vectors(
             await importer.import_package(db, org, actor, archive)
 
         report = await to_thread(catalog.audit_catalog, target, org_uuid, receipts, content_root=content_root)
-        assert report["documents"] == report["chunks"] == 1
+        assert report["documents"] == 1
+        assert report["chunks"] == 2
         assert report["review_status"] == {"pending_review": 1}
         assert report["rights_status"] == {"unverified": 1}
         assert report["verified_private_files"] == len(package.manifest.files) + 2
@@ -202,6 +204,14 @@ async def test_catalog_audit_compares_sealed_package_and_stored_vectors(
             await to_thread(catalog.audit_catalog, target, "another-organisation", receipts)
         monkeypatch.setattr(catalog, "embedding_provenance", lambda: ("e" * 64, {}))
         with pytest.raises(ValueError, match="Invalid chunk or embedding"):
+            await to_thread(catalog.audit_catalog, target, org_uuid, receipts)
+        monkeypatch.setattr(catalog, "embedding_provenance", lambda: (space, {}))
+        async with postgres_session_factory() as db, db.begin():
+            await db.execute(delete(StudySyllabusChunk).where(
+                StudySyllabusChunk.org_id == postgres_test_rows.org_id,
+                StudySyllabusChunk.page_number == 2,
+            ))
+        with pytest.raises(ValueError, match="Missing stored chunks"):
             await to_thread(catalog.audit_catalog, target, org_uuid, receipts)
     finally:
         async with postgres_session_factory() as db, db.begin():

@@ -129,7 +129,6 @@ def _verify_corpus_package(job) -> dict:
         receipt.update(
             source_sha256=package.manifest.source_sha256,
             extracted_pages_sha256=page_digest(package.extracted_pages()),
-            excluded_pages={page.page for page in package.pages if page.status in {"excluded", "restricted"}},
             private_files=private_files,
         )
     return receipt
