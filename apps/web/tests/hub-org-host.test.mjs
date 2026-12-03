@@ -125,3 +125,15 @@ describe("signed-in visitor on /signup", () => {
     expect(location(res)).toBeNull();
   });
 });
+
+test("the activity editor keeps its host and query through both proxy passes", async () => {
+  const publicPath = "/course/course-id/activity/activity-id/edit?preview=1";
+  const internalPath = `/editor${publicPath}`;
+  const publicEditor = await get("learn.acme.test", publicPath);
+  expect(rewrite(publicEditor)).toBe(`https://learn.acme.test${internalPath}`);
+
+  const internalEditor = await get("learn.acme.test", internalPath);
+  expect(rewrite(internalEditor)).toBeNull();
+  expect(internalEditor.headers.get("x-middleware-next")).toBe("1");
+  expect(internalEditor.cookies.get("LH_org")?.value).toBe("acme");
+});

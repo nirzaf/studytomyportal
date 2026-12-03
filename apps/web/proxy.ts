@@ -544,8 +544,15 @@ export default async function proxy(req: NextRequest) {
   // -------------------------------------------------------------------------
   // 5. Standalone editors / boards: bypass org rewrite
   // -------------------------------------------------------------------------
-  if (pathname.match(/^\/course\/[^/]+\/activity\/[^/]+\/edit$/)) {
-    return NextResponse.rewrite(new URL(`/editor${pathname}`, req.url))
+  if (/^(?:\/editor)?\/course\/[^/]+\/activity\/[^/]+\/edit$/.test(pathname)) {
+    const resolved = await resolveTenant(req, instance)
+    const request = { headers: tenantRequestHeaders(req, resolved, instance) }
+    const response = pathname.startsWith('/editor/')
+      ? NextResponse.next({ request })
+      : NextResponse.rewrite(new URL(`/editor${pathname}${search}`, req.url), { request })
+    setOrgCookies(req, response, resolved, instance)
+    setInstanceCookies(req, response, instance)
+    return response
   }
   if (pathname.startsWith('/board/')) {
     const response = NextResponse.rewrite(new URL(pathname + search, req.url))
