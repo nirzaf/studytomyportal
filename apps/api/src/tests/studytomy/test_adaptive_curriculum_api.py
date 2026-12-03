@@ -4992,10 +4992,15 @@ async def _exercise_learner_attempt(
     )
     review_path = f"{base}/staff/reports/{report['uuid']}"
     next_step = {"concept_uuid": concept.uuid, "action": "Compare two worked measurements and explain the units."}
+    first_step = {
+        "concept_uuid": report["summary"]["concepts"][1]["concept_uuid"],
+        "action": "Review the prerequisite before comparing the measurements.",
+    }
+    ordered_steps = [first_step, next_step]
     comment = {
         "expected_version": 1,
         "commentary": "Review the measurements next lesson.",
-        "next_steps": [next_step],
+        "next_steps": ordered_steps,
     }
     assert (
         await client.put(review_path, json=comment, headers=headers)
@@ -5011,7 +5016,7 @@ async def _exercise_learner_attempt(
     assert edited.status_code == 200, edited.text
     assert edited.json()["version"] == 2 and edited.json()["status"] == "draft"
     assert edited.json()["summary"] == report["summary"]
-    assert edited.json()["next_steps"] == [next_step]
+    assert edited.json()["next_steps"] == ordered_steps
     assert edited.json()["digest"] != report["digest"]
     invalid = {"expected_version": 2, "expected_digest": report["digest"]}
     assert (
@@ -5033,7 +5038,7 @@ async def _exercise_learner_attempt(
     assert approval.status_code == 200, approval.text
     assert approval.json()["version"] == 3 and approval.json()["status"] == "approved"
     assert approval.json()["digest"] == edited.json()["digest"]
-    assert approval.json()["next_steps"] == [next_step]
+    assert approval.json()["next_steps"] == ordered_steps
     assert approval.json()["approved_at"]
     revised = await client.put(
         review_path,
@@ -5043,7 +5048,7 @@ async def _exercise_learner_attempt(
     assert revised.status_code == 200, revised.text
     assert revised.json()["status"] == "draft" and revised.json()["approved_at"] is None
     assert revised.json()["version"] == 4 and revised.json()["commentary"] is None
-    assert revised.json()["next_steps"] == [next_step]
+    assert revised.json()["next_steps"] == ordered_steps
     assert (
         await client.post(
             f"{review_path}/approve", json=accept_report, headers=unrelated
@@ -5292,7 +5297,7 @@ async def _exercise_learner_attempt(
         if reader == reader_headers:
             assert view.json() == preview.json() | {"version": 6}
         else:
-            assert view.json()["next_steps"] == [next_step]
+            assert view.json()["next_steps"] == ordered_steps
         assert "sources" not in view.json() and "37.42" not in view.text
         assert view.json()["summary"]["reviewed_release_completions"] == 1
         assert completion_event.event_uuid not in view.text and completion_release.uuid not in view.text

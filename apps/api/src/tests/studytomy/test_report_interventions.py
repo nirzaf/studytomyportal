@@ -122,3 +122,30 @@ async def test_reviewed_action_reuses_lesson_index_and_checks_source(monkeypatch
     assert list(links) == ([concept] if source_available else [])
     if source_available:
         assert links[concept].activity_uuid == activity
+
+
+async def test_learner_study_actions_preserve_published_educator_order(monkeypatch):
+    first = _concept("First concept in curriculum")
+    prerequisite = _concept("Concept selected to study first")
+    ordered = [
+        ReportNextStep(concept_uuid=prerequisite.concept_uuid, action="Review the prerequisite."),
+        ReportNextStep(concept_uuid=first.concept_uuid, action="Practise the related concept."),
+    ]
+    row = SimpleNamespace(
+        uuid=f"report_{uuid4()}", version=2,
+        summary=ReportSummary(native_completions=0, concepts=[first, prerequisite]).model_dump(),
+        next_steps=[step.model_dump() for step in ordered],
+    )
+    monkeypatch.setattr(adaptive_reports, "_current_reviewed_study_report", AsyncMock(return_value=(row, object())))
+    monkeypatch.setattr(adaptive_reports, "_report_lesson_links", AsyncMock(return_value={}))
+    monkeypatch.setattr(adaptive_reports, "_acknowledged_study_actions", AsyncMock(
+        return_value={prerequisite.concept_uuid},
+    ))
+
+    projected = await adaptive_reports.read_reviewed_study_steps(
+        object(), object(), object(), SimpleNamespace(user_id=1), object(),
+        f"course_{uuid4()}", f"release_{uuid4()}", datetime.now(UTC),
+    )
+    assert [step.concept_uuid for step in projected] == [step.concept_uuid for step in ordered]
+    assert [step.action for step in projected] == [step.action for step in ordered]
+    assert [step.acknowledged for step in projected] == [True, False]
