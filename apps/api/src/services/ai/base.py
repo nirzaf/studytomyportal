@@ -1,3 +1,4 @@
+from contextlib import aclosing
 from typing import Optional, Dict, Any, AsyncGenerator
 from uuid import uuid4
 from datetime import datetime, timezone
@@ -206,13 +207,14 @@ async def ask_ai_stream(
     Yields chunks of the response as they arrive.
     """
     try:
-        async for chunk in generate_stream(
+        async with aclosing(generate_stream(
             model_name=model_name or model_for_tier("standard"),
             user_prompt=question,
             system_prompt=_build_context_prompt(message_for_the_prompt, text_reference),
             history=message_history,
-        ):
-            yield chunk
+        )) as chunks:
+            async for chunk in chunks:
+                yield chunk
     except Exception as e:
         log_ai_failure(logger, e, "ask_ai_stream failed")
         raise
