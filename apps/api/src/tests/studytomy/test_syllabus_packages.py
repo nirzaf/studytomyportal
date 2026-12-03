@@ -1,4 +1,4 @@
-from asyncio import to_thread
+from asyncio import CancelledError, to_thread
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
@@ -821,7 +821,8 @@ def test_sealing_a_review_revision_preserves_the_original_and_regenerates_markdo
 
 
 @pytest.mark.asyncio
-async def test_visual_answer_passes_verified_jpeg_as_binary_model_input(monkeypatch):
+@pytest.mark.parametrize("cancel_during_figure_read", [False, True])
+async def test_visual_answer_releases_database_before_loading_verified_figure(monkeypatch, cancel_during_figure_read):
     handle = _fixture()
     package = validate_syllabus_package(handle)
     with ZipFile(handle) as archive:
@@ -837,15 +838,34 @@ async def test_visual_answer_passes_verified_jpeg_as_binary_model_input(monkeypa
     monkeypatch.setattr(library, "resolve_model_for_org", AsyncMock(return_value="synthetic-vision"))
     monkeypatch.setattr(library, "enforce_ai_rate_limit", lambda *_: None)
     monkeypatch.setattr(library, "reserve_ai_credit", AsyncMock())
-    monkeypatch.setattr(library, "read_file_content", lambda _: jpeg)
     db = SimpleNamespace(new=set(), dirty=set(), deleted=set(), commit=AsyncMock())
-    blocks, warning = await library._answer(
+
+    refund = Mock()
+    monkeypatch.setattr(library, "_refund_reserved_syllabus_credit", refund)
+
+    def read_figure(_reference):
+        db.commit.assert_awaited_once()
+        if cancel_during_figure_read:
+            raise CancelledError()
+        return jpeg
+
+    monkeypatch.setattr(library, "read_file_content", read_figure)
+    answer = library._answer(
         db, SimpleNamespace(id=1), SimpleNamespace(id=2), "How many sides does a triangle have?", None,
         [{"version": version, "chunk": SimpleNamespace(page_number=1, chunk_text=package.blocks[0].text)}],
         "en", "Grade 8", include_visuals=True,
     )
+    if cancel_during_figure_read:
+        with pytest.raises(CancelledError):
+            await answer
+        refund.assert_called_once_with(1)
+        generate.assert_not_awaited()
+        return
+
+    blocks, warning = await answer
     assert not warning and blocks and blocks[0].citations == [1]
     assert generate.await_args.kwargs["user_prompt"][-1].data == jpeg
+    refund.assert_not_called()
     db.commit.assert_awaited_once()
 
 

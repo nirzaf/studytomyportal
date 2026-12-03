@@ -2727,32 +2727,32 @@ async def _answer(
         {"reference": index, "page": row["chunk"].page_number, "text": row["chunk"].chunk_text}
         for index, row in enumerate(candidates, 1)
     ]
-    visual_parts = []
-    seen_figures = set()
-    if include_visuals:
-        for excerpt, row in zip(excerpts, candidates, strict=True):
-            version = row["version"]
-            figures = _source_figures(version, excerpt["page"])
-            if not figures:
-                continue
-            figure = figures[0]
-            key = (version.version_uuid, figure["id"])
-            if key in seen_figures:
-                continue
-            try:
-                content = await read_package_figure_asset(version, figure, limit=2 * 1024 * 1024)
-            except HTTPException:
-                continue
-            seen_figures.add(key)
-            visual_parts.extend([f"Original figure {figure['id']} for source reference {excerpt['reference']}.",
-                                 BinaryContent(data=content, media_type="image/jpeg")])
-            if len(seen_figures) >= 2:
-                break
-    warning = "No verified source image was available. Use the cited text for this answer." if include_visuals and not visual_parts else None
-    prompt = json.dumps({"previous_question_context": context_question, "question": query, "authorized_excerpts": excerpts},
-                        ensure_ascii=False)
     try:
         await _end_syllabus_read(db, "Syllabus answer generation")
+        visual_parts = []
+        seen_figures = set()
+        if include_visuals:
+            for excerpt, row in zip(excerpts, candidates, strict=True):
+                version = row["version"]
+                figures = _source_figures(version, excerpt["page"])
+                if not figures:
+                    continue
+                figure = figures[0]
+                key = (version.version_uuid, figure["id"])
+                if key in seen_figures:
+                    continue
+                try:
+                    content = await read_package_figure_asset(version, figure, limit=2 * 1024 * 1024)
+                except HTTPException:
+                    continue
+                seen_figures.add(key)
+                visual_parts.extend([f"Original figure {figure['id']} for source reference {excerpt['reference']}.",
+                                     BinaryContent(data=content, media_type="image/jpeg")])
+                if len(seen_figures) >= 2:
+                    break
+        warning = "No verified source image was available. Use the cited text for this answer." if include_visuals and not visual_parts else None
+        prompt = json.dumps({"previous_question_context": context_question, "question": query, "authorized_excerpts": excerpts},
+                            ensure_ascii=False)
         proposal = await generate(
             model_name=model_name,
             output_type=_GeneratedAnswer,
