@@ -178,10 +178,10 @@ async def test_generation_error_refunds_and_502():
 
 
 async def test_history_and_delete():
-    row = SimpleNamespace(ai_generation_uuid="aigen_1", session_uuid="s1", prompt="p", result=_QUIZ, creation_date="d")
+    row = SimpleNamespace(ai_generation_uuid="aigen_1", session_uuid="s1", prompt="p", result=_QUIZ, creation_date="d", activity_id=None)
     with patch.object(qz, "is_org_member", new=AsyncMock(return_value=True)), \
          patch.object(qz, "list_generations", new=AsyncMock(return_value=[row])):
-        items = await qz.api_list_quiz_history(5, 30, 0, _user(), _db_returning(_org()))
+        items = await qz.api_list_quiz_history(_http_req(), 5, 30, 0, _user(), _db_returning(_org()))
     assert items[0].quiz["quizId"] == "quiz_1"
 
     with patch.object(qz, "delete_generation", new=AsyncMock(return_value=True)):
@@ -283,3 +283,31 @@ async def test_revoked_authority_blocks_saving_a_generated_draft():
     assert failure.value.status_code == 403
     refund.assert_called_once_with(5, qz.QUIZ_CREDIT_COST)
     record.assert_not_awaited()
+
+
+async def test_quiz_history_withholds_drafts_when_lesson_access_is_lost():
+    def draft(name, activity_id):
+        return SimpleNamespace(
+            ai_generation_uuid=name, session_uuid=name, prompt=name,
+            result=_QUIZ, creation_date="date", activity_id=activity_id,
+        )
+
+    activity_query = MagicMock()
+    activity_query.all.return_value = [(1, "course_retained"), (2, "course_revoked")]
+    db = AsyncMock()
+    db.execute.side_effect = [_result(_org()), activity_query]
+    rows = [draft("visible", 1), draft("revoked", 2), draft("missing", 3), draft("standalone", None)]
+
+    async def authorize(_request, _db, _actor, course_uuid, action):
+        assert action is qz.AccessAction.UPDATE
+        if course_uuid == "course_revoked":
+            raise HTTPException(status_code=403, detail="Permission revoked")
+
+    with (
+        patch.object(qz, "is_org_member", new=AsyncMock(return_value=True)),
+        patch.object(qz, "list_generations", new=AsyncMock(return_value=rows)),
+        patch.object(qz, "check_resource_access", new=authorize),
+    ):
+        result = await qz.api_list_quiz_history(_http_req(), 5, 30, 0, _user(), db)
+
+    assert [item.ai_generation_uuid for item in result] == ["visible", "standalone"]

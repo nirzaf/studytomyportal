@@ -10,9 +10,8 @@ class AIGenerationKind(str, Enum):
 
     Durable history is kept per-kind so each feature (image picker, editor quiz
     generator, assignment generator) can list only its own past generations.
-    The in-progress multi-turn refine chat lives ephemerally in Redis (see
-    ``src/services/ai/base.py``); this table is the durable record of the
-    artifacts the user actually kept.
+    Most refine chats use Redis (see ``src/services/ai/base.py``). Quiz
+    refinement uses these saved artifacts as its author-scoped history.
     """
 
     IMAGE = "IMAGE"
@@ -27,9 +26,8 @@ class AIGenerationBase(SQLModel):
     kind: AIGenerationKind
     # The prompt (or last refine message) that produced this artifact.
     prompt: str = Field(default="", sa_column=Column(Text))
-    # Links this durable record to the ephemeral Redis refine session (the
-    # `chat_history:<session_uuid>` / `chat_meta:<session_uuid>` keys) so the UI
-    # can resume the conversation that produced the artifact while it still lives.
+    # Groups artifacts produced by the same refinement conversation. Other
+    # tools can also use this identifier for their ephemeral Redis history.
     session_uuid: Optional[str] = Field(default=None, index=True)
     # Kind-specific payload:
     #   IMAGE      -> {"file_id", "media_url", "source", "source_image_url"?}

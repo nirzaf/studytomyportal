@@ -65,7 +65,7 @@ async def _load_activity_content(
     rights before the (possibly restricted) content grounds the prompt."""
     activity = (
         await db_session.execute(
-            select(Activity).where(Activity.activity_uuid == activity_uuid)
+            select(Activity).where(Activity.activity_uuid == activity_uuid, Activity.org_id == org_id)
         )
     ).scalars().first()
     if not activity:
@@ -231,6 +231,7 @@ async def api_generate_quiz(
     summary="List AI quiz generation history",
 )
 async def api_list_quiz_history(
+    request: Request,
     org_id: int,
     limit: int = 30,
     offset: int = 0,
@@ -246,6 +247,26 @@ async def api_list_quiz_history(
         limit=limit,
         offset=offset,
     )
+    # A saved draft can contain excerpts from its lesson. Check current
+    # author rights before returning any lesson-bound prompt or answer key.
+    activity_ids = {row.activity_id for row in rows if row.activity_id is not None}
+    activity_courses = {}
+    if activity_ids:
+        activity_courses = dict((await db_session.execute(
+            select(Activity.id, Course.course_uuid)
+            .join(Course, Course.id == Activity.course_id)
+            .where(Activity.id.in_(activity_ids), Course.org_id == org_id, Activity.org_id == org_id)
+        )).all())
+    allowed_courses = set()
+    for course_uuid in set(activity_courses.values()):
+        try:
+            await check_resource_access(request, db_session, current_user, course_uuid, AccessAction.UPDATE)
+        except HTTPException as exc:
+            if exc.status_code not in (403, 404):
+                raise
+        else:
+            allowed_courses.add(course_uuid)
+
     return [
         AIQuizHistoryItem(
             ai_generation_uuid=r.ai_generation_uuid,
@@ -255,6 +276,7 @@ async def api_list_quiz_history(
             creation_date=r.creation_date,
         )
         for r in rows
+        if r.activity_id is None or activity_courses.get(r.activity_id) in allowed_courses
     ]
 
 

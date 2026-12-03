@@ -113,7 +113,12 @@ const AIQuizGeneratorModal: React.FC<AIQuizGeneratorModalProps> = ({
         access_token
       )
       if (!res.success) {
-        setError(res.data?.detail || t('ai.quiz_generator.generation_failed'))
+        if (sessionUuid && res.status === 404 && res.data?.detail === 'Session not found') {
+          setSessionUuid(undefined)
+          setError(t('ai.quiz_generator.refinement_unavailable'))
+        } else {
+          setError(res.data?.detail || t('ai.quiz_generator.generation_failed'))
+        }
         return
       }
       setQuiz(res.data.quiz)
@@ -255,10 +260,12 @@ const AIQuizGeneratorModal: React.FC<AIQuizGeneratorModalProps> = ({
                 className="px-3 py-2 rounded-lg bg-neutral-900 text-white text-sm flex items-center gap-1.5 nice-shadow disabled:opacity-40 transition-opacity"
               >
                 {generating ? <CircleNotch weight="duotone" size={15} className="animate-spin" /> : <Sparkle weight="duotone" size={15} />}
-                {quiz ? t('ai.quiz_generator.regenerate') : generating ? t('ai.quiz_generator.generating') : t('ai.quiz_generator.generate')}
+                {generating ? t('ai.quiz_generator.generating') : quiz
+                  ? t(sessionUuid ? 'ai.quiz_generator.regenerate' : 'ai.quiz_generator.start_fresh')
+                  : t('ai.quiz_generator.generate')}
               </button>
             </div>
-            {error && <p className="text-xs text-rose-500">{error}</p>}
+            {error && <p role="alert" className="text-xs text-rose-500">{error}</p>}
             <p className="text-[11px] text-neutral-400">{t('ai.quiz_generator.credits_note')}</p>
           </div>
 
@@ -360,6 +367,7 @@ const AIQuizGeneratorModal: React.FC<AIQuizGeneratorModalProps> = ({
                   <button
                     onClick={() => {
                       setQuiz(h.quiz)
+                      setError(null)
                       setRequestedCount(null)
                       setSessionUuid(h.session_uuid)
                       setTab('generate')

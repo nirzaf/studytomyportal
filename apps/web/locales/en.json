@@ -2523,6 +2523,8 @@
       "button_label": "Generate with AI"
     },
     "quiz_generator": {
+      "refinement_unavailable": "This saved draft cannot be refined here. You can keep the preview or generate a new draft.",
+      "start_fresh": "Generate new draft",
       "generation_failed": "Quiz generation failed. Please try again.",
       "generate": "Generate",
       "history": "History",

@@ -23,7 +23,7 @@ const session = { data: { tokens: { access_token: 'synthetic-token' } } }
 mock.module('@components/Contexts/OrgContext', () => ({ useOrg: () => org }))
 mock.module('@components/Contexts/LHSessionContext', () => ({ useLHSession: () => session }))
 
-test('editor quiz preview reports the count returned for the completed request', async () => {
+test('editor quiz keeps its preview and recovers when a refinement session is unavailable', async () => {
   const dom = new Window({ url: 'http://localhost/' })
   const globals = {
     window: dom, document: dom.document, IS_REACT_ACT_ENVIRONMENT: true,
@@ -69,6 +69,31 @@ test('editor quiz preview reports the count returned for the completed request',
     expect(dialog.querySelector('[role=status]').textContent).toContain('Generated 1 of 5 requested questions.')
     await act(async () => setInput(dialog.querySelector('input[type=number]'), '7'))
     expect(dialog.querySelector('[role=status]').textContent).toContain('Generated 1 of 5 requested questions.')
+
+    fetch.mockImplementationOnce(async (_url, request) => {
+      expect(JSON.parse(request.body).session_uuid).toBe('synthetic-session')
+      return Response.json({ detail: 'Session not found' }, { status: 404 })
+    })
+    const regenerate = [...dialog.querySelectorAll('button')].find(button => button.textContent.trim() === 'Regenerate')
+    await act(async () => regenerate.click())
+    expect(dialog.querySelector('[role=alert]').textContent).toContain('This saved draft cannot be refined here.')
+    expect(dialog.querySelector('[role=status]').textContent).toContain('Generated 1 of 5 requested questions.')
+    expect(fetch).toHaveBeenCalledTimes(2)
+
+    fetch.mockImplementationOnce(async (_url, request) => {
+      expect(JSON.parse(request.body).session_uuid).toBeUndefined()
+      return Response.json({
+        session_uuid: 'new-session', requested_question_count: 7, generated_question_count: 1,
+        quiz: { quizId: 'replacement', questions: [{
+          question_id: 'replacement_question', question: 'Find the denominator.', type: 'multiple_choice',
+          answers: [{ answer_id: 'answer_fixture', answer: 'Bottom number', correct: true }],
+        }] },
+      })
+    })
+    const restart = [...dialog.querySelectorAll('button')].find(button => button.textContent.trim() === 'Generate new draft')
+    await act(async () => restart.click())
+    expect(dialog.querySelector('[role=alert]')).toBeNull()
+    expect(dialog.querySelector('[role=status]').textContent).toContain('Generated 1 of 7 requested questions.')
   } finally {
     await act(async () => root.unmount())
     fetch.mockRestore()
