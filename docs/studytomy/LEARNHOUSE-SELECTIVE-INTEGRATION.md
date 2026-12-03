@@ -491,3 +491,7 @@ The final quiz-control production build, TypeScript check and ten route budgets 
 ### Full API regression follow-up
 
 The full API run started during assignment refinement before the request-cache bypass and course-history pagination follow-ups. It finished with 10,796 passes, 149 skips and 209 warnings. The later changes have separate focused API and disposable PostgreSQL coverage. This full run had no PostgreSQL test database configured, so its skip count includes the PostgreSQL-specific checks.
+
+### Assignment quiz browser acceptance
+
+Chromium exercised the production build from `816da7779` at a 390 × 844 viewport with a synthetic instructor who owned the course. The fixture used a saved legacy quiz with zero options. After dismissing the normal onboarding dialog, Enter and Space activated Add Answer, the control disabled at five options, and the real task-save request returned HTTP 200. Reloading the assignment restored all five answer texts and the one marked correct answer from PostgreSQL. The instructor remained denied access to organisation user and invitation listings. The browser harness used loopback services and a disposable PostgreSQL database.
