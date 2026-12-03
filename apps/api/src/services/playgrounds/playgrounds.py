@@ -197,7 +197,7 @@ async def _check_draft_access(
 ) -> None:
     """Raise 404 if current_user may not inspect a non-deliverable Playground.
 
-    Draft playgrounds (and governed StudyTomy playgrounds lacking an independent
+    Draft playgrounds (and governed Studytomy playgrounds lacking an independent
     approved review for their current digest) must never be exposed by uuid to
     anyone other than the creator, an org admin, or an authorized independent
     content reviewer.

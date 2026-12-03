@@ -2,7 +2,7 @@
 
 Source baseline `b7e57929eba1230577fe23767aac162fefccf80d` plus the local
 remediation worktree. Status refers to the complete observable scenario in the
-[atomic specification](../../../../STUDYTOMY-FAMILY-LEARNING-ATOMIC-IMPLEMENTATION-SPEC.md).
+[atomic specification](../../../../Studytomy-FAMILY-LEARNING-ATOMIC-IMPLEMENTATION-SPEC.md).
 A candidate spec, an intercepted response, and a fixture-created approval are
 supporting evidence only. There is no live acceptance pass recorded here.
 

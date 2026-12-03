@@ -14,7 +14,7 @@ import AccountLearning from '@components/Objects/Account/subpages/AccountLearnin
 import AccountProfile from '@components/Objects/Account/subpages/AccountProfile'
 import AccountReports from '@components/Objects/Account/subpages/AccountReports'
 import AccountSecurity from '@components/Objects/Account/subpages/AccountSecurity'
-import StudyTomyPurchases from '@components/Objects/Account/subpages/StudyTomyPurchases'
+import StudytomyPurchases from '@components/Objects/Account/subpages/StudytomyPurchases'
 import PrivacySettings from '@components/Studytomy/PrivacySettings'
 import AccountPurchases from '@ee/components/Payments/AccountPurchases'
 import OrgEditMCP from '@components/Dashboard/Pages/Org/OrgEditMCP/OrgEditMCP'
@@ -70,7 +70,7 @@ const AccountClient = ({ orgslug, org_id, org_uuid, subpage, reportUuid, orderRe
       case 'purchases':
         return (
           <>
-            <StudyTomyPurchases orgUuid={org_uuid} orgSlug={orgslug} orderRef={orderRef} />
+            <StudytomyPurchases orgUuid={org_uuid} orgSlug={orgslug} orderRef={orderRef} />
             {orderRef === undefined && <AccountPurchases orgId={org_id} orgslug={orgslug} />}
           </>
         )

@@ -3,7 +3,7 @@
 - **Status:** Proposed for decision; not approved
 - **Date:** 2026-11-15
 - **Scope:** Studytomy Portal learner accounts and account recovery
-- **Source task:** TASK-010 in `STUDYTOMY-FAMILY-LEARNING-ATOMIC-IMPLEMENTATION-SPEC.md`
+- **Source task:** TASK-010 in `Studytomy-FAMILY-LEARNING-ATOMIC-IMPLEMENTATION-SPEC.md`
 - **Decision gates:** D-01, D-03 and D-12 remain unapproved
 
 ## Context

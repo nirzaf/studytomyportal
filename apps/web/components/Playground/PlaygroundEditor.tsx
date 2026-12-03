@@ -212,7 +212,7 @@ export default function PlaygroundEditor({
     setTitle(playground.name)
   }, [playground.name])
 
-  // Load StudyTomy independent governance/review status for the saved revision
+  // Load Studytomy independent governance/review status for the saved revision
   useEffect(() => {
     const orgUuid = playground.org_uuid
     if (!orgUuid || !accessToken) {

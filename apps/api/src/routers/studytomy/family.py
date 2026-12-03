@@ -24,7 +24,7 @@ from src.db.studytomy.family import (
     StudySharingGrantWithdrawal,
 )
 from src.db.users import PublicUser
-from src.routers.studytomy.private_route import PRIVATE_HEADERS, PrivateStudyTomyRoute
+from src.routers.studytomy.private_route import PRIVATE_HEADERS, PrivateStudytomyRoute
 from src.security.api_token_utils import get_authenticated_non_api_token_user
 from src.services.studytomy.authority import (
     create_relationship_request,
@@ -51,7 +51,7 @@ def _mark_private(response: Response) -> None:
     response.headers.update(PRIVATE_HEADERS)
 
 
-router = APIRouter(route_class=PrivateStudyTomyRoute, dependencies=[Depends(_mark_private)])
+router = APIRouter(route_class=PrivateStudytomyRoute, dependencies=[Depends(_mark_private)])
 
 
 async def _organization(org_uuid: str, db_session: AsyncSession) -> Organization:

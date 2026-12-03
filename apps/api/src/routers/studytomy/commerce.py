@@ -28,7 +28,7 @@ from src.db.studytomy.collections import (
     StudyCollectionResolution,
 )
 from src.db.users import PublicUser
-from src.routers.studytomy.private_route import PrivateStudyTomyRoute
+from src.routers.studytomy.private_route import PrivateStudytomyRoute
 from src.security.api_token_utils import get_authenticated_non_api_token_user
 from src.security.org_auth import require_org_membership
 from src.services.studytomy.access_policy import (
@@ -129,7 +129,7 @@ from src.services.studytomy.refunds import (
     review_collection_overlap,
 )
 
-router = APIRouter(prefix="/orgs/{org_uuid}", route_class=PrivateStudyTomyRoute)
+router = APIRouter(prefix="/orgs/{org_uuid}", route_class=PrivateStudytomyRoute)
 
 Session = Annotated[AsyncSession, Depends(get_db_session)]
 Purchaser = Annotated[PublicUser, Depends(get_authenticated_non_api_token_user)]

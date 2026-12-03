@@ -38,12 +38,12 @@ The table below records the first checkpoint. The extended pass following it sup
 
 | Documents | Review depth / disposition |
 |---|---|
-| `AGENTS.md`, root `README.md`, `CONTRIBUTING.md`, `LOCAL-ONLY.md`, `PORTAL_GUIDE.md`, `docs/README.md`, `apps/e2e/README.md`, `apps/cli/README.md`, `apps/web/README.md`, `STUDYTOMY-ACCESS-PATH-INVENTORY.md` | Targeted source/contract reconciliation and corrections above; not every command and feature re-executed |
+| `AGENTS.md`, root `README.md`, `CONTRIBUTING.md`, `LOCAL-ONLY.md`, `PORTAL_GUIDE.md`, `docs/README.md`, `apps/e2e/README.md`, `apps/cli/README.md`, `apps/web/README.md`, `Studytomy-ACCESS-PATH-INVENTORY.md` | Targeted source/contract reconciliation and corrections above; not every command and feature re-executed |
 | `docs/studytomy/AGENT-ARCHITECTURE-GUIDE.md` | Inspected recent architecture, stack and evidence framing; retained its dated snapshot and diagrams rather than duplicating them |
 | `docs/studytomy/IMPLEMENTATION-STATUS.md`, `MIGRATION-AND-ROLLBACK.md` | Inspected current headings/status; actively edited by implementation writer, left untouched to avoid collisions. Not fully revalidated |
 | `docs/studytomy/ALE-IMPLEMENTATION.md`, `ALE-LOCAL-PILOT.md`, `CONTENT-PUBLICATION-PATHS.md`, `GENUI-IMPLEMENTATION.md` | Local evidence/history navigation reviewed; not every historical assertion replayed. Untracked files not silently added to this commit |
 | `docs/studytomy/BASELINE.md`, `UPSTREAM-PR-1192-SECURITY-REVIEW.md`, `apps/cli/TEST_AUDIT.md` | Historical/baseline classification; retain original dated facts, not a current blanket status |
-| `STUDYTOMY-FAMILY-LEARNING-ATOMIC-IMPLEMENTATION-SPEC.md`, `VIRTUAL_SCIENCE_LAB_PROPOSAL.md`, `docs/studytomy/ADR-LEARNER-CREDENTIALS.md` | Specification/proposal/decision classification; preserve requirements and unapproved decisions, not rewrite as delivered features |
+| `Studytomy-FAMILY-LEARNING-ATOMIC-IMPLEMENTATION-SPEC.md`, `VIRTUAL_SCIENCE_LAB_PROPOSAL.md`, `docs/studytomy/ADR-LEARNER-CREDENTIALS.md` | Specification/proposal/decision classification; preserve requirements and unapproved decisions, not rewrite as delivered features |
 | `DEMO_STACK.md`, `apps/api/src/tests/security/README.md`, `apps/e2e/features/rtl/README.md`, `apps/e2e/features/scorm/README.md`, `apps/web/AGENTS.md`, `apps/web/ee-stub/README.md`, `docs/notes/multi-tenancy.md` | Component-purpose classification and selected context review only; full runtime/command validation outstanding |
 | `apps/api/src/services/demo/bundle/LICENSES.md`, `packages/react/README.md`, `packages/sdk/README.md`, `packages/vue/README.md` | Provenance/package-purpose classification only; no new licensing or package-conformance claims |
 

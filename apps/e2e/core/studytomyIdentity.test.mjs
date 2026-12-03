@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   currentForkIdentity,
-  includesStudyTomySpecs,
+  includesStudytomySpecs,
   isLoopbackUrl,
   runtimeIdentityProblems,
 } from './studytomyIdentity.ts'
@@ -67,9 +67,9 @@ describe('Studytomy E2E identity', () => {
   })
 
   test('guards Studytomy and full-suite runs while allowing explicit upstream-only paths', () => {
-    expect(includesStudyTomySpecs(['test', 'features/studytomy/tests/example.spec.ts'])).toBe(true)
-    expect(includesStudyTomySpecs(['test', 'features/courses/tests/example.spec.ts'])).toBe(false)
-    expect(includesStudyTomySpecs(['test'])).toBe(true)
+    expect(includesStudytomySpecs(['test', 'features/studytomy/tests/example.spec.ts'])).toBe(true)
+    expect(includesStudytomySpecs(['test', 'features/courses/tests/example.spec.ts'])).toBe(false)
+    expect(includesStudytomySpecs(['test'])).toBe(true)
   })
 
   test('limits verified Studytomy browser runs to loopback hosts', () => {

@@ -11,7 +11,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from src.core.events.database import get_db_session
 from src.db.organizations import Organization
 from src.db.users import PublicUser
-from src.routers.studytomy.private_route import PRIVATE_HEADERS, PrivateStudyTomyRoute
+from src.routers.studytomy.private_route import PRIVATE_HEADERS, PrivateStudytomyRoute
 from src.security.api_token_utils import get_authenticated_non_api_token_user
 from src.security.org_auth import require_org_membership
 from src.services.studytomy.syllabus_library import (
@@ -48,7 +48,7 @@ from src.services.studytomy.syllabus_library import (
     upload_syllabus_source,
 )
 
-router = APIRouter(route_class=PrivateStudyTomyRoute)
+router = APIRouter(route_class=PrivateStudytomyRoute)
 
 
 class SyllabusRevocation(BaseModel):

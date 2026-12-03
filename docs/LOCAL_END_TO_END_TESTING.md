@@ -358,7 +358,7 @@ Before implementing the missing transition, read
 [`ADR-LEARNER-CREDENTIALS.md`](studytomy/ADR-LEARNER-CREDENTIALS.md).
 It is explicitly **proposed, not approved**, with no selected credential option,
 permitted cohort, named approval/evidence or effective/review dates. The source
-specification ([`TASK-010`](../STUDYTOMY-FAMILY-LEARNING-ATOMIC-IMPLEMENTATION-SPEC.md#task-010),
+specification ([`TASK-010`](../Studytomy-FAMILY-LEARNING-ATOMIC-IMPLEMENTATION-SPEC.md#task-010),
 blocked on the unapproved `D-01`/`D-03`/`D-12` credential decisions; the file was
 condensed to a checklist on 2026-11-20, so the `:276,305` line numbers cited by this
 2026-11-19 run no longer resolve)

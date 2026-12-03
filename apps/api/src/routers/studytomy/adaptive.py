@@ -21,7 +21,7 @@ from src.core.events.database import get_db_session
 from src.db.organizations import Organization
 from src.db.studytomy.adaptive import CurriculumDraftRead, CurriculumReviewedRead
 from src.db.users import PublicUser
-from src.routers.studytomy.private_route import PRIVATE_HEADERS, PrivateStudyTomyRoute
+from src.routers.studytomy.private_route import PRIVATE_HEADERS, PrivateStudytomyRoute
 from src.security.api_token_utils import get_authenticated_non_api_token_user
 from src.security.org_auth import enforce_org_mfa, get_user_org
 from src.security.session_context import POLICY_AUTH_METHODS, get_session_provenance
@@ -228,7 +228,7 @@ from src.services.studytomy.topic_check import (
 )
 
 
-router = APIRouter(route_class=PrivateStudyTomyRoute)
+router = APIRouter(route_class=PrivateStudytomyRoute)
 
 
 async def adaptive_session_actor(

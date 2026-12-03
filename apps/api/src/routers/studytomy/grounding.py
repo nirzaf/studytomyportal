@@ -9,7 +9,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.core.events.database import get_db_session
 from src.db.users import PublicUser
-from src.routers.studytomy.private_route import PRIVATE_HEADERS, PrivateStudyTomyRoute
+from src.routers.studytomy.private_route import PRIVATE_HEADERS, PrivateStudytomyRoute
 from src.security.api_token_utils import get_authenticated_non_api_token_user
 from src.services.studytomy.grounding import (
     DraftMaterialPage, DraftMaterialReceipt, GroundedLessonPreview, GroundedLessonRequest, GroundedQuizPreview,
@@ -20,7 +20,7 @@ from src.services.studytomy.grounding import (
     list_draft_materials, save_grounded_quiz, upload_draft_material,
 )
 
-router = APIRouter(route_class=PrivateStudyTomyRoute)
+router = APIRouter(route_class=PrivateStudytomyRoute)
 _LESSON = "/orgs/{org_uuid}/courses/{course_uuid}/lessons/{lesson_uuid}"
 
 

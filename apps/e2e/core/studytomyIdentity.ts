@@ -118,7 +118,7 @@ export function runtimeIdentityProblems(
 }
 
 /** Full-suite runs include Studytomy; explicit upstream-only paths remain usable. */
-export function includesStudyTomySpecs(argv: string[]): boolean {
+export function includesStudytomySpecs(argv: string[]): boolean {
   const paths: string[] = []
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]

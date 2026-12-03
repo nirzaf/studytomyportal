@@ -57,7 +57,7 @@ const collectionLabels: Record<Receipt['collection_status'], string> = {
   confirmed: 'Payment confirmed',
 }
 
-export default function StudyTomyPurchases(props: Props) {
+export default function StudytomyPurchases(props: Props) {
   const session = useLHSession()
   const token = session?.data?.tokens?.access_token
   if (session?.status !== 'authenticated' || !token) {
