@@ -124,6 +124,8 @@ class GeneratedAssignmentPlan(BaseModel):
     description: str
     grading_type: str
     tasks: List[GeneratedTask] = Field(default_factory=list)
+    requested_task_count: int | None = None
+    discarded_question_count: int = 0
 
 
 class GenerateAssignmentResponse(BaseModel):

@@ -13,6 +13,8 @@ from __future__ import annotations
 import json
 import logging
 from contextlib import aclosing
+from math import isfinite
+from unicodedata import normalize
 from uuid import uuid4
 
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -94,8 +96,27 @@ async def _course_context(course_id: int, org_id: int, db_session: AsyncSession)
     return "\n\n".join(parts)
 
 
+def _question_key(text: str) -> str:
+    # Case can distinguish scientific units and mathematical symbols.
+    return " ".join(normalize("NFC", text).split())
+
+
 def _quiz_contents(task: AITask) -> dict:
-    return native_quiz_contents(task.quiz.questions if task.quiz else [])
+    questions = []
+    seen: set[str] = set()
+    for question in (task.quiz.questions if task.quiz else []):
+        key = _question_key(question.question_text)
+        option_keys = [_question_key(option.text) for option in question.options]
+        if (
+            not key or key in seen or len(option_keys) < 2
+            or "" in option_keys or len(set(option_keys)) != len(option_keys)
+            or not any(option.is_correct for option in question.options)
+        ):
+            continue
+        seen.add(key)
+        mode = "multiple" if sum(option.is_correct for option in question.options) > 1 else "single"
+        questions.append(question.model_copy(update={"response_type": mode}))
+    return native_quiz_contents(questions)
 
 
 def native_quiz_contents(quiz_questions: list[AIQuizQuestion]) -> dict:
@@ -132,7 +153,12 @@ def native_quiz_contents(quiz_questions: list[AIQuizQuestion]) -> dict:
 
 def _form_contents(task: AITask) -> dict:
     questions = []
+    seen: set[str] = set()
     for q in (task.form.questions if task.form else []):
+        key = _question_key(q.question_text)
+        if not key or key in seen or not q.blanks or any(not b.correct_answer.strip() for b in q.blanks):
+            continue
+        seen.add(key)
         blanks = []
         for b in q.blanks:
             blank = {
@@ -159,7 +185,7 @@ def _short_answer_contents(task: AITask) -> dict:
         return {"prompt": "", "correct_answers": [], "match_mode": "case_insensitive"}
     contents = {
         "prompt": sa.prompt,
-        "correct_answers": sa.correct_answers,
+        "correct_answers": [answer for answer in sa.correct_answers if answer.strip()],
         "match_mode": sa.match_mode,
     }
     if sa.explanation:
@@ -205,36 +231,19 @@ def _to_generated_task(task: AITask) -> GeneratedTask:
 
 
 def _has_valid_answer_key(task: GeneratedTask) -> bool:
-    """True when an auto-gradable task carries a usable answer key.
-
-    The model occasionally emits a QUIZ question with no correct option, or an
-    empty SHORT_ANSWER / FORM key. Persisting those produces a task that
-    auto-grades every learner incorrectly (a no-correct quiz question scores a
-    blank answer as full credit). Such tasks are dropped before the plan is
-    returned. Non-auto-graded types (FILE_SUBMISSION, etc.) are always kept.
-    """
-    c = task.contents or {}
-    t = task.assignment_type
-
-    if t == "QUIZ":
-        questions = c.get("questions") or []
-        # At least one question must have at least one correct option, otherwise
-        # nothing in the task can be meaningfully auto-scored.
-        return any(
-            any(bool(o.get("assigned_right_answer")) for o in (q.get("options") or []))
-            for q in questions
-            if isinstance(q, dict)
+    """Whether a generated task can be previewed and graded."""
+    contents = task.contents
+    if task.assignment_type in {"QUIZ", "FORM"}:
+        return bool(contents["questions"])
+    if task.assignment_type == "SHORT_ANSWER":
+        return bool(contents["prompt"].strip() and contents["correct_answers"])
+    if task.assignment_type == "NUMBER_ANSWER":
+        return bool(
+            contents["prompt"].strip()
+            and isfinite(contents["correct_value"])
+            and isfinite(contents["tolerance"])
+            and contents["tolerance"] >= 0
         )
-    if t == "SHORT_ANSWER":
-        return any((a or "").strip() for a in (c.get("correct_answers") or []))
-    if t == "FORM":
-        questions = c.get("questions") or []
-        return any(
-            any((b.get("correctAnswer") or "").strip() for b in (q.get("blanks") or []))
-            for q in questions
-            if isinstance(q, dict)
-        )
-    # NUMBER_ANSWER always has a numeric key; other types aren't auto-graded.
     return True
 
 
@@ -280,10 +289,15 @@ async def generate_assignment_plan(
     # never persist a task that would mis-grade every learner.
     allowed_set = set(allowed)
     generated_tasks = []
+    discarded_question_count = 0
     for t in plan.tasks:
         if t.assignment_type not in allowed_set:
             continue
         gen_task = _to_generated_task(t)
+        if t.assignment_type == "QUIZ" and t.quiz:
+            discarded_question_count += len(t.quiz.questions) - len(gen_task.contents["questions"])
+        if t.assignment_type == "FORM" and t.form:
+            discarded_question_count += len(t.form.questions) - len(gen_task.contents["questions"])
         if not _has_valid_answer_key(gen_task):
             logger.warning(
                 "Dropping AI-generated %s task with no usable answer key",
@@ -302,6 +316,8 @@ async def generate_assignment_plan(
         description=plan.description,
         grading_type=plan.grading_type,
         tasks=generated_tasks,
+        requested_task_count=num_tasks,
+        discarded_question_count=discarded_question_count,
     )
 
     # Persist the actual generated plan (not just a count) so a refine turn can

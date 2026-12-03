@@ -284,3 +284,41 @@ async def test_generate_assignment_plan_drops_quiz_without_correct_option():
         )
     # The keyless QUIZ is dropped; the valid SHORT_ANSWER survives.
     assert [t.assignment_type for t in plan.tasks] == ["SHORT_ANSWER"]
+
+
+async def test_assignment_preview_reports_questions_rejected_by_validation():
+    def question(text, options):
+        return AIQuizQuestion(
+            question_text=text,
+            options=[AIQuizOption(text=answer, is_correct=right) for answer, right in options],
+        )
+
+    plan = AIAssignmentPlan(title="Draft", description="", tasks=[
+        AITask(title="Quiz", description="", assignment_type="QUIZ", quiz=AIQuizContents(questions=[
+            question("State the unit", [("m", True), ("M", False)]),
+            question(" State   the unit ", [("m", True), ("M", False)]),
+            question("Choose an answer", [("x", True), (" x ", False), ("y", False)]),
+            question("Choose a value", [(" ", True), ("1", False)]),
+            question("Find the result", [("0", False), ("1", False)]),
+        ])),
+        AITask(title="Blanks", description="", assignment_type="FORM", form=AIFormContents(questions=[
+            AIFormQuestion(question_text="Two blanks", blanks=[
+                AIFormBlank(placeholder="_", correct_answer="m"),
+                AIFormBlank(placeholder="_", correct_answer=" "),
+            ]),
+        ])),
+    ])
+    with (
+        patch.object(ag, "_course_context", new=AsyncMock(return_value="ctx")),
+        patch.object(ag, "get_chat_session_history", return_value={"aichat_uuid": "s1", "message_history": []}),
+        patch.object(ag, "generate", new=AsyncMock(return_value=plan)),
+        patch.object(ag, "save_message_to_history"),
+    ):
+        generated, _ = await ag.generate_assignment_plan(
+            org_id=1, course_id=2, prompt="p", model_name="m", db_session=AsyncMock(), num_tasks=2,
+        )
+
+    assert [task.assignment_type for task in generated.tasks] == ["QUIZ"]
+    assert [q["questionText"] for q in generated.tasks[0].contents["questions"]] == ["State the unit"]
+    assert generated.discarded_question_count == 5
+    assert generated.requested_task_count == 2

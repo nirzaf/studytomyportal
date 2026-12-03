@@ -49,6 +49,8 @@ interface AIPlan {
   description?: string
   grading_type?: string
   tasks: GeneratedTask[]
+  requested_task_count?: number | null
+  discarded_question_count?: number
 }
 
 interface HistoryItem {
@@ -449,6 +451,24 @@ function GenerateTasksAIModal({
                   {t('dashboard.assignments.editor.generate_ai_modal.task_count', { count: tasks.length })}
                 </span>
               </div>
+
+              {!!plan.requested_task_count && plan.tasks.length < plan.requested_task_count && (
+                <p role="status" className="text-xs text-amber-800">
+                  {t('dashboard.assignments.editor.generate_ai_modal.task_shortfall', {
+                    defaultValue: 'Generated {{actual}} of {{requested}} requested tasks.',
+                    actual: plan.tasks.length,
+                    requested: plan.requested_task_count,
+                  })}
+                </p>
+              )}
+              {!!plan.discarded_question_count && (
+                <p role="status" className="text-xs text-amber-800">
+                  {t('dashboard.assignments.editor.generate_ai_modal.discarded_questions', {
+                    defaultValue: 'Questions removed during validation: {{count}}.',
+                    count: plan.discarded_question_count,
+                  })}
+                </p>
+              )}
 
               {tasks.map((task, index) => (
                 <TaskPreviewCard
