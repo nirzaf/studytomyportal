@@ -108,7 +108,7 @@ class StudyTutorTurn(CurriculumRecord, table=True):
         Index("ix_st_tutor_turn_session_created", "session_id", "created_at"),
         CheckConstraint(
             "state IN ('running', 'completed', 'failed', 'reconciliation_required', 'cancelled') "
-            "AND action IN ('explain', 'hint', 'check_understanding') "
+            "AND action IN ('explain', 'hint', 'check_understanding', 'deepen_topic') "
             "AND requested_version >= 1 AND length(request_digest) = 64 "
             "AND (credit_used IS NULL OR credit_used >= 0) "
             "AND (state = 'completed' OR result IS NULL)",
