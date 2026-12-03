@@ -49,9 +49,12 @@ async def download_equivalent_fractions_project(
     actor: Annotated[PublicUser, Depends(get_authenticated_non_api_token_user)],
     db: Annotated[AsyncSession, Depends(get_db_session)],
     render: bool = False,
+    narrate: bool = False,
 ) -> Response:
     if not media_templates_enabled():
         raise HTTPException(404, "Educational media templates are unavailable.")
+    if narrate and not render:
+        raise HTTPException(422, "Narration is available when rendering a video.")
     _, lesson = await authorize_draft_material_lesson(db, request, actor, org_uuid, course_uuid, lesson_uuid)
     if lesson.activity_sub_type != ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE:
         raise HTTPException(404, "Animation templates are available for draft pages.")
@@ -67,7 +70,7 @@ async def download_equivalent_fractions_project(
     )
     filename = "equivalent-fractions.zip"
     if render:
-        project = await render_fraction_project(project)
+        project = await render_fraction_project(project, narrate=narrate)
         # Membership roles are memoized per session, including across rollbacks.
         # Start a new session so revocation during rendering is observed.
         async with AsyncSession(bind=db.bind) as fresh_db:

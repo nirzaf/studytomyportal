@@ -17086,6 +17086,11 @@ export interface components {
              * @default false
              */
             media_render_available?: boolean;
+            /**
+             * Media Narration Available
+             * @default false
+             */
+            media_narration_available?: boolean;
         };
         /** EditorBootstrapResponse */
         EditorBootstrapResponse: {
@@ -31339,6 +31344,7 @@ export interface operations {
         parameters: {
             query?: {
                 render?: boolean;
+                narrate?: boolean;
             };
             header?: never;
             path: {

@@ -187,8 +187,9 @@ async def test_upload_retains_one_private_source_version(postgres_session_factor
         command = {**numbers, "expected_current_version": lesson.current_version}
         monkeypatch.delenv("LEARNHOUSE_STUDYTOMY_HYPERFRAMES_EXECUTABLE", raising=False)
         assert (await client.post(template, params={"render": True}, json=command)).status_code == 503
+        assert (await client.post(template, params={"narrate": True}, json=command)).status_code == 422
 
-        async def observe_renderer(project):
+        async def observe_renderer(project, *, narrate=False):
             assert postgres_session_factory.kw["bind"].pool.checkedout() == 0
             with ZipFile(BytesIO(project)) as archive:
                 assert "index.html" in archive.namelist()
@@ -200,8 +201,11 @@ async def test_upload_retains_one_private_source_version(postgres_session_factor
             result = await client.post(template, params={"render": True}, json=command)
             assert result.status_code == 200
             assert "equivalent-fractions-render.zip" in result.headers["content-disposition"]
+            narrated = await client.post(template, params={"render": True, "narrate": True}, json=command)
+            assert narrated.status_code == 200
+            assert renderer.await_args.kwargs == {"narrate": True}
 
-            async def revise_while_rendering(project):
+            async def revise_while_rendering(project, *, narrate=False):
                 async with postgres_session_factory() as concurrent:
                     await concurrent.execute(update(Activity).where(Activity.id == lesson.id).values(
                         current_version=lesson.current_version + 1,
@@ -223,7 +227,7 @@ async def test_upload_retains_one_private_source_version(postgres_session_factor
                 UserOrganization.org_id == org.id, UserOrganization.user_id == teacher.id,
             )
 
-            async def revoke_during_render(project):
+            async def revoke_during_render(project, *, narrate=False):
                 async with postgres_session_factory() as concurrent:
                     await concurrent.execute(role_statement.values(role_id=membership[1].id))
                     await concurrent.commit()

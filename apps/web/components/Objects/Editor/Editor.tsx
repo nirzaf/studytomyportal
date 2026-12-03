@@ -579,6 +579,7 @@ function Editor(props: EditorProps) {
                   version={props.localVersion}
                   token={sourceToken}
                   renderAvailable={props.course.media_render_available}
+                  narrationAvailable={props.course.media_narration_available}
                 />
               )}
               {props.course.grounded_sources_available && sourceToken && !hasUnsavedChanges && (

@@ -5085,6 +5085,7 @@
   },
   "editor": {
     "fraction_project": {
+      "narrate": "Add local English narration",
       "render_description": "Render a video with captions and a thumbnail, or download the editable HyperFrames project. Review it before adding it to the lesson.",
       "render": "Render video",
       "rendering": "Rendering video…",

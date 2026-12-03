@@ -33,7 +33,7 @@ test('an animation download uses the draft revision and never downloads a confli
     await act(async () => root.render(React.createElement(I18nextProvider, { i18n },
       React.createElement(EquivalentFractionsProject, {
         orgUuid: 'org_fixture', courseUuid: 'course_fixture', activityUuid: 'activity_fixture',
-        token: 'fixture-token', version: 5, renderAvailable: true,
+        token: 'fixture-token', version: 5, renderAvailable: true, narrationAvailable: true,
       }),
     )))
     await act(async () => click('Fraction animation'))
@@ -51,7 +51,9 @@ test('an animation download uses the draft revision and never downloads a confli
     expect(fetch.mock.calls[2][0]).toEndWith('/media-templates/equivalent-fractions?render=true')
     expect(dom.document.querySelector('[role=alert]').textContent).toContain('already rendering')
     expect(download).toHaveBeenCalledTimes(1)
+    await act(async () => dom.document.querySelector('input[name=narrate]').click())
     await act(async () => click('Render video'))
+    expect(fetch.mock.calls[3][0]).toEndWith('/media-templates/equivalent-fractions?render=true&narrate=true')
     expect(download).toHaveBeenCalledTimes(2)
   } finally {
     await act(async () => root.unmount())

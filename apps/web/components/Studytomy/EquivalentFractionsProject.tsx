@@ -14,6 +14,7 @@ type ProjectScope = {
   version: number
   token: string
   renderAvailable?: boolean
+  narrationAvailable?: boolean
 }
 
 const fields = [
@@ -39,7 +40,7 @@ export default function EquivalentFractionsProject(props: ProjectScope) {
   )
 }
 
-function ProjectDownloadForm({ orgUuid, courseUuid, activityUuid, version, token, renderAvailable }: ProjectScope) {
+function ProjectDownloadForm({ orgUuid, courseUuid, activityUuid, version, token, renderAvailable, narrationAvailable }: ProjectScope) {
   const { t } = useTranslation()
   const [busy, setBusy] = useState<'render' | 'project'>()
   const [error, setError] = useState<string>()
@@ -58,6 +59,7 @@ function ProjectDownloadForm({ orgUuid, courseUuid, activityUuid, version, token
     setDownloaded(false)
     const render = renderAvailable && (event.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'render'
     const form = new FormData(event.currentTarget)
+    const narrate = render && narrationAvailable && form.get('narrate') === 'on'
     const numerator = Number(form.get('numerator'))
     const denominator = Number(form.get('denominator'))
     const scale = Number(form.get('scale'))
@@ -71,7 +73,8 @@ function ProjectDownloadForm({ orgUuid, courseUuid, activityUuid, version, token
 
     try {
       const route = `studytomy/orgs/${encodeURIComponent(orgUuid)}/courses/${encodeURIComponent(courseUuid)}/lessons/${encodeURIComponent(activityUuid)}/media-templates/equivalent-fractions`
-      const response = await secureFetch(getAPIUrl() + route + (render ? '?render=true' : ''), {
+      const query = render ? (narrate ? '?render=true&narrate=true' : '?render=true') : ''
+      const response = await secureFetch(getAPIUrl() + route + query, {
         ...RequestBodyWithAuthHeader('POST', {
           numerator, denominator, scale, expected_current_version: version,
         }, null, token),
@@ -116,6 +119,12 @@ function ProjectDownloadForm({ orgUuid, courseUuid, activityUuid, version, token
           </label>
         ))}
       </fieldset>
+      {renderAvailable && narrationAvailable && (
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="narrate" disabled={!!busy} />
+          {t('editor.fraction_project.narrate')}
+        </label>
+      )}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {downloaded && <p role="status" className="text-sm">{t('editor.fraction_project.downloaded')}</p>}
       <div className="flex flex-wrap gap-2">

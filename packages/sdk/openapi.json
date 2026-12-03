@@ -9677,6 +9677,16 @@
               "default": false,
               "title": "Render"
             }
+          },
+          {
+            "name": "narrate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Narrate"
+            }
           }
         ],
         "requestBody": {
@@ -58616,6 +58626,11 @@
           "media_render_available": {
             "type": "boolean",
             "title": "Media Render Available",
+            "default": false
+          },
+          "media_narration_available": {
+            "type": "boolean",
+            "title": "Media Narration Available",
             "default": false
           }
         },
