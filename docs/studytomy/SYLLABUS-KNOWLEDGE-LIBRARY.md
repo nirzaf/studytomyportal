@@ -190,7 +190,7 @@ The terminal summary counts generated answers, abstentions, unavailable cases an
 .venv/bin/python -m scripts.studytomy_syllabus_packages score-answers "$syllabus_work/answer-review.json"
 ```
 
-Scoring runs offline and requires a completed set of judgments. The correct-and-supported rate uses all answerable cases. The claim support rate uses all generated claims. Expected-empty cases and unavailable cases have their own totals.
+Scoring runs offline and requires a completed set of judgments. The correct-and-supported rate uses all answerable cases. The claim support rate uses all generated claims. Expected-empty, source-only and unavailable cases have separate totals. The score includes category breakdowns and a SHA-256 digest of the exact review file so results can be tied back to its private judgments.
 
 An educator can submit a package as `ready_for_review` after resolving issues and recording the board, edition, cohort, publisher, grade and supporting evidence. Independent approval requires an exact fingerprint and rights reference in D-16 `review_approvals.syllabus_packages`, with `retrieval` in its `allowed_uses`. Learner package results are limited to an applicable published curriculum when searching **Resources for this syllabus**. Each use rechecks the active decision. The full PDF requires `publication` permission and no restricted pages. The AI explanation requires `external_model` permission in addition to the existing exact-source D-10 model approval and purpose-specific learner consent. Authorized image inputs carry actual verified JPEG bytes. Excerpts and original page images remain available through authenticated citation actions under the applicable permissions.
 

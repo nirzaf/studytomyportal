@@ -143,19 +143,37 @@ def score_answer_review(payload: bytes) -> dict:
                 raise ValueError(f"Review case {case.id} needs a verdict and a support judgment for each claim.")
         elif case.claims or case.educator_verdict:
             raise ValueError(f"Review case {case.id} needs a generated answer before an educator verdict can be recorded.")
-    answerable = [case for case in review.cases if case.category != "missing_or_wrong_scope"]
-    expected_empty = [case for case in review.cases if case.category == "missing_or_wrong_scope"]
-    claims = [claim for case in review.cases for claim in case.claims]
+    by_category: dict[Category, list[ReviewedCase]] = {}
+    for case in review.cases:
+        by_category.setdefault(case.category, []).append(case)
+    return {
+        "schema_version": 1,
+        "scope": "educator_answer_review",
+        "benchmark_sha256": review.benchmark_sha256,
+        "review_sha256": sha256(payload).hexdigest(),
+        **_educator_judgment_metrics(review.cases),
+        "by_category": {
+            category: _educator_judgment_metrics(cases)
+            for category, cases in sorted(by_category.items())
+        },
+    }
+
+
+def _educator_judgment_metrics(cases: list[ReviewedCase]) -> dict:
+    answerable = [case for case in cases if case.category != "missing_or_wrong_scope"]
+    expected_empty = [case for case in cases if case.category == "missing_or_wrong_scope"]
+    claims = [claim for case in cases for claim in case.claims]
     supported = sum(claim.educator_support == "supported" for claim in claims)
     correct = sum(case.educator_verdict == "correct" and all(claim.educator_support == "supported" for claim in case.claims)
                   for case in answerable)
     return {
-        "schema_version": 1, "scope": "educator_answer_review", "benchmark_sha256": review.benchmark_sha256,
+        "cases": len(cases),
         "answerable_cases": len(answerable), "correct_and_supported_answers": correct,
         "correct_and_supported_rate": correct / len(answerable) if answerable else None,
         "partial_answers": sum(case.educator_verdict == "partial" for case in answerable),
         "incorrect_answers": sum(case.educator_verdict == "incorrect" for case in answerable),
-        "unavailable_cases": sum(case.outcome == "ai_unavailable" for case in review.cases),
+        "unavailable_cases": sum(case.outcome == "ai_unavailable" for case in cases),
+        "answerable_cases_sources_only": sum(case.outcome == "sources_found" for case in answerable),
         "answerable_cases_abstained": sum(case.outcome == "insufficient_evidence" for case in answerable),
         "expected_empty_cases": len(expected_empty),
         "expected_empty_cases_abstained": sum(case.outcome == "insufficient_evidence" for case in expected_empty),
