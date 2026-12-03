@@ -6,6 +6,8 @@ registry changed nothing for quiz, scenario and assignment generation.
 """
 import json
 
+from src.db.courses.chapters import Chapter
+from src.db.courses.course_chapters import CourseChapter
 from src.services.ai.rag import content_extraction as ce
 from src.tests.services.rag_helpers import ActivitySubTypeEnum, ActivityTypeEnum, add_activity
 
@@ -98,6 +100,30 @@ async def test_extract_all_course_content_one_item_per_activity(db, org, course,
         "chapter_name": "Test Chapter",
         "course_name": "Test Course",
     }]
+
+
+async def test_course_content_follows_chapter_and_activity_order(db, org, course, chapter):
+    earlier_chapter = Chapter(org_id=org.id, course_id=course.id, name="First Chapter")
+    db.add(earlier_chapter)
+    await db.flush()
+    for order, current_chapter in enumerate((earlier_chapter, chapter)):
+        db.add(CourseChapter(
+            order=order, chapter_id=current_chapter.id, org_id=org.id,
+            course_id=course.id, creation_date="", update_date="",
+        ))
+    await db.commit()
+    for activity_id, placement in ((81, chapter), (84, earlier_chapter), (83, earlier_chapter), (80, None)):
+        await add_activity(
+            db, org, course, placement, activity_id,
+            activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
+            sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE,
+        )
+
+    items = await ce.extract_all_course_content(course.id, org.id, db)
+    assert [item["activity_id"] for item in items] == [83, 84, 81, 80]
+    assert [item["chapter_name"] for item in items] == [
+        "First Chapter", "First Chapter", "Test Chapter", "",
+    ]
 
 
 async def test_extract_all_course_content_is_scoped_to_the_org(db, org, other_org, course, chapter):

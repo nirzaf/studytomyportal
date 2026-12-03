@@ -12,13 +12,14 @@ from __future__ import annotations
 
 import json
 import logging
+from contextlib import aclosing
 from uuid import uuid4
 
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.services.ai.base import get_chat_session_history, save_message_to_history
 from src.services.ai.llm import generate, model_for_tier
-from src.services.ai.rag.content_extraction import extract_all_course_content
+from src.services.ai.rag.content_extraction import iter_course_content
 from src.services.ai.schemas.assignment import (
     AIAssignmentPlan,
     AIQuizQuestion,
@@ -67,30 +68,30 @@ Rules:
 
 
 async def _course_context(course_id: int, org_id: int, db_session: AsyncSession) -> str:
+    parts: list[str] = []
+    remaining = MAX_CONTEXT_CHARS
     try:
-        chunks = await extract_all_course_content(course_id, org_id, db_session)
+        async with aclosing(iter_course_content(course_id, org_id, db_session)) as chunks:
+            async for chunk in chunks:
+                text = (chunk.get("text") or "").strip()
+                if not text:
+                    continue
+                header = f"# {chunk.get('chapter_name', '')} / {chunk.get('activity_name', '')}".strip()
+                piece = f"{header}\n{text}"[:remaining]
+                parts.append(piece)
+                remaining -= len(piece) + 2  # Paragraph separator before the next piece.
+                if remaining <= 0:
+                    break
     except Exception as exc:
         logger.warning("Failed to extract course content for assignment grounding")
         raise AssignmentGroundingUnavailable(
             "Course materials could not be read. Check the source files and try again."
         ) from exc
-    parts: list[str] = []
-    total = 0
-    for c in chunks:
-        text = (c.get("text") or "").strip()
-        if not text:
-            continue
-        header = f"# {c.get('chapter_name', '')} / {c.get('activity_name', '')}".strip()
-        piece = f"{header}\n{text}"
-        parts.append(piece)
-        total += len(piece)
-        if total >= MAX_CONTEXT_CHARS:
-            break
     if not parts:
         raise AssignmentGroundingUnavailable(
             "Add readable course material before generating an assignment. Scanned PDFs need a text layer."
         )
-    return "\n\n".join(parts)[:MAX_CONTEXT_CHARS]
+    return "\n\n".join(parts)
 
 
 def _quiz_contents(task: AITask) -> dict:

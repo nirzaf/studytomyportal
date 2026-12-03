@@ -1,6 +1,6 @@
 """Tests for src/services/ai/assignment_gen.py (AI assignment generation)."""
 
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
@@ -103,31 +103,50 @@ def test_builders_default_when_subobject_missing():
 
 # --- _course_context ---
 
+async def test_course_context_stops_extracting_when_prompt_is_full(monkeypatch):
+    async def chunks(*args):
+        yield {"text": "x" * ag.MAX_CONTEXT_CHARS, "activity_name": "First lesson"}
+        raise AssertionError("Extracted another lesson after filling the prompt")
+
+    monkeypatch.setattr(ag, "iter_course_content", chunks)
+    context = await ag._course_context(1, 1, AsyncMock())
+    assert context.startswith("#  / First lesson")
+    assert len(context) == ag.MAX_CONTEXT_CHARS
+
+
 async def test_course_context_joins_chunks():
     chunks = [
         {"text": "content one", "chapter_name": "Ch1", "activity_name": "A1"},
         {"text": "", "chapter_name": "Ch1", "activity_name": "A2"},  # skipped
     ]
-    with patch.object(ag, "extract_all_course_content", new=AsyncMock(return_value=chunks)):
+    async def iterate(*args):
+        for chunk in chunks:
+            yield chunk
+
+    with patch.object(ag, "iter_course_content", new=iterate):
         ctx = await ag._course_context(1, 1, AsyncMock())
     assert "content one" in ctx and "A1" in ctx
 
 
 async def test_course_context_extraction_failure_requires_readable_material():
-    with patch.object(ag, "extract_all_course_content", new=AsyncMock(side_effect=Exception("boom"))):
+    with patch.object(ag, "iter_course_content", side_effect=RuntimeError("boom")):
         with pytest.raises(ag.AssignmentGroundingUnavailable, match="could not be read"):
             await ag._course_context(1, 1, AsyncMock())
 
 
 async def test_assignment_generation_skips_provider_for_empty_extraction():
+    async def empty(*args):
+        yield {"text": " "}
+
+    extract = Mock(side_effect=empty)
     with (
-        patch.object(ag, "extract_all_course_content", new=AsyncMock(return_value=[{"text": " "}])) as extract,
+        patch.object(ag, "iter_course_content", new=extract),
         patch.object(ag, "generate", new=AsyncMock()) as generate,
     ):
         db = AsyncMock()
         with pytest.raises(ag.AssignmentGroundingUnavailable, match="Add readable course material"):
             await ag.generate_assignment_plan(org_id=7, course_id=3, prompt="Draft a quiz", model_name="", db_session=db)
-    extract.assert_awaited_once_with(3, 7, db)
+    extract.assert_called_once_with(3, 7, db)
     generate.assert_not_awaited()
 
 
