@@ -1322,11 +1322,15 @@ def test_import_before_after_comparison_preserves_hosted_media_and_grounding():
 
 def test_code_block_presentation_survives_html_import():
     out, _, _ = conv(
-        '<pre data-code-filename="measure.py" data-code-wrap="true">'
+        '<pre data-code-filename="measure.py" data-code-wrap="true" '
+        'data-code-line-numbers="true" data-code-highlight-lines="2">'
         '<code class="language-python">radius = 4\nprint(radius)</code></pre>'
     )
     assert out[0] == {
         "type": "codeBlock",
-        "attrs": {"language": "python", "filename": "measure.py", "wrap": True},
+        "attrs": {
+            "language": "python", "filename": "measure.py", "wrap": True,
+            "showLineNumbers": True, "highlightLines": "2",
+        },
         "content": [{"type": "text", "text": "radius = 4\nprint(radius)"}],
     }

@@ -5068,6 +5068,8 @@
   "editor": {
     "code_filename": "File name",
     "code_wrap_lines": "Wrap long lines",
+    "code_line_numbers": "Show line numbers",
+    "code_highlight_lines": "Lines to highlight",
     "image_compare": {
       "title": "Image comparison",
       "description": "Compare two uploaded images with a slider",

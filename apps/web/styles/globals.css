@@ -2629,3 +2629,28 @@ html[data-session-validation-pending='true']::after {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.lesson-code-marker {
+  display: inline-block;
+  position: relative;
+  pointer-events: none;
+  user-select: none;
+}
+
+.lesson-code-marker[data-code-line] {
+  width: 5ch;
+}
+
+.lesson-code-marker[data-code-line]::before {
+  content: attr(data-code-line);
+  color: #9ca3af;
+}
+
+.lesson-code-marker[data-code-highlight='true']::after {
+  position: absolute;
+  inset-inline-start: -0.55em;
+  inset-block-start: -0.85em;
+  height: 1em;
+  border-inline-start: 3px solid #fbbf24;
+  content: '';
+}

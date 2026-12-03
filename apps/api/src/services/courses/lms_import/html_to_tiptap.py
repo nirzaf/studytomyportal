@@ -530,6 +530,11 @@ class HtmlConverter:
                 attrs["filename"] = clean_filename
         if node.get("data-code-wrap") == "true":
             attrs["wrap"] = True
+        if node.get("data-code-line-numbers") == "true":
+            attrs["showLineNumbers"] = True
+        highlights = node.get("data-code-highlight-lines")
+        if isinstance(highlights, str) and 0 < len(highlights) <= 240:
+            attrs["highlightLines"] = highlights
         result: dict = {"type": "codeBlock", "attrs": attrs}
         if code:
             result["content"] = [text_node(code)]
