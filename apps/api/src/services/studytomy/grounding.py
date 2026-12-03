@@ -443,11 +443,16 @@ async def _preview_grounded_draft[ProposalT: BaseModel, PreviewT: BaseModel](
             )
         ).first()
         instruction_language = linked_lang or "en"
-    model = await resolve_model_for_org(course.org_id, db, purpose="planning")
-    enforce_ai_rate_limit(actor.id, course.org_id)
-    await reserve_ai_credit(course.org_id, db, amount=3)
+    org_id = course.org_id
+    model = await resolve_model_for_org(org_id, db, purpose="planning")
+    enforce_ai_rate_limit(actor.id, org_id)
+    await reserve_ai_credit(org_id, db, amount=3)
     try:
         await _require_active_sources(db, request, actor, org_uuid, course_uuid, lesson_uuid, command.source_uuids)
+        if db.new or db.dirty or db.deleted:
+            raise HTTPException(409, "Draft generation requires a session without pending writes.")
+        # Source and permission checks after generation use a fresh transaction.
+        await db.commit()
         proposal = await generate(
             model_name=model, output_type=proposal_type,
             system_prompt=(
@@ -470,16 +475,16 @@ async def _preview_grounded_draft[ProposalT: BaseModel, PreviewT: BaseModel](
         draft = build(proposal_type.model_validate(proposal), pages, matching_pages_omitted)
         await _require_active_sources(db, request, actor, org_uuid, course_uuid, lesson_uuid, command.source_uuids)
     except AINotConfiguredError:
-        refund_ai_credit(course.org_id, 3)
+        refund_ai_credit(org_id, 3)
         raise HTTPException(403, "AI drafting is unavailable for this organization.") from None
-    except HTTPException:
-        refund_ai_credit(course.org_id, 3)
+    except (HTTPException, asyncio.CancelledError):
+        refund_ai_credit(org_id, 3)
         raise
     except (ValidationError, ValueError):
-        refund_ai_credit(course.org_id, 3)
+        refund_ai_credit(org_id, 3)
         raise HTTPException(422, _INVALID_DRAFT) from None
     except Exception:  # noqa: BLE001 - provider adapters raise SDK-specific errors
-        refund_ai_credit(course.org_id, 3)
+        refund_ai_credit(org_id, 3)
         raise HTTPException(502, "The draft provider could not complete the request. Try again.") from None
     return draft
 
