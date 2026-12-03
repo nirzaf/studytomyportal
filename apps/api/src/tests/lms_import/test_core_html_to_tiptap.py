@@ -45,7 +45,7 @@ ATOM_BLOCKS = {
 }
 BLOCK_TYPES = {
     "paragraph", "heading", "bulletList", "orderedList", "blockquote", "codeBlock", "table",
-    "callout", "flipcardGrid", "flipcard", "toggleBlock", *ATOM_BLOCKS,
+    "callout", "flipcardGrid", "flipcard", "toggleBlock", "tabs", "tabItem", *ATOM_BLOCKS,
 }
 ALLOWED_KEYS = {"type", "content", "attrs", "marks", "text"}
 
@@ -146,7 +146,10 @@ def _check_block(n, path: str):
             start = attrs.get("start", 1)
             if not isinstance(start, int) or start < 0:
                 _fail(p, f"bad start {start!r}")
-    elif t in ("blockquote", "toggleBlock"):
+    elif t == "tabs":
+        assert 2 <= len(content) <= 8 and all(child["type"] == "tabItem" for child in content)
+        _check_blocks(content, p)
+    elif t in ("blockquote", "toggleBlock", "tabItem"):
         _check_blocks(content, p)
     elif t == "codeBlock":
         if "language" not in attrs:
@@ -1207,7 +1210,7 @@ def test_expandable_section_import_is_valid_and_readable():
     from src.services.ai.rag.sources.dynamic import extract_text_from_prosemirror
     from src.services.ai.tools.doc_ops import block_text, check_new
     from src.services.ai.tools.markdown import KEEP, convert, doc_to_markdown
-    from src.services.courses.activities.toggle_data import document_toggle_problem
+    from src.services.courses.activities.lesson_layout import document_layout_problem
 
     blocks, _, _ = conv(
         '<details data-type="toggle-block" open><summary>Worked example</summary><p>Find the gradient.</p>'
@@ -1219,7 +1222,7 @@ def test_expandable_section_import_is_valid_and_readable():
     assert nested["attrs"] == {"summary": "Hint", "defaultOpen": False, "variant": None, "icon": "plus"}
     doc = {"type": "doc", "content": blocks}
     check_new(doc)
-    assert document_toggle_problem(doc) is None
+    assert document_layout_problem(doc) is None
     for content in [block_text(blocks[0]), extract_text_from_prosemirror(doc)]:
         assert content.index("Worked example") < content.index("Find the gradient.") < content.index("Hint")
         assert "Use the rise." in content
@@ -1227,4 +1230,35 @@ def test_expandable_section_import_is_valid_and_readable():
         {"type": KEEP, "path": [0], "node_type": "toggleBlock"}
     ]
     nested["content"] = []
-    assert document_toggle_problem(doc) == "An expandable section must contain lesson blocks."
+    assert document_layout_problem(doc) == "An expandable section must contain lesson blocks."
+
+
+def test_import_lesson_tabs_preserves_panel_content_and_grounding():
+    from src.services.ai.rag.sources.dynamic import extract_text_from_prosemirror
+    from src.services.ai.tools.doc_ops import check_new
+    from src.services.courses.activities.dynamic_content import strip_dynamic_content
+    from src.services.courses.activities.lesson_layout import document_layout_problem
+
+    html = (
+        '<div data-type="tabs" data-variant="pills">'
+        '<section data-type="tab-item" data-title="Prediction"><h3>Prediction</h3>'
+        '<div data-tab-body><p>Predict the slope.</p></div></section>'
+        '<section data-type="tab-item" data-title="Result"><h3>Result</h3>'
+        '<div data-tab-body><p>Describe the slope.</p></div></section></div>'
+    )
+    blocks, *_ = conv(html)
+    doc = {"type": "doc", "content": blocks}
+    check_new(doc)
+    assert document_layout_problem(doc) is None
+    assert blocks[0]["attrs"]["variant"] == "pills"
+    assert extract_text_from_prosemirror(doc) == "Prediction\nPredict the slope.\nResult\nDescribe the slope."
+    blocks[0]["content"][1]["content"].append({
+        "type": "conditionalBlock",
+        "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Restricted answer"}]}],
+    })
+    assert "Restricted answer" not in extract_text_from_prosemirror(strip_dynamic_content(doc))
+    blocks[0]["content"].pop()
+    assert document_layout_problem(doc) == "Lesson tabs must contain two to eight panels."
+
+    invalid, *_ = conv(html.replace('data-type="tab-item" data-title="Result"', 'data-title="Result"'))
+    assert "Describe the slope." in extract_text_from_prosemirror({"type": "doc", "content": invalid})

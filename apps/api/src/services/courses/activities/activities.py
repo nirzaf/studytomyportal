@@ -36,7 +36,7 @@ from src.services.courses.activities.versioning import (
     stage_activity_version,
 )
 from src.services.courses.activities.chart_data import document_chart_problem
-from src.services.courses.activities.toggle_data import document_toggle_problem
+from src.services.courses.activities.lesson_layout import document_layout_problem
 from src.services.courses.activities.utils import track_activity_created
 from src.services.courses.activities.dynamic_content import (
     conditional_blocks,
@@ -68,7 +68,7 @@ logger = logging.getLogger(__name__)
 
 def _validate_activity_blocks(content: dict | None) -> None:
     if isinstance(content, dict):
-        if problem := document_chart_problem(content) or document_toggle_problem(content):
+        if problem := document_chart_problem(content) or document_layout_problem(content):
             raise HTTPException(422, problem)
 
 

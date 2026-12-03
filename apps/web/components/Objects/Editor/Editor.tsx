@@ -36,6 +36,7 @@ import GroundedLessonSources from '@components/Studytomy/GroundedLessonSources'
 import MathEquationBlock from './Extensions/MathEquation/MathEquationBlock'
 import InlineMath from './Extensions/MathEquation/InlineMath'
 import Chart from './Extensions/Chart/Chart'
+import { LessonTab, LessonTabs } from './Extensions/Tabs/LessonTabs'
 import ToggleBlock from './Extensions/Toggle/ToggleBlock'
 import PDFBlock from './Extensions/PDF/PDFBlock'
 import H5PBlock from './Extensions/H5P/H5PBlock'
@@ -212,6 +213,8 @@ function Editor(props: EditorProps) {
       AudioBlock.configure({ editable: true, activity: stableActivity }),
       Chart,
       ToggleBlock.configure({ authoring: true }),
+      LessonTabs.configure({ authoring: true }),
+      LessonTab.configure({ authoring: true }),
       InlineMath,
       MathEquationBlock.configure({ editable: true, activity: stableActivity }),
       PDFBlock.configure({ editable: true, activity: stableActivity }),

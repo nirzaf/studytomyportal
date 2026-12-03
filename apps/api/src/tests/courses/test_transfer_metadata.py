@@ -40,6 +40,13 @@ ACTIVITY_CONTENT = {"type": "doc", "content": [{
     "type": "toggleBlock",
     "attrs": {"summary": "Worked example", "defaultOpen": True, "variant": "filled", "icon": "plus"},
     "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Example steps"}]}],
+}, {
+    "type": "tabs", "attrs": {"blockId": "experiment", "variant": "pills"},
+    "content": [
+        {"type": "tabItem", "attrs": {"title": title, "icon": "beaker"},
+         "content": [{"type": "paragraph", "content": [{"type": "text", "text": text}]}]}
+        for title, text in (("Predict", "Predict the result."), ("Observe", "Record the result."))
+    ],
 }]}
 
 

@@ -70,6 +70,8 @@ SCHEMA: dict[str, Spec] = {
     "paragraph": Spec(BLOCK, "inline*"),
     "heading": Spec(BLOCK, "inline*", ("level",)),
     "blockquote": Spec(BLOCK, "block+"),
+    "tabs": Spec(BLOCK, "tabItem{2,8}", ("blockId", "variant")),
+    "tabItem": Spec("", "block+", ("title", "icon")),
     "toggleBlock": Spec(BLOCK, "block+", ("summary", "defaultOpen", "variant", "icon")),
     "bulletList": Spec(BLOCK, "listItem+"),
     "orderedList": Spec(BLOCK, "listItem+", ("start", "type")),
@@ -155,6 +157,7 @@ MEDIA_TYPES = ("blockImage", "blockVideo", "blockAudio", "blockPDF")
 # (allowed first child, allowed other children, minimum count)
 _MODELS: dict[str, tuple[frozenset | None, frozenset, int]] = {
     "block+": (None, BLOCK_TYPES, 1),
+    "tabItem{2,8}": (None, frozenset({"tabItem"}), 2),
     "inline*": (None, INLINE_TYPES, 0),
     "text*": (None, frozenset({"text"}), 0),
     "listItem+": (None, frozenset({"listItem"}), 1),
@@ -293,6 +296,8 @@ def content_problem(node: dict, path: tuple = ()) -> str | None:
         return None
     first, rest, minimum = _MODELS[spec.content]
     kids = kids if isinstance(kids, list) else []
+    if spec.content == "tabItem{2,8}" and len(kids) > 8:
+        return f"Lesson tabs at {_where(path)} hold at most eight panels."
     if len(kids) < minimum:
         need = "a paragraph first" if first else f"at least one of {_names(rest)}"
         return f"A {kind(node)} at {_where(path)} needs {need}."
@@ -533,6 +538,8 @@ def _image_size(v: Any) -> str | None:
 
 _VALIDATORS: dict[str, dict[str, Callable[[Any], str | None]]] = {
     "heading": {"level": _int(1, 6)},
+    "tabs": {"blockId": _str(160), "variant": _str(20)},
+    "tabItem": {"title": _str(160, null=False), "icon": _str(80)},
     "toggleBlock": {
         "summary": _str(160, null=False),
         "defaultOpen": _bool,
@@ -845,6 +852,8 @@ def block_text(node: Any, depth: int = 0) -> str:
     parts = [block_text(c, depth + 1) for c in children(node)]
     if t == "toggleBlock":
         parts.insert(0, str((node.get("attrs") or {}).get("summary") or ""))
+    if t == "tabItem":
+        parts.insert(0, str((node.get("attrs") or {}).get("title") or ""))
     return "\n".join(p for p in parts if p)
 
 

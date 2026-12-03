@@ -1200,13 +1200,6 @@
       "add": "Add reaction"
     },
     "editor": {
-    "toggle": {
-      "insert_title": "Expandable section",
-      "insert_description": "Show an explanation or worked example on demand",
-      "default_title": "More details",
-      "title": "Section title",
-      "default_open": "Open by default"
-    },
       "placeholder": "Write your discussion...",
       "bold": "Bold (Ctrl+B)",
       "italic": "Italic (Ctrl+I)",
@@ -5070,6 +5063,21 @@
     }
   },
   "editor": {
+    "lesson_tabs": {
+      "label": "Lesson tabs",
+      "description": "Group related lesson content into panels",
+      "untitled": "Tab {{count}}",
+      "title": "Tab title",
+      "add": "Add tab",
+      "remove": "Remove tab"
+    },
+    "toggle": {
+      "insert_title": "Expandable section",
+      "insert_description": "Show an explanation or worked example on demand",
+      "default_title": "More details",
+      "title": "Section title",
+      "default_open": "Open by default"
+    },
     "save": "Save",
     "saving": "Saving...",
     "saved": "Saved",

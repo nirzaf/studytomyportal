@@ -398,6 +398,30 @@ class HtmlConverter:
             return blocks + extra
         if name in ("ul", "ol"):
             return [self._list(node, name)]
+        if name == "div" and node.get("data-type") == "tabs":
+            children = [child for child in node.children if not isinstance(child, NavigableString) or child.strip()]
+            if 2 <= len(children) <= 8 and all(
+                isinstance(child, Tag) and child.name == "section" and child.get("data-type") == "tab-item"
+                and child.find("div", attrs={"data-tab-body": True}, recursive=False)
+                for child in children
+            ):
+                panels = []
+                for child in children:
+                    heading = child.find("h3", recursive=False)
+                    title = str(child.get("data-title") or (heading.get_text(" ", strip=True) if heading else ""))
+                    inner = self._blocks([part for part in child.children if part is not heading], [])
+                    panels.append({
+                        "type": "tabItem",
+                        "attrs": {"title": title[:160], "icon": str(child.get("data-icon") or "")[:80]},
+                        "content": inner or [{"type": "paragraph"}],
+                    })
+                return [{
+                    "type": "tabs",
+                    "attrs": {"blockId": str(node.get("data-block-id") or "")[:160],
+                              "variant": str(node.get("data-variant") or "line")[:20]},
+                    "content": panels,
+                }]
+            self.warn("Unsupported lesson tabs were imported as ordinary lesson content.")
         if name in ("details", "div") and node.get("data-type") == "toggle-block":
             summary = node.find("summary", recursive=False)
             label = node.get("data-summary")

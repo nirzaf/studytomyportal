@@ -88,6 +88,7 @@ class TestCreateActivity:
 
     @pytest.mark.parametrize("block", [
         {"type": "chart", "attrs": {"title": "Incomplete chart"}},
+        {"type": "tabs", "content": [{"type": "tabItem", "content": [{"type": "paragraph"}]}]},
         {"type": "toggleBlock", "attrs": {"summary": "Empty worked example"}, "content": []},
     ])
     async def test_rejects_invalid_blocks_before_creating_activity(

@@ -323,6 +323,22 @@ export const slashCommands: SlashCommandItem[] = [
     },
   },
   {
+    id: 'tabs',
+    title: 'Lesson tabs',
+    description: 'Group related lesson content into panels',
+    titleKey: 'editor.lesson_tabs.label',
+    descriptionKey: 'editor.lesson_tabs.description',
+    icon: <ChevronDown size={18} />,
+    category: 'interactive',
+    keywords: ['tabs', 'panels', 'compare'],
+    command: (editor) => {
+      editor.chain().focus().insertContent({
+        type: 'tabs',
+        content: Array.from({ length: 2 }, () => ({ type: 'tabItem', content: [{ type: 'paragraph' }] })),
+      }).run()
+    },
+  },
+  {
     id: 'toggleBlock',
     title: 'Expandable section',
     description: 'Show an explanation or worked example on demand',

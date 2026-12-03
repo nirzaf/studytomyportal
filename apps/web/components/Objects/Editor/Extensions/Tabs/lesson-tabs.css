@@ -1,0 +1,21 @@
+@media screen {
+  .lesson-tabs[data-active="0"] > .lesson-tabs-content > [data-node-view-content-react] > :not(:nth-child(1)),
+  .lesson-tabs[data-active="1"] > .lesson-tabs-content > [data-node-view-content-react] > :not(:nth-child(2)),
+  .lesson-tabs[data-active="2"] > .lesson-tabs-content > [data-node-view-content-react] > :not(:nth-child(3)),
+  .lesson-tabs[data-active="3"] > .lesson-tabs-content > [data-node-view-content-react] > :not(:nth-child(4)),
+  .lesson-tabs[data-active="4"] > .lesson-tabs-content > [data-node-view-content-react] > :not(:nth-child(5)),
+  .lesson-tabs[data-active="5"] > .lesson-tabs-content > [data-node-view-content-react] > :not(:nth-child(6)),
+  .lesson-tabs[data-active="6"] > .lesson-tabs-content > [data-node-view-content-react] > :not(:nth-child(7)),
+  .lesson-tabs[data-active="7"] > .lesson-tabs-content > [data-node-view-content-react] > :not(:nth-child(8)) {
+    display: none;
+  }
+}
+
+@media print {
+  .lesson-tabs > [role="group"] { display: none; }
+}
+
+.lesson-tabs-content > [data-node-view-content-react]:not(:has(> :nth-child(3)))
+  > * > .lesson-tab-panel > div > .lesson-tab-remove {
+  display: none;
+}

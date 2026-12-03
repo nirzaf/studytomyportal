@@ -15,6 +15,7 @@ import AudioBlock from './Extensions/Audio/AudioBlock'
 import MathEquationBlock from './Extensions/MathEquation/MathEquationBlock'
 import InlineMath from './Extensions/MathEquation/InlineMath'
 import Chart from './Extensions/Chart/Chart'
+import { LessonTab, LessonTabs } from './Extensions/Tabs/LessonTabs'
 import ToggleBlock from './Extensions/Toggle/ToggleBlock'
 import PDFBlock from './Extensions/PDF/PDFBlock'
 import H5PBlock from './Extensions/H5P/H5PBlock'
@@ -91,6 +92,8 @@ function EditorPreview({ content, activity }: EditorPreviewProps) {
       }),
       Chart,
       ToggleBlock,
+      LessonTabs,
+      LessonTab,
       InlineMath,
       MathEquationBlock.configure({
         editable: false,

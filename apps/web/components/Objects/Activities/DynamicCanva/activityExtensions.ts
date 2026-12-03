@@ -12,6 +12,7 @@ import AudioBlock from '@components/Objects/Editor/Extensions/Audio/AudioBlock'
 import MathEquationBlock from '@components/Objects/Editor/Extensions/MathEquation/MathEquationBlock'
 import InlineMath from '@components/Objects/Editor/Extensions/MathEquation/InlineMath'
 import Chart from '@components/Objects/Editor/Extensions/Chart/Chart'
+import { LessonTab, LessonTabs } from '@components/Objects/Editor/Extensions/Tabs/LessonTabs'
 import ToggleBlock from '@components/Objects/Editor/Extensions/Toggle/ToggleBlock'
 import PDFBlock from '@components/Objects/Editor/Extensions/PDF/PDFBlock'
 import H5PBlock from '@components/Objects/Editor/Extensions/H5P/H5PBlock'
@@ -98,6 +99,8 @@ export function getActivityExtensions(props: ActivityExtensionOptions): Extensio
     }),
     Chart,
     ToggleBlock,
+    LessonTabs,
+    LessonTab,
     InlineMath,
     MathEquationBlock.configure({
       editable: false,

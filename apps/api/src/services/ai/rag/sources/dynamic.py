@@ -234,8 +234,8 @@ def _list_item(node, parts):
         parts.append("- " + " ".join(texts))
 
 
-def _toggle(node, parts):
-    summary = _attrs(node).get("summary")
+def _titled_container(node, parts):
+    summary = _attrs(node).get("title" if node.get("type") == "tabItem" else "summary")
     if isinstance(summary, str):
         _append(parts, summary)
     for child in _child_nodes(node):
@@ -356,7 +356,8 @@ _NODE_HANDLERS: dict[str, Callable[[dict, list[str]], None]] = {
     "orderedList": _list,
     "listItem": _list_item,
     "blockquote": _blockquote,
-    "toggleBlock": _toggle,
+    "toggleBlock": _titled_container,
+    "tabItem": _titled_container,
     "codeBlock": _code_block,
     "calloutInfo": _callout,
     "calloutWarning": _callout,
