@@ -152,3 +152,20 @@ async def test_configure_no_credits_blocks(monkeypatch, db, org, course, chapter
     with pytest.raises(HTTPException) as ei:
         await configure_captions(None, "capcfg6", None, db, cfg)
     assert ei.value.status_code == 402
+
+
+async def test_ai_settings_preserve_teacher_uploaded_track(monkeypatch, db, org, course):
+    enqueued = []
+    _mock_common(monkeypatch, enqueued)
+    activity = await _add_video(db, org, course, "capcfg-upload")
+    uploaded = {"code": "en", "status": "ready", "source": "upload"}
+    activity.extra_metadata = {"captions": {"enabled": True, "languages": [uploaded]}}
+    db.add(activity)
+    await db.commit()
+    config = CaptionsConfigIn(enabled=True, languages=[CaptionLanguageIn(code="en")])
+    result = await configure_captions(None, activity.activity_uuid, None, db, config)
+    assert result["enabled"] and result["languages"] == [uploaded]
+    assert result["status"] == "ready" and enqueued == []
+    result = await configure_captions(None, activity.activity_uuid, None, db, CaptionsConfigIn(enabled=False))
+    assert result["enabled"] and result["languages"] == [uploaded]
+    assert enqueued == []

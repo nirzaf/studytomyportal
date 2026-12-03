@@ -200,7 +200,7 @@ def _valid_targets(languages) -> list[dict]:
     targets: list[dict] = []
     seen: set[str] = set()
     for entry in languages if isinstance(languages, list) else []:
-        if not isinstance(entry, dict):
+        if not isinstance(entry, dict) or entry.get("source") == "upload":
             continue
         code = entry.get("code")
         if not isinstance(code, str) or not _CAPTION_LANG_RE.match(code) or code in seen:

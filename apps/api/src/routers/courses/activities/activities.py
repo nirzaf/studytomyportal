@@ -43,6 +43,7 @@ from src.services.courses.activities.video import (
     ChaptersIn,
     ExternalVideo,
     configure_captions,
+    upload_caption_track,
     request_chapters_generation,
     save_chapters,
     create_external_video_activity,
@@ -655,6 +656,22 @@ async def api_configure_video_captions(
     db_session=Depends(get_db_session),
 ) -> dict:
     return await configure_captions(request, activity_uuid, current_user, db_session, config)
+
+
+@router.post(
+    "/video/{activity_uuid}/captions/upload",
+    summary="Upload a WebVTT caption track to an unpublished hosted video",
+)
+async def api_upload_video_captions(
+    request: Request,
+    activity_uuid: str,
+    caption_file: UploadFile,
+    language: str = Form(max_length=20),
+    label: str = Form(default="", max_length=80),
+    current_user: PublicUser = Depends(get_current_user),
+    db_session=Depends(get_db_session),
+) -> dict:
+    return await upload_caption_track(request, activity_uuid, current_user, db_session, language, label, caption_file)
 
 
 @router.post(

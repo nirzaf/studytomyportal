@@ -1,4 +1,5 @@
 from typing import Literal, Optional
+import asyncio
 import json
 import logging
 import re
@@ -390,7 +391,7 @@ async def configure_captions(
     translate to it). Returns the stored `captions` metadata block.
     """
     activity = (
-        await db_session.execute(select(Activity).where(Activity.activity_uuid == activity_uuid))
+        await db_session.execute(select(Activity).where(Activity.activity_uuid == activity_uuid).with_for_update())
     ).scalars().first()
     if not activity:
         raise HTTPException(status_code=404, detail="Activity not found")
@@ -406,8 +407,16 @@ async def configure_captions(
         request, db_session, current_user, course.course_uuid, AccessAction.UPDATE
     )
 
-    # Validate + dedupe target languages.
-    seen: set[str] = set()
+    meta = dict(activity.extra_metadata or {})
+    captions = dict(meta.get("captions") or {})
+    manual = [
+        track for track in captions.get("languages") or []
+        if isinstance(track, dict) and track.get("source") == "upload"
+    ]
+    # A configured AI language must not replace an authored track.
+    seen = {track["code"] for track in manual}
+    if not config.enabled:
+        manual = [track for track in manual if track.get("status") == "ready"]
     langs: list[dict] = []
     for lang in config.languages:
         code = (lang.code or "").strip()
@@ -417,16 +426,16 @@ async def configure_captions(
             continue
         seen.add(code)
         langs.append({"code": code, "label": (lang.label or code).strip(), "status": "queued"})
-    if len(langs) > MAX_CAPTION_LANGUAGES:
+    if len(langs) + len(manual) > MAX_CAPTION_LANGUAGES:
         raise HTTPException(status_code=400, detail=f"At most {MAX_CAPTION_LANGUAGES} languages")
     src = (config.source_language or "auto").strip()
     if src != "auto" and not _CAPTION_LANG_RE.match(src):
         raise HTTPException(status_code=400, detail="Invalid source language code")
-    if config.enabled and not langs:
+    if config.enabled and not langs and not manual:
         raise HTTPException(status_code=400, detail="Choose at least one caption language")
 
     # Feature + credit pre-check for immediate feedback (the job re-checks + meters).
-    if config.enabled:
+    if config.enabled and langs:
         from src.security.features_utils.usage import (
             check_feature_enabled,
             get_ai_credits_summary,
@@ -444,14 +453,12 @@ async def configure_captions(
 
     from sqlalchemy.orm.attributes import flag_modified
 
-    meta = dict(activity.extra_metadata or {})
-    captions = dict(meta.get("captions") or {})
     captions.update({
-        "enabled": config.enabled,
+        "enabled": config.enabled or bool(manual),
         "auto_generate": True,
         "source_language": src,
-        "languages": langs,
-        "status": "queued" if (config.enabled and langs) else "idle",
+        "languages": [*manual, *(langs if config.enabled else [])] if manual else langs,
+        "status": "queued" if (config.enabled and langs) else ("ready" if manual else "idle"),
         "error": None,
         "updated_at": str(datetime.now()),
     })
@@ -487,11 +494,14 @@ async def _load_video_for_update(
     activity_uuid: str,
     current_user: PublicUser | AnonymousUser,
     db_session: AsyncSession,
+    *,
+    for_update: bool = False,
 ) -> Activity:
     """The hosted-video activity, after checking UPDATE rights on its course."""
-    activity = (
-        await db_session.execute(select(Activity).where(Activity.activity_uuid == activity_uuid))
-    ).scalars().first()
+    statement = select(Activity).where(Activity.activity_uuid == activity_uuid)
+    if for_update:
+        statement = statement.with_for_update().execution_options(populate_existing=True)
+    activity = (await db_session.execute(statement)).scalars().first()
     if not activity:
         raise HTTPException(status_code=404, detail="Activity not found")
     if activity.activity_sub_type != ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED:
@@ -505,6 +515,85 @@ async def _load_video_for_update(
         request, db_session, current_user, course.course_uuid, AccessAction.UPDATE
     )
     return activity
+
+
+async def upload_caption_track(
+    request: Request,
+    activity_uuid: str,
+    current_user: PublicUser,
+    db_session: AsyncSession,
+    language: str,
+    label: str,
+    caption_file: UploadFile,
+) -> dict:
+    from src.services.courses.activities.caption_storage import (
+        MAX_UPLOADED_VTT_BYTES,
+        caption_directory,
+        validate_uploaded_webvtt,
+    )
+    from src.services.courses.transfer.storage_utils import delete_storage_file, write_file_content
+
+    if not _CAPTION_LANG_RE.fullmatch(language):
+        raise HTTPException(status_code=422, detail="Invalid caption language code")
+    activity = await _load_video_for_update(request, activity_uuid, current_user, db_session)
+    if activity.published:
+        raise HTTPException(status_code=409, detail="Upload captions to an unpublished video")
+    filename = (activity.content or {}).get("filename")
+    if not filename:
+        raise HTTPException(status_code=409, detail="Upload the video before adding captions")
+    course = await db_session.get(Course, activity.course_id)
+    organization = await db_session.get(Organization, activity.org_id)
+    if course is None or organization is None or course.org_id != organization.id:
+        raise HTTPException(status_code=404, detail="Video scope not found")
+
+    course_id, org_id = course.id, organization.id
+    generation = uuid4().hex
+    asset_key = (
+        f"content/orgs/{organization.org_uuid}/courses/{course.course_uuid}"
+        f"/activities/{activity_uuid}/video/{caption_directory(generation)}/{language}.vtt"
+    )
+    await db_session.rollback()
+    try:
+        raw = validate_uploaded_webvtt(await caption_file.read(MAX_UPLOADED_VTT_BYTES + 1))
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+    if not await asyncio.to_thread(write_file_content, asset_key, raw):
+        await asyncio.to_thread(delete_storage_file, asset_key)
+        raise HTTPException(status_code=503, detail="Caption storage is temporarily unavailable")
+    try:
+        activity = await _load_video_for_update(request, activity_uuid, current_user, db_session, for_update=True)
+        if (
+            activity.published or activity.course_id != course_id or activity.org_id != org_id
+            or (activity.content or {}).get("filename") != filename
+        ):
+            raise HTTPException(status_code=409, detail="The video changed during caption upload. Retry from its draft.")
+        metadata = dict(activity.extra_metadata or {})
+        captions = dict(metadata.get("captions") or {})
+        if captions.get("status") in {"queued", "processing"}:
+            raise HTTPException(status_code=409, detail="Wait for automatic caption generation to finish")
+        languages = [
+            track for track in captions.get("languages") or []
+            if isinstance(track, dict) and track.get("code") != language
+        ]
+        if len(languages) >= MAX_CAPTION_LANGUAGES:
+            raise HTTPException(status_code=409, detail=f"At most {MAX_CAPTION_LANGUAGES} caption languages")
+        languages.append({
+            "code": language, "label": label.strip() or language, "status": "ready", "source": "upload",
+            "storage_generation": generation, "storage_filename": filename,
+        })
+        captions.update(enabled=True, languages=languages, updated_at=str(datetime.now()))
+        if not captions.get("auto_generate"):
+            captions.update(status="ready", error=None)
+        activity.extra_metadata = {**metadata, "captions": captions}
+        db_session.add(activity)
+    except HTTPException:
+        await db_session.rollback()
+        await asyncio.to_thread(delete_storage_file, asset_key)
+        raise
+    # Retain the staged file on a commit error because acknowledgement may be lost.
+    await db_session.commit()
+    return captions
 
 
 async def _store_chapters(activity: Activity, db_session: AsyncSession, chapters: dict) -> dict:

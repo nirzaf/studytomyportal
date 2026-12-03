@@ -35,3 +35,15 @@ def test_uploaded_webvtt_rejects_oversized_tracks(monkeypatch):
     monkeypatch.setattr(caption_storage, "MAX_UPLOADED_VTT_BYTES", 12)
     with pytest.raises(ValueError, match="too large"):
         caption_storage.validate_uploaded_webvtt(b"WEBVTT\n\n00:00.000 --> 00:02.000\nText\n")
+
+
+def test_uploaded_caption_generation_is_bound_to_current_video_and_preserves_legacy_tracks():
+    generation = "1" * 32
+    captions = {"enabled": True, "languages": [
+        {"code": "en", "status": "ready", "source": "upload",
+         "storage_generation": generation, "storage_filename": "original.mp4"},
+        {"code": "ta", "status": "ready"},
+    ]}
+    assert caption_storage.ready_caption_path(captions, "original.mp4", "en") == f"captions/{generation}/en.vtt"
+    assert caption_storage.ready_caption_path(captions, "replacement.mp4", "en") is None
+    assert caption_storage.ready_caption_path(captions, "original.mp4", "ta") == "captions/ta.vtt"
