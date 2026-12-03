@@ -10,7 +10,7 @@ Both reviewed upstream branches declare AGPL-3.0. Feature and edition compatibil
 
 | Work item | Upstream PR and merge revision | Target classification and next verification |
 |---|---|---|
-| UP-01 | [#1381](https://github.com/learnhouse/learnhouse/pull/1381) `9c2045d95cf1` | **Partial**. First-delta batching and OpenAI-compatible/Ollama connection reuse are verified locally. Redis already uses a bounded shared pool. Additional provider SDKs still need equivalent lifecycle verification. |
+| UP-01 | [#1381](https://github.com/learnhouse/learnhouse/pull/1381) `9c2045d95cf1` | **Partial**. First-delta batching and OpenAI SDK connection reuse are verified locally for native OpenAI-compatible endpoints, Ollama, DeepSeek, Moonshot and OpenRouter. Redis already uses a bounded shared pool. Google, Anthropic, Mistral and Bedrock still need lifecycle verification. |
 | UP-02 | [#1314](https://github.com/learnhouse/learnhouse/pull/1314) `6635f23e44d7` | **Partial**. Four native chat streams release the request database session before SSE. Release-bound guidance already commits before external generation. Native RAG releases its session during embedding and rechecks source scope before replacement. Syllabus uploads release read connections during PDF processing and embedding and recheck author access before persistence. Private blob writes and other external jobs still require lifecycle review. |
 | UP-03 | [#1394](https://github.com/learnhouse/learnhouse/pull/1394) `abc0298dcd5b` | **Implemented and verified locally** for native RAG, HLS and caption workers. Uses the existing Redis queues and claim rules. |
 | UP-04 | [#1371](https://github.com/learnhouse/learnhouse/pull/1371) `dcf582be6a1c` | **Implemented and verified locally** for native organization tokens. The target has no backoffice token service. Concurrent usage updates compare the observed timestamp before updating. |
@@ -306,3 +306,9 @@ Native Ollama chat and embedding requests now share the existing bounded OpenAI 
 The same loopback chat workload used 20 TCP connections for 20 requests before the change and one connection after it. Median warm request time was 68.26 ms before and 45.10 ms after. These are local synthetic service timings. No database, embedding dimensions or configuration changed.
 
 Separately, the current local authoring checkout's read-only archive verifier reconciled all 77 Dropbox PDFs with their sealed packages. It reported 7,902 physical pages, 501 OCR pages and 64 pages for review. This verified the archives without indexing them again or changing their existing pending approval status. The full API rerun for the preceding integration revision remains in progress.
+
+## OpenAI SDK gateway pooling
+
+DeepSeek, Moonshot and OpenRouter now use the existing application-owned OpenAI SDK pool. Each keeps its native provider and model profile. Cache scopes include provider identity, key and relevant environment settings, plus the explicit OpenRouter application title. Endpoint, proxy and attribution changes cannot accidentally reuse an incompatible wrapper. Model names still select their own profiles on the shared SDK client.
+
+All 36 focused provider tests passed. The new tests reproduced separate clients before the change and verified reuse across model names, separate clients after credential or environment changes, correct OpenRouter attribution and closure at shutdown. In a 20-request loopback run against the Moonshot-compatible wire format, connections fell from 20 to one. Median warm wall-clock time was 56.33 ms before and 11.79 ms after, with other tests running on the same host. These measurements do not establish hosted-provider latency. The current API suite started before the gateway changes.

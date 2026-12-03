@@ -172,13 +172,13 @@ def build_model(model_name: str) -> Model:
         from pydantic_ai.models.openai import OpenAIChatModel
         from pydantic_ai.providers.openrouter import OpenRouterProvider
 
-        return OpenAIChatModel(
-            model_name,
-            provider=OpenRouterProvider(
-                api_key=api_key,
-                app_title=getattr(lh_config, "site_name", None) or "Studytomy Portal",
-            ),
+        app_title = getattr(lh_config, "site_name", None) or "Studytomy Portal"
+        gateway = _shared_openai_sdk_provider(
+            ("openrouter", api_key, app_title),
+            ("OPENROUTER_", "OPENAI_"),
+            lambda: OpenRouterProvider(api_key=api_key, app_title=app_title),
         )
+        return OpenAIChatModel(model_name, provider=gateway)
 
     if provider_id in _OPENAI_ALIASES:
         from pydantic_ai.models.openai import OpenAIChatModel
@@ -197,14 +197,24 @@ def build_model(model_name: str) -> Model:
         from pydantic_ai.models.openai import OpenAIChatModel
         from pydantic_ai.providers.deepseek import DeepSeekProvider
 
-        return OpenAIChatModel(model_name, provider=DeepSeekProvider(api_key=api_key))
+        gateway = _shared_openai_sdk_provider(
+            ("deepseek", api_key),
+            ("DEEPSEEK_", "OPENAI_"),
+            lambda: DeepSeekProvider(api_key=api_key),
+        )
+        return OpenAIChatModel(model_name, provider=gateway)
 
     # Moonshot AI / Kimi (Chinese): OpenAI-compatible; auto-configures api.moonshot.ai.
     if provider_id in ("moonshot", "moonshotai", "kimi"):
         from pydantic_ai.models.openai import OpenAIChatModel
         from pydantic_ai.providers.moonshotai import MoonshotAIProvider
 
-        return OpenAIChatModel(model_name, provider=MoonshotAIProvider(api_key=api_key))
+        gateway = _shared_openai_sdk_provider(
+            ("moonshotai", api_key),
+            ("MOONSHOTAI_", "OPENAI_"),
+            lambda: MoonshotAIProvider(api_key=api_key),
+        )
+        return OpenAIChatModel(model_name, provider=gateway)
 
     if provider_id == "mistral":
         from pydantic_ai.models.mistral import MistralModel

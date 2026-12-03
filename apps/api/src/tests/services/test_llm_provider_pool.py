@@ -1,6 +1,8 @@
 import asyncio
 from types import SimpleNamespace
 
+import pytest
+
 from src.services.ai.llm import embeddings, provider
 
 
@@ -104,3 +106,56 @@ async def test_ollama_model_and_embeddings_share_only_the_active_credential_scop
             await client.close()
 
     assert not leaked
+
+
+
+@pytest.mark.parametrize(
+    ("configured", "sdk_name", "environment", "value"),
+    [
+        ("deepseek", "deepseek", "OPENAI_PROJECT_ID", "synthetic-project"),
+        ("kimi", "moonshotai", "MOONSHOTAI_BASE_URL", "http://127.0.0.1:1/v1"),
+        ("openrouter", "openrouter", "OPENROUTER_APP_URL", "http://127.0.0.1:1"),
+    ],
+)
+async def test_gateway_pool_preserves_sdk_identity_and_configuration(
+    monkeypatch, configured, sdk_name, environment, value
+):
+    monkeypatch.delenv(environment, raising=False)
+    config = SimpleNamespace(
+        ai_config=SimpleNamespace(provider=configured, api_key="synthetic-first"),
+        site_name="Synthetic first title",
+    )
+    monkeypatch.setattr(provider, "get_learnhouse_config", lambda: config)
+    clients = set()
+
+    def model(name):
+        result = provider.build_model(f"openai/{name}" if configured == "openrouter" else name)
+        clients.add(result.client)
+        assert result.system == sdk_name
+        return result.client
+
+    provider.start_openai_provider_pool()
+    try:
+        original = model("synthetic-first-model")
+        assert model("synthetic-other-model") is original
+
+        monkeypatch.setenv(environment, value)
+        changed_environment = model("synthetic-first-model")
+        assert changed_environment is not original
+        if configured == "openrouter":
+            config.site_name = "Synthetic second title"
+            changed_title = model("synthetic-first-model")
+            assert changed_title is not changed_environment
+            assert changed_title.default_headers["X-Title"] == config.site_name
+
+        config.ai_config.api_key = "synthetic-rotated"
+        rotated = model("synthetic-first-model")
+        assert rotated not in (original, changed_environment)
+        assert rotated.api_key == config.ai_config.api_key
+    finally:
+        await provider.close_openai_provider_pool()
+        unclosed = [client for client in clients if not client.is_closed()]
+        for client in unclosed:
+            await client.close()
+
+    assert not unclosed
