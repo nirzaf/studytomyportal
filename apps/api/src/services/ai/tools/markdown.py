@@ -13,7 +13,7 @@ since the editor stores pictures as uploaded files; with media=True, an image
 alone on a top-level line and ```image / ```video / ```audio / ```pdf fences
 are listed in Converted.media so the caller can fetch and store them (see
 content_assets.attach_media), each standing in as a link until then.
-Inline $math$ stays text: the editor has no inline math. Fenced blocks named
+Inline $math$ stays text; use explicit \\(...\\) for inline formulas. Fenced blocks named
 quiz, flipcards, embed, button or badge become those rich blocks (see
 fences.py); a fence that cannot be read fails the call with the line number.
 
@@ -320,6 +320,14 @@ class _Inline:
 
         while i < n:
             c = t[i]
+            if t.startswith(r"\(", i):
+                end = t.find(r"\)", i + 2, i + d.MAX_INLINE_LATEX_CHARS + 4)
+                latex = t[i + 2:end].strip() if end >= 0 else ""
+                if latex and "\n" not in latex:
+                    flush()
+                    self.tokens.append(["node", {"type": "inlineMath", "attrs": {"latex": latex}}])
+                    i = end + 2
+                    continue
             if c == "\\" and i + 1 < n:
                 nxt = t[i + 1]
                 if nxt == "\n":
@@ -1020,6 +1028,14 @@ def inline_markdown(nodes: list, *, breaks: str = "\\\n") -> str:
             pending = ""
             i += 1
             continue
+        if t == "inlineMath":
+            while active:
+                out.append(_DELIM[active.pop()])
+            latex = (node.get("attrs") or {}).get("latex") or ""
+            out.append(pending + rf"\({latex}\)")
+            pending = ""
+            i += 1
+            continue
         if t != "text":
             i += 1
             continue
@@ -1229,7 +1245,7 @@ def is_prose(node: Any, depth: int = 0) -> bool:
     if not isinstance(node, dict) or depth > d.MAX_DEPTH:
         return False
     t = d.kind(node)
-    if t in ("text", "hardBreak", "horizontalRule", "blockMathEquation", "codeBlock"):
+    if t in ("text", "hardBreak", "inlineMath", "horizontalRule", "blockMathEquation", "codeBlock"):
         return True
     if t in ("paragraph", "heading", "calloutInfo", "calloutWarning"):
         return True

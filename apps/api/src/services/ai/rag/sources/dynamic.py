@@ -185,6 +185,10 @@ def _collect_inline_text(node: dict) -> str:
             texts.append(text if isinstance(text, str) else "")
         elif child.get("type") == "hardBreak":
             texts.append("\n")
+        elif child.get("type") == "inlineMath":
+            latex = _str(_attrs(child).get("latex"))
+            if latex:
+                texts.append(rf"\({latex}\)")
         else:
             texts.append(_collect_inline_text(child))
     return "".join(texts)

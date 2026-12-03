@@ -5,7 +5,7 @@ Only nodes the course editor registers are produced (see
 ``apps/web/components/Objects/Editor/Editor.tsx``): paragraphs, headings,
 lists, blockquote, codeBlock, tables, horizontalRule, hardBreak, callout and
 the file-backed ``blockImage``/``blockVideo``/``blockAudio``/``blockPDF``
-nodes, plus ``blockEmbed`` and ``blockMathEquation``. Anything else in the
+nodes, plus ``blockEmbed``, ``blockMathEquation`` and ``inlineMath``. Anything else in the
 source HTML is flattened to text so the page never carries a node the editor
 would drop or refuse to render.
 
@@ -73,6 +73,7 @@ _AUDIO_EXTS = {"mp3", "wav", "ogg", "m4a", "oga", "aac", "flac", "wma", "aif", "
 _WS = re.compile(r"\s+")
 # Display math: $$...$$ and \[...\]; inline: \(...\)
 _DISPLAY_MATH = re.compile(r"\$\$(.+?)\$\$|\\\[(.+?)\\\]", re.S)
+MAX_INLINE_LATEX_CHARS = 1000
 _INLINE_MATH = re.compile(r"\\\((.+?)\\\)", re.S)
 # A paragraph that is a single formula. The groups refuse to span a closing
 # delimiter, so "$$a$$ and $$b$$" is two formulas with text between, not one.
@@ -312,6 +313,10 @@ class HtmlConverter:
         name = (node.name or "").lower()
         if name in _DROP_TAGS or _is_icon(node):
             return []
+        if name == "span" and node.has_attr("data-inline-math") and not _has_mark(marks, "code"):
+            latex = node.get("data-latex")
+            if isinstance(latex, str) and 0 < len(latex.strip()) <= MAX_INLINE_LATEX_CHARS:
+                return [{"type": "inlineMath", "attrs": {"latex": latex.strip()}}]
         if name == "br":
             return [{"type": "hardBreak"}]
         if name in _MEDIA_TAGS:
@@ -714,11 +719,7 @@ def _finish_paragraph(buf: list[dict]) -> list[dict]:
 
 
 def _inline_math(inline: list[dict]) -> list[dict]:
-    """``\\(x^{2}\\)`` inside running text becomes readable italic text (``x^2``).
-
-    The editor only has a block-level math node; showing raw TeX in a code
-    mark read poorly in real courses (OpenStax, edX), so simple expressions
-    are rewritten the same way plain-text fields are."""
+    """Keep explicit inline TeX as an editable formula outside code spans."""
     out: list[dict] = []
     for node in inline:
         if node.get("type") != "text" or not _INLINE_MATH.search(node["text"]) or _has_mark(node.get("marks", []), "code"):
@@ -729,10 +730,11 @@ def _inline_math(inline: list[dict]) -> list[dict]:
         for m in _INLINE_MATH.finditer(text):
             if m.start() > pos:
                 out.append(dict(node, text=text[pos:m.start()]))
-            readable = latex_to_text(m.group(1))
-            if readable:
-                marks = [mk for mk in node.get("marks", []) if mk.get("type") != "italic"] + [{"type": "italic"}]
-                out.append(text_node(readable, marks))
+            latex = m.group(1).strip()
+            if 0 < len(latex) <= MAX_INLINE_LATEX_CHARS:
+                out.append({"type": "inlineMath", "attrs": {"latex": latex}})
+            else:
+                out.append(dict(node, text=m.group(0)))
             pos = m.end()
         if pos < len(text):
             out.append(dict(node, text=text[pos:]))

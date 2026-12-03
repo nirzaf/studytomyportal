@@ -30,6 +30,7 @@ from typing import Any, Callable, Iterator
 
 MAX_DEPTH = 40
 MAX_DOC_CHARS = 2_000_000
+MAX_INLINE_LATEX_CHARS = 1000
 CALLOUT_TYPES = ("info", "warning", "tip", "success", "error")
 
 
@@ -63,6 +64,7 @@ SCHEMA: dict[str, Spec] = {
     "doc": Spec("", "block+"),
     "text": Spec(INLINE, None),
     "hardBreak": Spec(INLINE, None),
+    "inlineMath": Spec(INLINE, None, ("latex",)),
     "paragraph": Spec(BLOCK, "inline*"),
     "heading": Spec(BLOCK, "inline*", ("level",)),
     "blockquote": Spec(BLOCK, "block+"),
@@ -549,6 +551,7 @@ _VALIDATORS: dict[str, dict[str, Callable[[Any], str | None]]] = {
         "alignment": _ALIGN, "buttonLabel": _str(100), "showButton": _bool, "openInPopup": _bool,
     },
     "blockMathEquation": {"math_equation": _str(10_000, null=False)},
+    "inlineMath": {"latex": _str(MAX_INLINE_LATEX_CHARS, null=False, empty=False)},
     "blockQuiz": {"quizId": _str(100), "questions": _quiz_questions},
     "scenarios": {"title": _str(500), "scenarios": _scenarios, "currentScenarioId": _str(100)},
     "blockMagic": {"htmlContent": _str(500_000), "title": _str(200), "height": _int(50, 5000)},
@@ -579,6 +582,8 @@ def attrs_problems(t: str, attrs: Any, where: tuple = ()) -> list[str]:
             problem = validators[key](value)
             if problem:
                 out.append(f"{t}.{key} {problem}.")
+    if t == "inlineMath" and "latex" not in attrs:
+        out.append("An inlineMath node needs LaTeX.")
     if t == "blockEmbed" and not (attrs.get("embedUrl") or attrs.get("embedCode")):
         out.append("A blockEmbed needs embedUrl or embedCode.")
     try:
@@ -804,6 +809,8 @@ def inline_text(node: dict) -> str:
             parts.append(child.get("text") or "")
         elif kind(child) == "hardBreak":
             parts.append("\n")
+        elif kind(child) == "inlineMath":
+            parts.append(str((child.get("attrs") or {}).get("latex") or ""))
     return "".join(parts)
 
 

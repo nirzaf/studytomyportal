@@ -34,6 +34,7 @@ import { Eye, History, AlertTriangle, RefreshCw, Loader2, LayoutTemplate, UserRo
 import EditorActionMenu from './Toolbar/EditorActionMenu'
 import GroundedLessonSources from '@components/Studytomy/GroundedLessonSources'
 import MathEquationBlock from './Extensions/MathEquation/MathEquationBlock'
+import InlineMath from './Extensions/MathEquation/InlineMath'
 import PDFBlock from './Extensions/PDF/PDFBlock'
 import H5PBlock from './Extensions/H5P/H5PBlock'
 import LibraryBlock from './Extensions/Library/LibraryBlock'
@@ -207,6 +208,7 @@ function Editor(props: EditorProps) {
       ImageBlock.configure({ editable: true, activity: stableActivity }),
       VideoBlock.configure({ editable: true, activity: stableActivity, orgUuid: props.org?.org_uuid, courseUuid: props.course?.course_uuid }),
       AudioBlock.configure({ editable: true, activity: stableActivity }),
+      InlineMath,
       MathEquationBlock.configure({ editable: true, activity: stableActivity }),
       PDFBlock.configure({ editable: true, activity: stableActivity }),
       H5PBlock.configure({ editable: true, activity: stableActivity }),

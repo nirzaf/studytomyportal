@@ -135,6 +135,12 @@ def _serialize_tiptap_content_to_text(content: Any) -> str:
                 text_parts.append(node.get('text', ''))
                 return
 
+            if node_type == 'inlineMath':
+                latex = _node_attrs(node).get('latex')
+                if isinstance(latex, str) and latex.strip():
+                    text_parts.append(rf"\({latex}\)")
+                return
+
             # Handle heading nodes - add level indicator
             if node_type == 'heading':
                 level = _safe_heading_level(node.get('attrs'))

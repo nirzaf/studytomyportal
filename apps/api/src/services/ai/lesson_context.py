@@ -22,7 +22,7 @@ _TRUNCATED = "\n[The rest of the lesson is omitted.]"
 _SAFE_NODES = {
     "doc", "text", "paragraph", "heading", "hardBreak", "blockquote",
     "bulletList", "orderedList", "listItem", "table", "tableRow",
-    "tableCell", "tableHeader", "codeBlock", "blockMathEquation",
+    "tableCell", "tableHeader", "codeBlock", "blockMathEquation", "inlineMath",
     "calloutInfo", "calloutWarning", "calloutDanger", "calloutSuccess",
 }
 
@@ -51,6 +51,8 @@ def _learner_text_tree(node, depth=0):
     if isinstance(attrs, dict):
         if kind == "heading":
             projected["attrs"] = {"level": attrs.get("level")}
+        if kind == "inlineMath":
+            projected["attrs"] = {"latex": attrs.get("latex")}
         if kind == "blockMathEquation":
             projected["attrs"] = {"math_equation": attrs.get("math_equation")}
     children = node.get("content")

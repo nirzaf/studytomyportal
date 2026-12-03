@@ -92,7 +92,7 @@ CATALOG: dict[str, dict[str, Any]] = {
         "add": "Markdown: $$ ... $$ on their own lines.",
         "attrs": {"math_equation": "LaTeX source"},
         "example": {"type": "blockMathEquation", "attrs": {"math_equation": "E = mc^2"}},
-        "notes": "There is no inline math; $...$ inside a sentence stays text.",
+        "notes": "Use explicit LaTeX parentheses for inline formulas. $...$ inside a sentence stays text.",
     },
     "blockQuiz": {
         "use": "Multiple-choice check for understanding (ungraded).",

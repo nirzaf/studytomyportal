@@ -35,7 +35,7 @@ from src.services.courses.lms_import.ir import Asset, MediaKind, RichText
 # Schema validator (shared with the package tests)
 # ---------------------------------------------------------------------------
 
-INLINE_TYPES = {"text", "hardBreak"}
+INLINE_TYPES = {"text", "hardBreak", "inlineMath"}
 MARK_TYPES = {"bold", "italic", "underline", "strike", "code", "link"}
 CALLOUT_TYPES = {"info", "warning", "tip", "success", "error"}
 CALLOUT_CHILDREN = {"paragraph", "bulletList", "orderedList"}
@@ -75,6 +75,11 @@ def _check_inline(nodes, path: str):
         t = n.get("type")
         if t not in INLINE_TYPES:
             _fail(p, f"block or unknown node '{t}' in inline content")
+        if t == "inlineMath":
+            latex = (n.get("attrs") or {}).get("latex")
+            if not isinstance(latex, str) or not latex.strip() or len(latex) > 1000 or "content" in n:
+                _fail(p, "inline formula requires bounded LaTeX")
+            continue
         if t == "hardBreak":
             if "content" in n or "text" in n:
                 _fail(p, "hardBreak must be empty")
@@ -536,7 +541,7 @@ def test_headings_with_inline_image_and_block_children():
 def test_heading_with_list_and_math_inside():
     out, _, _ = conv("<h1>Topic \\(x^2\\)<ul><li>a</li></ul></h1>")
     assert out[0]["type"] == "heading"
-    assert {"type": "text", "text": "x^2", "marks": [{"type": "italic"}]} in out[0]["content"]
+    assert {"type": "inlineMath", "attrs": {"latex": "x^2"}} in out[0]["content"]
     assert out[1]["type"] == "bulletList"
 
 
@@ -892,9 +897,9 @@ def test_two_inline_formulas_alone_stay_inline():
     out, _, _ = conv("<p>\\(a\\) and \\(b\\)</p>")
     assert out[0]["type"] == "paragraph"
     assert out[0]["content"] == [
-        {"type": "text", "text": "a", "marks": [{"type": "italic"}]},
+        {"type": "inlineMath", "attrs": {"latex": "a"}},
         {"type": "text", "text": " and "},
-        {"type": "text", "text": "b", "marks": [{"type": "italic"}]},
+        {"type": "inlineMath", "attrs": {"latex": "b"}},
     ]
 
 
@@ -902,7 +907,7 @@ def test_display_math_mixed_with_text():
     out, _, _ = conv("<p>Before $$x^2$$ middle \\[y\\] after \\(z\\)</p>")
     assert [n["type"] for n in out] == ["paragraph", "blockMathEquation", "paragraph", "blockMathEquation",
                                         "paragraph"]
-    assert out[4]["content"][-1] == {"type": "text", "text": "z", "marks": [{"type": "italic"}]}
+    assert out[4]["content"][-1] == {"type": "inlineMath", "attrs": {"latex": "z"}}
 
 
 def test_display_math_with_marks_stays_paragraph():
@@ -914,14 +919,14 @@ def test_inline_math_inside_marked_text():
     out, _, _ = conv("<p><i>let \\(x\\) be</i> <code>\\(raw\\)</code></p>")
     content = out[0]["content"]
     assert content[0] == {"type": "text", "text": "let ", "marks": [{"type": "italic"}]}
-    assert content[1] == {"type": "text", "text": "x", "marks": [{"type": "italic"}]}
+    assert content[1] == {"type": "inlineMath", "attrs": {"latex": "x"}}
     assert {"type": "text", "text": "\\(raw\\)", "marks": [{"type": "code"}]} in content
 
 
 def test_edx_mathjax_syntax():
     out, _, _ = conv("<p>[mathjax]\\frac{1}{2}[/mathjax]</p><p>so [mathjaxinline]x[/mathjaxinline] ok</p>")
     assert out[0] == math_node("\\frac{1}{2}")
-    assert {"type": "text", "text": "x", "marks": [{"type": "italic"}]} in out[1]["content"]
+    assert {"type": "inlineMath", "attrs": {"latex": "x"}} in out[1]["content"]
 
 
 def test_mathml_with_tex_annotation():

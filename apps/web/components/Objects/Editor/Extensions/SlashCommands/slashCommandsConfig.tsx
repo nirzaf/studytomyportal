@@ -321,6 +321,19 @@ export const slashCommands: SlashCommandItem[] = [
     },
   },
   {
+    id: 'inlineMath',
+    title: 'Inline formula',
+    description: 'Insert LaTeX within a sentence',
+    titleKey: 'editor.slash_menu.items.inline_math.title',
+    descriptionKey: 'editor.slash_menu.items.inline_math.description',
+    icon: <Sigma size={18} />,
+    category: 'interactive',
+    keywords: ['inline', 'math', 'equation', 'latex', 'formula'],
+    command: (editor) => {
+      editor.chain().focus().insertContent({ type: 'inlineMath', attrs: { latex: 'x^2' } }).run()
+    },
+  },
+  {
     id: 'mathEquation',
     title: 'Math Equation',
     description: 'Add a LaTeX math equation',

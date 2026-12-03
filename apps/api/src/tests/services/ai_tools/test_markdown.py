@@ -297,3 +297,15 @@ def test_media_fence_errors(body, error):
     with pytest.raises(HTTPException) as e:
         md.convert(f"```image\n{body}\n```", media=True)
     assert error in e.value.detail and "line 1" in e.value.detail
+
+
+def test_explicit_inline_formula_round_trips_without_changing_dollar_text():
+    from src.services.ai.rag.sources.dynamic import extract_text_from_prosemirror
+    from src.services.ai.tools.markdown import doc_to_markdown
+
+    text = r"Energy is \(E=mc^2\), and the book costs $5."
+    doc = markdown_to_doc(text)
+    assert d.strict_problems(doc) == []
+    assert doc["content"][0]["content"][1] == {"type": "inlineMath", "attrs": {"latex": "E=mc^2"}}
+    assert markdown_to_doc(doc_to_markdown(doc)) == doc
+    assert "E=mc^2" in extract_text_from_prosemirror(doc)
