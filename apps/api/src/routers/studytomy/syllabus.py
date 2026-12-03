@@ -114,11 +114,12 @@ async def api_list_syllabus_sources(
     offset: Annotated[int, Query(ge=0)] = 0,
     flagged_packages_only: Annotated[bool, Query()] = False,
     pending_packages_only: Annotated[bool, Query()] = False,
+    search: Annotated[str, Query(max_length=180)] = "",
 ) -> SyllabusSourceList:
     org = await _organization(org_uuid, actor, db)
     result = await list_source_versions(
         db, org, actor, limit=limit, offset=offset,
-        flagged_packages_only=flagged_packages_only, pending_packages_only=pending_packages_only,
+        flagged_packages_only=flagged_packages_only, pending_packages_only=pending_packages_only, search=search,
     )
     response.headers.update(PRIVATE_HEADERS)
     return result

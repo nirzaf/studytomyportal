@@ -83,6 +83,8 @@ General-knowledge answers are not implemented in this surface. Explore does not 
 - Students: `/orgs/{orgslug}/explore` (also shown as **Explore Topics** in the organization menu when courses are enabled).
 - Educators: `/orgs/{orgslug}/dash/studytomy/syllabus-library` (linked from the dashboard Courses menu).
 
+In the educator library, search source versions by a title, subject, grade or filename fragment. Search applies across the organization’s catalog before pagination. Select **Packages pending review** or **Packages with flagged pages** to narrow the search to the latest versions in that queue.
+
 The learner can select a syllabus for comparison while searching all approved resources, the selected syllabus, or the selected subject. Follow-ups can stay within the selected source set. Citations open authenticated PDF pages, and coverage labels reflect reviewed evidence. Published lessons show linked approved source passages when the existing curriculum lesson map is current. The educator page supports upload/version creation, extracted-page inspection, indexing retry, independent source review/revocation, and page-quote curriculum mapping/review.
 
 In **Explore Topics**, select a syllabus and **Resources for this syllabus** to find its approved passages. Choose **Explain using this source** on a result to request an explanation of the submitted question using that exact source version. Initial discovery uses sources-only search. The explanation request checks the active D-10 scope, source rights, learner consent and allowance. Select the source-images option to include eligible figures.

@@ -473,6 +473,23 @@ async def test_only_latest_staged_package_can_replace_an_approved_version(
         )
         assert [item.title for item in pending_tail.sources] == ["C · No page issues"]
         assert pending_tail.next_offset is None
+        matching = await library.list_source_versions(
+            db, org, reviewer, limit=1, pending_packages_only=True, search="  NO PAGE ISSUES  ",
+        )
+        assert [item.title for item in matching.sources] == ["C · No page issues"]
+        assert matching.next_offset is None
+        no_match = await library.list_source_versions(db, org, reviewer, search="%")
+        assert no_match.sources == []
+        flagged_search = await library.list_source_versions(
+            db, org, reviewer, flagged_packages_only=True, search="No page issues",
+        )
+        assert flagged_search.sources == []
+        for term in ("Mathematics", "Grade 8", "fixture.pdf"):
+            search_results = await library.list_source_versions(db, org, reviewer, search=term)
+            assert any(row.title == "C · No page issues" for row in search_results.sources)
+        other_org = SimpleNamespace(id=-1)
+        outside = await library.list_source_versions(db, other_org, reviewer, search="No page issues")
+        assert outside.sources == []
         await db.rollback()
 
 

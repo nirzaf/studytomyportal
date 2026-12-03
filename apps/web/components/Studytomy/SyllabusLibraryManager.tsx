@@ -122,6 +122,8 @@ export default function SyllabusLibraryManager() {
   const [curriculumUuid, setCurriculumUuid] = useState('')
   const [conceptUuid, setConceptUuid] = useState('')
   const [versionUuid, setVersionUuid] = useState('')
+  const [mappingSource, setMappingSource] = useState<{ scope: string; version: SourceVersion }>()
+  const mappingScope = JSON.stringify([base, currentUserId])
   const [evidenceKind, setEvidenceKind] = useState('official')
   const [pageStart, setPageStart] = useState('1')
   const [pageEnd, setPageEnd] = useState('1')
@@ -133,6 +135,9 @@ export default function SyllabusLibraryManager() {
   const [versionOffset, setVersionOffset] = useState(0)
   const [versionNextOffset, setVersionNextOffset] = useState<number | null>(null)
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all')
+  const [sourceSearchInput, setSourceSearchInput] = useState('')
+  const [sourceSearch, setSourceSearch] = useState('')
+  const filteredSources = sourceFilter !== 'all' || sourceSearch !== ''
   const [mappingOffset, setMappingOffset] = useState(0)
   const [mappingNextOffset, setMappingNextOffset] = useState<number | null>(null)
   const concepts = conceptsState.curriculumUuid === curriculumUuid ? conceptsState.values : []
@@ -283,6 +288,7 @@ export default function SyllabusLibraryManager() {
     setBusy(true)
     try {
       await callJson(`/syllabus-sources/${encodeURIComponent(version.version_uuid)}/revoke`, 'POST', { evidence })
+      setMappingSource(current => current?.version.version_uuid === version.version_uuid ? undefined : current)
       setMessage('Source revoked and removed from student retrieval.')
       refreshLibrary()
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Source could not be revoked.') }
@@ -355,9 +361,14 @@ export default function SyllabusLibraryManager() {
     return sources
   }, new Map<string, SourceVersion>()).values()]
   const approvedVersions = versions.filter((item) => item.review_status === 'approved' && item.ingestion_status === 'ready')
+  if (mappingSource?.scope === mappingScope && mappingSource.version.version_uuid === versionUuid
+    && !versions.some(version => version.version_uuid === versionUuid)) {
+    approvedVersions.push(mappingSource.version)
+  }
   const mappingPageLimit = approvedVersions.find(version => version.version_uuid === versionUuid)?.page_count ?? 200
 
   function prepareMappingFromPage(version: SourceVersion, page: number, candidate?: CandidateEvidence) {
+    setMappingSource({ scope: mappingScope, version })
     setVersionUuid(version.version_uuid)
     setPageStart(String(page))
     setPageEnd(String(page))
@@ -460,7 +471,7 @@ export default function SyllabusLibraryManager() {
           <div className="flex items-start gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-800"><FileSearch size={20} aria-hidden /></span>
             <div><h2 id="source-list-title" className="text-lg font-semibold text-slate-900">Source versions</h2>
-              {sourceFilter === 'all' && <p className="mt-1 text-sm text-slate-500">{versions.length} version{versions.length === 1 ? '' : 's'} loaded</p>}
+              {!filteredSources && <p className="mt-1 text-sm text-slate-500">{versions.length} version{versions.length === 1 ? '' : 's'} loaded</p>}
             </div>
           </div>
           {access?.can_view && <Select value={sourceFilter} onValueChange={value => setSourceFilter(value as SourceFilter)}>
@@ -471,10 +482,25 @@ export default function SyllabusLibraryManager() {
               <SelectItem value="flagged">Packages with flagged pages</SelectItem>
             </SelectContent>
           </Select>}
+          {access?.can_view && <form className="flex flex-wrap items-end gap-2" onSubmit={event => {
+            event.preventDefault()
+            setSourceSearch(sourceSearchInput.trim())
+          }}>
+            <label className="grid min-w-0 flex-1 gap-1 text-sm">Search source versions
+              <Input type="search" value={sourceSearchInput} maxLength={180}
+                onChange={event => setSourceSearchInput(event.target.value)}
+                placeholder="Title, subject, grade, or filename" />
+            </label>
+            <Button type="submit" variant="outline">Search</Button>
+            {sourceSearch && <Button type="button" variant="ghost" onClick={() => {
+              setSourceSearchInput('')
+              setSourceSearch('')
+            }}>Clear search</Button>}
+          </form>}
           <p role="status" className="min-h-5 text-sm text-slate-600">{message}</p>
-          {sourceFilter !== 'all' && access?.can_view
-            ? <PackageSources key={JSON.stringify([base, currentUserId, refresh, sourceFilter])}
-                base={base} token={token} filter={sourceFilter}
+          {filteredSources && access?.can_view
+            ? <FilteredSourceVersions key={JSON.stringify([base, currentUserId, refresh, sourceFilter, sourceSearch])}
+                base={base} token={token} filter={sourceFilter} search={sourceSearch}
                 renderVersion={version => renderVersion(version, sourceFilter === 'flagged')} /> : <>
             {versions.length === 0 ? <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-7 text-center text-sm text-slate-500">No PDF sources uploaded yet.</div>
               : <ul className="space-y-3">{versions.map(version => renderVersion(version))}</ul>}
@@ -546,20 +572,22 @@ function StatusPill({ value }: { value: string }) {
   return <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${statusStyle[value] || 'bg-slate-100 text-slate-700'}`}>{value.replaceAll('_', ' ')}</span>
 }
 
-function PackageSources({ base, token, filter, renderVersion }: {
-  base: string; token: string; filter: Exclude<SourceFilter, 'all'>;
+function FilteredSourceVersions({ base, token, filter, search, renderVersion }: {
+  base: string; token: string; filter: SourceFilter; search: string;
   renderVersion: (_version: SourceVersion) => ReactNode;
 }) {
   const pageSize = 20
-  const filterParam = filter === 'flagged' ? 'flagged_packages_only' : 'pending_packages_only'
-  const label = filter === 'flagged' ? 'flagged packages' : 'pending packages'
+  const label = filter === 'flagged' ? 'flagged packages' : filter === 'pending' ? 'pending packages' : 'source versions'
   const [offset, setOffset] = useState(0)
   const [retry, setRetry] = useState(0)
   const [result, setResult] = useState<{ offset: number; retry: number; page?: { sources: SourceVersion[]; next_offset: number | null } }>()
 
   useEffect(() => {
     const controller = new AbortController()
-    const query = new URLSearchParams({ [filterParam]: 'true', limit: String(pageSize), offset: String(offset) })
+    const query = new URLSearchParams({ limit: String(pageSize), offset: String(offset) })
+    if (filter === 'flagged') query.set('flagged_packages_only', 'true')
+    if (filter === 'pending') query.set('pending_packages_only', 'true')
+    if (search) query.set('search', search)
     secureFetch(`${base}/syllabus-sources?${query}`, {
       ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', redirect: 'error', signal: controller.signal,
     }).then(async response => {
@@ -570,7 +598,7 @@ function PackageSources({ base, token, filter, renderVersion }: {
       if (!controller.signal.aborted) setResult({ offset, retry })
     })
     return () => controller.abort()
-  }, [base, token, filterParam, offset, retry])
+  }, [base, token, filter, search, offset, retry])
 
   if (result?.offset !== offset || result.retry !== retry) return <p role="status" className="text-sm text-slate-600">Loading {label}…</p>
   const page = result.page
@@ -581,7 +609,7 @@ function PackageSources({ base, token, filter, renderVersion }: {
   const nextOffset = page.next_offset
   return <>
     {page.sources.length > 0 ? <ul className="space-y-3">{page.sources.map(renderVersion)}</ul>
-      : <p role="status" className="text-sm text-slate-600">No {label} on this page.</p>}
+      : <p role="status" className="text-sm text-slate-600">No {label} {search ? `match “${search}”.` : 'on this page.'}</p>}
     {(offset > 0 || nextOffset !== null) && <div className="flex flex-wrap gap-2">
       {offset > 0 && <Button type="button" variant="outline" onClick={() => setOffset(Math.max(0, offset - pageSize))}>Previous {label}</Button>}
       {nextOffset !== null && <Button type="button" variant="outline" onClick={() => setOffset(nextOffset)}>More {label}</Button>}
