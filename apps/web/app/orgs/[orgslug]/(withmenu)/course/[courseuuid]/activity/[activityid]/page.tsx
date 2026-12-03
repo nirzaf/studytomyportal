@@ -1,10 +1,9 @@
-import { getActivityWithAuthHeader } from '@services/courses/activities'
 import { getCourseMetadata } from '@services/courses/courses'
 import ActivityClient from './activity'
 import { getOrganizationContextInfo } from '@services/organizations/orgs'
 import { getCourseThumbnailMediaDirectory, getOrgOgImageMediaDirectory } from '@services/media/media'
 import { Metadata } from 'next'
-import { getServerSession } from '@/lib/auth/server'
+import { publicLessons } from '@/lib/seo/publicLessonOutline'
 import { getOrgSeoConfig } from '@/lib/seo/utils'
 import { getServerCanonicalUrl } from '@/lib/seo/utils.server'
 
@@ -14,38 +13,24 @@ type MetadataProps = {
 }
 
 export async function generateMetadata(props: MetadataProps): Promise<Metadata> {
-  const params = await props.params;
-  const session = await getServerSession()
-  const access_token = session?.tokens?.access_token || null
-
-  const [org, course_meta, activity] = await Promise.all([
-    getOrganizationContextInfo(params.orgslug, {
-      revalidate: 120,
-      tags: ['organizations'],
-    }),
-    getCourseMetadata(params.courseuuid, { revalidate: 120, tags: ['courses'] }, access_token || null, { slim: true }).catch(() => null),
-    getActivityWithAuthHeader(
-      params.activityid,
-      { revalidate: 120, tags: ['activities'] },
-      access_token || null
-    ).catch(() => null),
+  const params = await props.params
+  const [org, course_meta] = await Promise.all([
+    getOrganizationContextInfo(params.orgslug, { revalidate: 120, tags: ['organizations'] }),
+    getCourseMetadata(params.courseuuid, null, null, { slim: true }).catch(() => null),
   ])
 
-  // A course/activity this visitor can't read (e.g. signed out on a members-only
-  // course) must not throw here: that replaces the whole page with the generic
-  // error boundary. Fall back to neutral metadata and let the client render the
-  // sign-in prompt.
-  if (!course_meta || !activity) {
+  const activity = publicLessons(course_meta, org?.org_uuid, `course_${params.courseuuid}`)
+    .find((lesson) => lesson.activity_uuid === `activity_${params.activityid}`)
+  if (!activity?.name) {
     return {
       title: `Activity | ${org?.name || 'Studytomy'}`,
       description: 'View this activity on Studytomy',
+      robots: { index: false, follow: false },
     }
   }
 
-  // Check if this is the course end page
-  const isCourseEnd = params.activityid === 'end';
   const seoConfig = getOrgSeoConfig(org)
-  const rawTitle = isCourseEnd ? `Congratulations | ${course_meta.name} Course` : `${activity.name} | ${course_meta.name} Course`
+  const rawTitle = `${activity.name} | ${course_meta.name} Course`
   const pageTitle = seoConfig.default_meta_title_suffix ? `${rawTitle}${seoConfig.default_meta_title_suffix}` : rawTitle
 
   const orgOgImageUrl = seoConfig.default_og_image

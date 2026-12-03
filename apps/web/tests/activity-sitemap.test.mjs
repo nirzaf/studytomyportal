@@ -16,11 +16,14 @@ mock.module('@services/courses/courses', () => ({
     return {
       public: true,
       published: true,
+      course_uuid: 'course_example',
+      org_uuid: 'org_example',
       chapters: [
         chapter([
           activity('public'),
           activity('draft', { published: false }),
           activity('restricted', { is_locked: true }),
+          activity('paid', { content: { paid_access: false } }),
         ]),
         chapter([activity('chapter-restricted')], { is_locked: true }),
         chapter([activity('unreleased')], { is_locked: true, drip_reason: 'scheduled' }),
@@ -29,7 +32,7 @@ mock.module('@services/courses/courses', () => ({
   },
 }))
 
-mock.module('@services/organizations/orgs', () => ({ getOrganizationContextInfo: async () => ({}) }))
+mock.module('@services/organizations/orgs', () => ({ getOrganizationContextInfo: async () => ({ org_uuid: 'org_example' }) }))
 
 const { GET } = await import('../app/api/sitemap/route')
 

@@ -4,6 +4,7 @@ import { getOrgFolders } from '@services/folders/folders'
 import { getOrgPodcasts } from '@services/podcasts/podcasts'
 import { getCommunities } from '@services/communities/communities'
 import { NextRequest, NextResponse } from 'next/server'
+import { publicLessons } from '@/lib/seo/publicLessonOutline'
 
 // Anonymous sitemaps share a cache per host. The activity sitemap opts out
 // because chapter locks and release windows can change independently.
@@ -77,20 +78,14 @@ export async function GET(request: NextRequest) {
             null,
             { slim: true }
           )
-          if (meta?.public !== true || meta.published !== true) continue
-          for (const chapter of meta.chapters ?? []) {
-            if (chapter.is_locked !== false) continue
-            for (const activity of chapter.activities ?? []) {
-              if (activity.published !== true || activity.is_locked !== false) continue
-              const activityId = (activity.activity_uuid || '').replace('activity_', '')
-              if (!activityId) continue
-              sitemapUrls.push({
-                loc: `${baseUrl}course/${course.course_uuid.replace('course_', '')}/activity/${activityId}`,
-                priority: 0.6,
-                changefreq: 'weekly',
-                lastmod: activity.update_date,
-              })
-            }
+          for (const activity of publicLessons(meta, orgInfo.org_uuid, course.course_uuid)) {
+            const activityId = activity.activity_uuid.slice('activity_'.length)
+            sitemapUrls.push({
+              loc: `${baseUrl}course/${course.course_uuid.replace('course_', '')}/activity/${activityId}`,
+              priority: 0.6,
+              changefreq: 'weekly',
+              lastmod: activity.update_date,
+            })
           }
         } catch {
           // Skip activities for this course if metadata fetch fails
