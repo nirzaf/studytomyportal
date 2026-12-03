@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import BarLoader from 'react-spinners/BarLoader'
 import { PlayCircle, Upload, YoutubeLogo, Sparkle } from '@phosphor-icons/react'
 import { constructAcceptValue } from '@/lib/constants'
@@ -13,6 +13,7 @@ import {
   updateHostedVideoActivity,
   updateExternalVideoActivity,
   updateVideoCaptions,
+  uploadVideoCaptionTrack,
 } from '@services/courses/activities'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import toast from 'react-hot-toast'
@@ -20,6 +21,13 @@ import { mutate } from 'swr'
 import { useTranslation } from 'react-i18next'
 
 const SUPPORTED_FILES = constructAcceptValue(['mp4', 'webm'])
+
+interface StoredCaptionTrack {
+  code: string
+  label?: string
+  status?: string
+  source?: string
+}
 
 interface VideoDetails {
   startTime: number
@@ -59,6 +67,14 @@ function EditVideoActivityModal({ activity, onClose }: EditVideoActivityModalPro
   const [isSavingCaptions, setIsSavingCaptions] = useState(false)
   const [chaptersMeta, setChaptersMeta] = useState<ChaptersMeta | null>(null)
   const [hasReadyCaptions, setHasReadyCaptions] = useState(false)
+  const [isPublished, setIsPublished] = useState(Boolean(activity.published))
+  const [uploadedTracks, setUploadedTracks] = useState<StoredCaptionTrack[]>([])
+  const [captionLanguage, setCaptionLanguage] = useState('')
+  const [captionLabel, setCaptionLabel] = useState('')
+  const [captionFile, setCaptionFile] = useState<File | null>(null)
+  const [isUploadingCaption, setIsUploadingCaption] = useState(false)
+  const captionInput = useRef<HTMLInputElement>(null)
+
 
   useEffect(() => {
     async function loadActivity() {
@@ -75,24 +91,26 @@ function EditVideoActivityModal({ activity, onClose }: EditVideoActivityModalPro
         setYoutubeUrl(data.content.uri)
       }
       setChaptersMeta(data?.extra_metadata?.chapters || null)
+      setIsPublished(Boolean(data?.published ?? activity.published))
       const caps = data?.extra_metadata?.captions
-      setHasReadyCaptions(!!caps?.languages?.some((l: any) => l?.status === 'ready'))
-      if (caps) {
-        setCapStatus(caps.status || null)
-        setCaptions({
-          enabled: !!caps.enabled,
-          sourceLang: caps.source_language || 'auto',
-          languages: (caps.languages || []).map((l: any) => ({
-            code: l.code,
-            label: l.label || l.code,
-            status: l.status,
-          })),
-        })
-      }
+      const tracks: StoredCaptionTrack[] = caps?.languages || []
+      const generated = tracks.filter((track) => track.source !== 'upload')
+      setUploadedTracks(tracks.filter((track) => track.source === 'upload' && track.status === 'ready'))
+      setHasReadyCaptions(tracks.some((track) => track.status === 'ready'))
+      setCapStatus(generated.length ? caps.status || null : null)
+      setCaptions({
+        enabled: Boolean(caps?.enabled && generated.length),
+        sourceLang: caps?.source_language || 'auto',
+        languages: generated.map((track) => ({
+          code: track.code,
+          label: track.label || track.code,
+          status: track.status,
+        })),
+      })
       setIsLoading(false)
     }
     loadActivity()
-  }, [activity.activity_uuid])
+  }, [activity.activity_uuid, activity.published, access_token])
 
   const saveCaptions = async () => {
     setIsSavingCaptions(true)
@@ -111,15 +129,44 @@ function EditVideoActivityModal({ activity, onClose }: EditVideoActivityModalPro
         toast.error(res?.data?.detail || t('activities.edit_modal.save_captions_failed'), { id: toastId })
       } else {
         toast.success(
-          captions.enabled ? t('activities.edit_modal.captions_queued') : t('activities.edit_modal.captions_disabled'),
+          res?.data?.status === 'queued' ? t('activities.edit_modal.captions_queued') : t('activities.edit_modal.caption_settings_saved'),
           { id: toastId }
         )
-        setCapStatus(res?.data?.status || (captions.enabled ? 'queued' : 'idle'))
+        const tracks: StoredCaptionTrack[] = res?.data?.languages || []
+        setHasReadyCaptions(tracks.some((track) => track.status === 'ready'))
+        setCapStatus(tracks.some((track) => track.source !== 'upload') ? res?.data?.status || null : null)
       }
     } catch {
       toast.error(t('activities.edit_modal.save_captions_failed'), { id: toastId })
     } finally {
       setIsSavingCaptions(false)
+    }
+  }
+
+  const uploadCaption = async () => {
+    if (!captionFile || !/^[A-Za-z0-9-]{2,20}$/.test(captionLanguage.trim())) return
+    setIsUploadingCaption(true)
+    try {
+      const res = await uploadVideoCaptionTrack(activity.activity_uuid, {
+        file: captionFile,
+        language: captionLanguage.trim(),
+        label: captionLabel.trim(),
+      }, access_token)
+      if (!res.success) {
+        toast.error(typeof res.data?.detail === 'string' ? res.data.detail : t('activities.edit_modal.caption_upload_failed'))
+        return
+      }
+      const tracks: StoredCaptionTrack[] = res.data.languages
+      setUploadedTracks(tracks.filter((track) => track.source === 'upload' && track.status === 'ready'))
+      setHasReadyCaptions(true)
+      setCaptionFile(null)
+      if (captionInput.current) captionInput.current.value = ''
+      toast.success(t('activities.edit_modal.caption_uploaded'))
+      mutate((key: unknown) => typeof key === 'string' && key.includes('/courses/org_slug/'))
+    } catch {
+      toast.error(t('activities.edit_modal.caption_upload_failed'))
+    } finally {
+      setIsUploadingCaption(false)
     }
   }
 
@@ -344,12 +391,49 @@ function EditVideoActivityModal({ activity, onClose }: EditVideoActivityModalPro
 
       {!isYouTube && (
         <div className="space-y-2">
+          {(!isPublished || uploadedTracks.length > 0) && (
+            <fieldset disabled={isUploadingCaption || isSavingCaptions || isSubmitting} className="min-w-0 rounded-xl nice-shadow p-4 space-y-3">
+              <legend className="px-1 text-sm font-medium text-gray-700">{t('activities.edit_modal.uploaded_captions')}</legend>
+              {uploadedTracks.length > 0 && (
+                <ul className="list-disc ps-5 text-sm text-gray-600" aria-live="polite">
+                  {uploadedTracks.map((track) => <li key={track.code}>{track.label || track.code} ({track.code})</li>)}
+                </ul>
+              )}
+              {!isPublished && (
+                <>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <label className="text-xs font-medium text-gray-600">
+                      {t('activities.edit_modal.caption_language_code')}
+                      <input value={captionLanguage} maxLength={20} placeholder="en" onChange={(event) => setCaptionLanguage(event.target.value)} className="mt-1 w-full rounded-lg border border-gray-200 px-2 py-1.5" />
+                    </label>
+                    <label className="text-xs font-medium text-gray-600">
+                      {t('activities.edit_modal.caption_language_label')}
+                      <input value={captionLabel} maxLength={80} placeholder="English" onChange={(event) => setCaptionLabel(event.target.value)} className="mt-1 w-full rounded-lg border border-gray-200 px-2 py-1.5" />
+                    </label>
+                  </div>
+                  <label className="block text-xs font-medium text-gray-600">
+                    {t('activities.edit_modal.caption_file')}
+                    <input ref={captionInput} type="file" accept=".vtt,text/vtt" onChange={(event) => setCaptionFile(event.target.files?.[0] ?? null)} className="mt-1 block w-full text-sm" />
+                  </label>
+                  {videoFile && <p className="text-xs text-gray-600">{t('activities.edit_modal.save_video_first')}</p>}
+                  <button
+                    type="button"
+                    onClick={uploadCaption}
+                    disabled={!!videoFile || !captionFile || !/^[A-Za-z0-9-]{2,20}$/.test(captionLanguage.trim())}
+                    className="rounded-lg bg-black px-3 py-2 text-xs font-medium text-white disabled:opacity-50"
+                  >
+                    {isUploadingCaption ? t('activities.edit_modal.uploading_caption') : t('activities.edit_modal.upload_caption')}
+                  </button>
+                </>
+              )}
+            </fieldset>
+          )}
           <CaptionsSettings value={captions} onChange={setCaptions} status={capStatus} />
           <div className="flex justify-end">
             <button
               type="button"
               onClick={saveCaptions}
-              disabled={isSavingCaptions}
+              disabled={isSavingCaptions || isUploadingCaption || isSubmitting}
               className="inline-flex items-center gap-1.5 h-8 px-4 text-xs font-medium text-white bg-violet-600 rounded-lg hover:bg-violet-700 transition-colors disabled:opacity-50"
             >
               {isSavingCaptions ? (
@@ -373,7 +457,7 @@ function EditVideoActivityModal({ activity, onClose }: EditVideoActivityModalPro
       <div className="flex justify-end">
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting || isUploadingCaption || isSavingCaptions}
           className="inline-flex items-center justify-center h-9 px-5 text-sm font-medium text-white bg-black rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
         >
           {isSubmitting ? (

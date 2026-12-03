@@ -307,6 +307,22 @@ export async function updateVideoCaptions(
   return getResponseMetadata(result)
 }
 
+export async function uploadVideoCaptionTrack(
+  activityUuid: string,
+  track: { file: File; language: string; label: string },
+  accessToken: string,
+) {
+  const formData = new FormData()
+  formData.append('caption_file', track.file)
+  formData.append('language', track.language)
+  formData.append('label', track.label)
+  const result = await fetch(
+    `${getAPIUrl()}activities/video/${activityUuid}/captions/upload`,
+    RequestBodyFormWithAuthHeader('POST', formData, null, accessToken),
+  )
+  return getResponseMetadata(result)
+}
+
 export interface VideoChapterPayload {
   start: number
   title: string
