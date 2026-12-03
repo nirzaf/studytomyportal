@@ -2237,7 +2237,11 @@ async def _project_managed_linked_assignment(
     from src.db.courses.assignments import Assignment, AssignmentTaskSubmission
     from src.services.studytomy.assessment_reviews import resolve_assessment_retry_grant
     from src.services.studytomy.grading import (
-        APPEAL_CORRECTION_REASON, assessment_score_before_correction, latest_assessment_result, recent_managed_attempt_results,
+        APPEAL_CORRECTION_REASON,
+        approved_assessment_archive_retention,
+        assessment_score_before_correction,
+        latest_assessment_result,
+        recent_managed_attempt_results,
     )
 
     visible_user_sub, release_conflict_uuid, _ = await _managed_submission_context(
@@ -2329,6 +2333,13 @@ async def _project_managed_linked_assignment(
             elif allow_retries and not scheduled_past_due:
                 current_attempt = int(visible_user_sub.attempt_number or 1)
                 can_retry = (max_retries == 0) or (current_attempt < max_retries)
+    if can_retry:
+        try:
+            await approved_assessment_archive_retention(db, org)
+        except HTTPException as error:
+            if error.status_code != 409:
+                raise
+            can_retry = False
 
     task_summaries: list[ManagedAssignmentTaskSummary] = []
     rubrics = await rubrics_for_release(db, release) if exam_open and asg_row.get("auto_grading") is False else {}

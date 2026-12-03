@@ -473,13 +473,10 @@ async def archive_assessment_responses_before_retry(
     await db.flush()
 
 
-async def verified_retry_response_archive(
-    db: AsyncSession,
-    assignment: Assignment,
-    submission: AssignmentUserSubmission,
-) -> StudyAssessmentResponseArchive:
+async def approved_assessment_archive_retention(
+    db: AsyncSession, org: Organization,
+) -> tuple[int, datetime]:
     now = datetime.now(UTC)
-    org = await db.get(Organization, assignment.org_id)
     (policy,) = await _current_policies(db, org, (StudyPolicyKey.D_13,), now)
     policy_body = StudyPolicyBody.model_validate(policy.body)
     retention = policy_body.specified_value("retention")
@@ -499,6 +496,16 @@ async def verified_retry_response_archive(
             409, "The approved assessment archive period cannot be applied."
         ) from error
 
+    return policy.id, retain_until
+
+
+async def verified_retry_response_archive(
+    db: AsyncSession,
+    assignment: Assignment,
+    submission: AssignmentUserSubmission,
+) -> StudyAssessmentResponseArchive:
+    org = await db.get(Organization, assignment.org_id)
+    policy_id, retain_until = await approved_assessment_archive_retention(db, org)
     round_uuid, digest, responses = await _response_manifest(db, assignment, submission)
     state = await _hand_in_response_state(db, assignment.org_id, round_uuid)
     if state is None or state.get("submission_content_digest") != digest:
@@ -508,7 +515,7 @@ async def verified_retry_response_archive(
     return StudyAssessmentResponseArchive(
         org_id=assignment.org_id,
         user_id=submission.user_id,
-        policy_version_id=policy.id,
+        policy_version_id=policy_id,
         round_uuid=round_uuid,
         content_digest=digest,
         responses=responses,

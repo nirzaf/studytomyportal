@@ -1123,6 +1123,20 @@ async def test_managed_submission_negative_boundaries_and_retries(db, org, admin
             _mock_request(teacher.id), learner.id, assignment.assignment_uuid, teacher, db,
         )
 
+    retention_policy = seeded["policies"][StudyPolicyKey.D_13]
+    approved_body = retention_policy.body
+    retention_policy.body = deepcopy(approved_body)
+    retention_policy.body["decision_items"]["retention"]["value"].pop("managed_assessment_archive_days")
+    await db.commit()
+    blocked_retry = await read_managed_linked_assignment(
+        db, org, learner, course.course_uuid, release.uuid, asg_act.activity_uuid,
+    )
+    assert not blocked_retry.can_retry and blocked_retry.grade is not None
+    with pytest.raises(HTTPException, match="archive retention period is not approved"):
+        await retry_managed_linked_assignment(db, org, learner, course.course_uuid, release.uuid, asg_act.activity_uuid)
+    retention_policy.body = approved_body
+    await db.commit()
+
     retried = await retry_managed_linked_assignment(
         db, org, learner, course.course_uuid, release.uuid, asg_act.activity_uuid
     )
