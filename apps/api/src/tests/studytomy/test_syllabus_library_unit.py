@@ -593,3 +593,19 @@ async def test_syllabus_ai_requires_exact_policy_and_available_allowance(monkeyp
         consume.assert_called_once_with(7, 12, 3)
     else:
         consume.assert_not_called()
+
+
+async def test_embedding_batch_reuses_current_space_and_deduplicates_new_text(monkeypatch):
+    from unittest.mock import AsyncMock
+
+    from src.services.studytomy import syllabus_library as library
+
+    existing = [1.0] + [0.0] * 767
+    new = [0.0, 1.0] + [0.0] * 766
+    provider = AsyncMock(return_value=[new])
+    monkeypatch.setattr(library, "generate_embeddings", provider)
+    monkeypatch.setattr(library, "embedding_provenance", lambda: ("space", {"dimensions": 768}))
+    chunks = [(1, 0, "unchanged"), (2, 0, "new"), (3, 0, "new")]
+    space, result = await library._embedding_batch(chunks, reuse=("space", {"unchanged": existing}))
+    provider.assert_awaited_once_with(["new"])
+    assert space == "space" and result == [existing, new, new]

@@ -9,6 +9,7 @@ import logging
 import math
 import re
 from datetime import UTC, datetime
+from itertools import batched
 from pathlib import PurePosixPath
 from typing import Annotated, Literal
 from uuid import uuid4
@@ -496,14 +497,66 @@ def _indexable_chunks(pages: list[dict]) -> list[tuple[int, int, str]]:
     return result
 
 
-async def _embedding_batch(chunks: list[tuple[int, int, str]]) -> tuple[str, list[list[float]]]:
+def _usable_syllabus_vector(vector) -> bool:
+    return (
+        vector is not None
+        and len(vector) == DEFAULT_EMBEDDING_DIMENSIONS
+        and all(math.isfinite(value) for value in vector)
+    )
+
+
+async def _reusable_syllabus_vectors(
+    db: AsyncSession,
+    *,
+    org_id: int,
+    source_id: int,
+    chunks: list[tuple[int, int, str]],
+    current_version_id: int | None = None,
+) -> tuple[str, dict[str, list[float]]]:
+    """Reuse exact text from this version or the same source's approved version."""
+    space, _ = embedding_provenance()
+    wanted = {hashlib.sha256(text.encode()).hexdigest(): text for _, _, text in chunks}
+    version = StudySyllabusSourceVersion
+    chunk = StudySyllabusChunk
+    approved = (
+        (version.review_status == "approved")
+        & (version.rights_status == "verified_permitted")
+        & (version.ingestion_status == "ready")
+    )
+    eligible = approved | (version.id == current_version_id) if current_version_id is not None else approved
+    query = (
+        select(chunk.text_sha256, chunk.chunk_text, chunk.embedding)
+        .join(version, (version.org_id == chunk.org_id) & (version.id == chunk.source_version_id))
+        .where(
+            chunk.org_id == org_id, version.org_id == org_id, version.source_id == source_id,
+            chunk.embedding_space == space, eligible,
+        )
+        .order_by(version.version_number.desc(), chunk.id)
+    )
+    reused: dict[str, list[float]] = {}
+    for batch in batched(wanted, 250):
+        rows = await db.execute(query.where(chunk.text_sha256.in_(batch)))
+        for digest, text, vector in rows:
+            if wanted[digest] == text and text not in reused and _usable_syllabus_vector(vector):
+                reused[text] = [float(value) for value in vector]
+    return space, reused
+
+
+async def _embedding_batch(
+    chunks: list[tuple[int, int, str]], *, reuse: tuple[str, dict[str, list[float]]] | None = None,
+) -> tuple[str, list[list[float]]]:
     space, provenance = embedding_provenance()
     if provenance.get("dimensions") != DEFAULT_EMBEDDING_DIMENSIONS:
         raise ValueError("Configured embedding dimensions do not match the syllabus vector index.")
-    vectors = await generate_embeddings([chunk for _, _, chunk in chunks]) if chunks else []
-    if len(vectors) != len(chunks) or any(len(vector) != DEFAULT_EMBEDDING_DIMENSIONS for vector in vectors):
+    vectors = dict(reuse[1]) if reuse and reuse[0] == space else {}
+    missing = [text for text in dict.fromkeys(text for _, _, text in chunks) if text not in vectors]
+    generated = await generate_embeddings(missing) if missing else []
+    if len(generated) != len(missing) or any(not _usable_syllabus_vector(vector) for vector in generated):
         raise ValueError("The embedding provider returned an incompatible vector batch.")
-    return space, vectors
+    if embedding_provenance()[0] != space:
+        raise ValueError("The configured syllabus embedding space changed during indexing.")
+    vectors.update(zip(missing, generated, strict=True))
+    return space, [vectors[text] for _, _, text in chunks]
 
 
 async def list_source_versions(
@@ -556,9 +609,18 @@ async def upload_syllabus_source(
         error_message = "No indexable text was extracted. Run OCR or upload a readable searchable PDF."
     embedding_space = ""
     vectors: list[list[float]] = []
+    reuse = None
+    if chunks and command.source_uuid:
+        source_id = (await db.execute(select(StudySyllabusSource.id).where(
+            StudySyllabusSource.org_id == org.id,
+            StudySyllabusSource.source_uuid == command.source_uuid,
+        ))).scalar_one_or_none()
+        if source_id is None:
+            raise HTTPException(404, "Syllabus source not found in this organization.")
+        reuse = await _reusable_syllabus_vectors(db, org_id=org.id, source_id=source_id, chunks=chunks)
     if chunks:
         try:
-            embedding_space, vectors = await _embedding_batch(chunks)
+            embedding_space, vectors = await _embedding_batch(chunks, reuse=reuse)
         except Exception:
             error_code, error_message = "embedding_failed", _INDEX_FAILURE
 
@@ -752,6 +814,9 @@ async def retry_syllabus_index(
     ):
         raise HTTPException(409, "This source already has a complete index for the current embedding model.")
 
+    reuse = await _reusable_syllabus_vectors(
+        db, org_id=org.id, source_id=source.id, current_version_id=version.id, chunks=chunks,
+    )
     if commit_snapshot:
         # The endpoint has made no writes at this point. End the read transaction
         # before awaiting a provider so it holds no database locks during embedding.
@@ -759,7 +824,7 @@ async def retry_syllabus_index(
             raise HTTPException(409, "Index retry requires a session without unrelated pending writes.")
         await db.commit()
     try:
-        embedding_space, vectors = await _embedding_batch(chunks)
+        embedding_space, vectors = await _embedding_batch(chunks, reuse=reuse)
     except Exception:
         if reindexing_ready_version:
             raise HTTPException(503, "Replacement indexing failed; the previous complete index remains available.") from None

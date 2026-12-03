@@ -511,7 +511,7 @@ async def test_reindex_releases_read_transaction_before_embedding_provider(
         actor_row = await db.get(User, postgres_test_rows.user_id)
         actor = PublicUser.model_validate(actor_row, from_attributes=True)
 
-        async def embedding_batch(chunks):
+        async def embedding_batch(chunks, *, reuse=None):
             assert not db.in_transaction(), "Provider operation must run outside the read/write transaction."
             return "e" * 64, [[1.0] + [0.0] * 767 for _ in chunks]
 
@@ -845,6 +845,37 @@ async def test_uploaded_syllabus_requires_review_and_revocation_removes_learner_
             assert {row[3] for row in replacement_index} == {"e" * 64}
             assert [row[:3] for row in replacement_index] == [row[:3] for row in old_index]
 
+            # A new immutable edition may move shared content to another page.
+            # Its vectors can be reused while its citations and review stay new.
+            revised_pdf = make_pdf([
+                "Boron isotopes have the same proton number.",
+                "A newly added passage explains average atomic mass.",
+                "Original test introduction.",
+            ])
+            embeddings.return_value = [[0.0, 1.0] + [0.0] * 766]
+            revised = await library.upload_syllabus_source(
+                db, org, uploader, UploadFile(BytesIO(revised_pdf), filename="revised-syllabus.pdf"),
+                library.SyllabusSourceUpload(
+                    source_uuid=uploaded.source_uuid, title="Synthetic Chemistry revised", jurisdiction="Sri Lanka",
+                    grade="Grade 12", subject="Chemistry", language="en", syllabus_edition="2017",
+                    effective_cohort="2026", publisher="Synthetic fixture", source_type="syllabus",
+                    source_revision="test-2",
+                ),
+            )
+            assert revised.ingestion_status == "ready"
+            assert revised.review_status == "pending_review"
+            assert len(embeddings.await_args.args[0]) == 1
+            assert "newly added passage" in embeddings.await_args.args[0][0]
+            revised_chunks = (await db.execute(
+                select(StudySyllabusChunk.page_number, StudySyllabusChunk.chunk_text, StudySyllabusChunk.embedding)
+                .join(StudySyllabusSourceVersion, StudySyllabusSourceVersion.id == StudySyllabusChunk.source_version_id)
+                .where(StudySyllabusSourceVersion.version_uuid == revised.version_uuid)
+                .order_by(StudySyllabusChunk.page_number)
+            )).all()
+            assert [row[0] for row in revised_chunks] == [1, 2, 3]
+            assert "Boron isotopes" in revised_chunks[0][1]
+            assert [list(row[2])[:2] for row in revised_chunks] == [[1, 0], [0, 1], [1, 0]]
+
             curriculum = StudyCurriculumRevision(
                 org_id=org.id,
                 curriculum_key=f"synthetic-chemistry-{tag}",
@@ -967,7 +998,7 @@ async def test_uploaded_syllabus_requires_review_and_revocation_removes_learner_
                 ("studytomy.syllabus.review_version", reviewer.id),
                 ("studytomy.syllabus.revoke_version", reviewer.id),
             }
-            assert embeddings.await_count == 3
+            assert embeddings.await_count == 4
             assert query_embedding.await_count >= 4
             assert generate_answer.await_count == 5
             raise _RollbackTestRows()
