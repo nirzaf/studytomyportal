@@ -7,7 +7,9 @@ import pytest
 from sqlmodel import select
 
 from src.db.course_embeddings import CourseEmbedding
+from src.db.courses.activities import Activity
 from src.db.organization_config import OrganizationConfig
+from src.services.ai.lesson_context import indexed_activity_media
 from src.services.ai.rag import pipeline, store
 from src.services.ai.rag.media import Media
 from src.services.ai.rag.types import ContentRef
@@ -282,6 +284,9 @@ class TestTranscriptionStage:
         assert count == 2
         video = next(r for r in rows if r.source_type == "video")
         assert (video.chunk_text, video.locator) == ("Hello class", {"start": 1.0})
+
+        activity = await session.get(Activity, 20)
+        assert await indexed_activity_media(activity, session) == "[Video at 0:01]\nHello class"
 
     async def test_failed_transcription_does_not_loop(self, session, embed, org, course, chapter):
         await self._video(session, org, course, chapter)

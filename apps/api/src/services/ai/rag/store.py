@@ -59,7 +59,10 @@ async def reusable_embeddings(
     for batch in batched(texts, 500):
         result = await db.execute(scoped.where(row.chunk_text.in_(batch)))
         for chunk, vector, recorded in result:
-            if (chunk not in reusable and recorded == provenance and vector is not None
+            if not isinstance(recorded, dict):
+                continue
+            embedding_metadata = {key: value for key, value in recorded.items() if key != "media_revision"}
+            if (chunk not in reusable and embedding_metadata == provenance and vector is not None
                     and len(vector) == provenance["dimensions"] and all(isfinite(value) for value in vector)):
                 reusable[chunk] = [float(value) for value in vector]
     return reusable

@@ -125,6 +125,7 @@ def _chunks(extraction: Extraction) -> list[tuple[str, int, object]]:
 def _hash(chunks) -> str:
     payload = [
         [text, segment.source_type.value, segment.block_uuid, segment.locator, segment.chapter_name]
+        + ([segment.media_revision] if segment.media_revision else [])
         for text, _, segment in chunks
     ]
     return hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode()).hexdigest()
@@ -177,7 +178,8 @@ async def _store(
                 locator=segment.locator,
                 content_hash=content_hash,
                 embedding_space=embedding_space,
-                provenance=provenance,
+                provenance={**provenance, "media_revision": segment.media_revision}
+                if segment.media_revision else provenance,
                 activity_name=current.activity_name,
                 chapter_name=segment.chapter_name or current.chapter_name,
                 course_name=current.course_name,

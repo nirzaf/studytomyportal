@@ -1,8 +1,19 @@
 """Learner-visible TipTap context for activity Ask AI."""
 
+from math import isfinite
+
+from sqlmodel import select
+from sqlmodel.ext.asyncio.session import AsyncSession
+
+from src.db.course_embeddings import CourseEmbedding
+from src.db.courses.activities import Activity, ActivityRead
+from src.db.courses.courses import Course
+from src.services.ai.rag.media_revision import ACTIVITY_MEDIA_TYPES, activity_media_revision
+from src.services.ai.rag.types import SourceType
 from src.services.ai.rag.sources.dynamic import extract_text_from_prosemirror
 
 LESSON_CHAR_BUDGET = 24_000
+MAX_MEDIA_CHUNKS = 40
 _TRUNCATED = "\n[The rest of the lesson is omitted.]"
 _SAFE_NODES = {
     "doc", "text", "paragraph", "heading", "hardBreak", "blockquote",
@@ -46,8 +57,54 @@ def _learner_text_tree(node, depth=0):
     return projected
 
 
-def build_lesson_context(reader_content, course, activity) -> str:
-    text = extract_text_from_prosemirror(_learner_text_tree(reader_content))
+async def indexed_activity_media(activity: Activity | ActivityRead, db: AsyncSession) -> str:
+    source_type = ACTIVITY_MEDIA_TYPES.get((activity.activity_type, activity.activity_sub_type))
+    revision = activity_media_revision(activity)
+    if activity.id is None or source_type is None or revision is None:
+        return ""
+
+    row = CourseEmbedding
+    rows = (await db.execute(
+        select(row.chunk_text, row.locator)
+        .join(Activity, Activity.id == row.activity_id)
+        .join(Course, Course.id == Activity.course_id)
+        .where(
+            Course.studytomy_managed.is_(False),
+            Course.org_id == activity.org_id,
+            Activity.org_id == activity.org_id,
+            Activity.update_date == activity.update_date,
+            Activity.current_version == activity.current_version,
+            row.org_id == activity.org_id,
+            row.course_id == activity.course_id,
+            row.activity_id == activity.id,
+            row.activity_uuid == activity.activity_uuid,
+            row.block_uuid.is_(None),
+            row.source_type == source_type.value,
+            row.provenance["media_revision"].as_string() == revision,
+        )
+        .order_by(row.id)
+        .limit(MAX_MEDIA_CHUNKS)
+    )).all()
+
+    excerpts: list[str] = []
+    for text, locator in rows:
+        if not text.strip() or not isinstance(locator, dict):
+            continue
+        if source_type == SourceType.DOCUMENT:
+            page = locator.get("page")
+            if type(page) is int and page > 0:
+                excerpts.append(f"[PDF, page {page}]\n{text}")
+        else:
+            start = locator.get("start")
+            if type(start) in (int, float) and 0 <= start < 1_000_000_000 and isfinite(start):
+                minutes, seconds = divmod(int(start), 60)
+                excerpts.append(f"[Video at {minutes}:{seconds:02d}]\n{text}")
+    return "\n\n".join(dict.fromkeys(excerpts))
+
+
+def build_lesson_context(reader_content, course, activity, *, media: str = "") -> str:
+    page = extract_text_from_prosemirror(_learner_text_tree(reader_content))
+    text = "\n\n".join(part for part in (page, media) if part)
     if len(text) > LESSON_CHAR_BUDGET:
         text = text[:LESSON_CHAR_BUDGET - len(_TRUNCATED)] + _TRUNCATED
     if not text:

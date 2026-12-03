@@ -21,7 +21,7 @@ from src.services.ai.base import (
     get_chat_session_history,
     save_message_to_history,
 )
-from src.services.ai.lesson_context import LESSON_TUTOR_INSTRUCTIONS, build_lesson_context
+from src.services.ai.lesson_context import LESSON_TUTOR_INSTRUCTIONS, build_lesson_context, indexed_activity_media
 from src.services.ai.llm import model_for_tier
 from src.services.ai.llm.errors import ai_error_message, is_quota_error
 from src.services.ai.rag.access import can_read_activity
@@ -234,7 +234,8 @@ async def ai_start_activity_chat_session(
         expand_variables=False,
     )
 
-    ai_friendly_text = build_lesson_context(content, course, activity)
+    media = await indexed_activity_media(activity, db_session)
+    ai_friendly_text = build_lesson_context(content, course, activity, media=media)
 
     # Get Activity Organization
     statement = select(Organization).where(Organization.id == course.org_id)
@@ -384,7 +385,8 @@ async def ai_send_activity_chat_message(
         expand_variables=False,
     )
 
-    ai_friendly_text = build_lesson_context(content, course, activity)
+    media = await indexed_activity_media(activity, db_session)
+    ai_friendly_text = build_lesson_context(content, course, activity, media=media)
 
     # Get Activity Organization
     statement = select(Organization).where(Organization.id == course.org_id)
@@ -533,7 +535,8 @@ async def _get_activity_and_course_info(
         expand_variables=False,
     )
 
-    ai_friendly_text = build_lesson_context(content, course, activity)
+    media = await indexed_activity_media(activity, db_session)
+    ai_friendly_text = build_lesson_context(content, course, activity, media=media)
 
     # Get Organization Config
     statement = select(OrganizationConfig).where(

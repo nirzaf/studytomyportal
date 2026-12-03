@@ -50,3 +50,35 @@ def test_reader_render_can_keep_personalized_variables_out_of_tutor_context():
     assert "Welcome" in context
     assert "learner@example.invalid" not in context
     assert "fallback" not in context
+
+
+async def test_indexed_lesson_media_rejects_stale_and_unproven_rows(db, org, course, chapter):
+    from src.db.course_embeddings import CourseEmbedding
+    from src.services.ai.lesson_context import indexed_activity_media
+    from src.services.ai.rag.media_revision import activity_media_revision
+    from src.tests.services.rag_helpers import ActivitySubTypeEnum, ActivityTypeEnum, add_activity
+
+    activity = await add_activity(
+        db, org, course, chapter, 91, activity_type=ActivityTypeEnum.TYPE_DOCUMENT,
+        sub_type=ActivitySubTypeEnum.SUBTYPE_DOCUMENT_PDF, content={"filename": "current.pdf"},
+    )
+    revision = activity_media_revision(activity)
+    for text, source_type, locator in (
+        ("Approved current material", "document_activity", {"page": 3, "media_revision": revision}),
+        ("Stale material", "document_activity", {"page": 4, "media_revision": "old"}),
+        ("Legacy material", "document_activity", {"page": 5}),
+        ("Invalid citation", "document_activity", {"page": True, "media_revision": revision}),
+        ("Other source", "assignment", {"page": 6, "media_revision": revision}),
+    ):
+        media_revision = locator.pop("media_revision", None)
+        db.add(CourseEmbedding(
+            org_id=org.id, course_id=course.id, activity_id=activity.id,
+            activity_uuid=activity.activity_uuid, source_type=source_type, locator=locator,
+            chunk_text=text, embedding=[0.0] * 768,
+            provenance={"media_revision": media_revision} if media_revision else None,
+        ))
+    await db.commit()
+    assert await indexed_activity_media(activity, db) == "[PDF, page 3]\nApproved current material"
+
+    activity.content = {"filename": "replacement.pdf"}
+    assert await indexed_activity_media(activity, db) == ""
