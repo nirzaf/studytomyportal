@@ -242,7 +242,17 @@ def build_model(model_name: str) -> Model:
         from pydantic_ai.models.anthropic import AnthropicModel
         from pydantic_ai.providers.anthropic import AnthropicProvider
 
-        return AnthropicModel(model_name, provider=AnthropicProvider(api_key=api_key))
+        def build_anthropic() -> AnthropicProvider:
+            return AnthropicProvider(api_key=api_key)
+
+        def connect_anthropic() -> _Connection[AnthropicProvider]:
+            gateway = build_anthropic()
+            return _Connection(gateway, gateway.client.is_closed, gateway.client.close)
+
+        gateway = _shared_provider(
+            ("anthropic", api_key), ("ANTHROPIC_",), build_anthropic, connect_anthropic
+        )
+        return AnthropicModel(model_name, provider=gateway)
 
     # DeepSeek (Chinese): OpenAI-compatible; provider auto-configures api.deepseek.com.
     if provider_id == "deepseek":
@@ -269,9 +279,29 @@ def build_model(model_name: str) -> Model:
         return OpenAIChatModel(model_name, provider=gateway)
 
     if provider_id == "mistral":
+        from pydantic_ai._http import create_async_httpx2_client
         from pydantic_ai.models.mistral import MistralModel
         from pydantic_ai.providers.mistral import MistralProvider
 
-        return MistralModel(model_name, provider=MistralProvider(api_key=api_key))
+        def connect_mistral() -> _Connection[MistralProvider]:
+            transport = create_async_httpx2_client()
+            gateway = MistralProvider(api_key=api_key, http_client=transport)
+            gateway.client.__enter__()
+
+            async def close() -> None:
+                try:
+                    await transport.aclose()
+                finally:
+                    gateway.client.__exit__(None, None, None)
+
+            return _Connection(gateway, lambda: transport.is_closed, close)
+
+        gateway = _shared_provider(
+            ("mistral", api_key),
+            ("MISTRAL_",),
+            lambda: MistralProvider(api_key=api_key),
+            connect_mistral,
+        )
+        return MistralModel(model_name, provider=gateway)
 
     raise AINotConfiguredError(f"Unsupported AI provider '{provider_id}'")

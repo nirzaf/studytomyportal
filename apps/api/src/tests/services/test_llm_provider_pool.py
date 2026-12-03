@@ -203,3 +203,43 @@ async def test_gemini_reuses_transport_for_matching_chat_and_embeddings_only(mon
             client.close()
 
     assert not unclosed
+
+
+@pytest.mark.parametrize(
+    ("backend", "model_name", "transport"),
+    [
+        ("anthropic", "claude-sonnet-4-5", lambda client: client._client),
+        ("mistral", "mistral-small-latest", lambda client: client.sdk_configuration.async_client),
+    ],
+)
+async def test_native_http_provider_reuses_and_closes_transport(monkeypatch, backend, model_name, transport):
+    config = SimpleNamespace(ai_config=SimpleNamespace(provider=backend, api_key="synthetic-first"))
+    monkeypatch.setattr(provider, "get_learnhouse_config", lambda: config)
+    opened = []
+
+    def build():
+        model = provider.build_model(model_name)
+        opened.append(transport(model.client))
+        return model
+
+    provider.start_provider_pool()
+    try:
+        original = build()
+        assert build().client is original.client
+        assert original.system == backend
+        config.ai_config.api_key = "synthetic-second"
+        rotated = build()
+        assert rotated.client is not original.client
+
+        if backend == "anthropic":
+            monkeypatch.setenv("ANTHROPIC_BASE_URL", "http://127.0.0.1:1")
+            changed = build()
+            assert changed.client is not rotated.client
+            assert str(changed.client.base_url).rstrip("/") == "http://127.0.0.1:1"
+    finally:
+        await provider.close_provider_pool()
+        unclosed = [client for client in set(opened) if not client.is_closed]
+        for client in unclosed:
+            await client.aclose()
+
+    assert not unclosed
