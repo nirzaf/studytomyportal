@@ -149,6 +149,7 @@ function PolicyDecisions({ orgUuid, accessToken, actorUuid }: { orgUuid: string;
           <p className="font-medium text-gray-900">{policy.policy_key} · version {policy.version} · {policy.status}</p>
           <p className="text-xs text-gray-600">Effective {new Date(policy.effective_from).toLocaleString()}{policy.effective_to ? ` to ${new Date(policy.effective_to).toLocaleString()}` : ''} · Evidence {policy.evidence_reference}</p>
           <p className="mt-1 text-xs text-gray-600">Required approvers {policy.required_responsibilities.join(', ') || 'none'} · Recorded {policy.approvals.map(item => item.responsibility).join(', ') || 'none'}.</p>
+          {policy.policy_key === 'D-09' && <ManagedPathDecisionPreview body={policy.body} />}
           <details className="mt-2">
             <summary className="cursor-pointer text-sm font-medium">Review decision values</summary>
             <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded bg-gray-50 p-3 text-xs">{JSON.stringify(policy.body, null, 2)}</pre>
@@ -172,6 +173,55 @@ function PolicyDecisions({ orgUuid, accessToken, actorUuid }: { orgUuid: string;
         </li>
       })}
     </ul>
+  </section>
+}
+
+type PathCourseDecision = { course_uuid: string; required: boolean }
+type PathDecision = {
+  path_uuid: string
+  title: string
+  sequential: boolean
+  electives_required: number
+  courses: PathCourseDecision[]
+}
+
+function isPathCourseDecision(value: unknown): value is PathCourseDecision {
+  if (!value || typeof value !== 'object') return false
+  const course = value as Partial<PathCourseDecision>
+  return typeof course.course_uuid === 'string' && typeof course.required === 'boolean'
+}
+
+function isPathDecision(value: unknown): value is PathDecision {
+  if (!value || typeof value !== 'object') return false
+  const path = value as Partial<PathDecision>
+  return typeof path.path_uuid === 'string' && typeof path.title === 'string'
+    && typeof path.sequential === 'boolean' && typeof path.electives_required === 'number'
+    && Array.isArray(path.courses) && path.courses.every(isPathCourseDecision)
+}
+
+function ManagedPathDecisionPreview({ body }: { body: StudyPolicyBody }) {
+  const schedule = body.decision_items.release_schedule
+  if (schedule?.state !== 'specified' || !schedule.value || typeof schedule.value !== 'object'
+    || !('managed_learning_paths' in schedule.value)) return null
+
+  const paths = schedule.value.managed_learning_paths
+  if (!Array.isArray(paths) || !paths.every(isPathDecision)) {
+    return <p className="mt-2 text-sm text-red-700">Review the managed learning path format in the decision values.</p>
+  }
+  if (!paths.length) return null
+  return <section aria-label="Managed learning path review" className="mt-3 space-y-3 rounded-md border p-3 text-sm">
+    <h3 className="font-semibold">Managed learning paths</h3>
+    {paths.map((path, position) => <div className="space-y-1" key={position}>
+      <h4 className="font-medium">{path.title}</h4>
+      <p className="break-all text-xs text-gray-600">{path.path_uuid}</p>
+      <p>{path.sequential ? 'Required courses unlock later courses in order.' : 'Courses can be taken in any order.'}
+        {' '}Required elective completions: {path.electives_required}.</p>
+      <ol className="list-decimal space-y-1 ps-5">
+        {path.courses.map((course, slot) => <li key={slot} className="break-words">
+          {course.required ? 'Required' : 'Elective'} · <code>{course.course_uuid}</code>
+        </li>)}
+      </ol>
+    </div>)}
   </section>
 }
 
