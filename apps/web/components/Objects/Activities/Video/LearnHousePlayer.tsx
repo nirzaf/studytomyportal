@@ -21,6 +21,7 @@ import {
   savePlaybackPreferences,
   videoPlaybackStorage,
 } from './playbackPreferences'
+import type { TranscriptTrack } from './VideoTranscript'
 import { useShowLearnHouseBranding } from '@components/Hooks/useLearnHouseBranding'
 
 interface VideoDetails {
@@ -69,6 +70,7 @@ interface LearnHousePlayerProps {
   thumbnails?: ThumbnailsConfig | null
   /** Ready WebVTT caption tracks to attach (subtitles/CC menu). */
   captions?: CaptionTrack[]
+  onTranscriptTracks?: (tracks: TranscriptTrack[]) => void
   /** Used by reviewed media that requires at least one available track. */
   onCaptionsUnavailable?: () => void
   /** Paint a soft glow from the current frame under the player (theater pages). */
@@ -86,9 +88,7 @@ interface LearnHousePlayerProps {
   onMediaError?: () => void
 }
 
-interface LoadedCaption {
-  code: string
-  label: string
+interface LoadedCaption extends TranscriptTrack {
   blobUrl: string
 }
 
@@ -255,6 +255,7 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
   title,
   thumbnails,
   captions,
+  onTranscriptTracks,
   onCaptionsUnavailable,
   ambient = false,
   prevItem,
@@ -320,9 +321,10 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
           if (!res.ok) return null
           const vtt = await res.text()
           if (cancelled) return null
-          const blobUrl = URL.createObjectURL(new Blob([vtt], { type: 'text/vtt' }))
+          const blob = new Blob([vtt], { type: 'text/vtt' })
+          const blobUrl = URL.createObjectURL(blob)
           created.push(blobUrl)
-          return { code: track.code, label: track.label, blobUrl }
+          return { code: track.code, label: track.label, blobUrl, blob }
         } catch {
           return null
         }
@@ -331,6 +333,7 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
       if (!cancelled) {
         const tracks = loaded.filter((c): c is LoadedCaption => !!c)
         setLoadedCaptions(tracks)
+        onTranscriptTracks?.(tracks)
         if (!tracks.length) onCaptionsUnavailable?.()
       }
     })
@@ -340,7 +343,7 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
       created.forEach((u) => URL.revokeObjectURL(u))
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [captionsKey])
+  }, [captionsKey, onTranscriptTracks])
 
   // The skin reads hover previews from a `thumbnails` metadata track, so turn
   // the sprite grid into a storyboard VTT.

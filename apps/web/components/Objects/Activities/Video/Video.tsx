@@ -9,6 +9,7 @@ import { getUriWithOrg } from '@services/config/config'
 import { getCourseThumbnailMediaDirectory } from '@services/media/media'
 import LearnHousePlayer, { type PlayerNavItem } from './LearnHousePlayer'
 import VideoChapters from './VideoChapters'
+import VideoTranscript, { type TranscriptTrack } from './VideoTranscript'
 import { positiveIntParam } from '@/lib/copilot/sources'
 import { useVideoProgress } from '@services/analytics/useVideoProgress'
 import {
@@ -147,6 +148,20 @@ function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
   // (optimized) progressive MP4 so playback always works.
   const hlsReady = isActivityHlsReady(activity)
 
+  const captions = resolveActivityCaptions(activity, {
+    orgUuid: resolvedOrgUuid,
+    courseUuid: course.course_uuid,
+    activityUuid: activity.activity_uuid,
+  })
+  const transcriptKey = JSON.stringify([
+    activity.activity_uuid, activity.content?.filename, preferenceKey,
+    hlsReady, linkedStart, captions.map(({ url }) => url),
+  ])
+  const [transcript, setTranscript] = React.useState<{ key: string; tracks: TranscriptTrack[] }>()
+  const publishTranscript = React.useCallback((tracks: TranscriptTrack[]) => {
+    setTranscript({ key: transcriptKey, tracks })
+  }, [transcriptKey])
+
   // Previous / next activities for the paused screen. Video neighbours show a
   // frame from their storyboard; anything else falls back to the course
   // thumbnail.
@@ -186,14 +201,13 @@ function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
     }
   }, [course, activity.activity_uuid, org?.slug, resolvedOrgUuid, router, t])
 
-  const getVideoSource = () =>
-    resolveActivityVideoSource({
-      hlsReady,
-      orgUuid: resolvedOrgUuid,
-      courseUuid: course?.course_uuid,
-      activityUuid: activity.activity_uuid,
-      filename: activity.content?.filename,
-    })
+  const videoSource = resolveActivityVideoSource({
+    hlsReady,
+    orgUuid: resolvedOrgUuid,
+    courseUuid: course?.course_uuid,
+    activityUuid: activity.activity_uuid,
+    filename: activity.content?.filename,
+  })
 
   return (
     <div className="w-full max-w-full">
@@ -205,7 +219,7 @@ function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
             <div className="w-full lh-video-bleed">
               <div className="relative w-full aspect-video">
                 {(() => {
-                  const { src, isHls } = getVideoSource()
+                  const { src, isHls } = videoSource
                   const thumbnails = isHls
                     ? resolveHlsThumbnails(activity, {
                         orgUuid: resolvedOrgUuid,
@@ -224,12 +238,6 @@ function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
                         filename: activity.content?.filename,
                       }).src
                     : undefined
-                  // Ready AI caption tracks attach to either source (HLS or MP4).
-                  const captions = resolveActivityCaptions(activity, {
-                    orgUuid: resolvedOrgUuid,
-                    courseUuid: course?.course_uuid,
-                    activityUuid: activity.activity_uuid,
-                  })
                   return src ? (
                     <LearnHousePlayer
                       key={JSON.stringify([src, preferenceKey, linkedStart])}
@@ -245,12 +253,22 @@ function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
                       playbackPreferenceKey={preferenceKey}
                       thumbnails={thumbnails}
                       captions={captions}
+                      onTranscriptTracks={publishTranscript}
                       chapters={chapters}
                       onVideoElement={setVideoEl}
                     />
                   ) : null
                 })()}
               </div>
+              {videoSource.src && captions.length > 0 && (
+                <VideoTranscript
+                  key={transcriptKey}
+                  tracks={transcript?.key === transcriptKey ? transcript.tracks : null}
+                  video={videoEl}
+                  startTime={activity.details?.startTime}
+                  endTime={activity.details?.endTime}
+                />
+              )}
               {chapters.length > 0 && (
                 <VideoChapters
                   chapters={chapters}
