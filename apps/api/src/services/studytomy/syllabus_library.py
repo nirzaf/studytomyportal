@@ -584,16 +584,31 @@ async def list_source_versions(
     )
 
 
+async def _end_syllabus_upload_read(db: AsyncSession) -> None:
+    """Release the request's read-only snapshot before external work."""
+    if db.new or db.dirty or db.deleted:
+        raise HTTPException(409, "Syllabus upload requires a session without unrelated pending writes.")
+    await db.commit()
+
+
 async def upload_syllabus_source(
     db: AsyncSession,
     org: Organization,
     actor: PublicUser,
     file: UploadFile,
     command: SyllabusSourceUpload,
+    *,
+    release_read_transactions: bool = False,
 ) -> SyllabusSourceVersionRead:
     await require_source_manager(db, org, actor)
+    if release_read_transactions:
+        await _end_syllabus_upload_read(db)
     data, pages, error_code, error_message = await asyncio.to_thread(_extract_pdf, file)
     digest = hashlib.sha256(data).hexdigest()
+    chunks = await asyncio.to_thread(_indexable_chunks, pages) if error_code is None else []
+
+    if release_read_transactions:
+        await require_source_manager(db, org, actor)
 
     existing = (await db.execute(
         select(StudySyllabusSource, StudySyllabusSourceVersion)
@@ -603,7 +618,6 @@ async def upload_syllabus_source(
     if existing is not None:
         return _read_version(*existing, duplicate=True)
 
-    chunks = _indexable_chunks(pages) if error_code is None else []
     if error_code is None and not chunks:
         error_code = "no_indexable_text"
         error_message = "No indexable text was extracted. Run OCR or upload a readable searchable PDF."
@@ -619,12 +633,16 @@ async def upload_syllabus_source(
             raise HTTPException(404, "Syllabus source not found in this organization.")
         reuse = await _reusable_syllabus_vectors(db, org_id=org.id, source_id=source_id, chunks=chunks)
     if chunks:
+        if release_read_transactions:
+            await _end_syllabus_upload_read(db)
         try:
             embedding_space, vectors = await _embedding_batch(chunks, reuse=reuse)
         except Exception:
             error_code, error_message = "embedding_failed", _INDEX_FAILURE
 
     await lock_organization(db, org.id)
+    if release_read_transactions:
+        await require_source_manager(db, org, actor)
     # Recheck under the organization lock so parallel identical uploads resolve
     # to one immutable version and do not race the per-org digest constraint.
     existing = (await db.execute(

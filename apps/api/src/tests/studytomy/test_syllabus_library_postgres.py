@@ -1004,3 +1004,65 @@ async def test_uploaded_syllabus_requires_review_and_revocation_removes_learner_
             raise _RollbackTestRows()
     except _RollbackTestRows:
         pass
+
+
+@pytest.mark.studytomy_postgres
+@pytest.mark.parametrize("access_revoked", [False, True])
+async def test_upload_releases_connection_and_rechecks_authorization(
+    postgres_session_factory, postgres_test_rows, monkeypatch, access_revoked,
+):
+    pool = postgres_session_factory.kw["bind"].pool
+    original_extract = library._extract_pdf
+    writes = []
+
+    def extract(file):
+        assert pool.checkedout() == 0
+        return original_extract(file)
+
+    async def embeddings(texts):
+        assert pool.checkedout() == 0
+        return [[1.0] + [0.0] * 767 for _ in texts]
+
+    async def authorize(db, org, actor):
+        # Check out a connection, as production authorization does.
+        await db.execute(select(Organization.id).where(Organization.id == org.id))
+        if access_revoked and permission.await_count == 3:
+            raise HTTPException(403, "Synthetic revoked upload authority")
+
+    permission = AsyncMock(side_effect=authorize)
+    monkeypatch.setattr(library, "require_source_manager", permission)
+    monkeypatch.setattr(library, "_extract_pdf", extract)
+    monkeypatch.setattr(library, "generate_embeddings", embeddings)
+    monkeypatch.setattr(library, "embedding_provenance", lambda: ("e" * 64, {"dimensions": 768}))
+    def write_file(reference, data):
+        writes.append(reference)
+        return True
+
+    monkeypatch.setattr(library, "write_file_content", write_file)
+
+    data = postgres_test_rows
+    async with postgres_session_factory() as db:
+        org = await db.get(Organization, data.org_id)
+        actor = PublicUser.model_validate(await db.get(User, data.user_id), from_attributes=True)
+        pdf = make_pdf(["The atomic number counts protons."])
+        operation = library.upload_syllabus_source(
+            db, org, actor, UploadFile(BytesIO(pdf), filename="synthetic.pdf"),
+            library.SyllabusSourceUpload(
+                title="Synthetic source", jurisdiction="Sri Lanka", grade="Grade 12",
+                subject="Chemistry", language="en", syllabus_edition="2017",
+                effective_cohort="2026", publisher="Synthetic fixture", source_type="syllabus",
+                source_revision="upload-session-test",
+            ),
+            release_read_transactions=True,
+        )
+        if access_revoked:
+            with pytest.raises(HTTPException) as failure:
+                await operation
+            assert failure.value.status_code == 403
+            assert writes == []
+        else:
+            result = await operation
+            assert result.ingestion_status == "ready" and result.review_status == "pending_review"
+            assert len(writes) == 1
+        assert permission.await_count == 3
+        await db.rollback()

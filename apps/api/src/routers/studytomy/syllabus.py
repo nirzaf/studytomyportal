@@ -117,7 +117,9 @@ async def api_upload_syllabus_source(
     metadata: Annotated[str, Form(description="JSON metadata for this immutable PDF version")],
 ) -> SyllabusSourceVersionRead:
     org = await _organization(org_uuid, actor, db)
-    receipt = await upload_syllabus_source(db, org, actor, file, _form_metadata(metadata))
+    receipt = await upload_syllabus_source(
+        db, org, actor, file, _form_metadata(metadata), release_read_transactions=True,
+    )
     try:
         await db.commit()
     except Exception:
