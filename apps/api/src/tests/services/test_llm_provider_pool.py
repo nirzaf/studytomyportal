@@ -61,3 +61,46 @@ async def test_openai_pool_has_independent_event_loop_and_capacity(monkeypatch):
     finally:
         await provider.close_openai_provider_pool()
     assert primary.client.is_closed()
+
+
+async def test_ollama_model_and_embeddings_share_only_the_active_credential_scope(monkeypatch):
+    config = SimpleNamespace(ai_config=SimpleNamespace(
+        provider="ollama", api_key=None, base_url="http://127.0.0.1:1/v1",
+    ))
+    monkeypatch.setattr(provider, "get_learnhouse_config", lambda: config)
+    monkeypatch.setattr(embeddings, "get_learnhouse_config", lambda: config)
+    monkeypatch.setenv("OLLAMA_API_KEY", "synthetic-ollama-first")
+    clients = []
+    provider.start_openai_provider_pool()
+    try:
+        original = provider.build_model("qwen3").client
+        clients.append(original)
+        embedded = embeddings.build_embedding_model()._provider.client
+        clients.append(embedded)
+        assert embedded is original
+
+        openai = provider.openai_provider(
+            "openai", api_key="synthetic-ollama-first", base_url=config.ai_config.base_url
+        ).client
+        clients.append(openai)
+        assert openai is not original
+
+        monkeypatch.setenv("OLLAMA_API_KEY", "synthetic-ollama-second")
+        rotated = provider.build_model("qwen3").client
+        clients.append(rotated)
+        assert rotated is not original
+        assert embeddings.build_embedding_model()._provider.client is rotated
+
+        config.ai_config.base_url = "http://127.0.0.1:2/v1"
+        moved = provider.build_model("qwen3").client
+        clients.append(moved)
+        assert moved is not rotated
+        assert str(moved.base_url) == "http://127.0.0.1:2/v1/"
+        assert not original.is_closed()
+    finally:
+        await provider.close_openai_provider_pool()
+        leaked = [client for client in set(clients) if not client.is_closed()]
+        for client in leaked:
+            await client.close()
+
+    assert not leaked

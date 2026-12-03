@@ -10,7 +10,7 @@ Both reviewed upstream branches declare AGPL-3.0. Feature and edition compatibil
 
 | Work item | Upstream PR and merge revision | Target classification and next verification |
 |---|---|---|
-| UP-01 | [#1381](https://github.com/learnhouse/learnhouse/pull/1381) `9c2045d95cf1` | **Partial**. First-delta batching and native OpenAI-compatible connection reuse are verified locally. Redis already uses a bounded shared pool. Additional provider SDKs still need equivalent lifecycle verification. |
+| UP-01 | [#1381](https://github.com/learnhouse/learnhouse/pull/1381) `9c2045d95cf1` | **Partial**. First-delta batching and OpenAI-compatible/Ollama connection reuse are verified locally. Redis already uses a bounded shared pool. Additional provider SDKs still need equivalent lifecycle verification. |
 | UP-02 | [#1314](https://github.com/learnhouse/learnhouse/pull/1314) `6635f23e44d7` | **Partial**. Four native chat streams release the request database session before SSE. Release-bound guidance already commits before external generation. Native RAG releases its session during embedding and rechecks source scope before replacement. Syllabus uploads release read connections during PDF processing and embedding and recheck author access before persistence. Private blob writes and other external jobs still require lifecycle review. |
 | UP-03 | [#1394](https://github.com/learnhouse/learnhouse/pull/1394) `abc0298dcd5b` | **Implemented and verified locally** for native RAG, HLS and caption workers. Uses the existing Redis queues and claim rules. |
 | UP-04 | [#1371](https://github.com/learnhouse/learnhouse/pull/1371) `dcf582be6a1c` | **Implemented and verified locally** for native organization tokens. The target has no backoffice token service. Concurrent usage updates compare the observed timestamp before updating. |
@@ -298,3 +298,11 @@ The applicable session-provenance change from #1358 blocks API-token-minted acce
 The prior full API run passed 10,763 tests with 23 skips and one failure. The Markdown fence conversion still exceeded the CPU threshold. Plain and code-only inline input now bypasses the link lookup tables. In an alternating local CPU-time comparison, the fence sample median fell from 378.22 ms to 217.09 ms. The mixed and autolink controls measured 804.67 to 819.26 ms and 358.40 to 384.62 ms respectively under concurrent local load, so these controls establish no speedup. The 79 focused API tests passed and 1,000 deterministic comparison inputs produced identical Markdown document structures. The full API verification is being rerun after these changes.
 
 The first full web run passed 829 tests and timed out while loading the editor quiz preview test. Stubbing the unrelated session and organisation providers and decorative icons left the real editor modal, request and assertions in place. All 830 web tests passed on the next full run.
+
+## Ollama connection reuse and syllabus archive verification
+
+Native Ollama chat and embedding requests now share the existing bounded OpenAI SDK connection pool on the active application event loop. Ollama retains its own model profile, endpoint defaults and environment-based authentication. The cache separates SDK providers, base URLs and effective credential and transport settings. Application shutdown closes both kinds of connection. The 33 focused provider tests passed, including the new check for chat/embedding reuse, credential rotation, provider and endpoint separation, and closure.
+
+The same loopback chat workload used 20 TCP connections for 20 requests before the change and one connection after it. Median warm request time was 68.26 ms before and 45.10 ms after. These are local synthetic service timings. No database, embedding dimensions or configuration changed.
+
+Separately, the current local authoring checkout's read-only archive verifier reconciled all 77 Dropbox PDFs with their sealed packages. It reported 7,902 physical pages, 501 OCR pages and 64 pages for review. This verified the archives without indexing them again or changing their existing pending approval status. The full API rerun for the preceding integration revision remains in progress.

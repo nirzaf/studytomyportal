@@ -8,6 +8,7 @@ logic touches a vendor SDK. Embeddings are handled provider-agnostically in ``em
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
 from hashlib import sha256
 import logging
 import os
@@ -16,7 +17,8 @@ from typing import TYPE_CHECKING
 from weakref import WeakKeyDictionary
 
 if TYPE_CHECKING:
-    from pydantic_ai.providers.openai import OpenAIProvider
+    from openai import AsyncOpenAI
+    from pydantic_ai.providers import Provider
 
 from pydantic_ai.models import Model
 
@@ -36,7 +38,7 @@ _OPENAI_ALIASES = {"openai", "openai-compatible", "azure", "together"}
 
 
 _OPENAI_POOL_LIMIT = 16
-_OPENAI_POOLS: WeakKeyDictionary[asyncio.AbstractEventLoop, dict[bytes, OpenAIProvider]] = WeakKeyDictionary()
+_OPENAI_POOLS: WeakKeyDictionary[asyncio.AbstractEventLoop, dict[bytes, Provider[AsyncOpenAI]]] = WeakKeyDictionary()
 _POOL_LOCK = Lock()
 _HTTP_ENV = {"http_proxy", "https_proxy", "all_proxy", "no_proxy", "ssl_cert_file", "ssl_cert_dir"}
 
@@ -58,37 +60,60 @@ async def close_openai_provider_pool() -> None:
         logger.warning("One or more AI provider connections could not be closed.")
 
 
-def openai_provider(provider_id: str, *, api_key: str, base_url: str | None) -> OpenAIProvider:
-    """Reuse the native SDK wrapper only for the same configured transport and credentials."""
-    from pydantic_ai.providers.openai import OpenAIProvider
-
+def _shared_openai_sdk_provider(
+    scope: tuple[str | None, ...],
+    env_prefixes: tuple[str, ...],
+    build: Callable[[], Provider[AsyncOpenAI]],
+) -> Provider[AsyncOpenAI]:
+    """Reuse an SDK wrapper for one event loop and credential scope."""
     try:
         loop = asyncio.get_running_loop()
     except RuntimeError:
-        return OpenAIProvider(api_key=api_key, base_url=base_url)
+        return build()
     with _POOL_LOCK:
         pool = _OPENAI_POOLS.get(loop)
     if pool is None:
-        return OpenAIProvider(api_key=api_key, base_url=base_url)
+        return build()
 
     # The SDK can also read base URL, organization, project and custom
     # headers from its environment. Hash the effective inputs because they
     # can include secrets that should not appear in a cache key.
     environment = sorted(
         (name, value) for name, value in os.environ.copy().items()
-        if name.startswith("OPENAI_") or name.lower() in _HTTP_ENV
+        if name.startswith(env_prefixes) or name.lower() in _HTTP_ENV
     )
-    key = sha256(repr((provider_id, api_key, base_url, environment)).encode()).digest()
+    key = sha256(repr((scope, environment)).encode()).digest()
     existing = pool.get(key)
     if existing is not None and not existing.client.is_closed():
         return existing
 
-    provider = OpenAIProvider(api_key=api_key, base_url=base_url)
+    provider = build()
     # Keep existing connections available to in-flight requests. Leave
     # additional configurations uncached until this application loop ends.
     if existing is not None or len(pool) < _OPENAI_POOL_LIMIT:
         pool[key] = provider
     return provider
+
+
+def openai_provider(provider_id: str, *, api_key: str, base_url: str | None) -> Provider[AsyncOpenAI]:
+    from pydantic_ai.providers.openai import OpenAIProvider
+
+    return _shared_openai_sdk_provider(
+        ("openai", provider_id, api_key, base_url),
+        ("OPENAI_",),
+        lambda: OpenAIProvider(api_key=api_key, base_url=base_url),
+    )
+
+
+def ollama_provider(base_url: str | None) -> Provider[AsyncOpenAI]:
+    from pydantic_ai.providers.ollama import OllamaProvider
+
+    url = base_url or DEFAULT_OLLAMA_BASE_URL
+    return _shared_openai_sdk_provider(
+        ("ollama", url),
+        ("OLLAMA_", "OPENAI_"),
+        lambda: OllamaProvider(base_url=url),
+    )
 
 
 class AINotConfiguredError(Exception):
@@ -110,12 +135,7 @@ def build_model(model_name: str) -> Model:
     # Ollama (and other local OpenAI-compatible servers) need no real key.
     if provider_id == "ollama":
         from pydantic_ai.models.openai import OpenAIChatModel
-        from pydantic_ai.providers.ollama import OllamaProvider
-
-        return OpenAIChatModel(
-            model_name,
-            provider=OllamaProvider(base_url=base_url or DEFAULT_OLLAMA_BASE_URL),
-        )
+        return OpenAIChatModel(model_name, provider=ollama_provider(base_url))
 
     # AWS Bedrock: credentials come from the standard AWS chain (env vars, IAM role, or
     # `~/.aws` profile) + AWS_REGION, so no LEARNHOUSE_AI_API_KEY is required. If one is set

@@ -26,6 +26,7 @@ from src.services.ai.llm.provider import (
     AINotConfiguredError,
     _GOOGLE_ALIASES,
     _OPENAI_ALIASES,
+    ollama_provider,
     openai_provider,
 )
 
@@ -112,11 +113,10 @@ def build_embedding_model() -> EmbeddingModel:
 
     if prov == "ollama":
         from pydantic_ai.embeddings.openai import OpenAIEmbeddingModel
-        from pydantic_ai.providers.ollama import OllamaProvider
 
         return OpenAIEmbeddingModel(
             model_name,
-            provider=OllamaProvider(base_url=base_url or DEFAULT_OLLAMA_BASE_URL),
+            provider=ollama_provider(base_url),
             settings=settings,
         )
 
