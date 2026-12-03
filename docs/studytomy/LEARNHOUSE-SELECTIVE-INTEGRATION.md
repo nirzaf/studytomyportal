@@ -803,3 +803,9 @@ Chromium also verified the narrated output through a fresh managed release. A te
 Caption uploads and AI caption settings now compare language codes case-insensitively, matching the managed release validator. A teacher can replace `en-AU` with `en-au` without creating a duplicate language or breaking the original caption URL. Existing legacy duplicate spellings still resolve their exact matching track. Two regressions reproduced duplicate authoring and AI requests before the fix. All 52 focused caption tests passed.
 
 The mounted API on disposable PostgreSQL 19 confirmed that replacing a teacher upload with a case-only language variant stored a single current track and returned the replacement bytes from both URL spellings. The exact application revision `ca14259b9` is queued for full API regression behind the earlier grounded authoring run.
+
+### Authored caption portability
+
+Native ZIP export now includes only the currently playable caption objects for each hosted video. The regression reproduced inclusion of both a superseded generation and an unreferenced legacy caption. The export still carries a current legacy track when the player resolves it. The mounted API test exported a teacher's private course, inspected its one current WebVTT file, imported into a new private unpublished course and streamed the exact replacement bytes through the new activity's caption URL. The synthetic learner could neither export the source course nor access the imported caption. All 83 focused transfer and caption tests passed with five warnings.
+
+The full API run pinned to `cfac0ce7b` finished with 11,015 passed, 30 skipped and 209 warnings in 21 minutes 27 seconds. The separate run pinned to `ca14259b9` has started on PostgreSQL 19. Both revisions precede this export change.
