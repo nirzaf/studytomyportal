@@ -4,6 +4,7 @@ import {
   isActivityHlsReady,
   resolveActivityVideoSource,
   resolveHlsThumbnails,
+  resolveRenderedVideoPoster,
   resolveActivityCaptions,
   shouldSendHlsCredentials,
   buildThumbnailsVtt,
@@ -16,6 +17,16 @@ import {
   formatClock,
   parseClock,
 } from "../components/Objects/Activities/Video/videoSource.ts";
+
+test("only the server-owned rendered poster resolves to the activity media path", () => {
+  const ids = { orgUuid: "org_1", courseUuid: "course_1", activityUuid: "activity_1" };
+  const withPoster = poster_filename => ({ extra_metadata: { studytomy_rendered_media: { poster_filename } } });
+  expect(resolveRenderedVideoPoster(withPoster("equivalent-fractions-thumb.png"), ids))
+    .toEndWith("/content/orgs/org_1/courses/course_1/activities/activity_1/video/equivalent-fractions-thumb.png");
+  expect(resolveRenderedVideoPoster(withPoster("https://example.com/image.png"), ids)).toBeUndefined();
+  expect(resolveRenderedVideoPoster(withPoster("../private.png"), ids)).toBeUndefined();
+  expect(resolveRenderedVideoPoster({}, ids)).toBeUndefined();
+});
 
 describe("resolveActivityCaptions", () => {
   const ids = { orgUuid: "org_1", courseUuid: "course_1", activityUuid: "activity_1" };

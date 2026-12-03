@@ -16,6 +16,8 @@ import {
   isActivityHlsReady,
   resolveActivityVideoSource,
   resolveHlsThumbnails,
+  resolveRenderedVideoPoster,
+  type RenderedVideoMeta,
   resolveActivityCaptions,
   resolveActivityChapters,
   resolveAdjacentActivities,
@@ -47,7 +49,7 @@ interface VideoActivityProps {
       uri?: string
     }
     details?: VideoDetails
-    extra_metadata?: {
+    extra_metadata?: (NonNullable<RenderedVideoMeta['extra_metadata']> & {
       hls?: {
         status?: string
         thumbnails?: {
@@ -64,7 +66,7 @@ interface VideoActivityProps {
         languages?: { code?: string; label?: string; status?: string }[]
       } | null
       chapters?: { status?: string; items?: { start?: unknown; title?: unknown }[] } | null
-    } | null
+    }) | null
   }
   course: {
     course_uuid: string
@@ -243,6 +245,11 @@ function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
                       key={JSON.stringify([src, preferenceKey, linkedStart])}
                       src={src}
                       title={activity.name}
+                      poster={resolveRenderedVideoPoster(activity, {
+                        orgUuid: resolvedOrgUuid,
+                        courseUuid: course.course_uuid,
+                        activityUuid: activity.activity_uuid,
+                      })}
                       ambient
                       prevItem={prevItem}
                       nextItem={nextItem}
