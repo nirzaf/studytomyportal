@@ -188,6 +188,17 @@ def test_natural_language_lexical_search_keeps_topic_aliases_codes_and_phrases()
     assert "atomic number" in _query_phrases("What is atomic number?")
 
 
+@pytest.mark.parametrize(("question", "expected"), [
+    ("Why does a pencil seem broken in a glass of water?", {"refraction"}),
+    ("Which quantity is conserved in an isolated collision?", {"momentum"}),
+    ("How much water fits in a glass with a straw?", set()),
+    ("Why was the road isolated after a collision?", set()),
+])
+def test_science_aliases_require_concept_specific_context(question, expected):
+    assert _topic_alias_terms(question) == expected
+    assert expected <= set(_topic_search_terms(_normalize_topic_query(question)))
+
+
 def test_keyword_retrieval_rejects_passages_that_match_only_one_part_of_a_question():
     query_terms = {"water", "black", "holes", "evaporate"}
     assert not _lexical_match_is_sufficient(query_terms, [], "Objects float when density differs from water.")

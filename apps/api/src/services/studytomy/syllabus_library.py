@@ -82,6 +82,12 @@ _TOPIC_ALIASES = (
     (re.compile(r"\bobjects?\s+float\b", re.I), "buoyancy density floating"),
     (re.compile(r"\bmetals?\s+conduct\s+electricity\b", re.I), "electrical conductivity conductors electrons"),
     (re.compile(r"\blight\s+(?:passes|passing|travels)\s+through\s+water\b", re.I), "refraction light water"),
+    (re.compile(
+        r"(?=.*\b(?:straw|pencil|spoon)\b)(?=.*\b(?:bent|bend|broken)\b)(?=.*\bwater\b)", re.I,
+    ), "refraction"),
+    (re.compile(
+        r"(?=.*\bisolated\b)(?=.*\b(?:collide|collision)\b)(?=.*\b(?:unchanged|conserved|same)\b)", re.I,
+    ), "momentum"),
 )
 _NUMBER_WORDS = frozenset(
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
@@ -2387,7 +2393,7 @@ def _topic_alias_terms(text: str) -> set[str]:
         for pattern, expansion in _TOPIC_ALIASES
         if pattern.search(text)
         for term in _query_terms(expansion)
-        if term in {"photosynthesis", "chlorophyll", "buoyancy", "conductivity", "refraction"}
+        if term in {"photosynthesis", "chlorophyll", "buoyancy", "conductivity", "refraction", "momentum"}
     }
 
 
