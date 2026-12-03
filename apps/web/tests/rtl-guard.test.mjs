@@ -152,6 +152,7 @@ describe('globals.css', () => {
 
 describe('Arabic translations', () => {
   const en = JSON.parse(read('locales/en.json'))
+  const dashboardEnglish = JSON.parse(read('locales/dashboard/en.json'))
   const ar = JSON.parse(read('locales/ar.json'))
 
   const flatten = (obj, prefix = '') =>
@@ -166,7 +167,7 @@ describe('Arabic translations', () => {
     // the whole file re-flattened) for every English key, which put the test
     // on the edge of its own timeout.
     const arabicKeys = new Set(flatten(ar))
-    const missing = flatten(en).filter((k) => !arabicKeys.has(k))
+    const missing = [...flatten(en), ...flatten(dashboardEnglish)].filter((k) => !arabicKeys.has(k))
     expect(missing).toEqual([])
   })
 })

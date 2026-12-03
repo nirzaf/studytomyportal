@@ -23,7 +23,7 @@ Both reviewed upstream branches declare AGPL-3.0. Feature and edition compatibil
 | UP-11 | [#1352](https://github.com/learnhouse/learnhouse/pull/1352) `d17c99f7c72b` | **Partial**. Hosted lessons remember learner-scoped position and speed with synthetic account-switch and playback tests. Searchable transcripts reuse the authorized caption download and support trim-aware timestamp navigation. Real-browser playback acceptance remains open. External providers and the upstream settings migration need separate review. |
 | UP-12 | [#1385](https://github.com/learnhouse/learnhouse/pull/1385) `bc0ff4a12764` | **Incompatible as a direct port**. The target lacks the native AI grader modules changed by the PR. Defer activation while assessment and privacy approval is outstanding. |
 | Public access | [#1358](https://github.com/learnhouse/learnhouse/pull/1358) `ec9ebed5ac6b` | **Partial**. The native reader and course retrieval already check chapter drip access. SEO, tools, MCP and alternate output paths still need parity checks before any port. |
-| Translation split | [#1374](https://github.com/learnhouse/learnhouse/pull/1374) `b10d1f2243f3` | **Unverified** with target’s English locale and dashboard configuration. Establish first-load cost and preserve missing-key behavior. |
+| Translation split | [#1374](https://github.com/learnhouse/learnhouse/pull/1374) `b10d1f2243f3` | **Implemented locally for dashboard-only groups**. Scoped resources reduce shared first-load JavaScript; shared labels and English fallback behavior are verified. |
 | Bundle checks | [#1376](https://github.com/learnhouse/learnhouse/pull/1376) `e72aba03ce05` | **Implemented locally**. Web CI checks ten first-load route budgets generated from the Studytomy production baseline. Hosted execution remains unverified. |
 | Dashboard | [#1359](https://github.com/learnhouse/learnhouse/pull/1359) `a300eb2dd39c` | **Unverified** individual layouts. No regression tests in the upstream diff. Compare each adopted route with its native dashboard and managed workflows. |
 | Cache invalidation | [#1377](https://github.com/learnhouse/learnhouse/pull/1377) `2efb2da3efb6` | **Unverified** topology benefit. Upstream changes dependencies and cache handler configuration. Establish a multi-instance deployment requirement first. |
@@ -260,3 +260,9 @@ The existing web CI build now checks ten route budgets with `bun run check:js-bu
 | Activity editor | 1,078 | 1,082.02 | 1,137 |
 
 The local CI-configured build and all ten checks passed, with four existing Turbopack tracing warnings. The full configured frontend suite passed 828 tests. Focused tests verified deduplication, missing assets and thresholds at byte precision. Local tests used the integration temporary directory after the system temporary filesystem returned a quota error.
+
+## Dashboard translation isolation
+
+The dashboard layout supplies a forked i18next store for its user administration, Atlas, MCP and organisation settings strings. Shared feature labels stay in the common English resource. The dashboard uses the original fallback rules without changing the global store. The two resources contain all 9,840 original key values, with 1,956 moved to the dashboard resource. Its nested locale path keeps it out of the application-language discovery checks.
+
+The CI-configured build passed, as did all ten bundle budgets and 829 frontend tests. First-load JavaScript estimates fell by 23.07 KiB gzip on login, learner activity and activity editor routes. The dashboard home increased by 1.21 KiB gzip. These are local manifest measurements. A real-browser dashboard navigation remains unverified.
