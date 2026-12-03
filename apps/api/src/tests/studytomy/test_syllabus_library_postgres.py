@@ -1139,16 +1139,23 @@ async def test_upload_releases_connection_and_rechecks_authorization(
 
 
 @pytest.mark.studytomy_postgres
-async def test_simultaneous_uploads_remove_only_the_duplicate_blob(
-    postgres_session_factory, postgres_test_rows, monkeypatch,
+@pytest.mark.parametrize("commit_ack_lost", [False, True], ids=["simultaneous", "commit-ack-lost"])
+async def test_upload_retry_preserves_the_committed_blob(
+    postgres_session_factory, postgres_test_rows, monkeypatch, commit_ack_lost,
 ):
     from threading import Barrier
 
-    storage_barrier = Barrier(2, timeout=10)
+    from fastapi import Response
+    from src.routers.studytomy import syllabus as routes
+    from src.services.courses.transfer import storage_utils
+
+    storage_barrier = None if commit_ack_lost else Barrier(2, timeout=10)
     stored = set()
     removed = []
+
     def write_file(reference, _data):
-        storage_barrier.wait()
+        if storage_barrier is not None:
+            storage_barrier.wait()
         stored.add(reference)
         return True
 
@@ -1161,6 +1168,8 @@ async def test_simultaneous_uploads_remove_only_the_duplicate_blob(
     monkeypatch.setattr(library, "append_business_event", audit)
     monkeypatch.setattr(library, "write_file_content", write_file)
     monkeypatch.setattr(library, "delete_storage_file", delete_file)
+    monkeypatch.setattr(storage_utils, "delete_storage_file", delete_file)
+    monkeypatch.setattr(routes, "require_org_membership", AsyncMock())
     monkeypatch.setattr(library, "_embedding_batch", AsyncMock(return_value=("e" * 64, [[1.0] + [0.0] * 767])))
     org_id = postgres_test_rows.org_id
     pdf = make_pdf(["A synthetic simultaneous upload."])
@@ -1171,28 +1180,43 @@ async def test_simultaneous_uploads_remove_only_the_duplicate_blob(
         source_revision="parallel-upload-test",
     )
 
-    async def upload():
+    async def upload(*, lose_ack=False):
         async with postgres_session_factory() as db:
             org = await db.get(Organization, org_id)
             actor = PublicUser.model_validate(await db.get(User, postgres_test_rows.user_id), from_attributes=True)
-            receipt = await library.upload_syllabus_source(
-                db, org, actor, UploadFile(BytesIO(pdf), filename="synthetic.pdf"), command,
-                release_read_transactions=True,
+            if lose_ack:
+                commit = db.commit
+
+                async def commit_with_lost_ack():
+                    await commit()
+                    if stored:
+                        raise ConnectionError("Synthetic lost commit acknowledgment")
+
+                monkeypatch.setattr(db, "commit", commit_with_lost_ack)
+            return await routes.api_upload_syllabus_source(
+                org.org_uuid, Response(), actor, db,
+                UploadFile(BytesIO(pdf), filename="synthetic.pdf"), command.model_dump_json(),
             )
-            await db.commit()
-            return receipt
 
     try:
-        first, second = await asyncio.gather(upload(), upload())
+        if commit_ack_lost:
+            with pytest.raises(ConnectionError, match="Synthetic lost commit acknowledgment"):
+                await upload(lose_ack=True)
+            retry = await upload()
+            assert retry.duplicate
+            assert len(stored) == 1
+            assert removed == []
+        else:
+            first, second = await asyncio.gather(upload(), upload())
+            assert first.version_uuid == second.version_uuid
+            assert sorted([first.duplicate, second.duplicate]) == [False, True]
+            assert len(stored) == 2
+            assert len(removed) == 1
         audit.assert_awaited_once()
-        assert first.version_uuid == second.version_uuid
-        assert sorted([first.duplicate, second.duplicate]) == [False, True]
         async with postgres_session_factory() as db:
             winner = (await db.execute(select(StudySyllabusSourceVersion).where(
                 StudySyllabusSourceVersion.org_id == org_id,
             ))).scalar_one()
-            assert len(stored) == 2
-            assert len(removed) == 1
             assert stored.difference(removed) == {winner.storage_reference}
     finally:
         async with postgres_session_factory() as db, db.begin():
