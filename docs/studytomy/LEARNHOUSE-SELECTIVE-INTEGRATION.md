@@ -15,7 +15,7 @@ Both reviewed upstream branches declare AGPL-3.0. Feature and edition compatibil
 | UP-03 | [#1394](https://github.com/learnhouse/learnhouse/pull/1394) `abc0298dcd5b` | **Implemented and verified locally** for native RAG, HLS and caption workers. Uses the existing Redis queues and claim rules. |
 | UP-04 | [#1371](https://github.com/learnhouse/learnhouse/pull/1371) `dcf582be6a1c` | **Implemented and verified locally** for native organization tokens. The target has no backoffice token service. Concurrent usage updates compare the observed timestamp before updating. |
 | UP-05 | [#1382](https://github.com/learnhouse/learnhouse/pull/1382) `030e82e79af4` | **Partial**. Native RAG reuses matching vectors within the exact source and embedding space. Delayed native jobs recheck their source before replacing vectors. The separate syllabus ingestion path still needs end-to-end revalidation on this integration branch. |
-| UP-06 | [#1382](https://github.com/learnhouse/learnhouse/pull/1382) `030e82e79af4` | **Partial**. Native chunking keeps adjacent headings and favors complete sentence starts. Ranked results suppress repeated evidence after authorization. Representative retrieval evaluation and pgvector tuning remain open. |
+| UP-06 | [#1382](https://github.com/learnhouse/learnhouse/pull/1382) `030e82e79af4` | **Partial**. Native chunking keeps adjacent headings and favors complete sentence starts. Ranked results suppress repeated evidence after authorization. Disposable PostgreSQL benchmarks quantify iterative scanning recall and work. Representative provider-backed evaluation remains open before runtime tuning. |
 | UP-07 | [#1383](https://github.com/learnhouse/learnhouse/pull/1383) `a5d88c75fbd7` | **Partial**. Editor quiz generation validates answer keys, caps the draft and reports shortfalls. Graded assignment prompts use ordered, bounded course reads. Graded assignment previews validate quiz and form questions and report omissions. Caption pipeline parity remains open. |
 | UP-08 | [#1340](https://github.com/learnhouse/learnhouse/pull/1340) `fbfb36423fdd` | **Partial**. Inline LaTeX is supported in the editor, activity display, version previews, search and HTML/Markdown import. Column and line charts support bounded data authoring, learner tables, exports and grounding. Other Editor Plus blocks and browser acceptance remain open. |
 | UP-09 | [#1384](https://github.com/learnhouse/learnhouse/pull/1384) `5e979d36b137`, [#1350](https://github.com/learnhouse/learnhouse/pull/1350) `ae29aedfc4ef` | **Partial**. Activity editor skips unchanged saves and absorbs a trailing paragraph only from a non-edit transaction. Upstream activity-room code has no equivalent in this checkout. AI context selects relevant page excerpts and compacts older drafts. Browser version-history acceptance remains open. |
@@ -207,3 +207,18 @@ The frontend suite passed 823 tests, including ProseMirror document and HTML rou
 The chart atom supports column and line visualisations using the existing Recharts dependency. Authors can paste tab-separated measurements, name series and review a data table alongside the plot. Validation rejects missing, misaligned and nonfinite values before an activity save creates a version. Chart values survive clipboard HTML, standalone LMS HTML and Markdown round trips. Lesson extraction includes chart titles, categories and source values for search and tutoring.
 
 All 825 frontend tests passed, and the production build passed with four existing tracing warnings. The focused Markdown, schema, save, extraction and grounding suite passed 174 tests. The HTML and standalone importer suite passed 134 tests. Browser visual acceptance and other chart types remain open.
+
+### Filtered HNSW evaluation
+
+PostgreSQL 19 with pgvector 0.8.7 ran 11 retrieval tests on a fresh disposable database. The 768-dimensional stress fixture used four queries and 3,760 rows with many closer cross-tenant, unreadable or incompatible-space candidates. Both modes used an HNSW index scan with identical SQL filters and candidate limits.
+
+| Local fixture | Default HNSW | Strict iterative HNSW |
+| --- | ---: | ---: |
+| 768-dimensional stress median Recall@5 | 0.00 | 1.00 |
+| Stress median execution | 0.383 ms | 6.063 ms |
+| Stress median local buffer hits | 140 | 1,969 |
+| Existing 32-query fixture mean Recall@5 | 0.6719 | 0.7969 |
+| 32-query fixture underfilled queries | 30 | 0 |
+| 32-query fixture median execution | 0.082 ms | 0.102 ms |
+
+The 32-query fixture returned zero unauthorized rows in both modes. Its hybrid baseline reached Recall@5 of 1.0 and a 0.288 ms median using synthetic vectors. The stress fixture measures index behavior under deliberately selective filters and forced index selection. It gives no provider relevance or citation correctness estimate for actual syllabus materials. The runtime tuning remains unchanged pending representative provider-backed queries and a resource budget.

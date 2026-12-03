@@ -969,6 +969,8 @@ async def test_grounded_retrieval_32_query_benchmark_comparison(postgres_session
         results = await run_grounded_retrieval_benchmark(db)
         await db.rollback()
 
+    print(json.dumps(results, sort_keys=True))
+
     for name, stats in results.items():
         assert stats["unauthorized"] == 0, f"{name} returned unauthorized rows: {stats}"
         assert stats["queries"] == 32
