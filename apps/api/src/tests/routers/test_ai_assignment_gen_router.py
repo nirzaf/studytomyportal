@@ -1,5 +1,6 @@
 """Behavioral tests for src/routers/ai/assignment_gen.py."""
 
+import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -30,6 +31,8 @@ def _result(value):
     scalars.first.return_value = value
     res = MagicMock()
     res.scalars.return_value = scalars
+    if isinstance(value, list):
+        res.all.return_value = value
     return res
 
 
@@ -111,7 +114,7 @@ async def test_non_author_denied_by_rbac(monkeypatch):
                       new=AsyncMock(side_effect=HTTPException(status_code=403, detail="denied"))), \
          patch.object(ag, "reserve_ai_credit", new=reserve):
         with pytest.raises(HTTPException) as exc:
-            await ag.api_generate_assignment(_req(), _http_req(), _user(), _db_returning(_org(), _course()))
+            await ag.api_generate_assignment(_req(), _http_req(), _user(), _db_returning(_org(), _course(), []))
     assert exc.value.status_code == 403
     reserve.assert_not_called()
 
@@ -125,7 +128,9 @@ async def test_happy_path():
          patch.object(ag, "resolve_model_for_org", new=AsyncMock(return_value="m")), \
          patch.object(ag, "generate_assignment_plan", new=AsyncMock(return_value=(_plan(), "s1"))), \
          patch.object(ag, "record_generation", new=rec):
-        resp = await ag.api_generate_assignment(_req(), _http_req(), _user(), _db_returning(_org(), _course()))
+        resp = await ag.api_generate_assignment(
+            _req(), _http_req(), _user(), _db_returning(_org(), _course(), [], _org(), _course(), []),
+        )
     assert resp.session_uuid == "s1"
     assert resp.plan.tasks[0].assignment_type == "SHORT_ANSWER"
     assert rec.await_args.kwargs["course_id"] == 7
@@ -140,7 +145,7 @@ async def test_no_tasks_refunds_and_502():
          patch.object(ag, "generate_assignment_plan", new=AsyncMock(return_value=(empty, "s1"))), \
          patch.object(ag, "refund_ai_credit") as refund:
         with pytest.raises(HTTPException) as exc:
-            await ag.api_generate_assignment(_req(), _http_req(), _user(), _db_returning(_org(), _course()))
+            await ag.api_generate_assignment(_req(), _http_req(), _user(), _db_returning(_org(), _course(), []))
     assert exc.value.status_code == 502
     refund.assert_called_once()
 
@@ -153,7 +158,7 @@ async def test_not_configured_refunds_and_403():
          patch.object(ag, "generate_assignment_plan", new=AsyncMock(side_effect=AINotConfiguredError("no key"))), \
          patch.object(ag, "refund_ai_credit") as refund:
         with pytest.raises(HTTPException) as exc:
-            await ag.api_generate_assignment(_req(), _http_req(), _user(), _db_returning(_org(), _course()))
+            await ag.api_generate_assignment(_req(), _http_req(), _user(), _db_returning(_org(), _course(), []))
     assert exc.value.status_code == 403
     refund.assert_called_once()
 
@@ -166,9 +171,25 @@ async def test_generation_error_refunds_and_502():
          patch.object(ag, "generate_assignment_plan", new=AsyncMock(side_effect=RuntimeError("boom"))), \
          patch.object(ag, "refund_ai_credit") as refund:
         with pytest.raises(HTTPException) as exc:
-            await ag.api_generate_assignment(_req(), _http_req(), _user(), _db_returning(_org(), _course()))
+            await ag.api_generate_assignment(_req(), _http_req(), _user(), _db_returning(_org(), _course(), []))
     assert exc.value.status_code == 502
     refund.assert_called_once()
+
+
+async def test_cancelled_generation_refunds_without_saving():
+    with (
+        patch.object(ag, "is_org_member", new=AsyncMock(return_value=True)),
+        patch.object(ag, "enforce_ai_rate_limit"),
+        patch.object(ag, "reserve_ai_credit", new=AsyncMock()),
+        patch.object(ag, "resolve_model_for_org", new=AsyncMock(return_value="m")),
+        patch.object(ag, "generate_assignment_plan", new=AsyncMock(side_effect=asyncio.CancelledError)),
+        patch.object(ag, "refund_ai_credit") as refund,
+        patch.object(ag, "record_generation", new=AsyncMock()) as record,
+    ):
+        with pytest.raises(asyncio.CancelledError):
+            await ag.api_generate_assignment(_req(), _http_req(), _user(), _db_returning(_org(), _course(), []))
+    refund.assert_called_once_with(5, ag.ASSIGNMENT_CREDIT_COST)
+    record.assert_not_awaited()
 
 
 async def test_missing_grounding_refunds_and_returns_actionable_error():
@@ -183,7 +204,7 @@ async def test_missing_grounding_refunds_and_returns_actionable_error():
         patch.object(ag, "record_generation", new=AsyncMock()) as record,
     ):
         with pytest.raises(HTTPException) as exc:
-            await ag.api_generate_assignment(_req(), _http_req(), _user(), _db_returning(_org(), _course()))
+            await ag.api_generate_assignment(_req(), _http_req(), _user(), _db_returning(_org(), _course(), []))
     assert exc.value.status_code == 422
     assert exc.value.detail == "Add readable course material."
     refund.assert_called_once()
@@ -192,10 +213,12 @@ async def test_missing_grounding_refunds_and_returns_actionable_error():
 
 async def test_history_and_delete():
     row = SimpleNamespace(ai_generation_uuid="aigen_1", session_uuid="s1", prompt="p",
-                          result={"title": "A", "tasks": []}, creation_date="d")
+                          result={"title": "A", "tasks": []}, creation_date="d", course_id=7)
     with patch.object(ag, "is_org_member", new=AsyncMock(return_value=True)), \
          patch.object(ag, "list_generations", new=AsyncMock(return_value=[row])):
-        items = await ag.api_list_assignment_history(5, 30, 0, _user(), _db_returning(_org()))
+        items = await ag.api_list_assignment_history(
+            _http_req(), 5, 30, 0, _user(), _db_returning(_org(), [(7, "course_1")]),
+        )
     assert items[0].plan["title"] == "A"
 
     with patch.object(ag, "delete_generation", new=AsyncMock(return_value=True)):

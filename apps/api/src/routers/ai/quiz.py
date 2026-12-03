@@ -83,6 +83,7 @@ async def _load_activity_content(
 
 async def _author_activity(
     activity_uuid: str | None, org_id: int, current_user: PublicUser, request: Request, db_session: AsyncSession,
+    *, reuse_request_cache: bool = True,
 ) -> tuple[dict | None, int | None, str | None]:
     if not activity_uuid:
         await require_org_create_permission(current_user, org_id, db_session, "courses")
@@ -91,7 +92,10 @@ async def _author_activity(
     content, activity_id, course_uuid = await _load_activity_content(activity_uuid, org_id, db_session)
     if not course_uuid:
         raise HTTPException(status_code=404, detail="Activity not found")
-    await check_resource_access(request, db_session, current_user, course_uuid, AccessAction.UPDATE)
+    await check_resource_access(
+        request, db_session, current_user, course_uuid, AccessAction.UPDATE,
+        reuse_request_cache=reuse_request_cache,
+    )
     return content, activity_id, course_uuid
 
 
@@ -189,7 +193,10 @@ async def api_generate_quiz(
 
     try:
         await _authorize_org(org_id, current_user, db_session)
-        if await _author_activity(body.activity_uuid, org_id, current_user, request, db_session) != source:
+        current_source = await _author_activity(
+            body.activity_uuid, org_id, current_user, request, db_session, reuse_request_cache=False,
+        )
+        if current_source != source:
             raise HTTPException(status_code=409, detail="The lesson changed while generating. Try again.")
     except (HTTPException, asyncio.CancelledError):
         refund_ai_credit(org_id, QUIZ_CREDIT_COST)

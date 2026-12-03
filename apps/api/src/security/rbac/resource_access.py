@@ -1279,6 +1279,8 @@ async def check_resource_access(
     context: AccessContext = AccessContext.PUBLIC_VIEW,
     require_ownership: bool = False,
     raise_on_deny: bool = True,
+    *,
+    reuse_request_cache: bool = True,
 ) -> AccessDecision:
     """
     Convenience function for checking resource access.
@@ -1292,6 +1294,7 @@ async def check_resource_access(
         context: Access context
         require_ownership: Whether ownership is required for write operations
         raise_on_deny: If True, raises HTTPException on denial
+        reuse_request_cache: Disable for checks after a long operation or transaction boundary.
 
     Returns:
         AccessDecision
@@ -1299,7 +1302,11 @@ async def check_resource_access(
     Raises:
         HTTPException: If access denied and raise_on_deny is True
     """
-    checker = _get_request_checker(request, db_session, current_user)
+    checker = (
+        _get_request_checker(request, db_session, current_user)
+        if reuse_request_cache
+        else ResourceAccessChecker(request, db_session, current_user)
+    )
     decision = await checker.check_access(resource_uuid, action, context, require_ownership)
 
     if not decision.allowed and raise_on_deny:

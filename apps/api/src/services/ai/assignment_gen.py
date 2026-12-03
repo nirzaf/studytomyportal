@@ -10,7 +10,6 @@ returned for the teacher to preview, edit, and save via the existing endpoints.
 
 from __future__ import annotations
 
-import json
 import logging
 from contextlib import aclosing
 from math import isfinite
@@ -19,7 +18,6 @@ from uuid import uuid4
 
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.services.ai.base import get_chat_session_history, save_message_to_history
 from src.services.ai.llm import generate, model_for_tier
 from src.services.ai.rag.content_extraction import iter_course_content
 from src.services.ai.schemas.assignment import (
@@ -257,7 +255,7 @@ async def generate_assignment_plan(
     num_tasks: int = 3,
     allowed_task_types: list[str] | None = None,
     session_uuid: str | None = None,
-    user_id: int | None = None,
+    history: list[dict[str, str]] | None = None,
 ) -> tuple[GeneratedAssignmentPlan, str]:
     """Generate an assignment plan grounded on course content. Does not persist."""
     num_tasks = max(1, min(num_tasks, MAX_TASKS))
@@ -265,9 +263,7 @@ async def generate_assignment_plan(
 
     context = await _course_context(course_id, org_id, db_session)
 
-    session = get_chat_session_history(session_uuid)
-    resolved_session_uuid = session["aichat_uuid"]
-    history = session["message_history"]
+    await db_session.rollback()
 
     user_prompt = (
         f"Create an assignment with exactly {num_tasks} task(s).\n"
@@ -280,7 +276,7 @@ async def generate_assignment_plan(
         model_name=model_name or model_for_tier("standard"),
         user_prompt=user_prompt,
         system_prompt=_SYSTEM_PROMPT,
-        history=history,
+        history=history or [],
         output_type=AIAssignmentPlan,
     )
 
@@ -320,15 +316,4 @@ async def generate_assignment_plan(
         discarded_question_count=discarded_question_count,
     )
 
-    # Persist the actual generated plan (not just a count) so a refine turn can
-    # amend it instead of regenerating from scratch.
-    assistant_turn = json.dumps(generated.model_dump())
-    try:
-        save_message_to_history(
-            resolved_session_uuid, prompt.strip(), assistant_turn,
-            user_id=user_id, org_id=org_id, listed=False,
-        )
-    except Exception:
-        logger.debug("Failed to persist assignment refine history", exc_info=True)
-
-    return generated, resolved_session_uuid
+    return generated, session_uuid or f"aichat_{uuid4()}"

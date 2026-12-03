@@ -167,18 +167,15 @@ def _plan():
 
 async def test_generate_assignment_plan_filters_disallowed_types():
     with patch.object(ag, "_course_context", new=AsyncMock(return_value="ctx")), \
-         patch.object(ag, "get_chat_session_history", return_value={"aichat_uuid": "s1", "message_history": []}), \
-         patch.object(ag, "generate", new=AsyncMock(return_value=_plan())), \
-         patch.object(ag, "save_message_to_history") as save:
+         patch.object(ag, "generate", new=AsyncMock(return_value=_plan())):
         # Only SHORT_ANSWER allowed -> the QUIZ task is filtered out.
         plan, session_uuid = await ag.generate_assignment_plan(
             org_id=1, course_id=2, prompt="p", model_name="m", db_session=AsyncMock(),
             num_tasks=2, allowed_task_types=["SHORT_ANSWER"],
         )
-    assert session_uuid == "s1"
+    assert session_uuid.startswith("aichat_")
     assert [t.assignment_type for t in plan.tasks] == ["SHORT_ANSWER"]
     assert plan.title == "Quiz Assignment"
-    save.assert_called_once()
 
 
 async def test_generate_assignment_plan_caps_tasks_to_requested_count():
@@ -194,9 +191,7 @@ async def test_generate_assignment_plan_caps_tasks_to_requested_count():
             ],
         )
     with patch.object(ag, "_course_context", new=AsyncMock(return_value="ctx")), \
-         patch.object(ag, "get_chat_session_history", return_value={"aichat_uuid": "s1", "message_history": []}), \
-         patch.object(ag, "generate", new=AsyncMock(return_value=_two())), \
-         patch.object(ag, "save_message_to_history"):
+         patch.object(ag, "generate", new=AsyncMock(return_value=_two())):
         plan, _ = await ag.generate_assignment_plan(
             org_id=1, course_id=2, prompt="p", model_name="m", db_session=AsyncMock(),
             num_tasks=1, allowed_task_types=["SHORT_ANSWER"],
@@ -212,9 +207,7 @@ async def test_generate_assignment_plan_clamps_num_tasks():
         return _plan()
 
     with patch.object(ag, "_course_context", new=AsyncMock(return_value="ctx")), \
-         patch.object(ag, "get_chat_session_history", return_value={"aichat_uuid": "s1", "message_history": []}), \
-         patch.object(ag, "generate", new=fake_generate), \
-         patch.object(ag, "save_message_to_history"):
+         patch.object(ag, "generate", new=fake_generate):
         await ag.generate_assignment_plan(
             org_id=1, course_id=2, prompt="p", model_name="m", db_session=AsyncMock(), num_tasks=999,
         )
@@ -276,9 +269,7 @@ async def test_generate_assignment_plan_drops_quiz_without_correct_option():
         ],
     )
     with patch.object(ag, "_course_context", new=AsyncMock(return_value="ctx")), \
-         patch.object(ag, "get_chat_session_history", return_value={"aichat_uuid": "s1", "message_history": []}), \
-         patch.object(ag, "generate", new=AsyncMock(return_value=bad_plan)), \
-         patch.object(ag, "save_message_to_history"):
+         patch.object(ag, "generate", new=AsyncMock(return_value=bad_plan)):
         plan, _ = await ag.generate_assignment_plan(
             org_id=1, course_id=2, prompt="p", model_name="m", db_session=AsyncMock(),
         )
@@ -310,9 +301,7 @@ async def test_assignment_preview_reports_questions_rejected_by_validation():
     ])
     with (
         patch.object(ag, "_course_context", new=AsyncMock(return_value="ctx")),
-        patch.object(ag, "get_chat_session_history", return_value={"aichat_uuid": "s1", "message_history": []}),
         patch.object(ag, "generate", new=AsyncMock(return_value=plan)),
-        patch.object(ag, "save_message_to_history"),
     ):
         generated, _ = await ag.generate_assignment_plan(
             org_id=1, course_id=2, prompt="p", model_name="m", db_session=AsyncMock(), num_tasks=2,

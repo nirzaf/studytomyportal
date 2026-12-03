@@ -178,6 +178,11 @@ function GenerateTasksAIModal({
         toast.success(
           refine ? t('dashboard.assignments.editor.generate_ai_modal.refined') : t('dashboard.assignments.editor.generate_ai_modal.generated', { count: res.data.plan.tasks?.length ?? 0 })
         )
+      } else if (refine && res.status === 404 && res.data?.detail === 'Session not found') {
+        setSessionUuid(undefined)
+        toast.error(t('ai.quiz_generator.refinement_unavailable'))
+      } else if (res.status === 409 && typeof res.data?.detail === 'string') {
+        toast.error(res.data.detail)
       } else {
         toast.error(t('dashboard.assignments.editor.generate_ai_modal.generation_failed'))
       }
@@ -414,7 +419,7 @@ function GenerateTasksAIModal({
                 {isGenerating ? <CircleNotch weight="duotone" size={14} className="animate-spin" /> : <Sparkle weight="duotone" size={14} />}
                 {plan ? t('dashboard.assignments.editor.generate_ai_modal.regenerate') : t('dashboard.assignments.editor.generate_ai_modal.generate')}
               </button>
-              {plan && (
+              {plan && sessionUuid && (
                 <button
                   type="button"
                   onClick={() => runGenerate(true)}

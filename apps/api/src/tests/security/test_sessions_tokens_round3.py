@@ -197,13 +197,16 @@ class TestGenerationRoutersCheckOwnership:
         assert exc.value.status_code == 404
         reserve.assert_not_called()
 
-    async def test_assignment_foreign_session_404_before_credit(self, ai_redis):
-        _seed_session(ai_redis, "victim", owner=99)
+    async def test_assignment_foreign_session_404_before_credit(self):
         reserve = AsyncMock()
         body = GenerateAssignmentRequest(
             org_id=5, course_uuid="course_1", prompt="p", session_uuid="victim"
         )
         course = SimpleNamespace(id=3, org_id=5, course_uuid="course_1")
+        db = _db_returning(SimpleNamespace(id=5), course)
+        unavailable = MagicMock()
+        unavailable.all.return_value = []
+        db.execute.side_effect = [*db.execute.side_effect, unavailable]
         with patch.object(ag_router, "is_org_member", new=AsyncMock(return_value=True)), \
              patch.object(ag_router, "enforce_org_mfa", new=AsyncMock()), \
              patch.object(ag_router, "check_resource_access", new=AsyncMock()), \
@@ -211,7 +214,7 @@ class TestGenerationRoutersCheckOwnership:
             with pytest.raises(HTTPException) as exc:
                 await ag_router.api_generate_assignment(
                     body, MagicMock(), SimpleNamespace(id=1),
-                    _db_returning(SimpleNamespace(id=5), course),
+                    db,
                 )
         assert exc.value.status_code == 404
         reserve.assert_not_called()
