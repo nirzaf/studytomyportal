@@ -29,6 +29,8 @@ from src.services.ai.schemas.ai import (
     StartActivityAIChatSession,
 )
 from src.services.ai.schemas.editor import (
+    CONTENT_START_MARKER,
+    CONTENT_END_MARKER,
     StartEditorAIChatSession,
     SendEditorAIChatMessage,
 )
@@ -353,10 +355,6 @@ async def api_ai_send_activity_chat_message_stream(
 # ============================================================================
 # Editor AI Endpoints
 # ============================================================================
-
-# Content modification markers
-CONTENT_START_MARKER = "<<<CONTENT>>>"
-CONTENT_END_MARKER = "<<<END_CONTENT>>>"
 
 import asyncio  # noqa: E402
 from src.security.features_utils.usage import refund_ai_credit  # noqa: E402
