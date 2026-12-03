@@ -1,15 +1,23 @@
 from copy import deepcopy
 from datetime import UTC, datetime
 
-from fastapi import FastAPI
+import pytest
+from fastapi import FastAPI, HTTPException
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import select
 
 from src.core.events.database import get_db_session
+from src.db.courses.courses import Course
 from src.db.paths import Path
-from src.db.studytomy.governance import StudyPolicyKey
+from src.db.studytomy.governance import (
+    StudyOwnerFunction, StudyPolicyApproval, StudyPolicyApprovalRequest,
+    StudyPolicyKey, StudyPolicyProposal, StudyPolicyStatus, StudyPolicyVersion,
+)
 from src.router import v1_router
 from src.services.auth.session import mint_session_tokens
 from src.services.studytomy.business_events import append_business_event
+from src.services.studytomy.policies import approve_policy_version, propose_policy_version
+from src.tests.studytomy.test_studytomy_access import _seed_active_owner, _synthetic_policy_body
 from src.tests.studytomy.test_managed_virtual_lab_submission_and_consistency import _seed_pilot_environment
 
 
@@ -74,3 +82,55 @@ async def test_managed_path_uses_exact_approval_grant_and_release_completion(db,
         grant.revoked_at = datetime.now(UTC)
         await db.commit()
         assert (await client.get(url, headers=learner)).json() == []
+
+
+
+@pytest.mark.parametrize(("fault", "expected_code"), [
+    ("duplicate", "MANAGED_PATH_CONFIGURATION_INVALID"),
+    ("title", "MANAGED_PATH_DRAFT_MISMATCH"),
+    ("course", "MANAGED_PATH_COURSE_UNAVAILABLE"),
+    (None, None),
+])
+async def test_managed_path_policy_validates_private_drafts_before_approval(
+    db, org, admin_user, regular_user, fault, expected_code,
+):
+    await _seed_active_owner(db, org, regular_user.id, admin_user.id, StudyOwnerFunction.EDUCATION)
+    path = Path(
+        org_id=org.id, path_uuid="path_review_fixture", name="Synthetic mathematics path",
+        public=False, published=False, sequential=True, electives_required=0,
+    )
+    course = Course(
+        org_id=org.id, course_uuid="course_review_fixture", name="Synthetic mathematics",
+        public=False, published=False, open_to_contributors=False, studytomy_managed=fault != "course",
+    )
+    db.add_all([path, course])
+    await db.commit()
+    slot = {"course_uuid": course.course_uuid, "required": True}
+    config = {
+        "path_uuid": path.path_uuid, "title": "Other title" if fault == "title" else path.name,
+        "sequential": True, "electives_required": 0, "courses": [slot, slot] if fault == "duplicate" else [slot],
+    }
+    key = StudyPolicyKey.D_09
+    draft = await propose_policy_version(db, org, admin_user.id, StudyPolicyProposal(
+        policy_key=key,
+        body=_synthetic_policy_body(key, {"release_schedule": {"managed_learning_paths": [config]}}),
+        evidence_reference="Synthetic path review", effective_from=datetime.now(UTC),
+    ))
+    request = StudyPolicyApprovalRequest(
+        responsibility=StudyOwnerFunction.EDUCATION,
+        evidence_reference="Synthetic path approval", rationale="Review the exact staged path.",
+    )
+    if expected_code:
+        with pytest.raises(HTTPException) as blocked:
+            await approve_policy_version(db, org, regular_user.id, draft.policy_uuid, request)
+        assert blocked.value.status_code == 422 and blocked.value.detail["code"] == expected_code
+    else:
+        await approve_policy_version(db, org, regular_user.id, draft.policy_uuid, request)
+    policy = (await db.execute(select(StudyPolicyVersion).where(
+        StudyPolicyVersion.policy_uuid == draft.policy_uuid,
+    ))).scalar_one()
+    approvals = (await db.execute(select(StudyPolicyApproval).where(
+        StudyPolicyApproval.policy_version_id == policy.id,
+    ))).scalars().all()
+    assert len(approvals) == (0 if expected_code else 1)
+    assert policy.status == (StudyPolicyStatus.DRAFT.value if expected_code else StudyPolicyStatus.APPROVED.value)
