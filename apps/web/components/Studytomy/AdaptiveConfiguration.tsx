@@ -423,6 +423,13 @@ export default function AdaptiveConfiguration({ orgUuid, courseUuid, accessToken
     })
   }
 
+  if (!catalog.can_author && !catalog.can_review) {
+    return <section aria-labelledby={title} className="mx-auto grid w-full max-w-6xl gap-4 p-4 sm:p-8">
+      <h2 id={title} className="text-xl font-semibold">{t('adaptive.title', 'Adaptive learning')}</h2>
+      <StaffReportReview client={client} courseUuid={courseUuid} curricula={catalog.curricula} />
+    </section>
+  }
+
   const rows: readonly (readonly [DefinitionKind, Definition])[] = [
     ...(curriculum ? [['curriculum', curriculum] as const] : []),
     ...items.map(row => ['item', row] as const), ...diagnostics.map(row => ['diagnostic', row] as const),

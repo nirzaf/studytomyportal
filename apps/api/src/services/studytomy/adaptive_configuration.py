@@ -14,11 +14,13 @@ from src.db.studytomy.adaptive import StudyConcept, StudyCurriculumRevision
 from src.db.studytomy.adaptive_diagnostics import StudyDiagnosticRevision
 from src.db.studytomy.adaptive_items import StudyItemRevision
 from src.db.users import PublicUser
+from src.security.rbac import AccessAction, AccessContext, check_resource_access
 from src.security.studytomy_access import (
     StudytomyCapabilityName,
     authorize_studytomy_staff_action,
+    evaluate_studytomy_staff_access,
 )
-from src.services.studytomy.adaptive_access import authorize_adaptive_course_editor
+from src.services.studytomy.adaptive_access import adaptive_enabled, authorize_adaptive_course_editor
 
 
 class DefinitionChoice(BaseModel):
@@ -78,6 +80,22 @@ async def get_adaptive_configuration(
     except HTTPException as error:
         if error.status_code not in (403, 404):
             raise
+    can_review_reports = False
+    if not can_author and await adaptive_enabled(db, org):
+        scope = await evaluate_studytomy_staff_access(
+            db,
+            actor,
+            org,
+            StudytomyCapabilityName.PROGRESS_REPORT_REVIEW,
+            target_scope_kind="course",
+            target_resource_uuid=course_uuid,
+        )
+        if scope.allowed:
+            native = await check_resource_access(
+                request, db, actor, course_uuid, AccessAction.UPDATE,
+                context=AccessContext.DASHBOARD, raise_on_deny=False,
+            )
+            can_review_reports = native.allowed
     try:
         await authorize_studytomy_staff_action(
             db,
@@ -96,26 +114,46 @@ async def get_adaptive_configuration(
             and error.detail.get("code") == "POLICY_NOT_APPROVED"
         )
         if error.status_code not in (403, 404) and not (
-            can_author and missing_review_policy
+            (can_author or can_review_reports) and missing_review_policy
         ):
             raise
-    if not (can_author or can_review):
+    can_configure = can_author or can_review
+    if not (can_configure or can_review_reports):
         raise HTTPException(404, "Course not found.")
 
-    definitions = (
-        (
-            await db.execute(
-                select(StudyCurriculumRevision)
-                .where(
-                    StudyCurriculumRevision.org_id == org.id,
-                    StudyCurriculumRevision.owner_course_uuid == course_uuid,
-                )
-                .order_by(StudyCurriculumRevision.id.desc())
-            )
-        )
-        .scalars()
-        .all()
+    definition_query = select(StudyCurriculumRevision).where(
+        StudyCurriculumRevision.org_id == org.id,
+        StudyCurriculumRevision.owner_course_uuid == course_uuid,
     )
+    if not can_configure:
+        definition_query = definition_query.where(
+            StudyCurriculumRevision.status.in_(("published", "retired"))
+        )
+    definitions = (
+        await db.execute(definition_query.order_by(StudyCurriculumRevision.id.desc()))
+    ).scalars().all()
+    curricula = [
+        DefinitionChoice(
+            uuid=row.uuid,
+            label=f"{row.subject} · {row.level} · v{row.revision}",
+            version=row.version,
+            status=row.status,
+            curriculum_uuid=row.uuid,
+            content_digest=row.content_digest if can_configure else None,
+        )
+        for row in definitions
+    ]
+    if not can_configure:
+        return AdaptiveConfiguration(
+            can_author=False,
+            can_review=False,
+            curricula=curricula,
+            concepts=[],
+            items=[],
+            diagnostics=[],
+            activities=[],
+        )
+
     by_id = {revision.id: revision.uuid for revision in definitions}
     concepts = (
         (
@@ -180,17 +218,7 @@ async def get_adaptive_configuration(
     return AdaptiveConfiguration(
         can_author=can_author,
         can_review=can_review,
-        curricula=[
-            DefinitionChoice(
-                uuid=row.uuid,
-                label=f"{row.subject} · {row.level} · v{row.revision}",
-                version=row.version,
-                status=row.status,
-                curriculum_uuid=row.uuid,
-                content_digest=row.content_digest,
-            )
-            for row in definitions
-        ],
+        curricula=curricula,
         concepts=[
             ConceptChoice(
                 uuid=row.uuid,

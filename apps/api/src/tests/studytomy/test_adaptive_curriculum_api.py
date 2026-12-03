@@ -670,7 +670,13 @@ async def _exercise_authoring(
         db.add(scope)
         await db.commit()
         assert (await client.post(path, json=body, headers=direct)).status_code == 404
-        assert (await client.get(configuration, headers=direct)).status_code == 404
+        # The earlier report exercise granted a separate report scope.
+        response = await client.get(configuration, headers=direct)
+        assert response.status_code == 200
+        catalog = response.json()
+        assert not catalog["can_author"] and not catalog["can_review"]
+        assert catalog["concepts"] == catalog["items"] == catalog["diagnostics"] == catalog["activities"] == []
+        assert all(row["status"] in ("published", "retired") for row in catalog["curricula"])
 
 
 async def _characterize_managed_course_diagnostic_conflict(
