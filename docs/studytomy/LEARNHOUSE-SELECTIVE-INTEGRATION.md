@@ -1,0 +1,55 @@
+# LearnHouse selective integration
+
+## Review checkpoint
+
+Reviewed on 3 December 2026. The local integration worktree starts at Studytomy `origin/main` commit `ac748ef2522941679af73269250fff710a6dd703`. The recorded adoption point is `144c843b4a7910a3340b73e17f0f576afec4cb87`. LearnHouse stable was `6e5f3d20e6c058db3356110fcc6cbdd8fcb07a1d` and development was `6153e4dd748678f9a3670beac8b350d277fc14a1`. All listed PR merge commits are ancestors of that development revision. None are ancestors of the reviewed stable branch. The integration branch starts from Studytomy source. The existing dirty main worktree is separate.
+
+Both reviewed upstream branches declare AGPL-3.0. Feature and edition compatibility still require path-level review. Preserve Studytomy’s covered source notices, permission checks and approval gates. The current target reports Alembic head `2d6a1b7c9e40`. Schema-dependent features must be reviewed against that head and a restored disposable database.
+
+## Candidate inventory
+
+| Work item | Upstream PR and merge revision | Target classification and next verification |
+|---|---|---|
+| UP-01 | [#1381](https://github.com/learnhouse/learnhouse/pull/1381) `9c2045d95cf1` | **Missing** provider connection cache in the inspected LLM layer. Review provider lifetime, keys, loop isolation, first delta, credit errors and shutdown. |
+| UP-02 | [#1314](https://github.com/learnhouse/learnhouse/pull/1314) `6635f23e44d7` | **Partial**. Separate release-bound guidance already commits before external generation. Audit streamed routes, RAG and media independently before accepting upstream session boundaries. |
+| UP-03 | [#1394](https://github.com/learnhouse/learnhouse/pull/1394) `abc0298dcd5b` | **Missing** adaptive idle intervals in the inspected queue loops. Measure idle reads and prove wake-up and cross-process pickup without changing lease behavior. |
+| UP-04 | [#1371](https://github.com/learnhouse/learnhouse/pull/1371) `dcf582be6a1c` | **Implemented and verified locally** for native organization tokens. The target has no backoffice token service. Concurrent usage updates compare the observed timestamp before updating. |
+| UP-05 | [#1382](https://github.com/learnhouse/learnhouse/pull/1382) `030e82e79af4` | **Partial**. Native RAG has a whole-content hash and embedding-space checks. Verify chunk reuse within an authorized scope against concurrent replacements and provider failure. |
+| UP-06 | [#1382](https://github.com/learnhouse/learnhouse/pull/1382) `030e82e79af4` | **Partial**. Preserve existing retrieval permissions and bounded query paths. Compare extraction and ranking against a frozen query set before tuning pgvector. |
+| UP-07 | [#1383](https://github.com/learnhouse/learnhouse/pull/1383) `a5d88c75fbd7` | **Partial**. Existing AI authoring surfaces and schemas provide seams. Check ordering, context budget, duplicate questions and validation loss on each supported assessment contract. |
+| UP-08 | [#1340](https://github.com/learnhouse/learnhouse/pull/1340) `fbfb36423fdd` | **Unverified** block-by-block. The change spans web, API, collaboration, React renderer and SDK. Start with mathematics and use saved documents, export/import and Yjs replay as acceptance fixtures. |
+| UP-09 | [#1384](https://github.com/learnhouse/learnhouse/pull/1384) `5e979d36b137`, [#1350](https://github.com/learnhouse/learnhouse/pull/1350) `ae29aedfc4ef` | **Partial**. Existing editor version history requires preservation. Test empty, genuinely changed and remotely edited documents before applying canonical comparison. Review AI prompt selection separately. |
+| UP-10 | [#1386](https://github.com/learnhouse/learnhouse/pull/1386) `371b1976b49e` | **Partial**. Managed guidance has separate consent and durable turn recovery. Inspect context extraction and cancellation against that route and legacy Ask AI independently. |
+| UP-11 | [#1352](https://github.com/learnhouse/learnhouse/pull/1352) `d17c99f7c72b` | **Partial**. Native player retains time across media replacement. Durable learner-scoped position, speed and searchable transcript need verification. External providers and the upstream settings migration need separate review. |
+| UP-12 | [#1385](https://github.com/learnhouse/learnhouse/pull/1385) `bc0ff4a12764` | **Incompatible as a direct port**. The target lacks the native AI grader modules changed by the PR. Defer activation while assessment and privacy approval is outstanding. |
+| Public access | [#1358](https://github.com/learnhouse/learnhouse/pull/1358) `ec9ebed5ac6b` | **Unverified** route parity. Upstream changes SEO, tools, MCP and rendering. Compare native and managed output and assess access impact before porting. |
+| Translation split | [#1374](https://github.com/learnhouse/learnhouse/pull/1374) `b10d1f2243f3` | **Unverified** with target’s English locale and dashboard configuration. Establish first-load cost and preserve missing-key behavior. |
+| Bundle checks | [#1376](https://github.com/learnhouse/learnhouse/pull/1376) `e72aba03ce05` | **Missing** independent first-load budget in the reviewed workflow. Reuse measured Studytomy route budgets before enabling CI enforcement. |
+| Dashboard | [#1359](https://github.com/learnhouse/learnhouse/pull/1359) `a300eb2dd39c` | **Unverified** individual layouts. No regression tests in the upstream diff. Compare each adopted route with its native dashboard and managed workflows. |
+| Cache invalidation | [#1377](https://github.com/learnhouse/learnhouse/pull/1377) `2efb2da3efb6` | **Unverified** topology benefit. Upstream changes dependencies and cache handler configuration. Establish a multi-instance deployment requirement first. |
+| Type tooling | [#1375](https://github.com/learnhouse/learnhouse/pull/1375) `dbe8b6b7d866` | **Unverified** under the existing Next.js and lockfile. Evaluate separately from functional changes. |
+| Peer review | [#1325](https://github.com/learnhouse/learnhouse/pull/1325) `59309c56d82b` | **Missing**, approval-gated. Adds migration, role-sensitive API, rubric and learner UI. Await safeguarding, moderation and educator oversight decisions. |
+
+## Execution checklist
+
+- [x] Isolate the exact Studytomy base and record upstream stable, development and adoption revisions.
+- [x] Collect all 19 complete upstream diffs and identify test, migration and dependency changes.
+- [x] Establish the clean build, web, collaboration, focused API and first-load JavaScript baselines.
+- [x] Port API token telemetry with serial and concurrent write measurements.
+- [ ] Collect queue, AI, RAG, authoring and learner baselines before changing those seams.
+- [ ] Adapt queue timing without letting idle backoff silently extend the RAG debounce window. Measure local wake-up and cross-process pickup.
+- [ ] Validate provider lifetime and database transaction boundaries, then adapt incremental embedding work.
+- [ ] Compare retrieval and assess authoring, editor and learner UX changes against compatible existing routes.
+- [ ] Run the cross-feature regression and browser matrix. Record evidence, deferred decisions and rollback for each independently reversible change.
+
+Rollback before integration is to keep using the pinned Studytomy base. Subsequent application commits should be independently revertible. A schema change needs an additive migration and a separately verified rollback plan.
+
+## Baseline measurements
+
+At the Studytomy base, 809 web tests, 48 collaboration tests and 81 focused API tests passed. The first production build could not resolve dependencies through a symlink outside the Turbopack root. A worktree-local dependency tree from the pinned installation resolved it. The clean production build took 3 min 36 s and emitted four filesystem tracing warnings. A manifest-based gzip estimate reported 653 KB for sign-in, 820 KB for the dashboard, 1,078 KB for the editor and 1,156 KB for a course activity. These are estimated first-load assets from that build, not network timings. AI, queue and retrieval performance measurements are still pending.
+
+## UP-04 result
+
+Ten sequential valid requests within five minutes reduced usage-related transaction commits from 10 to 1 in the API service regression. With two concurrent requests reading the same stale timestamp on PostgreSQL 19, successful timestamp updates fell from 2 to 1. Both requests authenticated. A separate assertion proved a legacy token hash was upgraded despite a recent timestamp. The verification selection passed 136 tests, including the existing expiry, revocation, organization membership, role demotion and principal coverage. The concurrency fixture controlled when each authenticated request reached the write.
+
+The port changes routine telemetry on native organization API tokens. The compare-and-set write checks the observed timestamp and current hash. Token validity, plan checks and the creator’s current role continue to be checked on each request. There are no schema, dependency, deployment or configuration changes. To roll back after integration, revert the token adaptation commit. Existing timestamp strings and hashes remain valid for the older code.

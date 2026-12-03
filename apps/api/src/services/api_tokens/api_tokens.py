@@ -1,8 +1,8 @@
 import secrets
 from typing import List, Optional
 from uuid import uuid4
-from datetime import datetime
-from sqlmodel import select
+from datetime import datetime, timedelta
+from sqlmodel import select, update
 from sqlmodel.ext.asyncio.session import AsyncSession
 from fastapi import HTTPException, Request, status
 
@@ -35,6 +35,7 @@ from src.security.security import (
 # Token generation constants
 TOKEN_PREFIX = "lh_"
 TOKEN_BYTES = 32  # 256 bits of entropy
+LAST_USED_WRITE_INTERVAL = timedelta(minutes=5)
 
 
 def generate_api_token() -> tuple[str, str, str]:
@@ -594,13 +595,25 @@ async def get_live_api_token(token_id: int, db_session: AsyncSession) -> Optiona
     return await _with_creator_capped_rights(api_token, db_session)
 
 
+def _last_used_write_due(last_used_at: str | None, now: datetime) -> bool:
+    if not last_used_at:
+        return True
+    try:
+        last_used = datetime.fromisoformat(last_used_at)
+    except ValueError:
+        return True
+    if last_used.tzinfo is not None:
+        now = now.astimezone(last_used.tzinfo)
+    return now - last_used >= LAST_USED_WRITE_INTERVAL
+
+
 async def validate_api_token_for_auth(
     token: str,
     db_session: AsyncSession,
 ) -> Optional[APIToken]:
     """
     Validate an API token for authentication purposes.
-    Updates last_used_at on successful validation.
+    Throttles usage timestamps and immediately upgrades legacy credential hashes.
 
     Args:
         token: The full token string (lh_...)
@@ -628,16 +641,28 @@ async def validate_api_token_for_auth(
     if not await _api_token_is_live(api_token, db_session):
         return None
 
-    # Update last_used_at and opportunistically upgrade legacy hashes.
     try:
-        api_token.last_used_at = str(datetime.now())
-        if security_token_needs_rehash(api_token.token_hash):
-            api_token.token_hash = security_hash_token(token)
-        db_session.add(api_token)
-        await db_session.commit()
-        await db_session.refresh(api_token)
+        now = datetime.now()
+        rehash = security_token_needs_rehash(api_token.token_hash)
+        if rehash or _last_used_write_due(api_token.last_used_at, now):
+            statement = update(APIToken).where(
+                APIToken.id == api_token.id,
+                APIToken.is_active.is_(True),
+                APIToken.token_hash == api_token.token_hash,
+            )
+            if rehash:
+                statement = statement.values(token_hash=security_hash_token(token))
+            else:
+                # Concurrent validations can read the same stale row. Only one
+                # may replace the timestamp they observed.
+                statement = statement.where(APIToken.last_used_at == api_token.last_used_at)
+            await db_session.execute(
+                statement.values(last_used_at=str(now)).execution_options(synchronize_session=False)
+            )
+            await db_session.commit()
+            await db_session.refresh(api_token)
     except Exception:
-        # Don't fail validation just because we couldn't update last_used_at
+        # Don't fail validation just because we couldn't record routine usage.
         pass
 
     return await _with_creator_capped_rights(api_token, db_session)

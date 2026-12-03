@@ -1,6 +1,7 @@
 """Tests for src/services/api_tokens/api_tokens.py."""
 
 from datetime import datetime, timedelta, timezone
+from hashlib import sha256
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -469,6 +470,27 @@ class TestValidateApiTokenForAuth:
 
         assert valid_result is valid
         assert valid_result.last_used_at is not None
+
+    @pytest.mark.asyncio
+    async def test_token_usage_writes_are_throttled_without_delaying_legacy_rehash(self, db, org, admin_user):
+        raw_token = "lh_usage_test_fixture"
+        row = await _make_token(
+            db, org, token_prefix=raw_token[:12],
+            token_hash=sha256(raw_token.encode()).hexdigest(),
+            last_used_at=datetime.now(timezone.utc).isoformat(),
+        )
+        # A recent usage timestamp must not suppress a legacy hash upgrade.
+        with patch.object(db, "commit", wraps=db.commit) as commit:
+            assert await validate_api_token_for_auth(raw_token, db) is row
+            assert commit.await_count == 1
+        assert row.token_hash.startswith("$argon2id$")
+        row.last_used_at = (datetime.now(timezone.utc) - timedelta(minutes=5)).isoformat()
+        await db.commit()
+
+        with patch.object(db, "commit", wraps=db.commit) as commit:
+            for _ in range(10):
+                assert await validate_api_token_for_auth(raw_token, db) is row
+            assert commit.await_count == 1
 
 
 class TestUpdateApiTokenRightsObject:
