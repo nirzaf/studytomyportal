@@ -2329,7 +2329,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Download an equivalent-fractions animation project for a private draft */
+        /** Download or render an equivalent-fractions animation project for a private draft */
         post: operations["download_equivalent_fractions_project_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__lessons__lesson_uuid__media_templates_equivalent_fractions_post"];
         delete?: never;
         options?: never;
@@ -17081,6 +17081,11 @@ export interface components {
              * @default false
              */
             media_templates_available?: boolean;
+            /**
+             * Media Render Available
+             * @default false
+             */
+            media_render_available?: boolean;
         };
         /** EditorBootstrapResponse */
         EditorBootstrapResponse: {
@@ -31332,7 +31337,9 @@ export interface operations {
     };
     download_equivalent_fractions_project_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__lessons__lesson_uuid__media_templates_equivalent_fractions_post: {
         parameters: {
-            query?: never;
+            query?: {
+                render?: boolean;
+            };
             header?: never;
             path: {
                 org_uuid: string;

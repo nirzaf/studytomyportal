@@ -25,13 +25,15 @@ test('an animation download uses the draft revision and never downloads a confli
   const fetch = spyOn(globalThis, 'fetch')
     .mockResolvedValueOnce(Response.json({}, { status: 409 }))
     .mockResolvedValueOnce(new Response('fixture zip', { headers: { 'Content-Type': 'application/zip' } }))
+    .mockResolvedValueOnce(Response.json({}, { status: 429 }))
+    .mockResolvedValueOnce(new Response('rendered zip', { headers: { 'Content-Type': 'application/zip' } }))
   const download = spyOn(dom.HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
   const click = (label) => [...dom.document.querySelectorAll('button')].find(item => item.textContent === label).click()
   try {
     await act(async () => root.render(React.createElement(I18nextProvider, { i18n },
       React.createElement(EquivalentFractionsProject, {
         orgUuid: 'org_fixture', courseUuid: 'course_fixture', activityUuid: 'activity_fixture',
-        token: 'fixture-token', version: 5,
+        token: 'fixture-token', version: 5, renderAvailable: true,
       }),
     )))
     await act(async () => click('Fraction animation'))
@@ -45,6 +47,12 @@ test('an animation download uses the draft revision and never downloads a confli
     await act(async () => click('Download project'))
     expect(download).toHaveBeenCalledTimes(1)
     expect(dom.document.querySelector('[role=status]').textContent).toBe('Project download started.')
+    await act(async () => click('Render video'))
+    expect(fetch.mock.calls[2][0]).toEndWith('/media-templates/equivalent-fractions?render=true')
+    expect(dom.document.querySelector('[role=alert]').textContent).toContain('already rendering')
+    expect(download).toHaveBeenCalledTimes(1)
+    await act(async () => click('Render video'))
+    expect(download).toHaveBeenCalledTimes(2)
   } finally {
     await act(async () => root.unmount())
     fetch.mockRestore()

@@ -578,6 +578,7 @@ function Editor(props: EditorProps) {
                   activityUuid={props.activity.activity_uuid}
                   version={props.localVersion}
                   token={sourceToken}
+                  renderAvailable={props.course.media_render_available}
                 />
               )}
               {props.course.grounded_sources_available && sourceToken && !hasUnsavedChanges && (

@@ -27,6 +27,8 @@ from src.services.studytomy.media_templates import (
     media_templates_enabled,
 )
 
+from src.services.studytomy.media_templates.render import render_fraction_project
+
 router = APIRouter(route_class=PrivateStudytomyRoute)
 _LESSON = "/orgs/{org_uuid}/courses/{course_uuid}/lessons/{lesson_uuid}"
 
@@ -37,7 +39,7 @@ class EquivalentFractionsDownload(EquivalentFractionsParameters):
 
 @router.post(
     _LESSON + "/media-templates/equivalent-fractions",
-    summary="Download an equivalent-fractions animation project for a private draft",
+    summary="Download or render an equivalent-fractions animation project for a private draft",
     response_class=Response,
     responses={200: {"content": {"application/zip": {}}}},
 )
@@ -46,6 +48,7 @@ async def download_equivalent_fractions_project(
     command: EquivalentFractionsDownload,
     actor: Annotated[PublicUser, Depends(get_authenticated_non_api_token_user)],
     db: Annotated[AsyncSession, Depends(get_db_session)],
+    render: bool = False,
 ) -> Response:
     if not media_templates_enabled():
         raise HTTPException(404, "Educational media templates are unavailable.")
@@ -59,14 +62,29 @@ async def download_equivalent_fractions_project(
         numerator=command.numerator, denominator=command.denominator, scale=command.scale,
     )
     await db.rollback()
+    project = build_equivalent_fractions_project(
+        parameters, activity_uuid=activity_uuid, activity_version=activity_version,
+    )
+    filename = "equivalent-fractions.zip"
+    if render:
+        project = await render_fraction_project(project)
+        # Membership roles are memoized per session, including across rollbacks.
+        # Start a new session so revocation during rendering is observed.
+        async with AsyncSession(bind=db.bind) as fresh_db:
+            _, current = await authorize_draft_material_lesson(
+                fresh_db, request, actor, org_uuid, course_uuid, lesson_uuid, fresh_permissions=True,
+            )
+            if (
+                current.current_version != activity_version
+                or current.activity_sub_type != ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE
+            ):
+                raise HTTPException(409, "This lesson changed during rendering. Reload the editor and try again.")
+        filename = "equivalent-fractions-render.zip"
     return Response(
-        build_equivalent_fractions_project(
-            parameters, activity_uuid=activity_uuid, activity_version=activity_version,
-        ),
-        media_type="application/zip",
+        project, media_type="application/zip",
         headers={
             **PRIVATE_HEADERS,
-            "Content-Disposition": 'attachment; filename="equivalent-fractions.zip"',
+            "Content-Disposition": f'attachment; filename="{filename}"',
             "X-Content-Type-Options": "nosniff",
         },
     )

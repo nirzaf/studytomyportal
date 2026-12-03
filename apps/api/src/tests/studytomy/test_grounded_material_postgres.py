@@ -182,6 +182,59 @@ async def test_upload_retains_one_private_source_version(postgres_session_factor
             assert manifest["review_state"] == "teacher_review_required"
             assert manifest["parameters"] == numbers
 
+        from src.routers.studytomy import grounding as grounding_router
+
+        command = {**numbers, "expected_current_version": lesson.current_version}
+        monkeypatch.delenv("LEARNHOUSE_STUDYTOMY_HYPERFRAMES_EXECUTABLE", raising=False)
+        assert (await client.post(template, params={"render": True}, json=command)).status_code == 503
+
+        async def observe_renderer(project):
+            assert postgres_session_factory.kw["bind"].pool.checkedout() == 0
+            with ZipFile(BytesIO(project)) as archive:
+                assert "index.html" in archive.namelist()
+            return project
+
+        renderer = AsyncMock(side_effect=observe_renderer)
+        with monkeypatch.context() as render_fixture:
+            render_fixture.setattr(grounding_router, "render_fraction_project", renderer)
+            result = await client.post(template, params={"render": True}, json=command)
+            assert result.status_code == 200
+            assert "equivalent-fractions-render.zip" in result.headers["content-disposition"]
+
+            async def revise_while_rendering(project):
+                async with postgres_session_factory() as concurrent:
+                    await concurrent.execute(update(Activity).where(Activity.id == lesson.id).values(
+                        current_version=lesson.current_version + 1,
+                    ))
+                    await concurrent.commit()
+                return project
+
+            renderer.side_effect = revise_while_rendering
+            result = await client.post(template, params={"render": True}, json=command)
+            assert result.status_code == 409
+
+            async with postgres_session_factory() as reset:
+                await reset.execute(update(Activity).where(Activity.id == lesson.id).values(
+                    current_version=lesson.current_version,
+                ))
+                await reset.commit()
+
+            role_statement = update(UserOrganization).where(
+                UserOrganization.org_id == org.id, UserOrganization.user_id == teacher.id,
+            )
+
+            async def revoke_during_render(project):
+                async with postgres_session_factory() as concurrent:
+                    await concurrent.execute(role_statement.values(role_id=membership[1].id))
+                    await concurrent.commit()
+                return project
+
+            renderer.side_effect = revoke_during_render
+            assert (await client.post(template, params={"render": True}, json=command)).status_code == 403
+            async with postgres_session_factory() as reset:
+                await reset.execute(role_statement.values(role_id=membership[0].id))
+                await reset.commit()
+
         unsupported = await client.post(path, files={"file": ("source.txt", b"source", "text/plain")})
         assert unsupported.status_code == 415
 

@@ -13,6 +13,7 @@ type ProjectScope = {
   activityUuid: string
   version: number
   token: string
+  renderAvailable?: boolean
 }
 
 const fields = [
@@ -31,16 +32,16 @@ export default function EquivalentFractionsProject(props: ProjectScope) {
       </DialogTrigger>
       <DialogContent>
         <DialogTitle>{t('editor.fraction_project.title')}</DialogTitle>
-        <DialogDescription>{t('editor.fraction_project.description')}</DialogDescription>
+        <DialogDescription>{t(props.renderAvailable ? 'editor.fraction_project.render_description' : 'editor.fraction_project.description')}</DialogDescription>
         {open && <ProjectDownloadForm {...props} />}
       </DialogContent>
     </Dialog>
   )
 }
 
-function ProjectDownloadForm({ orgUuid, courseUuid, activityUuid, version, token }: ProjectScope) {
+function ProjectDownloadForm({ orgUuid, courseUuid, activityUuid, version, token, renderAvailable }: ProjectScope) {
   const { t } = useTranslation()
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState<'render' | 'project'>()
   const [error, setError] = useState<string>()
   const [downloaded, setDownloaded] = useState(false)
   const pending = useRef<AbortController | null>(null)
@@ -55,6 +56,7 @@ function ProjectDownloadForm({ orgUuid, courseUuid, activityUuid, version, token
     if (pending.current) return
     setError(undefined)
     setDownloaded(false)
+    const render = renderAvailable && (event.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'render'
     const form = new FormData(event.currentTarget)
     const numerator = Number(form.get('numerator'))
     const denominator = Number(form.get('denominator'))
@@ -65,17 +67,18 @@ function ProjectDownloadForm({ orgUuid, courseUuid, activityUuid, version, token
     }
     const controller = new AbortController()
     pending.current = controller
-    setBusy(true)
+    setBusy(render ? 'render' : 'project')
 
     try {
       const route = `studytomy/orgs/${encodeURIComponent(orgUuid)}/courses/${encodeURIComponent(courseUuid)}/lessons/${encodeURIComponent(activityUuid)}/media-templates/equivalent-fractions`
-      const response = await secureFetch(getAPIUrl() + route, {
+      const response = await secureFetch(getAPIUrl() + route + (render ? '?render=true' : ''), {
         ...RequestBodyWithAuthHeader('POST', {
           numerator, denominator, scale, expected_current_version: version,
         }, null, token),
         redirect: 'error',
         signal: controller.signal,
       })
+      if (response.status === 429) throw new Error(t('editor.fraction_project.render_busy'))
       if (response.status === 409) throw new Error(t('editor.fraction_project.stale'))
       if (!response.ok || response.headers.get('content-type')?.split(';')[0] !== 'application/zip') {
         throw new Error(t('editor.fraction_project.unavailable'))
@@ -86,7 +89,7 @@ function ProjectDownloadForm({ orgUuid, courseUuid, activityUuid, version, token
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
-      link.download = 'equivalent-fractions.zip'
+      link.download = render ? 'equivalent-fractions-render.zip' : 'equivalent-fractions.zip'
       link.click()
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
       setDownloaded(true)
@@ -97,14 +100,14 @@ function ProjectDownloadForm({ orgUuid, courseUuid, activityUuid, version, token
     } finally {
       if (pending.current === controller) {
         pending.current = null
-        setBusy(false)
+        setBusy(undefined)
       }
     }
   }
 
   return (
     <form onSubmit={download} className="space-y-4">
-      <fieldset disabled={busy} className="grid grid-cols-3 gap-3">
+      <fieldset disabled={!!busy} className="grid grid-cols-3 gap-3">
         {fields.map(({ name, min, max, initial }) => (
           <label key={name} className="space-y-1 text-sm">
             <span>{t(`editor.fraction_project.${name}`)}</span>
@@ -115,9 +118,16 @@ function ProjectDownloadForm({ orgUuid, courseUuid, activityUuid, version, token
       </fieldset>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {downloaded && <p role="status" className="text-sm">{t('editor.fraction_project.downloaded')}</p>}
-      <Button type="submit" disabled={busy}>
-        {t(busy ? 'editor.fraction_project.preparing' : 'editor.fraction_project.download')}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" variant={renderAvailable ? 'outline' : 'default'} disabled={!!busy}>
+          {t(busy === 'project' ? 'editor.fraction_project.preparing' : 'editor.fraction_project.download')}
+        </Button>
+        {renderAvailable && (
+          <Button type="submit" value="render" disabled={!!busy}>
+            {t(busy === 'render' ? 'editor.fraction_project.rendering' : 'editor.fraction_project.render')}
+          </Button>
+        )}
+      </div>
     </form>
   )
 }

@@ -9638,7 +9638,7 @@
         "tags": [
           "studytomy-grounding"
         ],
-        "summary": "Download an equivalent-fractions animation project for a private draft",
+        "summary": "Download or render an equivalent-fractions animation project for a private draft",
         "operationId": "download_equivalent_fractions_project_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__lessons__lesson_uuid__media_templates_equivalent_fractions_post",
         "parameters": [
           {
@@ -9666,6 +9666,16 @@
             "schema": {
               "type": "string",
               "title": "Lesson Uuid"
+            }
+          },
+          {
+            "name": "render",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Render"
             }
           }
         ],
@@ -58601,6 +58611,11 @@
           "media_templates_available": {
             "type": "boolean",
             "title": "Media Templates Available",
+            "default": false
+          },
+          "media_render_available": {
+            "type": "boolean",
+            "title": "Media Render Available",
             "default": false
           }
         },
