@@ -183,3 +183,9 @@ For portability, capture a consistent logical PostgreSQL dump, the private conte
 Apply revision `d9f74c2a81e6` only through the approved migration process after verifying the target database backup, `pgvector` extension/version, storage configuration and learner/policy gates. The revision creates four new tables and provenance triggers. Its downgrade drops those tables, indexes and triggers; it does not delete private PDF objects. Before any approved rollback, stop consumers, take a database/storage backup, preserve audit/rights records under D-13, then remove retained private files only through the separately approved retention process.
 
 Focused checks cover PDFs, package validation, citations, coverage and PostgreSQL retrieval isolation. PostgreSQL test fixtures require an explicitly configured loopback database ending `_test`. Keep the dedicated authoring database outside the test runner. Real rights decisions, internal release approval and deployment remain separate operations.
+
+### Local corpus checkpoint
+
+The strict local authoring audit on 3 December 2026 reconciled all 77 supplied PDFs and 7,902 physical pages with the sealed archives and the private PostgreSQL catalog. It recorded 12,892 vectors at 768 dimensions and checked 14,999 private files. The packages contain 501 OCR pages and 64 pages flagged for source review. All 77 source versions were pending review with unverified rights at that checkpoint.
+
+A separate encrypted checkpoint rehearsal verified the restored database, exact vector bytes, private asset hashes, sample retrieval order and a retrieved figure. The rehearsal reused the stored vectors. These checks cover private authoring and recovery. Learner access requires verified rights, independent educator approval, published curriculum and applicable disclosure permissions.
