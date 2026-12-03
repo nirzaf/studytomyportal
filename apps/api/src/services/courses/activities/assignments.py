@@ -55,6 +55,7 @@ from src.security.features_utils.usage import (
     decrease_feature_usage,
     increase_feature_usage,
 )
+from src.security.auth import resolve_acting_user_id
 from src.security.submission_file_access import submission_files_belong_to
 from src.security.rbac import (
     authorization_verify_based_on_roles,
@@ -76,6 +77,7 @@ from src.services.courses.activities.quiz_modes import (
     resolve_response_type,
     score_question,
 )
+from src.services.studytomy.idempotency import claim_idempotency, complete_idempotency
 from src.services.trail.trail import check_trail_presence
 from src.services.courses.certifications import (
     check_course_completion_and_create_certificate,
@@ -1641,6 +1643,7 @@ async def create_assignment_task(
     current_user: PublicUser | AnonymousUser | APITokenUser,
     db_session: AsyncSession,
     *,
+    idempotency_key: str | None = None,
     before_commit: Callable[[AssignmentTask], Awaitable[None]] | None = None,
 ):
     # Check if assignment exists
@@ -1665,6 +1668,27 @@ async def create_assignment_task(
 
     # RBAC check
     await authorize_assignment_access(request, db_session, current_user, course.course_uuid, AccessAction.CREATE)
+
+    idempotency = None
+    if idempotency_key is not None:
+        idempotency = {
+            "org_id": course.org_id,
+            "actor_user_id": resolve_acting_user_id(current_user),
+            "operation": "assignment_task.create",
+            "idempotency_key": idempotency_key,
+        }
+        replay = await claim_idempotency(
+            db_session, **idempotency,
+            request_payload={"assignment_uuid": assignment_uuid, "task": assignment_task_object.model_dump(mode="json")},
+        )
+        if replay is not None:
+            task = (await db_session.execute(select(AssignmentTask).where(
+                AssignmentTask.assignment_id == assignment.id,
+                AssignmentTask.assignment_task_uuid == replay.resource_uuid,
+            ))).scalars().first()
+            if task is None:
+                raise HTTPException(status_code=404, detail="The previously saved task no longer exists")
+            return AssignmentTaskRead.model_validate(task)
 
     # Create Assignment Task
     assignment_task = AssignmentTask(**assignment_task_object.model_dump())
@@ -1692,6 +1716,11 @@ async def create_assignment_task(
     if before_commit is not None:
         await db_session.flush()
         await before_commit(assignment_task)
+    if idempotency is not None:
+        await complete_idempotency(
+            db_session, **idempotency, resource_kind="assignment_task",
+            resource_uuid=assignment_task.assignment_task_uuid, response_status=200,
+        )
     await db_session.commit()
     await db_session.refresh(assignment_task)
     index_activity(assignment_task.activity_id)

@@ -499,3 +499,11 @@ Chromium exercised the production build from `816da7779` at a 390 × 844 viewpor
 ### Assignment draft history browser acceptance
 
 Chromium verified the current-course assignment history and task insertion on the `816da7779` production build with an authenticated synthetic instructor. The instructor owned two courses and had saved generation records in both. The History tab sent the current course UUID to the real FastAPI history endpoint, which returned only that course's draft from PostgreSQL. Opening the draft left the assignment unchanged. The instructor explicitly added the reviewed task, the real create-task request returned HTTP 200, and the task survived reload alongside the original task. The browser used loopback services and seeded results, so the run made no external model request.
+
+### Assignment task save recovery
+
+The native create-task endpoint accepts an optional idempotency key. It checks current course authorization before claiming or replaying the key and commits the task and the existing Studytomy idempotency record together. The record holds the task reference and a request fingerprint. Reusing a key for a changed payload returns HTTP 409. Clients that omit the header keep the existing behavior. No migration is required.
+
+The AI assignment preview assigns a separate key to each task, drops confirmed successes from the retry list, and retains an unchanged payload for any save whose outcome could not be confirmed. Retry protection in the editor applies while the same preview is open. Reopening a saved draft starts a new insertion. Chromium with a synthetic instructor and disposable PostgreSQL verified that simultaneous equal-key requests returned the same task, a changed payload returned 409, and retrying after an intentionally dropped committed response saved no duplicate. The previously confirmed task was not posted again.
+
+The API selection passed 216 tests plus the separately run replay and authorization regression. All 848 web tests, the production build, TypeScript and ten route budgets passed. Dashboard home moved from 823.13 to 823.23 KiB gzip against its 863 KiB budget.

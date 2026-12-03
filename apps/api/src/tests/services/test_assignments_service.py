@@ -516,6 +516,36 @@ class TestCreateAssignmentTask:
         assert result.title == "New Task"
 
 
+    async def test_task_create_replays_only_the_same_request_after_authorization(
+        self, mock_request, db, assignment, admin_user
+    ):
+        obj = AssignmentTaskCreate(
+            title="Retryable task", description="", hint="",
+            assignment_type=AssignmentTaskTypeEnum.SHORT_ANSWER,
+            contents={"prompt": "Name the sample."},
+        )
+        assignment_uuid = assignment.assignment_uuid
+        key = str(uuid4())
+
+        async def save(payload):
+            return await create_assignment_task(
+                mock_request, assignment_uuid, payload, admin_user, db, idempotency_key=key,
+            )
+
+        with patch(_PATCH_RBAC, new_callable=AsyncMock):
+            initial = await save(obj)
+            replayed = await save(obj)
+            with pytest.raises(HTTPException) as conflict:
+                await save(obj.model_copy(update={"title": "Different title"}))
+
+        assert replayed == initial
+        assert conflict.value.status_code == 409
+        with patch(_PATCH_RBAC, side_effect=HTTPException(status_code=403)):
+            with pytest.raises(HTTPException) as denied:
+                await save(obj)
+        assert denied.value.status_code == 403
+
+
 # ---------------------------------------------------------------------------
 # read_assignment_tasks
 # ---------------------------------------------------------------------------

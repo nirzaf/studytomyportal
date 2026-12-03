@@ -102,14 +102,17 @@ export async function deleteAssignmentUsingActivityUUID(
 export async function createAssignmentTask(
   body: any,
   assignmentUUID: string,
-  access_token: string
+  access_token: string,
+  idempotencyKey?: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}assignments/${assignmentUUID}/tasks`,
-    RequestBodyWithAuthHeader('POST', body, null, access_token)
-  )
-  const res = await getResponseMetadata(result)
-  return res
+  const request = RequestBodyWithAuthHeader('POST', body, null, access_token)
+  if (idempotencyKey) {
+    const headers = new Headers(request.headers)
+    headers.set('Idempotency-Key', idempotencyKey)
+    request.headers = headers
+  }
+  const result = await fetch(`${getAPIUrl()}assignments/${assignmentUUID}/tasks`, request)
+  return getResponseMetadata(result)
 }
 
 export async function getAssignmentTask(

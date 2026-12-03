@@ -4539,6 +4539,7 @@
           "save_failed_count_one": "{{count}} task could not be saved.",
           "save_failed_count_other": "{{count}} tasks could not be saved.",
           "save_failed_some": "Some tasks could not be saved.",
+          "save_unconfirmed": "Some saves could not be confirmed. Retry Add to assignment to check or finish those saves without adding duplicates.",
           "prompt_placeholder": "e.g. Create tasks that test understanding of the key concepts in this course's second chapter.",
           "regenerate": "Regenerate",
           "generate": "Generate",
