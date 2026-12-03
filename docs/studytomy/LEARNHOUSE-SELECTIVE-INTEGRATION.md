@@ -387,3 +387,9 @@ The upload endpoint allocates a unique private file reference, checks author acc
 The endpoint releases its transaction before deleting a rejected or duplicate staged file. If cancellation interrupts the write, the synchronous storage worker settles before cleanup starts. If the database commit acknowledgment is lost, the private file is retained because the version may already reference it. An unreconciled private file may require operational cleanup after an ambiguous commit or a failed storage deletion.
 
 On disposable PostgreSQL 19 with pgvector 0.8.7, the upload held zero connections during the PDF write and cleanup. Two concurrent identical uploads produced one committed version and removed only the losing file. The tests also covered rejected writes, authorization failure before and after storage, and cancellation. All 57 syllabus tests passed, along with scoped lint and diff checks. Revert the upload adaptation commit to restore the previous sequence. Existing storage references and schema remain compatible.
+
+### Upload recovery and lesson creation checks
+
+The upload route regression commits a synthetic PDF version on PostgreSQL, simulates a lost acknowledgment and retries the same request. The retry returns the existing version with its private PDF intact. The simultaneous duplicate case also runs through the upload route. Both cases passed.
+
+Activity creation applies the same chart and expandable-section validation as activity updates, after course authorization and before persistence or indexing. Targeted regression tests rejected malformed chart and disclosure blocks with HTTP 422 and verified that neither activity rows nor indexing jobs were created. The activity and HTML importer selection passed all 164 tests. The existing lesson JSON structure and API response contracts are used by both routes.

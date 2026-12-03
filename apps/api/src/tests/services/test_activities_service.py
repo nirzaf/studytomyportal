@@ -5,8 +5,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
+from sqlmodel import select
 
-from src.db.courses.activities import ActivityCreate, ActivityRead, ActivityTypeEnum, ActivitySubTypeEnum, ActivityUpdate
+from src.db.courses.activities import Activity, ActivityCreate, ActivityRead, ActivityTypeEnum, ActivitySubTypeEnum, ActivityUpdate
 from src.db.organizations import OrganizationRead
 from src.db.resource_authors import (
     ResourceAuthor,
@@ -83,6 +84,37 @@ class TestCreateActivity:
 
         assert isinstance(result, ActivityRead)
         assert result.name == "New Activity"
+
+
+    @pytest.mark.parametrize("block", [
+        {"type": "chart", "attrs": {"title": "Incomplete chart"}},
+        {"type": "toggleBlock", "attrs": {"summary": "Empty worked example"}, "content": []},
+    ])
+    async def test_rejects_invalid_blocks_before_creating_activity(
+        self, mock_request, db, org, course, chapter, admin_user, block,
+    ):
+        command = ActivityCreate(
+            name="Invalid lesson",
+            activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
+            activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE,
+            chapter_id=chapter.id,
+            course_id=course.id,
+            org_id=org.id,
+            content={"type": "doc", "content": [block]},
+        )
+        with patch(
+            "src.services.courses.activities.activities.check_resource_access",
+            new_callable=AsyncMock,
+        ) as authorize, patch("src.services.courses.activities.activities.index_activity") as index:
+            with pytest.raises(HTTPException) as failure:
+                await create_activity(mock_request, command, admin_user, db)
+        assert failure.value.status_code == 422
+        authorize.assert_awaited_once()
+        index.assert_not_called()
+        records = await db.execute(select(Activity.id).where(
+            Activity.course_id == course.id, Activity.name == command.name,
+        ))
+        assert records.first() is None
 
 
 class TestGetEditorBootstrap:

@@ -35,6 +35,8 @@ from src.services.courses.activities.versioning import (
     dispatch_activity_version_created,
     stage_activity_version,
 )
+from src.services.courses.activities.chart_data import document_chart_problem
+from src.services.courses.activities.toggle_data import document_toggle_problem
 from src.services.courses.activities.utils import track_activity_created
 from src.services.courses.activities.dynamic_content import (
     conditional_blocks,
@@ -62,6 +64,12 @@ logger = logging.getLogger(__name__)
 ####################################################
 # CRUD
 ####################################################
+
+
+def _validate_activity_blocks(content: dict | None) -> None:
+    if isinstance(content, dict):
+        if problem := document_chart_problem(content) or document_toggle_problem(content):
+            raise HTTPException(422, problem)
 
 
 async def create_activity(
@@ -99,6 +107,8 @@ async def create_activity(
         not course.studytomy_managed or course.public or course.published or activity_object.published
     ):
         raise HTTPException(409, "The activity must remain a private draft.")
+
+    _validate_activity_blocks(activity_object.content)
 
     # Create Activity
     activity = Activity(**activity_object.model_dump())
@@ -557,12 +567,7 @@ async def update_activity(
         update_data["extra_metadata"] = invalidate_replaced_video_captions(
             update_data.get("extra_metadata", activity.extra_metadata)
         )
-    if isinstance(content, dict):
-        from src.services.courses.activities.chart_data import document_chart_problem
-        from src.services.courses.activities.toggle_data import document_toggle_problem
-
-        if problem := document_chart_problem(content) or document_toggle_problem(content):
-            raise HTTPException(422, problem)
+    _validate_activity_blocks(content)
     if isinstance(content, dict) and "virtual_lab" in content:
         from src.services.studytomy.virtual_labs import validate_governed_virtual_lab_content
 
