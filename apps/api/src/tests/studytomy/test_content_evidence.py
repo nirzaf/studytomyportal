@@ -516,6 +516,14 @@ async def test_private_course_evidence_is_scoped_replayable_and_revision_bound(
         captions.parent.mkdir(parents=True)
         video.write_bytes(video_bytes)
         captions.write_bytes(caption_bytes)
+        if generated:
+            poster_ref = f"{video_ref.rsplit('/', 1)[0]}/equivalent-fractions-thumb.png"
+            poster_bytes = bytes.fromhex(
+                "89504e470d0a1a0a0000000d4948445200000001000000010804000000b51c0c02"
+                "0000000b4944415478da6364f80f00010501012718e3660000000049454e44ae426082"
+            )
+            poster_file = content_root / "orgs" / org_uuid / poster_ref
+            poster_file.write_bytes(poster_bytes)
         await db.commit()
         for _ in range(2):
             designated = await client.put(managed_draft)
@@ -690,6 +698,12 @@ async def test_private_course_evidence_is_scoped_replayable_and_revision_bound(
         assert changed_captions.status_code == 409
         assert changed_captions.json()["detail"]["code"] == "REVIEW_MEDIA_CHANGED"
         captions.write_bytes(caption_bytes)
+        if generated:
+            poster_file.write_bytes(poster_bytes + b"changed")
+            changed_poster = await client.post(preflight_path)
+            assert changed_poster.status_code == 409
+            assert changed_poster.json()["detail"]["code"] == "REVIEW_MEDIA_CHANGED"
+            poster_file.write_bytes(poster_bytes)
         preflight = await client.post(preflight_path)
         assert preflight.status_code == 200, preflight.text
         assert preflight.json() == {"review_uuid": approved.json()["uuid"], "revision_sha256": revision}
@@ -713,6 +727,9 @@ async def test_private_course_evidence_is_scoped_replayable_and_revision_bound(
         assert retained.snapshot["syllabus_citations"] == [citation]
         assert retained.media_manifest[video_ref]["sha256"] == hashlib.sha256(video_bytes).hexdigest()
         assert retained.media_manifest[caption_ref]["sha256"] == hashlib.sha256(caption_bytes).hexdigest()
+        if generated:
+            assert retained.media_manifest[poster_ref]["sha256"] == hashlib.sha256(poster_bytes).hexdigest()
+            assert retained.media_manifest[poster_ref]["media_type"] == "image/png"
         await db.refresh(org)
         retained_snapshot = retained.snapshot
         activity_uuid = citation["activity_uuids"][0]
@@ -859,13 +876,20 @@ async def test_private_course_evidence_is_scoped_replayable_and_revision_bound(
     assert decision.uuid == approved.json()["uuid"]
     assert decision.owner_user_id == assigner_id
     assert decision.reviewer_user_id == actor_id
-    assert decision.media_manifest == {
+    expected_manifest = {
         thumbnail_ref: {"sha256": hashlib.sha256(PDF).hexdigest(), "size_bytes": len(PDF)},
         video_ref: {"sha256": hashlib.sha256(video_bytes).hexdigest(), "size_bytes": len(video_bytes),
                     "media_type": "video/mp4"},
         caption_ref: {"sha256": hashlib.sha256(caption_bytes).hexdigest(), "size_bytes": len(caption_bytes),
                       "media_type": "text/vtt"},
     }
+    if generated:
+        expected_manifest[poster_ref] = {
+            "sha256": hashlib.sha256(poster_bytes).hexdigest(),
+            "size_bytes": len(poster_bytes),
+            "media_type": "image/png",
+        }
+    assert decision.media_manifest == expected_manifest
     release = (await db.execute(select(StudyCourseRelease))).scalar_one()
     assert release.uuid == released.json()["uuid"] and release.review_id == decision.id
     assert canonical_request_hash(release.snapshot) == release.snapshot_sha256
@@ -887,7 +911,10 @@ async def test_private_course_evidence_is_scoped_replayable_and_revision_bound(
         content_root / "orgs" / org_uuid / item["storage_reference"]
         for item in release.media_manifest.values()
     }
-    assert {file.read_bytes() for file in retained_paths} == {PDF, video_bytes, caption_bytes}
+    expected_bytes = {PDF, video_bytes, caption_bytes}
+    if generated:
+        expected_bytes.add(poster_bytes)
+    assert {file.read_bytes() for file in retained_paths} == expected_bytes
     assert set((content_root / "orgs" / org_uuid / "studytomy" / "releases").rglob("*.bin")) == retained_paths
     await db.refresh(course)
     assert course.published is False and course.public is False
