@@ -566,3 +566,9 @@ Chromium verified the same saved lesson in the course reader and a real anonymou
 Chromium exercised a synthetic lesson against local Next.js, FastAPI, PostgreSQL and Redis at product revision `c1bd866e0`. An administrator uploaded a gallery image and both comparison images in the lesson editor. After saving, all three distinct hosted images decoded in the course reader and in the anonymous embed. Each embed image URL returned HTTP 200, and the comparison slider responded to the right arrow key.
 
 The administrator then locked the lesson through the activity API. A fresh anonymous context received HTTP 403 when requesting each of the same three image URLs directly. This verifies denial for new anonymous requests after the lock takes effect. The check used local media storage and synthetic image files.
+
+## Integration security and recovery checkpoint
+
+At revision `0f2e0bd29`, Gitleaks 8.30.1 completed a redacted scan of the tracked source archive and the integration commits since the merge base. Both commands exited successfully with no diagnostics. The scan scope was the integration history and tracked source at that revision. Dependency advisories and the repository-wide history workflow require separate evidence.
+
+The integration diff contains no Alembic migrations. A fresh disposable PostgreSQL 19 database with pgvector 0.8.7 migrated to `2d6a1b7c9e40`. Separately, a custom-format dump of the synthetic browser fixture database restored in a single transaction into a new local database. The source and restored databases matched on PostgreSQL and pgvector versions, Alembic head, 138 activity rows and 64 course rows. The restore exercised the synthetic local fixture and counted those records. Production backup recovery and object-storage restoration remain outside this check.
