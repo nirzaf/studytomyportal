@@ -51,6 +51,26 @@ async def test_private_document_embedding_refuses_a_remote_provider(monkeypatch)
     remote_embedder.assert_not_called()
 
 
+def test_package_mapping_audit_preserves_exact_provenance():
+    from src.services.studytomy.business_events import _safe_state
+
+    state = {
+        "status": "pending_review",
+        "source_mapping_id": 42,
+        "package_candidate_id": "triangle-late-page",
+        "package_fingerprint": "a" * 64,
+    }
+    assert _safe_state(state) == state
+    for invalid in (
+        {"package_candidate_id": "unstructured text"},
+        {"package_fingerprint": "not-a-digest"},
+        {"evidence_quote": "Private text from the source"},
+    ):
+        with pytest.raises(HTTPException) as error:
+            _safe_state(state | invalid)
+        assert error.value.status_code == 422
+
+
 def _fixture(*, change=None, unsafe_member=False, invalid_checksum=False, revision=1, original=None, second_page=None):
     page_count = 2 if second_page is not None else 1
     chapter = Chapter(id="intro", title="Synthetic diagram", first_page=1, last_page=page_count, path="chapters/ch-0001.md")
