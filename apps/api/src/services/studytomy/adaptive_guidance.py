@@ -85,6 +85,7 @@ class TutorOptions(BaseModel):
     practice_attempt_uuid: str | None = None
     remaining_turns: int | None = None
     assistance_status: Literal["available", "reviewed_only", "unavailable", "exhausted"] | None = None
+    resume_session_uuid: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 async def read_tutor_options(
@@ -168,6 +169,7 @@ async def read_tutor_options(
         practice_attempt_uuid=practice_uuid,
         remaining_turns=remaining,
         assistance_status=assistance,
+        resume_session_uuid=await _resumable_session_uuid(db, org.id, activity_uuid, bound),
     )
     if assistance == "available" and bound.context.deepening_allowed:
         options.actions.append("deepen_topic")
@@ -230,6 +232,27 @@ class GuidanceBinding:
     eligibility_id: int
     policy_ids: list[int]
     context: GuidanceContext
+
+
+async def _resumable_session_uuid(
+    db: AsyncSession, org_id: int, activity_uuid: str, bound: GuidanceBinding,
+) -> str | None:
+    session = StudyTutorSession
+    row = (await db.execute(select(session.uuid, session.policy_version_ids).where(
+        session.org_id == org_id,
+        session.learner_profile_id == bound.profile_id,
+        session.curriculum_revision_id == bound.curriculum_id,
+        session.concept_id == bound.concept_id,
+        session.activity_uuid == activity_uuid,
+        session.course_uuid == bound.course_uuid,
+        session.source_release_uuid == bound.course_release_uuid,
+        session.source_binding_digest == bound.source_binding_digest,
+        session.activity_digest == bound.activity_digest,
+        session.practice_attempt_id == bound.practice_id,
+        session.eligibility_decision_id == bound.eligibility_id,
+        session.closed_at.is_(None),
+    ).order_by(session.id.desc()).limit(1))).one_or_none()
+    return row.uuid if row is not None and row.policy_version_ids == bound.policy_ids else None
 
 
 def _lesson_prose(content: dict) -> tuple[str, bool]:

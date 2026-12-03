@@ -15,6 +15,7 @@ type Options = {
   reason: 'assessment_in_progress' | 'guidance_unavailable' | null
   practice_attempt_uuid: string | null
   remaining_turns?: number | null
+  resume_session_uuid?: string
   assistance_status?: 'available' | 'reviewed_only' | 'unavailable' | 'exhausted' | null
 }
 type Session = { uuid: string; activity_uuid: string; version: number; closed_at: string | null }
@@ -127,6 +128,7 @@ function GuidedLesson({ client, activityUuid, options, sessionKey, release, refr
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
   const [missing, setMissing] = useState(false)
+  const [dismissedResumeUuid, setDismissedResumeUuid] = useState<string>()
   const active = useRef<AbortController | null>(null)
 
   useEffect(() => () => {
@@ -231,6 +233,32 @@ function GuidedLesson({ client, activityUuid, options, sessionKey, release, refr
     }, true)
   }
 
+  const resumableSessionUuid = stored?.operation ? undefined
+    : stored?.session.uuid ?? options.resume_session_uuid
+  const canResume = Boolean(resumableSessionUuid && resumableSessionUuid !== dismissedResumeUuid && (!stored || (!turn && stored.session.version > 1)
+    || turn?.state === 'running'))
+
+  async function resume() {
+    if (!resumableSessionUuid) return
+    await execute(async signal => {
+      const receipt = await client<{ session: Session; latest_turn: Turn | null }>(
+        `me/tutor-sessions/${encodeURIComponent(resumableSessionUuid)}/resume`, 'GET', undefined, undefined, signal,
+      ).catch(error => {
+        if (!signal.aborted && error instanceof AdaptiveRequestError && error.status === 404) {
+          setDismissedResumeUuid(resumableSessionUuid)
+          save()
+        }
+        throw error
+      })
+      if (signal.aborted) return
+      if (receipt.session.uuid !== resumableSessionUuid || receipt.session.activity_uuid !== activityUuid) {
+        throw new Error('Mismatched guidance session')
+      }
+      save({ session: receipt.session })
+      setTurn(receipt.latest_turn ?? undefined)
+    }, false)
+  }
+
   async function close() {
     if (!stored) return
     const snapshot = stored.session
@@ -240,6 +268,7 @@ function GuidedLesson({ client, activityUuid, options, sessionKey, release, refr
       if (!signal.aborted) {
         save()
         setTurn(undefined)
+        setDismissedResumeUuid(snapshot.uuid)
         setStatus(t('ai.guided.ended', 'Guidance ended.'))
       }
     }, false)
@@ -283,10 +312,13 @@ function GuidedLesson({ client, activityUuid, options, sessionKey, release, refr
       )}</p>}
     </div>
     <div className="flex flex-wrap gap-2">
-      {!stored && options.actions.length > 0 && <Button className="min-h-11" disabled={busy} onClick={() => void start()}>
+      {!stored && !canResume && options.actions.length > 0 && <Button className="min-h-11" disabled={busy} onClick={() => void start()}>
         {t('ai.guided.start', 'Start guidance')}
       </Button>}
-      {stored && !stored.operation && options.actions.map(action =>
+      {canResume && <Button className="min-h-11" disabled={busy} onClick={() => void resume()}>
+        {t('ai.guided.resume', 'Resume guidance')}
+      </Button>}
+      {stored && !stored.operation && turn?.state !== 'running' && options.actions.map(action =>
         <Button key={action} className="min-h-11 whitespace-normal" disabled={busy} onClick={() => void submit(action)}>
           {labels[action]}
         </Button>)}

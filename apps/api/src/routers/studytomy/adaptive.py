@@ -199,8 +199,10 @@ from src.services.studytomy.adaptive_turns import (
     TutorFeedbackReviewRead,
     TutorTurnCreate,
     TutorTurnRead,
+    TutorSessionResume,
     create_tutor_turn,
     read_tutor_turn,
+    resume_tutor_session,
     review_tutor_feedback,
     submit_tutor_feedback,
 )
@@ -659,6 +661,20 @@ async def api_start_tutor_session(
     body: TutorStart,
 ) -> TutorSessionRead:
     return await start_tutor_session(request, db, org, actor, body)
+
+
+@router.get("/orgs/{org_uuid}/me/tutor-sessions/{session_uuid}/resume")
+async def api_resume_tutor_session(
+    request: Request,
+    response: Response,
+    org: AdaptiveOrg,
+    actor: AdaptiveActor,
+    db: AdaptiveDB,
+    session_uuid: Annotated[str, Path(min_length=1, max_length=64)],
+) -> TutorSessionResume:
+    result = await resume_tutor_session(request, db, org, actor, session_uuid)
+    response.headers["Cache-Control"] = "private, no-store"
+    return result
 
 
 @router.post("/orgs/{org_uuid}/me/tutor-sessions/{session_uuid}/close")

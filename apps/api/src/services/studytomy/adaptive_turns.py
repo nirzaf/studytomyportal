@@ -23,7 +23,13 @@ from src.security.studytomy_access import StudytomyCapabilityName, authorize_stu
 from src.services.ai.llm import AINotConfiguredError
 from src.services.ai.llm.provider import build_model
 from src.services.studytomy.adaptive_diagnostics import _policy_body
-from src.services.studytomy.adaptive_guidance import GuidanceContext, GuidanceProviderMaterials, load_guidance_context
+from src.services.studytomy.adaptive_guidance import (
+    GuidanceContext,
+    GuidanceProviderMaterials,
+    TutorSessionRead,
+    _read as _read_session,
+    load_guidance_context,
+)
 from src.services.studytomy.adaptive_teaching import (
     TeachingResult,
     apply_reviewed_hint,
@@ -60,6 +66,11 @@ class TutorTurnRead(BaseModel):
     state: TurnState
     session_version: int
     result: TeachingResult | None = None
+
+
+class TutorSessionResume(BaseModel):
+    session: TutorSessionRead
+    latest_turn: TutorTurnRead | None = None
 
 
 FeedbackIssue = Literal["inaccurate", "unclear", "unsafe"]
@@ -306,6 +317,22 @@ async def read_tutor_turn(
     if turn is None:
         raise HTTPException(404, "Guidance turn not found.")
     response = _read(turn, context)
+    await db.commit()
+    return response
+
+
+async def resume_tutor_session(
+    request: Request, db: AsyncSession, org: Organization, actor: PublicUser, session_uuid: str,
+) -> TutorSessionResume:
+    session, context = await load_guidance_context(request, db, org, actor, session_uuid)
+    now = datetime.now(UTC)
+    await _turn_policy(db, org, now, release_bound=bool(session.source_binding_digest), use_provider=False)
+    await _maintain_turns(db, org.id, session.learner_profile_id, now)
+    latest = await db.scalar(select(StudyTutorTurn).where(
+        StudyTutorTurn.org_id == org.id,
+        StudyTutorTurn.session_id == session.id,
+    ).order_by(StudyTutorTurn.created_at.desc(), StudyTutorTurn.id.desc()).limit(1))
+    response = TutorSessionResume(session=_read_session(session), latest_turn=_read(latest, context) if latest is not None else None)
     await db.commit()
     return response
 
