@@ -43,11 +43,13 @@ from src.services.studytomy.access_policy import (
     ManagedTextLesson,
     ManagedVirtualLabLesson,
     acknowledge_managed_text_completion,
+    list_managed_lesson_syllabus_citations,
     list_managed_text_lessons,
     list_my_managed_access_history,
     list_my_managed_releases,
     read_managed_access_history,
     read_managed_activity_media,
+    read_managed_lesson_syllabus_page,
     read_managed_linked_assignment,
     read_managed_release_overview,
     read_managed_submission_file_download,
@@ -58,6 +60,7 @@ from src.services.studytomy.access_policy import (
     submit_managed_linked_assignment,
     upload_managed_assignment_task_file,
 )
+from src.services.studytomy.syllabus_library import LearnerSyllabusCitation
 from src.services.utils.upload_content import open_content_stream
 from src.services.studytomy.allocations import (
     AllocationCorrectionCommand,
@@ -411,6 +414,30 @@ async def open_managed_text_lesson(
     await db.commit()
     response.headers["Cache-Control"] = "private, no-store"
     return lesson
+
+
+@router.get("/learning/courses/{course_uuid}/releases/{release_uuid}/lessons/{activity_uuid}/syllabus-citations")
+async def get_managed_lesson_syllabus_citations(
+    org_uuid: str, course_uuid: str, release_uuid: str, activity_uuid: str,
+    response: Response, actor: Purchaser, db: Session,
+) -> list[LearnerSyllabusCitation]:
+    org = await _member_org(org_uuid, actor, db)
+    result = await list_managed_lesson_syllabus_citations(db, org, actor, course_uuid, release_uuid, activity_uuid)
+    response.headers["Cache-Control"] = "private, no-store"
+    return result
+
+
+@router.get("/learning/courses/{course_uuid}/releases/{release_uuid}/lessons/{activity_uuid}/syllabus-citations/{mapping_uuid}/page")
+async def get_managed_lesson_syllabus_page(
+    org_uuid: str, course_uuid: str, release_uuid: str, activity_uuid: str, mapping_uuid: str,
+    actor: Purchaser, db: Session,
+) -> Response:
+    org = await _member_org(org_uuid, actor, db)
+    content = await read_managed_lesson_syllabus_page(db, org, actor, course_uuid, release_uuid, activity_uuid, mapping_uuid)
+    return Response(content, media_type="image/jpeg", headers={
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+    })
 
 
 @router.post("/learning/courses/{course_uuid}/releases/{release_uuid}/lessons/{activity_uuid}/completion")

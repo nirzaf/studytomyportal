@@ -71,6 +71,45 @@ def test_package_mapping_audit_preserves_exact_provenance():
         assert error.value.status_code == 422
 
 
+@pytest.mark.parametrize("read_image", [False, True])
+async def test_managed_syllabus_evidence_checks_lesson_progression_before_reading(monkeypatch, read_image):
+    from src.services.studytomy import access_policy as managed
+
+    org = SimpleNamespace(id=7)
+    actor = SimpleNamespace(id=8)
+    release = SimpleNamespace(snapshot={
+        "activities": [{"activity_uuid": "activity_fixture", "activity_sub_type": "dynamic"}],
+    })
+    policy = SimpleNamespace()
+    monkeypatch.setattr(managed, "lock_organization", AsyncMock(return_value=org))
+    monkeypatch.setattr(managed, "resolve_managed_release_authority", AsyncMock(
+        return_value=SimpleNamespace(release=release, progression_policy=policy),
+    ))
+    monkeypatch.setattr(managed, "_assessed_pass_delivery", AsyncMock(return_value=(False, None)))
+    project_lesson = Mock(side_effect=HTTPException(403, "Lesson locked by progression"))
+    monkeypatch.setattr(managed, "_project_text_lesson", project_lesson)
+    citations = AsyncMock(return_value=[])
+    image = AsyncMock(return_value=b"synthetic image")
+    monkeypatch.setattr(managed, "learner_release_syllabus_citations", citations)
+    monkeypatch.setattr(managed, "read_learner_release_syllabus_page", image)
+
+    args = (None, org, actor, "course_fixture", "release_fixture", "activity_fixture")
+    expected = image if read_image else citations
+    evidence_call = (managed.read_managed_lesson_syllabus_page(*args, "mapping_fixture")
+                     if read_image else managed.list_managed_lesson_syllabus_citations(*args))
+    with pytest.raises(HTTPException, match="Lesson locked by progression"):
+        await evidence_call
+    expected.assert_not_awaited()
+
+    project_lesson.side_effect = None
+    if read_image:
+        assert await managed.read_managed_lesson_syllabus_page(*args, "mapping_fixture") == b"synthetic image"
+        expected.assert_awaited_once_with(None, org, release.snapshot, "activity_fixture", "mapping_fixture")
+    else:
+        assert await managed.list_managed_lesson_syllabus_citations(*args) == []
+        expected.assert_awaited_once_with(None, org, release.snapshot, "activity_fixture")
+
+
 def _fixture(*, change=None, unsafe_member=False, invalid_checksum=False, revision=1, original=None, second_page=None):
     page_count = 2 if second_page is not None else 1
     chapter = Chapter(id="intro", title="Synthetic diagram", first_page=1, last_page=page_count, path="chapters/ch-0001.md")

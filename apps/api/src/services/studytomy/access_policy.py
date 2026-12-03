@@ -23,6 +23,11 @@ from src.db.courses.courses import Course
 from src.db.organizations import Organization
 from src.db.studytomy.access import StudyCourseAccessGrant
 from src.db.studytomy.education import StudyCourseRelease, StudyCourseReview
+from src.services.studytomy.syllabus_library import (
+    LearnerSyllabusCitation,
+    learner_release_syllabus_citations,
+    read_learner_release_syllabus_page,
+)
 from src.db.studytomy.family import StudyLearnerProfile
 from src.db.studytomy.governance import (
     StudyBusinessEvent,
@@ -1192,6 +1197,47 @@ async def read_managed_text_lesson(
             course_completed=prefix in keys,
         )
     return lesson
+
+
+async def _authorized_syllabus_lesson_release(
+    db: AsyncSession, org: Organization, actor: PublicUser, course_uuid: str,
+    release_uuid: str, activity_uuid: str,
+) -> StudyCourseRelease:
+    org = await lock_organization(db, org.id)
+    now = datetime.now(UTC)
+    authority = await resolve_managed_release_authority(db, org, actor, course_uuid, release_uuid, now=now)
+    release, progression = authority.release, authority.progression_policy
+    assessed_pass_verified, _ = await _assessed_pass_delivery(
+        db, release, progression, actor.id, activity_uuid, lock_result=True,
+    )
+    activity = next((row for row in release.snapshot.get("activities", [])
+                     if isinstance(row, dict) and row.get("activity_uuid") == activity_uuid), None)
+    if activity is None:
+        raise _unavailable()
+    if activity.get("activity_sub_type") in _NATIVE_ACTIVITY_MEDIA:
+        policy = (await _current_policies(db, org, (StudyPolicyKey.D_15,), now))[0]
+        _project_authorized_media(
+            release, progression, policy, activity_uuid, None, assessed_pass_verified=assessed_pass_verified,
+        )
+    else:
+        _project_text_lesson(release, progression, activity_uuid, assessed_pass_verified=assessed_pass_verified)
+    return release
+
+
+async def list_managed_lesson_syllabus_citations(
+    db: AsyncSession, org: Organization, actor: PublicUser, course_uuid: str,
+    release_uuid: str, activity_uuid: str,
+) -> list[LearnerSyllabusCitation]:
+    release = await _authorized_syllabus_lesson_release(db, org, actor, course_uuid, release_uuid, activity_uuid)
+    return await learner_release_syllabus_citations(db, org, release.snapshot, activity_uuid)
+
+
+async def read_managed_lesson_syllabus_page(
+    db: AsyncSession, org: Organization, actor: PublicUser, course_uuid: str,
+    release_uuid: str, activity_uuid: str, mapping_uuid: str,
+) -> bytes:
+    release = await _authorized_syllabus_lesson_release(db, org, actor, course_uuid, release_uuid, activity_uuid)
+    return await read_learner_release_syllabus_page(db, org, release.snapshot, activity_uuid, mapping_uuid)
 
 
 async def _authorized_text_lesson(

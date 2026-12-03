@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { Button } from '@components/ui/button'
 import ManagedPdfTopicCheck from '@components/Studytomy/ManagedPdfTopicCheck'
+import SyllabusFigurePreview from '@components/Studytomy/SyllabusFigurePreview'
 import AssessmentIntegrityCases from '@components/Studytomy/AssessmentIntegrityCases'
 import AdaptiveAttemptPanel from '@components/Objects/Activities/AdaptiveAttemptPanel'
 import type { LessonRecommendation } from '@components/Objects/Activities/AdaptiveLessonProgress'
@@ -492,6 +493,8 @@ function LearningView({
           activityUuid={view.lesson.activity_uuid}
           release={adaptiveRelease}
         />}
+        <ManagedSyllabusEvidence key={`${learnerUuid}:${view.release.release_uuid}:${view.lesson.activity_uuid}`}
+          orgUuid={orgUuid} release={view.release} activityUuid={view.lesson.activity_uuid} token={token} />
         {adaptiveRelease && <AdaptiveAttemptPanel orgUuid={orgUuid} activityUuid={view.lesson.activity_uuid}
           release={adaptiveRelease} onOpenRecommendation={openManagedRecommendation} />}
         {view.lesson.completion && (
@@ -520,6 +523,8 @@ function LearningView({
         />
         {view.lesson.format === 'pdf' && <ManagedPdfTopicCheck key={mediaUrl} orgUuid={orgUuid} token={token} learnerUuid={learnerUuid}
           courseUuid={view.release.course_uuid} releaseUuid={view.release.release_uuid} activityUuid={view.lesson.activity_uuid} />}
+        <ManagedSyllabusEvidence key={`${learnerUuid}:${view.release.release_uuid}:${view.lesson.activity_uuid}`}
+          orgUuid={orgUuid} release={view.release} activityUuid={view.lesson.activity_uuid} token={token} />
         {adaptiveRelease && <AdaptiveAttemptPanel orgUuid={orgUuid} activityUuid={view.lesson.activity_uuid}
           release={adaptiveRelease} onOpenRecommendation={openManagedRecommendation} />}
       </>
@@ -609,6 +614,82 @@ function LearningView({
     <h1 ref={heading} id="account-learning-title" tabIndex={-1} className="break-words text-xl font-semibold">{title}</h1>
     {content}
   </section>
+}
+
+type ManagedSyllabusCitation = {
+  mapping_uuid: string
+  title: string
+  concept_title: string
+  page_start: number
+  page_end: number
+  evidence_quote: string
+  original_page?: number | null
+}
+
+function ManagedSyllabusEvidence({ orgUuid, release, activityUuid, token }: {
+  orgUuid: string
+  release: Release
+  activityUuid: string
+  token: string
+}) {
+  const { t } = useTranslation()
+  const [citations, setCitations] = useState<ManagedSyllabusCitation[] | null>(null)
+  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
+  const request = useRef<AbortController | null>(null)
+  const base = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/learning/courses/${encodeURIComponent(release.course_uuid)}/releases/${encodeURIComponent(release.release_uuid)}/lessons/${encodeURIComponent(activityUuid)}/syllabus-citations`
+
+  useEffect(() => () => request.current?.abort(), [])
+
+  async function load() {
+    request.current?.abort()
+    const controller = new AbortController()
+    request.current = controller
+    setStatus('loading')
+    setCitations(null)
+    try {
+      const response = await secureFetch(base, {
+        ...RequestBodyWithAuthHeader('GET', null, null, token),
+        cache: 'no-store', redirect: 'error', signal: controller.signal,
+      })
+      if (!response.ok) throw new Error('Syllabus evidence unavailable')
+      const result: ManagedSyllabusCitation[] = await response.json()
+      if (controller.signal.aborted) return
+      setCitations(result)
+      setStatus('idle')
+    } catch {
+      if (!controller.signal.aborted) setStatus('error')
+    }
+  }
+
+  return (
+    <section aria-label={t('studytomyLearning.syllabusEvidence', 'Syllabus evidence')} className="space-y-2">
+      <Button variant="outline" disabled={status === 'loading'} onClick={() => void load()}>
+        {status === 'loading' ? t('studytomyLearning.loadingEvidence', 'Loading syllabus evidence…')
+          : t('studytomyLearning.viewEvidence', 'View syllabus evidence')}
+      </Button>
+      {status === 'error' && <p role="alert">{t('studytomyLearning.evidenceFailed', 'Syllabus evidence could not be loaded. Try again.')}</p>}
+      {citations?.length === 0 && <p role="status">{t('studytomyLearning.noEvidence', 'No approved syllabus citations are available for this lesson.')}</p>}
+      {citations?.map(citation => (
+        <article key={citation.mapping_uuid} className="space-y-1 rounded-md border p-3">
+          <h3 className="font-medium">{citation.concept_title}</h3>
+          <p className="text-sm">{citation.title} · {citation.page_start === citation.page_end
+            ? t('contentReview.syllabusPage', 'PDF page {{page}}', { page: citation.page_start })
+            : t('contentReview.syllabusPages', 'PDF pages {{start}}–{{end}}', {
+                start: citation.page_start, end: citation.page_end,
+              })}</p>
+          <blockquote className="whitespace-pre-wrap text-sm">{citation.evidence_quote}</blockquote>
+          {citation.original_page != null && (
+            <SyllabusFigurePreview
+              endpoint={`${base}/${encodeURIComponent(citation.mapping_uuid)}/page`}
+              token={token}
+              label={t('studytomyLearning.viewOriginalPage', 'View original page')}
+              alt={t('studytomyLearning.originalPageAlt', 'Original PDF page {{page}}', { page: citation.original_page })}
+            />
+          )}
+        </article>
+      ))}
+    </section>
+  )
 }
 
 function ManagedLessonTutor({
