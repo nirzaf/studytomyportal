@@ -36,6 +36,7 @@ import GroundedLessonSources from '@components/Studytomy/GroundedLessonSources'
 import MathEquationBlock from './Extensions/MathEquation/MathEquationBlock'
 import InlineMath from './Extensions/MathEquation/InlineMath'
 import Chart from './Extensions/Chart/Chart'
+import { ImageComparison } from './Extensions/ImageCompare/ImageComparison'
 import { LessonGallery } from './Extensions/Gallery/LessonGallery'
 import { LessonTab, LessonTabs } from './Extensions/Tabs/LessonTabs'
 import ToggleBlock from './Extensions/Toggle/ToggleBlock'
@@ -214,6 +215,7 @@ function Editor(props: EditorProps) {
       AudioBlock.configure({ editable: true, activity: stableActivity }),
       Chart,
       LessonGallery.configure({ authoring: true, activityUuid: stableActivity?.activity_uuid }),
+      ImageComparison.configure({ authoring: true, activityUuid: stableActivity?.activity_uuid }),
       ToggleBlock.configure({ authoring: true }),
       LessonTabs.configure({ authoring: true }),
       LessonTab.configure({ authoring: true }),

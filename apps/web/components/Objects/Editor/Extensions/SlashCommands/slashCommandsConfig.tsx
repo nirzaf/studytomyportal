@@ -323,6 +323,17 @@ export const slashCommands: SlashCommandItem[] = [
     },
   },
   {
+    id: 'imageCompare',
+    title: 'Image comparison',
+    description: 'Compare two uploaded images with a slider',
+    titleKey: 'editor.image_compare.title',
+    descriptionKey: 'editor.image_compare.description',
+    icon: <ImagePlus size={18} />,
+    category: 'interactive',
+    keywords: ['comparison', 'before', 'after', 'slider'],
+    command: (editor) => editor.chain().focus().insertContent({ type: 'imageCompare' }).run(),
+  },
+  {
     id: 'gallery',
     title: 'Image gallery',
     description: 'Group uploaded lesson images and add captions',

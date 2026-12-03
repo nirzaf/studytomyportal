@@ -3,23 +3,15 @@
 import { NodeViewWrapper, type ReactNodeViewProps } from '@tiptap/react'
 import { useState, type ChangeEvent, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useOrg } from '@components/Contexts/OrgContext'
-import { useCourse } from '@components/Contexts/CourseContext'
-import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { uploadNewImageFile } from '@services/blocks/Image/images'
-import { getActivityBlockMediaDirectory } from '@services/media/media'
-import { galleryImage, galleryImages, GALLERY_LAYOUTS, MAX_GALLERY_IMAGES, type GalleryImage } from './galleryData'
-import type { GalleryOptions } from './LessonGallery'
+import { galleryImages, GALLERY_LAYOUTS, MAX_GALLERY_IMAGES, type GalleryImage } from './galleryData'
+import { useLessonImageMedia } from './useLessonImageMedia'
 import './lesson-gallery.css'
 
 export default function GalleryView({ node, editor, extension, getPos, updateAttributes }: ReactNodeViewProps) {
   const { t } = useTranslation()
-  const org = useOrg() as { org_uuid?: string } | null
-  const course = useCourse() as { courseStructure?: { course_uuid?: string } } | null
-  const session = useLHSession()
+  const { imageUrl, uploadImage, canUpload } = useLessonImageMedia(extension.options)
   const [uploading, setUploading] = useState(false)
   const [failed, setFailed] = useState(false)
-  const { activityUuid, orgUuid = org?.org_uuid, courseUuid = course?.courseStructure?.course_uuid } = extension.options as GalleryOptions
   const authoring = extension.options.authoring && editor.isEditable
   const images = galleryImages(node.attrs.images)
   const layout = GALLERY_LAYOUTS.find((value) => value === node.attrs.layout) || 'grid'
@@ -35,17 +27,14 @@ export default function GalleryView({ node, editor, extension, getPos, updateAtt
   }
 
   async function upload(event: ChangeEvent<HTMLInputElement>) {
-    const token = session?.data?.tokens?.access_token
     const files = Array.from(event.currentTarget.files ?? []).slice(0, MAX_GALLERY_IMAGES - images.length)
     event.currentTarget.value = ''
-    if (!token || !activityUuid || !files.length) return
+    if (!canUpload || !files.length) return
     setUploading(true)
     setFailed(false)
     try {
       for (const file of files) {
-        const block = await uploadNewImageFile(file, activityUuid, token)
-        const image = galleryImage({ id: block?.block_uuid, blockObject: block })
-        if (!image) throw new Error('Invalid image upload receipt')
+        const image = await uploadImage(file)
         changeImages((current) => [...current, image])
       }
     } catch {
@@ -65,7 +54,7 @@ export default function GalleryView({ node, editor, extension, getPos, updateAtt
         <label className="inline-flex items-center gap-2 rounded border px-2 py-1 text-sm">
           {t('editor.lesson_gallery.add', 'Add images')}
           <input type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple onChange={upload}
-            disabled={uploading || !activityUuid || images.length >= MAX_GALLERY_IMAGES} className="w-44" />
+            disabled={uploading || !canUpload || images.length >= MAX_GALLERY_IMAGES} className="w-44" />
         </label>
         <label className="inline-flex items-center gap-2 text-sm">
           {t('editor.lesson_gallery.layout', 'Layout')}
@@ -94,11 +83,7 @@ export default function GalleryView({ node, editor, extension, getPos, updateAtt
       aria-label={!authoring && layout === 'carousel' ? t('editor.lesson_gallery.label', 'Image gallery') : undefined}
       style={{ '--lesson-gallery-columns': columns } as CSSProperties}>
       {images.map(({ id, alt, caption, blockObject }, index) => {
-        const file = blockObject.content
-        const src = orgUuid && courseUuid && activityUuid
-          ? getActivityBlockMediaDirectory(orgUuid, courseUuid, activityUuid, blockObject.block_uuid,
-            `${file.file_id}.${file.file_format}`, 'imageBlock')
-          : undefined
+        const src = imageUrl(blockObject)
         return <figure key={id} className="lesson-gallery-item">
           {src && <img loading="lazy" src={src} alt={alt} className="block h-auto w-full rounded" />}
           {(caption || (!src && alt)) && <figcaption className="py-1 text-sm text-slate-700">{caption || alt}</figcaption>}

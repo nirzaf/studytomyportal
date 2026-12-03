@@ -7862,6 +7862,21 @@
     }
   },
   "editor": {
+    "image_compare": {
+      "title": "مقارنة الصور",
+      "description": "قارن صورتين مرفوعتين باستخدام شريط التمرير",
+      "before": "قبل",
+      "after": "بعد",
+      "upload": "رفع صورة",
+      "label": "تسمية الصورة",
+      "orientation": "اتجاه الكشف",
+      "horizontal": "أفقي",
+      "vertical": "رأسي",
+      "start": "نقطة بداية الكشف",
+      "reveal": "إظهار الصورة السابقة",
+      "reveal_value": "{{percent}}٪ من الصورة السابقة",
+      "unavailable": "الصورة غير متاحة"
+    },
     "lesson_gallery": {
       "label": "معرض الصور",
       "description": "اجمع صور الدرس المرفوعة وأضف تسميات توضيحية",

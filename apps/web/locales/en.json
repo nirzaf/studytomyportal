@@ -5063,6 +5063,21 @@
     }
   },
   "editor": {
+    "image_compare": {
+      "title": "Image comparison",
+      "description": "Compare two uploaded images with a slider",
+      "before": "Before",
+      "after": "After",
+      "upload": "Upload image",
+      "label": "Image label",
+      "orientation": "Reveal direction",
+      "horizontal": "Across",
+      "vertical": "Down",
+      "start": "Starting reveal",
+      "reveal": "Reveal before image",
+      "reveal_value": "{{percent}}% before image",
+      "unavailable": "Image unavailable"
+    },
     "lesson_gallery": {
       "label": "Image gallery",
       "description": "Group uploaded lesson images and add captions",

@@ -45,7 +45,7 @@ ATOM_BLOCKS = {
 }
 BLOCK_TYPES = {
     "paragraph", "heading", "bulletList", "orderedList", "blockquote", "codeBlock", "table",
-    "callout", "flipcardGrid", "flipcard", "toggleBlock", "tabs", "tabItem", "gallery", *ATOM_BLOCKS,
+    "callout", "flipcardGrid", "flipcard", "toggleBlock", "tabs", "tabItem", "gallery", "imageCompare", *ATOM_BLOCKS,
 }
 ALLOWED_KEYS = {"type", "content", "attrs", "marks", "text"}
 
@@ -146,7 +146,7 @@ def _check_block(n, path: str):
             start = attrs.get("start", 1)
             if not isinstance(start, int) or start < 0:
                 _fail(p, f"bad start {start!r}")
-    elif t == "gallery":
+    elif t in ("gallery", "imageCompare"):
         assert content is None
         from src.services.courses.activities.lesson_layout import document_layout_problem
         assert document_layout_problem(n) is None
@@ -1289,5 +1289,32 @@ def test_hosted_gallery_import_and_grounding_preserve_descriptions():
     assert extract_text_from_prosemirror(doc) == "Observation\nMeasure the height.\nResult\nRecord the height."
 
     fallback, _, warnings = conv(html.replace("img/a.png", "https://example.test/image.png", 1))
+    assert [node["type"] for node in fallback] == ["blockImage", "paragraph", "blockImage", "paragraph"]
+    assert any("ordinary lesson content" in warning for warning in warnings)
+
+
+def test_import_before_after_comparison_preserves_hosted_media_and_grounding():
+    from src.services.ai.rag.sources.dynamic import extract_text_from_prosemirror
+    from src.services.courses.activities.lesson_layout import document_layout_problem
+
+    html = (
+        '<figure data-type="image-compare" data-start="35" data-orientation="vertical">'
+        '<figure data-side="before"><img src="img/a.png" alt="Initial solution"><figcaption>Before heating</figcaption></figure>'
+        '<figure data-side="after"><img src="img/a.png" alt="Changed solution"><figcaption>After heating</figcaption></figure>'
+        '</figure>'
+    )
+    blocks, sink, _ = conv(html)
+    attrs = blocks[0]["attrs"]
+    assert blocks[0]["type"] == "imageCompare"
+    assert attrs["start"] == 35 and attrs["orientation"] == "vertical"
+    assert attrs["after"]["label"] == "After heating"
+    assert len(sink.calls) == 2
+    doc = {"type": "doc", "content": blocks}
+    assert document_layout_problem(doc) is None
+    assert extract_text_from_prosemirror(doc) == "Before heating\nInitial solution\nAfter heating\nChanged solution"
+    attrs["start"] = 101
+    assert document_layout_problem(doc)
+
+    fallback, _, warnings = conv(html.replace("img/a.png", "https://example.test/external.png", 1))
     assert [node["type"] for node in fallback] == ["blockImage", "paragraph", "blockImage", "paragraph"]
     assert any("ordinary lesson content" in warning for warning in warnings)

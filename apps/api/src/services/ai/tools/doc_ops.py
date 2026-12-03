@@ -70,6 +70,8 @@ SCHEMA: dict[str, Spec] = {
     "paragraph": Spec(BLOCK, "inline*"),
     "heading": Spec(BLOCK, "inline*", ("level",)),
     "blockquote": Spec(BLOCK, "block+"),
+    "imageCompare": Spec(BLOCK, None, ("before", "after", "start", "orientation"), authorable=False,
+                         why_not="Image comparisons are edited in the lesson editor."),
     "gallery": Spec(BLOCK, None, ("blockId", "layout", "columns", "images"), authorable=False,
                     why_not="Image galleries are edited in the lesson editor."),
     "tabs": Spec(BLOCK, "tabItem{2,8}", ("blockId", "variant")),

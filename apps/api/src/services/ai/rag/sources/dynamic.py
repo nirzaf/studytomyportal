@@ -234,6 +234,18 @@ def _list_item(node, parts):
         parts.append("- " + " ".join(texts))
 
 
+def _comparison(node, parts):
+    attrs = _attrs(node)
+    for key in ("before", "after"):
+        image = attrs.get(key)
+        if isinstance(image, dict):
+            label = _str(image.get("label"))[:120]
+            alt = _str(image.get("alt"))[:500]
+            _append(parts, label)
+            if alt != label:
+                _append(parts, alt)
+
+
 def _gallery(node, parts):
     images = _attrs(node).get("images")
     if not isinstance(images, list):
@@ -371,6 +383,7 @@ _NODE_HANDLERS: dict[str, Callable[[dict, list[str]], None]] = {
     "listItem": _list_item,
     "blockquote": _blockquote,
     "gallery": _gallery,
+    "imageCompare": _comparison,
     "toggleBlock": _titled_container,
     "tabItem": _titled_container,
     "codeBlock": _code_block,

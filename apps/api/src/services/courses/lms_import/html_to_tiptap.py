@@ -380,6 +380,10 @@ class HtmlConverter:
         return out
 
     def _block(self, node: Tag, name: str) -> list[dict]:
+        if name == "figure" and node.get("data-type") == "image-compare":
+            comparison = self._image_comparison(node)
+            if comparison is not None:
+                return comparison
         if name == "figure" and node.get("data-type") == "gallery":
             gallery = self._gallery(node)
             if gallery is not None:
@@ -585,6 +589,46 @@ class HtmlConverter:
             not isinstance(item, Tag) or item.name != "figure" for item in items
         ):
             return None
+        imported = self._pack_image_items(items, caption_limit=300)
+        if imported is None:
+            return None
+        images, fallback = imported
+        if len(images) != len(items):
+            self.warn("Gallery imports with unavailable or external media were preserved as ordinary lesson content.")
+            return fallback
+        layout = node.get("data-layout")
+        columns = node.get("data-columns")
+        return [{"type": "gallery", "attrs": {
+            "blockId": str(node.get("data-block-id") or "")[:160],
+            "layout": layout if layout in GALLERY_LAYOUTS else "grid",
+            "columns": int(columns) if columns in ("2", "3", "4") else 3,
+            "images": images,
+        }}]
+
+    def _image_comparison(self, node: Tag) -> list[dict] | None:
+        items = [child for child in node.children if not isinstance(child, NavigableString) or child.strip()]
+        if len(items) != 2 or any(
+            not isinstance(item, Tag) or item.name != "figure" or item.get("data-side") != key
+            for item, key in zip(items, ("before", "after"))
+        ):
+            return None
+        imported = self._pack_image_items(items, caption_limit=120)
+        if imported is None:
+            return None
+        images, fallback = imported
+        if len(images) != 2:
+            self.warn("Image comparisons with unavailable or external media were imported as ordinary lesson content.")
+            return fallback
+        raw_start = node.get("data-start")
+        start = min(100, int(raw_start)) if isinstance(raw_start, str) and re.fullmatch(r"[0-9]{1,3}", raw_start) else 50
+        return [{"type": "imageCompare", "attrs": {
+            "orientation": "vertical" if node.get("data-orientation") == "vertical" else "horizontal",
+            "start": start,
+            **{key: {"label": image["caption"], "alt": image["alt"], "blockObject": image["blockObject"]}
+               for key, image in zip(("before", "after"), images, strict=True)},
+        }}]
+
+    def _pack_image_items(self, items: list[Tag], *, caption_limit: int) -> tuple[list[dict], list[dict]] | None:
         # Only group canonical image-and-caption items. Leave other HTML to
         # the ordinary importer so descriptions and alternate media survive.
         if any(
@@ -592,7 +636,7 @@ class HtmlConverter:
              if not isinstance(child, NavigableString) or child.strip()]
             not in (["img"], ["img", "figcaption"])
             or len(str(item.img.get("alt") or "")) > 500
-            or (item.figcaption and len(item.figcaption.get_text(" ", strip=True)) > 300)
+            or (item.figcaption and len(item.figcaption.get_text(" ", strip=True)) > caption_limit)
             for item in items
         ):
             return None
@@ -609,20 +653,10 @@ class HtmlConverter:
                 fallback.append(paragraph([text_node(caption)]))
             attrs = blocks[0].get("attrs", {}) if len(blocks) == 1 and blocks[0]["type"] == "blockImage" else {}
             if block := attrs.get("blockObject"):
-                images.append({"id": str(index), "alt": alt, "caption": caption[:300], "blockObject": block})
+                images.append({"id": str(index), "alt": alt, "caption": caption, "blockObject": block})
             elif alt and not caption:
                 fallback.append(paragraph([text_node(alt)]))
-        if len(images) != len(items):
-            self.warn("Gallery imports with unavailable or external media were preserved as ordinary lesson content.")
-            return fallback
-        layout = node.get("data-layout")
-        columns = node.get("data-columns")
-        return [{"type": "gallery", "attrs": {
-            "blockId": str(node.get("data-block-id") or "")[:160],
-            "layout": layout if layout in GALLERY_LAYOUTS else "grid",
-            "columns": int(columns) if columns in ("2", "3", "4") else 3,
-            "images": images,
-        }}]
+        return images, fallback
 
     def _media(self, node: Tag) -> list[dict]:
         name = node.name.lower()

@@ -1,0 +1,15 @@
+@media print {
+  .lesson-image-comparison:has(> .lesson-image-comparison-print) > :not(.lesson-image-comparison-print) {
+    display: none;
+  }
+
+  .lesson-image-comparison > .lesson-image-comparison-print {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .lesson-image-comparison-print img {
+    max-width: 100%;
+  }
+}

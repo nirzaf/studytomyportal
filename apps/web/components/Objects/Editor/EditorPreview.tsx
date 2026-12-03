@@ -15,6 +15,7 @@ import AudioBlock from './Extensions/Audio/AudioBlock'
 import MathEquationBlock from './Extensions/MathEquation/MathEquationBlock'
 import InlineMath from './Extensions/MathEquation/InlineMath'
 import Chart from './Extensions/Chart/Chart'
+import { ImageComparison } from './Extensions/ImageCompare/ImageComparison'
 import { LessonGallery } from './Extensions/Gallery/LessonGallery'
 import { LessonTab, LessonTabs } from './Extensions/Tabs/LessonTabs'
 import ToggleBlock from './Extensions/Toggle/ToggleBlock'
@@ -93,6 +94,7 @@ function EditorPreview({ content, activity }: EditorPreviewProps) {
       }),
       Chart,
       LessonGallery.configure({ activityUuid: activity?.activity_uuid }),
+      ImageComparison.configure({ activityUuid: activity?.activity_uuid }),
       ToggleBlock,
       LessonTabs,
       LessonTab,

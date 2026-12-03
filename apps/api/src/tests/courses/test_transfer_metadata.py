@@ -206,7 +206,7 @@ async def test_import_constructors_restore_extra_metadata(db, org, tmp_path):
     assert persisted_activity.content == ACTIVITY_CONTENT
 
 
-async def test_native_import_rebinds_gallery_images_to_the_new_activity(db, org, tmp_path):
+async def test_native_import_rebinds_gallery_and_comparison_images(db, org, tmp_path):
     course = await _seed(db, org)
     chapter = (await db.execute(select(Chapter).where(Chapter.course_id == course.id))).scalars().one()
     original_activity = "activity_gallery"
@@ -227,12 +227,21 @@ async def test_native_import_rebinds_gallery_images_to_the_new_activity(db, org,
             "blockObject": {"block_uuid": old_block, "content": file},
         }]},
     }
+    comparison = {
+        "type": "imageCompare",
+        "attrs": {
+            "before": {"label": "Before", "alt": "Initial specimen", "blockObject": {"block_uuid": old_block, "content": file}},
+            "after": {"label": "After", "alt": "Final specimen"},
+            "start": 35,
+            "orientation": "vertical",
+        },
+    }
     destination = tmp_path / "imported"
     activity = await _import_activity(
         activity_path=str(source),
         activity_data={
             "name": "Gallery", "activity_type": "TYPE_DYNAMIC", "activity_sub_type": "SUBTYPE_DYNAMIC_PAGE",
-            "content": {"type": "doc", "content": [gallery]}, "order": 2,
+            "content": {"type": "doc", "content": [gallery, comparison]}, "order": 2,
         },
         new_course=course, new_chapter=chapter, new_course_path=str(destination),
         organization=org, db_session=db,
@@ -243,6 +252,11 @@ async def test_native_import_rebinds_gallery_images_to_the_new_activity(db, org,
     assert image["caption"] == "Initial observation"
     assert image["id"] == image["blockObject"]["block_uuid"] == copied_block.block_uuid != old_block
     assert image["blockObject"]["content"] == copied_block.content
+    comparison_attrs = activity.content["content"][1]["attrs"]
+    assert comparison_attrs["before"]["blockObject"] == image["blockObject"]
+    assert comparison_attrs["before"]["label"] == "Before"
+    assert comparison_attrs["after"] == {"label": "After", "alt": "Final specimen"}
+    assert comparison_attrs["start"] == 35 and comparison_attrs["orientation"] == "vertical"
     assert copied_block.content["activity_uuid"] == activity.activity_uuid != original_activity
     path = Path(destination, "activities", activity.activity_uuid, "dynamic", "blocks", "imageBlock",
                 copied_block.block_uuid, f'{copied_block.content["file_id"]}.png')
