@@ -1,3 +1,4 @@
+import { DEFAULT_CHART } from '../Chart/chartData'
 import {
   AlertCircle,
   Braces,
@@ -318,6 +319,19 @@ export const slashCommands: SlashCommandItem[] = [
     keywords: ['h5p', 'interactive', 'embed', 'lumi', 'moodle', 'hvp', 'activity'],
     command: (editor) => {
       editor.chain().focus().insertContent({ type: 'blockH5P' }).run()
+    },
+  },
+  {
+    id: 'chart',
+    title: 'Chart',
+    description: 'Graph a data table as columns or a line',
+    titleKey: 'editor.slash_menu.items.chart.title',
+    descriptionKey: 'editor.slash_menu.items.chart.description',
+    icon: <Sigma size={18} />,
+    category: 'interactive',
+    keywords: ['chart', 'plot', 'graph', 'data', 'science'],
+    command: (editor) => {
+      editor.chain().focus().insertContent({ type: 'chart', attrs: DEFAULT_CHART }).run()
     },
   },
   {

@@ -41,7 +41,7 @@ CALLOUT_TYPES = {"info", "warning", "tip", "success", "error"}
 CALLOUT_CHILDREN = {"paragraph", "bulletList", "orderedList"}
 ATOM_BLOCKS = {
     "horizontalRule", "blockImage", "blockVideo", "blockAudio", "blockPDF", "blockEmbed",
-    "blockMathEquation", "blockQuiz", "blockWebPreview", "blockLibrary",
+    "blockMathEquation", "chart", "blockQuiz", "blockWebPreview", "blockLibrary",
 }
 BLOCK_TYPES = {
     "paragraph", "heading", "bulletList", "orderedList", "blockquote", "codeBlock", "table",
@@ -209,6 +209,11 @@ def _check_block(n, path: str):
                 _fail(p, "embed with neither url nor code")
             if attrs.get("embedUrl") and not is_http_url(attrs["embedUrl"]):
                 _fail(p, "embed with non-http url")
+        elif t == "chart":
+            from src.services.courses.activities.chart_data import chart_problem
+
+            if chart_problem(attrs):
+                _fail(p, "invalid chart")
         elif t == "blockMathEquation":
             if not (attrs.get("math_equation") or "").strip():
                 _fail(p, "empty equation")
@@ -1183,3 +1188,16 @@ def test_generated_documents_are_schema_valid():
             conv(html)
         except SchemaError as e:  # pragma: no cover - the message carries the input
             raise AssertionError(f"{e}\nHTML: {html}") from None
+
+
+def test_html_chart_keeps_source_values_and_warns_on_invalid_data():
+    out, _, warnings = conv(
+        """<figure data-lesson-chart='{"type":"column","title":"Height (cm)",
+        "data":{"labels":["A"],"series":[{"name":"Trial","values":[1.25]}]}}'>
+        <figcaption>Height</figcaption></figure>"""
+    )
+    assert out[0]["type"] == "chart" and out[0]["attrs"]["data"]["series"][0]["values"] == [1.25]
+    assert warnings == []
+    out, _, warnings = conv('<figure data-lesson-chart="broken"><figcaption>Height</figcaption></figure>')
+    assert out[0]["content"][0]["text"] == "Height"
+    assert any("unsupported chart" in warning for warning in warnings)

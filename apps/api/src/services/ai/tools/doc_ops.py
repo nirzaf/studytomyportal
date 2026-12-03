@@ -28,6 +28,8 @@ import uuid
 from dataclasses import dataclass
 from typing import Any, Callable, Iterator
 
+from src.services.courses.activities.chart_data import chart_problem, chart_text
+
 MAX_DEPTH = 40
 MAX_DOC_CHARS = 2_000_000
 MAX_INLINE_LATEX_CHARS = 1000
@@ -97,6 +99,7 @@ SCHEMA: dict[str, Spec] = {
         ("url", "title", "description", "og_image", "favicon", "og_type", "og_url",
          "alignment", "buttonLabel", "showButton", "openInPopup"),
     ),
+    "chart": Spec(BLOCK, None, ("type", "title", "data")),
     "blockMathEquation": Spec(BLOCK, None, ("math_equation",)),
     "blockQuiz": Spec(BLOCK, None, ("quizId", "questions")),
     "scenarios": Spec(BLOCK, None, ("title", "scenarios", "currentScenarioId")),
@@ -567,6 +570,9 @@ _VALIDATORS: dict[str, dict[str, Callable[[Any], str | None]]] = {
 
 def attrs_problems(t: str, attrs: Any, where: tuple = ()) -> list[str]:
     spec = SCHEMA[t]
+    if t == "chart":
+        problem = chart_problem(attrs)
+        return [problem] if problem else []
     if attrs is None:
         attrs = {}
     if not isinstance(attrs, dict):
@@ -853,6 +859,8 @@ def atom_text(node: dict) -> str:
                 lines.append(str(s.get("text") or ""))
                 lines.extend(str(o.get("text") or "") for o in s.get("options") or [] if isinstance(o, dict))
         return "\n".join(lines)
+    if t == "chart":
+        return chart_text(a)
     if t == "blockMathEquation":
         return str(a.get("math_equation") or "")
     if t == "blockCode":

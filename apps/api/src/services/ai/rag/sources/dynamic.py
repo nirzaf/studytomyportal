@@ -9,6 +9,7 @@ from sqlmodel import select
 
 from src.db.courses.activities import Activity, ActivityTypeEnum
 from src.db.courses.blocks import Block, BlockTypeEnum
+from src.services.courses.activities.chart_data import chart_text
 from src.services.courses.activities.dynamic_content import strip_dynamic_content
 from src.services.ai.rag.media_revision import block_media_revision
 from src.services.ai.rag.media import Media, status_of, transcript_segments
@@ -296,6 +297,10 @@ def _scenarios(node, parts):
     _append(parts, join(lines))
 
 
+def _chart(node, parts):
+    _append(parts, chart_text(_attrs(node)))
+
+
 def _math(node, parts):
     equation = _str(_attrs(node).get("math_equation"))
     if equation:
@@ -354,6 +359,7 @@ _NODE_HANDLERS: dict[str, Callable[[dict, list[str]], None]] = {
     "flipcard": _flipcard,
     "scenarios": _scenarios,
     "blockMathEquation": _math,
+    "chart": _chart,
     "blockCode": _code_playground,
     "blockWebPreview": _web_preview,
     "blockLibrary": _library,

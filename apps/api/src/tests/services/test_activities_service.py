@@ -336,6 +336,29 @@ class TestUpdateActivity:
         assert isinstance(result, ActivityRead)
         assert result.name == "Renamed Activity"
 
+    async def test_incomplete_chart_data_does_not_save_a_content_version(
+        self, mock_request, db, activity, admin_user
+    ):
+        version = activity.current_version
+        original_content = activity.content
+        update = ActivityUpdate(
+            expected_current_version=version,
+            content={"type": "doc", "content": [{"type": "chart", "attrs": {
+                "type": "line", "title": "Plant height (cm)",
+                "data": {"labels": ["Day 1", "Day 2"], "series": [{"name": "Tray A", "values": [4]}]},
+            }}]},
+        )
+        with patch(
+            "src.services.courses.activities.activities.check_resource_access",
+            new_callable=AsyncMock,
+        ):
+            with pytest.raises(HTTPException) as error:
+                await update_activity(mock_request, update, activity.activity_uuid, admin_user, db)
+
+        assert error.value.status_code == 422
+        assert activity.current_version == version
+        assert activity.content == original_content
+
     @pytest.mark.asyncio
     async def test_updates_activity_content_creates_version(
         self, mock_request, db, org, course, chapter, activity, admin_user

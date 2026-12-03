@@ -18,6 +18,7 @@ from __future__ import annotations
 import base64
 import binascii
 import hashlib
+import json
 import os
 import re
 from dataclasses import dataclass, field
@@ -28,6 +29,7 @@ from bs4 import BeautifulSoup, NavigableString, Tag
 # Comment, Doctype, CData, Declaration and ProcessingInstruction: never page text
 from bs4.element import PreformattedString
 
+from ..activities.chart_data import chart_problem
 from .ir import Asset, MediaKind, RichText
 
 # Editor link mark only accepts these schemes (EditorConf.ts)
@@ -377,6 +379,17 @@ class HtmlConverter:
         return out
 
     def _block(self, node: Tag, name: str) -> list[dict]:
+        if name == "figure" and node.has_attr("data-lesson-chart"):
+            raw = node.get("data-lesson-chart")
+            attrs = None
+            if isinstance(raw, str) and len(raw) < 20_000:
+                try:
+                    attrs = json.loads(raw)
+                except (ValueError, RecursionError):
+                    pass
+            if chart_problem(attrs) is None:
+                return [{"type": "chart", "attrs": attrs}]
+            self.warn("An unsupported chart was imported as its visible text.")
         if name in _HEADINGS:
             inline, extra = self._inline_only(node)
             blocks = []

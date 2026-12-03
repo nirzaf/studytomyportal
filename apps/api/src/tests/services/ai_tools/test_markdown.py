@@ -309,3 +309,23 @@ def test_explicit_inline_formula_round_trips_without_changing_dollar_text():
     assert doc["content"][0]["content"][1] == {"type": "inlineMath", "attrs": {"latex": "E=mc^2"}}
     assert markdown_to_doc(doc_to_markdown(doc)) == doc
     assert "E=mc^2" in extract_text_from_prosemirror(doc)
+
+
+def test_chart_round_trips_and_rejects_misaligned_values():
+    from src.services.ai.rag.sources.dynamic import extract_text_from_prosemirror
+    from src.services.ai.tools.markdown import doc_to_markdown
+
+    source = (
+        'Observed growth\n\n```chart\n'
+        '{"type":"line","title":"Plant height (cm)","data":{"labels":["Day 1","Day 2"],'
+        '"series":[{"name":"Tray A","values":[1.25,2.75]}]}}\n```'
+    )
+    doc = markdown_to_doc(source)
+    assert d.strict_problems(doc) == []
+    assert doc["content"][1]["type"] == "chart"
+    assert markdown_to_doc(doc_to_markdown(doc)) == doc
+    text = extract_text_from_prosemirror(doc)
+    assert "Plant height (cm)" in text and "Day 2 | 2.75" in text
+    broken = source.replace("[1.25,2.75]", "[1.25]")
+    with pytest.raises(HTTPException, match="one value per label"):
+        markdown_to_doc(broken)

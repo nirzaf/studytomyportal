@@ -11,6 +11,7 @@ import VideoBlock from '@components/Objects/Editor/Extensions/Video/VideoBlock'
 import AudioBlock from '@components/Objects/Editor/Extensions/Audio/AudioBlock'
 import MathEquationBlock from '@components/Objects/Editor/Extensions/MathEquation/MathEquationBlock'
 import InlineMath from '@components/Objects/Editor/Extensions/MathEquation/InlineMath'
+import Chart from '@components/Objects/Editor/Extensions/Chart/Chart'
 import PDFBlock from '@components/Objects/Editor/Extensions/PDF/PDFBlock'
 import H5PBlock from '@components/Objects/Editor/Extensions/H5P/H5PBlock'
 import LibraryBlock from '@components/Objects/Editor/Extensions/Library/LibraryBlock'
@@ -94,6 +95,7 @@ export function getActivityExtensions(props: ActivityExtensionOptions): Extensio
       editable: true,
       activity: props.activity,
     }),
+    Chart,
     InlineMath,
     MathEquationBlock.configure({
       editable: false,

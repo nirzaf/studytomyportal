@@ -87,6 +87,15 @@ CATALOG: dict[str, dict[str, Any]] = {
         "example": {"type": "callout", "attrs": {"type": "tip", "dismissible": False}, "content": [_p("Turn on versioning before you need it.")]},
         "notes": "Holds paragraphs and lists only (never bare text). Change the style with set_attrs {type}.",
     },
+    "chart": {
+        "use": "Chart measured data as columns or a line.",
+        "add": "Markdown: use a chart fence containing a JSON object.",
+        "attrs": {"type": "column or line", "title": "Chart title and units", "data": "Labels and named series"},
+        "example": {"type": "chart", "attrs": {
+            "type": "line", "title": "Plant height (cm)",
+            "data": {"labels": ["Day 1", "Day 2"], "series": [{"name": "Tray A", "values": [1.25, 2.75]}]},
+        }},
+    },
     "blockMathEquation": {
         "use": "Display math (LaTeX, rendered with KaTeX).",
         "add": "Markdown: $$ ... $$ on their own lines.",
