@@ -1,5 +1,6 @@
 """Behavioral tests for src/routers/ai/quiz.py."""
 
+from asyncio import CancelledError
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -71,13 +72,19 @@ async def test_non_member_403():
 async def test_happy_path_no_activity():
     body = GenerateQuizRequest(org_id=5, prompt="make a quiz")
     record = SimpleNamespace(ai_generation_uuid="aigen_1")
+    db = _db_returning(_org(), _org())
+
+    async def generate_after_releasing_connection(**_kwargs):
+        db.rollback.assert_awaited_once()
+        return _QUIZ, "s1"
+
     with patch.object(qz, "is_org_member", new=AsyncMock(return_value=True)), \
          patch.object(qz, "enforce_ai_rate_limit"), \
          patch.object(qz, "reserve_ai_credit", new=AsyncMock()), \
          patch.object(qz, "resolve_model_for_org", new=AsyncMock(return_value="m")), \
-         patch.object(qz, "generate_quiz", new=AsyncMock(return_value=(_QUIZ, "s1"))), \
+         patch.object(qz, "generate_quiz", new=generate_after_releasing_connection), \
          patch.object(qz, "record_generation", new=AsyncMock(return_value=record)):
-        resp = await qz.api_generate_quiz(body, _http_req(), _user(), _db_returning(_org()))
+        resp = await qz.api_generate_quiz(body, _http_req(), _user(), db)
     assert resp.session_uuid == "s1"
     assert resp.quiz["quizId"] == "quiz_1"
     assert resp.ai_generation_uuid == "aigen_1"
@@ -96,7 +103,7 @@ async def test_happy_path_with_activity_grounding():
          patch.object(qz, "resolve_model_for_org", new=AsyncMock(return_value="m")), \
          patch.object(qz, "generate_quiz", new=AsyncMock(return_value=(_QUIZ, "s1"))), \
          patch.object(qz, "record_generation", new=rec):
-        await qz.api_generate_quiz(body, _http_req(), _user(), _db_returning(_org(), activity, course))
+        await qz.api_generate_quiz(body, _http_req(), _user(), _db_returning(_org(), activity, course, _org(), activity, course))
     assert rec.await_args.kwargs["activity_id"] == 9
 
 
@@ -197,3 +204,82 @@ def _skip_org_mfa_policy():
     """
     with patch.object(qz, "enforce_org_mfa", new=AsyncMock(return_value=None)):
         yield
+
+
+async def test_quiz_rechecks_source_before_recording_and_refunds_if_it_changed():
+    body = GenerateQuizRequest(org_id=5, prompt="p", activity_uuid="act_1")
+    course = SimpleNamespace(id=3, org_id=5, course_uuid="course_1")
+    original = SimpleNamespace(content={"text": "Before"}, id=9, course_id=3)
+    modified = SimpleNamespace(content={"text": "After"}, id=9, course_id=3)
+    db = _db_returning(_org(), original, course, _org(), modified, course)
+    with (
+        patch.object(qz, "is_org_member", new=AsyncMock(return_value=True)),
+        patch.object(qz, "enforce_ai_rate_limit"),
+        patch.object(qz, "reserve_ai_credit", new=AsyncMock()),
+        patch.object(qz, "resolve_model_for_org", new=AsyncMock(return_value="m")),
+        patch.object(qz, "generate_quiz", new=AsyncMock(return_value=(_QUIZ, "s1"))),
+        patch.object(qz, "record_generation", new=AsyncMock()) as record,
+        patch.object(qz, "refund_ai_credit") as refund,
+        pytest.raises(HTTPException) as failure,
+    ):
+        await qz.api_generate_quiz(body, _http_req(), _user(), db)
+    assert failure.value.status_code == 409
+    refund.assert_called_once_with(5, qz.QUIZ_CREDIT_COST)
+    record.assert_not_awaited()
+
+
+@pytest.mark.parametrize("org_match, lesson_match", [(False, True), (True, False)])
+async def test_refinement_drafts_are_scoped_to_org_and_lesson(db, org, activity, admin_user, org_match, lesson_match):
+    db.add(qz.AIGeneration(
+        org_id=org.id, activity_id=activity.id, kind=qz.AIGenerationKind.QUIZ,
+        user_id=admin_user.id, session_uuid="fixture-session", prompt="original",
+        result={"questions": [{"question": "Original question?", "question_id": "editor-only",
+                               "response_type": "single", "answers": [{"answer": "Original answer", "correct": True}]}]},
+    ))
+    await db.flush()
+
+    history = await qz._refine_history("fixture-session", org.id, admin_user.id, activity.id, db)
+    assert history[0] == {"role": "user", "content": "original"}
+    assert "Original answer" in history[1]["content"]
+    assert "editor-only" not in history[1]["content"]
+    with pytest.raises(HTTPException) as failure:
+        await qz._refine_history(
+            "fixture-session", org.id if org_match else org.id + 1, admin_user.id,
+            activity.id if lesson_match else None, db,
+        )
+    assert failure.value.status_code == 404
+
+
+async def test_cancelled_quiz_provider_refunds_without_saving_a_draft():
+    body = GenerateQuizRequest(org_id=5, prompt="p")
+    with (
+        patch.object(qz, "is_org_member", new=AsyncMock(return_value=True)),
+        patch.object(qz, "enforce_ai_rate_limit"),
+        patch.object(qz, "reserve_ai_credit", new=AsyncMock()),
+        patch.object(qz, "resolve_model_for_org", new=AsyncMock(return_value="m")),
+        patch.object(qz, "generate_quiz", new=AsyncMock(side_effect=CancelledError)),
+        patch.object(qz, "record_generation", new=AsyncMock()) as record,
+        patch.object(qz, "refund_ai_credit") as refund,
+        pytest.raises(CancelledError),
+    ):
+        await qz.api_generate_quiz(body, _http_req(), _user(), _db_returning(_org()))
+    refund.assert_called_once_with(5, qz.QUIZ_CREDIT_COST)
+    record.assert_not_awaited()
+
+
+async def test_revoked_authority_blocks_saving_a_generated_draft():
+    body = GenerateQuizRequest(org_id=5, prompt="p")
+    with (
+        patch.object(qz, "is_org_member", new=AsyncMock(side_effect=[True, False])),
+        patch.object(qz, "enforce_ai_rate_limit"),
+        patch.object(qz, "reserve_ai_credit", new=AsyncMock()),
+        patch.object(qz, "resolve_model_for_org", new=AsyncMock(return_value="m")),
+        patch.object(qz, "generate_quiz", new=AsyncMock(return_value=(_QUIZ, "s1"))),
+        patch.object(qz, "record_generation", new=AsyncMock()) as record,
+        patch.object(qz, "refund_ai_credit") as refund,
+        pytest.raises(HTTPException) as failure,
+    ):
+        await qz.api_generate_quiz(body, _http_req(), _user(), _db_returning(_org(), _org()))
+    assert failure.value.status_code == 403
+    refund.assert_called_once_with(5, qz.QUIZ_CREDIT_COST)
+    record.assert_not_awaited()

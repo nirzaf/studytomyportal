@@ -2,9 +2,7 @@
 
 Uses the provider-agnostic ``generate`` with a strict ``GeneratedQuiz`` output
 type so the model result is always schema-valid, then stamps the ids the editor
-expects. Multi-turn refinement is supported via the Redis chat session store
-(the hybrid model's ephemeral half); durable kept quizzes are recorded via
-``record_generation``.
+expects. The router supplies author-scoped history from saved quiz drafts.
 """
 
 from __future__ import annotations
@@ -14,7 +12,6 @@ import logging
 from unicodedata import normalize
 from uuid import uuid4
 
-from src.services.ai.base import get_chat_session_history, save_message_to_history
 from src.services.ai.llm import generate, model_for_tier
 from src.services.ai.rag.content_extraction import extract_text_from_prosemirror
 from src.services.ai.schemas.quiz import GeneratedQuiz, GenQuizAnswer
@@ -97,22 +94,32 @@ def _to_block_quiz(generated: GeneratedQuiz, limit: int = MAX_QUESTIONS) -> dict
     return {"quizId": f"quiz_{uuid4()}", "questions": questions}
 
 
+def compact_quiz_turn(quiz: dict) -> str:
+    """Serialize the teacher's draft without editor-only identifiers."""
+    return json.dumps({
+        "questions": [
+            {
+                "question": question["question"],
+                "response_type": question["response_type"],
+                "answers": [{"answer": answer["answer"], "correct": answer["correct"]}
+                            for answer in question["answers"]],
+            }
+            for question in quiz["questions"]
+        ],
+    }, ensure_ascii=False, separators=(",", ":"))
+
+
 async def generate_quiz(
     *,
-    org_id: int,
     prompt: str,
     model_name: str,
     activity_content: dict | None = None,
     num_questions: int = 5,
     difficulty: str | None = None,
     session_uuid: str | None = None,
-    user_id: int | None = None,
+    history: list[dict[str, str]] | None = None,
 ) -> tuple[dict, str]:
-    """Generate a `blockQuiz` payload. Returns ``(block_quiz_attrs, session_uuid)``.
-
-    ``user_id`` is recorded as the refine session's owner; the router checks
-    ownership of a client-supplied ``session_uuid`` before calling this.
-    """
+    """Generate a draft and return its editor payload and refinement identifier."""
     num_questions = max(1, min(num_questions, MAX_QUESTIONS))
 
     context = ""
@@ -122,33 +129,11 @@ async def generate_quiz(
         except Exception:
             logger.warning("Failed to extract activity content for quiz grounding", exc_info=True)
 
-    session = get_chat_session_history(session_uuid)
-    resolved_session_uuid = session["aichat_uuid"]
-    history = session["message_history"]
-
-    user_prompt = _build_prompt(prompt, num_questions, difficulty, context)
-
     generated: GeneratedQuiz = await generate(
         model_name=model_name or model_for_tier("standard"),
-        user_prompt=user_prompt,
+        user_prompt=_build_prompt(prompt, num_questions, difficulty, context),
         system_prompt=_SYSTEM_PROMPT,
-        history=history,
+        history=history or [],
         output_type=GeneratedQuiz,
     )
-
-    block_quiz = _to_block_quiz(generated, limit=num_questions)
-    if not block_quiz["questions"]:
-        return block_quiz, resolved_session_uuid
-
-    # Record the exchange so a follow-up refine turn can amend the actual quiz
-    # (persist the generated questions, not just a count).
-    assistant_turn = json.dumps(block_quiz.get("questions", []))
-    try:
-        save_message_to_history(
-            resolved_session_uuid, prompt.strip(), assistant_turn,
-            user_id=user_id, org_id=org_id, listed=False,
-        )
-    except Exception:
-        logger.debug("Failed to persist quiz refine history", exc_info=True)
-
-    return block_quiz, resolved_session_uuid
+    return _to_block_quiz(generated, limit=num_questions), session_uuid or f"aichat_{uuid4()}"
