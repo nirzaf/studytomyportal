@@ -14,7 +14,7 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.core.events.database import get_db_session
-from src.db.ai.generations import AIGeneration, AIGenerationKind
+from src.db.ai.generations import AIGeneration, AIGenerationKind, AIGenerationRead
 from src.db.courses.activities import Activity
 from src.db.courses.courses import Course
 from src.db.organizations import Organization
@@ -218,8 +218,13 @@ async def api_list_assignment_history(
     offset: int = 0,
     current_user: PublicUser = Depends(get_authenticated_user),
     db_session: AsyncSession = Depends(get_db_session),
+    *,
+    course_uuid: str | None = None,
 ) -> list[AIAssignmentHistoryItem]:
     await _authorize_org(org_id, current_user, db_session)
+    course_id = None
+    if course_uuid is not None:
+        course_id = await _authorize_course(request, db_session, current_user, org_id, course_uuid)
     rows = await list_generations(
         db_session,
         org_id=org_id,
@@ -227,10 +232,31 @@ async def api_list_assignment_history(
         kind=AIGenerationKind.ASSIGNMENT,
         limit=limit,
         offset=offset,
+        course_id=course_id,
     )
+    if course_id is None:
+        editable_course_ids = await _editable_history_courses(request, db_session, current_user, org_id, rows)
+    else:
+        editable_course_ids = {course_id}
+    return [
+        AIAssignmentHistoryItem(
+            ai_generation_uuid=row.ai_generation_uuid,
+            session_uuid=row.session_uuid,
+            prompt=row.prompt,
+            plan=row.result or {},
+            creation_date=row.creation_date,
+        )
+        for row in rows if row.course_id in editable_course_ids
+    ]
+
+
+async def _editable_history_courses(
+    request: Request, db_session: AsyncSession, current_user: PublicUser, org_id: int,
+    rows: list[AIGenerationRead],
+) -> set[int]:
     course_ids = {row.course_id for row in rows if row.course_id is not None}
     if not course_ids:
-        return []
+        return set()
     courses = (await db_session.execute(
         select(Course.id, Course.course_uuid).where(Course.org_id == org_id, Course.id.in_(course_ids))
     )).all()
@@ -243,16 +269,7 @@ async def api_list_assignment_history(
                 raise
         else:
             editable_course_ids.add(course_id)
-    return [
-        AIAssignmentHistoryItem(
-            ai_generation_uuid=r.ai_generation_uuid,
-            session_uuid=r.session_uuid,
-            prompt=r.prompt,
-            plan=r.result or {},
-            creation_date=r.creation_date,
-        )
-        for r in rows if r.course_id in editable_course_ids
-    ]
+    return editable_course_ids
 
 
 @router.delete(

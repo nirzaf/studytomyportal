@@ -105,11 +105,27 @@ async def test_assignment_refinement_scope_and_stale_source(
         call.kwargs["reuse_request_cache"] for call in router.check_resource_access.await_args_list
     ] == [True, False, True, True, False, True, False]
 
+    await draft(other_uuid, "Generate for another course")
+    async with postgres_session_factory() as db:
+        history = await router.api_list_assignment_history(
+            SimpleNamespace(), org_id, limit=1, current_user=actor, db_session=db, course_uuid=first_uuid,
+        )
+        assert [item.ai_generation_uuid for item in history] == [refined.ai_generation_uuid]
+        older = await router.api_list_assignment_history(
+            SimpleNamespace(), org_id, limit=1, offset=1, current_user=actor, db_session=db, course_uuid=first_uuid,
+        )
+        assert [item.ai_generation_uuid for item in older] == [original.ai_generation_uuid]
+
     router.check_resource_access.side_effect = HTTPException(status_code=403, detail="Access revoked")
     async with postgres_session_factory() as db:
         saved = (await db.execute(select(AIGeneration.id).where(AIGeneration.org_id == org_id))).all()
-        assert len(saved) == 2
+        assert len(saved) == 3
         history = await router.api_list_assignment_history(
             SimpleNamespace(), org_id, current_user=actor, db_session=db,
         )
         assert history == []
+        with pytest.raises(HTTPException) as denied:
+            await router.api_list_assignment_history(
+                SimpleNamespace(), org_id, current_user=actor, db_session=db, course_uuid=first_uuid,
+            )
+        assert denied.value.status_code == 403

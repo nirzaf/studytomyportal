@@ -178,8 +178,15 @@ export async function generateAIAssignment(
   return postJSON('ai/assignments/generate', params, access_token)
 }
 
-export async function fetchAIAssignmentHistory(org_id: number, access_token: string, limit = 30) {
-  return getJSON(`ai/assignments/history?org_id=${org_id}&limit=${limit}`, access_token)
+export async function fetchAIAssignmentHistory(
+  orgId: number,
+  accessToken: string,
+  limit = 30,
+  courseUuid?: string
+) {
+  const params = new URLSearchParams({ org_id: String(orgId), limit: String(limit) })
+  if (courseUuid) params.set('course_uuid', courseUuid)
+  return getJSON(`ai/assignments/history?${params}`, accessToken)
 }
 
 export async function deleteAIAssignmentHistory(uuid: string, access_token: string) {

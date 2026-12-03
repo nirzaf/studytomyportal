@@ -95,6 +95,7 @@ function GenerateTasksAIModal({
   const session = useLHSession() as any
   const access_token = session?.data?.tokens?.access_token
   const org = useOrg() as any
+  const orgId = org?.id
   const queryClient = useQueryClient()
 
   // Resolve the assignment's course_uuid (used to ground the generation).
@@ -193,23 +194,6 @@ function GenerateTasksAIModal({
     }
   }
 
-  async function loadHistory() {
-    if (!org?.id) return
-    setIsLoadingHistory(true)
-    try {
-      const res = await fetchAIAssignmentHistory(org.id, access_token)
-      if (res.success && Array.isArray(res.data)) {
-        setHistory(res.data as HistoryItem[])
-      } else {
-        setHistory([])
-      }
-    } catch {
-      setHistory([])
-    } finally {
-      setIsLoadingHistory(false)
-    }
-  }
-
   function loadFromHistory(item: HistoryItem) {
     setPrompt(item.prompt || '')
     setSessionUuid(item.session_uuid)
@@ -230,9 +214,24 @@ function GenerateTasksAIModal({
   }
 
   React.useEffect(() => {
-    if (tab === 'history') loadHistory()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab])
+    if (tab !== 'history' || !orgId || !course_uuid || !access_token) return
+    let active = true
+
+    async function loadHistory(courseUuid: string) {
+      setIsLoadingHistory(true)
+      try {
+        const res = await fetchAIAssignmentHistory(orgId, access_token, 30, courseUuid)
+        if (active) setHistory(res.success && Array.isArray(res.data) ? res.data : [])
+      } catch {
+        if (active) setHistory([])
+      } finally {
+        if (active) setIsLoadingHistory(false)
+      }
+    }
+
+    void loadHistory(course_uuid)
+    return () => { active = false }
+  }, [tab, orgId, course_uuid, access_token])
 
   // --- Task editing helpers ---
   const updateTask = (index: number, patch: Partial<GeneratedTask>) => {
