@@ -376,9 +376,9 @@ async def test_course_snapshot_freezes_reviewed_dates_and_keeps_future_revision_
     assert binding["effective_until"] == valid.effective_until
 
 
-@pytest.mark.parametrize("uploaded", [False, True], ids=["legacy-caption", "teacher-upload"])
+@pytest.mark.parametrize("caption_source", ["legacy-caption", "teacher-upload", "generated-draft"])
 async def test_private_course_evidence_is_scoped_replayable_and_revision_bound(
-    db, org, course, chapter, activity, admin_user, regular_user, monkeypatch, tmp_path, uploaded,
+    db, org, course, chapter, activity, admin_user, regular_user, monkeypatch, tmp_path, caption_source,
 ):
     await _grant_role_capabilities(db, org.id, admin_user.id, content_release_review=True)
     app = FastAPI()
@@ -488,18 +488,26 @@ async def test_private_course_evidence_is_scoped_replayable_and_revision_bound(
         thumbnail.write_bytes(PDF)
         activity.activity_type = ActivityTypeEnum.TYPE_VIDEO
         activity.activity_sub_type = ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED
-        activity.content = {"filename": "lesson.mp4"}
+        generated = caption_source == "generated-draft"
+        uploaded = caption_source != "legacy-caption"
+        background_failed = caption_source == "teacher-upload"
+        filename = "equivalent-fractions.mp4" if generated else "lesson.mp4"
+        activity.content = {"filename": filename}
         track = {"code": "en", "label": "English", "status": "ready"}
         track_path = "captions/en.vtt"
         if uploaded:
             generation = "a" * 32
-            track.update(source="upload", storage_generation=generation, storage_filename="lesson.mp4")
+            track.update(source="upload", storage_generation=generation, storage_filename=filename)
             track_path = f"captions/{generation}/en.vtt"
         activity.extra_metadata = {"captions": {
-            "enabled": True, "status": "failed" if uploaded else "ready",
-            "languages": [track, *([{"code": "fr", "status": "failed"}] if uploaded else [])],
+            "enabled": True, "status": "failed" if background_failed else "ready",
+            "languages": [track, *([{"code": "fr", "status": "failed"}] if background_failed else [])],
         }}
-        video_ref = f"courses/{course_uuid}/activities/{activity.activity_uuid}/video/lesson.mp4"
+        if generated:
+            activity.extra_metadata["studytomy_rendered_media"] = {
+                "activity_uuid": "activity_source_fixture", "poster_filename": "equivalent-fractions-thumb.png",
+            }
+        video_ref = f"courses/{course_uuid}/activities/{activity.activity_uuid}/video/{filename}"
         caption_ref = f"{video_ref.rsplit('/', 1)[0]}/{track_path}"
         video = content_root / "orgs" / org_uuid / video_ref
         captions = content_root / "orgs" / org_uuid / caption_ref
@@ -703,6 +711,8 @@ async def test_private_course_evidence_is_scoped_replayable_and_revision_bound(
         assert (await client.post(release_path)).json() == released.json()
         retained = (await db.execute(select(StudyCourseRelease))).scalar_one()
         assert retained.snapshot["syllabus_citations"] == [citation]
+        assert retained.media_manifest[video_ref]["sha256"] == hashlib.sha256(video_bytes).hexdigest()
+        assert retained.media_manifest[caption_ref]["sha256"] == hashlib.sha256(caption_bytes).hexdigest()
         await db.refresh(org)
         retained_snapshot = retained.snapshot
         activity_uuid = citation["activity_uuids"][0]
