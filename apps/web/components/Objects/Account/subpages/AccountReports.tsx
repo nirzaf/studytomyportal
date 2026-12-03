@@ -50,6 +50,7 @@ type Load =
 const reportId = /^report_[0-9a-f-]{36}$/
 const reportAccessCheckInterval = 30_000
 const reportReadTimeout = 15_000
+const reportReplacementChecks = 3
 
 export default function AccountReports({ orgUuid, orgSlug, selected }: {
   orgUuid: string; orgSlug: string; selected?: string
@@ -82,9 +83,11 @@ function ReportsView({ orgUuid, orgSlug, selected, token }: {
   useEffect(() => {
     let request: AbortController | undefined
     let reportVisible = false
+    let replacementChecksRemaining = 0
     function clear() {
       request?.abort()
       reportVisible = false
+      replacementChecksRemaining = 0
       setLoad({ kind: 'loading' })
     }
     async function fetchCurrent() {
@@ -96,6 +99,7 @@ function ReportsView({ orgUuid, orgSlug, selected, token }: {
         if (running.signal.aborted) return
         running.abort()
         reportVisible = false
+        replacementChecksRemaining = 0
         setLoad({ kind: 'error' })
       }, reportReadTimeout) : undefined
       try {
@@ -106,6 +110,7 @@ function ReportsView({ orgUuid, orgSlug, selected, token }: {
           }
           const result = await client<Report>(`reports/${encodeURIComponent(selected)}`, 'GET', undefined, undefined, running.signal)
           if (!running.signal.aborted) {
+            replacementChecksRemaining = 0
             reportVisible = result.uuid === selected && typeof result.learner_name === 'string'
             setLoad(reportVisible
               ? { kind: 'detail', report: result } : { kind: 'unavailable' })
@@ -117,8 +122,14 @@ function ReportsView({ orgUuid, orgSlug, selected, token }: {
         }
       } catch (error) {
         if (running.signal.aborted) return
+        const status = error instanceof AdaptiveRequestError ? error.status : undefined
+        // A replacement draft temporarily makes the published report unavailable.
+        // Clear its content immediately and limit follow-up reads to previously visible reports.
+        replacementChecksRemaining = status === 404
+          ? (reportVisible ? reportReplacementChecks : Math.max(0, replacementChecksRemaining - 1))
+          : 0
         reportVisible = false
-        setLoad(error instanceof AdaptiveRequestError && [401, 403, 404, 409].includes(error.status)
+        setLoad(status !== undefined && [401, 403, 404, 409].includes(status)
           ? { kind: 'unavailable' } : { kind: 'error' })
       } finally {
         window.clearTimeout(timeout)
@@ -134,7 +145,7 @@ function ReportsView({ orgUuid, orgSlug, selected, token }: {
     window.addEventListener('pagehide', clear)
     window.addEventListener('pageshow', refreshVisible)
     const accessCheck = selected ? window.setInterval(() => {
-      if (reportVisible && !request) void fetchCurrent()
+      if ((reportVisible || replacementChecksRemaining > 0) && !request) void fetchCurrent()
     }, reportAccessCheckInterval) : undefined
     return () => {
       request?.abort()
@@ -160,9 +171,10 @@ function ReportsView({ orgUuid, orgSlug, selected, token }: {
       <h1 id="account-reports-title" className="text-xl font-semibold">{title}</h1>
     </header>
     {load.kind === 'loading' && <p role="status">{t('account.report_loading', 'Loading reports…')}</p>}
-    {load.kind === 'unavailable' && <p role="status">{t('account.report_unavailable', 'This report is unavailable.')}</p>}
-    {load.kind === 'error' && <div className="space-y-2">
-      <p role="status">{t('account.report_error', 'Reports could not be loaded.')}</p>
+    {(load.kind === 'unavailable' || load.kind === 'error') && <div className="space-y-2">
+      <p role="status">{load.kind === 'unavailable'
+        ? t('account.report_unavailable', 'This report is unavailable.')
+        : t('account.report_error', 'Reports could not be loaded.')}</p>
       <Button type="button" variant="outline" className="min-h-11" onClick={() => {
         setLoad({ kind: 'loading' })
         setRefresh(value => value + 1)
