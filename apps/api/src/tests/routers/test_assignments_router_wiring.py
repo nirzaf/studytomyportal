@@ -254,6 +254,18 @@ async def test_create_task_passes_uuid_and_body(client):
     assert uuid == "assignment_x" and obj.title == "Task"
     assert user is _USER and db is _DB
 
+async def test_create_task_forwards_idempotency_key_when_supplied(client):
+    mock = AsyncMock(return_value={"ok": 1})
+    with patch(f"{_ROUTER}.create_assignment_task", mock):
+        response = await client.post(
+            "/api/v1/assignments/assignment_x/tasks",
+            json=_TASK_CREATE_BODY,
+            headers={"Idempotency-Key": "synthetic-task-key"},
+        )
+    assert response.status_code == 200
+    assert mock.await_args.kwargs == {"idempotency_key": "synthetic-task-key"}
+
+
 
 async def test_update_task_passes_uuid_and_body(client):
     mock = AsyncMock(return_value={"ok": 1})
