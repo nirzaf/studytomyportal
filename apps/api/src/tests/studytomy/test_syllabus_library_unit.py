@@ -382,6 +382,16 @@ def test_supported_claim_must_answer_the_question_as_well_as_quote_the_source():
         _validate_generated_claims(proposal, [candidate], "Why do metals conduct electricity?")
 
 
+def test_triangle_area_answer_requires_geometry_specific_evidence():
+    question = "How can I calculate the area of a triangle?"
+    assert _claim_answers_question(
+        "The area of a triangle equals half its base times its perpendicular height.", question,
+    )
+    assert not _claim_answers_question(
+        "Measure the altitude at right angles to the base of the parallelogram.", question,
+    )
+
+
 def test_zero_claims_and_conservative_semantic_evidence_threshold():
     proposal = _GeneratedAnswer.model_validate({"explanation": "Evidence is insufficient.", "claims": []})
     assert proposal.claims == []
