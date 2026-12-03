@@ -2,7 +2,7 @@
 
 ## Review checkpoint
 
-Reviewed on 3 December 2026. The local integration worktree starts at Studytomy `origin/main` commit `ac748ef2522941679af73269250fff710a6dd703`. The recorded adoption point is `144c843b4a7910a3340b73e17f0f576afec4cb87`. LearnHouse stable was `6e5f3d20e6c058db3356110fcc6cbdd8fcb07a1d` and development was `6153e4dd748678f9a3670beac8b350d277fc14a1`. All listed PR merge commits are ancestors of that development revision. None are ancestors of the reviewed stable branch. The integration branch starts from Studytomy source. The existing dirty main worktree is separate.
+Reviewed on 3 December 2026. The local integration worktree starts at Studytomy `origin/main` commit `ac748ef2522941679af73269250fff710a6dd703`. The recorded adoption point is `144c843b4a7910a3340b73e17f0f576afec4cb87`. The latest stable release was 1.4.5. LearnHouse stable was `6e5f3d20e6c058db3356110fcc6cbdd8fcb07a1d` and development was `6153e4dd748678f9a3670beac8b350d277fc14a1`. All listed PR merge commits are ancestors of that development revision. None are ancestors of the reviewed stable branch. The integration branch starts from Studytomy source. The existing dirty main worktree is separate.
 
 Both reviewed upstream branches declare AGPL-3.0. Feature and edition compatibility still require path-level review. Preserve Studytomy’s covered source notices, permission checks and approval gates. The current target reports Alembic head `2d6a1b7c9e40`. Schema-dependent features must be reviewed against that head and a restored disposable database.
 
@@ -73,3 +73,9 @@ The text stream sends the first delta directly. Subsequent deltas collect for at
 Ten synthetic Pydantic AI streams with the same scripted provider had a median first delta at 161.89 ms before and 5.64 ms after. Each run emitted two frames and preserved the exact response text. These are local synthetic timings. The 50-test selection covered stream closure, quota errors, AI service boundaries and Magic Blocks. There are no configuration, schema or dependency changes.
 
 The separate loopback OpenAI-compatible baseline accepted 20 TCP connections for 20 requests, with a 55.94 ms median warm request in this harness. Provider reuse remains open. It needs bounded, credential- and loop-scoped ownership with shutdown verification before adoption. Revert the streaming adaptation commit to restore SDK-default batching.
+
+## Cross-feature verification checkpoint
+
+- The PostgreSQL migration and application regression selection passed 99 tests on a fresh PostgreSQL 19 / pgvector 0.8.7 database at the end of UP-03 and UP-04.
+- The broad API run at that revision passed 10,715 tests with 21 skipped and one failure. Its drip tree fixture anchored an open window to November 2026, so the real clock correctly locked the chapter after 1 December. The test now anchors the input to the run date and checks the exact close time. Production drip code is untouched.
+- The follow-up drip and streaming selection passed 73 tests with one coroutine warning. The collaboration build and full API application lint also passed. The web and collaboration production source were unchanged by these increments.
