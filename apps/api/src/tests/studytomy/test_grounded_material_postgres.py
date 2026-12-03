@@ -265,11 +265,33 @@ async def test_upload_retains_one_private_source_version(postgres_session_factor
         with monkeypatch.context() as attach_fixture:
             rendered = AsyncMock(side_effect=render_attachments)
             attach_fixture.setattr(attachment, "render_fraction_project", rendered)
-            attach_fixture.setattr(attachment, "write_file_content", lambda key, data: stored.setdefault(key, data) is data)
             attach_fixture.setattr(attachment, "delete_storage_file", lambda key: stored.pop(key, None))
             actor = PublicUser.model_validate(learner)
             assert (await client.post(attach_path, json=attach_command, headers=headers)).status_code == 403
             actor = PublicUser.model_validate(teacher)
+            def fail_poster_upload(key, data):
+                if key.endswith("-thumb.png"):
+                    return False
+                stored[key] = data
+                return True
+
+            attach_fixture.setattr(attachment, "write_file_content", fail_poster_upload)
+            failed = await client.post(attach_path, json=attach_command, headers=headers)
+            assert failed.status_code == 503
+            assert not stored
+            async with postgres_session_factory() as confirmed:
+                assert (await confirmed.exec(select(Activity).where(
+                    Activity.course_id == course.id,
+                    Activity.activity_sub_type == ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED,
+                ))).first() is None
+            rendered.assert_awaited_once()
+            rendered.reset_mock()
+
+            def store_attachment(key, data):
+                stored[key] = data
+                return True
+
+            attach_fixture.setattr(attachment, "write_file_content", store_attachment)
             created = await client.post(attach_path, json=attach_command, headers=headers)
             assert created.status_code == 201, created.text
             assert created.headers["cache-control"] == "private, no-store"
