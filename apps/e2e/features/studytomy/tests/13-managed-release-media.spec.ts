@@ -23,6 +23,36 @@ test('my learning lists mixed release formats and activates first use before ope
   const olderRelease = { ...release, release_uuid: randomUUID() }
   let activated = false
   let completionAttempts = 0
+  let actionAttempts = 0
+  const availableAction = {
+    concept_uuid: `concept_${randomUUID()}`, concept_title: 'Equal parts',
+    action: 'Draw two equal parts.', report_uuid: `report_${randomUUID()}`, report_version: 2,
+    lesson: null, can_acknowledge: true,
+  }
+  const unavailableAction = {
+    ...availableAction, concept_uuid: `concept_${randomUUID()}`, concept_title: 'Equivalent fractions',
+    action: 'Review the linked lesson.', can_acknowledge: false,
+  }
+  await page.route(`**/adaptive/orgs/${orgUuid}/me/study-sequence?*`, route => route.fulfill({
+    json: {
+      status: 'awaiting_diagnostic', steps: [],
+      reviewed_steps: [
+        { ...availableAction, acknowledged: actionAttempts === 2 },
+        { ...unavailableAction, acknowledged: false },
+      ],
+    },
+  }))
+  await page.route(`**/adaptive/orgs/${orgUuid}/me/study-sequence/actions/${availableAction.concept_uuid}/completion`, route => {
+    expect(route.request().postDataJSON()).toEqual({
+      course_uuid: courseUuid, course_release_uuid: releaseUuid,
+      report_uuid: availableAction.report_uuid, report_version: availableAction.report_version,
+    })
+    if (++actionAttempts === 1) return route.fulfill({ status: 503, json: { detail: 'Try again.' } })
+    return route.fulfill({ json: {
+      report_uuid: availableAction.report_uuid, report_version: availableAction.report_version,
+      concept_uuid: availableAction.concept_uuid, acknowledged: true,
+    } })
+  })
 
   await page.route(`${base}/releases`, route => route.fulfill({ json: { releases: [olderRelease, release], next_cursor: null } }))
   await page.route(`${base}/courses/${courseUuid}/releases/${releaseUuid}/lessons`, route => route.fulfill({
@@ -99,6 +129,15 @@ test('my learning lists mixed release formats and activates first use before ope
   await expect(page.getByText('Course completed.', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: /Reading Text/ })).toHaveAccessibleDescription('')
   await expect(page.getByText('Opening a lesson starts your access period.')).toHaveCount(0)
+  const sequence = page.getByRole('region', { name: 'Study sequence' })
+  await expect(sequence.getByText('The linked lesson is currently unavailable.')).toBeVisible()
+  const acknowledge = sequence.getByRole('button', { name: 'Mark action done' })
+  await expect(acknowledge).toHaveCount(1)
+  await acknowledge.click()
+  await expect(sequence.getByRole('alert')).toHaveText('The action could not be saved. Try again.')
+  await acknowledge.click()
+  await expect(sequence.getByRole('status')).toHaveText('Action marked done')
+  await expect(acknowledge).toHaveCount(0)
 })
 
 test('my learning rechecks an assessment deadline and recovers from refresh failures', async ({ page }) => {

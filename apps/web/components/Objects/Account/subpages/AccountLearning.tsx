@@ -1079,13 +1079,16 @@ function ReleaseStudySequence({ orgUuid, token, release, lessons, onOpen }: {
               {t('adaptiveProgress.openStudyStep', 'Open {{name}}', { name: lesson.name })}
             </Button>}
             {step.acknowledged ? <p role="status">{t('adaptiveProgress.studyActionDone', 'Action marked done')}</p>
-              : step.can_acknowledge && <Button type="button" variant="outline" size="sm" className="ms-2"
+              : step.can_acknowledge ? <Button type="button" variant="outline" size="sm" className="ms-2"
                 disabled={actionRequest?.status === 'saving'}
                 onClick={() => void acknowledge(step)}>
                 {actionRequest?.status === 'saving' && actionRequest.concept === step.concept_uuid
                   ? t('adaptiveProgress.savingStudyAction', 'Saving action…')
                   : t('adaptiveProgress.acknowledgeStudyAction', 'Mark action done')}
-              </Button>}
+              </Button>
+              : <p className="text-muted-foreground">
+                {t('adaptiveProgress.studyActionLessonUnavailable', 'The linked lesson is currently unavailable.')}
+              </p>}
             {actionRequest?.status === 'failed' && actionRequest.concept === step.concept_uuid && (
               <p role="alert">{t('adaptiveProgress.studyActionSaveError', 'The action could not be saved. Try again.')}</p>
             )}
