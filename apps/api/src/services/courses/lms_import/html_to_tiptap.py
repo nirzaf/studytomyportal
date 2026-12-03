@@ -522,7 +522,15 @@ class HtmlConverter:
             br.replace_with("\n")
         code = node.get_text()
         code = code.strip("\n")
-        result: dict = {"type": "codeBlock", "attrs": {"language": language}}
+        attrs: dict = {"language": language}
+        filename = node.get("data-code-filename")
+        if isinstance(filename, str):
+            clean_filename = re.sub(r"[\x00-\x1f\x7f-\x9f]", "", filename)[:120]
+            if clean_filename:
+                attrs["filename"] = clean_filename
+        if node.get("data-code-wrap") == "true":
+            attrs["wrap"] = True
+        result: dict = {"type": "codeBlock", "attrs": attrs}
         if code:
             result["content"] = [text_node(code)]
         return result

@@ -2620,3 +2620,12 @@ html[data-session-validation-pending='true']::after {
   outline: 2px solid rgb(0 0 0 / 0.65);
   outline-offset: 3px;
 }
+
+
+.activity-editor-content-wrapper .ProseMirror pre[data-code-wrap='true'],
+.canva-content-wrapper .ProseMirror pre[data-code-wrap='true'],
+.editor-preview-wrapper .ProseMirror pre[data-code-wrap='true'],
+.canva-content-wrapper .ProseMirror pre[data-code-wrap='true'] code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

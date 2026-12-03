@@ -45,8 +45,7 @@ import { CommunityTag } from '@components/Objects/Communities/Tags/CommunityTag'
 import { normalizeCalloutContent } from './Extensions/Callout/calloutContent'
 
 // Lowlight with a slim grammar set; see editorLowlight.ts
-import { lowlight } from './editorLowlight'
-import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight'
+import { CodePresentation } from '@components/Objects/Editor/Extensions/CodePresentation/CodePresentation'
 
 interface EditorPreviewProps {
   content: any
@@ -123,9 +122,7 @@ function EditorPreview({ content, activity }: EditorPreviewProps) {
         controls: true,
         modestBranding: true,
       }),
-      CodeBlockLowlight.configure({
-        lowlight,
-      }),
+      CodePresentation,
       EmbedObjects.configure({
         editable: false,
         activity: activity,

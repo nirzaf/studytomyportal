@@ -163,6 +163,8 @@ ATTR_CASES = [
     ({"type": "callout", "attrs": {"dismissible": "no"}, "content": [_p("x")]}, "must be true or false"),
     ({"type": "orderedList", "attrs": {"type": "x"}, "content": [_li("a")]}, "orderedList.type must be one of"),
     ({"type": "codeBlock", "attrs": {"language": "py thon"}}, "short language name"),
+    ({"type": "codeBlock", "attrs": {"filename": "x" * 121}}, "filename"),
+    ({"type": "codeBlock", "attrs": {"wrap": "true"}}, "wrap"),
     ({"type": "flipcard", "attrs": {"question": None, "answer": "A"}}, "flipcard.question must be text"),
     ({"type": "badge", "attrs": {"color": 5}}, "badge.color must be text"),
     ({"type": "badge", "attrs": {"emoji": "x" * 17}}, "badge.emoji must be at most 16 characters"),
@@ -271,7 +273,7 @@ MEDIA = {"blockObject": {"block_uuid": "block_1", "content": {"file_name": "clip
 def leaf_doc():
     return {"type": "doc", "content": [
         {"type": "calloutInfo", "content": [text("Old note")]},
-        {"type": "codeBlock", "attrs": {"language": "py"}, "content": [text("x = 1")]},
+        {"type": "codeBlock", "attrs": {"language": "py", "filename": "sample.py", "wrap": True}, "content": [text("x = 1")]},
         {"type": "orderedList", "attrs": {"start": 3}, "content": [_li("c")]},
         {"type": "flipcard", "attrs": {"question": "Front", "answer": "Back"}},
         {"type": "blockMathEquation", "attrs": {"math_equation": "x^2"}},

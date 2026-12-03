@@ -22,8 +22,7 @@ import LibraryBlock from '@components/Objects/Editor/Extensions/Library/LibraryB
 import QuizBlock from '@components/Objects/Editor/Extensions/Quiz/QuizBlock'
 import MagicBlock from '@components/Objects/Editor/Extensions/MagicBlocks/MagicBlock'
 // Lowlight with a slim grammar set; see editorLowlight.ts
-import { lowlight } from '@components/Objects/Editor/editorLowlight'
-import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight'
+import { CodePresentation } from '@components/Objects/Editor/Extensions/CodePresentation/CodePresentation'
 import { NoTextInput } from '@components/Objects/Editor/Extensions/NoTextInput/NoTextInput'
 import EmbedObjects from '@components/Objects/Editor/Extensions/EmbedObjects/EmbedObjects'
 import Badges from '@components/Objects/Editor/Extensions/Badges/Badges'
@@ -130,9 +129,7 @@ export function getActivityExtensions(props: ActivityExtensionOptions): Extensio
       controls: true,
       modestBranding: true,
     }),
-    CodeBlockLowlight.configure({
-      lowlight,
-    }),
+    CodePresentation,
     EmbedObjects.configure({
       editable: isEditable,
       activity: props.activity,

@@ -55,8 +55,7 @@ import { getLinkExtension } from './EditorConf'
 import WebPreview from './Extensions/WebPreview/WebPreview'
 
 // Lowlight with a slim grammar set; see editorLowlight.ts
-import { lowlight } from './editorLowlight'
-import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight'
+import { CodePresentation } from '@components/Objects/Editor/Extensions/CodePresentation/CodePresentation'
 import { CourseProvider } from '@components/Contexts/CourseContext'
 const AIEditorToolkit = dynamic(() => import('./AI/AIEditorToolkit'), { ssr: false, loading: () => null })
 const AIEditorSidePanel = dynamic(() => import('./AI/AIEditorSidePanel'), { ssr: false, loading: () => null })
@@ -226,7 +225,7 @@ function Editor(props: EditorProps) {
       LibraryBlock.configure({ editable: true, activity: stableActivity }),
       QuizBlock.configure({ editable: true, activity: stableActivity }),
       Youtube.configure({ controls: true, modestBranding: true }),
-      CodeBlockLowlight.configure({ lowlight }),
+      CodePresentation.configure({ authoring: true }),
       EmbedObjects.configure({ editable: true, activity: stableActivity }),
       Badges.configure({ editable: true, activity: stableActivity }),
       Buttons.configure({ editable: true, activity: stableActivity }),

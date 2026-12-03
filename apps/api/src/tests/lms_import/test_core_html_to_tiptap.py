@@ -1318,3 +1318,15 @@ def test_import_before_after_comparison_preserves_hosted_media_and_grounding():
     fallback, _, warnings = conv(html.replace("img/a.png", "https://example.test/external.png", 1))
     assert [node["type"] for node in fallback] == ["blockImage", "paragraph", "blockImage", "paragraph"]
     assert any("ordinary lesson content" in warning for warning in warnings)
+
+
+def test_code_block_presentation_survives_html_import():
+    out, _, _ = conv(
+        '<pre data-code-filename="measure.py" data-code-wrap="true">'
+        '<code class="language-python">radius = 4\nprint(radius)</code></pre>'
+    )
+    assert out[0] == {
+        "type": "codeBlock",
+        "attrs": {"language": "python", "filename": "measure.py", "wrap": True},
+        "content": [{"type": "text", "text": "radius = 4\nprint(radius)"}],
+    }

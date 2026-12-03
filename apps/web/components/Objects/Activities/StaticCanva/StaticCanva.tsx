@@ -1,5 +1,6 @@
 'use client'
 
+import { codeFilename } from '@components/Objects/Editor/Extensions/CodePresentation/CodePresentation'
 import React, { useMemo } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import { renderToReactElement } from '@tiptap/static-renderer/pm/react'
@@ -142,12 +143,16 @@ function StaticCodeBlock({ node }: { node: PMNode }) {
       return null
     }
   }, [language, code])
+  const filename = codeFilename(node.attrs.filename)
   return (
-    <pre>
-      <code className={language ? `language-${language}` : undefined}>
-        {tree ? hastToReact(tree as Hast, 0) : code}
-      </code>
-    </pre>
+    <div>
+      {filename && <div className="break-all font-mono text-sm">{filename}</div>}
+      <pre data-code-wrap={node.attrs.wrap === true ? 'true' : undefined}>
+        <code className={language ? `language-${language}` : undefined}>
+          {tree ? hastToReact(tree as Hast, 0) : code}
+        </code>
+      </pre>
+    </div>
   )
 }
 
