@@ -485,3 +485,9 @@ The teacher's Add answer button sits beneath the answer rows so all rows have th
 A mounted component regression failed on the previous editor because the button was missing. With the fix, the test verifies that a teacher can focus the button, restore an empty question and add up to five options. A sixth activation leaves the count unchanged.
 
 The editor reuses the existing quiz label and adds no locale keys. All 848 web tests passed, including translation coverage and the mounted regression. Scoped lint reported two existing hook warnings and zero errors.
+
+The final quiz-control production build, TypeScript check and ten route budgets passed.
+
+### Full API regression follow-up
+
+The full API run started during assignment refinement before the request-cache bypass and course-history pagination follow-ups. It finished with 10,796 passes, 149 skips and 209 warnings. The later changes have separate focused API and disposable PostgreSQL coverage. This full run had no PostgreSQL test database configured, so its skip count includes the PostgreSQL-specific checks.
