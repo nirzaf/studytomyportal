@@ -1738,32 +1738,28 @@ async def _retrieve(
         ranked[key] = (prior + 1 / (20 + rank), candidate_row)
 
     if semantic:
+        space, _ = embedding_provenance()
+        await _end_syllabus_read(db, "Syllabus topic embedding")
         try:
             vector = await embed_single_text(normalized_search)
-            space, _ = embedding_provenance()
-            if len(vector) == DEFAULT_EMBEDDING_DIMENSIONS:
-                distance = StudySyllabusChunk.embedding.cosine_distance(vector)
-                semantic_rows = (await db.execute(
-                    select(StudySyllabusChunk, StudySyllabusSourceVersion, StudySyllabusSource, distance.label("distance"))
-                    .where(
-                        *base,
-                        StudySyllabusChunk.embedding_space == space,
-                        StudySyllabusSourceVersion.review_status == "approved",
-                    )
-                    .order_by(distance)
-                    .limit(16)
-                )).all()
-                for rank, result in enumerate(semantic_rows, 1):
-                    if not _semantic_distance_is_sufficient(float(result.distance)):
-                        continue
-                    row = result[:3]
-                    key = (row[0].id, row[1].id, row[0].page_number)
-                    prior = ranked.get(key, (0.0, row))[0]
-                    ranked[key] = (prior + 1 / (60 + rank), row)
         except Exception:
-            # Semantic search is opportunistic; approved PostgreSQL full-text
-            # results remain usable when the embedding provider is unavailable.
-            pass
+            # Approved lexical matches remain usable during provider outages.
+            vector = []
+        if len(vector) == DEFAULT_EMBEDDING_DIMENSIONS and embedding_provenance()[0] == space:
+            distance = StudySyllabusChunk.embedding.cosine_distance(vector)
+            semantic_rows = (await db.execute(
+                select(StudySyllabusChunk, StudySyllabusSourceVersion, StudySyllabusSource, distance.label("distance"))
+                .where(*base, StudySyllabusChunk.embedding_space == space)
+                .order_by(distance)
+                .limit(16)
+            )).all()
+            for rank, result in enumerate(semantic_rows, 1):
+                if not _semantic_distance_is_sufficient(float(result.distance)):
+                    continue
+                row = result[:3]
+                key = (row[0].id, row[1].id, row[0].page_number)
+                prior = ranked.get(key, (0.0, row))[0]
+                ranked[key] = (prior + 1 / (60 + rank), row)
     ordered = sorted(ranked.values(), key=lambda item: item[0], reverse=True)[:_MAX_RESULTS]
     return [{"chunk": chunk, "version": version, "source": source}
             for _, (chunk, version, source) in ordered]
@@ -2210,6 +2206,7 @@ async def _answer(
         for index, row in enumerate(candidates, 1)
     ]
     try:
+        await _end_syllabus_read(db, "Syllabus answer generation")
         proposal = await generate(
             model_name=model_name,
             output_type=_GeneratedAnswer,
@@ -2237,6 +2234,9 @@ async def _answer(
         if not blocks:
             return [], None
         return blocks, None
+    except asyncio.CancelledError:
+        _refund_reserved_syllabus_credit(org.id)
+        raise
     except AINotConfiguredError:
         _refund_reserved_syllabus_credit(org.id)
         return None, "The AI provider is not configured or is unavailable. Read the approved source passages below."
@@ -2257,6 +2257,18 @@ def _refund_reserved_syllabus_credit(org_id: int) -> None:
         logger.warning("Could not refund an AI credit after syllabus exploration failed")
 
 
+async def _eligible_topic_source_ids(db: AsyncSession, org_id: int, rows: list[dict]) -> set[int]:
+    if not rows:
+        return set()
+    return set((await db.execute(select(StudySyllabusSourceVersion.id).where(
+        StudySyllabusSourceVersion.org_id == org_id,
+        StudySyllabusSourceVersion.id.in_({int(row["version"].id) for row in rows}),
+        StudySyllabusSourceVersion.ingestion_status == "ready",
+        StudySyllabusSourceVersion.review_status == "approved",
+        StudySyllabusSourceVersion.rights_status == "verified_permitted",
+    ))).scalars().all())
+
+
 async def explore_topic(
     db: AsyncSession, org: Organization, actor: PublicUser, command: ExploreTopicRequest
 ) -> ExploreTopicResponse:
@@ -2269,6 +2281,11 @@ async def explore_topic(
         db, org, actor, command, consume_allowance=True
     )
     source_rows = await _retrieve(db, org, command, semantic=ai_allowed, selected=selected)
+    if ai_allowed:
+        await require_org_membership(actor.id, org.id, db)
+        selected = await _published_curriculum(db, org, command.selected_curriculum_uuid)
+        current_ids = await _eligible_topic_source_ids(db, org.id, source_rows)
+        source_rows = [row for row in source_rows if int(row["version"].id) in current_ids]
     curriculum_label = (
         f"{selected.subject} · {selected.level} · {selected.curriculum_key} v{selected.revision}"
         if selected is not None else None
@@ -2301,18 +2318,14 @@ async def explore_topic(
     if ai_allowed:
         # A reviewer can revoke consent or a source while a provider call is
         # in flight. Never return an AI explanation after that change.
+        await require_org_membership(actor.id, org.id, db)
+        selected = await _published_curriculum(db, org, command.selected_curriculum_uuid)
         consent_still_current, current_reason = await _current_ai_consent(db, org, actor, command)
         if not consent_still_current:
             blocks = None
             ai_reason = current_reason
     # Recheck after retrieval/provider work so revoked sources never leave the service.
-    current_version_ids = set((await db.execute(select(StudySyllabusSourceVersion.id).where(
-        StudySyllabusSourceVersion.org_id == org.id,
-        StudySyllabusSourceVersion.id.in_({int(row["version"].id) for row in source_rows}),
-        StudySyllabusSourceVersion.ingestion_status == "ready",
-        StudySyllabusSourceVersion.review_status == "approved",
-        StudySyllabusSourceVersion.rights_status == "verified_permitted",
-    ))).scalars().all())
+    current_version_ids = await _eligible_topic_source_ids(db, org.id, source_rows)
     eligible_rows = [
         (reference, row)
         for reference, row in enumerate(source_rows, 1)

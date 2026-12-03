@@ -516,3 +516,9 @@ The application pool now owns the Bedrock Runtime client for explicit bearer tok
 A synthetic loopback Converse benchmark measured eight TCP connections for eight unpooled calls and one TCP connection for eight pooled calls. Median warm model construction plus SDK request time was 193.99 ms unpooled and 48.21 ms pooled on this host. The benchmark used a local HTTP fixture and generated no hosted AWS traffic.
 
 The focused provider and lifespan selection passed 43 tests. It covers credential rotation, configured endpoint changes, edits to an environment-expanded AWS config file, shutdown, and the unreused profile-discovery path. No database or deployment change is required.
+
+### UP-02 syllabus topic provider connection release
+
+Syllabus topic retrieval now releases its read transaction before query embedding. The semantic lookup accepts the returned vector only if the configured embedding space stayed the same. Before constructing the answer prompt, the service rechecks membership, the selected published curriculum, source approval and consent. It releases the connection again before the answer model request and rechecks eligibility before returning citations. A cancelled answer refunds its reserved credit.
+
+The disposable PostgreSQL 19 and pgvector 0.8.7 regression reproduced one checked-out connection during query embedding before the change. After the change, it observed zero connections during both synthetic provider calls. Revoking one of two relevant mathematics sources in a concurrent transaction during embedding excluded that source from the answer prompt and the returned citations. The retained citation matched the approved excerpt and physical page. The test also verified the cancellation refund. The complete focused syllabus selection passed 59 tests. Hosted-provider relevance and latency, and approval of the actual syllabus corpus for model processing, remain outside this evidence.

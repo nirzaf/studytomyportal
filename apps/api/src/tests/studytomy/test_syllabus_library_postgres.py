@@ -4,7 +4,7 @@ from hashlib import sha256
 from io import BytesIO
 import json
 from time import perf_counter
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 from uuid import uuid4
 
 import pytest
@@ -632,6 +632,10 @@ async def test_uploaded_syllabus_requires_review_and_revocation_removes_learner_
     postgres_session_factory, postgres_test_rows, monkeypatch,
 ):
     """Real service checks; substitute signed sessions with fixture actors, not role checks."""
+    # This scenario keeps all fixtures in a rollback-only transaction.
+    # The separate provider-read regression exercises real transaction release.
+    monkeypatch.setattr(library, "_end_syllabus_read", AsyncMock())
+
     pdf = make_pdf([
         "Original test introduction.",
         "Original test background.",
@@ -1223,3 +1227,108 @@ async def test_upload_retry_preserves_the_committed_blob(
             await db.execute(delete(StudySyllabusChunk).where(StudySyllabusChunk.org_id == org_id))
             await db.execute(delete(StudySyllabusSourceVersion).where(StudySyllabusSourceVersion.org_id == org_id))
             await db.execute(delete(StudySyllabusSource).where(StudySyllabusSource.org_id == org_id))
+
+
+@pytest.mark.studytomy_postgres
+async def test_topic_releases_read_connections_and_excludes_sources_revoked_during_embedding(
+    postgres_session_factory, postgres_test_rows, monkeypatch,
+):
+    from types import SimpleNamespace
+    from sqlalchemy import update
+
+    now = datetime.now(UTC)
+    org_id = postgres_test_rows.org_id
+    uid = postgres_test_rows.user_id
+    pool = postgres_session_factory.kw["bind"].pool
+    question = ExploreTopicRequest(query="What is the area of a triangle?")
+    passages = (
+        "The area of a triangle is half its base times its perpendicular height.",
+        "A triangle's area equals one half of its base multiplied by its perpendicular height.",
+    )
+    vector = [1.0] + [0.0] * 767
+    version_ids = []
+    async with postgres_session_factory() as db, db.begin():
+        reviewer = User(
+            username=f"topic-{postgres_test_rows.token}", user_uuid=f"topic-{postgres_test_rows.token}",
+            email=f"topic-{postgres_test_rows.token}@example.invalid", first_name="Synthetic", last_name="Reviewer",
+        )
+        db.add(reviewer)
+        await db.flush()
+        reviewer_id = reviewer.id
+        for index, text in enumerate(passages, 1):
+            source = StudySyllabusSource(
+                org_id=org_id, source_uuid=f"syllabus_{uuid4()}", title=f"Synthetic mathematics book {index}",
+                created_by_user_id=uid, created_at=now, updated_at=now,
+            )
+            db.add(source)
+            await db.flush()
+            digest = sha256(text.encode()).hexdigest()
+            version = StudySyllabusSourceVersion(
+                org_id=org_id, source_id=source.id, version_uuid=f"syllabus_version_{uuid4()}",
+                version_number=1, title=source.title, extracted_pages=[{"page": index, "text": text}],
+                jurisdiction="Sri Lanka", grade="Grade 8", subject="Mathematics", language="en",
+                syllabus_edition="synthetic", effective_cohort="2026", publisher="Synthetic fixture",
+                source_type="textbook", source_revision="synthetic-1", rights_status="verified_permitted",
+                rights_reference="Synthetic fixture permission", original_filename="fixture.pdf",
+                storage_reference=f"fixture/{uuid4()}.pdf", content_sha256=digest, size_bytes=100,
+                page_count=index, ingestion_status="ready", review_status="approved", uploaded_by_user_id=uid,
+                reviewed_by_user_id=reviewer_id, review_evidence="Synthetic independent review",
+                approved_at=now, created_at=now, updated_at=now,
+            )
+            db.add(version)
+            await db.flush()
+            version_ids.append(version.id)
+            db.add(StudySyllabusChunk(
+                org_id=org_id, source_version_id=version.id, page_number=index, chunk_index=0,
+                chunk_text=text, text_sha256=digest, embedding_space="f" * 64, embedding=vector, created_at=now,
+            ))
+
+    connections = []
+
+    async def embed(_query):
+        connections.append(pool.checkedout())
+        async with postgres_session_factory() as db, db.begin():
+            await db.execute(update(StudySyllabusSourceVersion).where(
+                StudySyllabusSourceVersion.id == version_ids[1],
+            ).values(review_status="revoked", revocation_evidence="Synthetic permission withdrawal"))
+        return vector
+
+    async def generate(**kwargs):
+        connections.append(pool.checkedout())
+        excerpts = json.loads(kwargs["user_prompt"])["authorized_excerpts"]
+        assert excerpts == [{"reference": 1, "page": 1, "text": passages[0]}]
+        return {"claims": [{"reference": 1, "text": passages[0], "quote": passages[0]}]}
+
+    monkeypatch.setattr(library, "require_org_membership", AsyncMock())
+    monkeypatch.setattr(library, "_current_ai_consent", AsyncMock(return_value=(True, None)))
+    monkeypatch.setattr(library, "embedding_provenance", lambda: ("f" * 64, {}))
+    monkeypatch.setattr(library, "embed_single_text", embed)
+    monkeypatch.setattr(library, "generate", generate)
+    monkeypatch.setattr(library, "resolve_model_for_org", AsyncMock(return_value="synthetic-model"))
+    monkeypatch.setattr(library, "reserve_ai_credit", AsyncMock())
+    monkeypatch.setattr(library, "enforce_ai_rate_limit", lambda *_args: None)
+    refund = Mock()
+    monkeypatch.setattr(library, "_refund_reserved_syllabus_credit", refund)
+
+    try:
+        async with postgres_session_factory() as db:
+            org = await db.get(Organization, org_id)
+            result = await library.explore_topic(db, org, SimpleNamespace(id=uid), question)
+        assert connections == [0, 0]
+        assert result.status == "grounded_answer"
+        assert [source.page for source in result.sources] == [1]
+        assert result.answer_blocks[0].evidence_quote == passages[0]
+        refund.assert_not_called()
+
+        monkeypatch.setattr(library, "generate", AsyncMock(side_effect=asyncio.CancelledError))
+        async with postgres_session_factory() as db:
+            org = await db.get(Organization, org_id)
+            with pytest.raises(asyncio.CancelledError):
+                await library.explore_topic(db, org, SimpleNamespace(id=uid), question)
+        refund.assert_called_once_with(org_id)
+    finally:
+        async with postgres_session_factory() as db, db.begin():
+            await db.execute(delete(StudySyllabusChunk).where(StudySyllabusChunk.org_id == org_id))
+            await db.execute(delete(StudySyllabusSourceVersion).where(StudySyllabusSourceVersion.org_id == org_id))
+            await db.execute(delete(StudySyllabusSource).where(StudySyllabusSource.org_id == org_id))
+            await db.execute(delete(User).where(User.id == reviewer_id))
