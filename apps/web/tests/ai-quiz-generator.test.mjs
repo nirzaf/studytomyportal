@@ -12,6 +12,17 @@ mock.module('@sentry/nextjs', () => ({
   showReportDialog: () => undefined,
 }))
 
+const icon = () => null
+mock.module('@phosphor-icons/react', () => ({
+  ArrowElbowDownLeft: icon, Check: icon, CircleNotch: icon, ClockCounterClockwise: icon,
+  MagicWand: icon, Sparkle: icon, Trash: icon,
+}))
+
+const org = { id: 5 }
+const session = { data: { tokens: { access_token: 'synthetic-token' } } }
+mock.module('@components/Contexts/OrgContext', () => ({ useOrg: () => org }))
+mock.module('@components/Contexts/LHSessionContext', () => ({ useLHSession: () => session }))
+
 test('editor quiz preview reports the count returned for the completed request', async () => {
   const dom = new Window({ url: 'http://localhost/' })
   const globals = {
@@ -26,8 +37,6 @@ test('editor quiz preview reports the count returned for the completed request',
   Object.assign(globalThis, globals)
   const { createRoot } = await import('react-dom/client')
   const { default: AIQuizGeneratorModal } = await import('../components/Objects/AI/AIQuizGeneratorModal')
-  const { OrgContext } = await import('../components/Contexts/OrgContext')
-  const { SessionContext } = await import('../components/Contexts/LHSessionContext')
   const i18n = createInstance()
   await i18n.init({ lng: 'en', resources: { en: { translation: english } } })
   const container = dom.document.createElement('div')
@@ -44,11 +53,7 @@ test('editor quiz preview reports the count returned for the completed request',
     })
   })
   const render = () => root.render(React.createElement(I18nextProvider, { i18n },
-    React.createElement(OrgContext.Provider, { value: { org: { id: 5 } } },
-      React.createElement(SessionContext.Provider, { value: { data: { tokens: { access_token: 'synthetic-token' } } } },
-        React.createElement(AIQuizGeneratorModal, { isOpen: true, onInsert() {}, onClose() {} }),
-      ),
-    ),
+    React.createElement(AIQuizGeneratorModal, { isOpen: true, onInsert() {}, onClose() {} }),
   ))
   const setInput = (element, value) => {
     Object.getOwnPropertyDescriptor(Object.getPrototypeOf(element), 'value').set.call(element, value)
