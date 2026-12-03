@@ -239,3 +239,49 @@ async def test_caption_upload_storage_failure_preserves_previous_track(monkeypat
     assert existing["storage_generation"] not in removed[0]
     current = await db.get(Activity, activity_id)
     assert current.extra_metadata["captions"]["languages"] == [existing]
+
+
+async def test_caption_upload_replaces_case_variant_without_breaking_original_track_url(monkeypatch, db, org, course):
+    from src.services.courses.activities.caption_storage import ready_caption_path
+    from src.services.courses.transfer import storage_utils
+
+    _mock_common(monkeypatch, [])
+    video = await _add_video(db, org, course, "cap-upload-case")
+    video.published = False
+    video.extra_metadata = {"captions": {"enabled": True, "status": "ready", "languages": [
+        {"code": "en-AU", "label": "Australian English", "status": "ready"},
+        {"code": "ta", "label": "Tamil", "status": "ready"},
+    ]}}
+    activity_uuid = video.activity_uuid
+    await db.commit()
+    written = {}
+
+    def write(key, payload):
+        written[key] = payload
+        return True
+
+    monkeypatch.setattr(storage_utils, "write_file_content", write)
+    raw = b"WEBVTT\n\n00:00.000 --> 00:02.000\nOne half\n"
+    track = UploadFile(BytesIO(raw), filename="lesson.vtt")
+    updated = await video_mod.upload_caption_track(None, activity_uuid, None, db, "en-au", "English", track)
+    assert len(updated["languages"]) == 2
+    for code in ("en-AU", "en-au"):
+        current_path = ready_caption_path(updated, "v.mp4", code)
+        assert current_path and next(iter(written)).endswith(f"/{current_path}")
+    assert ready_caption_path(updated, "v.mp4", "ta") == "captions/ta.vtt"
+
+
+async def test_ai_caption_settings_dedupe_case_variants_and_preserve_authored_language(monkeypatch, db, org, course):
+    enqueued = []
+    _mock_common(monkeypatch, enqueued)
+    video = await _add_video(db, org, course, "cap-config-case")
+    authored = {"code": "en-AU", "label": "Australian English", "status": "ready", "source": "upload"}
+    video.extra_metadata = {"captions": {"enabled": True, "status": "ready", "languages": [authored]}}
+    await db.commit()
+    config = CaptionsConfigIn(enabled=True, languages=[
+        CaptionLanguageIn(code="EN-au"), CaptionLanguageIn(code="ta-LK"), CaptionLanguageIn(code="TA-lk"),
+    ])
+    updated = await configure_captions(None, "cap-config-case", None, db, config)
+    assert updated["languages"][0] == authored
+    assert [item["code"] for item in updated["languages"]] == ["en-AU", "ta-LK"]
+    assert enqueued == ["cap-config-case"]

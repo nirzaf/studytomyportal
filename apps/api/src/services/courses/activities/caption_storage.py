@@ -67,12 +67,18 @@ def ready_caption_path(captions: Any, filename: Any, language: str) -> str | Non
     languages = captions.get("languages")
     if not isinstance(languages, list):
         return None
-    track = next((
+    requested_code = language.lower()
+    matches = [
         item for item in languages
-        if isinstance(item, dict) and item.get("code") == language and item.get("status") == "ready"
-    ), None)
-    if track is None:
+        if isinstance(item, dict) and item.get("status") == "ready"
+        and isinstance(item.get("code"), str) and _CAPTION_CODE.fullmatch(item["code"])
+        and item["code"].lower() == requested_code
+    ]
+    if not matches:
         return None
+    # Prefer the exact spelling if legacy data still has duplicate track codes.
+    track = next((item for item in matches if item["code"] == language), matches[0])
+    stored_code = track["code"]
     if track.get("source") == "upload":
         generation = track.get("storage_generation")
         if (
@@ -80,16 +86,16 @@ def ready_caption_path(captions: Any, filename: Any, language: str) -> str | Non
             or not isinstance(generation, str) or not _GENERATION.fullmatch(generation)
         ):
             return None
-        return f"{caption_directory(generation)}/{language}.vtt"
+        return f"{caption_directory(generation)}/{stored_code}.vtt"
     if "storage_generation" not in captions and "storage_filename" not in captions:
-        return f"captions/{language}.vtt"
+        return f"captions/{stored_code}.vtt"
     generation = captions.get("storage_generation")
     if (
         not isinstance(filename, str) or not filename or captions.get("storage_filename") != filename
         or not isinstance(generation, str) or not _GENERATION.fullmatch(generation)
     ):
         return None
-    return f"{caption_directory(generation)}/{language}.vtt"
+    return f"{caption_directory(generation)}/{stored_code}.vtt"
 
 
 def invalidate_replaced_video_captions(metadata: Any) -> dict | None:

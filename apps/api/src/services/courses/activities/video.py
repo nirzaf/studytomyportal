@@ -414,7 +414,7 @@ async def configure_captions(
         if isinstance(track, dict) and track.get("source") == "upload"
     ]
     # A configured AI language must not replace an authored track.
-    seen = {track["code"] for track in manual}
+    seen = {track["code"].lower() for track in manual if isinstance(track.get("code"), str)}
     if not config.enabled:
         manual = [track for track in manual if track.get("status") == "ready"]
     langs: list[dict] = []
@@ -422,9 +422,9 @@ async def configure_captions(
         code = (lang.code or "").strip()
         if not _CAPTION_LANG_RE.match(code):
             raise HTTPException(status_code=400, detail=f"Invalid language code: {lang.code!r}")
-        if code in seen:
+        if code.lower() in seen:
             continue
-        seen.add(code)
+        seen.add(code.lower())
         langs.append({"code": code, "label": (lang.label or code).strip(), "status": "queued"})
     if len(langs) + len(manual) > MAX_CAPTION_LANGUAGES:
         raise HTTPException(status_code=400, detail=f"At most {MAX_CAPTION_LANGUAGES} languages")
@@ -574,7 +574,7 @@ async def upload_caption_track(
             raise HTTPException(status_code=409, detail="Wait for automatic caption generation to finish")
         languages = [
             track for track in captions.get("languages") or []
-            if isinstance(track, dict) and track.get("code") != language
+            if isinstance(track, dict) and str(track.get("code", "")).lower() != language.lower()
         ]
         if len(languages) >= MAX_CAPTION_LANGUAGES:
             raise HTTPException(status_code=409, detail=f"At most {MAX_CAPTION_LANGUAGES} caption languages")
