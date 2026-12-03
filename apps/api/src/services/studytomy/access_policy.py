@@ -154,6 +154,13 @@ class ManagedExamTiming(BaseModel):
     expires_at: datetime | None = None
 
 
+class ManagedAttemptResult(BaseModel):
+    attempt_number: int
+    score_points: int
+    maximum_points: int
+    corrected_by_review: bool
+
+
 class ManagedLinkedAssignment(ManagedReleaseOverview):
     activity_uuid: str
     assignment_uuid: str
@@ -170,6 +177,7 @@ class ManagedLinkedAssignment(ManagedReleaseOverview):
     max_grade: int = 0
     overall_feedback: str | None = None
     attempt_number: int | None = None
+    previous_results: list[ManagedAttemptResult] = Field(default_factory=list, exclude_if=lambda rows: not rows)
     past_due: bool = False
     can_submit: bool = False
     can_retry: bool = False
@@ -2229,7 +2237,7 @@ async def _project_managed_linked_assignment(
     from src.db.courses.assignments import Assignment, AssignmentTaskSubmission
     from src.services.studytomy.assessment_reviews import resolve_assessment_retry_grant
     from src.services.studytomy.grading import (
-        APPEAL_CORRECTION_REASON, assessment_score_before_correction, latest_assessment_result,
+        APPEAL_CORRECTION_REASON, assessment_score_before_correction, latest_assessment_result, recent_managed_attempt_results,
     )
 
     visible_user_sub, release_conflict_uuid, _ = await _managed_submission_context(
@@ -2383,6 +2391,10 @@ async def _project_managed_linked_assignment(
         max_grade=max_grade,
         overall_feedback=visible_user_sub.overall_feedback if is_graded else None,
         attempt_number=visible_user_sub.attempt_number if visible_user_sub is not None else None,
+        previous_results=[
+            ManagedAttemptResult.model_validate(result)
+            for result in await recent_managed_attempt_results(db, visible_user_sub, release)
+        ] if visible_user_sub is not None else [],
         past_due=past_due,
         can_submit=can_submit,
         can_retry=can_retry,

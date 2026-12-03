@@ -64399,6 +64399,34 @@
         ],
         "title": "ManagedAssignmentTaskSummary"
       },
+      "ManagedAttemptResult": {
+        "properties": {
+          "attempt_number": {
+            "type": "integer",
+            "title": "Attempt Number"
+          },
+          "score_points": {
+            "type": "integer",
+            "title": "Score Points"
+          },
+          "maximum_points": {
+            "type": "integer",
+            "title": "Maximum Points"
+          },
+          "corrected_by_review": {
+            "type": "boolean",
+            "title": "Corrected By Review"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attempt_number",
+          "score_points",
+          "maximum_points",
+          "corrected_by_review"
+        ],
+        "title": "ManagedAttemptResult"
+      },
       "ManagedCertificateChange": {
         "properties": {
           "corrected_result_uuid": {
@@ -64985,6 +65013,13 @@
               }
             ],
             "title": "Attempt Number"
+          },
+          "previous_results": {
+            "items": {
+              "$ref": "#/components/schemas/ManagedAttemptResult"
+            },
+            "type": "array",
+            "title": "Previous Results"
           },
           "past_due": {
             "type": "boolean",

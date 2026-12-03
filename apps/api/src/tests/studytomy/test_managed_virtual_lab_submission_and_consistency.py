@@ -1129,6 +1129,13 @@ async def test_managed_submission_negative_boundaries_and_retries(db, org, admin
     assert retried.submission_status == "PENDING"
     assert retried.attempt_number == 2
     assert retried.tasks[0].submitted_answer is None
+    (historical,) = retried.previous_results
+    assert historical.attempt_number == 1
+    assert historical.score_points >= 6 and historical.maximum_points == retried.max_grade
+    reloaded = await read_managed_linked_assignment(
+        db, org, learner, course.course_uuid, release.uuid, asg_act.activity_uuid,
+    )
+    assert reloaded.previous_results == retried.previous_results
     archives = (await db.execute(select(StudyAssessmentResponseArchive))).scalars().all()
     assert len(archives) == 1
 

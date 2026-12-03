@@ -19191,6 +19191,17 @@ export interface components {
             } | null;
             rubric?: components["schemas"]["LearnerRubricRead"] | null;
         };
+        /** ManagedAttemptResult */
+        ManagedAttemptResult: {
+            /** Attempt Number */
+            attempt_number: number;
+            /** Score Points */
+            score_points: number;
+            /** Maximum Points */
+            maximum_points: number;
+            /** Corrected By Review */
+            corrected_by_review: boolean;
+        };
         /** ManagedCertificateChange */
         ManagedCertificateChange: {
             /**
@@ -19397,6 +19408,8 @@ export interface components {
             overall_feedback?: string | null;
             /** Attempt Number */
             attempt_number?: number | null;
+            /** Previous Results */
+            previous_results?: components["schemas"]["ManagedAttemptResult"][];
             /**
              * Past Due
              * @default false

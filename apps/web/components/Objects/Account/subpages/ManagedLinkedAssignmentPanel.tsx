@@ -72,6 +72,12 @@ export type LinkedAssignment = {
   max_grade?: number
   overall_feedback: string | null
   attempt_number: number | null
+  previous_results?: {
+    attempt_number: number
+    score_points: number
+    maximum_points: number
+    corrected_by_review: boolean
+  }[]
   past_due?: boolean
   can_submit?: boolean
   can_retry?: boolean
@@ -491,6 +497,15 @@ export function ManagedLinkedAssignmentPanel({
             </p>
           </>
         )}
+        {!!assignment.previous_results?.length && <details className="rounded-md border p-3">
+          <summary className="cursor-pointer font-medium">Previous attempt results</summary>
+          <ul className="mt-2 space-y-1">
+            {assignment.previous_results.map(result => <li key={result.attempt_number}>
+              Attempt {result.attempt_number} · {result.score_points} / {result.maximum_points}
+              {result.corrected_by_review && ' · Adjusted after review'}
+            </li>)}
+          </ul>
+        </details>}
         {assignment.overall_feedback && (
           <p className="rounded bg-muted p-3">
             <strong>Teacher feedback:</strong> {assignment.overall_feedback}

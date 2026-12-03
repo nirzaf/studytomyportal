@@ -9,6 +9,7 @@ from uuid import uuid4
 from fastapi import HTTPException
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import aliased
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -545,6 +546,50 @@ async def latest_assessment_result_for_round(
             .limit(1)
         )
     ).scalar_one_or_none()
+
+
+async def recent_managed_attempt_results(
+    db: AsyncSession, submission: AssignmentUserSubmission, release: StudyCourseRelease,
+) -> list[dict]:
+    """Project only finalized scores from this learner's earlier rounds of this release."""
+    current = submission.attempt_number or 1
+    if current <= 1:
+        return []
+    rounds = {
+        native_round_uuid(release.org_id, submission.assignmentusersubmission_uuid, number): number
+        for number in range(max(1, current - 10), current)
+    }
+    event = StudyBusinessEvent
+    contract = aliased(StudyBusinessEvent)
+    latest = (
+        select(func.max(event.id))
+        .join(contract, event.after_state["grading_contract_event_uuid"].as_string() == contract.event_uuid)
+        .where(
+            event.org_id == release.org_id,
+            event.action == RESULT_RECORDED_ACTION,
+            event.resource_uuid.in_(rounds),
+            contract.org_id == release.org_id,
+            contract.action == CONTRACT_FROZEN_ACTION,
+            contract.resource_uuid == event.resource_uuid,
+            contract.actor_user_id == submission.user_id,
+            contract.after_state["assessment_release_uuid"].as_string() == release.uuid,
+            contract.after_state["assessment_release_sha256"].as_string() == release.snapshot_sha256,
+        )
+        .group_by(event.resource_uuid)
+    )
+    results = (await db.execute(select(event).where(event.id.in_(latest)))).scalars()
+    history = []
+    for result in results:
+        state = result.after_state or {}
+        points, maximum = state.get("score_points"), state.get("maximum_points")
+        if type(points) is int and type(maximum) is int and 0 <= points <= maximum:
+            history.append({
+                "attempt_number": rounds[result.resource_uuid],
+                "score_points": points,
+                "maximum_points": maximum,
+                "corrected_by_review": result.reason == APPEAL_CORRECTION_REASON,
+            })
+    return sorted(history, key=lambda row: row["attempt_number"], reverse=True)
 
 
 async def assessment_score_before_correction(db: AsyncSession, correction: StudyBusinessEvent) -> int | None:
