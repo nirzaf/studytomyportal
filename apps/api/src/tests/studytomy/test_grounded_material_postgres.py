@@ -5,8 +5,10 @@ import json
 from dataclasses import replace
 from datetime import timedelta
 from hashlib import sha256
+from io import BytesIO
 from unittest.mock import AsyncMock, Mock
 from uuid import uuid4
+from zipfile import ZipFile
 
 import pytest
 from fastapi import FastAPI, HTTPException
@@ -148,6 +150,36 @@ async def test_upload_retains_one_private_source_version(postgres_session_factor
         actor = PublicUser.model_validate(teacher)
         blank = await client.post(path, files={"file": ("scan.pdf", make_pdf([""]), "application/pdf")})
         assert blank.status_code == 422 and "OCR" in blank.json()["detail"]
+        template = path.replace("/draft-sources", "/media-templates/equivalent-fractions")
+        numbers = {"numerator": 2, "denominator": 3, "scale": 3}
+        monkeypatch.delenv("LEARNHOUSE_STUDYTOMY_MEDIA_TEMPLATES_ENABLED", raising=False)
+        assert (await client.post(template, json=numbers)).status_code == 404
+        monkeypatch.setenv("LEARNHOUSE_STUDYTOMY_MEDIA_TEMPLATES_ENABLED", "true")
+        actor = PublicUser.model_validate(learner)
+        assert (await client.post(template, json=numbers)).status_code == 403
+        actor = PublicUser.model_validate(teacher)
+        assert (await client.post(template.replace(org.org_uuid, other_org.org_uuid), json=numbers)).status_code == 404
+        assert (await client.post(template.replace(lesson.activity_uuid, unrelated.activity_uuid), json=numbers)).status_code == 404
+        assert (await client.post(template, json={**numbers, "scale": 99})).status_code == 422
+        assert (await client.post(template, json={**numbers, "denominator": 9})).status_code == 422
+        assert (await client.post(template, json={**numbers, "numerator": 3})).status_code == 422
+        assert (await client.post(template, json={**numbers, "numerator": "<img>"})).status_code == 422
+        media = await client.post(template, json=numbers)
+        assert media.status_code == 200, media.text
+        assert media.headers["cache-control"] == "private, no-store"
+        assert media.headers["content-type"] == "application/zip"
+        with ZipFile(BytesIO(media.content)) as project:
+            assert set(project.namelist()) == {"index.html", "equivalent-fractions.vtt", "studytomy-media.json"}
+            visual = project.read("index.html")
+            assert b"2/3" in visual and b"6/9" in visual
+            assert visual.count(b'class="filled"') == 8
+            captions = project.read("equivalent-fractions.vtt")
+            assert b"6 of 9 equal parts" in captions
+            manifest = json.loads(project.read("studytomy-media.json"))
+            assert manifest["activity_uuid"] == lesson.activity_uuid
+            assert manifest["review_state"] == "teacher_review_required"
+            assert manifest["parameters"] == numbers
+
         unsupported = await client.post(path, files={"file": ("source.txt", b"source", "text/plain")})
         assert unsupported.status_code == 415
 
@@ -173,6 +205,8 @@ async def test_upload_retains_one_private_source_version(postgres_session_factor
         assert (await client.get(path.replace(lesson.activity_uuid, sibling.activity_uuid))).json() == {
             "sources": [], "next_cursor": None,
         }
+        checked_out_at_provider = []
+        pool = postgres_session_factory.kw["bind"].pool
         provider = AsyncMock(return_value={
             "title": "Photosynthesis",
             "blocks": [{"text": "Plants store light energy as chemical energy.", "reference": 1, "quote": source_text}],
@@ -200,7 +234,14 @@ async def test_upload_retains_one_private_source_version(postgres_session_factor
         )
         assert (await client.post(other_preview, json=command)).status_code == 404
         provider.assert_not_awaited()
+        async def observe_provider_connection(**kwargs):
+            checked_out_at_provider.append(pool.checkedout())
+            return provider.return_value
+
+        provider.side_effect = observe_provider_connection
         response = await client.post(preview, json=command)
+        provider.side_effect = None
+        assert checked_out_at_provider == [0]
         assert response.status_code == 200, response.text
         assert response.headers["cache-control"] == "private, no-store"
         assert response.json()["status"] == "teacher_review_required"
@@ -209,6 +250,30 @@ async def test_upload_retains_one_private_source_version(postgres_session_factor
             "page": 3, "quote": source_text,
         }
         assert "first page" not in provider.call_args.kwargs["user_prompt"]
+
+        plural = await client.post(preview, json={**command, "topic": "Energies"})
+        assert plural.status_code == 200, plural.text
+        assert plural.json()["blocks"][0]["citation"]["page"] == 3
+        assert plural.json()["blocks"][0]["citation"]["quote"] == source_text
+
+        generation_started = asyncio.Event()
+
+        async def wait_for_cancellation(**kwargs):
+            assert pool.checkedout() == 0
+            generation_started.set()
+            await asyncio.Future()
+
+        provider.side_effect = wait_for_cancellation
+        cancelled = asyncio.create_task(client.post(preview, json=command))
+        try:
+            await asyncio.wait_for(generation_started.wait(), timeout=5)
+        finally:
+            cancelled.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await cancelled
+        refund.assert_called_once_with(org.id, 3)
+        refund.reset_mock()
+        provider.side_effect = None
         provider.return_value = {
             "title": "Aurora", "blocks": [{"text": "Auroras form in the upper atmosphere.", "reference": 1,
                                               "quote": late_evidence}],
@@ -542,6 +607,7 @@ async def test_upload_retains_one_private_source_version(postgres_session_factor
         assert (await client.post(revoke.replace(lesson.activity_uuid, sibling.activity_uuid))).status_code == 404
 
         async def revoke_during_generation(**kwargs):
+            assert pool.checkedout() == 0
             assert (await client.post(revoke)).status_code == 204
             return {
                 "title": "Photosynthesis", "blocks": [{"text": source_text, "reference": 1, "quote": source_text}],

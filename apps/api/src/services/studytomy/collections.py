@@ -6,11 +6,13 @@ from uuid import UUID
 
 from fastapi import HTTPException
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
-from sqlalchemy import or_
+from sqlalchemy import String, and_, cast, or_
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.organizations import Organization
+from src.db.courses.courses import Course
 from src.db.studytomy.access import StudyCourseAccessGrant
 from src.db.studytomy.capacity import StudyCapacityHold
 from src.db.studytomy.collections import (
@@ -38,6 +40,7 @@ from src.db.studytomy.governance import (
 )
 from src.db.studytomy.orders import StudyOrder, StudyOrderAcceptance, StudyOrderLine
 from src.db.users import PublicUser
+from src.db.user_organizations import UserOrganization
 from src.security.studytomy_access import (
     StudytomyCapabilityName,
     authorize_studytomy_staff_action,
@@ -90,6 +93,53 @@ class FinanceReviewPage(BaseModel):
     next_cursor: UUID | None
 
 
+class PendingAllocation(BaseModel):
+    customer_ref: UUID
+    attempt_reference: UUID
+    confirmed_at: datetime
+
+
+class PendingAllocationPage(BaseModel):
+    cases: list[PendingAllocation]
+    next_cursor: UUID | None
+
+
+class PendingCollection(BaseModel):
+    customer_ref: UUID
+    attempt_reference: UUID | None
+
+
+class PendingCollectionPage(BaseModel):
+    cases: list[PendingCollection]
+    next_cursor: UUID | None
+
+
+class CollectionAssignmentOrder(BaseModel):
+    customer_ref: UUID
+    total_minor: int
+    currency: str
+
+
+class CollectionAssignmentPage(BaseModel):
+    orders: list[CollectionAssignmentOrder]
+    next_cursor: UUID | None
+
+
+class RetainedBankEvidence(BaseModel):
+    amount_minor: int
+    currency: str
+    settled_at: datetime
+    record_sha256: str
+
+
+class ManualCollectionStatus(BaseModel):
+    attempt_reference: UUID
+    status: Literal["not_started", "pending", "evidence_attested", "confirmed", "remedy_review", "resolved"]
+    order_amount_minor: int
+    order_currency: str
+    evidence: RetainedBankEvidence | None = None
+
+
 async def _manual_finance_policy(
     db: AsyncSession, org: Organization, now: datetime,
 ) -> StudyPolicyVersion:
@@ -101,10 +151,7 @@ async def _manual_finance_policy(
     return policy
 
 
-async def list_manual_collection_reviews(
-    db: AsyncSession, org: Organization, actor: PublicUser, *, after: UUID | None, limit: int,
-) -> FinanceReviewPage:
-    """List only unresolved cases that pass the current exact finance ACL."""
+async def _assigned_collection_page(db, org, actor, query, *, after, limit, by_order=False):
     now = datetime.now(UTC)
     capability = StudytomyCapabilityName.FINANCIAL_RECONCILIATION
     scope = StudyStaffScope
@@ -121,6 +168,149 @@ async def list_manual_collection_reviews(
             owner.effective_from <= now, or_(owner.effective_to.is_(None), owner.effective_to > now),
         ).exists()
     )
+    query = query.where(
+        StudyOrder.org_id == org.id, StudyOrder.purchaser_user_id != actor.id, exact_assignment,
+    )
+    if by_order:
+        cursor_column, cursor_index = StudyOrder.customer_ref, 0
+    else:
+        query = query.where(StudyPaymentAttempt.org_id == org.id, StudyPaymentAttempt.method == "manual")
+        cursor_column, cursor_index = StudyPaymentAttempt.attempt_reference, 1
+    query = query.order_by(cursor_column).limit(limit + 1)
+    cases = []
+    cursor = str(after) if after else ""
+    checked_policy = False
+    while len(cases) <= limit:
+        rows = (await db.execute(query.where(cursor_column > cursor))).all()
+        if rows and not checked_policy:
+            await _manual_finance_policy(db, org, now)
+            checked_policy = True
+        for row in rows:
+            try:
+                await authorize_studytomy_staff_action(
+                    db, actor, org, capability, target_scope_kind="collection",
+                    target_resource_uuid=row[0], hide_existence_on_denial=True, now=now,
+                )
+            except HTTPException as error:
+                if error.status_code not in (403, 404):
+                    raise
+                continue
+            cases.append(row)
+            if len(cases) > limit:
+                break
+        if len(rows) <= limit:
+            break
+        cursor = rows[-1][cursor_index]
+    return cases[:limit], cases[limit - 1][cursor_index] if len(cases) > limit else None
+
+
+async def list_pending_manual_collections(
+    db: AsyncSession, org: Organization, actor: PublicUser, *, after: UUID | None, limit: int,
+) -> PendingCollectionPage:
+    """List accepted paid orders that still need manual collection work."""
+    attempt = StudyPaymentAttempt
+    remedy = StudyCollectionRemedy
+    evidence = StudyManualCollectionEvidence
+    open_attempt = (
+        select(attempt.attempt_reference)
+        .outerjoin(evidence, evidence.attempt_id == attempt.id)
+        .outerjoin(remedy, remedy.attempt_id == attempt.id)
+        .where(attempt.org_id == org.id, attempt.order_id == StudyOrder.id,
+               attempt.method == "manual", remedy.attempt_id.is_(None))
+        .order_by(evidence.attempt_id.is_not(None).desc(), attempt.created_at.desc(), attempt.id.desc())
+        .limit(1).scalar_subquery()
+    )
+    confirmed = select(StudyMoneyMovement.id).where(
+        StudyMoneyMovement.org_id == org.id, StudyMoneyMovement.order_id == StudyOrder.id,
+    ).exists()
+    unresolved = (
+        select(remedy.attempt_id)
+        .outerjoin(StudyCollectionResolution, StudyCollectionResolution.attempt_id == remedy.attempt_id)
+        .where(remedy.org_id == org.id, remedy.order_id == StudyOrder.id,
+               StudyCollectionResolution.attempt_id.is_(None))
+        .exists()
+    )
+    query = (
+        select(StudyOrder.customer_ref, open_attempt)
+        .select_from(StudyOrder)
+        .join(StudyOrderAcceptance, StudyOrderAcceptance.order_id == StudyOrder.id)
+        .where(StudyOrderAcceptance.org_id == org.id, StudyOrder.total_minor > 0, ~confirmed, ~unresolved)
+    )
+    rows, cursor = await _assigned_collection_page(db, org, actor, query, after=after, limit=limit, by_order=True)
+    return PendingCollectionPage(
+        cases=[PendingCollection(customer_ref=ref, attempt_reference=attempt_ref) for ref, attempt_ref in rows],
+        next_cursor=cursor,
+    )
+
+
+async def list_collection_assignment_candidates(
+    db: AsyncSession, org: Organization, course_uuid: str, owner_uuid: str, *, after: UUID | None, limit: int,
+) -> CollectionAssignmentPage:
+    """Project accepted unpaid orders for an administrator routing a collection."""
+    course_id = (await db.execute(select(Course.id).where(
+        Course.org_id == org.id, Course.course_uuid == course_uuid,
+    ))).scalar_one_or_none()
+    if course_id is None:
+        raise studytomy_http_error(404, "COLLECTION_COURSE_UNAVAILABLE", "The course is unavailable.")
+    now = datetime.now(UTC)
+    await _manual_finance_policy(db, org, now)
+    assignment = StudyOwnerAssignment
+    membership = UserOrganization
+    active_commercial = (
+        assignment.org_id == org.id, assignment.scope_kind == "organization",
+        assignment.scope_uuid == org.org_uuid, assignment.responsibility == StudyOwnerFunction.COMMERCIAL.value,
+        assignment.status == "active", assignment.effective_from <= now,
+        or_(assignment.effective_to.is_(None), assignment.effective_to > now),
+    )
+    membership_join = and_(membership.org_id == assignment.org_id, membership.user_id == assignment.user_id)
+    recipient = (await db.execute(
+        select(assignment.user_id).join(membership, membership_join)
+        .where(*active_commercial, assignment.owner_uuid == owner_uuid)
+    )).scalar_one_or_none()
+    if recipient is None:
+        raise studytomy_http_error(404, "COLLECTION_OWNER_UNAVAILABLE", "The commercial service owner is unavailable.")
+    scope = StudyStaffScope
+    capability = StudytomyCapabilityName.FINANCIAL_RECONCILIATION.value
+    assigned = (
+        select(scope.id).join(assignment, assignment.id == scope.assignment_id).join(membership, membership_join)
+        .where(
+            *active_commercial, assignment.user_id != StudyOrder.purchaser_user_id,
+            scope.org_id == org.id, scope.status == "active", scope.is_exclusion.is_(False),
+            scope.capability.in_((capability, f"studytomy.{capability}")),
+            scope.scope_kind == "collection", scope.scope_uuid == StudyOrder.customer_ref,
+        ).exists()
+    )
+    contains_course = select(StudyOrderLine.id).where(
+        StudyOrderLine.org_id == org.id, StudyOrderLine.order_id == StudyOrder.id,
+        cast(StudyOrderLine.terms_snapshot, JSONB).contains({
+            "resources": [{"kind": "course", "resource_uuid": course_uuid}],
+        }),
+    ).exists()
+    confirmed = select(StudyMoneyMovement.id).where(
+        StudyMoneyMovement.org_id == org.id, StudyMoneyMovement.order_id == StudyOrder.id,
+    ).exists()
+    rows = (await db.execute(
+        select(StudyOrder.customer_ref, StudyOrder.total_minor, StudyOrder.currency)
+        .join(StudyOrderAcceptance, StudyOrderAcceptance.order_id == StudyOrder.id)
+        .where(
+            StudyOrder.org_id == org.id, StudyOrderAcceptance.org_id == org.id,
+            StudyOrder.total_minor > 0, StudyOrder.purchaser_user_id != recipient,
+            StudyOrder.customer_ref > (str(after) if after else ""),
+            contains_course, ~confirmed, ~assigned,
+        )
+        .order_by(StudyOrder.customer_ref).limit(limit + 1)
+    )).all()
+    return CollectionAssignmentPage(
+        orders=[CollectionAssignmentOrder(customer_ref=ref, total_minor=total, currency=currency)
+                for ref, total, currency in rows[:limit]],
+        next_cursor=rows[limit - 1][0] if len(rows) > limit else None,
+    )
+
+
+async def list_manual_collection_reviews(
+    db: AsyncSession, org: Organization, actor: PublicUser, *, after: UUID | None, limit: int,
+) -> FinanceReviewPage:
+    """List only unresolved cases that pass the current exact finance ACL."""
     query = (
         select(StudyOrder.customer_ref, StudyPaymentAttempt.attempt_reference,
                StudyCollectionRemedy.reason, StudyCollectionRemedy.opened_at)
@@ -128,57 +318,68 @@ async def list_manual_collection_reviews(
         .join(StudyOrder, StudyOrder.id == StudyCollectionRemedy.order_id)
         .join(StudyPaymentAttempt, StudyPaymentAttempt.id == StudyCollectionRemedy.attempt_id)
         .outerjoin(StudyCollectionResolution, StudyCollectionResolution.attempt_id == StudyCollectionRemedy.attempt_id)
-        .where(
-            StudyCollectionRemedy.org_id == org.id, StudyOrder.org_id == org.id,
-            StudyOrder.purchaser_user_id != actor.id, StudyPaymentAttempt.method == "manual",
-            StudyCollectionResolution.attempt_id.is_(None), exact_assignment,
-        )
-        .order_by(StudyPaymentAttempt.attempt_reference)
-        .limit(limit + 1)
+        .where(StudyCollectionRemedy.org_id == org.id, StudyCollectionResolution.attempt_id.is_(None))
     )
-    cases = []
-    cursor = str(after) if after else ""
-    checked_policy = False
-    while len(cases) <= limit:
-        rows = (await db.execute(query.where(StudyPaymentAttempt.attempt_reference > cursor))).all()
-        if rows and not checked_policy:
-            await _manual_finance_policy(db, org, now)
-            checked_policy = True
-        for ref, attempt_ref, reason, opened_at in rows:
-            try:
-                await authorize_studytomy_staff_action(
-                    db, actor, org, capability, target_scope_kind="collection",
-                    target_resource_uuid=ref, hide_existence_on_denial=True, now=now,
-                )
-            except HTTPException as error:
-                if error.status_code not in (403, 404):
-                    raise
-                continue
-            cases.append(FinanceReviewEntry(
-                customer_ref=ref, attempt_reference=attempt_ref, reason=reason, opened_at=opened_at,
-            ))
-            if len(cases) > limit:
-                break
-        if len(rows) <= limit:
-            break
-        cursor = rows[-1][1]
-    return FinanceReviewPage(cases=cases[:limit], next_cursor=cases[limit - 1].attempt_reference if len(cases) > limit else None)
+    rows, cursor = await _assigned_collection_page(db, org, actor, query, after=after, limit=limit)
+    return FinanceReviewPage(cases=[
+        FinanceReviewEntry(customer_ref=ref, attempt_reference=attempt, reason=reason, opened_at=opened)
+        for ref, attempt, reason, opened in rows
+    ], next_cursor=cursor)
+
+
+def _order_access_ended(org_id, customer_ref):
+    return select(StudyBusinessEvent.id).where(
+        StudyBusinessEvent.org_id == org_id, StudyBusinessEvent.subject_uuid == customer_ref,
+        StudyBusinessEvent.action == "studytomy.refund.settled",
+        StudyBusinessEvent.after_state["refund_access_effect"].as_string() == "order_access_ended",
+    ).exists()
+
+
+async def list_pending_manual_allocations(
+    db: AsyncSession, org: Organization, actor: PublicUser, *, after: UUID | None, limit: int,
+) -> PendingAllocationPage:
+    """Locate an assigned order's first allocation without exposing purchaser or learner data."""
+    grant = StudyCourseAccessGrant
+    line = StudyOrderLine
+    already_issued = select(grant.id).join(line, and_(
+        line.org_id == grant.org_id, cast(line.id, String) == grant.source_uuid,
+    )).where(
+        line.org_id == org.id, line.order_id == StudyOrder.id, grant.source_kind == "order_line",
+    ).exists()
+    query = (
+        select(StudyOrder.customer_ref, StudyPaymentAttempt.attempt_reference, StudyMoneyMovement.confirmed_at)
+        .select_from(StudyMoneyMovement)
+        .join(StudyOrder, StudyOrder.id == StudyMoneyMovement.order_id)
+        .join(StudyOrderAcceptance, StudyOrderAcceptance.order_id == StudyOrder.id)
+        .join(StudyPaymentAttempt, StudyPaymentAttempt.id == StudyMoneyMovement.attempt_id)
+        .join(StudyManualCollectionEvidence, StudyManualCollectionEvidence.attempt_id == StudyPaymentAttempt.id)
+        .where(
+            StudyMoneyMovement.org_id == org.id, StudyMoneyMovement.amount_minor == StudyOrder.total_minor,
+            StudyMoneyMovement.currency == StudyOrder.currency, StudyOrderAcceptance.org_id == org.id,
+            ~already_issued, ~_order_access_ended(org.id, StudyOrder.customer_ref),
+        )
+    )
+    rows, cursor = await _assigned_collection_page(db, org, actor, query, after=after, limit=limit)
+    return PendingAllocationPage(cases=[
+        PendingAllocation(customer_ref=ref, attempt_reference=attempt, confirmed_at=confirmed)
+        for ref, attempt, confirmed in rows
+    ], next_cursor=cursor)
 
 
 async def _manual_collection_context(
-    db: AsyncSession, org: Organization, actor: PublicUser, customer_ref: UUID,
+    db: AsyncSession, org: Organization, actor: PublicUser, customer_ref: UUID, *, lock: bool = True,
 ) -> tuple[StudyOrder, StudyPolicyVersion]:
-    locked = await lock_organization(db, org.id)
+    org = await lock_organization(db, org.id) if lock else org
     ref = str(customer_ref)
     await authorize_studytomy_staff_action(
-        db, actor, locked, StudytomyCapabilityName.FINANCIAL_RECONCILIATION,
+        db, actor, org, StudytomyCapabilityName.FINANCIAL_RECONCILIATION,
         target_scope_kind="collection", target_resource_uuid=ref, hide_existence_on_denial=True,
     )
     now = datetime.now(UTC)
-    policy = await _manual_finance_policy(db, locked, now)
+    policy = await _manual_finance_policy(db, org, now)
     order = (await db.execute(
         select(StudyOrder).join(StudyOrderAcceptance, StudyOrderAcceptance.order_id == StudyOrder.id)
-        .where(StudyOrder.org_id == locked.id, StudyOrder.customer_ref == ref)
+        .where(StudyOrder.org_id == org.id, StudyOrder.customer_ref == ref)
     )).scalar_one_or_none()
     if order is None:
         raise studytomy_http_error(404, "COLLECTION_ORDER_UNAVAILABLE", "The collection order is unavailable.")
@@ -187,6 +388,50 @@ async def _manual_collection_context(
     if order.total_minor <= 0:
         raise studytomy_http_error(409, "COLLECTION_NOT_REQUIRED", "This order has no amount to collect.")
     return order, policy
+
+
+async def read_manual_collection_status(
+    db: AsyncSession, org: Organization, actor: PublicUser, *,
+    customer_ref: UUID, attempt_reference: UUID,
+) -> ManualCollectionStatus:
+    order, _ = await _manual_collection_context(db, org, actor, customer_ref, lock=False)
+    row = (await db.execute(
+        select(
+            StudyManualCollectionEvidence, StudyMoneyMovement.id,
+            StudyCollectionRemedy.attempt_id, StudyCollectionResolution.attempt_id,
+        )
+        .select_from(StudyPaymentAttempt)
+        .outerjoin(StudyManualCollectionEvidence, StudyManualCollectionEvidence.attempt_id == StudyPaymentAttempt.id)
+        .outerjoin(StudyMoneyMovement, StudyMoneyMovement.attempt_id == StudyPaymentAttempt.id)
+        .outerjoin(StudyCollectionRemedy, StudyCollectionRemedy.attempt_id == StudyPaymentAttempt.id)
+        .outerjoin(StudyCollectionResolution, StudyCollectionResolution.attempt_id == StudyCollectionRemedy.attempt_id)
+        .where(
+            StudyPaymentAttempt.org_id == org.id, StudyPaymentAttempt.order_id == order.id,
+            StudyPaymentAttempt.method == "manual", StudyPaymentAttempt.attempt_reference == str(attempt_reference),
+        )
+    )).one_or_none()
+    result = ManualCollectionStatus(
+        attempt_reference=attempt_reference, status="not_started",
+        order_amount_minor=order.total_minor, order_currency=order.currency,
+    )
+    if row is None:
+        return result
+    evidence, movement, remedy, resolution = row
+    if resolution is not None:
+        result.status = "resolved"
+    elif remedy is not None:
+        result.status = "remedy_review"
+    elif movement is not None:
+        result.status = "confirmed"
+    elif evidence is not None:
+        result.status = "evidence_attested"
+        result.evidence = RetainedBankEvidence(
+            amount_minor=evidence.amount_minor, currency=evidence.currency,
+            settled_at=evidence.settled_at, record_sha256=evidence.record_sha256,
+        )
+    else:
+        result.status = "pending"
+    return result
 
 
 async def record_manual_collection_attempt(
@@ -382,12 +627,7 @@ async def allocate_confirmed_order(
 ) -> list[StudyCourseAccessGrant]:
     """Allocate the original order lines against a retained confirmed collection."""
     order, finance_policy = await _manual_collection_context(db, org, actor, customer_ref)
-    ended = (await db.execute(select(StudyBusinessEvent.id).where(
-        StudyBusinessEvent.org_id == org.id, StudyBusinessEvent.subject_uuid == str(customer_ref),
-        StudyBusinessEvent.action == "studytomy.refund.settled",
-        StudyBusinessEvent.after_state["refund_access_effect"].as_string() == "order_access_ended",
-    ).limit(1))).scalar_one_or_none()
-    if ended is not None:
+    if await db.scalar(select(_order_access_ended(org.id, str(customer_ref)))):
         raise studytomy_http_error(409, "ORDER_ACCESS_ENDED", "This order no longer authorizes course access.")
     attempt = await _manual_attempt(db, org.id, order.id, attempt_reference)
     movement = (await db.execute(select(StudyMoneyMovement).where(

@@ -9,6 +9,8 @@ import { StaffTopicTimeline } from '@components/Studytomy/ManagedPdfTopicCheck'
 import StaffReportReview from '@components/Studytomy/StaffReportReview'
 import StaffTutorFeedback from '@components/Studytomy/StaffTutorFeedback'
 import StaffMasteryReview from '@components/Studytomy/StaffMasteryReview'
+import ExamPaperBuilder from '@components/Studytomy/ExamPaperBuilder'
+import CurriculumCoverage from '@components/Studytomy/CurriculumCoverage'
 import {
   adaptiveRequest, type AdaptiveConfiguration as Catalog, type CurriculumReview, type Definition,
   type DefinitionKind, type DiagnosticReview, type ItemReview, type NativePreview, type Question,
@@ -54,6 +56,124 @@ function Preview({ question }: { question: Question }) {
   </div>
 }
 
+function mappingKey(mapping: Pick<CurriculumReview['mappings'][number],
+  'concept_uuid' | 'course_uuid' | 'activity_uuid' | 'usage'>) {
+  return JSON.stringify([mapping.concept_uuid, mapping.course_uuid, mapping.activity_uuid, mapping.usage])
+}
+
+function programmeValues(fields: FormData) {
+  const value = (field: string) => String(fields.get(`programme_${field}`) ?? '').trim()
+  const authority = value('authority')
+  const syllabus_edition = value('syllabus_edition')
+  const effective_cohort = value('effective_cohort')
+  const effective_from = value('effective_from')
+  const effective_until = value('effective_until')
+  if (!(authority || syllabus_edition || effective_cohort || effective_from || effective_until)) return null
+  return {
+    authority, syllabus_edition, effective_cohort,
+    stage: value('stage') || 'other',
+    coverage_status: value('coverage_status') || 'unverified',
+    source_language: value('source_language') || null,
+    effective_from: effective_from || null, effective_until: effective_until || null,
+  }
+}
+
+function ProgrammeFields({ metadata }: { metadata?: Record<string, unknown> | null }) {
+  const value = (key: string, fallback = '') => typeof metadata?.[key] === 'string' ? String(metadata[key]) : fallback
+  return <details className="mt-3 rounded-md border p-3 text-sm">
+    <summary className="cursor-pointer font-medium">Syllabus edition and cohort</summary>
+    <div className={`mt-2 ${grid}`}>
+      <Field name="programme_authority" label="Syllabus authority">
+        <Input name="programme_authority" defaultValue={value('authority')} maxLength={120} className="min-h-11" />
+      </Field>
+      <Field name="programme_syllabus_edition" label="Syllabus edition">
+        <Input name="programme_syllabus_edition" defaultValue={value('syllabus_edition')} maxLength={64} className="min-h-11" />
+      </Field>
+      <Field name="programme_effective_cohort" label="Effective cohort">
+        <Input name="programme_effective_cohort" defaultValue={value('effective_cohort')} maxLength={64} className="min-h-11" />
+      </Field>
+      <Field name="programme_effective_from" label="First effective date">
+        <Input name="programme_effective_from" type="date" defaultValue={value('effective_from')} className="min-h-11" />
+      </Field>
+      <Field name="programme_effective_until" label="Last effective date">
+        <Input name="programme_effective_until" type="date" defaultValue={value('effective_until')} className="min-h-11" />
+      </Field>
+      <Field name="programme_stage" label="School stage">
+        <select name="programme_stage" defaultValue={value('stage', 'other')} className={selectClass}>
+          <option value="other">Other</option>
+          <option value="junior_secondary">Junior Secondary (Grades 6–9)</option>
+          <option value="gce_ol">G.C.E. O/L (Grades 10–11)</option>
+          <option value="gce_al">G.C.E. A/L (Grades 12–13)</option>
+        </select>
+      </Field>
+      <Field name="programme_coverage_status" label="Coverage status">
+        <select name="programme_coverage_status" defaultValue={value('coverage_status', 'unverified')} className={selectClass}>
+          <option value="unverified">Unverified</option>
+          <option value="partial">Partial</option>
+          <option value="supplementary_only">Supplementary only</option>
+          <option value="verified_complete">Verified complete</option>
+        </select>
+      </Field>
+      <Field name="programme_source_language" label="Source language">
+        <Input name="programme_source_language" defaultValue={value('source_language', metadata ? '' : 'en')} maxLength={32} className="min-h-11" />
+      </Field>
+    </div>
+  </details>
+}
+
+export function CurriculumReviewDetails({ snapshot, activities }: {
+  snapshot: CurriculumReview; activities: Catalog['activities']
+}) {
+  const { t } = useTranslation()
+  const validation = snapshot.mapping_validation
+  const staleMappings = new Set(validation?.stale_mappings.map(mappingKey))
+  const activityNames = new Map(activities.map(activity => [activity.uuid, activity.name]))
+  const programme = snapshot.curriculum.programme_metadata
+  return <>
+    <dl className="grid gap-2 break-words text-sm">
+      <div><dt className="font-medium">{t('adaptive.fields.source_reference', 'Curriculum source reference')}</dt><dd>{snapshot.source_reference}</dd></div>
+      <div><dt className="font-medium">{t('adaptive.fields.rights_reference', 'Rights reference')}</dt><dd>{snapshot.rights_reference}</dd></div>
+      {programme && <div>
+        <dt className="font-medium">Syllabus edition and cohort</dt>
+        <dd>{[programme.authority, programme.syllabus_edition, programme.effective_cohort].filter(Boolean).join(' · ')}</dd>
+        {typeof programme.effective_from === 'string' && <dd>From <time dateTime={programme.effective_from}>{programme.effective_from}</time></dd>}
+        {typeof programme.effective_until === 'string' && <dd>Through <time dateTime={programme.effective_until}>{programme.effective_until}</time></dd>}
+      </div>}
+    </dl>
+    {validation && <div className="space-y-1 rounded-md border p-3 text-sm">
+      <h5 className="font-medium">{t('adaptive.mappingCoverage', 'Lesson mapping coverage')}</h5>
+      <p>{validation.active_concepts
+        ? t('adaptive.mappingCoverageCount', '{{mapped}} of {{total}} concepts have a current lesson mapping.', {
+          mapped: validation.concepts_with_current_mappings, total: validation.active_concepts,
+        })
+        : t('adaptive.mappingCoverageEmpty', 'Add a concept to review lesson mappings.')}</p>
+      {!!staleMappings.size && <p role="status">
+        {t('adaptive.mappingCoverageStale', 'Update the flagged lesson mappings, then reopen this review.')}
+      </p>}
+    </div>}
+    <ul className="grid gap-2 text-sm">
+      {snapshot.concepts.filter(concept => !concept.archived).map(concept => {
+        const mappings = snapshot.mappings.filter(mapping => mapping.concept_uuid === concept.uuid && !mapping.archived)
+        return <li key={concept.uuid} className="rounded-md bg-muted p-3">
+          <p className="font-medium">{concept.title}</p>
+          <p className="whitespace-pre-wrap break-words">{concept.objective}</p>
+          {mappings.length === 0 && <p>{t('adaptive.mappingMissing', 'No lesson mapping')}</p>}
+          {mappings.map(mapping => {
+            const key = mappingKey(mapping)
+            return <p key={key} className="break-all">
+              {activityNames.get(mapping.activity_uuid) ?? mapping.activity_uuid}
+              {' · '}{t(`adaptive.${mapping.usage}`, mapping.usage)}
+              {staleMappings.has(key) && <span className="ms-2 font-medium">
+                {t('adaptive.mappingSourceChanged', 'Lesson changed or unavailable')}
+              </span>}
+            </p>
+          })}
+        </li>
+      })}
+    </ul>
+  </>
+}
+
 function CurriculumEditor({ snapshot, catalog, courseUuid, busy, save }: {
   snapshot: CurriculumReview; catalog: Catalog; courseUuid: string; busy: boolean
   save: (_path: string, _method: 'PUT', _body: object) => void
@@ -62,6 +182,7 @@ function CurriculumEditor({ snapshot, catalog, courseUuid, busy, save }: {
   const concepts = snapshot.concepts.filter(concept => !concept.archived)
   const [mappingConcept, setMappingConcept] = useState('')
   const mappings = snapshot.mappings.filter(mapping => mapping.concept_uuid === mappingConcept && !mapping.archived)
+  const staleMappings = new Set(snapshot.mapping_validation?.stale_mappings.map(mappingKey))
   const revision = snapshot.curriculum
   return <div className="grid gap-4">
     <form key={revision.version} className={card} onSubmit={event => {
@@ -72,7 +193,7 @@ function CurriculumEditor({ snapshot, catalog, courseUuid, busy, save }: {
         subject: values.get('subject'), level: values.get('level'), language: values.get('language'),
         jurisdiction: String(values.get('jurisdiction') ?? '').trim() || null,
         source_reference: values.get('source_reference'), rights_reference: values.get('rights_reference'),
-        programme_metadata: revision.programme_metadata,
+        programme_metadata: programmeValues(values),
       })
     }}>
       <h3 className="font-semibold">Edit curriculum draft details</h3>
@@ -86,6 +207,7 @@ function CurriculumEditor({ snapshot, catalog, courseUuid, busy, save }: {
         <Field name="source_reference" label="Curriculum source reference" defaultValue={snapshot.source_reference} />
         <Field name="rights_reference" label="Rights reference" defaultValue={snapshot.rights_reference} />
       </div>
+      <ProgrammeFields metadata={revision.programme_metadata} />
       <Button className="mt-4 min-h-11" disabled={busy}>Save draft details</Button>
     </form>
     <form className={card} onSubmit={event => {
@@ -147,7 +269,7 @@ function CurriculumEditor({ snapshot, catalog, courseUuid, busy, save }: {
       {mappings.length > 0 && <ul className="my-3 list-disc ps-5 text-sm">
         {mappings.map(mapping => {
           const activity = catalog.activities.find(row => row.uuid === mapping.activity_uuid)
-          const stale = activity && activity.version !== mapping.activity_version
+          const stale = staleMappings.has(mappingKey(mapping)) || (activity && activity.version !== mapping.activity_version)
           return <li key={`${mapping.activity_uuid}:${mapping.usage}`}>
             {activity?.name || mapping.activity_uuid} · {t(`adaptive.${mapping.usage}`, mapping.usage)}
             {stale && <span className="ms-2 text-amber-800">{t('adaptive.staleMapping', 'Activity changed. Save a fresh mapping.')}</span>}
@@ -294,6 +416,12 @@ function DiagnosticEditor({ concepts, pool, curriculum, busy, save }: {
   </form>
 }
 
+function errorCodeTargets(question: Question) {
+  return question.kind === 'single_choice'
+    ? (question.options ?? []).map(option => ({ id: option.option_uuid, label: option.text }))
+    : [{ id: 'incorrect', label: 'Incorrect numeric response' }]
+}
+
 export default function AdaptiveConfiguration({ orgUuid, courseUuid, accessToken, initial }: {
   orgUuid: string; courseUuid: string; accessToken: string; initial: Catalog
 }) {
@@ -387,24 +515,9 @@ export default function AdaptiveConfiguration({ orgUuid, courseUuid, accessToken
   function createCurriculum(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
-    const fields = Object.fromEntries(new FormData(form))
-    const pmAuthority = String(fields.programme_authority ?? '').trim()
-    const pmEdition = String(fields.programme_syllabus_edition ?? '').trim()
-    const pmCohort = String(fields.programme_effective_cohort ?? '').trim()
-    const pmStage = String(fields.programme_stage ?? 'other').trim()
-    const pmCoverage = String(fields.programme_coverage_status ?? 'unverified').trim()
-    const pmLanguage = String(fields.programme_source_language ?? '').trim()
-    const hasProgramme = Boolean(pmAuthority || pmEdition || pmCohort)
-    const programme_metadata = hasProgramme
-      ? {
-          authority: pmAuthority,
-          syllabus_edition: pmEdition,
-          effective_cohort: pmCohort,
-          stage: pmStage || 'other',
-          coverage_status: pmCoverage || 'unverified',
-          source_language: pmLanguage || null,
-        }
-      : null
+    const values = new FormData(form)
+    const fields = Object.fromEntries(values)
+    const programme_metadata = programmeValues(values)
     save('curriculum-revisions', 'POST', {
       curriculum_key: fields.curriculum_key,
       revision: Number(fields.revision),
@@ -421,6 +534,22 @@ export default function AdaptiveConfiguration({ orgUuid, courseUuid, accessToken
       const createdUuid = (result as { uuid?: string } | null)?.uuid
       if (createdUuid) select(createdUuid)
     })
+  }
+
+  const reportWorkspace = catalog.can_review_reports && (
+    <StaffReportReview client={client} courseUuid={courseUuid} curricula={catalog.curricula} />
+  )
+  const masteryWorkspace = catalog.can_view_staff_mastery && (
+    <StaffMasteryReview client={client} curricula={catalog.curricula} />
+  )
+  const staleCurriculum = Boolean(review?.curriculum?.mapping_validation?.stale_mappings.length)
+  if (!catalog.can_author && !catalog.can_review) {
+    return <section aria-labelledby={title} className="mx-auto grid w-full max-w-6xl gap-4 p-4 sm:p-8">
+      <h2 id={title} className="text-xl font-semibold">{t('adaptive.title', 'Adaptive learning')}</h2>
+      {catalog.can_view_topic_timeline && <StaffTopicTimeline client={client} courseUuid={courseUuid} />}
+      {masteryWorkspace}
+      {reportWorkspace}
+    </section>
   }
 
   const rows: readonly (readonly [DefinitionKind, Definition])[] = [
@@ -446,31 +575,7 @@ export default function AdaptiveConfiguration({ orgUuid, courseUuid, accessToken
           <Field name="source_reference" label="Curriculum source reference" />
           <Field name="rights_reference" label="Rights reference" />
         </div>
-        <details className="mt-3 rounded-md border p-3 text-sm">
-          <summary className="cursor-pointer font-medium">Official programme metadata (optional, e.g. NIE Sri Lanka)</summary>
-          <div className={`mt-2 ${grid}`}>
-            <Field name="programme_authority" label="Syllabus authority"><Input name="programme_authority" maxLength={120} className="min-h-11" /></Field>
-            <Field name="programme_syllabus_edition" label="Syllabus edition"><Input name="programme_syllabus_edition" maxLength={64} className="min-h-11" /></Field>
-            <Field name="programme_effective_cohort" label="Effective cohort"><Input name="programme_effective_cohort" maxLength={64} className="min-h-11" /></Field>
-            <Field name="programme_stage" label="School stage">
-              <select name="programme_stage" defaultValue="other" className={selectClass}>
-                <option value="other">Other</option>
-                <option value="junior_secondary">Junior Secondary (Grades 6–9)</option>
-                <option value="gce_ol">G.C.E. O/L (Grades 10–11)</option>
-                <option value="gce_al">G.C.E. A/L (Grades 12–13)</option>
-              </select>
-            </Field>
-            <Field name="programme_coverage_status" label="Coverage status">
-              <select name="programme_coverage_status" defaultValue="unverified" className={selectClass}>
-                <option value="unverified">Unverified</option>
-                <option value="partial">Partial</option>
-                <option value="supplementary_only">Supplementary only</option>
-                <option value="verified_complete">Verified complete</option>
-              </select>
-            </Field>
-            <Field name="programme_source_language" label="Source language"><Input name="programme_source_language" defaultValue="en" maxLength={32} className="min-h-11" /></Field>
-          </div>
-        </details>
+        <ProgrammeFields />
         <Button disabled={busy} className="mt-4 min-h-11">{t('adaptive.saveCurriculum', 'Save curriculum draft')}</Button>
       </form>
     </details>}
@@ -479,13 +584,18 @@ export default function AdaptiveConfiguration({ orgUuid, courseUuid, accessToken
         {catalog.curricula.map(row => <option key={row.uuid} value={row.uuid}>{row.label} · {t(`adaptive.status.${row.status}`, row.status)}</option>)}
       </select>
     </Field> : <p className="text-sm text-muted-foreground">{t('adaptive.noCurriculum', 'No curriculum revisions for this course.')}</p>}
+    {curriculum && <CurriculumCoverage key={`${curriculum.uuid}:${curriculum.version}`} client={client} revisionUuid={curriculum.uuid} />}
     {catalog.can_author && draftVersion && snapshot?.curriculum.uuid === curriculumUuid && snapshot.curriculum.version === draftVersion &&
-      <CurriculumEditor key={curriculumUuid} snapshot={snapshot} courseUuid={courseUuid} catalog={catalog} busy={busy}
+      <CurriculumEditor key={`curriculum-editor:${curriculumUuid}`} snapshot={snapshot} courseUuid={courseUuid} catalog={catalog} busy={busy}
         save={(path, method, body) => save(path, method, body, t('adaptive.curriculumSaved', 'Curriculum draft saved.'))} />}
     {catalog.can_author && curriculum?.status !== 'retired' && concepts.length > 0 &&
-      <ItemEditor key={curriculumUuid} choices={concepts.map(c => ({ value: c.uuid, label: c.title }))} client={client} busy={busy} save={save} reportError={reportError} />}
+      <ItemEditor key={`item-editor:${curriculumUuid}`} choices={concepts.map(c => ({ value: c.uuid, label: c.title }))} client={client} busy={busy} save={save} reportError={reportError} />}
     {catalog.can_author && curriculum?.status === 'published' && <DiagnosticEditor
       concepts={concepts} curriculum={curriculum} pool={items.filter(item => item.status === 'published' && item.independent)} busy={busy} save={save} />}
+    {catalog.can_author && curriculum?.status === 'published' && (
+      <ExamPaperBuilder key={`${orgUuid}:${courseUuid}:${curriculum.uuid}`} client={client}
+        courseUuid={courseUuid} curriculumUuid={curriculum.uuid} />
+    )}
     {rows.length > 0 && <section className={card}>
       <h3 className="font-semibold">{t('adaptive.definitions', 'Definitions and review')}</h3>
       <ul className="mt-3 grid gap-2">
@@ -499,24 +609,7 @@ export default function AdaptiveConfiguration({ orgUuid, courseUuid, accessToken
       {review && <div className="mt-4 grid gap-3 border-t pt-4">
         <h4 className="font-semibold">{review.row.label}</h4>
         <p className="break-all text-sm"><span className="font-medium">{t('adaptive.reviewDigest', 'Review digest')}</span> <code>{review.digest}</code></p>
-        {review.curriculum && <>
-          <dl className="grid gap-2 break-words text-sm">
-            <div><dt className="font-medium">{t('adaptive.fields.source_reference', 'Curriculum source reference')}</dt><dd>{review.curriculum.source_reference}</dd></div>
-            <div><dt className="font-medium">{t('adaptive.fields.rights_reference', 'Rights reference')}</dt><dd>{review.curriculum.rights_reference}</dd></div>
-          </dl>
-          <ul className="grid gap-2 text-sm">
-            {review.curriculum.concepts.filter(concept => !concept.archived).map(concept => <li key={concept.uuid} className="rounded-md bg-muted p-3">
-              <p className="font-medium">{concept.title}</p>
-              <p className="whitespace-pre-wrap break-words">{concept.objective}</p>
-              {review.curriculum?.mappings.filter(mapping => mapping.concept_uuid === concept.uuid && !mapping.archived).map(mapping => (
-                <p key={`${mapping.activity_uuid}:${mapping.usage}`} className="break-all">
-                  {catalog.activities.find(activity => activity.uuid === mapping.activity_uuid)?.name ?? mapping.activity_uuid}
-                  {' · '}{t(`adaptive.${mapping.usage}`, mapping.usage)}
-                </p>
-              ))}
-            </li>)}
-          </ul>
-        </>}
+        {review.curriculum && <CurriculumReviewDetails snapshot={review.curriculum} activities={catalog.activities} />}
         {review.item && <>
           <Preview question={review.item.item.question} />
           {catalog.can_author && review.row.status === 'draft' && <form key={`${review.row.uuid}:${review.item.item.version}`}
@@ -534,7 +627,10 @@ export default function AdaptiveConfiguration({ orgUuid, courseUuid, accessToken
                 expected_version: item.version,
                 difficulty: Number(values.get('difficulty')),
                 hint_ladder: hintLadder,
-                error_codes: item.error_codes,
+                error_codes: Object.fromEntries(errorCodeTargets(item.question).flatMap(({ id }) => {
+                  const code = String(values.get(`error_code_${id}`) ?? '').trim()
+                  return code ? [[id, code]] : []
+                })),
               }, 'Item draft updated.')
             }}>
             <h5 className="font-semibold">Edit item draft settings</h5>
@@ -542,8 +638,28 @@ export default function AdaptiveConfiguration({ orgUuid, courseUuid, accessToken
             <Field name="hints" label="Hints (one per line, optional)">
               <Textarea name="hints" defaultValue={review.item.item.hint_ladder.join('\n')} maxLength={2504} />
             </Field>
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium">Error codes for incorrect responses</legend>
+              <p className="text-sm text-muted-foreground">Use a short code with lowercase letters, digits or underscores.</p>
+              {errorCodeTargets(review.item.item.question).map(({ id, label }) => (
+                <label className="grid gap-1 break-words text-sm" key={id}>
+                  {label}
+                  <Input name={`error_code_${id}`} maxLength={64} pattern="[a-z][a-z0-9_]{0,63}"
+                    defaultValue={review.item?.item.error_codes[id] ?? ''} />
+                </label>
+              ))}
+            </fieldset>
             <Button className="min-h-11" disabled={busy}>Save item settings</Button>
           </form>}
+          {Object.keys(review.item.item.error_codes).length > 0 && <div className="space-y-1 text-sm">
+            <h5 className="font-semibold">Response error codes in this revision</h5>
+            <ul className="list-disc space-y-1 break-words ps-5">
+              {errorCodeTargets(review.item.item.question).map(({ id, label }) => {
+                const code = review.item?.item.error_codes[id]
+                return code ? <li key={id}>{label} · <code>{code}</code></li> : null
+              })}
+            </ul>
+          </div>}
           <p className="break-words text-sm">{t('adaptive.fields.rights_reference', 'Rights reference')} · {review.item.rights_reference}</p>
           <p className="text-sm">{review.item.allowed_use === 'practice_only'
             ? t('adaptive.practiceOnly', 'Practice only') : t('adaptive.independent', 'Independent diagnostic')}</p>
@@ -567,10 +683,12 @@ export default function AdaptiveConfiguration({ orgUuid, courseUuid, accessToken
         </ul>}
         {catalog.can_review && <form key={review.row.uuid} onSubmit={event => {
           event.preventDefault()
+          if (staleCurriculum) return
           const values = new FormData(event.currentTarget)
           const publish = review.row.status === 'draft'
           save(`definitions/${review.kind}/${review.row.uuid}/${publish ? 'publish' : 'retire'}`, 'POST', publish ? {
-            expected_version: review.row.version, expected_digest: review.digest, review_evidence: values.get('review_evidence'),
+            expected_version: review.curriculum?.curriculum.version ?? review.row.version,
+            expected_digest: review.digest, review_evidence: values.get('review_evidence'),
           } : { expected_version: review.row.version, reason: values.get('reason') }, publish
             ? t('adaptive.published', 'Definition published.') : t('adaptive.retired', 'Definition retired.'))
         }}>
@@ -580,13 +698,13 @@ export default function AdaptiveConfiguration({ orgUuid, courseUuid, accessToken
               { value: 'CONTENT_WITHDRAWN', label: t('adaptive.withdrawn', 'Content withdrawn') },
               { value: 'REVIEW_REQUIRED', label: t('adaptive.reviewRequired', 'Review required') },
             ]} />}
-          <Button className="mt-4 min-h-11" disabled={busy}>{review.row.status === 'draft' ? t('adaptive.publish', 'Publish definition') : t('adaptive.retire', 'Retire definition')}</Button>
+          <Button className="mt-4 min-h-11" disabled={busy || staleCurriculum}>{review.row.status === 'draft' ? t('adaptive.publish', 'Publish definition') : t('adaptive.retire', 'Retire definition')}</Button>
         </form>}
       </div>}
     </section>}
-    <StaffTopicTimeline client={client} courseUuid={courseUuid} />
-    <StaffReportReview client={client} courseUuid={courseUuid} curricula={catalog.curricula} />
+    {catalog.can_view_topic_timeline && <StaffTopicTimeline client={client} courseUuid={courseUuid} />}
+    {reportWorkspace}
     <StaffTutorFeedback client={client} courseUuid={courseUuid} />
-    <StaffMasteryReview client={client} curricula={catalog.curricula} />
+    {masteryWorkspace}
   </section>
 }

@@ -4,10 +4,15 @@ The extractors live in ``sources``; this module keeps the helpers other AI
 features (quiz, scenario and assignment generation) import.
 """
 
-from sqlmodel import select
+from collections.abc import AsyncIterator
+
+from sqlmodel import and_, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.courses.activities import Activity
+from src.db.courses.chapter_activities import ChapterActivity
+from src.db.courses.chapters import Chapter
+from src.db.courses.course_chapters import CourseChapter
 from src.services.ai.rag.formats import is_safe_content_path as _is_safe_content_path  # noqa: F401
 from src.services.ai.rag.sources import extract
 from src.services.ai.rag.sources.dynamic import (  # noqa: F401
@@ -23,27 +28,55 @@ async def extract_all_course_content(
     org_id: int,
     db_session: AsyncSession,
 ) -> list[dict]:
-    """The text of every activity in a course, one item per activity.
+    """Collect all course activities for callers that need the full course."""
+    return [item async for item in iter_course_content(course_id, org_id, db_session)]
 
-    Items are ``{text, activity_id, activity_uuid, activity_name,
-    chapter_name, course_name}``. Reads stored transcripts but never starts a
-    transcription.
-    """
-    activity_ids = (await db_session.execute(
-        select(Activity.id).where(Activity.course_id == course_id, Activity.org_id == org_id)
-    )).scalars().all()
 
-    items = []
-    for activity_id in activity_ids:
-        extraction = await extract(ContentRef.activity(activity_id), db_session)
-        if extraction is None:
+async def iter_course_content(
+    course_id: int,
+    org_id: int,
+    db_session: AsyncSession,
+) -> AsyncIterator[dict]:
+    """Read activities in course order without starting media transcription."""
+    rows = (await db_session.execute(
+        select(Activity.id, Chapter.name)
+        .outerjoin(ChapterActivity, and_(
+            ChapterActivity.activity_id == Activity.id,
+            ChapterActivity.org_id == Activity.org_id,
+            ChapterActivity.course_id == Activity.course_id,
+        ))
+        .outerjoin(CourseChapter, and_(
+            CourseChapter.chapter_id == ChapterActivity.chapter_id,
+            CourseChapter.org_id == Activity.org_id,
+            CourseChapter.course_id == Activity.course_id,
+        ))
+        .outerjoin(Chapter, and_(
+            Chapter.id == ChapterActivity.chapter_id,
+            Chapter.org_id == Activity.org_id,
+            Chapter.course_id == Activity.course_id,
+        ))
+        .where(Activity.course_id == course_id, Activity.org_id == org_id)
+        .order_by(
+            CourseChapter.order.asc().nulls_last(),
+            ChapterActivity.chapter_id.asc().nulls_last(),
+            ChapterActivity.order.asc().nulls_last(),
+            Activity.id,
+        )
+    )).all()
+
+    seen: set[int] = set()
+    for activity_id, chapter_name in rows:
+        if activity_id in seen:
             continue
-        items.append({
+        seen.add(activity_id)
+        extraction = await extract(ContentRef.activity(activity_id), db_session)
+        if extraction is None or (extraction.org_id, extraction.course_id) != (org_id, course_id):
+            continue
+        yield {
             "text": "\n\n".join(s.text for s in extraction.segments),
             "activity_id": extraction.activity_id,
             "activity_uuid": extraction.activity_uuid,
             "activity_name": extraction.activity_name,
-            "chapter_name": extraction.chapter_name,
+            "chapter_name": chapter_name or "",
             "course_name": extraction.course_name,
-        })
-    return items
+        }

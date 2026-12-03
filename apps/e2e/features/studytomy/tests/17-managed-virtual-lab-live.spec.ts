@@ -14,9 +14,14 @@ type LiveScenario = {
   releaseUuid: string
   mismatchedReleaseUuid: string
   releaseName: string
+  learnerUuid: string
+  completionLesson: string
+  awardName: string
   labActivityUuid: string
   asgActivityUuid: string
   assignmentUuid: string
+  assessmentActivityUuid: string
+  assessmentTitle: string
   taskNumUuid: string
   taskFileUuid: string
   expiredReleaseUuid: string
@@ -69,9 +74,10 @@ function buildMinimalZip(tmpDir: string, csvPath: string, zipName: string): stri
 }
 
 test.describe('Managed Virtual Lab Live E2E (non-mocked PG/FastAPI/Next.js/Static Lab)', () => {
-  test('full teacher->reviewer->release->learner lab/submit->teacher grade->feedback + mobile & negatives', async ({
+  test('grades released assessments and issues a private certificate after course completion', async ({
     browser,
     }, testInfo) => {
+    test.setTimeout(180_000)
     const sc = scenario!
     const tmpDir = testInfo.outputDir
     fs.mkdirSync(tmpDir, { recursive: true })
@@ -119,6 +125,16 @@ test.describe('Managed Virtual Lab Live E2E (non-mocked PG/FastAPI/Next.js/Stati
     const releaseBtn = page.getByRole('button', { name: sc.releaseName, exact: true })
     await expect(releaseBtn).toBeVisible({ timeout: 20_000 })
     await releaseBtn.click()
+
+    const assessmentUrl = `${API_URL}/studytomy/orgs/${sc.orgUuid}/learning/courses/${sc.courseUuid}/releases/${sc.releaseUuid}/assignments/${sc.assessmentActivityUuid}`
+    const assessments = page.getByRole('region', { name: 'Assessments' })
+    await expect(assessments.getByRole('button', { name: `Open ${sc.assessmentTitle}` })).toBeVisible()
+    await expect(assessments.getByRole('list').getByRole('button')).toHaveCount(1)
+    await expect(assessments.getByRole('button', { name: 'Refresh assessment status', exact: true })).toBeVisible()
+    const earlyRead = await page.request.get(assessmentUrl, {
+      headers: { Authorization: `Bearer ${learnerToken}` },
+    })
+    expect(earlyRead.status()).toBe(404)
 
     // First-use release opens Virtual Lab
     const openLabBtn = page.getByRole('button', { name: /Virtual Lab: Conservation of Linear Momentum/i })
@@ -212,7 +228,7 @@ test.describe('Managed Virtual Lab Live E2E (non-mocked PG/FastAPI/Next.js/Stati
     expect(gradeInject.status()).toBe(422)
 
     // Offline transient failure recovery check during draft save
-    const numInput = page.locator(`#task-num-${sc.taskNumUuid}`)
+    const numInput = page.getByRole('textbox', { name: 'Numeric answer (m/s)' })
     await numInput.fill('2.5')
     await desktopContext.setOffline(true)
     await page.getByRole('button', { name: 'Save draft' }).click()
@@ -305,6 +321,14 @@ test.describe('Managed Virtual Lab Live E2E (non-mocked PG/FastAPI/Next.js/Stati
     )
     expect(pastDueDraft.status()).toBe(403)
 
+    const adaptive = `/studytomy/adaptive/orgs/${sc.orgUuid}`
+    const awardScope = `${adaptive}/courses/${sc.courseUuid}/releases/${sc.releaseUuid}/learners/${sc.learnerUuid}`
+    const beforeGrade = await req('GET', `${awardScope}/award-eligibility`, reviewerToken)
+    expect(beforeGrade).toMatchObject({
+      eligible: false, completion_event_uuid: null, assessment_result_uuids: {},
+      missing_assessment_uuids: [sc.assignmentUuid],
+    })
+
     // 4. Teacher inspects & downloads uploaded ZIP and grades real submission (F-03)
     const submissions = await req<any[]>('GET', `/assignments/${sc.assignmentUuid}/submissions`, teacherToken)
     expect(submissions.length).toBe(1)
@@ -387,7 +411,167 @@ test.describe('Managed Virtual Lab Live E2E (non-mocked PG/FastAPI/Next.js/Stati
     )
     expect(overflow).toBe(false)
 
-    // 6. Consent withdrawal revokes further access immediately (404)
+    await test.step('Resume and mark an explicitly scheduled assessment', async () => {
+      const section = mobilePage.getByRole('region', { name: 'Assessments' })
+      async function openAssessment() {
+        const [response] = await Promise.all([
+          mobilePage.waitForResponse(result =>
+            result.url() === `${assessmentUrl}/open` && result.request().method() === 'POST'),
+          section.getByRole('button', { name: `Open ${sc.assessmentTitle}`, exact: true }).click(),
+        ])
+        expect(response.status()).toBe(200)
+        expect(response.headers()['cache-control']).toBe('private, no-store')
+        const body = await response.text()
+        for (const privateField of ['correct_value', 'correct_answers', 'assigned_right_answer']) {
+          expect(body).not.toContain(privateField)
+        }
+        await expect(mobilePage.getByRole('heading', { name: sc.assessmentTitle, exact: true })).toBeVisible()
+      }
+
+      await mobilePage.getByRole('button', { name: 'Back to lessons', exact: true }).click()
+      await openAssessment()
+      const numeric = mobilePage.getByRole('textbox', { name: 'Numeric answer (kg m/s)' })
+      const choice = mobilePage.getByRole('listitem').filter({
+        has: mobilePage.getByRole('heading', { name: /Choose the vector quantities/ }),
+      })
+      await choice.getByRole('radio', { name: 'Energy', exact: true }).check()
+      await choice.getByRole('radio', { name: 'Velocity', exact: true }).check()
+      await expect(choice.getByRole('radio', { name: 'Energy', exact: true })).not.toBeChecked()
+      await choice.getByRole('checkbox', { name: 'Momentum', exact: true }).check()
+      await choice.getByRole('checkbox', { name: 'Acceleration', exact: true }).check()
+      await choice.getByRole('button', { name: 'Save draft' }).click()
+      await expect(mobilePage.getByRole('status').filter({ hasText: 'Draft saved.' })).toBeVisible()
+      await mobilePage.getByRole('button', { name: 'Back to course' }).click()
+      await openAssessment()
+      await expect(choice.getByRole('radio', { name: 'Velocity', exact: true })).toBeChecked()
+      await expect(choice.getByRole('checkbox', { name: 'Momentum', exact: true })).toBeChecked()
+      await expect(choice.getByRole('checkbox', { name: 'Acceleration', exact: true })).toBeChecked()
+
+      await mobilePage.getByRole('textbox', { name: 'Short answer', exact: true }).fill('Momentum')
+      await numeric.fill('6')
+      const [handIn] = await Promise.all([
+        mobilePage.waitForResponse(response =>
+          response.url() === `${assessmentUrl}/submit` && response.request().method() === 'POST'),
+        mobilePage.getByRole('button', { name: 'Submit assignment', exact: true }).click(),
+      ])
+      expect(handIn.status()).toBe(200)
+      expect(await handIn.json()).toMatchObject({ submission_status: 'GRADED', grade: 10, max_grade: 10 })
+      await expect(mobilePage.getByText('10 / 10')).toBeVisible()
+      await expect(choice.getByRole('radio', { name: 'Velocity', exact: true })).toBeDisabled()
+    })
+
+    const award = await test.step('Issue a private certificate from current completion and assessment evidence', async () => {
+      const reviewerContext = await browser.newContext({ baseURL: BASE_URL, serviceWorkers: 'block' })
+      try {
+        await blockNonLoopbackRequests(reviewerContext, egressViolations)
+        const loginPage = await reviewerContext.newPage()
+        await loginPage.goto('/login', { waitUntil: 'domcontentloaded' })
+        await loginPage.locator('input[type="email"]').fill(sc.reviewer.email)
+        await loginPage.locator('input[type="password"]').fill(sc.reviewer.password)
+        await loginPage.locator('form button[type="submit"]').click()
+        await loginPage.waitForFunction(() => document.cookie.includes('LH_session='), { timeout: 30_000 })
+        await loginPage.close()
+        const reviewerPage = await reviewerContext.newPage()
+        const course = sc.courseUuid.replace(/^course_/, '')
+        await reviewerPage.goto(`/dash/courses/course/${course}/managed-certificates`, {
+          waitUntil: 'domcontentloaded',
+        })
+        const panel = reviewerPage.getByRole('region', { name: 'Managed certificates' })
+        const welcome = reviewerPage.getByRole('dialog').filter({
+          has: reviewerPage.getByRole('button', { name: /^get started$/i }),
+        })
+        await reviewerPage.addLocatorHandler(welcome, async dialog => {
+          await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
+        }, { times: 1 })
+        await expect(panel).toBeVisible({ timeout: 30_000 })
+        await panel.getByLabel('Reviewed release reference').fill(sc.releaseUuid)
+        await panel.getByLabel('Learner reference').fill(sc.learnerUuid)
+
+        async function previewAward() {
+          const [response] = await Promise.all([
+            reviewerPage.waitForResponse(res => res.url() === `${API_URL}${awardScope}/award-eligibility`),
+            panel.getByRole('button', { name: 'Preview certificate evidence' }).click(),
+          ])
+          expect(response.status()).toBe(200)
+          expect(response.headers()['cache-control']).toBe('private, no-store')
+          return await response.json()
+        }
+
+        const gradeOnly = await previewAward()
+        expect(gradeOnly).toMatchObject({
+          eligible: false, completion_event_uuid: null, missing_assessment_uuids: [],
+          assessment_result_uuids: { [sc.assignmentUuid]: expect.any(String) },
+        })
+        await expect(panel.getByText('Reviewed course completion is missing.')).toBeVisible()
+        await expect(panel.getByRole('button', { name: 'Issue certificate' })).toHaveCount(0)
+
+        await mobilePage.goto('/account/learning', { waitUntil: 'domcontentloaded' })
+        await mobilePage.getByRole('button', { name: sc.releaseName, exact: true }).click()
+        await mobilePage.getByRole('button', { name: `${sc.completionLesson} Text`, exact: true }).click()
+        await expect(mobilePage.getByRole('heading', { name: sc.completionLesson })).toBeVisible()
+        await mobilePage.getByRole('button', { name: 'Mark lesson complete' }).click()
+        await expect(mobilePage.getByRole('status').filter({ hasText: 'Course completed.' })).toBeVisible()
+
+        const eligible = await previewAward()
+        expect(eligible).toMatchObject({
+          eligible: true, completion_event_uuid: expect.any(String),
+          assessment_result_uuids: gradeOnly.assessment_result_uuids,
+        })
+        expect(eligible.evidence_sha256).not.toBe(gradeOnly.evidence_sha256)
+        const rejected = await reviewerPage.request.post(`${API_URL}${awardScope}/awards`, {
+          headers: { Authorization: `Bearer ${reviewerToken}` }, maxRedirects: 0,
+          data: { evidence_sha256: gradeOnly.evidence_sha256 },
+        })
+        expect(rejected.status()).toBe(409)
+        expect(await rejected.json()).toMatchObject({ detail: { code: 'MANAGED_CERTIFICATE_EVIDENCE_CHANGED' } })
+
+        const [issued] = await Promise.all([
+          reviewerPage.waitForResponse(res =>
+            res.url() === `${API_URL}${awardScope}/awards` && res.request().method() === 'POST'),
+          panel.getByRole('button', { name: 'Issue certificate' }).click(),
+        ])
+        expect(issued.status()).toBe(200)
+        expect(issued.request().postDataJSON()).toEqual({ evidence_sha256: eligible.evidence_sha256 })
+        const receipt = await issued.json()
+        await expect(panel.getByText(`Certificate issued. Award reference ${receipt.award_uuid}`)).toBeVisible()
+        const replay = await req('POST', `${awardScope}/awards`, reviewerToken, {
+          evidence_sha256: eligible.evidence_sha256,
+        })
+        expect(replay).toEqual(receipt)
+        return receipt
+      } finally {
+        await reviewerContext.close()
+      }
+    })
+
+    async function findIssuedCertificate() {
+      await mobilePage.goto('/account/learning', { waitUntil: 'domcontentloaded' })
+      await mobilePage.getByRole('button', { name: 'My certificates' }).click()
+      const certificate = mobilePage.getByRole('listitem').filter({
+        has: mobilePage.getByRole('heading', { name: sc.awardName, exact: true }),
+      })
+      await expect(certificate).toHaveCount(1)
+      await expect(certificate).toContainText(`Award reference ${award.award_uuid}`)
+      await expect(certificate).toContainText('Issued')
+    }
+    await findIssuedCertificate()
+    const verificationPath = `${API_URL}${adaptive}/me/awards/${award.award_uuid}`
+    const verification = await mobilePage.request.get(verificationPath, {
+      headers: { Authorization: `Bearer ${learnerToken}` },
+    })
+    expect(verification.status()).toBe(200)
+    expect(verification.headers()['cache-control']).toBe('private, no-store')
+    expect(await verification.json()).toEqual({
+      ...award, award_name: sc.awardName, issuer_name: 'Synthetic local demo',
+      course_name: sc.releaseName, status: 'issued', version: 1,
+    })
+    const denied = await mobilePage.request.get(verificationPath, {
+      headers: { Authorization: `Bearer ${strangerToken}` },
+    })
+    expect([403, 404]).toContain(denied.status())
+    expect(await denied.text()).not.toContain(sc.awardName)
+
+    // 6. Consent withdrawal revokes course access and preserves the issued award.
     if (sc.consentEventUuid) {
       const withdrawRes = await mobilePage.request.post(
         `${API_URL}/studytomy/orgs/${sc.orgUuid}/learners/me/consent-events/${sc.consentEventUuid}/withdraw`,
@@ -404,6 +588,11 @@ test.describe('Managed Virtual Lab Live E2E (non-mocked PG/FastAPI/Next.js/Stati
         { headers: { Authorization: `Bearer ${learnerToken}` } },
       )
       expect(afterWithdraw.status()).toBe(404)
+      const assessmentAfterWithdrawal = await mobilePage.request.post(`${assessmentUrl}/open`, {
+        headers: { Authorization: `Bearer ${learnerToken}` },
+      })
+      expect(assessmentAfterWithdrawal.status()).toBe(404)
+      await findIssuedCertificate()
     }
     await mobileContext.close()
     expect(egressViolations).toEqual([])

@@ -6,9 +6,12 @@ only (activity_summary).
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from src.db.courses.activities import Activity, ActivitySubTypeEnum, ActivityTypeEnum
 from src.services.ai.rag.formats import is_safe_file_name
 from src.services.ai.rag.media import Media, status_of, transcript_segments
+from src.services.ai.rag.media_revision import activity_media_revision
 from src.services.ai.rag.sources import SourceContext, source
 from src.services.ai.rag.types import Segment, SourceType
 
@@ -27,4 +30,9 @@ async def extract(activity: Activity, ctx: SourceContext) -> list[Segment]:
         status=status_of(meta),
         captions=meta.get("captions") if isinstance(meta.get("captions"), dict) else None,
     )
-    return await transcript_segments(ctx, media, SourceType.VIDEO)
+    revision = activity_media_revision(activity)
+    segments = await transcript_segments(ctx, media, SourceType.VIDEO)
+    return [
+        replace(segment, media_revision=revision)
+        for segment in segments
+    ]

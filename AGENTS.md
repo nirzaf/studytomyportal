@@ -2,6 +2,8 @@
 
 Documentation navigation: [task-oriented index](docs/studytomy/README.md). Read the relevant source and scoped guidance rather than every historical document.
 
+- **Brand spelling**: Always write **Studytomy** for the brand and **Studytomy Portal** for the product. Use this capitalization in interfaces, documentation, messages, component names, and new filenames. Preserve established technical identifiers such as lowercase routes and uppercase environment variables where compatibility requires them.
+
 - **Scope**: Place this file at the root of the new Studytomy modernization fork based on LearnHouse Community Edition. It is not an instruction to rewrite or modify the legacy `nirzaf/studytomy-react` repository.
 - **Project status**: Modernization is in local development only. GitHub Actions builds the application components and runs repository security checks. There is no application deployment workflow. Do not represent any proposed Studytomy feature, migration, integration, or deployment as implemented without verifying the actual target repository.
 - **Priority**: Apply this root file together with more specific repository instructions (including upstream `apps/web/AGENTS.md`); the more specific instructions govern their respective paths, except where they conflict with the project's approval, security, or licensing requirements.

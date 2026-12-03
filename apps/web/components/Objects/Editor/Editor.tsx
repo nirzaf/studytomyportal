@@ -33,7 +33,14 @@ import AudioBlock from './Extensions/Audio/AudioBlock'
 import { Eye, History, AlertTriangle, RefreshCw, Loader2, LayoutTemplate, UserRoundSearch } from 'lucide-react'
 import EditorActionMenu from './Toolbar/EditorActionMenu'
 import GroundedLessonSources from '@components/Studytomy/GroundedLessonSources'
+import { EditorSyllabusSources } from '@components/Studytomy/ActivitySyllabusSources'
 import MathEquationBlock from './Extensions/MathEquation/MathEquationBlock'
+import InlineMath from './Extensions/MathEquation/InlineMath'
+import Chart from './Extensions/Chart/Chart'
+import { ImageComparison } from './Extensions/ImageCompare/ImageComparison'
+import { LessonGallery } from './Extensions/Gallery/LessonGallery'
+import { LessonTab, LessonTabs } from './Extensions/Tabs/LessonTabs'
+import ToggleBlock from './Extensions/Toggle/ToggleBlock'
 import PDFBlock from './Extensions/PDF/PDFBlock'
 import H5PBlock from './Extensions/H5P/H5PBlock'
 import LibraryBlock from './Extensions/Library/LibraryBlock'
@@ -49,8 +56,7 @@ import { getLinkExtension } from './EditorConf'
 import WebPreview from './Extensions/WebPreview/WebPreview'
 
 // Lowlight with a slim grammar set; see editorLowlight.ts
-import { lowlight } from './editorLowlight'
-import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight'
+import { CodePresentation } from '@components/Objects/Editor/Extensions/CodePresentation/CodePresentation'
 import { CourseProvider } from '@components/Contexts/CourseContext'
 const AIEditorToolkit = dynamic(() => import('./AI/AIEditorToolkit'), { ssr: false, loading: () => null })
 const AIEditorSidePanel = dynamic(() => import('./AI/AIEditorSidePanel'), { ssr: false, loading: () => null })
@@ -90,6 +96,7 @@ import {
   createBeforeUnloadHandler,
   getEditorContentSnapshot,
   hasEditorContentChanged,
+  isAutomaticTrailingParagraph,
   shouldGuardNavigationClick,
 } from './unsavedChangesGuard'
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage'
@@ -206,13 +213,20 @@ function Editor(props: EditorProps) {
       ImageBlock.configure({ editable: true, activity: stableActivity }),
       VideoBlock.configure({ editable: true, activity: stableActivity, orgUuid: props.org?.org_uuid, courseUuid: props.course?.course_uuid }),
       AudioBlock.configure({ editable: true, activity: stableActivity }),
+      Chart,
+      LessonGallery.configure({ authoring: true, activityUuid: stableActivity?.activity_uuid }),
+      ImageComparison.configure({ authoring: true, activityUuid: stableActivity?.activity_uuid }),
+      ToggleBlock.configure({ authoring: true }),
+      LessonTabs.configure({ authoring: true }),
+      LessonTab.configure({ authoring: true }),
+      InlineMath,
       MathEquationBlock.configure({ editable: true, activity: stableActivity }),
       PDFBlock.configure({ editable: true, activity: stableActivity }),
       H5PBlock.configure({ editable: true, activity: stableActivity }),
       LibraryBlock.configure({ editable: true, activity: stableActivity }),
       QuizBlock.configure({ editable: true, activity: stableActivity }),
       Youtube.configure({ controls: true, modestBranding: true }),
-      CodeBlockLowlight.configure({ lowlight }),
+      CodePresentation.configure({ authoring: true }),
       EmbedObjects.configure({ editable: true, activity: stableActivity }),
       Badges.configure({ editable: true, activity: stableActivity }),
       Buttons.configure({ editable: true, activity: stableActivity }),
@@ -349,10 +363,19 @@ function Editor(props: EditorProps) {
         props.onReady?.()
       }, 0)
     },
-    onUpdate: ({ editor }) => {
-      setHasUnsavedChanges(
-        hasEditorContentChanged(savedContentSnapshotRef.current, editor.getJSON())
-      )
+    onUpdate: ({ editor, transaction }) => {
+      const content = editor.getJSON()
+      if (!transaction.docChanged) {
+        const before = transaction.before.toJSON()
+        if (
+          isAutomaticTrailingParagraph(before, content, transaction.docChanged) &&
+          !hasEditorContentChanged(savedContentSnapshotRef.current, before)
+        ) {
+          markEditorContentSaved(content)
+          return
+        }
+      }
+      setHasUnsavedChanges(hasEditorContentChanged(savedContentSnapshotRef.current, content))
     },
   })
 
@@ -375,13 +398,15 @@ function Editor(props: EditorProps) {
   const handleSave = React.useCallback(async (forceOverwrite: boolean = false) => {
     if (!editor) return
 
+    const currentContent = editor.getJSON()
+    if (!forceOverwrite && !hasEditorContentChanged(savedContentSnapshotRef.current, currentContent)) return
+
     // If there's a known conflict and not force overwrite, show modal
     if (conflictInfo?.hasConflict && !forceOverwrite) {
       setShowConflictModal(true)
       return
     }
 
-    const currentContent = editor.getJSON()
     const result = await props.setContent(currentContent, forceOverwrite)
 
     // If save was successful, clear conflict info
@@ -540,6 +565,10 @@ function Editor(props: EditorProps) {
               </div>
             </div>
             <div className="activity-editor-users-section space-x-2">
+              {props.org?.org_uuid && sourceToken && (
+                <EditorSyllabusSources orgUuid={props.org.org_uuid} activityUuid={props.activity.activity_uuid}
+                  version={props.localVersion} token={sourceToken} />
+              )}
               {props.course.grounded_sources_available && sourceToken && !hasUnsavedChanges && (
                 <GroundedLessonSources
                   orgUuid={props.course.org_uuid}

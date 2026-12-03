@@ -307,12 +307,14 @@ function CourseOverviewPage(props: { params: Promise<CourseOverviewParams> }) {
             {!rightsLoading && params.subpage == 'general' && hasPermission('update') ? (
               <>
                 <EditCourseGeneral orgslug={params.orgslug} />
-                {hasPermission('update') && org?.org_uuid && session?.data?.tokens?.access_token ? (
+                {workspaceIdentity && orgUuid && token ? (
                   <div className="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-10">
                     <ReadinessPanel
-                      orgUuid={org.org_uuid}
+                      key={workspaceIdentity}
+                      orgUuid={orgUuid}
+                      orgSlug={params.orgslug}
                       courseUuid={courseuuid}
-                      accessToken={session.data.tokens.access_token}
+                      accessToken={token}
                       adminMode={canManageOrg}
                     />
                   </div>

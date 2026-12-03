@@ -78,9 +78,13 @@ class TestEnsureSchema:
         from src.core import studytomy_schema
 
         guards = {
-            "st_syllabus_source_version": "st_syllabus_version_identity_immutable",
-            "st_syllabus_concept_mapping": "st_syllabus_mapping_evidence_immutable",
+            "st_syllabus_source_version": {
+                "st_syllabus_version_identity_immutable",
+                "st_syllabus_package_identity_immutable",
+            },
+            "st_syllabus_concept_mapping": {"st_syllabus_mapping_evidence_immutable"},
         }
+        expected_triggers = set().union(*guards.values())
         installed = set()
         connection = MagicMock()
         connection.dialect.name = "postgresql"
@@ -88,7 +92,7 @@ class TestEnsureSchema:
         def execute(statement, params=None):
             result = MagicMock()
             if params is not None:
-                assert guards[params["table"]] == params["trigger"]
+                assert params["trigger"] in guards[params["table"]]
                 result.scalar_one.return_value = params["trigger"] in installed
             elif str(statement).startswith("CREATE TRIGGER "):
                 installed.add(str(statement).split()[2])
@@ -103,12 +107,12 @@ class TestEnsureSchema:
             patch("src.core.adaptive_evidence_schema.ensure_adaptive_evidence_guards", return_value=[]),
         ):
             inspector.return_value.has_table.side_effect = guards.__contains__
-            assert set(studytomy_schema.ensure_studytomy_database_guards(connection)) == set(guards.values())
+            assert set(studytomy_schema.ensure_studytomy_database_guards(connection)) == expected_triggers
             assert studytomy_schema.ensure_studytomy_database_guards(connection) == []
 
         statements = [str(call.args[0]) for call in connection.execute.call_args_list]
-        assert sum("CREATE OR REPLACE FUNCTION protect_st_syllabus_" in sql for sql in statements) == 2
-        assert sum(sql.startswith("CREATE TRIGGER st_syllabus_") for sql in statements) == 2
+        assert sum("CREATE OR REPLACE FUNCTION protect_st_syllabus_" in sql for sql in statements) == len(expected_triggers)
+        assert sum(sql.startswith("CREATE TRIGGER st_syllabus_") for sql in statements) == len(expected_triggers)
 
     def test_empty_database_is_created_and_stamped(self, db_url):
         report = ensure_schema(db_url, metadata=_models())

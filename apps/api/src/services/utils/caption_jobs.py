@@ -18,6 +18,7 @@ import os
 import tempfile
 from datetime import datetime, timezone
 from typing import Optional
+from uuid import uuid4
 
 from fastapi import HTTPException
 from sqlalchemy.orm.attributes import flag_modified
@@ -25,13 +26,16 @@ from sqlmodel import select
 
 from src.core.events.database import _async_session_factory
 from src.core.redis import get_redis_client
+from src.services.utils.idle_poll import IdleBackoff
 from src.db.courses.activities import Activity, ActivitySubTypeEnum
 from src.db.courses.courses import Course
 from src.db.organizations import Organization
 from src.services.ai import captions as cap
 from src.services.ai.rag.media import Media, read_transcript
 from src.services.ai.rag.queue import index_activity
+from src.services.courses.activities.caption_storage import caption_directory
 from src.services.courses.transfer.storage_utils import (
+    delete_storage_file,
     is_s3_enabled,
     upload_directory_to_s3,
 )
@@ -56,6 +60,7 @@ REAPER_INTERVAL_SECONDS = 5 * 60
 # before we treat the condition as a real outage rather than a blip.
 CONSECUTIVE_POLL_FAILURES_BEFORE_ERROR = 3
 
+_idle_backoff: IdleBackoff | None = None
 _consumer_task: Optional["asyncio.Task"] = None
 _reaper_task: Optional["asyncio.Task"] = None
 _children: set = set()
@@ -77,46 +82,49 @@ def _now() -> str:
 # Status writes (activity.extra_metadata['captions'])
 # --------------------------------------------------------------------------
 
-async def _patch_captions(activity_uuid: str, **patch) -> None:
+async def _patch_captions(
+    activity_uuid: str, *, language_statuses: dict[str, str] | None = None,
+    expected: dict | None = None, **patch,
+) -> dict | None:
     """Shallow-merge `patch` into extra_metadata['captions'] (creating it if absent)."""
     async with _async_session_factory() as db:
         activity = (
-            await db.execute(select(Activity).where(Activity.activity_uuid == activity_uuid))
+            await db.execute(select(Activity).where(Activity.activity_uuid == activity_uuid)
+            .with_for_update().execution_options(populate_existing=True))
         ).scalars().first()
         if not activity:
             return
         meta = dict(activity.extra_metadata or {})
         captions = dict(meta.get("captions") or {})
+        if expected is not None and (
+            activity.activity_sub_type != ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED
+            or activity.id != expected["activity_id"]
+            or activity.org_id != expected["org_id"]
+            or activity.course_id != expected["course_id"]
+            or (activity.content or {}).get("filename") != expected["filename"]
+            or captions != expected["captions"]
+        ):
+            return None
         captions.update(patch)
+        if language_statuses:
+            captions["languages"] = [
+                {**language, "status": language_statuses[language["code"]]}
+                if isinstance(language, dict) and isinstance(language.get("code"), str)
+                and language["code"] in language_statuses else language
+                for language in (captions.get("languages") or [])
+            ]
         captions["updated_at"] = _now()
         meta["captions"] = captions
         activity.extra_metadata = meta
         flag_modified(activity, "extra_metadata")
         db.add(activity)
         await db.commit()
+        return captions
 
 
 async def _set_lang_status(activity_uuid: str, code: str, status: str) -> None:
     """Update one target language's status in-place (keeps the rest untouched)."""
-    async with _async_session_factory() as db:
-        activity = (
-            await db.execute(select(Activity).where(Activity.activity_uuid == activity_uuid))
-        ).scalars().first()
-        if not activity:
-            return
-        meta = dict(activity.extra_metadata or {})
-        captions = dict(meta.get("captions") or {})
-        langs = [dict(x) for x in (captions.get("languages") or [])]
-        for lang in langs:
-            if lang.get("code") == code:
-                lang["status"] = status
-        captions["languages"] = langs
-        captions["updated_at"] = _now()
-        meta["captions"] = captions
-        activity.extra_metadata = meta
-        flag_modified(activity, "extra_metadata")
-        db.add(activity)
-        await db.commit()
+    await _patch_captions(activity_uuid, language_statuses={code: status})
 
 
 # --------------------------------------------------------------------------
@@ -138,6 +146,8 @@ def enqueue(activity_uuid: str) -> None:
             logger.info("Captions: %s already queued; skipping", activity_uuid)
             return
         client.rpush(REDIS_QUEUE_KEY, activity_uuid)
+        if _idle_backoff is not None:
+            _idle_backoff.wake()
     except Exception as e:
         logger.warning("Captions: could not enqueue %s: %s", activity_uuid, e)
 
@@ -175,6 +185,7 @@ async def _resolve(activity_uuid: str) -> Optional[dict]:
             return None
         return {
             "activity_id": a.id,
+            "course_id": a.course_id,
             "org_id": a.org_id,
             "org_uuid": org.org_uuid,
             "course_uuid": course.course_uuid,
@@ -189,7 +200,7 @@ def _valid_targets(languages) -> list[dict]:
     targets: list[dict] = []
     seen: set[str] = set()
     for entry in languages if isinstance(languages, list) else []:
-        if not isinstance(entry, dict):
+        if not isinstance(entry, dict) or entry.get("source") == "upload":
             continue
         code = entry.get("code")
         if not isinstance(code, str) or not _CAPTION_LANG_RE.match(code) or code in seen:
@@ -222,7 +233,8 @@ async def generate_activity_captions(activity_uuid: str) -> bool:
         f"/activities/{activity_uuid}/video"
     )
     src_key = f"{base}/{info['filename']}"
-    captions_prefix = f"{base}/captions"
+    generation = uuid4().hex
+    captions_prefix = f"{base}/{caption_directory(generation)}"
     cfg = info["captions"]
     source_language = cfg.get("source_language") or "auto"
     if source_language != "auto" and not (
@@ -230,11 +242,19 @@ async def generate_activity_captions(activity_uuid: str) -> bool:
     ):
         source_language = "auto"
     targets = _valid_targets(cfg.get("languages"))
+    async def patch_current(**patch) -> bool:
+        current = await _patch_captions(activity_uuid, expected=info, **patch)
+        if current is None:
+            return False
+        info["captions"] = current
+        return True
+
     if not targets:
-        await _patch_captions(activity_uuid, status="failed", error="no_languages")
+        await patch_current(status="failed", error="no_languages")
         return False
 
-    await _patch_captions(activity_uuid, status="processing", error=None)
+    if not await patch_current(status="processing", error=None):
+        return False
 
     # Credit metering + generation are deferred to the LLM layer; import lazily.
     from src.security.features_utils.usage import (
@@ -246,6 +266,9 @@ async def generate_activity_captions(activity_uuid: str) -> bool:
 
     model_name = model_for_tier("standard")
     reserved = 0
+    uploaded_codes: list[str] = []
+    cleanup_unpublished = True
+    published = False
     need_translation = [
         t for t in targets
         if not (source_language != "auto" and t["code"] == source_language)
@@ -264,13 +287,13 @@ async def generate_activity_captions(activity_uuid: str) -> bool:
                 # 1. Download source video + extract audio.
                 local_src = os.path.join(td, os.path.basename(info["filename"]))
                 if not await asyncio.to_thread(_fetch_source, src_key, local_src):
-                    await _patch_captions(activity_uuid, status="failed", error="source_unavailable")
+                    await patch_current(status="failed", error="source_unavailable")
                     return False
                 audio_dir = os.path.join(td, "audio")
                 os.makedirs(audio_dir, exist_ok=True)
                 chunks = await cap.extract_audio_chunks(local_src, audio_dir)
                 if not chunks:
-                    await _patch_captions(activity_uuid, status="failed", error="audio_extract_failed")
+                    await patch_current(status="failed", error="audio_extract_failed")
                     return False
                 duration = await cap.probe_duration(local_src)
                 # Cost scales with duration + number of languages that need a
@@ -290,9 +313,9 @@ async def generate_activity_captions(activity_uuid: str) -> bool:
             out_dir = os.path.join(td, "captions")
             os.makedirs(out_dir, exist_ok=True)
             done = 0
+            language_statuses: dict[str, str] = {}
             for t in targets:
                 code = t["code"]
-                await _set_lang_status(activity_uuid, code, "processing")
                 try:
                     if source_language != "auto" and code == source_language:
                         vtt = source_vtt
@@ -301,19 +324,22 @@ async def generate_activity_captions(activity_uuid: str) -> bool:
                     vtt_path = _vtt_path(out_dir, code)
                     with open(vtt_path, "w", encoding="utf-8") as f:
                         f.write(vtt)
-                    await _set_lang_status(activity_uuid, code, "ready")
+                    language_statuses[code] = "ready"
                     done += 1
                 except Exception as e:  # one language failing must not sink the rest
                     logger.error("Captions: %s lang %s failed: %s", activity_uuid, code, e)
-                    await _set_lang_status(activity_uuid, code, "failed")
+                    language_statuses[code] = "failed"
 
             if done == 0:
-                await _patch_captions(activity_uuid, status="failed", error="all_languages_failed")
+                await patch_current(
+                    status="failed", error="all_languages_failed", language_statuses=language_statuses,
+                )
                 if reserved:
                     refund_ai_credit(org_id, amount=reserved)
                 return False
 
             # 5. Upload the produced VTTs to R2 (or copy locally in filesystem mode).
+            uploaded_codes = [code for code, status in language_statuses.items() if status == "ready"]
             if is_s3_enabled():
                 ok = await asyncio.to_thread(upload_directory_to_s3, out_dir, captions_prefix)
             else:
@@ -321,16 +347,29 @@ async def generate_activity_captions(activity_uuid: str) -> bool:
                 await asyncio.to_thread(shutil.copytree, out_dir, captions_prefix, dirs_exist_ok=True)
                 ok = True
             if not ok:
-                await _patch_captions(activity_uuid, status="failed", error="upload_failed")
+                await patch_current(
+                    status="failed", error="upload_failed",
+                    language_statuses={target["code"]: "failed" for target in targets if target.get("status") != "ready"},
+                )
                 if reserved:
                     refund_ai_credit(org_id, amount=reserved)
                 return False
 
-        await _patch_captions(
-            activity_uuid,
+        # Commit errors can be ambiguous. Retain the generation until the
+        # publication result is known so a committed pointer never loses its file.
+        cleanup_unpublished = False
+        published = await patch_current(
             status="ready" if done == len(targets) else "partial",
             error=None,
+            language_statuses=language_statuses,
+            storage_generation=generation,
+            storage_filename=info["filename"],
         )
+        if not published:
+            cleanup_unpublished = True
+            if reserved:
+                refund_ai_credit(org_id, amount=reserved)
+            return False
         logger.info("Captions ready for %s (%s/%s langs)", activity_uuid, done, len(targets))
         index_activity(info["activity_id"])
         # New captions mean new chapters. A chapters failure is recorded on its
@@ -346,16 +385,24 @@ async def generate_activity_captions(activity_uuid: str) -> bool:
         # e.g. AI disabled or quota exceeded (reserve raises 403): do NOT refund
         # (nothing was reserved on a 403), record a clear status.
         detail = getattr(e, "detail", "ai_error")
-        await _patch_captions(activity_uuid, status="failed", error=str(detail)[:200])
+        await patch_current(status="failed", error=str(detail)[:200])
         return False
     except asyncio.CancelledError:
         raise
     except Exception as e:
         logger.error("Captions job crashed for %s: %s", activity_uuid, e)
-        await _patch_captions(activity_uuid, status="failed", error="exception")
+        await patch_current(status="failed", error="exception")
         if reserved:
             refund_ai_credit(org_id, amount=reserved)
         return False
+
+    finally:
+        if cleanup_unpublished and not published:
+            for code in uploaded_codes:
+                try:
+                    await asyncio.to_thread(delete_storage_file, f"{captions_prefix}/{code}.vtt")
+                except Exception:
+                    logger.warning("Could not remove unpublished caption artifact for %s", activity_uuid)
 
 
 # --------------------------------------------------------------------------
@@ -400,30 +447,37 @@ async def _consumer_loop(poll_seconds: int = CONSUMER_POLL_SECONDS) -> None:
     # connection and the next poll reconnects. Only a *run* of failures means
     # Redis is actually down.
     poll_failures = 0
+    global _idle_backoff
+    backoff = _idle_backoff = IdleBackoff(poll_seconds)
 
-    while True:
-        await sem.acquire()
-        try:
-            item = await asyncio.to_thread(client.lpop, REDIS_QUEUE_KEY)
-            poll_failures = 0
-        except asyncio.CancelledError:
-            sem.release()
-            raise
-        except Exception as e:
-            poll_failures += 1
-            log = logger.error if poll_failures >= CONSECUTIVE_POLL_FAILURES_BEFORE_ERROR else logger.warning
-            log("Captions consumer: poll error (%s in a row): %s", poll_failures, e)
-            sem.release()
-            await asyncio.sleep(poll_seconds)
-            continue
-        if not item:
-            sem.release()
-            await asyncio.sleep(poll_seconds)
-            continue
-        activity_uuid = item.decode() if isinstance(item, (bytes, bytearray)) else item
-        task = asyncio.create_task(_run(activity_uuid))
-        _children.add(task)
-        task.add_done_callback(_children.discard)
+    try:
+        while True:
+            await sem.acquire()
+            try:
+                item = await asyncio.to_thread(client.lpop, REDIS_QUEUE_KEY)
+                poll_failures = 0
+            except asyncio.CancelledError:
+                sem.release()
+                raise
+            except Exception as e:
+                poll_failures += 1
+                log = logger.error if poll_failures >= CONSECUTIVE_POLL_FAILURES_BEFORE_ERROR else logger.warning
+                log("Captions consumer: poll error (%s in a row): %s", poll_failures, e)
+                sem.release()
+                await asyncio.sleep(poll_seconds)
+                continue
+            if not item:
+                sem.release()
+                await backoff.idle()
+                continue
+            backoff.found()
+            activity_uuid = item.decode() if isinstance(item, (bytes, bytearray)) else item
+            task = asyncio.create_task(_run(activity_uuid))
+            _children.add(task)
+            task.add_done_callback(_children.discard)
+    finally:
+        if _idle_backoff is backoff:
+            _idle_backoff = None
 
 
 async def _requeue_stale_processing(stale_after: int = STALE_PROCESSING_SECONDS) -> int:

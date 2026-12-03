@@ -1,20 +1,21 @@
 'use client'
 
 import React from 'react'
+import Link from 'next/link'
+import { getUriWithOrg } from '@services/config/config'
 import {
-  approveStudyPolicy,
   createServiceOwner,
   createStudyOfferDraft,
   getCourseOfferReadiness,
   getStudyOfferDraft,
   grantServiceOwnerScope,
+  listCollectionAssignmentCandidates,
   listServiceOwnerScopes,
   listServiceOwners,
-  listStudyPolicies,
-  proposeStudyPolicy,
   reviseStudyOfferDraft,
   revokeServiceOwnerScope,
   setFinancialDelegation,
+  type CollectionAssignmentPage,
 } from '@services/studytomy/readiness'
 import type {
   StudyCourseReadiness,
@@ -22,24 +23,18 @@ import type {
   StudyOfferKind,
   StudyOwnerFunction,
   StudyOwnerAssignmentRead,
-  StudyPolicyBody,
-  StudyPolicyKey,
-  StudyPolicyVersionRead,
   StudyStaffScopeRead,
 } from '@/types/studytomy'
 
 interface ReadinessPanelProps {
   orgUuid: string
+  orgSlug?: string
   courseUuid: string
   accessToken: string
   offerKind?: StudyOfferKind
   adminMode?: boolean
 }
 
-const policyKeys: StudyPolicyKey[] = [
-  'D-01', 'D-02', 'D-03', 'D-04', 'D-05', 'D-06', 'D-07', 'D-08', 'D-09', 'D-10',
-  'D-11', 'D-12', 'D-13', 'D-14', 'D-15', 'D-16', 'D-17', 'D-18', 'D-19', 'D-20',
-]
 const ownerFunctions: StudyOwnerFunction[] = [
   'business', 'education', 'safeguarding', 'family_services', 'support', 'commercial', 'service', 'privacy',
 ]
@@ -63,8 +58,95 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   return <label className="block text-sm font-medium text-gray-800">{label}{children}</label>
 }
 
+function CollectionAssignmentPicker({ org, course, owner, token, onAssigned }: {
+  org: string; course: string; owner: string; token: string; onAssigned: () => Promise<void>
+}) {
+  const [page, setPage] = React.useState<CollectionAssignmentPage>()
+  const [selected, setSelected] = React.useState('')
+  const [busy, setBusy] = React.useState(false)
+  const [error, setError] = React.useState('')
+  const [assigned, setAssigned] = React.useState(false)
+  const active = React.useRef<AbortController | null>(null)
+  React.useEffect(() => () => active.current?.abort(), [])
+
+  async function load(after?: string) {
+    if (active.current) return
+    const controller = new AbortController()
+    active.current = controller
+    setBusy(true)
+    setError('')
+    setSelected('')
+    setPage(undefined)
+    try {
+      const result = await listCollectionAssignmentCandidates(org, token, course, owner, after, controller.signal)
+      if (!controller.signal.aborted) setPage(result)
+    } catch (reason) {
+      if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : 'Unable to load eligible orders.')
+    } finally {
+      active.current = null
+      if (!controller.signal.aborted) setBusy(false)
+    }
+  }
+
+  async function assign(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (active.current || !page?.orders.some(order => order.customer_ref === selected)) return
+    const evidence = String(new FormData(event.currentTarget).get('assignment_evidence') ?? '').trim()
+    if (!evidence) {
+      setError('Enter the evidence reference for this assignment.')
+      return
+    }
+    const controller = new AbortController()
+    active.current = controller
+    setBusy(true)
+    setError('')
+    setAssigned(false)
+    try {
+      await grantServiceOwnerScope(org, token, owner, {
+        capability: 'financial_reconciliation', scope_kind: 'collection',
+        scope_uuid: selected, evidence_reference: evidence,
+      })
+      if (controller.signal.aborted) return
+      setAssigned(true)
+      await onAssigned()
+    } catch {
+      if (!controller.signal.aborted) setError('Unable to verify the assignment. Reload eligible orders before trying again.')
+    } finally {
+      active.current = null
+      if (!controller.signal.aborted) {
+        setBusy(false)
+        setSelected('')
+        setPage(undefined)
+      }
+    }
+  }
+
+  return <section aria-label="Assign a collection" className="mt-4 space-y-3 rounded-md border p-3">
+    <h4 className="font-semibold">Assign a collection</h4>
+    <button className={smallButton} type="button" disabled={busy} onClick={() => void load()}>Load eligible orders</button>
+    {error && <p role="alert">{error}</p>}
+    {assigned && <p role="status">Collection assigned to the selected service owner.</p>}
+    {page && (page.orders.length === 0 ? <p>No eligible orders for this course and owner.</p> : (
+      <form className="grid gap-3" onSubmit={assign}>
+        <Field label="Accepted order"><select className={fieldClass} required value={selected} disabled={busy}
+          onChange={event => setSelected(event.target.value)}>
+          <option value="">Choose an order</option>
+          {page.orders.map(order => <option value={order.customer_ref} key={order.customer_ref}>
+            {order.customer_ref} · {order.currency} {order.total_minor} minor units
+          </option>)}
+        </select></Field>
+        <Field label="Assignment evidence"><input className={fieldClass} name="assignment_evidence" required maxLength={500} disabled={busy} /></Field>
+        <button className={smallButton} type="submit" disabled={busy || !selected}>Assign collection</button>
+      </form>
+    ))}
+    {page?.next_cursor && <button className={smallButton} type="button" disabled={busy}
+      onClick={() => void load(page.next_cursor ?? undefined)}>Next orders</button>}
+  </section>
+}
+
 export default function ReadinessPanel({
   orgUuid,
+  orgSlug = '',
   courseUuid,
   accessToken,
   offerKind = 'course',
@@ -76,7 +158,6 @@ export default function ReadinessPanel({
   const [workspaceBusy, setWorkspaceBusy] = React.useState(false)
   const [workspaceMessage, setWorkspaceMessage] = React.useState('')
   const [workspaceError, setWorkspaceError] = React.useState('')
-  const [policies, setPolicies] = React.useState<StudyPolicyVersionRead[]>([])
   const [owners, setOwners] = React.useState<StudyOwnerAssignmentRead[]>([])
   const [scopes, setScopes] = React.useState<StudyStaffScopeRead[]>([])
   const [scopeOwnerUuid, setScopeOwnerUuid] = React.useState('')
@@ -104,12 +185,7 @@ export default function ReadinessPanel({
     setWorkspaceBusy(true)
     setWorkspaceError('')
     try {
-      const [policyRows, ownerRows] = await Promise.all([
-        listStudyPolicies(orgUuid, accessToken),
-        adminMode ? listServiceOwners(orgUuid, accessToken) : Promise.resolve([]),
-      ])
-      setPolicies(policyRows)
-      setOwners(ownerRows)
+      if (adminMode) setOwners(await listServiceOwners(orgUuid, accessToken))
       if (showMessage) setWorkspaceMessage('Governance records refreshed from the organization API.')
     } catch (reason) {
       setWorkspaceError(reason instanceof Error ? reason.message : 'Unable to load governance records.')
@@ -146,27 +222,6 @@ export default function ReadinessPanel({
       effective_from: new Date(String(form.get('owner_effective_from'))).toISOString(),
     }), 'Service-owner assignment recorded.')
     formElement.reset()
-  }
-
-  async function proposePolicy(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    const formElement = event.currentTarget
-    try {
-      const body = JSON.parse(String(form.get('policy_body') ?? '')) as StudyPolicyBody
-      await runWorkspaceAction(() => proposeStudyPolicy(orgUuid, accessToken, {
-        policy_key: String(form.get('policy_key')) as StudyPolicyKey,
-        body,
-        evidence_reference: String(form.get('policy_evidence') ?? '').trim(),
-        effective_from: new Date(String(form.get('policy_effective_from'))).toISOString(),
-        effective_to: form.get('policy_effective_to')
-          ? new Date(String(form.get('policy_effective_to'))).toISOString()
-          : null,
-      }), 'Policy draft saved. It is not approved or active.')
-      formElement.reset()
-    } catch (reason) {
-      setWorkspaceError(reason instanceof Error ? reason.message : 'Policy JSON must be valid.')
-    }
   }
 
   async function loadScopes(ownerUuid: string) {
@@ -271,9 +326,9 @@ export default function ReadinessPanel({
           The API checks organization roles, current owner assignments, scoped capabilities, policy completeness and approvals for every change. Drafts never activate sales. No policy review date is stored by the current policy contract.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <button className={smallButton} type="button" disabled={workspaceBusy} onClick={() => void refreshGovernance()}>
+          {adminMode && <button className={smallButton} type="button" disabled={workspaceBusy} onClick={() => void refreshGovernance()}>
             {workspaceBusy ? 'Loading…' : 'Load governance records'}
-          </button>
+          </button>}
           {adminMode && <button className="min-h-10 rounded-md border border-gray-300 px-3 py-2 text-sm font-medium text-gray-800" type="button" onClick={() => void refreshReadiness()}>
             Refresh readiness
           </button>}
@@ -283,40 +338,9 @@ export default function ReadinessPanel({
 
         <div className="mt-5 grid gap-6 xl:grid-cols-2">
           <div className="space-y-5">
-            <section aria-labelledby="policy-drafts-title" className="border-t border-gray-100 pt-4">
-              <h3 id="policy-drafts-title" className="font-semibold text-gray-900">Policy decisions</h3>
-              <p className="mt-1 text-sm text-gray-600">Submit real decision evidence. Required approver roles come from the API; the server keeps incomplete or unauthorized decisions inactive.</p>
-              {adminMode && <form className="mt-3 grid gap-3" onSubmit={proposePolicy}>
-                <Field label="Decision key"><select className={fieldClass} name="policy_key">{policyKeys.map(key => <option key={key}>{key}</option>)}</select></Field>
-                <Field label="Policy decision JSON"><textarea className={`${fieldClass} min-h-32 font-mono`} name="policy_body" required defaultValue={'{"decision_items":{}}'} /></Field>
-                <Field label="Evidence reference"><input className={fieldClass} name="policy_evidence" required maxLength={500} /></Field>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label="Effective from"><input className={fieldClass} name="policy_effective_from" type="datetime-local" required defaultValue={localDateTimeNow()} /></Field>
-                  <Field label="Effective to (optional)"><input className={fieldClass} name="policy_effective_to" type="datetime-local" /></Field>
-                </div>
-                <button className={smallButton} disabled={workspaceBusy} type="submit">Save policy draft</button>
-              </form>}
-              <ul className="mt-4 space-y-3">
-                {policies.map(policy => {
-                  const approvedRoles = new Set(policy.approvals.map(approval => approval.responsibility))
-                  const missingRoles = policy.required_responsibilities.filter(role => !approvedRoles.has(role))
-                  return <li key={policy.policy_uuid} className="border-s-2 border-teal-700 ps-3">
-                    <p className="font-medium text-gray-900">{policy.policy_key} · version {policy.version} · {policy.status}</p>
-                    <p className="text-xs text-gray-600">Effective {new Date(policy.effective_from).toLocaleString()}{policy.effective_to ? ` to ${new Date(policy.effective_to).toLocaleString()}` : ''}. Evidence: {policy.evidence_reference}</p>
-                    <p className="mt-1 text-xs text-gray-600">Required approvers: {policy.required_responsibilities.join(', ') || 'none'}; recorded: {policy.approvals.map(item => item.responsibility).join(', ') || 'none'}.</p>
-                    <p className="text-xs text-gray-500">Next review date: not recorded in the current policy contract.</p>
-                    {policy.status === 'draft' && missingRoles.length > 0 && <ApprovalForm
-                      roles={missingRoles}
-                      disabled={workspaceBusy}
-                      onSubmit={(value) => runWorkspaceAction(
-                        () => approveStudyPolicy(orgUuid, accessToken, policy.policy_uuid, value),
-                        `${value.responsibility} approval recorded for ${policy.policy_key} version ${policy.version}.`,
-                      )}
-                    />}
-                  </li>
-                })}
-              </ul>
-            </section>
+            <Link href={getUriWithOrg(orgSlug, '/studytomy/policy-decisions')} className="text-sm font-medium text-teal-800 underline">
+              Open policy decisions
+            </Link>
 
             {adminMode && <section aria-labelledby="owners-title" className="border-t border-gray-100 pt-4">
               <h3 id="owners-title" className="font-semibold text-gray-900">Service owners</h3>
@@ -342,6 +366,10 @@ export default function ReadinessPanel({
                 <option value="">Choose an owner</option>{owners.map(owner => <option key={owner.owner_uuid} value={owner.owner_uuid}>{owner.responsibility} · {owner.user_uuid}</option>)}
               </select></Field>
               {scopeOwnerUuid && <>
+                {owners.some(owner => owner.owner_uuid === scopeOwnerUuid && owner.responsibility === 'commercial' && owner.status === 'active') &&
+                  <CollectionAssignmentPicker key={JSON.stringify([orgUuid, courseUuid, scopeOwnerUuid])}
+                    org={orgUuid} course={courseUuid} owner={scopeOwnerUuid} token={accessToken}
+                    onAssigned={() => loadScopes(scopeOwnerUuid)} />}
                 <form className="mt-3 grid gap-3" onSubmit={grantScope}>
                   <Field label="Capability"><select className={fieldClass} name="scope_capability">{capabilities.map(capability => <option key={capability}>{capability}</option>)}</select></Field>
                   <Field label="Resource type"><select className={fieldClass} name="scope_kind">{scopeKinds.map(kind => <option key={kind}>{kind}</option>)}</select></Field>
@@ -410,29 +438,4 @@ export default function ReadinessPanel({
       </details>
     </section>
   )
-}
-
-function ApprovalForm({
-  roles,
-  disabled,
-  onSubmit,
-}: {
-  roles: StudyOwnerFunction[]
-  disabled: boolean
-  onSubmit: (value: { responsibility: StudyOwnerFunction; evidence_reference: string; rationale: string }) => Promise<void>
-}) {
-  return <form className="mt-3 grid gap-2 rounded-md border border-gray-200 p-3" onSubmit={event => {
-    event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    void onSubmit({
-      responsibility: String(form.get('approval_responsibility')) as StudyOwnerFunction,
-      evidence_reference: String(form.get('approval_evidence') ?? '').trim(),
-      rationale: String(form.get('approval_rationale') ?? '').trim(),
-    })
-  }}>
-    <Field label="Approver responsibility"><select className={fieldClass} name="approval_responsibility">{roles.map(role => <option key={role}>{role}</option>)}</select></Field>
-    <Field label="Approval evidence"><input className={fieldClass} name="approval_evidence" required maxLength={500} /></Field>
-    <Field label="Rationale"><textarea className={fieldClass} name="approval_rationale" required maxLength={2000} /></Field>
-    <button className={smallButton} type="submit" disabled={disabled}>Record this named approval</button>
-  </form>
 }

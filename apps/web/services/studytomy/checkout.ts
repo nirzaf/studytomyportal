@@ -37,11 +37,26 @@ export type CheckoutSelection = {
 const base = (orgUuid: string) =>
   `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/checkout`
 
+export class CheckoutRequestError extends Error {
+  readonly status: number
+  readonly code: string | undefined
+
+  constructor(status: number, code: string | undefined, message: string) {
+    super(message)
+    this.status = status
+    this.code = code
+  }
+}
+
 async function read<T>(response: Response, fallback: string): Promise<T> {
   const body = await response.json().catch(() => null)
   if (!response.ok) {
     const detail = body?.detail
-    throw new Error(typeof detail === 'string' ? detail : detail?.message || fallback)
+    throw new CheckoutRequestError(
+      response.status,
+      typeof detail?.code === 'string' ? detail.code : undefined,
+      typeof detail === 'string' ? detail : detail?.message || fallback,
+    )
   }
   return body as T
 }

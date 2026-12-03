@@ -10,7 +10,7 @@ import re
 from datetime import datetime, timezone
 
 from fastapi import HTTPException
-from sqlalchemy import exists, select
+from sqlalchemy import exists, func, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.organizations import Organization
@@ -190,16 +190,30 @@ async def _active_policy(
             },
         )
 
-    for responsibility in POLICY_REQUIRED_RESPONSIBILITIES[policy_key]:
-        approval_result = await db_session.execute(
-            select(StudyPolicyApproval).where(
-                StudyPolicyApproval.org_id == organization.id,
-                StudyPolicyApproval.policy_version_id == policy.id,
-                StudyPolicyApproval.responsibility == responsibility.value,
-            )
+    responsibilities = POLICY_REQUIRED_RESPONSIBILITIES[policy_key]
+    membership_count = (
+        select(func.count(UserOrganization.id))
+        .where(
+            UserOrganization.org_id == organization.id,
+            UserOrganization.user_id == StudyOwnerAssignment.user_id,
         )
-        approval = approval_result.scalars().first()
-        if approval is None:
+        .correlate(StudyOwnerAssignment)
+        .scalar_subquery()
+    )
+    evidence = await db_session.execute(
+        select(StudyPolicyApproval, StudyOwnerAssignment, membership_count)
+        .outerjoin(StudyOwnerAssignment, StudyOwnerAssignment.id == StudyPolicyApproval.owner_assignment_id)
+        .where(
+            StudyPolicyApproval.org_id == organization.id,
+            StudyPolicyApproval.policy_version_id == policy.id,
+            StudyPolicyApproval.responsibility.in_([role.value for role in responsibilities]),
+        )
+        .execution_options(populate_existing=True)
+    )
+    approvals = {approval.responsibility: (approval, owner, members) for approval, owner, members in evidence}
+    for responsibility in responsibilities:
+        record = approvals.get(responsibility.value)
+        if record is None:
             raise HTTPException(
                 status_code=409,
                 detail={
@@ -207,7 +221,7 @@ async def _active_policy(
                     "message": f"Decision {policy_key.value} is missing required named-owner approval evidence.",
                 },
             )
-        owner = await db_session.get(StudyOwnerAssignment, approval.owner_assignment_id)
+        approval, owner, members = record
         if (
             owner is None
             or owner.org_id != organization.id
@@ -226,13 +240,7 @@ async def _active_policy(
                     "message": f"Decision {policy_key.value} has an approval without a current named owner.",
                 },
             )
-        membership = await db_session.execute(
-            select(UserOrganization.id).where(
-                UserOrganization.org_id == organization.id,
-                UserOrganization.user_id == owner.user_id,
-            )
-        )
-        if membership.scalar_one_or_none() is None:
+        if members != 1:
             raise HTTPException(
                 status_code=409,
                 detail={

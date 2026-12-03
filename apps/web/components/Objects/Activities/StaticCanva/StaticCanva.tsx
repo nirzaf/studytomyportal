@@ -1,5 +1,7 @@
 'use client'
 
+import { codeFilename } from '@components/Objects/Editor/Extensions/CodePresentation/CodePresentation'
+import { codeLineMarkers, highlightedCodeLines } from '@components/Objects/Editor/Extensions/CodePresentation/codeLines'
 import React, { useMemo } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import { renderToReactElement } from '@tiptap/static-renderer/pm/react'
@@ -95,7 +97,9 @@ function nodeViewMapping(extensions: AnyExtension[]) {
       const Tag = inline ? 'span' : 'div'
       return (
         <Tag className={`react-renderer node-${name}`}>
-          <ReactNodeViewContentProvider content={children}>
+          <ReactNodeViewContentProvider content={name === 'tabs'
+            ? <div data-node-view-content-react="">{children}</div>
+            : children}>
             {React.createElement(component, {
               node,
               extension,
@@ -142,12 +146,35 @@ function StaticCodeBlock({ node }: { node: PMNode }) {
       return null
     }
   }, [language, code])
+  const markers = codeLineMarkers(code, node.attrs)
+  const lines = markers.length
+    ? highlightedCodeLines((tree ?? { type: 'text', value: code }) as Hast)
+    : null
+  const filename = codeFilename(node.attrs.filename)
   return (
-    <pre>
-      <code className={language ? `language-${language}` : undefined}>
-        {tree ? hastToReact(tree as Hast, 0) : code}
-      </code>
-    </pre>
+    <div>
+      {filename && <div className="break-all font-mono text-sm">{filename}</div>}
+      <pre data-code-wrap={node.attrs.wrap === true ? 'true' : undefined}>
+        <code className={language ? `language-${language}` : undefined}>
+          {lines ? lines.map((tokens, index) => (
+            <React.Fragment key={index}>
+              {(markers[index]?.number !== undefined || markers[index]?.highlight) && (
+                <span
+                  className="lesson-code-marker"
+                  aria-hidden="true"
+                  data-code-line={markers[index]?.number}
+                  data-code-highlight={markers[index]?.highlight ? 'true' : undefined}
+                />
+              )}
+              {tokens.map((token, tokenIndex) => token.classes.length
+                ? <span key={tokenIndex} className={token.classes.join(' ')}>{token.text}</span>
+                : token.text)}
+              {index < lines.length - 1 ? '\n' : ''}
+            </React.Fragment>
+          )) : tree ? hastToReact(tree as Hast, 0) : code}
+        </code>
+      </pre>
+    </div>
   )
 }
 

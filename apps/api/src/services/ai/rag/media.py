@@ -27,6 +27,7 @@ from sqlalchemy.orm.attributes import flag_modified
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from src.services.courses.activities.caption_storage import ready_caption_path
 from src.db.courses.activities import Activity
 from src.db.courses.blocks import Block
 from src.services.ai.rag.formats import is_safe_file_name, vtt_windows
@@ -84,7 +85,8 @@ class Media:
             return None
         source_language = captions.get("source_language")
         code = source_language if source_language in ready else ready[0]
-        return f"{os.path.dirname(self.source_key)}/captions/{code}.vtt"
+        path = ready_caption_path(captions, self.file_name, code)
+        return f"{os.path.dirname(self.source_key)}/{path}" if path else None
 
 
 async def read_transcript(media: Media) -> Optional[str]:

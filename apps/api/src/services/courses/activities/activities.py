@@ -35,6 +35,8 @@ from src.services.courses.activities.versioning import (
     dispatch_activity_version_created,
     stage_activity_version,
 )
+from src.services.courses.activities.chart_data import document_chart_problem
+from src.services.courses.activities.lesson_layout import document_layout_problem
 from src.services.courses.activities.utils import track_activity_created
 from src.services.courses.activities.dynamic_content import (
     conditional_blocks,
@@ -62,6 +64,12 @@ logger = logging.getLogger(__name__)
 ####################################################
 # CRUD
 ####################################################
+
+
+def _validate_activity_blocks(content: dict | None) -> None:
+    if isinstance(content, dict):
+        if problem := document_chart_problem(content) or document_layout_problem(content):
+            raise HTTPException(422, problem)
 
 
 async def create_activity(
@@ -99,6 +107,8 @@ async def create_activity(
         not course.studytomy_managed or course.public or course.published or activity_object.published
     ):
         raise HTTPException(409, "The activity must remain a private draft.")
+
+    _validate_activity_blocks(activity_object.content)
 
     # Create Activity
     activity = Activity(**activity_object.model_dump())
@@ -466,7 +476,9 @@ async def get_activityby_id(
     )
 
 
-_SERVER_OWNED_METADATA_KEYS = ("captions", "chapters", "hls", "studytomy_pdf_creator_uuid")
+_SERVER_OWNED_METADATA_KEYS = (
+    "captions", "chapters", "hls", "studytomy_pdf_creator_uuid", "studytomy_exam_paper",
+)
 
 
 def keep_server_owned_metadata(incoming: dict | None, current: dict | None) -> dict:
@@ -547,6 +559,17 @@ async def update_activity(
         )
 
     content = update_data.get("content")
+    if (
+        activity.activity_sub_type == ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED
+        and isinstance(content, dict)
+        and content.get("filename") != (activity.content or {}).get("filename")
+    ):
+        from src.services.courses.activities.caption_storage import invalidate_replaced_video_captions
+
+        update_data["extra_metadata"] = invalidate_replaced_video_captions(
+            update_data.get("extra_metadata", activity.extra_metadata)
+        )
+    _validate_activity_blocks(content)
     if isinstance(content, dict) and "virtual_lab" in content:
         from src.services.studytomy.virtual_labs import validate_governed_virtual_lab_content
 

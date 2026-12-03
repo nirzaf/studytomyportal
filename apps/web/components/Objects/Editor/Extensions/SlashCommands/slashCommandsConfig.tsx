@@ -1,3 +1,4 @@
+import { DEFAULT_CHART } from '../Chart/chartData'
 import {
   AlertCircle,
   Braces,
@@ -8,6 +9,7 @@ import {
   Save,
   Split,
   BadgeHelp,
+  ChevronDown,
   Code,
   CodeSquare,
   Cuboid,
@@ -318,6 +320,88 @@ export const slashCommands: SlashCommandItem[] = [
     keywords: ['h5p', 'interactive', 'embed', 'lumi', 'moodle', 'hvp', 'activity'],
     command: (editor) => {
       editor.chain().focus().insertContent({ type: 'blockH5P' }).run()
+    },
+  },
+  {
+    id: 'imageCompare',
+    title: 'Image comparison',
+    description: 'Compare two uploaded images with a slider',
+    titleKey: 'editor.image_compare.title',
+    descriptionKey: 'editor.image_compare.description',
+    icon: <ImagePlus size={18} />,
+    category: 'interactive',
+    keywords: ['comparison', 'before', 'after', 'slider'],
+    command: (editor) => editor.chain().focus().insertContent({ type: 'imageCompare' }).run(),
+  },
+  {
+    id: 'gallery',
+    title: 'Image gallery',
+    description: 'Group uploaded lesson images and add captions',
+    titleKey: 'editor.lesson_gallery.label',
+    descriptionKey: 'editor.lesson_gallery.description',
+    icon: <ImagePlus size={18} />,
+    category: 'interactive',
+    keywords: ['gallery', 'images', 'illustrations'],
+    command: (editor) => {
+      editor.chain().focus().insertContent({ type: 'gallery' }).run()
+    },
+  },
+  {
+    id: 'tabs',
+    title: 'Lesson tabs',
+    description: 'Group related lesson content into panels',
+    titleKey: 'editor.lesson_tabs.label',
+    descriptionKey: 'editor.lesson_tabs.description',
+    icon: <ChevronDown size={18} />,
+    category: 'interactive',
+    keywords: ['tabs', 'panels', 'compare'],
+    command: (editor) => {
+      editor.chain().focus().insertContent({
+        type: 'tabs',
+        content: Array.from({ length: 2 }, () => ({ type: 'tabItem', content: [{ type: 'paragraph' }] })),
+      }).run()
+    },
+  },
+  {
+    id: 'toggleBlock',
+    title: 'Expandable section',
+    description: 'Show an explanation or worked example on demand',
+    titleKey: 'editor.toggle.insert_title',
+    descriptionKey: 'editor.toggle.insert_description',
+    icon: <ChevronDown size={18} />,
+    category: 'interactive',
+    keywords: ['toggle', 'details', 'expand', 'worked example'],
+    command: (editor) => {
+      editor.chain().focus().insertContent({
+        type: 'toggleBlock',
+        content: [{ type: 'paragraph' }],
+      }).run()
+    },
+  },
+  {
+    id: 'chart',
+    title: 'Chart',
+    description: 'Graph a data table as columns or a line',
+    titleKey: 'editor.slash_menu.items.chart.title',
+    descriptionKey: 'editor.slash_menu.items.chart.description',
+    icon: <Sigma size={18} />,
+    category: 'interactive',
+    keywords: ['chart', 'plot', 'graph', 'data', 'science'],
+    command: (editor) => {
+      editor.chain().focus().insertContent({ type: 'chart', attrs: DEFAULT_CHART }).run()
+    },
+  },
+  {
+    id: 'inlineMath',
+    title: 'Inline formula',
+    description: 'Insert LaTeX within a sentence',
+    titleKey: 'editor.slash_menu.items.inline_math.title',
+    descriptionKey: 'editor.slash_menu.items.inline_math.description',
+    icon: <Sigma size={18} />,
+    category: 'interactive',
+    keywords: ['inline', 'math', 'equation', 'latex', 'formula'],
+    command: (editor) => {
+      editor.chain().focus().insertContent({ type: 'inlineMath', attrs: { latex: 'x^2' } }).run()
     },
   },
   {

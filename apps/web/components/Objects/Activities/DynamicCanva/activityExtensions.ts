@@ -10,14 +10,19 @@ import ImageBlock from '@components/Objects/Editor/Extensions/Image/ImageBlock'
 import VideoBlock from '@components/Objects/Editor/Extensions/Video/VideoBlock'
 import AudioBlock from '@components/Objects/Editor/Extensions/Audio/AudioBlock'
 import MathEquationBlock from '@components/Objects/Editor/Extensions/MathEquation/MathEquationBlock'
+import InlineMath from '@components/Objects/Editor/Extensions/MathEquation/InlineMath'
+import Chart from '@components/Objects/Editor/Extensions/Chart/Chart'
+import { ImageComparison } from '@components/Objects/Editor/Extensions/ImageCompare/ImageComparison'
+import { LessonGallery } from '@components/Objects/Editor/Extensions/Gallery/LessonGallery'
+import { LessonTab, LessonTabs } from '@components/Objects/Editor/Extensions/Tabs/LessonTabs'
+import ToggleBlock from '@components/Objects/Editor/Extensions/Toggle/ToggleBlock'
 import PDFBlock from '@components/Objects/Editor/Extensions/PDF/PDFBlock'
 import H5PBlock from '@components/Objects/Editor/Extensions/H5P/H5PBlock'
 import LibraryBlock from '@components/Objects/Editor/Extensions/Library/LibraryBlock'
 import QuizBlock from '@components/Objects/Editor/Extensions/Quiz/QuizBlock'
 import MagicBlock from '@components/Objects/Editor/Extensions/MagicBlocks/MagicBlock'
 // Lowlight with a slim grammar set; see editorLowlight.ts
-import { lowlight } from '@components/Objects/Editor/editorLowlight'
-import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight'
+import { CodePresentation } from '@components/Objects/Editor/Extensions/CodePresentation/CodePresentation'
 import { NoTextInput } from '@components/Objects/Editor/Extensions/NoTextInput/NoTextInput'
 import EmbedObjects from '@components/Objects/Editor/Extensions/EmbedObjects/EmbedObjects'
 import Badges from '@components/Objects/Editor/Extensions/Badges/Badges'
@@ -93,6 +98,13 @@ export function getActivityExtensions(props: ActivityExtensionOptions): Extensio
       editable: true,
       activity: props.activity,
     }),
+    Chart,
+    LessonGallery.configure({ activityUuid: props.activity?.activity_uuid, courseUuid: props.courseUuid, orgUuid: props.orgUuid }),
+    ImageComparison.configure({ activityUuid: props.activity?.activity_uuid, courseUuid: props.courseUuid, orgUuid: props.orgUuid }),
+    ToggleBlock,
+    LessonTabs,
+    LessonTab,
+    InlineMath,
     MathEquationBlock.configure({
       editable: false,
       activity: props.activity,
@@ -117,9 +129,7 @@ export function getActivityExtensions(props: ActivityExtensionOptions): Extensio
       controls: true,
       modestBranding: true,
     }),
-    CodeBlockLowlight.configure({
-      lowlight,
-    }),
+    CodePresentation,
     EmbedObjects.configure({
       editable: isEditable,
       activity: props.activity,

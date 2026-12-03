@@ -1,13 +1,15 @@
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from httpx import ASGITransport, AsyncClient
 
 from src.core.events.database import get_db_session
 from src.db.organization_config import OrganizationConfig
 from src.db.organizations import Organization
+from src.db.studytomy.adaptive import StudyCurriculumRevision
 from src.db.studytomy.family import StudyEligibilityDecision, StudyLearnerProfile
 from src.db.studytomy.governance import (
     StudyOwnerFunction,
@@ -19,6 +21,7 @@ from src.router import v1_router
 from src.routers.studytomy import adaptive
 from src.security import auth
 from src.security.session_context import SessionProvenance
+from src.services.studytomy import adaptive_configuration as configuration
 from src.services.studytomy.adaptive_access import get_adaptive_availability
 from src.services.studytomy.policies import POLICY_REQUIRED_RESPONSIBILITIES
 from src.tests.studytomy.test_studytomy_access import (
@@ -35,6 +38,56 @@ async def _set_toggle(db, org, value):
         )
     )
     await db.commit()
+
+
+@pytest.mark.parametrize("enabled, scoped, can_update", [
+    (True, True, True), (True, False, True), (True, True, False), (False, True, True),
+])
+@pytest.mark.parametrize("mastery", [False, True])
+async def test_scoped_course_workspace_exposes_only_reviewed_curriculum(
+    db, org, course, admin_user, monkeypatch, enabled, scoped, can_update, mastery,
+):
+    await _set_toggle(db, org, enabled)
+    reviewed = {}
+    for number, status in enumerate(("draft", "published", "retired"), start=1):
+        row = StudyCurriculumRevision(
+            org_id=org.id, curriculum_key="synthetic", owner_course_uuid=course.course_uuid,
+            revision=number, status=status, subject="Fractions", level="Test", language="en",
+            source_reference="synthetic source", rights_reference="synthetic rights",
+            **({} if status == "draft" else {
+                "approved_at": datetime.now(UTC), "reviewer_id": admin_user.id, "content_digest": "a" * 64,
+            }),
+        )
+        db.add(row)
+        if status != "draft":
+            reviewed[row.uuid] = status
+    await db.commit()
+
+    denied = AsyncMock(side_effect=HTTPException(404))
+    monkeypatch.setattr(configuration, "authorize_adaptive_course_editor", denied)
+    monkeypatch.setattr(configuration, "authorize_studytomy_staff_action", denied)
+    capabilities = configuration.StudytomyCapabilityName
+    target = capabilities.ASSESSMENT_MODERATION if mastery else capabilities.PROGRESS_REPORT_REVIEW
+    permission = AsyncMock(side_effect=lambda db, actor, org, capability, **scope:
+        SimpleNamespace(allowed=scoped and capability == target))
+    monkeypatch.setattr(configuration, "evaluate_studytomy_staff_access", permission)
+    monkeypatch.setattr(configuration, "check_resource_access", AsyncMock(
+        return_value=SimpleNamespace(allowed=can_update),
+    ))
+    if not (enabled and scoped and can_update):
+        with pytest.raises(HTTPException) as unavailable:
+            await configuration.get_adaptive_configuration(None, db, org, admin_user, course.course_uuid)
+        assert unavailable.value.status_code == 404
+        return
+
+    result = await configuration.get_adaptive_configuration(None, db, org, admin_user, course.course_uuid)
+    assert result.can_review_reports is not mastery
+    assert result.can_view_staff_mastery is mastery
+    assert not (result.can_author or result.can_review or result.can_view_topic_timeline)
+    assert {row.uuid: row.status for row in result.curricula} == reviewed
+    assert all(row.content_digest is None for row in result.curricula)
+    assert not (result.concepts or result.items or result.diagnostics or result.activities)
+    assert permission.await_count == 2
 
 
 @pytest.mark.parametrize("value", [False, "true", 1, None])
@@ -210,6 +263,21 @@ async def test_report_entry_points_reject_non_session_and_nonmember_callers(
     entries = (
         ("GET", "me/reports", None),
         ("GET", f"reports/{report}", None),
+        (
+            "GET",
+            f"staff/courses/course_example/report-learners?curriculum_revision_uuid={curriculum}",
+            None,
+        ),
+        (
+            "POST",
+            "me/study-sequence/actions/concept_00000000-0000-0000-0000-000000000004/completion",
+            {
+                "course_uuid": "course_example",
+                "course_release_uuid": "course_release_00000000-0000-0000-0000-000000000005",
+                "report_uuid": report,
+                "report_version": 1,
+            },
+        ),
         (
             "GET",
             f"staff/learners/{learner}/reports?curriculum_revision_uuid={curriculum}",

@@ -154,8 +154,14 @@ class TestSendEmailHeaders:
         assert "List-Unsubscribe-Post: List-Unsubscribe=One-Click" in sent["message"]
 
     def test_send_email_forwards_headers_to_the_provider(self, monkeypatch):
+        from types import SimpleNamespace
+
         from src.services.email import utils as email_utils
 
+        monkeypatch.setattr(
+            email_utils, "get_learnhouse_config",
+            lambda: SimpleNamespace(mailing_config=_mailing(provider="resend")),
+        )
         captured = {}
 
         def fake_resend(sender, to, subject, body, mailing, headers=None):

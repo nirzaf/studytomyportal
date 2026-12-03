@@ -30,10 +30,22 @@ _PASS_DELIVERY = TypeAdapter(dict[ResourceUUID, Annotated[list[ResourceUUID], Fi
 
 
 def course_completion_text_activities(body: StudyPolicyBody, course_uuid: str) -> set[str]:
+    return _course_completion_activities(body, course_uuid, "course_completion_text_activities")
+
+
+def course_completion_requirements(body: StudyPolicyBody, course_uuid: str) -> tuple[set[str], set[str]]:
+    text = course_completion_text_activities(body, course_uuid)
+    media = _course_completion_activities(body, course_uuid, "course_completion_media_activities")
+    if text & media:
+        raise ValueError("An activity cannot have overlapping completion requirements.")
+    return text, media
+
+
+def _course_completion_activities(body: StudyPolicyBody, course_uuid: str, key: str) -> set[str]:
     completion = body.specified_value("completion_prerequisites")
-    if not isinstance(completion, dict) or "course_completion_text_activities" not in completion:
+    if not isinstance(completion, dict) or key not in completion:
         return set()
-    activities = _PASS_DELIVERY.validate_python(completion["course_completion_text_activities"])
+    activities = _PASS_DELIVERY.validate_python(completion[key])
     required = activities.get(course_uuid, [])
     if len(set(required)) != len(required):
         raise ValueError("Course completion activities must be unique.")
@@ -244,27 +256,30 @@ def validate_release_pass_prerequisites(body: StudyPolicyBody, snapshot: dict) -
 def validate_release_completion_requirements(body: StudyPolicyBody, snapshot: dict) -> None:
     invalid = studytomy_http_error(
         409, "RELEASE_COMPLETION_REQUIREMENTS_INVALID",
-        "Course completion requirements must reference published text activities in the reviewed course.",
+        "Course completion requirements must reference approved text, PDF or hosted video lessons in the reviewed course.",
     )
     course_uuid = snapshot["course"]["course_uuid"]
     try:
-        required = course_completion_text_activities(body, course_uuid)
+        text, media = course_completion_requirements(body, course_uuid)
     except ValueError as error:
         raise invalid from error
-    if not required:
-        return
     schedule = body.specified_value("release_schedule")
-    courses = schedule.get("ungated_text_activities") if isinstance(schedule, dict) else None
-    allowed = courses.get(course_uuid) if isinstance(courses, dict) else None
-    if (
-        not isinstance(allowed, list)
-        or any(not isinstance(item, str) for item in allowed)
-        or not required.issubset(allowed)
+    for required, schedule_key, formats in (
+        (text, "ungated_text_activities", {("TYPE_DYNAMIC", "SUBTYPE_DYNAMIC_PAGE")}),
+        (media, "ungated_media_activities", {
+            ("TYPE_DOCUMENT", "SUBTYPE_DOCUMENT_PDF"), ("TYPE_VIDEO", "SUBTYPE_VIDEO_HOSTED"),
+        }),
     ):
-        raise invalid
-    published_text = {
-        row["activity_uuid"] for row in snapshot["activities"]
-        if row.get("published") is True and row.get("activity_sub_type") == "SUBTYPE_DYNAMIC_PAGE"
-    }
-    if not required.issubset(published_text):
-        raise invalid
+        if not required:
+            continue
+        courses = schedule.get(schedule_key) if isinstance(schedule, dict) else None
+        allowed = courses.get(course_uuid) if isinstance(courses, dict) else None
+        published = {
+            row["activity_uuid"] for row in snapshot["activities"] if row.get("published") is True
+            and (row.get("activity_type"), row.get("activity_sub_type")) in formats
+        }
+        if (
+            not isinstance(allowed, list) or any(not isinstance(item, str) for item in allowed)
+            or not required.issubset(allowed) or not required.issubset(published)
+        ):
+            raise invalid

@@ -794,3 +794,48 @@ async def test_private_family_routes_do_not_cache_success_or_denial(db, org, reg
         denied = await client.get("/orgs/org_nonexistent/my-relationships")
         assert denied.status_code == 404
         assert denied.headers["cache-control"] == "private, no-store"
+
+
+async def test_guardian_request_options_and_requester_lifecycle(db, org, admin_user, regular_user, monkeypatch):
+    from fastapi import FastAPI
+    from httpx import ASGITransport, AsyncClient
+
+    from src.core.events.database import get_db_session
+    from src.routers.studytomy.family import router
+    from src.security.api_token_utils import get_authenticated_non_api_token_user
+
+    profile = await _make_profile(db, org, admin_user, regular_user)
+    app = FastAPI()
+    app.include_router(router)
+    app.dependency_overrides[get_db_session] = lambda: db
+    app.dependency_overrides[get_authenticated_non_api_token_user] = lambda: regular_user
+    base = f"/orgs/{org.org_uuid}"
+    path = f"{base}/learners/{profile.learner_uuid}/relationships"
+    options_path = f"{base}/my-relationships/request-options"
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://local.test") as client:
+        unapproved = await client.get(options_path)
+        assert unapproved.status_code == 409
+        assert unapproved.headers["cache-control"] == "private, no-store"
+
+        async def approved(*_args):
+            policies, _ = await _policy_snapshot(*_args)
+            return policies, {"consent_management", "adaptive_report_summary", "unknown_scope"}
+
+        monkeypatch.setattr(authority, "_current_relationship_policies", approved)
+        options = await client.get(options_path)
+        assert options.status_code == 200, options.text
+        assert options.headers["cache-control"] == "private, no-store"
+        assert options.json() == {"scope_codes": ["consent_management", "adaptive_report_summary"]}
+        request = {"requested_scopes": options.json()["scope_codes"], "evidence_reference": "case_0123456789abcdef"}
+        created = await client.post(path, json=request, headers={"Idempotency-Key": "guardian-test-request"})
+        assert created.status_code == 202, created.text
+        receipt = created.json()
+        assert receipt["status"] == "pending" and receipt["approved_scopes"] == []
+        assert (await client.get(f"{base}/my-relationships")).json() == [receipt]
+        withdrawal_path = f"{path}/{receipt['relationship_uuid']}/withdrawals"
+        body = {"expected_version": receipt["authority_version"], "evidence_reference": request["evidence_reference"],
+                "reason_code": "REQUEST_WITHDRAWN"}
+        withdrawn = await client.post(withdrawal_path, json=body, headers={"Idempotency-Key": "guardian-test-withdraw"})
+        assert withdrawn.status_code == 200 and withdrawn.json()["status"] == "withdrawn"
+        replay = await client.post(withdrawal_path, json=body, headers={"Idempotency-Key": "guardian-test-withdraw"})
+        assert replay.json() == withdrawn.json()

@@ -183,16 +183,22 @@ class TestGetCourseMeta:
         mock_chapters.assert_not_called()
 
     @pytest.mark.asyncio
+    @pytest.mark.parametrize('scheduled', [False, True])
     async def test_get_course_meta_passes_prefetched_course_and_caches_result(
-        self, db, org, course, admin_user, mock_request
+        self, db, org, course, mock_request, scheduled
     ):
+        if scheduled:
+            course.drip_settings = {"enabled": True, "anchor": "fixed_date", "start_date": "2026-01-01T00:00:00Z"}
+            await db.commit()
+            await db.refresh(course)
+
         with patch(
             "src.services.courses.courses.check_resource_access",
             new_callable=AsyncMock,
         ), patch(
             "src.services.courses.cache.get_cached_course_meta",
             return_value=None,
-        ), patch(
+        ) as mock_read_cache, patch(
             "src.services.courses.cache.set_cached_course_meta",
         ) as mock_set_cache, patch(
             "src.services.courses.chapters.get_course_chapters",
@@ -215,7 +221,12 @@ class TestGetCourseMeta:
         assert call.args[:5] == (mock_request, course.id, db, anon, False)
         assert call.kwargs["slim"] is True
         assert call.kwargs["course"].id == course.id
-        mock_set_cache.assert_called_once_with("course_test", True, result.model_dump())
+        if scheduled:
+            mock_read_cache.assert_not_called()
+            mock_set_cache.assert_not_called()
+        else:
+            mock_read_cache.assert_called_once_with("course_test", True)
+            mock_set_cache.assert_called_once_with("course_test", True, result.model_dump())
 
     @pytest.mark.asyncio
     async def test_get_course_meta_skips_chapters_when_course_id_missing(

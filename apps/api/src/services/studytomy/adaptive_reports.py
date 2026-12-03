@@ -12,6 +12,7 @@ from sqlalchemy import and_, exists, func, or_, select, update
 from sqlalchemy.orm import aliased
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from src.db.courses.courses import Course
 from src.db.organizations import Organization
 from src.db.studytomy.adaptive import StudyConcept, StudyCurriculumRevision
 from src.db.studytomy.adaptive_evidence import (
@@ -24,6 +25,7 @@ from src.db.studytomy.adaptive_reports import (
     StudyReportRecipient,
     StudyReportReviewRequest,
 )
+from src.db.studytomy.education import StudyCourseRelease
 from src.db.studytomy.family import (
     StudyLearnerControlMode,
     StudyLearnerProfile,
@@ -32,7 +34,9 @@ from src.db.studytomy.family import (
     StudyRelationshipType,
     StudySharingGrant,
 )
-from src.db.studytomy.governance import StudyPolicyKey
+from src.db.studytomy.governance import (
+    StudyBusinessEvent, StudyOwnerAssignment, StudyOwnerFunction, StudyPolicyKey, StudyStaffScope,
+)
 from src.db.studytomy.operations import StudyOutboxRecord
 from src.db.studytomy.privacy import StudyConsentPurpose
 from src.db.trail_steps import TrailStep
@@ -42,9 +46,15 @@ from src.security.studytomy_access import (
     StudytomyCapabilityName,
     authorize_studytomy_staff_action,
 )
+from src.services.studytomy.access_policy import ManagedLessonIndex
 from src.services.studytomy.adaptive_access import (
     _is_learning_eligible,
     adaptive_enabled,
+)
+from src.services.studytomy.adaptive_attempt_access import (
+    lock_attempt_learner,
+    resolve_managed_release_lesson_source,
+    resolve_release_curriculum_binding,
 )
 from src.services.studytomy.adaptive_curriculum_review import _REVIEW_POLICIES
 from src.services.studytomy.adaptive_evidence import _watermark
@@ -53,6 +63,7 @@ from src.services.studytomy.adaptive_progress import (
     _read_policy,
 )
 from src.services.studytomy.authority import has_active_guardian_scope
+from src.services.studytomy.business_events import append_business_event
 from src.services.studytomy.consents import has_current_consent_scope
 from src.services.studytomy.errors import studytomy_http_error
 from src.services.studytomy.idempotency import canonical_request_hash
@@ -93,6 +104,64 @@ class ReportSummary(BaseModel):
     concepts: list[ConceptObservation]
 
 
+class ReportStudyTarget(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    release_uuid: Annotated[str, Field(pattern=r"^course_release_[0-9a-f-]{36}$")]
+    activity_uuid: Annotated[str, Field(pattern=r"^activity_[0-9a-f-]{36}$")]
+
+
+class ReportStudyOption(ReportStudyTarget):
+    concept_uuid: str
+    title: str
+    released_at: AwareDatetime
+
+
+class ReportNextStep(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    concept_uuid: Annotated[str, Field(pattern=r"^concept_[0-9a-f-]{36}$")]
+    action: Annotated[str, StringConstraints(
+        strip_whitespace=True, min_length=1, max_length=300, pattern=r"^[^<>\x00-\x1f\x7f]+$",
+    )]
+    target: ReportStudyTarget | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
+_MAX_REPORT_NEXT_STEPS = 5
+
+
+class ReportLessonLink(BaseModel):
+    course_uuid: str
+    release_uuid: str
+    activity_uuid: str
+    title: str
+
+
+class ReviewedStudyStep(ReportNextStep):
+    concept_title: str
+    lesson: ReportLessonLink | None = None
+    report_uuid: str
+    report_version: int
+    can_acknowledge: bool
+    acknowledged: bool
+
+
+class ReviewedStudyActionCompletion(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    course_uuid: Annotated[str, Field(min_length=1, max_length=255)]
+    course_release_uuid: Annotated[str, Field(pattern=r"^course_release_[0-9a-f-]{36}$")]
+    report_uuid: Annotated[str, Field(pattern=r"^report_[0-9a-f-]{36}$")]
+    report_version: Annotated[int, Field(strict=True, ge=1)]
+
+
+class ReviewedStudyActionReceipt(BaseModel):
+    report_uuid: str
+    report_version: int
+    concept_uuid: str
+    acknowledged: Literal[True] = True
+
+
 class ReportDraftRead(BaseModel):
     uuid: str
     status: Literal["draft", "approved", "published", "withdrawn"]
@@ -105,6 +174,7 @@ class ReportDraftRead(BaseModel):
     evidence_watermark: int
     digest: str
     summary: ReportSummary
+    next_steps: list[ReportNextStep] = Field(default_factory=list, exclude_if=lambda value: not value)
 
 
 def _report_read(row: StudyProgressReport, revision_uuid: str) -> ReportDraftRead:
@@ -112,6 +182,7 @@ def _report_read(row: StudyProgressReport, revision_uuid: str) -> ReportDraftRea
         uuid=row.uuid,
         status=row.status,
         commentary=row.commentary,
+        next_steps=row.next_steps or [],
         approved_at=_as_utc(row.approved_at) if row.approved_at else None,
         version=row.version,
         curriculum_revision_uuid=revision_uuid,
@@ -510,6 +581,7 @@ class ReportEdit(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: Annotated[int, Field(strict=True, ge=1)]
+    next_steps: Annotated[list[ReportNextStep], Field(max_length=_MAX_REPORT_NEXT_STEPS)] | None = None
     commentary: (
         Annotated[
             str,
@@ -610,6 +682,27 @@ async def review_report(
             409, "STALE_VERSION", "Report evidence changed. Create a fresh draft."
         )
     commentary = row.commentary if approve else body.commentary
+    next_steps = row.next_steps
+    if isinstance(body, ReportEdit) and body.next_steps is not None:
+        selected = {step.concept_uuid for step in body.next_steps}
+        concepts = {concept.concept_uuid for concept in ReportSummary.model_validate(row.summary).concepts}
+        if selected - concepts or len(selected) != len(body.next_steps):
+            raise studytomy_http_error(
+                422, "REPORT_NEXT_STEP_CONCEPT_INVALID", "Choose a different concept from this report for each next step.",
+            )
+        next_steps = [step.model_dump(mode="json") for step in body.next_steps] or None
+    selected_targets = {
+        (step.concept_uuid, step.target.release_uuid, step.target.activity_uuid)
+        for step in map(ReportNextStep.model_validate, next_steps or []) if step.target is not None
+    }
+    if selected_targets:
+        options = await _next_step_lesson_options(
+            db, org, profile, curriculum, course.course_uuid, {item[0] for item in selected_targets}, now,
+        )
+        if selected_targets - {(item.concept_uuid, item.release_uuid, item.activity_uuid) for item in options}:
+            raise studytomy_http_error(
+                422, "REPORT_NEXT_STEP_LESSON_INVALID", "Choose a currently reviewed lesson mapped to this concept.",
+            )
     digest = (
         row.digest
         if approve
@@ -618,6 +711,7 @@ async def review_report(
                 "schema": "adaptive_progress_report_review_v1",
                 "previous_digest": row.digest,
                 "commentary": commentary,
+                **({"next_steps": next_steps} if next_steps is not None else {}),
             }
         )
     )
@@ -636,6 +730,7 @@ async def review_report(
         sources=row.sources,
         digest=digest,
         commentary=commentary,
+        next_steps=next_steps,
         version=row.version + 1,
         status="approved" if approve else "draft",
         reviewer_user_id=actor.id if approve else None,
@@ -853,6 +948,7 @@ async def publish_report(
         sources=row.sources,
         digest=row.digest,
         commentary=row.commentary,
+        next_steps=row.next_steps,
         version=row.version + 1,
         status="published",
         reviewer_user_id=row.reviewer_user_id,
@@ -905,14 +1001,21 @@ class ReportMetadata(BaseModel):
     period_to: AwareDatetime
     curriculum_title: str
     course_title: str
+    replaces_published_version: int | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
+ReportReviewReason = Literal["evidence_error", "report_inaccurate", "privacy_concern", "other"]
 
 
 class PublishedReportRead(ReportMetadata):
     learner_name: str
     can_request_review: bool
+    requested_review_reasons: list[ReportReviewReason] = Field(default_factory=list, exclude_if=lambda value: not value)
     evidence_cutoff: AwareDatetime
     summary: ReportSummary
     commentary: str | None
+    next_steps: list[ReportNextStep] = Field(default_factory=list, exclude_if=lambda value: not value)
+    next_step_lessons: dict[str, ReportLessonLink] = Field(default_factory=dict, exclude_if=lambda value: not value)
 
 
 class MyReportsPage(BaseModel):
@@ -1028,7 +1131,7 @@ async def _published_report_context(
     return profile, curriculum, course
 
 
-def _metadata(row, curriculum, course) -> ReportMetadata:
+def _metadata(row, curriculum, course, previous_version: int | None = None) -> ReportMetadata:
     return ReportMetadata(
         uuid=row.uuid,
         version=row.version,
@@ -1036,17 +1139,35 @@ def _metadata(row, curriculum, course) -> ReportMetadata:
         period_to=_as_utc(row.period_to),
         curriculum_title=curriculum.curriculum_key,
         course_title=course.name,
+        replaces_published_version=previous_version,
     )
 
 
 class ReportRecipientOption(BaseModel):
     grant_uuid: str
     first_name: str
+    included_in_previous_publication: bool = Field(default=False, exclude_if=lambda value: not value)
 
 
 class ReportRecipientPage(BaseModel):
     items: list[ReportRecipientOption]
     next_offset: int | None
+
+
+def _prior_report_publication(row: StudyProgressReport):
+    report = StudyProgressReport
+    return (
+        select(report)
+        .where(
+            report.org_id == row.org_id,
+            report.uuid == row.uuid,
+            report.learner_profile_id == row.learner_profile_id,
+            report.status == "published",
+            report.version < row.version,
+        )
+        .order_by(report.version.desc())
+        .limit(1)
+    )
 
 
 async def list_report_recipients(
@@ -1058,9 +1179,17 @@ async def list_report_recipients(
     expected_version: int,
     offset: int,
 ) -> ReportRecipientPage:
-    _, profile, _, _, _, now = await _authorize_current_approved_report(
+    row, profile, _, _, _, now = await _authorize_current_approved_report(
         request, db, org, actor, report_uuid, expected_version
     )
+    prior_publication_id = _prior_report_publication(row).with_only_columns(StudyProgressReport.id).scalar_subquery()
+    previous_recipients = set((await db.scalars(
+        select(StudyReportRecipient.recipient_user_id).where(
+            StudyReportRecipient.org_id == org.id,
+            StudyReportRecipient.report_id == prior_publication_id,
+            StudyReportRecipient.projection == _REPORT_PROJECTION,
+        )
+    )).all())
     if profile.control_mode == StudyLearnerControlMode.DEPENDENT.value:
         rel = StudyRelationship
         query = (
@@ -1096,6 +1225,7 @@ async def list_report_recipients(
                     ReportRecipientOption(
                         grant_uuid=candidate.relationship_uuid,
                         first_name=name,
+                        included_in_previous_publication=candidate.adult_user_id in previous_recipients,
                     )
                 )
         return ReportRecipientPage(
@@ -1129,7 +1259,10 @@ async def list_report_recipients(
         )
         if matching is not None and matching.id == candidate.id:
             items.append(
-                ReportRecipientOption(grant_uuid=candidate.grant_uuid, first_name=name)
+                ReportRecipientOption(
+                    grant_uuid=candidate.grant_uuid, first_name=name,
+                    included_in_previous_publication=candidate.recipient_user_id in previous_recipients,
+                )
             )
     return ReportRecipientPage(
         items=items,
@@ -1191,18 +1324,254 @@ async def _report_projection(
     *,
     recipient: bool,
     can_request_review: bool,
+    requested_review_reasons: list[ReportReviewReason] | None = None,
+    next_step_lessons: dict[str, ReportLessonLink] | None = None,
 ) -> PublishedReportRead:
     learner = await db.get(User, profile.user_id)
     if learner is None:
         raise HTTPException(404, "Learning record not found.")
+    previous_version = await db.scalar(
+        _prior_report_publication(row).with_only_columns(StudyProgressReport.version)
+    ) if row.status == "published" else None
     return PublishedReportRead(
-        **_metadata(row, curriculum, course).model_dump(),
+        **_metadata(row, curriculum, course, previous_version).model_dump(),
         learner_name=learner.first_name,
         can_request_review=can_request_review,
+        requested_review_reasons=requested_review_reasons or [],
         evidence_cutoff=_as_utc(row.period_to),
         summary=ReportSummary.model_validate(row.summary),
         commentary=None if recipient else row.commentary,
+        next_steps=[] if recipient else [
+            ReportNextStep(concept_uuid=item["concept_uuid"], action=item["action"])
+            for item in row.next_steps or []
+        ],
+        next_step_lessons={} if recipient else next_step_lessons or {},
     )
+
+
+async def _report_lesson_links(
+    db: AsyncSession, org: Organization, actor: PublicUser, row: StudyProgressReport,
+    profile: StudyLearnerProfile, curriculum: StudyCurriculumRevision, course: Course, now: datetime,
+    *, release_uuid: str | None = None, lesson_index: ManagedLessonIndex | None = None,
+) -> dict[str, ReportLessonLink]:
+    from src.services.studytomy.access_policy import _available_learner_releases, list_managed_text_lessons
+
+    if not course.studytomy_managed or not row.next_steps:
+        return {}
+    remaining = {step["concept_uuid"] for step in row.next_steps}
+    targets = {step.concept_uuid: step.target for step in map(ReportNextStep.model_validate, row.next_steps)}
+    links: dict[str, ReportLessonLink] = {}
+    query = (
+        _available_learner_releases(org.id, profile.id, now)
+        .where(StudyCourseRelease.course_uuid == course.course_uuid)
+        .order_by(StudyCourseRelease.id.desc())
+    )
+    if release_uuid is not None:
+        query = query.where(StudyCourseRelease.uuid == release_uuid)
+    candidates = (await db.execute(query)).scalars()
+    for release in candidates:
+        try:
+            bound = await resolve_release_curriculum_binding(db, org, course.course_uuid, release)
+            if bound is None or bound[0].id != curriculum.id:
+                continue
+            index = lesson_index if release.uuid == release_uuid else None
+            if index is None:
+                index = await list_managed_text_lessons(db, org, actor, course.course_uuid, release.uuid)
+        except HTTPException as error:
+            if error.status_code not in (403, 404, 409):
+                raise
+            continue
+        if index.requires_first_use:
+            continue
+        for lesson in index.lessons:
+            if not lesson.available:
+                continue
+            entry = bound[1].get(lesson.activity_uuid)
+            concepts = entry.get("concept_uuids") if isinstance(entry, dict) else None
+            if not isinstance(concepts, list) or not any(
+                isinstance(concept, str) and concept in remaining for concept in concepts
+            ):
+                continue
+            try:
+                source = await resolve_managed_release_lesson_source(
+                    db, org, actor, course.course_uuid, release.uuid, lesson.activity_uuid, now,
+                )
+            except HTTPException as error:
+                if error.status_code not in (403, 404, 409):
+                    raise
+                continue
+            matched = {
+                concept_uuid for concept_uuid in remaining.intersection(source.concept_uuids)
+                if targets[concept_uuid] is None or (
+                    targets[concept_uuid].release_uuid == release.uuid
+                    and targets[concept_uuid].activity_uuid == lesson.activity_uuid
+                )
+            }
+            for concept_uuid in matched:
+                links[concept_uuid] = ReportLessonLink(
+                    course_uuid=course.course_uuid, release_uuid=release.uuid,
+                    activity_uuid=lesson.activity_uuid, title=lesson.name,
+                )
+            remaining.difference_update(matched)
+            if not remaining:
+                return links
+    return links
+
+
+async def _next_step_lesson_options(
+    db: AsyncSession, org: Organization, profile: StudyLearnerProfile, curriculum: StudyCurriculumRevision,
+    course_uuid: str, concepts: set[str], now: datetime,
+) -> list[ReportStudyOption]:
+    from src.services.studytomy.access_policy import _available_learner_releases
+
+    releases = (await db.execute(
+        _available_learner_releases(org.id, profile.id, now).where(StudyCourseRelease.course_uuid == course_uuid)
+        .order_by(StudyCourseRelease.id.desc())
+    )).scalars().all()
+    options = []
+    for release in releases:
+        if canonical_request_hash(release.snapshot) != release.snapshot_sha256:
+            continue
+        try:
+            bound = await resolve_release_curriculum_binding(db, org, course_uuid, release)
+        except HTTPException as error:
+            if error.status_code != 404:
+                raise
+            continue
+        if bound is None or bound[0].id != curriculum.id:
+            continue
+        for lesson in release.snapshot.get("activities", []):
+            if (not isinstance(lesson, dict) or lesson.get("published") is not True
+                    or not isinstance(lesson.get("name"), str) or not isinstance(lesson.get("activity_uuid"), str)
+                    or lesson.get("activity_sub_type") not in {
+                        "SUBTYPE_DYNAMIC_PAGE", "SUBTYPE_DOCUMENT_PDF", "SUBTYPE_VIDEO_HOSTED", "SUBTYPE_DYNAMIC_EMBED",
+                    }):
+                continue
+            activity_uuid = lesson["activity_uuid"]
+            binding = bound[1].get(activity_uuid)
+            included = binding.get("concept_uuids") if isinstance(binding, dict) else None
+            if isinstance(included, list):
+                options.extend(ReportStudyOption(
+                    concept_uuid=concept, title=lesson["name"], activity_uuid=activity_uuid,
+                    release_uuid=release.uuid, released_at=_as_utc(release.created_at),
+                ) for concept in sorted(concepts.intersection(item for item in included if isinstance(item, str))))
+    return options
+
+
+async def _current_reviewed_study_report(
+    db: AsyncSession, org: Organization, actor: PublicUser, profile: StudyLearnerProfile,
+    curriculum: StudyCurriculumRevision, course_uuid: str, now: datetime,
+) -> tuple[StudyProgressReport, Course] | None:
+    if profile.org_id != org.id or profile.user_id != actor.id:
+        return None
+    report = StudyProgressReport
+    successor = aliased(report)
+    row = (await db.execute(select(report).where(
+        report.org_id == org.id, report.learner_profile_id == profile.id,
+        report.curriculum_revision_id == curriculum.id, report.owner_course_uuid == course_uuid,
+        report.status == "published",
+        ~exists().where(successor.org_id == report.org_id, successor.uuid == report.uuid, successor.version > report.version),
+    ).order_by(report.period_to.desc(), report.created_at.desc(), report.id.desc()).limit(1))).scalar_one_or_none()
+    if row is None or not row.next_steps:
+        return None
+    authorized = await _published_report_context(db, org, actor, row, curriculum.uuid, now)
+    if authorized is None:
+        return None
+    _, _, course = authorized
+    return row, course
+
+
+_STUDY_ACTION_ACKNOWLEDGED = "studytomy.report.study_action_acknowledged"
+
+
+def _study_action_completion_key(row: StudyProgressReport, concept_uuid: str) -> str:
+    return f"studytomy:report_action_done:{row.org_id}:{row.id}:{concept_uuid}"
+
+
+async def _acknowledged_study_actions(
+    db: AsyncSession, row: StudyProgressReport, learner_user_id: int, concepts: list[str],
+) -> set[str]:
+    if not concepts:
+        return set()
+    keys = {_study_action_completion_key(row, concept): concept for concept in concepts}
+    recorded = (await db.execute(select(StudyBusinessEvent.dedupe_key).where(
+        StudyBusinessEvent.org_id == row.org_id,
+        StudyBusinessEvent.actor_user_id == learner_user_id,
+        StudyBusinessEvent.action == _STUDY_ACTION_ACKNOWLEDGED,
+        StudyBusinessEvent.dedupe_key.in_(tuple(keys)),
+    ))).scalars()
+    return {keys[key] for key in recorded}
+
+
+async def read_reviewed_study_steps(
+    db: AsyncSession, org: Organization, actor: PublicUser, profile: StudyLearnerProfile,
+    curriculum: StudyCurriculumRevision, course_uuid: str, release_uuid: str, now: datetime,
+    *, lesson_index: ManagedLessonIndex | None = None,
+) -> list[ReviewedStudyStep]:
+    context = await _current_reviewed_study_report(db, org, actor, profile, curriculum, course_uuid, now)
+    if context is None:
+        return []
+    row, course = context
+    steps = [ReportNextStep.model_validate(step) for step in row.next_steps or []]
+    links = await _report_lesson_links(
+        db, org, actor, row, profile, curriculum, course, now,
+        release_uuid=release_uuid, lesson_index=lesson_index,
+    )
+    titles = {item.concept_uuid: item.title for item in ReportSummary.model_validate(row.summary).concepts}
+    acknowledged = await _acknowledged_study_actions(db, row, profile.user_id, [step.concept_uuid for step in steps])
+    return [
+        ReviewedStudyStep(
+            concept_uuid=step.concept_uuid, action=step.action,
+            concept_title=titles[step.concept_uuid], lesson=links.get(step.concept_uuid),
+            report_uuid=row.uuid, report_version=row.version,
+            can_acknowledge=step.target is None or step.concept_uuid in links,
+            acknowledged=step.concept_uuid in acknowledged,
+        )
+        for step in steps if step.concept_uuid in titles
+    ]
+
+
+async def complete_reviewed_study_action(
+    db: AsyncSession, org: Organization, actor: PublicUser, concept_uuid: str, body: ReviewedStudyActionCompletion,
+) -> ReviewedStudyActionReceipt:
+    from src.services.studytomy.access_policy import resolve_managed_release_authority
+
+    unavailable = HTTPException(404, "Study action unavailable.")
+    org = await lock_organization(db, org.id)
+    now = datetime.now(UTC)
+    profile = await lock_attempt_learner(db, org, actor, now, "adaptive_mastery")
+    authority = await resolve_managed_release_authority(db, org, actor, body.course_uuid, body.course_release_uuid, now=now)
+    bound = await resolve_release_curriculum_binding(db, org, body.course_uuid, authority.release)
+    if bound is None:
+        raise unavailable
+    curriculum, _ = bound
+    context = await _current_reviewed_study_report(db, org, actor, profile, curriculum, body.course_uuid, now)
+    if context is None:
+        raise unavailable
+    row, course = context
+    if (row.uuid, row.version) != (body.report_uuid, body.report_version):
+        raise unavailable
+    step = next((ReportNextStep.model_validate(item) for item in row.next_steps or []
+                 if item["concept_uuid"] == concept_uuid), None)
+    if step is None:
+        raise unavailable
+    if step.target is not None and concept_uuid not in await _report_lesson_links(
+        db, org, actor, row, profile, curriculum, course, now, release_uuid=body.course_release_uuid,
+    ):
+        raise unavailable
+
+    key = _study_action_completion_key(row, concept_uuid)
+    if not await db.scalar(select(StudyBusinessEvent.id).where(
+        StudyBusinessEvent.org_id == org.id, StudyBusinessEvent.dedupe_key == key,
+    )):
+        await append_business_event(
+            db, org_id=org.id, actor_user_id=actor.id, actor_capacity="learner",
+            action=_STUDY_ACTION_ACKNOWLEDGED, reason_code="LEARNER_ACKNOWLEDGED_STUDY_ACTION",
+            resource_kind="progress_report", resource_uuid=row.uuid, operation_uuid=concept_uuid,
+            policy_refs=row.policy_version_ids, after_state={"version": row.version}, dedupe_key=key,
+        )
+    await db.commit()
+    return ReviewedStudyActionReceipt(report_uuid=body.report_uuid, report_version=body.report_version, concept_uuid=concept_uuid)
 
 
 async def read_report(
@@ -1239,6 +1608,18 @@ async def read_report(
     if authorized is None:
         raise HTTPException(404, "Learning record not found.")
     profile, curriculum, course = authorized
+    links = await _report_lesson_links(db, org, actor, row, profile, curriculum, course, now) if (
+        profile.user_id == actor.id
+    ) else {}
+    requested_reasons = []
+    if not staff:
+        requested_reasons = list((await db.scalars(
+            select(StudyReportReviewRequest.reason).where(
+                StudyReportReviewRequest.org_id == org.id,
+                StudyReportReviewRequest.report_id == row.id,
+                StudyReportReviewRequest.requester_user_id == actor.id,
+            ).order_by(StudyReportReviewRequest.reason)
+        )).all())
     return await _report_projection(
         db,
         row,
@@ -1247,6 +1628,8 @@ async def read_report(
         course,
         recipient=not staff and profile.user_id != actor.id,
         can_request_review=not staff,
+        requested_review_reasons=requested_reasons,
+        next_step_lessons=links,
     )
 
 
@@ -1336,7 +1719,10 @@ async def list_my_reports(
                     return MyReportsPage(
                         items=[item[0] for item in found], next_cursor=next_cursor
                     )
-                found.append((_metadata(row, curriculum, course), position))
+                previous_version = await db.scalar(
+                    _prior_report_publication(row).with_only_columns(StudyProgressReport.version)
+                )
+                found.append((_metadata(row, curriculum, course, previous_version), position))
         if len(rows) < 30:
             return MyReportsPage(items=[item[0] for item in found], next_cursor=None)
 
@@ -1430,6 +1816,7 @@ async def change_published_report(
         version=row.version + 1,
         status="withdrawn" if action == "withdraw" else "draft",
         commentary=row.commentary if action == "withdraw" else None,
+        next_steps=row.next_steps if action == "withdraw" else None,
         reviewer_user_id=row.reviewer_user_id if action == "withdraw" else None,
         approved_at=row.approved_at if action == "withdraw" else None,
         change_reason=body.reason,
@@ -1470,7 +1857,7 @@ class ReportReviewRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: Annotated[int, Field(strict=True, ge=1)]
-    reason: Literal["evidence_error", "report_inaccurate", "privacy_concern", "other"]
+    reason: ReportReviewReason
 
 
 class ReportReviewRequestReceipt(BaseModel):
@@ -1526,11 +1913,44 @@ class StaffReportReviewSignal(BaseModel):
     count: int
 
 
+class ReportInterventionSuggestion(BaseModel):
+    concept_uuid: str
+    reason: Literal["independent_error", "independence_unverified"]
+
+
+def _intervention_suggestions(draft: ReportDraftRead) -> list[ReportInterventionSuggestion]:
+    """Suggest review actions from the report period's evidence, without inferring mastery."""
+    existing = {step.concept_uuid for step in draft.next_steps}
+    free_slots = _MAX_REPORT_NEXT_STEPS - len(existing)
+    if draft.status != "draft" or free_slots <= 0:
+        return []
+    suggestions = []
+    for concept in sorted(draft.summary.concepts, key=lambda item: -item.independent_incorrect):
+        if concept.concept_uuid in existing:
+            continue
+        if concept.independent_incorrect:
+            reason = "independent_error"
+        elif concept.missing_independent_evidence and not concept.pending and (concept.supported_practice or concept.unknown):
+            reason = "independence_unverified"
+        else:
+            continue
+        suggestions.append(ReportInterventionSuggestion(concept_uuid=concept.concept_uuid, reason=reason))
+        if len(suggestions) == free_slots:
+            break
+    return suggestions
+
+
 class StaffReportReview(BaseModel):
     course_uuid: str
     report: ReportDraftRead
     review_state: Literal["current", "stale", "correction_pending", "withdrawn"]
     review_requests: list[StaffReportReviewSignal]
+    previous_published_version: int | None = Field(default=None, exclude_if=lambda value: value is None)
+    lesson_options: list[ReportStudyOption] = Field(default_factory=list, exclude_if=lambda value: not value)
+    intervention_suggestions: list[ReportInterventionSuggestion] = Field(
+        default_factory=list, exclude_if=lambda value: not value,
+    )
+    study_action_acknowledgements: list[str] | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class StaffReportListItem(BaseModel):
@@ -1539,11 +1959,83 @@ class StaffReportListItem(BaseModel):
     status: Literal["draft", "approved", "published", "withdrawn"]
     period_from: AwareDatetime
     period_to: AwareDatetime
+    review_request_count: int = Field(default=0, exclude_if=lambda value: value == 0)
 
 
 class StaffReportList(BaseModel):
     items: list[StaffReportListItem]
     next_cursor: str | None
+
+
+class ReportLearnerOption(BaseModel):
+    learner_uuid: str
+    first_name: str
+
+
+class ReportLearnerPage(BaseModel):
+    items: list[ReportLearnerOption]
+    next_offset: int | None
+
+
+async def list_report_learners(
+    request: Request, db: AsyncSession, org: Organization, actor: PublicUser,
+    course_uuid: str, revision_uuid: str, offset: int, limit: int,
+) -> ReportLearnerPage:
+    """Find report subjects from exact staff assignments and recheck each subject's current authority."""
+    await lock_organization(db, org.id)
+    now = datetime.now(UTC)
+    unavailable = HTTPException(404, "Learning record not found.")
+    if not await adaptive_enabled(db, org):
+        raise unavailable
+    capability = StudytomyCapabilityName.PROGRESS_REPORT_REVIEW
+    await authorize_studytomy_staff_action(
+        db, actor, org, capability, target_scope_kind="course", target_resource_uuid=course_uuid,
+        hide_existence_on_denial=True, now=now,
+    )
+    course_permission = await check_resource_access(
+        request, db, actor, course_uuid, AccessAction.UPDATE,
+        context=AccessContext.DASHBOARD, raise_on_deny=False,
+    )
+    revision = await db.scalar(select(StudyCurriculumRevision.id).where(
+        StudyCurriculumRevision.org_id == org.id,
+        StudyCurriculumRevision.owner_course_uuid == course_uuid,
+        StudyCurriculumRevision.uuid == revision_uuid,
+        StudyCurriculumRevision.status.in_(("published", "retired")),
+    ))
+    if not course_permission.allowed or revision is None:
+        raise unavailable
+
+    profile = StudyLearnerProfile
+    owner = StudyOwnerAssignment
+    scope = StudyStaffScope
+    assigned = exists(
+        select(scope.id).join(owner, owner.id == scope.assignment_id).where(
+            owner.org_id == org.id, owner.user_id == actor.id, owner.status == "active",
+            owner.responsibility == StudyOwnerFunction.EDUCATION.value,
+            owner.scope_kind == "organization", owner.scope_uuid == org.org_uuid,
+            owner.effective_from <= now, or_(owner.effective_to.is_(None), owner.effective_to > now),
+            scope.org_id == org.id, scope.capability.in_((capability.value, f"studytomy.{capability.value}")),
+            scope.status == "active", scope.is_exclusion.is_(False), scope.scope_kind == "learner",
+            scope.scope_uuid == profile.learner_uuid,
+        )
+    )
+    candidates = (await db.execute(
+        select(profile.learner_uuid).where(
+            profile.org_id == org.id, profile.status == "active",
+            profile.control_mode.in_(("independent", "dependent")), assigned,
+        ).order_by(profile.learner_uuid).offset(offset).limit(limit + 1)
+    )).scalars().all()
+    items = []
+    for learner_uuid in candidates[:limit]:
+        try:
+            subject, _, _, _ = await _report_authority(request, db, org, actor, learner_uuid, revision_uuid, now)
+        except HTTPException as error:
+            if error.status_code != 404:
+                raise
+            continue
+        first_name = await db.scalar(select(User.first_name).where(User.id == subject.user_id))
+        items.append(ReportLearnerOption(learner_uuid=learner_uuid, first_name=first_name or ""))
+    return ReportLearnerPage(items=items, next_offset=offset + limit if len(candidates) > limit else None)
 
 
 async def list_staff_reports(
@@ -1593,6 +2085,14 @@ async def list_staff_reports(
         .all()
     )
     visible = rows[:limit]
+    request_counts = {}
+    if visible:
+        review = StudyReportReviewRequest
+        request_counts = dict((await db.execute(
+            select(review.report_id, func.count())
+            .where(review.org_id == org.id, review.report_id.in_([row.id for row in visible]))
+            .group_by(review.report_id)
+        )).tuples().all())
     next_cursor = None
     if len(rows) > limit:
         tail = visible[-1]
@@ -1607,6 +2107,7 @@ async def list_staff_reports(
                 status=row.status,
                 period_from=_as_utc(row.period_from),
                 period_to=_as_utc(row.period_to),
+                review_request_count=request_counts.get(row.id, 0),
             )
             for row in visible
         ],
@@ -1660,10 +2161,25 @@ async def read_staff_report_review(
             .limit(20)
         )
     ).all()
+    draft = _report_read(row, revision_uuid)
+    acknowledgements = None
+    if review_state == "current" and course.studytomy_managed and draft.status == "published" and draft.next_steps:
+        acknowledgements = sorted(await _acknowledged_study_actions(
+            db, row, profile.user_id, [step.concept_uuid for step in draft.next_steps],
+        ))
     return StaffReportReview(
         course_uuid=row.owner_course_uuid,
-        report=_report_read(row, revision_uuid),
+        report=draft,
         review_state=review_state,
+        previous_published_version=await db.scalar(
+            _prior_report_publication(row).with_only_columns(StudyProgressReport.version)
+        ),
+        lesson_options=await _next_step_lesson_options(
+            db, org, profile, curriculum, course.course_uuid,
+            {item.concept_uuid for item in draft.summary.concepts}, now,
+        ) if review_state == "current" and course.studytomy_managed else [],
+        intervention_suggestions=_intervention_suggestions(draft) if review_state == "current" else [],
+        study_action_acknowledgements=acknowledgements,
         review_requests=[
             StaffReportReviewSignal(report_version=version, reason=reason, count=count)
             for version, reason, count in signals

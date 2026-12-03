@@ -35,17 +35,17 @@ from src.services.courses.lms_import.ir import Asset, MediaKind, RichText
 # Schema validator (shared with the package tests)
 # ---------------------------------------------------------------------------
 
-INLINE_TYPES = {"text", "hardBreak"}
+INLINE_TYPES = {"text", "hardBreak", "inlineMath"}
 MARK_TYPES = {"bold", "italic", "underline", "strike", "code", "link"}
 CALLOUT_TYPES = {"info", "warning", "tip", "success", "error"}
 CALLOUT_CHILDREN = {"paragraph", "bulletList", "orderedList"}
 ATOM_BLOCKS = {
     "horizontalRule", "blockImage", "blockVideo", "blockAudio", "blockPDF", "blockEmbed",
-    "blockMathEquation", "blockQuiz", "blockWebPreview", "blockLibrary",
+    "blockMathEquation", "chart", "blockQuiz", "blockWebPreview", "blockLibrary",
 }
 BLOCK_TYPES = {
     "paragraph", "heading", "bulletList", "orderedList", "blockquote", "codeBlock", "table",
-    "callout", "flipcardGrid", "flipcard", *ATOM_BLOCKS,
+    "callout", "flipcardGrid", "flipcard", "toggleBlock", "tabs", "tabItem", "gallery", "imageCompare", *ATOM_BLOCKS,
 }
 ALLOWED_KEYS = {"type", "content", "attrs", "marks", "text"}
 
@@ -75,6 +75,11 @@ def _check_inline(nodes, path: str):
         t = n.get("type")
         if t not in INLINE_TYPES:
             _fail(p, f"block or unknown node '{t}' in inline content")
+        if t == "inlineMath":
+            latex = (n.get("attrs") or {}).get("latex")
+            if not isinstance(latex, str) or not latex.strip() or len(latex) > 1000 or "content" in n:
+                _fail(p, "inline formula requires bounded LaTeX")
+            continue
         if t == "hardBreak":
             if "content" in n or "text" in n:
                 _fail(p, "hardBreak must be empty")
@@ -141,7 +146,14 @@ def _check_block(n, path: str):
             start = attrs.get("start", 1)
             if not isinstance(start, int) or start < 0:
                 _fail(p, f"bad start {start!r}")
-    elif t == "blockquote":
+    elif t in ("gallery", "imageCompare"):
+        assert content is None
+        from src.services.courses.activities.lesson_layout import document_layout_problem
+        assert document_layout_problem(n) is None
+    elif t == "tabs":
+        assert 2 <= len(content) <= 8 and all(child["type"] == "tabItem" for child in content)
+        _check_blocks(content, p)
+    elif t in ("blockquote", "toggleBlock", "tabItem"):
         _check_blocks(content, p)
     elif t == "codeBlock":
         if "language" not in attrs:
@@ -204,6 +216,11 @@ def _check_block(n, path: str):
                 _fail(p, "embed with neither url nor code")
             if attrs.get("embedUrl") and not is_http_url(attrs["embedUrl"]):
                 _fail(p, "embed with non-http url")
+        elif t == "chart":
+            from src.services.courses.activities.chart_data import chart_problem
+
+            if chart_problem(attrs):
+                _fail(p, "invalid chart")
         elif t == "blockMathEquation":
             if not (attrs.get("math_equation") or "").strip():
                 _fail(p, "empty equation")
@@ -287,7 +304,7 @@ class FakeSink:
         self.calls.append((kind, asset.name, alt, width, alignment))
         if self.refuse:
             return None
-        bo = {"block_uuid": f"block_{len(self.calls)}", "content": {"file_id": f"f{len(self.calls)}"}}
+        bo = {"block_uuid": f"block_{len(self.calls)}", "content": {"file_id": f"f{len(self.calls)}", "file_format": asset.extension}}
         name = {MediaKind.IMAGE: "blockImage", MediaKind.VIDEO: "blockVideo", MediaKind.AUDIO: "blockAudio",
                 MediaKind.PDF: "blockPDF"}[kind]
         return {"type": name, "attrs": {"blockObject": bo, "alignment": alignment}}
@@ -536,7 +553,7 @@ def test_headings_with_inline_image_and_block_children():
 def test_heading_with_list_and_math_inside():
     out, _, _ = conv("<h1>Topic \\(x^2\\)<ul><li>a</li></ul></h1>")
     assert out[0]["type"] == "heading"
-    assert {"type": "text", "text": "x^2", "marks": [{"type": "italic"}]} in out[0]["content"]
+    assert {"type": "inlineMath", "attrs": {"latex": "x^2"}} in out[0]["content"]
     assert out[1]["type"] == "bulletList"
 
 
@@ -892,9 +909,9 @@ def test_two_inline_formulas_alone_stay_inline():
     out, _, _ = conv("<p>\\(a\\) and \\(b\\)</p>")
     assert out[0]["type"] == "paragraph"
     assert out[0]["content"] == [
-        {"type": "text", "text": "a", "marks": [{"type": "italic"}]},
+        {"type": "inlineMath", "attrs": {"latex": "a"}},
         {"type": "text", "text": " and "},
-        {"type": "text", "text": "b", "marks": [{"type": "italic"}]},
+        {"type": "inlineMath", "attrs": {"latex": "b"}},
     ]
 
 
@@ -902,7 +919,7 @@ def test_display_math_mixed_with_text():
     out, _, _ = conv("<p>Before $$x^2$$ middle \\[y\\] after \\(z\\)</p>")
     assert [n["type"] for n in out] == ["paragraph", "blockMathEquation", "paragraph", "blockMathEquation",
                                         "paragraph"]
-    assert out[4]["content"][-1] == {"type": "text", "text": "z", "marks": [{"type": "italic"}]}
+    assert out[4]["content"][-1] == {"type": "inlineMath", "attrs": {"latex": "z"}}
 
 
 def test_display_math_with_marks_stays_paragraph():
@@ -914,14 +931,14 @@ def test_inline_math_inside_marked_text():
     out, _, _ = conv("<p><i>let \\(x\\) be</i> <code>\\(raw\\)</code></p>")
     content = out[0]["content"]
     assert content[0] == {"type": "text", "text": "let ", "marks": [{"type": "italic"}]}
-    assert content[1] == {"type": "text", "text": "x", "marks": [{"type": "italic"}]}
+    assert content[1] == {"type": "inlineMath", "attrs": {"latex": "x"}}
     assert {"type": "text", "text": "\\(raw\\)", "marks": [{"type": "code"}]} in content
 
 
 def test_edx_mathjax_syntax():
     out, _, _ = conv("<p>[mathjax]\\frac{1}{2}[/mathjax]</p><p>so [mathjaxinline]x[/mathjaxinline] ok</p>")
     assert out[0] == math_node("\\frac{1}{2}")
-    assert {"type": "text", "text": "x", "marks": [{"type": "italic"}]} in out[1]["content"]
+    assert {"type": "inlineMath", "attrs": {"latex": "x"}} in out[1]["content"]
 
 
 def test_mathml_with_tex_annotation():
@@ -1178,3 +1195,142 @@ def test_generated_documents_are_schema_valid():
             conv(html)
         except SchemaError as e:  # pragma: no cover - the message carries the input
             raise AssertionError(f"{e}\nHTML: {html}") from None
+
+
+def test_html_chart_keeps_source_values_and_warns_on_invalid_data():
+    out, _, warnings = conv(
+        """<figure data-lesson-chart='{"type":"column","title":"Height (cm)",
+        "data":{"labels":["A"],"series":[{"name":"Trial","values":[1.25]}]}}'>
+        <figcaption>Height</figcaption></figure>"""
+    )
+    assert out[0]["type"] == "chart" and out[0]["attrs"]["data"]["series"][0]["values"] == [1.25]
+    assert warnings == []
+    out, _, warnings = conv('<figure data-lesson-chart="broken"><figcaption>Height</figcaption></figure>')
+    assert out[0]["content"][0]["text"] == "Height"
+    assert any("unsupported chart" in warning for warning in warnings)
+
+
+def test_expandable_section_import_is_valid_and_readable():
+    from src.services.ai.rag.sources.dynamic import extract_text_from_prosemirror
+    from src.services.ai.tools.doc_ops import block_text, check_new
+    from src.services.ai.tools.markdown import KEEP, convert, doc_to_markdown
+    from src.services.courses.activities.lesson_layout import document_layout_problem
+
+    blocks, _, _ = conv(
+        '<details data-type="toggle-block" open><summary>Worked example</summary><p>Find the gradient.</p>'
+        '<div data-type="toggle-block" data-summary="Hint" data-icon="plus"><p>Use the rise.</p></div></details>'
+    )
+    assert blocks[0]["attrs"]["summary"] == "Worked example"
+    assert blocks[0]["attrs"]["defaultOpen"] is True
+    nested = blocks[0]["content"][1]
+    assert nested["attrs"] == {"summary": "Hint", "defaultOpen": False, "variant": None, "icon": "plus"}
+    doc = {"type": "doc", "content": blocks}
+    check_new(doc)
+    assert document_layout_problem(doc) is None
+    for content in [block_text(blocks[0]), extract_text_from_prosemirror(doc)]:
+        assert content.index("Worked example") < content.index("Find the gradient.") < content.index("Hint")
+        assert "Use the rise." in content
+    assert convert(doc_to_markdown(doc), keep_blocks=True).doc["content"] == [
+        {"type": KEEP, "path": [0], "node_type": "toggleBlock"}
+    ]
+    nested["content"] = []
+    assert document_layout_problem(doc) == "An expandable section must contain lesson blocks."
+
+
+def test_import_lesson_tabs_preserves_panel_content_and_grounding():
+    from src.services.ai.rag.sources.dynamic import extract_text_from_prosemirror
+    from src.services.ai.tools.doc_ops import check_new
+    from src.services.courses.activities.dynamic_content import strip_dynamic_content
+    from src.services.courses.activities.lesson_layout import document_layout_problem
+
+    html = (
+        '<div data-type="tabs" data-variant="pills">'
+        '<section data-type="tab-item" data-title="Prediction"><h3>Prediction</h3>'
+        '<div data-tab-body><p>Predict the slope.</p></div></section>'
+        '<section data-type="tab-item" data-title="Result"><h3>Result</h3>'
+        '<div data-tab-body><p>Describe the slope.</p></div></section></div>'
+    )
+    blocks, *_ = conv(html)
+    doc = {"type": "doc", "content": blocks}
+    check_new(doc)
+    assert document_layout_problem(doc) is None
+    assert blocks[0]["attrs"]["variant"] == "pills"
+    assert extract_text_from_prosemirror(doc) == "Prediction\nPredict the slope.\nResult\nDescribe the slope."
+    blocks[0]["content"][1]["content"].append({
+        "type": "conditionalBlock",
+        "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Restricted answer"}]}],
+    })
+    assert "Restricted answer" not in extract_text_from_prosemirror(strip_dynamic_content(doc))
+    blocks[0]["content"].pop()
+    assert document_layout_problem(doc) == "Lesson tabs must contain two to eight panels."
+
+    invalid, *_ = conv(html.replace('data-type="tab-item" data-title="Result"', 'data-title="Result"'))
+    assert "Describe the slope." in extract_text_from_prosemirror({"type": "doc", "content": invalid})
+
+
+def test_hosted_gallery_import_and_grounding_preserve_descriptions():
+    from src.services.ai.rag.sources.dynamic import extract_text_from_prosemirror
+    from src.services.courses.activities.lesson_layout import document_layout_problem
+
+    html = (
+        '<figure data-type="gallery" data-block-id="specimens" data-layout="masonry" data-columns="2"><div>'
+        '<figure><img src="img/a.png" alt="Observation"><figcaption>Measure the height.</figcaption></figure>'
+        '<figure><img src="img/a.png" alt="Result"><figcaption>Record the height.</figcaption></figure>'
+        '</div></figure>'
+    )
+    blocks, sink, _ = conv(html)
+    assert blocks[0]["type"] == "gallery"
+    assert blocks[0]["attrs"]["blockId"] == "specimens"
+    assert blocks[0]["attrs"]["layout"] == "masonry"
+    assert blocks[0]["attrs"]["columns"] == 2
+    assert len(sink.calls) == 2
+    doc = {"type": "doc", "content": blocks}
+    assert document_layout_problem(doc) is None
+    assert extract_text_from_prosemirror(doc) == "Observation\nMeasure the height.\nResult\nRecord the height."
+
+    fallback, _, warnings = conv(html.replace("img/a.png", "https://example.test/image.png", 1))
+    assert [node["type"] for node in fallback] == ["blockImage", "paragraph", "blockImage", "paragraph"]
+    assert any("ordinary lesson content" in warning for warning in warnings)
+
+
+def test_import_before_after_comparison_preserves_hosted_media_and_grounding():
+    from src.services.ai.rag.sources.dynamic import extract_text_from_prosemirror
+    from src.services.courses.activities.lesson_layout import document_layout_problem
+
+    html = (
+        '<figure data-type="image-compare" data-start="35" data-orientation="vertical">'
+        '<figure data-side="before"><img src="img/a.png" alt="Initial solution"><figcaption>Before heating</figcaption></figure>'
+        '<figure data-side="after"><img src="img/a.png" alt="Changed solution"><figcaption>After heating</figcaption></figure>'
+        '</figure>'
+    )
+    blocks, sink, _ = conv(html)
+    attrs = blocks[0]["attrs"]
+    assert blocks[0]["type"] == "imageCompare"
+    assert attrs["start"] == 35 and attrs["orientation"] == "vertical"
+    assert attrs["after"]["label"] == "After heating"
+    assert len(sink.calls) == 2
+    doc = {"type": "doc", "content": blocks}
+    assert document_layout_problem(doc) is None
+    assert extract_text_from_prosemirror(doc) == "Before heating\nInitial solution\nAfter heating\nChanged solution"
+    attrs["start"] = 101
+    assert document_layout_problem(doc)
+
+    fallback, _, warnings = conv(html.replace("img/a.png", "https://example.test/external.png", 1))
+    assert [node["type"] for node in fallback] == ["blockImage", "paragraph", "blockImage", "paragraph"]
+    assert any("ordinary lesson content" in warning for warning in warnings)
+
+
+def test_code_block_presentation_survives_html_import():
+    out, _, _ = conv(
+        '<pre data-code-filename="measure.py" data-code-wrap="true" '
+        'data-code-line-numbers="true" data-code-highlight-lines="2">'
+        '<code class="language-python">radius = 4\nprint(radius)</code></pre>'
+    )
+    assert out[0] == {
+        "type": "codeBlock",
+        "attrs": {
+            "language": "python", "filename": "measure.py", "wrap": True,
+            "showLineNumbers": True, "highlightLines": "2",
+        },
+        "content": [{"type": "text", "text": "radius = 4\nprint(radius)"}],
+    }

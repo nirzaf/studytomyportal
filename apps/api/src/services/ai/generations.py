@@ -71,6 +71,7 @@ async def list_generations(
     kind: AIGenerationKind,
     limit: int = 30,
     offset: int = 0,
+    course_id: int | None = None,
 ) -> list[AIGenerationRead]:
     """List a user's durable generations of a given kind within an org, newest first."""
     limit = max(1, min(limit, 100))
@@ -82,7 +83,11 @@ async def list_generations(
             AIGeneration.user_id == user_id,
             AIGeneration.kind == kind,
         )
-        .order_by(AIGeneration.id.desc())  # type: ignore[union-attr]
+    )
+    if course_id is not None:
+        statement = statement.where(AIGeneration.course_id == course_id)
+    statement = (
+        statement.order_by(AIGeneration.id.desc())  # type: ignore[union-attr]
         .offset(offset)
         .limit(limit)
     )

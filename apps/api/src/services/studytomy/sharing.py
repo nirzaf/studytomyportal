@@ -24,6 +24,7 @@ from src.db.studytomy.family import (
     StudySharingGrantCreate,
     StudySharingGrantRead,
     StudySharingGrantStatus,
+    StudySharingOptions,
 )
 from src.db.studytomy.governance import (
     StudyPolicyBody,
@@ -85,7 +86,7 @@ async def _current_independent_context(
     now: datetime,
     *,
     scope_code: str | None = None,
-) -> list[int]:
+) -> tuple[list[int], set[str]]:
     if (
         profile.org_id != organization.id
         or profile.status != StudyLearnerProfileStatus.ACTIVE.value
@@ -125,7 +126,7 @@ async def _current_independent_context(
             "INDEPENDENT_SHARING_POLICY_STALE",
             "The learner's independent-participation decision must be reviewed under current policies.",
         )
-    return policy_ids
+    return policy_ids, scopes
 
 
 async def _member_user(
@@ -190,6 +191,28 @@ async def list_my_sharing_grants(
     return [await _grant_read(db_session, grant) for grant in result.scalars().all()]
 
 
+async def read_my_sharing_options(
+    db: AsyncSession, org: Organization, actor: PublicUser,
+) -> StudySharingOptions:
+    profile = (await db.execute(
+        select(StudyLearnerProfile)
+        .join(UserOrganization, UserOrganization.user_id == StudyLearnerProfile.user_id)
+        .where(
+            StudyLearnerProfile.org_id == org.id, UserOrganization.org_id == org.id,
+            StudyLearnerProfile.user_id == actor.id,
+        )
+    )).scalars().first()
+    if profile is None:
+        raise HTTPException(status_code=404, detail="Learner sharing settings not found")
+    _, scopes = await _current_independent_context(db, org, profile, datetime.now(UTC))
+    approved = []
+    if "adaptive_report_summary" in scopes:
+        approved.append("adaptive_report_summary")
+        if "adaptive_report_email" in scopes:
+            approved.append("adaptive_report_email")
+    return StudySharingOptions(scope_codes=approved)
+
+
 async def create_my_sharing_grant(
     db_session: AsyncSession,
     organization: Organization,
@@ -223,13 +246,9 @@ async def create_my_sharing_grant(
         raise _problem(
             "INVALID_SHARING_PERIOD", "The sharing end time must be in the future.", 422
         )
-    policy_ids = await _current_independent_context(
+    policy_ids, approved_scopes = await _current_independent_context(
         db_session, organization, profile, now
     )
-    policies = await _current_policies(
-        db_session, organization, _SHARING_POLICY_KEYS, now
-    )
-    _, approved_scopes = _sharing_policy_scope(policies)
     if not set(request.scope_codes).issubset(approved_scopes):
         raise _problem(
             "SHARING_SCOPE_NOT_APPROVED",
@@ -490,7 +509,7 @@ async def current_independent_sharing_grant(
         return None
     effective_now = now or datetime.now(UTC)
     try:
-        policy_ids = await _current_independent_context(
+        policy_ids, _ = await _current_independent_context(
             db_session, organization, profile, effective_now, scope_code=scope_code
         )
     except HTTPException:

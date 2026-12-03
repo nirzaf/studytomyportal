@@ -62,6 +62,21 @@ class TestLabels:
         assert label(Source("something_new", "c", "C", title="X")) == 'Content "X"'
 
 
+def test_ranked_chunks_drop_repeats_and_redundant_summaries_without_merging_citations():
+    old_revision = "a" * 64
+    new_revision = "b" * 64
+    ranked = [
+        _row(id=1, source_type="activity", locator=None, content_hash=old_revision, chunk_text="Activity: Lecture"),
+        _row(id=2, source_type="document_activity", locator={"page": 2}, content_hash=old_revision, chunk_text="A fraction."),
+        _row(id=3, source_type="document_activity", locator='{"page":2}', content_hash=old_revision, chunk_text="A fraction."),
+        _row(id=4, source_type="document_activity", locator={"page": 3}, content_hash=old_revision, chunk_text="A fraction."),
+        _row(id=5, source_type="document_activity", locator={"page": 2}, content_hash=new_revision, chunk_text="A fraction."),
+        _row(id=6, activity_id=8, source_type="activity", locator=None, content_hash=old_revision, chunk_text="Activity: Lab"),
+    ]
+    selected = query_service._pick_chunks(ranked, 4)
+    assert [row.id for row in selected] == [2, 4, 5, 6]
+
+
 class TestQueryCourseRag:
     async def test_empty_authorized_course_scope_skips_embedding(self):
         embed = AsyncMock()

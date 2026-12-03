@@ -14,7 +14,7 @@
 | **Inspected commit SHA** | `0d3b439436c69553bf32b69067b06dad13011df5` (`ci: remove GitHub Actions workflow files`) |
 | **Adopted upstream baseline SHA** | `144c843b` (`Merge pull request #1243 from learnhouse/feat/desktop-api-gaps`) |
 | **Alembic migration head** | `f5a8b3d0c2e4 (head)` |
-| **Authoritative specification** | `STUDYTOMY-FAMILY-LEARNING-ATOMIC-IMPLEMENTATION-SPEC.md` (SHA-256 `5afe84a7fb3ea1300d0727676ca55a34610304c25c0c8634f4df44af8cf358ea`) |
+| **Authoritative specification** | `Studytomy-FAMILY-LEARNING-ATOMIC-IMPLEMENTATION-SPEC.md` (SHA-256 `5afe84a7fb3ea1300d0727676ca55a34610304c25c0c8634f4df44af8cf358ea`) |
 | **Supplied summary source (D1)** | [D1 — Students and parents summary](https://docs.google.com/document/d/1ICH0jgg57TvirvMPAYgNcu51gdZOzKpF1gOp4HRGzZs) (export SHA-256 `3fb9a1497bd85d807952d25b93b65d3fabfbef03aa5ffe51a7ed94f30cf1b78f`) |
 | **Detailed requirements source (D2)** | [D2 — Detailed business requirements, v1.0](https://docs.google.com/document/d/1yNq10yXgs0AO_Da4126RB_pE0ZFRbh99zS4ZkfMOxcE) (export SHA-256 `54897e309257cab24bf8b09bc2ba7f4a3182898720ee4802554ddf8567545d71`) |
 | **Scoped `AGENTS.md` files** | `AGENTS.md` (root), `apps/web/AGENTS.md` (Next.js rules) |

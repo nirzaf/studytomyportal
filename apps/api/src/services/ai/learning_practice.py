@@ -20,9 +20,9 @@ from src.db.studytomy.adaptive_evidence import StudyLearningAttempt
 from src.db.studytomy.governance import StudyPolicyBody, StudyPolicyKey, StudyPolicyVersion
 from src.db.studytomy.practice import StudyLearningAction, StudyLearningSurface
 from src.db.studytomy.privacy import StudyConsentPurpose
-from src.db.user_organizations import UserOrganization
-from src.db.users import PublicUser
+from src.db.users import PublicUser, User
 from src.security.features_utils.resolve import resolve_feature
+from src.security.studytomy_access import StudytomyCapabilityName, evaluate_studytomy_staff_access
 from src.services.ai.ai import _authorize_activity_reader_access
 from src.services.ai.llm import model_for_tier
 from src.services.ai.schemas.learning_surface import (
@@ -51,8 +51,6 @@ from src.services.studytomy.learning_practice_retention import (
     PracticeRetentionRules as _PracticeRetentionPolicy,
 )
 from src.services.studytomy.policies import _as_utc
-from src.db.studytomy.governance import StudyOwnerAssignment, StudyOwnerFunction, StudyOwnerStatus, StudyStaffScope
-from src.db.users import User
 
 
 class FractionEvaluationBasis(BaseModel):
@@ -329,35 +327,15 @@ async def _resolve_practice_binding(
     if len(matches) != 1:
         raise studytomy_http_error(409, POLICY_NOT_APPROVED, "No unique D-16 review approves this exact concept, lesson revision and example set.")
     review = matches[0]
-    reviewer = (await db.execute(
-        select(User.id)
-        .join(UserOrganization, UserOrganization.user_id == User.id)
-        .join(StudyOwnerAssignment, StudyOwnerAssignment.user_id == User.id)
-        .join(StudyStaffScope, StudyStaffScope.assignment_id == StudyOwnerAssignment.id)
-        .where(
-            User.user_uuid == review.reviewer_user_uuid,
-            UserOrganization.org_id == course.org_id,
-            StudyOwnerAssignment.org_id == course.org_id,
-            StudyOwnerAssignment.responsibility == StudyOwnerFunction.EDUCATION.value,
-            StudyOwnerAssignment.scope_kind == "organization",
-            StudyOwnerAssignment.scope_uuid == org.org_uuid,
-            StudyOwnerAssignment.status == StudyOwnerStatus.ACTIVE.value,
-            StudyOwnerAssignment.effective_from <= now,
-            (StudyOwnerAssignment.effective_to.is_(None) | (StudyOwnerAssignment.effective_to > now)),
-            StudyStaffScope.org_id == course.org_id,
-            StudyStaffScope.capability == "content_release_review",
-            StudyStaffScope.scope_kind == "course",
-            StudyStaffScope.scope_uuid == course.course_uuid,
-            StudyStaffScope.status == "active",
-            StudyStaffScope.is_exclusion.is_(False),
-            (StudyOwnerAssignment.effective_to.is_(None) | (StudyOwnerAssignment.effective_to > now)),
-        )
-        .limit(2)
-    )).scalars().all()
-    if len(reviewer) != 1:
+    reviewers = (await db.exec(select(User).where(User.user_uuid == review.reviewer_user_uuid).limit(2))).all()
+    if len(reviewers) != 1:
         raise studytomy_http_error(409, POLICY_NOT_APPROVED, "The named lesson reviewer is no longer an authorized education reviewer.")
-    if reviewer[0] == learner_user_id:
-        raise studytomy_http_error(409, POLICY_NOT_APPROVED, "The learner cannot be the educator reviewer for this lesson practice.")
+    decision = await evaluate_studytomy_staff_access(
+        db, reviewers[0], org, StudytomyCapabilityName.CONTENT_RELEASE_REVIEW,
+        target_scope_kind="course", target_resource_uuid=course.course_uuid, subject_user_id=learner_user_id, now=now,
+    )
+    if not decision.allowed:
+        raise studytomy_http_error(409, POLICY_NOT_APPROVED, "The named lesson reviewer is no longer an authorized education reviewer.")
     return curriculum, concept, mapping, review
 
 

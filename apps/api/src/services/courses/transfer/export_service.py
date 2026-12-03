@@ -17,7 +17,7 @@ from fastapi import HTTPException, Request
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.db.courses.activities import Activity
+from src.db.courses.activities import Activity, ActivitySubTypeEnum
 from src.db.courses.blocks import Block
 from src.db.courses.chapter_activities import ChapterActivity
 from src.db.courses.chapters import Chapter
@@ -27,6 +27,7 @@ from src.db.media.media import Media, MediaTypeEnum
 from src.db.organizations import Organization
 from src.db.users import PublicUser, AnonymousUser, APITokenUser
 from src.security.rbac import check_resource_access, AccessAction
+from src.services.courses.activities.caption_storage import ready_caption_path
 
 from .library_media import library_entry_name, library_refs
 from .models import ExportManifest, ExportCourseInfo
@@ -343,6 +344,7 @@ def _build_export_zip(
                             zip_file=zip_file,
                             source_path=activity_content_path,
                             zip_path=f"{activity_path}/files",
+                            caption_paths=_hosted_video_caption_paths(activity_dict),
                         )
 
                         # Export block metadata
@@ -413,10 +415,27 @@ def _is_private_assignment_file(rel_path: str) -> bool:
     return len(parts) >= 5 and parts[2] == "tasks" and parts[4] == "subs"
 
 
+def _hosted_video_caption_paths(activity: dict) -> set[str] | None:
+    """Whitelist the exact caption objects the exported hosted video can play."""
+    if activity.get("activity_sub_type") != ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED.value:
+        return None
+    captions = (activity.get("extra_metadata") or {}).get("captions")
+    filename = (activity.get("content") or {}).get("filename")
+    languages = captions.get("languages") if isinstance(captions, dict) else None
+    paths = set()
+    if isinstance(languages, list):
+        for track in languages:
+            code = track.get("code") if isinstance(track, dict) else None
+            if isinstance(code, str) and (path := ready_caption_path(captions, filename, code)):
+                paths.add(f"video/{path}")
+    return paths
+
+
 def _export_directory_to_zip(
     zip_file: zipfile.ZipFile,
     source_path: str,
     zip_path: str,
+    caption_paths: set[str] | None = None,
 ) -> None:
     """
     Recursively export a directory to the ZIP archive.
@@ -431,6 +450,8 @@ def _export_directory_to_zip(
             file_path = f"{root.rstrip('/')}/{filename}".replace("\\", "/")
             rel_path = file_path.removeprefix(source_prefix)
             if _is_private_assignment_file(rel_path):
+                continue
+            if caption_paths is not None and rel_path.startswith("video/captions/") and rel_path not in caption_paths:
                 continue
             content = read_file_content(file_path)
             if content:

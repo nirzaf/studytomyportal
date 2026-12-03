@@ -1,6 +1,6 @@
-from typing import Optional
+from typing import Annotated, Optional
 
-from fastapi import APIRouter, Depends, Query, Request, UploadFile, HTTPException
+from fastapi import APIRouter, Depends, Header, Query, Request, UploadFile, HTTPException
 from pydantic import BaseModel
 from src.db.courses.assignments import (
     AssignmentCreate,
@@ -294,12 +294,14 @@ async def api_create_assignment_tasks(
     assignment_task_object: AssignmentTaskCreate,
     current_user: PublicUser = Depends(get_current_user),
     db_session=Depends(get_db_session),
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key", max_length=255)] = None,
 ):
     """
     Create new tasks for an assignment
     """
+    options = {} if idempotency_key is None else {"idempotency_key": idempotency_key}
     return await create_assignment_task(
-        request, assignment_uuid, assignment_task_object, current_user, db_session
+        request, assignment_uuid, assignment_task_object, current_user, db_session, **options,
     )
 
 

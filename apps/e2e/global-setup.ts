@@ -35,7 +35,7 @@ import {
 } from './core/sharedAuth'
 import {
   currentForkIdentity,
-  includesStudyTomySpecs,
+  includesStudytomySpecs,
   isLoopbackUrl,
   runtimeIdentityProblems,
   type RuntimeIdentity,
@@ -106,9 +106,9 @@ export default async function globalSetup(): Promise<void> {
     )
   }
 
-  const verifyStudyTomy = includesStudyTomySpecs(process.argv.slice(2))
+  const verifyStudytomy = includesStudytomySpecs(process.argv.slice(2))
   let testDatabaseIdentitySha256: string | null = null
-  if (verifyStudyTomy) {
+  if (verifyStudytomy) {
     if (!process.env.E2E_BASE_URL) {
       throw new Error(
         'Studytomy E2E requires E2E_BASE_URL for an already-running local fork. It will not boot a CLI-managed image because the default runtime is not a verified build of this checkout.',
@@ -136,12 +136,12 @@ export default async function globalSetup(): Promise<void> {
   await waitForOk(`${API_URL}/orgs/slug/${ORG_SLUG}`, 60_000, `org "${ORG_SLUG}"`)
   console.log(`Studytomy Portal is ready at ${BASE_URL}. Admin account is configured.`)
 
-  if (verifyStudyTomy) await verifyStudyTomyRuntime(testDatabaseIdentitySha256!)
+  if (verifyStudytomy) await verifyStudytomyRuntime(testDatabaseIdentitySha256!)
 
   await generateSharedAuth()
 }
 
-async function verifyStudyTomyRuntime(expectedDatabaseIdentitySha256: string): Promise<void> {
+async function verifyStudytomyRuntime(expectedDatabaseIdentitySha256: string): Promise<void> {
   const expected = currentForkIdentity()
   const token = await api.login(ADMIN_EMAIL, ADMIN_PASSWORD)
 

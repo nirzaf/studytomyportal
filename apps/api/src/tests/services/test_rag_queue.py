@@ -1,6 +1,7 @@
 """Debounced indexing queue."""
 
 import asyncio
+import time
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -38,9 +39,10 @@ class FakeRedis:
         assert key == queue.REDIS_KEY
         self.due.update(mapping)
 
-    def zrangebyscore(self, key, low, high, start=0, num=None):
-        members = sorted((score, member) for member, score in self.due.items() if low <= score <= high)
-        return [member.encode() for _, member in members][start:start + num if num else None]
+    def zrangebyscore(self, key, low, high, start=0, num=None, withscores=False):
+        members = sorted((score, member) for member, score in self.due.items() if low <= score <= float(high))
+        page = members[start:start + num if num else None]
+        return [(member.encode(), score) if withscores else member.encode() for score, member in page]
 
     def zrem(self, key, member):
         return 1 if self.due.pop(member, None) is not None else 0
@@ -77,16 +79,16 @@ class TestEnqueueWithRedis:
     def test_claims_only_due_refs_and_only_once(self, redis, monkeypatch):
         monkeypatch.setattr(queue.time, "time", lambda: 50.0)
         redis.due = {"activity:1": 10.0, "course:2": 40.0, "activity:3": 99.0}
-        assert queue._claim_due(redis) == ("activity:1", False)
-        assert queue._claim_due(redis) == ("course:2", False)
-        assert queue._claim_due(redis) is None
+        assert queue._claim_due(redis) == (("activity:1", False), None)
+        assert queue._claim_due(redis) == (("course:2", False), None)
+        assert queue._claim_due(redis) == (None, 99.0)
         assert redis.due == {"activity:3": 99.0}
 
     def test_a_ref_another_pod_claimed_is_skipped(self, redis, monkeypatch):
         monkeypatch.setattr(queue.time, "time", lambda: 50.0)
         redis.due = {"activity:1": 10.0}
         redis.zrem = lambda key, member: 0
-        assert queue._claim_due(redis) is None
+        assert queue._claim_due(redis) == (None, None)
 
     def test_only_uploads_may_transcribe(self, redis, monkeypatch):
         monkeypatch.setattr(queue.time, "time", lambda: 50.0)
@@ -96,7 +98,7 @@ class TestEnqueueWithRedis:
         assert redis.transcribe == {"activity:2"}
 
         monkeypatch.setattr(queue.time, "time", lambda: 500.0)
-        claimed = {queue._claim_due(redis) for _ in range(3)}
+        claimed = {queue._claim_due(redis)[0] for _ in range(3)}
         assert claimed == {("activity:1", False), ("activity:2", True), ("course:3", False)}
         assert redis.transcribe == set()
 
@@ -105,7 +107,7 @@ class TestEnqueueWithRedis:
         queue.index_activity(2, transcribe=True)
         queue.index_activity(2)
         monkeypatch.setattr(queue.time, "time", lambda: 500.0)
-        assert queue._claim_due(redis) == ("activity:2", True)
+        assert queue._claim_due(redis) == (("activity:2", True), None)
 
     def test_none_ids_are_ignored(self, redis):
         queue.index_activity(None)
@@ -202,6 +204,36 @@ class TestConsumer:
         assert "activity:5" in redis.due
         # The upload's right to transcribe survives the handover.
         assert redis.transcribe == {"activity:5"}
+
+    async def test_local_enqueue_wakes_consumer_at_a_future_deadline(self, redis, monkeypatch):
+        monkeypatch.setattr(queue, "POLL_SECONDS", 20)
+        first_poll = asyncio.Event()
+        completed = asyncio.Event()
+        loop = asyncio.get_running_loop()
+        claim = queue._claim_due
+        indexed = []
+
+        def observe_poll(client):
+            loop.call_soon_threadsafe(first_poll.set)
+            return claim(client)
+
+        async def run(ref, transcribe):
+            indexed.append((ref.key, transcribe, time.time()))
+            completed.set()
+
+        monkeypatch.setattr(queue, "_claim_due", observe_poll)
+        with patch("src.services.ai.rag.pipeline.run", new=run):
+            queue.start_consumer()
+            try:
+                await asyncio.wait_for(first_poll.wait(), 1)
+                queue.enqueue(ContentRef.activity(5), delay=0.05, transcribe=True)
+                deadline = redis.due["activity:5"]
+                await asyncio.wait_for(completed.wait(), 1)
+            finally:
+                await queue.stop_consumer()
+        assert len(indexed) == 1
+        assert indexed[0][:2] == ("activity:5", True)
+        assert indexed[0][2] >= deadline
 
     def test_start_without_redis_is_a_no_op(self, no_redis):
         queue.start_consumer()

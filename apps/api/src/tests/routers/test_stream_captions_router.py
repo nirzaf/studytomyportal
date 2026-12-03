@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
 from src.core.events.database import get_db_session
+from src.db.courses.activities import ActivitySubTypeEnum, ActivityTypeEnum
 from src.routers import stream as stream_mod
 from src.routers.stream import router as stream_router
 from src.security.auth import get_current_user
@@ -32,32 +33,46 @@ async def client_factory(db):
         await c.aclose()
 
 
+@pytest.fixture
+async def captioned_video(db, activity):
+    activity.activity_type = ActivityTypeEnum.TYPE_VIDEO
+    activity.activity_sub_type = ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED
+    activity.content = {"filename": "lesson.mp4"}
+    activity.extra_metadata = {"captions": {"enabled": True, "languages": [
+        {"code": "fr", "status": "ready"},
+        {"code": "es", "status": "ready"},
+    ]}}
+    await db.commit()
+    await db.refresh(activity)
+    return activity
+
+
 def _url(org, course, activity, lang):
     return f"/captions/{org.org_uuid}/{course.course_uuid}/{activity.activity_uuid}/{lang}.vtt"
 
 
-async def test_caption_track_served(client_factory, monkeypatch, org, course, chapter, activity, anonymous_user):
+async def test_caption_track_served(client_factory, monkeypatch, org, course, captioned_video, anonymous_user):
     vtt = "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHello\n"
     monkeypatch.setattr(stream_mod, "read_file_content", lambda key: vtt.encode())
     client = await client_factory(anonymous_user)
-    r = await client.get(_url(org, course, activity, "fr"))
+    r = await client.get(_url(org, course, captioned_video, "fr"))
     assert r.status_code == 200
     assert r.headers["content-type"].startswith("text/vtt")
     assert "Hello" in r.text
 
 
-async def test_caption_track_not_found(client_factory, monkeypatch, org, course, chapter, activity, anonymous_user):
+async def test_caption_track_not_found(client_factory, monkeypatch, org, course, captioned_video, anonymous_user):
     monkeypatch.setattr(stream_mod, "read_file_content", lambda key: None)
     client = await client_factory(anonymous_user)
-    r = await client.get(_url(org, course, activity, "es"))
+    r = await client.get(_url(org, course, captioned_video, "es"))
     assert r.status_code == 404
 
 
-async def test_caption_bad_lang_rejected(client_factory, monkeypatch, org, course, chapter, activity, anonymous_user):
+async def test_caption_bad_lang_rejected(client_factory, monkeypatch, org, course, captioned_video, anonymous_user):
     # Must not even read content for an over-long / malformed lang token.
     read = {"called": False}
     monkeypatch.setattr(stream_mod, "read_file_content", lambda key: read.__setitem__("called", True) or b"x")
     client = await client_factory(anonymous_user)
-    r = await client.get(_url(org, course, activity, "x" * 40))
+    r = await client.get(_url(org, course, captioned_video, "x" * 40))
     assert r.status_code == 404
     assert read["called"] is False

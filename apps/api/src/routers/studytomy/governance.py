@@ -1,6 +1,9 @@
 """Organization-scoped endpoints for explicit Studytomy governance decisions."""
 
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response, status
+from pydantic import BaseModel
 from sqlalchemy import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -12,6 +15,7 @@ from src.db.studytomy.governance import (
     StudyOwnerAssignment,
     StudyStaffScope,
     StudyOwnerAssignmentRead,
+    StudyOwnerFunction,
     StudyPolicyApprovalRequest,
     StudyPolicyProposal,
     StudyPolicySupersedeRequest,
@@ -26,6 +30,7 @@ from src.db.users import PublicUser
 from src.security.api_token_utils import get_authenticated_non_api_token_user
 from src.security.org_auth import require_org_admin, require_org_membership
 from src.services.studytomy.policies import (
+    active_policy_responsibilities,
     approve_policy_version,
     create_owner_assignment,
     list_owner_assignments,
@@ -45,10 +50,41 @@ from src.services.studytomy.readiness import (
 from src.security.rbac.constants import ADMIN_OR_MAINTAINER_ROLE_IDS
 from src.security.studytomy_access import StudytomyCapabilityName, evaluate_studytomy_staff_access
 from src.services.studytomy.cases import _require_safeguarding_triage
+from src.services.studytomy.collections import CollectionAssignmentPage, list_collection_assignment_candidates
 from src.services.studytomy.support import _staff_context
 
 
 router = APIRouter()
+
+
+class PolicyWorkspaceRead(BaseModel):
+    can_propose: bool
+    responsibilities: list[StudyOwnerFunction]
+    policies: list[StudyPolicyVersionRead]
+
+
+async def _policy_workspace_access(
+    db: AsyncSession, org: Organization, actor: PublicUser,
+) -> tuple[bool, list[StudyOwnerFunction]]:
+    role_id = (await db.execute(select(UserOrganization.role_id).where(
+        UserOrganization.user_id == actor.id, UserOrganization.org_id == org.id,
+    ))).scalar_one_or_none()
+    can_propose = role_id in ADMIN_OR_MAINTAINER_ROLE_IDS
+    if can_propose:
+        await require_org_admin(actor.id, org.id, db)
+    return can_propose, await active_policy_responsibilities(db, org, actor.id)
+
+
+async def _read_policy_workspace(
+    org_uuid: str, response: Response, limit: int, actor: PublicUser, db: AsyncSession,
+) -> PolicyWorkspaceRead:
+    org = await _resolve_org(org_uuid, actor, db, admin_only=False)
+    can_propose, responsibilities = await _policy_workspace_access(db, org, actor)
+    response.headers["Cache-Control"] = "private, no-store"
+    policies = await list_policy_versions(
+        db, org, include_all=can_propose, responsibilities=responsibilities, limit=limit,
+    )
+    return PolicyWorkspaceRead(can_propose=can_propose, responsibilities=responsibilities, policies=policies)
 
 
 async def _resolve_org(
@@ -98,6 +134,9 @@ async def api_my_staff_workspaces(
     org = await _resolve_org(org_uuid, current_user, db_session, admin_only=False)
     response.headers["Cache-Control"] = "private, no-store"
     workspaces = set()
+    can_propose, policy_roles = await _policy_workspace_access(db_session, org, current_user)
+    if can_propose or policy_roles:
+        workspaces.add("policy-decisions")
     for workspace, authority in (("cases", _require_safeguarding_triage), ("support-cases", _staff_context)):
         try:
             await authority(db_session, org, current_user)
@@ -137,6 +176,24 @@ async def api_my_staff_workspaces(
         if decision.allowed:
             workspaces.add(workspace)
     return sorted(workspaces)
+
+
+@router.get(
+    "/orgs/{org_uuid}/courses/{course_uuid}/collection-assignment-candidates",
+)
+async def api_collection_assignment_candidates(
+    org_uuid: str, course_uuid: str, response: Response,
+    owner_uuid: str = Query(min_length=1, max_length=100),
+    after: UUID | None = None, limit: int = Query(default=25, ge=1, le=50),
+    current_user: PublicUser = Depends(get_authenticated_non_api_token_user),
+    db_session: AsyncSession = Depends(get_db_session),
+) -> CollectionAssignmentPage:
+    org = await _resolve_org(org_uuid, current_user, db_session, admin_only=True)
+    result = await list_collection_assignment_candidates(
+        db_session, org, course_uuid, owner_uuid, after=after, limit=limit,
+    )
+    response.headers["Cache-Control"] = "private, no-store"
+    return result
 
 
 @router.get(
@@ -313,41 +370,24 @@ async def api_propose_policy(
 )
 async def api_list_policies(
     org_uuid: str,
+    response: Response,
     limit: int = Query(default=25, ge=1, le=100),
     current_user: PublicUser = Depends(get_authenticated_non_api_token_user),
     db_session: AsyncSession = Depends(get_db_session),
 ) -> list[StudyPolicyVersionRead]:
-    # Resolve the requested organization before checking whether this is an
-    # administrator view or a service-owner-only view.
-    organization_result = await db_session.execute(
-        select(Organization).where(Organization.org_uuid == org_uuid)
-    )
-    organization = organization_result.scalars().first()
-    if organization is None:
-        raise HTTPException(status_code=404, detail="Organization not found")
-    await require_org_membership(current_user.id, organization.id, db_session)
-    membership = await db_session.execute(
-        select(UserOrganization.role_id).where(
-            UserOrganization.user_id == current_user.id,
-            UserOrganization.org_id == organization.id,
-        )
-    )
-    role_id = membership.scalar_one_or_none()
-    if role_id is None:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="An explicit organization membership is required for Studytomy governance",
-        )
-    include_all = role_id in ADMIN_OR_MAINTAINER_ROLE_IDS
-    if include_all:
-        await require_org_admin(current_user.id, organization.id, db_session)
-    return await list_policy_versions(
-        db_session,
-        organization,
-        current_user.id,
-        include_all,
-        limit,
-    )
+    workspace = await _read_policy_workspace(org_uuid, response, limit, current_user, db_session)
+    return workspace.policies
+
+
+@router.get("/orgs/{org_uuid}/policy-workspace")
+async def api_policy_workspace(
+    org_uuid: str,
+    response: Response,
+    limit: int = Query(default=100, ge=1, le=100),
+    current_user: PublicUser = Depends(get_authenticated_non_api_token_user),
+    db_session: AsyncSession = Depends(get_db_session),
+) -> PolicyWorkspaceRead:
+    return await _read_policy_workspace(org_uuid, response, limit, current_user, db_session)
 
 
 @router.post(

@@ -21,7 +21,7 @@ from src.services.studytomy.grading_contract import retained_grading_contract_di
 from src.services.studytomy.idempotency import canonical_request_hash
 from src.services.studytomy.learners import _current_policies
 from src.services.studytomy.policies import lock_organization
-from src.services.studytomy.prerequisites import ResourceUUID, course_completion_text_activities, retained_release_pass
+from src.services.studytomy.prerequisites import ResourceUUID, course_completion_requirements, retained_release_pass
 from src.services.studytomy.record_requests import _self_profile
 
 _DisplayName = Annotated[str, StringConstraints(strict=True, strip_whitespace=True, min_length=1, max_length=160)]
@@ -83,7 +83,7 @@ def validate_release_certificate_conditions(
         conditions = _certificate_conditions(presentation_policy, course_uuid)
         if conditions is None:
             return
-        if not course_completion_text_activities(progression_policy, course_uuid):
+        if not any(course_completion_requirements(progression_policy, course_uuid)):
             raise invalid
         required = conditions.required_assessment_uuids
         if len(set(required)) != len(required):

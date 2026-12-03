@@ -309,7 +309,7 @@ async def test_issued_round_retains_exact_started_release(
         index = await access_policy.list_managed_text_lessons(*lesson_args)
         assert {lesson.activity_uuid for lesson in index.lessons if lesson.available} == {text_target, target}
         with pytest.raises(HTTPException) as no_completion_policy:
-            await access_policy.acknowledge_managed_text_completion(*lesson_args, text_target)
+            await access_policy.acknowledge_managed_lesson_completion(*lesson_args, text_target)
         assert no_completion_policy.value.status_code == 404
         decisions["completion_prerequisites"]["course_completion_text_activities"] = {
             course.course_uuid: [text_target],
@@ -317,9 +317,9 @@ async def test_issued_round_retains_exact_started_release(
         progression.body = _synthetic_policy_body(StudyPolicyKey.D_09, decisions).model_dump(mode="json")
         before = await access_policy.read_managed_text_lesson(*lesson_args, text_target)
         assert before.completion is not None and not before.completion.activity_completed
-        completed = await access_policy.acknowledge_managed_text_completion(*lesson_args, text_target)
+        completed = await access_policy.acknowledge_managed_lesson_completion(*lesson_args, text_target)
         assert completed.activity_completed and completed.course_completed
-        assert await access_policy.acknowledge_managed_text_completion(*lesson_args, text_target) == completed
+        assert await access_policy.acknowledge_managed_lesson_completion(*lesson_args, text_target) == completed
         reloaded = await access_policy.read_managed_text_lesson(*lesson_args, text_target)
         assert reloaded.completion == completed
         completion_events = (await db.execute(select(StudyBusinessEvent).where(
@@ -411,6 +411,11 @@ async def test_issued_round_retains_exact_started_release(
         first_stage = BytesIO(pdf)
         monkeypatch.setattr(access_policy, "_stage_release_media", AsyncMock(return_value=first_stage))
         args = (db, org, actor, course.course_uuid, release.uuid, target)
+        authority.return_value = SimpleNamespace(release=release, progression_policy=progression)
+        syllabus_read = AsyncMock(return_value=b"verified page image")
+        monkeypatch.setattr(access_policy, "read_learner_release_syllabus_page", syllabus_read)
+        assert await access_policy.read_managed_lesson_syllabus_page(*args, "syllabus_map_fixture") == b"verified page image"
+        syllabus_read.assert_awaited_once_with(db, org, release.snapshot, target, "syllabus_map_fixture")
         first = await access_policy.read_managed_activity_media(*args)
         with first.file:
             assert first.file.read() == pdf
@@ -430,6 +435,10 @@ async def test_issued_round_retains_exact_started_release(
             await access_policy.read_managed_activity_media(*args)
         assert denied.value.status_code == 404
         assert staged.closed
+        with pytest.raises(HTTPException) as denied_page:
+            await access_policy.read_managed_lesson_syllabus_page(*args, "syllabus_map_fixture")
+        assert denied_page.value.status_code == 404
+        syllabus_read.assert_awaited_once()
         under_appeal = await awards.preview_managed_certificate_eligibility(db, org, certificate_reviewer, *award_scope)
         assert not under_appeal.eligible
         assert under_appeal.completion_event_uuid == eligible.completion_event_uuid
@@ -964,7 +973,7 @@ async def test_review_evidence_requires_direct_independent_authorized_reviewer(
                     await db.commit()
                 retained = {
                     "course": {"id": course.id, "org_id": org.id, "course_uuid": course.course_uuid, "name": course.name},
-                    "activities": [{"activity_uuid": text_uuid, "published": True,
+                    "activities": [{"activity_uuid": text_uuid, "published": True, "activity_type": "TYPE_DYNAMIC",
                                     "activity_sub_type": "SUBTYPE_DYNAMIC_PAGE"}],
                 }
                 binding = await releases.load_release_policy_binding(
@@ -1389,13 +1398,18 @@ async def test_review_evidence_requires_direct_independent_authorized_reviewer(
             assert available.status_code == 200
             assert available.json() == {"receipt": None, "can_request_review": True}
             assert (await client.get(appeal_path, headers=direct)).status_code == 404
+            stale_appeal = await client.post(
+                appeal_path,
+                headers=learner_headers,
+                json={"result_uuid": str(uuid4())},
+            )
+            assert stale_appeal.status_code == 409
+            assert stale_appeal.json()["detail"]["code"] == "APPEAL_RESULT_CHANGED"
             assert (
-                await client.post(
-                    appeal_path,
-                    headers=learner_headers,
-                    json={"result_uuid": str(uuid4())},
-                )
-            ).status_code == 409
+                await client.post(appeal_path, headers=learner_headers, json=payload | {"reason": "arbitrary text"})
+            ).status_code == 422
+            if not historical:
+                payload["reason"] = "marking"
             opened = await client.post(
                 appeal_path, headers=learner_headers, json=payload
             )
@@ -1403,12 +1417,13 @@ async def test_review_evidence_requires_direct_independent_authorized_reviewer(
             assert "no-store" in opened.headers["cache-control"]
             assert opened.json()["status"] == "received"
             assert opened.json()["appealed_result_uuid"] == result["result_uuid"]
+            assert opened.json().get("reason") == (None if historical else "marking")
             staff_evidence = await client.get(path, headers=direct)
             assert staff_evidence.status_code == 200
             assert staff_evidence.json()["appeal"] == opened.json()
             assert (await client.get(path, headers=learner_headers)).status_code == 404
             replay = await client.post(
-                appeal_path, headers=learner_headers, json=payload
+                appeal_path, headers=learner_headers, json=payload | {"reason": "submitted_response"},
             )
             assert replay.json() == opened.json()
             appeal_uuid = opened.json()["appeal_uuid"]
@@ -1616,6 +1631,10 @@ async def test_review_evidence_requires_direct_independent_authorized_reviewer(
                 )
                 assert revision.after_state["passed"] is False
                 assert revision.after_state["version"] == 2
+                assert await grading.assessment_score_before_correction(db, revision) == 100
+                assert await grading.assessment_score_before_correction(
+                    db, revision.model_copy(update={"resource_uuid": str(uuid4())}),
+                ) is None
                 original = await db.scalar(select(StudyBusinessEvent).where(
                     StudyBusinessEvent.org_id == org.id,
                     StudyBusinessEvent.event_uuid == result["result_uuid"],

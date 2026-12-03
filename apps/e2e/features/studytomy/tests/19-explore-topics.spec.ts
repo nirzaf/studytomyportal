@@ -62,6 +62,7 @@ function groundedResult() {
 test('learner explores approved sources, keeps curriculum separate from scope, follows citations, and handles revocation', async ({ page }) => {
   const topicRequests: Record<string, unknown>[] = []
   let pdfRevoked = false
+  let pdfUnavailable = true
 
   await page.route(`${API_URL}/studytomy/orgs/**/explore/curricula`, async (route) => {
     await route.fulfill({ json: [curriculum] })
@@ -81,6 +82,11 @@ test('learner explores approved sources, keeps curriculum separate from scope, f
   await page.route(/\/syllabus-sources\/[^/]+\/pdf(?:\?.*)?$/, async (route) => {
     if (pdfRevoked) {
       await route.fulfill({ status: 409, json: { detail: 'The approved source is no longer available.' } })
+      return
+    }
+    if (pdfUnavailable) {
+      pdfUnavailable = false
+      await route.fulfill({ status: 503 })
       return
     }
     await route.fulfill({ status: 200, contentType: 'application/pdf', body: syntheticPdf() })
@@ -133,14 +139,21 @@ test('learner explores approved sources, keeps curriculum separate from scope, f
   })
   await expect(page.getByRole('heading', { name: 'Chemistry Resource Book' })).toBeVisible()
 
-  const popupPromise = page.waitForEvent('popup')
   await page.getByRole('button', { name: 'Open PDF · p. 1' }).click()
-  const pdfPage = await popupPromise
-  await expect.poll(() => pdfPage.url()).toContain('#page=1')
-  await pdfPage.close()
+  const pdf = page.getByRole('dialog', { name: 'Chemistry Resource Book' })
+  await expect(pdf.getByRole('alert')).toHaveText('The PDF could not be opened.')
+  await pdf.getByRole('button', { name: 'Retry PDF' }).click()
+  await expect(pdf.getByRole('img', { name: 'Rendered PDF page 1' })).toBeVisible()
+  await expect(pdf.getByRole('link', { name: 'Open in browser' })).toHaveAttribute('href', /#page=1$/)
+  const rechecked = page.waitForResponse(response => response.url().endsWith('/pdf') && response.status() === 200,
+    { timeout: 10_000 })
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await rechecked
+  await expect(pdf.getByRole('img', { name: 'Rendered PDF page 1' })).toBeVisible()
 
   pdfRevoked = true
-  await page.getByRole('button', { name: 'Open PDF · p. 1' }).click()
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect(pdf).toHaveCount(0)
   await expect(page.getByRole('status')).toContainText('This approved PDF is no longer available')
   await expect(page.getByRole('region', { name: 'Topic results' })).toHaveCount(0)
 
@@ -156,4 +169,38 @@ test('learner explores approved sources, keeps curriculum separate from scope, f
   await page.goto(`${BASE_URL}/orgs/${ORG_SLUG}/dash/studytomy/syllabus-library`)
   await expect(page.getByText('This account cannot access the educator source library.')).toBeVisible()
   await expect(page.getByRole('button', { name: /approve/i })).toHaveCount(0)
+})
+
+test('learner explains the submitted question using a single approved source', async ({ page }) => {
+  const topicRequests: Record<string, unknown>[] = []
+  await page.route(`${API_URL}/studytomy/orgs/**/explore/curricula`, route => route.fulfill({ json: [curriculum] }))
+  await page.route(`${API_URL}/studytomy/orgs/**/explore/topics`, async route => {
+    const body = route.request().postDataJSON() as Record<string, unknown>
+    topicRequests.push(body)
+    const response = groundedResult()
+    await route.fulfill({ json: body.sources_only
+      ? { ...response, status: 'sources_found', explanation: null, answer_blocks: [] }
+      : response })
+  })
+
+  await page.goto(`${BASE_URL}/orgs/${ORG_SLUG}/explore`)
+  await page.getByRole('combobox', { name: 'Syllabus context' }).click()
+  await page.getByRole('option', { name: /Chemistry · Grade 12/ }).click()
+  await page.getByRole('combobox', { name: 'Search scope' }).click()
+  await page.getByRole('option', { name: 'Resources for this syllabus' }).click()
+  await page.getByLabel('Topic or question').fill('Explain electrolysis using the approved source')
+  await page.getByRole('checkbox', { name: /Use approved source images/ }).check()
+  await page.getByRole('button', { name: 'Explore topic' }).click()
+  const explain = page.getByRole('button', { name: 'Explain using this source' })
+  await expect(explain).toBeVisible()
+  expect(topicRequests.at(-1)).toMatchObject({ sources_only: true, include_visuals: false, source_version_uuids: [] })
+
+  await page.getByLabel('Topic or question').fill('This draft has not been submitted')
+  await explain.click()
+  await expect(page.getByRole('heading', { name: 'Source-grounded explanation' })).toBeVisible()
+  expect(topicRequests.at(-1)).toMatchObject({
+    query: 'Explain electrolysis using the approved source',
+    selected_curriculum_uuid: curriculum.uuid, search_scope: 'selected_syllabus',
+    sources_only: false, include_visuals: true, source_version_uuids: ['e2e-source-version'],
+  })
 })

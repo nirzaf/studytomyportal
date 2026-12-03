@@ -138,6 +138,9 @@ def startup_app(app: FastAPI) -> Callable:
 
         # Start Enterprise Edition Startup tasks if available
         run_ee_startup(app)
+        from src.services.ai.llm.provider import start_provider_pool
+
+        start_provider_pool()
 
     return start_app
 
@@ -198,6 +201,9 @@ def shutdown_app(app: FastAPI) -> Callable:
             except Exception:  # pragma: no cover - defensive shutdown
                 logger.exception("MCP session manager shutdown failed")
             _mcp_lifespan_stack = None
+        from src.services.ai.llm.provider import close_provider_pool
+
+        await close_provider_pool()
         await close_database(app)
 
     return close_app

@@ -53,6 +53,8 @@ from src.services.users.email_verification import (
 )
 from src.services.auth.session import advance_session_generation, issue_session_or_challenge
 from src.security.session_context import (
+    AMR_CLAIM,
+    AUTH_METHOD_API_TOKEN,
     AUTH_METHOD_GOOGLE,
     AUTH_METHOD_PASSWORD,
     SESSION_GENERATION_CLAIM,
@@ -1304,6 +1306,7 @@ async def magic_link_verify(
     responses={
         200: {"description": "Logout successful; auth cookies cleared."},
         401: {"description": "No authenticated session was found"},
+        403: {"description": "An API-token session cannot revoke account sessions."},
         503: {"description": "Durable session revocation could not be recorded."},
     },
 )
@@ -1334,6 +1337,12 @@ async def logout(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Not authenticated",
             headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    if payload and payload.get(AMR_CLAIM) == AUTH_METHOD_API_TOKEN:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="API-token sessions cannot revoke account sessions.",
         )
 
     # Revoke every session across devices before reporting logout success.

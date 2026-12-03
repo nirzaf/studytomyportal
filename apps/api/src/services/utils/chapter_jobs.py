@@ -29,6 +29,7 @@ from src.db.courses.courses import Course
 from src.db.organization_config import OrganizationConfig
 from src.db.organizations import Organization
 from src.services.ai import chapters as chap
+from src.services.courses.activities.caption_storage import ready_caption_path
 from src.services.courses.activities.video import _CAPTION_LANG_RE
 from src.services.courses.transfer.storage_utils import read_file_content
 
@@ -93,6 +94,7 @@ async def _resolve(activity_uuid: str) -> Optional[dict]:
             "org_id": a.org_id,
             "org_uuid": org.org_uuid,
             "course_uuid": course.course_uuid,
+            "filename": (a.content or {}).get("filename"),
             "captions": meta.get("captions") or {},
             "chapters": meta.get("chapters") or {},
         }
@@ -107,7 +109,8 @@ async def generate_activity_chapters(activity_uuid: str, *, force: bool = False)
     if not force and info["chapters"].get("status") == "ready":
         return True
     lang = pick_caption_language(info["captions"])
-    if not lang:
+    path = ready_caption_path(info["captions"], info.get("filename"), lang) if lang else None
+    if not path:
         logger.info("Chapters: no ready captions for %s", activity_uuid)
         return False
 
@@ -123,7 +126,7 @@ async def generate_activity_chapters(activity_uuid: str, *, force: bool = False)
     org_id = info["org_id"]
     key = (
         f"content/orgs/{info['org_uuid']}/courses/{info['course_uuid']}"
-        f"/activities/{activity_uuid}/video/captions/{lang}.vtt"
+        f"/activities/{activity_uuid}/video/{path}"
     )
     model_name = model_for_tier("fast")
     reserved = 0

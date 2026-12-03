@@ -29,12 +29,12 @@ BATCH_DELAY_SECONDS = 0.5
 MAX_RETRIES = 3
 
 
-def chunk_text(text: str) -> list[str]:
+def chunk_text(text: str, *, native_boundaries: bool = False) -> list[str]:
     """Split source text into bounded chunks for new embedding ingestions."""
-    return split_text(text, CHUNK_SIZE, CHUNK_OVERLAP)
+    return split_text(text, CHUNK_SIZE, CHUNK_OVERLAP, native_boundaries=native_boundaries)
 
 
-async def generate_embeddings(texts: list[str]) -> list[list[float]]:
+async def generate_embeddings(texts: list[str], *, local_only: bool = False) -> list[list[float]]:
     """
     Generate embeddings for a list of texts via the configured provider.
     Batches inputs and retries transient failures with exponential backoff. A
@@ -42,12 +42,13 @@ async def generate_embeddings(texts: list[str]) -> list[list[float]]:
     """
     all_embeddings: list[list[float]] = []
 
+    provider_options = {"local_only": True} if local_only else {}
     for i in range(0, len(texts), EMBEDDING_BATCH_SIZE):
         batch = texts[i:i + EMBEDDING_BATCH_SIZE]
 
         for attempt in range(MAX_RETRIES):
             try:
-                all_embeddings.extend(await embed_documents(batch))
+                all_embeddings.extend(await embed_documents(batch, **provider_options))
                 break
             except Exception as e:
                 if attempt == MAX_RETRIES - 1 or is_spend_cap_error(e):

@@ -1,12 +1,12 @@
-"""Read current learner mastery without exposing evidence or private answers."""
+"""Project learner mastery and scoped aggregates of reviewed response patterns."""
 
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Literal
 
 from fastapi import HTTPException, Request
-from pydantic import BaseModel, ValidationError
-from sqlalchemy import select
+from pydantic import BaseModel, Field, ValidationError
+from sqlalchemy import func, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.courses.activities import Activity
@@ -18,6 +18,7 @@ from src.db.studytomy.adaptive import (
     StudyConceptPrerequisite,
     StudyCurriculumRevision,
 )
+from src.db.studytomy.adaptive_evidence import StudyLearningEvidence
 from src.db.studytomy.family import StudyLearnerProfile
 from src.db.studytomy.governance import StudyPolicyKey
 from src.db.studytomy.privacy import StudyConsentPurpose
@@ -83,6 +84,67 @@ class MasteryPage(BaseModel):
     as_of: datetime
     concepts: list[MasteryRead]
     next_offset: int | None
+
+
+class ObservedError(BaseModel):
+    code: str
+    independent_count: int
+    assisted_count: int
+    unknown_count: int
+
+
+class StaffMasteryPage(MasteryPage):
+    observed_errors: dict[str, list[ObservedError]] = Field(
+        default_factory=dict, exclude_if=lambda value: not value,
+    )
+
+
+async def _observed_errors(
+    db: AsyncSession, org_id: int, learner_id: int, curriculum_id: int,
+    concept_uuids: list[str], watermark: int,
+) -> dict[str, list[ObservedError]]:
+    evidence = StudyLearningEvidence
+    journal = select(
+        StudyConcept.uuid.label("concept_uuid"),
+        evidence.misconception_code.label("code"),
+        evidence.independence,
+        evidence.outcome,
+        evidence.is_retraction,
+        func.row_number().over(
+            partition_by=evidence.logical_source_uuid,
+            order_by=evidence.result_revision.desc(),
+        ).label("revision_rank"),
+    ).join(StudyConcept, StudyConcept.id == evidence.concept_id).where(
+        evidence.org_id == org_id,
+        evidence.learner_profile_id == learner_id,
+        evidence.curriculum_revision_id == curriculum_id,
+        evidence.evidence_sequence <= watermark,
+        StudyConcept.uuid.in_(concept_uuids),
+    ).cte()
+    counts = select(
+        journal.c.concept_uuid, journal.c.code,
+        func.count().filter(journal.c.independence == "independent").label("independent_count"),
+        func.count().filter(journal.c.independence == "assisted").label("assisted_count"),
+        func.count().filter(journal.c.independence == "unknown").label("unknown_count"),
+        func.count().label("total"),
+    ).where(
+        journal.c.revision_rank == 1, journal.c.is_retraction.is_(False),
+        journal.c.outcome == "incorrect", journal.c.code.is_not(None),
+    ).group_by(journal.c.concept_uuid, journal.c.code).cte()
+    ranked = select(counts, func.row_number().over(
+        partition_by=counts.c.concept_uuid, order_by=(counts.c.total.desc(), counts.c.code),
+    ).label("code_rank")).cte()
+    rows = (await db.execute(
+        select(ranked).where(ranked.c.code_rank <= 5)
+        .order_by(ranked.c.concept_uuid, ranked.c.code_rank)
+    )).all()
+    patterns: dict[str, list[ObservedError]] = {}
+    for row in rows:
+        patterns.setdefault(row.concept_uuid, []).append(ObservedError(
+            code=row.code, independent_count=row.independent_count,
+            assisted_count=row.assisted_count, unknown_count=row.unknown_count,
+        ))
+    return patterns
 
 
 async def _read_policy(
@@ -417,7 +479,7 @@ async def read_staff_mastery(
     revision_uuid: str,
     offset: int,
     limit: int,
-) -> MasteryPage:
+) -> StaffMasteryPage:
     unavailable = HTTPException(404, "Learning record not found.")
     await lock_organization(db, org.id)
     if not await adaptive_enabled(db, org):
@@ -488,7 +550,12 @@ async def read_staff_mastery(
         now,
     ):
         raise unavailable
-    return await _mastery_page(db, org, profile, curriculum, now, offset, limit)
+    page = await _mastery_page(db, org, profile, curriculum, now, offset, limit)
+    patterns = await _observed_errors(
+        db, org.id, profile.id, curriculum.id,
+        [concept.concept_uuid for concept in page.concepts], page.evidence_watermark,
+    )
+    return StaffMasteryPage(**page.model_dump(), observed_errors=patterns)
 
 
 async def _mastery_page(

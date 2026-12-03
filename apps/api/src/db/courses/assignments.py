@@ -1,6 +1,6 @@
 import json
-from typing import Optional, Dict
-from pydantic import field_validator
+from typing import Annotated, Optional, Dict
+from pydantic import Field as PydanticField, field_validator
 from sqlalchemy import JSON, Column, ForeignKey, Index, UniqueConstraint
 from sqlmodel import Field, SQLModel
 from enum import Enum
@@ -350,6 +350,10 @@ class AssignmentTaskSubmissionUpdate(SQLModel):
     assignment_task_submission_uuid: Optional[str] = None
     task_submission: Optional[Dict] = Field(default=None, sa_column=Column(JSON))
     grade: Optional[int] = None
+    rubric_scores: Annotated[
+        dict[str, Annotated[int, PydanticField(strict=True, ge=0, le=10_000)]],
+        PydanticField(min_length=1, max_length=20),
+    ] | None = None
     task_submission_grade_feedback: Optional[str] = None
     manually_graded: Optional[bool] = None
     assignment_type: Optional[AssignmentTaskTypeEnum] = None
@@ -463,6 +467,7 @@ class AssignmentUserSubmissionRead(AssignmentUserSubmissionBase):
     """Model for reading an assignment user submission."""
 
     id: int
+    assignmentusersubmission_uuid: str
     creation_date: str
     update_date: str
 

@@ -2,6 +2,7 @@ import json
 import logging
 from uuid import UUID
 
+from anyio import CancelScope
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import StreamingResponse
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -29,6 +30,8 @@ from src.services.ai.schemas.ai import (
     StartActivityAIChatSession,
 )
 from src.services.ai.schemas.editor import (
+    CONTENT_START_MARKER,
+    CONTENT_END_MARKER,
     StartEditorAIChatSession,
     SendEditorAIChatMessage,
 )
@@ -148,6 +151,49 @@ async def api_ai_send_activity_chat_message(
     )
 
 
+def _refund_activity_credit(org_id: int | None) -> None:
+    if org_id is None:
+        return
+    from src.security.features_utils.usage import refund_ai_credit
+
+    try:
+        refund_ai_credit(org_id, 1)
+    except Exception:
+        logger.debug("AI credit refund failed", exc_info=True)
+
+
+class ActivityChatStream(StreamingResponse):
+    """Close the provider and settle the reservation through ASGI disconnects."""
+
+    def __init__(self, frames, *, org_id: int | None, **kwargs):
+        self.frames = frames
+        self.org_id = org_id
+        self.started = False
+        super().__init__(self._body(), **kwargs)
+
+    async def _body(self):
+        self.started = True
+        async for frame in self.frames:
+            yield frame
+
+    async def stream_response(self, send):
+        # Older ASGI versions run this method in a task separate from __call__.
+        # Close the iterator in the same task that advanced the provider.
+        try:
+            await super().stream_response(send)
+        finally:
+            with CancelScope(shield=True):
+                await self.body_iterator.aclose()
+                await self.frames.aclose()
+
+    async def __call__(self, scope, receive, send):
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            if not self.started:
+                _refund_activity_credit(self.org_id)
+
+
 async def activity_chat_event_generator(
     stream_generator,
     aichat_uuid: str,
@@ -166,49 +212,46 @@ async def activity_chat_event_generator(
     disconnect, cancellation) we refund one credit so a flaky connection
     doesn't silently drain the org's quota.
     """
-    import asyncio
-    from src.security.features_utils.usage import refund_ai_credit
-
     full_response = ""
+    history_saved = False
     stream_failed = False
+
+    def save_turn():
+        save_message_to_history(
+            aichat_uuid, user_message, full_response,
+            user_id=user_id, course_uuid=course_uuid, org_id=org_id,
+        )
+
     try:
-        # Send start event immediately so frontend knows we're ready
         yield f"data: {json.dumps({'type': 'start', 'aichat_uuid': aichat_uuid})}\n\n"
 
         async for chunk in stream_generator:
             full_response += chunk
             yield f"data: {json.dumps({'type': 'chunk', 'content': chunk})}\n\n"
 
-        # Save the message exchange to history (and who owns the session)
-        save_message_to_history(
-            aichat_uuid, user_message, full_response,
-            user_id=user_id, course_uuid=course_uuid, org_id=org_id,
-        )
-        await track_ai_message(
-            org_id, user_id, "activity_chat", ai_model,
-            course_uuid=course_uuid, activity_uuid=activity_uuid,
-        )
+        if full_response:
+            save_turn()
+            history_saved = True
+            try:
+                await track_ai_message(
+                    org_id, user_id, "activity_chat", ai_model,
+                    course_uuid=course_uuid, activity_uuid=activity_uuid,
+                )
+            except Exception:
+                logger.debug("Activity chat analytics failed", exc_info=True)
 
-        # Send done event immediately (without waiting for follow-ups)
         yield f"data: {json.dumps({'type': 'done', 'aichat_uuid': aichat_uuid, 'activity_uuid': activity_uuid})}\n\n"
 
-        # Generate follow-up suggestions and send as separate event
-        follow_ups = await generate_follow_up_suggestions(
-            full_response,
-            ai_friendly_text[:1000],
-            ai_model,
-            user_message
-        )
+        if full_response:
+            follow_ups = await generate_follow_up_suggestions(
+                full_response, ai_friendly_text[:1000], ai_model, user_message
+            )
+            if follow_ups:
+                yield f"data: {json.dumps({'type': 'follow_ups', 'follow_up_suggestions': follow_ups})}\n\n"
 
-        if follow_ups:
-            yield f"data: {json.dumps({'type': 'follow_ups', 'follow_up_suggestions': follow_ups})}\n\n"
-
-    except asyncio.CancelledError:
-        # Client disconnect / server shutdown. Do NOT force a refund here: if
-        # the model already produced output the credit was legitimately spent.
-        # The finally block still refunds when nothing was produced
-        # (full_response empty), so a disconnect *after* a full response can't
-        # be abused to get free AI. Re-raise so Starlette observes the cancel.
+    except (asyncio.CancelledError, GeneratorExit):
+        if full_response and not history_saved and not stream_failed:
+            save_turn()
         raise
     except AINotConfiguredError:
         stream_failed = True
@@ -220,12 +263,13 @@ async def activity_chat_event_generator(
         message = ai_error_message(e, "An internal error occurred while processing the AI chat request.")
         yield f"data: {json.dumps({'type': 'error', 'message': message})}\n\n"
     finally:
-        # Refund credit if the model produced nothing useful.
-        if org_id is not None and (stream_failed or not full_response):
+        if not full_response or (stream_failed and not history_saved):
+            _refund_activity_credit(org_id)
+        with CancelScope(shield=True):
             try:
-                refund_ai_credit(org_id, 1)
+                await stream_generator.aclose()
             except Exception:
-                logger.debug("AI credit refund failed", exc_info=True)
+                logger.debug("Could not close activity chat provider stream", exc_info=True)
 
 
 @router.post(
@@ -265,7 +309,7 @@ async def api_ai_start_activity_chat_session_stream(
         context["ai_model"],
     )
 
-    return StreamingResponse(
+    response = ActivityChatStream(
         activity_chat_event_generator(
             stream,
             context["chat_session"]["aichat_uuid"],
@@ -277,6 +321,7 @@ async def api_ai_start_activity_chat_session_stream(
             user_id=resolve_acting_user_id(current_user),
             course_uuid=getattr(context.get("course", None), "course_uuid", None),
         ),
+        org_id=getattr(context.get("course", None), "org_id", None),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",
@@ -284,6 +329,9 @@ async def api_ai_start_activity_chat_session_stream(
             "X-Accel-Buffering": "no",
         }
     )
+    # The prepared SSE body uses no request database session.
+    await db_session.close()
+    return response
 
 
 @router.post(
@@ -323,7 +371,7 @@ async def api_ai_send_activity_chat_message_stream(
         context["ai_model"],
     )
 
-    return StreamingResponse(
+    response = ActivityChatStream(
         activity_chat_event_generator(
             stream,
             context["chat_session"]["aichat_uuid"],
@@ -335,6 +383,7 @@ async def api_ai_send_activity_chat_message_stream(
             user_id=resolve_acting_user_id(current_user),
             course_uuid=getattr(context.get("course", None), "course_uuid", None),
         ),
+        org_id=getattr(context.get("course", None), "org_id", None),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",
@@ -342,15 +391,14 @@ async def api_ai_send_activity_chat_message_stream(
             "X-Accel-Buffering": "no",
         }
     )
+    # The prepared SSE body uses no request database session.
+    await db_session.close()
+    return response
 
 
 # ============================================================================
 # Editor AI Endpoints
 # ============================================================================
-
-# Content modification markers
-CONTENT_START_MARKER = "<<<CONTENT>>>"
-CONTENT_END_MARKER = "<<<END_CONTENT>>>"
 
 import asyncio  # noqa: E402
 from src.security.features_utils.usage import refund_ai_credit  # noqa: E402
@@ -552,7 +600,7 @@ async def api_editor_ai_start_chat_session_stream(
         context["ai_model"],
     )
 
-    return StreamingResponse(
+    response = StreamingResponse(
         editor_chat_event_generator(
             stream,
             context["chat_session"]["aichat_uuid"],
@@ -570,6 +618,9 @@ async def api_editor_ai_start_chat_session_stream(
             "X-Accel-Buffering": "no",
         }
     )
+    # The prepared SSE body uses no request database session.
+    await db_session.close()
+    return response
 
 
 @router.post(
@@ -609,7 +660,7 @@ async def api_editor_ai_send_message_stream(
         context["ai_model"],
     )
 
-    return StreamingResponse(
+    response = StreamingResponse(
         editor_chat_event_generator(
             stream,
             context["chat_session"]["aichat_uuid"],
@@ -627,3 +678,6 @@ async def api_editor_ai_send_message_stream(
             "X-Accel-Buffering": "no",
         }
     )
+    # The prepared SSE body uses no request database session.
+    await db_session.close()
+    return response

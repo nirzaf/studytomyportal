@@ -176,37 +176,34 @@ ADVERSARIAL = {
 }
 
 
-def _convert_time(text: str) -> float:
-    """Best of five runs with GC paused, so a busy machine adds less noise.
-
-    The suite runs in parallel, so a worker can lose the CPU for a run; one
-    clean run out of five is enough to see the real growth rate.
-    """
-    best = float("inf")
+def _convert_time(text: str) -> tuple[float, float]:
+    """Return the best parser CPU time and elapsed time from five runs."""
+    cpu = elapsed = float("inf")
+    gc_was_enabled = gc.isenabled()
     gc.disable()
     try:
         for _ in range(5):
-            start = time.perf_counter()
+            started = time.perf_counter()
+            cpu_started = time.thread_time()
             doc_to_markdown(markdown_to_doc(text))
-            best = min(best, time.perf_counter() - start)
+            cpu = min(cpu, time.thread_time() - cpu_started)
+            elapsed = min(elapsed, time.perf_counter() - started)
     finally:
-        gc.enable()
-    return best
+        if gc_was_enabled:
+            gc.enable()
+    return cpu, elapsed
 
 
 @pytest.mark.parametrize("name", list(ADVERSARIAL))
 def test_linear_time(name):
     text = ADVERSARIAL[name][: md.MAX_CHARS]
-    full = _convert_time(text)
-    quarter = _convert_time(text[: len(text) // 4])
-    # Growth, not wall clock, so a loaded CI runner does not fail it: four
-    # times the input may take about four times as long, never sixteen
-    # (quadratic). The old converter took about 23 s on the backtick case.
-    # The floor covers inputs whose quarter is microseconds: a truncated
-    # fence loses its closing backtick and takes a shortcut, so the ratio
-    # alone means nothing there, and a CI runner needs ~60ms for the full one.
-    assert full < 8 * quarter + 0.25, f"{name}: {quarter:.3f}s for a quarter, {full:.3f}s for all"
-    assert full < 10, f"{name}: {full:.2f}s"
+    full, elapsed = _convert_time(text)
+    quarter, _ = _convert_time(text[: len(text) // 4])
+    # Measure parser growth without counting time a parallel worker spends
+    # waiting for CPU. The truncated fence can take a shortcut, so retain the
+    # fixed allowance as well as the growth bound. Keep the elapsed ceiling.
+    assert full < 8 * quarter + 0.25, f"{name}: {quarter:.3f}s CPU for a quarter, {full:.3f}s CPU for all"
+    assert elapsed < 10, f"{name}: {elapsed:.2f}s elapsed"
 
 
 def test_round_trip():
@@ -297,3 +294,35 @@ def test_media_fence_errors(body, error):
     with pytest.raises(HTTPException) as e:
         md.convert(f"```image\n{body}\n```", media=True)
     assert error in e.value.detail and "line 1" in e.value.detail
+
+
+def test_explicit_inline_formula_round_trips_without_changing_dollar_text():
+    from src.services.ai.rag.sources.dynamic import extract_text_from_prosemirror
+    from src.services.ai.tools.markdown import doc_to_markdown
+
+    text = r"Energy is \(E=mc^2\), and the book costs $5."
+    doc = markdown_to_doc(text)
+    assert d.strict_problems(doc) == []
+    assert doc["content"][0]["content"][1] == {"type": "inlineMath", "attrs": {"latex": "E=mc^2"}}
+    assert markdown_to_doc(doc_to_markdown(doc)) == doc
+    assert "E=mc^2" in extract_text_from_prosemirror(doc)
+
+
+def test_chart_round_trips_and_rejects_misaligned_values():
+    from src.services.ai.rag.sources.dynamic import extract_text_from_prosemirror
+    from src.services.ai.tools.markdown import doc_to_markdown
+
+    source = (
+        'Observed growth\n\n```chart\n'
+        '{"type":"line","title":"Plant height (cm)","data":{"labels":["Day 1","Day 2"],'
+        '"series":[{"name":"Tray A","values":[1.25,2.75]}]}}\n```'
+    )
+    doc = markdown_to_doc(source)
+    assert d.strict_problems(doc) == []
+    assert doc["content"][1]["type"] == "chart"
+    assert markdown_to_doc(doc_to_markdown(doc)) == doc
+    text = extract_text_from_prosemirror(doc)
+    assert "Plant height (cm)" in text and "Day 2 | 2.75" in text
+    broken = source.replace("[1.25,2.75]", "[1.25]")
+    with pytest.raises(HTTPException, match="one value per label"):
+        markdown_to_doc(broken)

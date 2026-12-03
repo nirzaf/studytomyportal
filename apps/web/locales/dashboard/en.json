@@ -1,0 +1,2527 @@
+{
+  "dashboard": {
+    "users": {
+      "settings": {
+        "tabs": {
+          "users": "Users",
+          "usergroups": "UserGroups",
+          "roles": "Roles",
+          "signups": "Signups & Invite Codes",
+          "add": "Invite Members",
+          "audit_logs": "Audit Logs",
+          "analytics": "Analytics",
+          "sign_in": "Sign-in",
+          "two_factor": "Two-factor"
+        },
+        "pages": {
+          "users": {
+            "title": "Users",
+            "subtitle": "Manage your organization users, assign roles and permissions"
+          },
+          "analytics": {
+            "title": "Student Analytics",
+            "subtitle": "A complete, exportable record of each student's learning activity"
+          },
+          "signups": {
+            "title": "Signups & Invite Codes",
+            "subtitle": "Choose from where users can join your organization"
+          },
+          "add": {
+            "title": "Invite Members",
+            "subtitle": "Invite members to join your organization"
+          },
+          "usergroups": {
+            "title": "UserGroups",
+            "subtitle": "Create and manage user groups"
+          },
+          "roles": {
+            "title": "Roles",
+            "subtitle": "Create and manage roles with specific permissions"
+          },
+          "audit_logs": {
+            "title": "Audit Logs",
+            "subtitle": "Track and monitor all activities within your organization"
+          },
+          "two_factor": {
+            "title": "Two-factor",
+            "subtitle": "Require two-factor authentication for members of this organization"
+          },
+          "sign_in": {
+            "title": "Sign-in",
+            "subtitle": "Choose how members are allowed to sign in to this organization"
+          }
+        },
+        "mobile": {
+          "title": "Desktop Only",
+          "message1": "This page is only accessible from a desktop device.",
+          "message2": "Please switch to a desktop to view and manage user settings."
+        }
+      },
+      "analytics": {
+        "button": "Analytics",
+        "view_analytics": "View student analytics",
+        "open_full_page": "Open full analytics page",
+        "compare": "Compare analytics",
+        "compare_students": "Compare students",
+        "export": "Export",
+        "export_selected": "Export analytics ({{count}})",
+        "exporting": "Exporting…",
+        "failed_load": "Failed to load the student dossier.",
+        "back_to_students": "Back to students",
+        "no_behavioral": "No behavioral data (analytics may be unconfigured for this window).",
+        "ranges": {
+          "d30": "30 days",
+          "d90": "90 days",
+          "y1": "1 year"
+        },
+        "kpi": {
+          "courses": "Courses",
+          "completed": "{{count}} completed",
+          "avg_progress": "Avg progress",
+          "time_spent": "Time spent",
+          "assignments": "Assignments",
+          "avg_grade": "avg {{grade}}",
+          "certificates": "Certificates",
+          "connections": "Connections",
+          "last": "last {{date}}"
+        },
+        "tabs": {
+          "connections": "Connections",
+          "courses": "Courses",
+          "assignments": "Assignments",
+          "code": "Code",
+          "community": "Community",
+          "certificates": "Certificates",
+          "behavior": "Behavior"
+        },
+        "identity": {
+          "verified": "Verified",
+          "unverified": "Unverified",
+          "via": "via {{method}}"
+        },
+        "connections": {
+          "title": "Connections",
+          "empty": "No recorded connections yet.",
+          "device": "Device",
+          "raw_agent": "Raw user agent",
+          "unknown_device": "Unknown device"
+        },
+        "courses": {
+          "title": "Course progress",
+          "empty": "Not enrolled in any course.",
+          "activities": "{{done}}/{{total}} activities",
+          "enrolled": "Enrolled {{date}}"
+        },
+        "assignments": {
+          "title": "Assignments",
+          "empty": "No assignment submissions.",
+          "attempt": "attempt {{number}}",
+          "feedback": "Feedback:",
+          "tasks": "{{done}}/{{total}} tasks submitted",
+          "no_tasks": "This assignment has no tasks."
+        },
+        "code": {
+          "title": "Code exercises",
+          "empty": "No code submissions.",
+          "activity": "Activity",
+          "result": "Result",
+          "tests": "Tests",
+          "time": "Time",
+          "when": "When",
+          "passed": "Passed",
+          "failed": "Failed",
+          "language": "Language",
+          "course": "Course",
+          "untitled_activity": "Untitled activity"
+        },
+        "community": {
+          "title": "Community participation",
+          "empty": "No community activity.",
+          "discussions": "Discussions",
+          "comments": "Comments",
+          "in_discussion": "In \"{{title}}\"",
+          "community": "Community"
+        },
+        "certificates": {
+          "title": "Certificates earned",
+          "empty": "No certificates earned.",
+          "credential_id": "Credential ID"
+        },
+        "behavior": {
+          "title": "Behavioral analytics",
+          "time_by_course": "Time spent by course",
+          "searches": "Searches",
+          "views": "Page & content views",
+          "untitled_course": "Untitled course"
+        },
+        "status": {
+          "completed": "completed",
+          "in_progress": "in progress",
+          "paused": "paused",
+          "cancelled": "cancelled",
+          "graded": "graded",
+          "submitted": "submitted",
+          "pending": "pending",
+          "late": "late",
+          "not_submitted": "not submitted"
+        },
+        "comparison": {
+          "student": "Student",
+          "enrolled": "Enrolled",
+          "completed": "Completed",
+          "certificates": "Certificates",
+          "last_connection": "Last connection",
+          "view": "View"
+        },
+        "export_include_raw": "Include raw submission data",
+        "answer": {
+          "question": "Question",
+          "answered": "Answered",
+          "expected": "Expected answer",
+          "no_answer": "No answer given",
+          "correct": "Correct",
+          "incorrect": "Wrong",
+          "correct_answer": "Correct answer",
+          "not_graded": "Not auto-graded",
+          "score": "{{correct}}/{{total}} correct",
+          "explanation": "Explanation",
+          "raw_note": "Custom task (shown as raw fields)",
+          "not_submitted": "Not submitted",
+          "manual": "manually graded",
+          "source_code": "Submitted code",
+          "test_cases": "Test cases",
+          "hidden_test": "Hidden test {{number}}",
+          "test_passed": "Passed",
+          "test_failed": "Failed",
+          "actual": "Output",
+          "download_file": "Download file"
+        },
+        "task_types": {
+          "QUIZ": "Quiz",
+          "FORM": "Fill in the blanks",
+          "SHORT_ANSWER": "Short answer",
+          "NUMBER_ANSWER": "Numeric answer",
+          "FILE_SUBMISSION": "File upload",
+          "CODE": "Code exercise",
+          "CUSTOM": "Custom task",
+          "OTHER": "Other"
+        },
+        "pdf": {
+          "title": "Student Audit Report",
+          "generated": "Generated {{date}}",
+          "internal_note": "Contains teacher answer keys (internal use only).",
+          "summary": "Summary",
+          "courses_enrolled": "Courses enrolled: {{enrolled}} ({{completed}} completed)",
+          "average_progress": "Average progress: {{pct}}%",
+          "assignments_submitted": "Assignments submitted: {{count}}",
+          "assignments_submitted_with_grade": "Assignments submitted: {{count}}, average grade {{grade}}%",
+          "certificates_earned": "Certificates earned: {{count}}",
+          "connections_recorded": "Connections recorded: {{count}}, last {{date}}",
+          "account_security": "Account & security",
+          "email_verified": "Email verified: {{value}}   Signup method: {{method}}",
+          "yes": "yes",
+          "no": "no",
+          "not_available": "n/a",
+          "last_login": "Last login: {{date}}   IP: {{ip}}",
+          "connections": "Connections",
+          "none_recorded": "None recorded.",
+          "course_progress": "Course progress",
+          "untitled_course": "Untitled course",
+          "course_line": "{{name}}: {{pct}}% ({{done}}/{{total}}), {{status}}",
+          "no_enrollments": "No enrollments.",
+          "assignments": "Assignments",
+          "assignment_line": "{{title}}: {{grade}}{{points}}, {{status}}, attempt {{attempt}}",
+          "course_label": "Course: {{name}}",
+          "not_submitted": "not submitted",
+          "task_line": "Task {{index}} ({{type}}{{title}}): {{points}}{{manual}}",
+          "manually_graded": ", manually graded",
+          "code_tests_passed": "{{language}}: {{passed}}/{{total}} tests passed",
+          "code_default_language": "Code",
+          "question": "Q: {{text}}",
+          "answer": "A: {{text}}{{verdict}}",
+          "no_answer": "(no answer)",
+          "verdict_correct": "[Correct]",
+          "verdict_wrong": "[Wrong]",
+          "expected": "Expected: {{text}}",
+          "answers_omitted": "({{count}} more answers omitted; see the CSV or JSON export)",
+          "no_submissions": "No submissions.",
+          "code_exercises": "Code exercises",
+          "untitled_activity": "Untitled activity",
+          "code_line": "{{activity}}{{course}}: {{language}}, {{result}}, {{tests}} tests, {{date}}",
+          "passed": "Passed",
+          "failed": "Failed",
+          "none": "None.",
+          "community": "Community",
+          "discussion_line": "Discussion: {{title}} ({{date}})",
+          "comment_line": "Comment in \"{{title}}\": {{text}}",
+          "untitled": "untitled",
+          "no_community_activity": "No community activity.",
+          "certificates": "Certificates",
+          "credential_id": "Credential ID {{id}}",
+          "behavior": "Behavior",
+          "total_time": "Total time on activities: {{duration}}",
+          "searches": "Searches: {{list}}"
+        },
+        "not_available": "n/a"
+      },
+      "active_users": {
+        "title": "Active users",
+        "subtitle": "Manage your organization users, assign roles and permissions",
+        "search_placeholder": "Search users...",
+        "no_results": "No users found matching your search",
+        "no_users": "No users in this organization yet",
+        "table": {
+          "user": "User",
+          "groups": "Groups",
+          "role": "Role",
+          "actions": "Actions",
+          "joined": "Joined",
+          "status": "Status",
+          "not_available": "n/a",
+          "email_verified": "Email verified",
+          "email_not_verified": "Email not verified",
+          "signup_email": "Email",
+          "signup_google": "Google",
+          "last_login": "Last login: {{date}}",
+          "active_days": "Active · {{count}}d",
+          "inactive_days": "Inactive · {{count}}d",
+          "visit_days_tooltip_one": "Seen on {{count}} day this month",
+          "visit_days_tooltip_other": "Seen on {{count}} days this month",
+          "visit_days_tooltip_active_one": "Seen on {{count}} day this month (counts as an active user)",
+          "visit_days_tooltip_active_other": "Seen on {{count}} days this month (counts as an active user)"
+        },
+        "actions": {
+          "edit_role": "Edit Role",
+          "remove_from_org": "Remove from organization",
+          "removing": "Removing...",
+          "remove_success": "Removed user from org",
+          "remove_error": "Error removing user",
+          "updating_role": "Updating role...",
+          "role_update_success": "Role updated successfully",
+          "role_update_error": "Error updating role",
+          "export_csv": "Export users (CSV)",
+          "batch_removing_one": "Removing {{count}} user...",
+          "batch_removing_other": "Removing {{count}} users...",
+          "batch_remove_success_one": "{{count}} user removed successfully",
+          "batch_remove_success_other": "{{count}} users removed successfully",
+          "batch_remove_error": "Error removing users",
+          "exporting": "Exporting users...",
+          "export_success": "Users exported successfully",
+          "export_error": "Failed to export users",
+          "export": "Export"
+        },
+        "pagination": {
+          "showing": "Showing {{start}}-{{end}} of {{total}}",
+          "page": "Page {{current}} of {{total}}",
+          "previous": "Previous page",
+          "next": "Next page"
+        },
+        "modals": {
+          "update_role": {
+            "title": "Update Role",
+            "description": "Update @{{username}}'s role"
+          },
+          "remove_user": {
+            "title": "Delete {{username}} ?",
+            "message": "Are you sure you want remove this user from the organization?",
+            "button": "Remove User"
+          }
+        },
+        "beyond_included": "{{count}} beyond your plan",
+        "beyond_included_tooltip": "These members are past the number your plan includes. Only the ones active this month are counted. See billing for details.",
+        "filters": {
+          "title": "Filters",
+          "all_roles": "All roles",
+          "all_statuses": "All statuses",
+          "all_groups": "All groups",
+          "clear_filters": "Clear filters",
+          "clear_all_filters": "Clear all filters"
+        },
+        "selection": {
+          "selected_one": "{{count}} user selected",
+          "selected_other": "{{count}} users selected",
+          "clear": "Clear selection",
+          "remove_button_one": "Remove {{count}} user",
+          "remove_button_other": "Remove {{count}} users",
+          "remove_message_one": "Are you sure you want to remove {{count}} user from the organization? This action cannot be undone.",
+          "remove_message_other": "Are you sure you want to remove {{count}} users from the organization? This action cannot be undone.",
+          "remove_title": "Remove selected users",
+          "remove_selected": "Remove selected"
+        }
+      },
+      "signups": {
+        "title": "Join method",
+        "subtitle": "Choose how users can join your organization",
+        "open": {
+          "title": "Open",
+          "description": "Users can join freely from the signup page",
+          "active": "Active",
+          "change_to": "Change to open",
+          "confirmation_message": "Are you sure you want to change the signup mechanism to open ? This will allow users to join your organization freely.",
+          "confirmation_title": "Change to open ?"
+        },
+        "closed": {
+          "title": "Closed",
+          "description": "Users can join only by invitation",
+          "active": "Active",
+          "change_to": "Change to closed",
+          "confirmation_message": "Are you sure you want to change the signup mechanism to closed ? This will allow users to join your organization only by invitation.",
+          "confirmation_title": "Change to closed ?"
+        },
+        "invite_codes": {
+          "title": "Invite codes",
+          "subtitle": "Invite codes can be copied and used to join your organization",
+          "table": {
+            "code": "Code",
+            "signup_link": "Signup link",
+            "type": "Type",
+            "expiration_date": "Expiration date",
+            "actions": "Actions"
+          },
+          "types": {
+            "linked_to_usergroup": "Linked to a UserGroup",
+            "normal": "Normal"
+          },
+          "actions": {
+            "delete_code": "Delete code",
+            "delete_confirmation_title": "Delete code ?",
+            "delete_confirmation_message": "Are you sure you want remove this invite code ?",
+            "generate": "Generate invite code",
+            "generate_title": "Generate Invite Code",
+            "generate_description": "Generate a new invite code for your organization"
+          },
+          "toasts": {
+            "deleting": "Deleting...",
+            "delete_success": "Deleted invite code",
+            "delete_error": "Error deleting",
+            "changing_method": "Changing join method...",
+            "change_success": "Changed join method to {{method}}",
+            "change_error": "Error changing join method"
+          }
+        },
+        "generate_modal": {
+          "linked_title": "Invite Code linked to a UserGroup",
+          "linked_description": "On Signup, Users will be automatically linked to a UserGroup of your choice",
+          "normal_title": "Normal Invite Code",
+          "normal_description": "On Signup, User will not be linked to any UserGroup",
+          "generate_button": "Generate",
+          "no_usergroups": "No UserGroups available",
+          "create_usergroup_link": "Create a UserGroup",
+          "toasts": {
+            "error": "Error {{status}}: {{detail}}"
+          }
+        }
+      },
+      "invite_members": {
+        "title": "Invite users to your Organization",
+        "subtitle": "Send invite via email, separated by comma",
+        "email_placeholder": "Example : spike.spiegel@bepop.space, michael.scott@dundermifflin.com",
+        "invite_code_label": "Invite Code",
+        "invite_code_tooltip": "Optionally attach an invite code that you generated from the signup access page",
+        "no_invite_code": "None",
+        "send_button": "Send invites via email",
+        "results": {
+          "summary_title": "Results",
+          "sent_count": "{{count}} sent",
+          "failed_count": "{{count}} failed",
+          "skipped_count": "{{count}} already invited",
+          "status": {
+            "sent": "Sent",
+            "email_failed": "Failed",
+            "already_invited": "Already invited"
+          }
+        },
+        "invited_users": {
+          "title": "Invited Users",
+          "subtitle": "Users who have been invited to join your organization",
+          "search_placeholder": "Search by email...",
+          "no_results": "No invitations found matching your search",
+          "no_invites": "No pending invitations",
+          "table": {
+            "email": "Email",
+            "signup_status": "Signup Status",
+            "email_sent": "Email sent",
+            "actions": "Actions"
+          },
+          "status": {
+            "pending": "Pending",
+            "signed": "Signed up"
+          },
+          "email_status": {
+            "sent": "Sent",
+            "no": "Not sent"
+          },
+          "removing": "Removing invitation...",
+          "remove_success": "Invitation removed",
+          "remove_error": "Error removing invitation",
+          "remove_button": "Remove",
+          "remove_title": "Remove invitation",
+          "remove_message": "Are you sure you want to remove the invitation for {{email}}?"
+        },
+        "toasts": {
+          "sending": "Sending invites...",
+          "success": "Invites sent successfully",
+          "partial": "{{sent}} sent, {{failed}} failed",
+          "error": "Error sending invites"
+        },
+        "send_failed": "Failed to send invites"
+      },
+      "usergroups": {
+        "title": "Manage UserGroups & Users",
+        "subtitle": "UserGroups are a way to group users together to manage their access to the resources (Courses) in your organization.",
+        "search_placeholder": "Search groups...",
+        "no_results": "No groups found matching your search",
+        "no_groups": "No user groups yet",
+        "count": {
+          "singular": "group",
+          "plural": "groups"
+        },
+        "member_count": {
+          "singular": "member",
+          "plural": "members"
+        },
+        "table": {
+          "usergroup": "UserGroup",
+          "description": "Description",
+          "manage_users": "Manage Users",
+          "actions": "Actions"
+        },
+        "actions": {
+          "manage_users": "Manage Users",
+          "edit": "Edit",
+          "delete": "Delete",
+          "create": "Create a UserGroup"
+        },
+        "modals": {
+          "manage_users": {
+            "title": "Manage UserGroup Users",
+            "description": "Manage the users in this UserGroup",
+            "search_placeholder": "Search users by name or username...",
+            "no_results": "No users found matching your search",
+            "no_users": "No users in this organization yet",
+            "tabs": {
+              "all": "All Users",
+              "in_group": "In Group",
+              "not_in_group": "Not in Group"
+            },
+            "selection": {
+              "count": "{{count}} users selected",
+              "clear": "Clear",
+              "add_selected": "Add {{count}} to Group",
+              "remove_selected": "Remove {{count}} from Group",
+              "select_all_visible": "Select all visible"
+            },
+            "status": {
+              "in_group": "In Group",
+              "not_in_group": "Not in Group",
+              "linked": "Linked",
+              "not_linked": "Not linked"
+            },
+            "pagination": {
+              "showing": "Showing {{start}}-{{end}} of {{total}}",
+              "page": "Page {{current}} of {{total}}"
+            },
+            "table": {
+              "user": "User",
+              "linked": "Linked",
+              "actions": "Actions"
+            },
+            "actions": {
+              "link": "Link",
+              "unlink": "Unlink"
+            },
+            "toasts": {
+              "link_success": "User linked successfully",
+              "unlink_success": "User unlinked successfully",
+              "bulk_adding": "Adding users to group...",
+              "bulk_add_success": "Successfully added {{count}} users to group",
+              "bulk_removing": "Removing users from group...",
+              "bulk_remove_success": "Successfully removed {{count}} users from group",
+              "bulk_error": "An error occurred during the operation",
+              "error": "Error {{status}}: {{detail}}"
+            }
+          },
+          "create": {
+            "title": "Create a UserGroup",
+            "description": "Create a new UserGroup to manage users",
+            "form": {
+              "name": "Name",
+              "name_required": "Name is Required",
+              "description": "Description",
+              "submit": "Create a UserGroup",
+              "loading": "Loading..."
+            },
+            "toasts": {
+              "creating": "Creating...",
+              "success": "Created new usergroup",
+              "error": "Couldn't create new usergroup"
+            }
+          },
+          "edit": {
+            "title": "Edit UserGroup",
+            "form": {
+              "name": "Name",
+              "name_required": "Name is Required",
+              "description": "Description",
+              "submit": "Save UserGroup",
+              "loading": "Loading..."
+            },
+            "toasts": {
+              "success": "UserGroup saved successfully",
+              "error": "Error saving UserGroup, please retry later."
+            }
+          },
+          "delete": {
+            "title": "Delete UserGroup ?",
+            "message": "Access to all resources will be removed for all users in this UserGroup. Are you sure you want to delete this UserGroup ?",
+            "button": "Delete UserGroup"
+          }
+        },
+        "toasts": {
+          "deleting": "Deleting...",
+          "delete_success": "Deleted usergroup",
+          "delete_error": "Error deleting usergroup"
+        }
+      },
+      "roles": {
+        "title": "Manage Roles & Permissions",
+        "subtitle": "Roles define what users can do within your organization. Create custom roles with specific permissions for different user types.",
+        "table": {
+          "role_name": "Role Name",
+          "description": "Description",
+          "permissions": "Permissions",
+          "actions": "Actions"
+        },
+        "no_description": "No description",
+        "no_permissions": "No permissions",
+        "permissions_count": "{{count}} permissions",
+        "system_wide": "System-wide",
+        "actions": {
+          "edit": "Edit",
+          "delete": "Delete",
+          "create": "Create a Role",
+          "view_rights": "View Rights"
+        },
+        "modals": {
+          "create": {
+            "title": "Create a Role",
+            "description": "Create a new role with specific permissions",
+            "form": {
+              "role_name": "Role Name",
+              "role_name_placeholder": "e.g., Course Manager",
+              "description": "Description",
+              "description_placeholder": "Describe what this role can do...",
+              "permissions": "Permissions",
+              "select_all": "Select All",
+              "deselect_all": "Deselect All",
+              "select": "Select",
+              "deselect": "Deselect",
+              "submit": "Create Role",
+              "loading": "Creating..."
+            },
+            "validation": {
+              "name_required": "Required",
+              "name_min_length": "Name must be at least 2 characters",
+              "description_required": "Required",
+              "description_min_length": "Description must be at least 10 characters"
+            },
+            "toasts": {
+              "success": "Created new role",
+              "error": "Couldn't create new role"
+            },
+            "presets": {
+              "title": "Predefined Rights",
+              "admin": {
+                "name": "Admin",
+                "description": "Full platform control with all permissions"
+              },
+              "maintainer": {
+                "name": "Maintainer",
+                "description": "Can manage courses, chapters, and activities"
+              },
+              "instructor": {
+                "name": "Instructor",
+                "description": "Can create and manage their own courses"
+              },
+              "viewer": {
+                "name": "Viewer",
+                "description": "Read-only access to courses and content"
+              },
+              "content_creator": {
+                "name": "Content Creator",
+                "description": "Can create and edit content but not manage users"
+              },
+              "user_manager": {
+                "name": "User Manager",
+                "description": "Can manage users and user groups"
+              },
+              "moderator": {
+                "name": "Moderator",
+                "description": "Can moderate content and manage activities"
+              },
+              "analyst": {
+                "name": "Analyst",
+                "description": "Read-only access with analytics capabilities"
+              },
+              "guest": {
+                "name": "Guest",
+                "description": "Limited access for external users"
+              }
+            },
+            "permissions": {
+              "title": "Permissions",
+              "sections": {
+                "courses": "Courses",
+                "users": "Users",
+                "usergroups": "User Groups",
+                "organizations": "Organizations",
+                "coursechapters": "Course Chapters",
+                "activities": "Activities",
+                "roles": "Roles",
+                "dashboard": "Dashboard",
+                "folders": "Folders",
+                "media": "Media"
+              },
+              "actions": {
+                "create": "create",
+                "read": "read",
+                "read_own": "read own",
+                "update": "update",
+                "update_own": "update own",
+                "delete": "delete",
+                "delete_own": "delete own",
+                "access": "access"
+              },
+              "select_all": "Select All",
+              "deselect_all": "Deselect All",
+              "select": "Select",
+              "deselect": "Deselect"
+            }
+          },
+          "edit": {
+            "title": "Edit Role",
+            "description": "Edit the role permissions and details",
+            "form": {
+              "role_name": "Role Name",
+              "description": "Description",
+              "permissions": "Permissions",
+              "select_all": "Select All",
+              "deselect_all": "Deselect All",
+              "select": "Select",
+              "deselect": "Deselect",
+              "submit": "Save Role",
+              "loading": "Saving..."
+            },
+            "permissions": {
+              "title": "Permissions",
+              "sections": {
+                "courses": "Courses",
+                "users": "Users",
+                "usergroups": "User Groups",
+                "organizations": "Organizations",
+                "coursechapters": "Course Chapters",
+                "activities": "Activities",
+                "roles": "Roles",
+                "dashboard": "Dashboard",
+                "folders": "Folders",
+                "media": "Media"
+              },
+              "actions": {
+                "create": "create",
+                "read": "read",
+                "read_own": "read own",
+                "update": "update",
+                "update_own": "update own",
+                "delete": "delete",
+                "delete_own": "delete own",
+                "access": "access"
+              },
+              "select_all": "Select All",
+              "deselect_all": "Deselect All",
+              "select": "Select",
+              "deselect": "Deselect"
+            },
+            "validation": {
+              "name_required": "Required",
+              "name_min_length": "Name must be at least 2 characters",
+              "description_required": "Required",
+              "description_min_length": "Description must be at least 10 characters"
+            },
+            "toasts": {
+              "success": "Role saved successfully",
+              "error": "Error saving role, please retry later."
+            }
+          },
+          "delete": {
+            "title": "Delete Role ?",
+            "message": "This action cannot be undone. All users with this role will lose their permissions. Are you sure you want to delete this role?",
+            "button": "Delete Role"
+          },
+          "view_rights": {
+            "title": "{{roleName}} - Permissions",
+            "description": "View all permissions assigned to this role"
+          }
+        },
+        "rights": {
+          "resources": {
+            "courses": "Courses",
+            "users": "Users",
+            "usergroups": "User Groups",
+            "organizations": "Organizations",
+            "coursechapters": "Course Chapters",
+            "activities": "Activities",
+            "roles": "Roles",
+            "dashboard": "Dashboard",
+            "folders": "Folders",
+            "media": "Media"
+          }
+        },
+        "toasts": {
+          "deleting": "Deleting...",
+          "delete_success": "Deleted role",
+          "delete_error": "Error deleting role"
+        }
+      },
+      "security": {
+        "two_factor_title": "Two-factor"
+      },
+      "signup_fields": {
+        "no_rights": "You do not have permission to change signup fields.",
+        "label_required": "Every field needs a label.",
+        "duplicate_key": "Two fields share the same key. Give them different labels.",
+        "options_required": "Dropdown fields need at least one option.",
+        "saving": "Saving signup fields…",
+        "saved": "Signup fields updated.",
+        "save_error": "Could not save signup fields. Please try again.",
+        "title": "Custom signup fields",
+        "subtitle": "Extra questions asked when someone joins. Answers are saved on each member.",
+        "public_notice": "Labels, help text and options appear on your public signup page, where anyone can read them. Do not put anything confidential here.",
+        "empty": "No custom fields. Your signup form asks only the standard questions.",
+        "label_placeholder": "Question label",
+        "badge_saved": "in use",
+        "badge_new": "new",
+        "type": "Field type",
+        "required": "Required",
+        "delete_confirm": "Removing this field abandons the answers already collected under its key. Click the bin again to confirm.",
+        "key": "Key",
+        "key_locked": "Locked: changing it would orphan the answers already collected.",
+        "key_hint": "Set automatically from the label.",
+        "help_text": "Help text",
+        "max_length": "Max length",
+        "min_value": "Min",
+        "max_value": "Max",
+        "add": "Add field",
+        "options": "Options (one per line)",
+        "options_placeholder": "First option\\nSecond option",
+        "type_text": "Text",
+        "type_textarea": "Long text",
+        "type_select": "Dropdown",
+        "type_checkbox": "Checkbox",
+        "type_number": "Number",
+        "type_date": "Date"
+      }
+    },
+    "mcp": {
+      "title": "Connect AI apps",
+      "description": "Let members use Studytomy from Claude, ChatGPT, Cursor and other AI apps that support MCP. Each member signs in with their own account, picks this organization and chooses read-only or read and edit access. Apps can never do more than the member's role allows.",
+      "toggle": "Allow AI app connections",
+      "on": "On",
+      "off": "Off",
+      "server_disabled": "MCP is turned off on this server (server configuration).",
+      "server_url": "Server URL",
+      "copy": "Copy",
+      "copied": "Copied",
+      "how_to": "How to connect",
+      "plans_note": "Available on every plan. Tools for features your plan doesn't include stay hidden. For scripts, an API token (Developers > API access) also works as a bearer token.",
+      "clients": {
+        "claude": [
+          "Open Claude and go to Settings > Connectors.",
+          "Choose Add custom connector and paste {{url}}.",
+          "Click Connect, sign in to Studytomy and pick this organization."
+        ],
+        "chatgpt": [
+          "Open ChatGPT and go to Settings > Apps and connectors.",
+          "Add a custom connector (developer mode may need to be on) and paste {{url}}.",
+          "Sign in to Studytomy when asked and pick this organization."
+        ],
+        "cursor": [
+          "Open Cursor Settings > MCP and add a new server.",
+          "Use the URL {{url}} as a streamable HTTP server.",
+          "Cursor opens Studytomy to sign you in."
+        ],
+        "vscode": [
+          "Run the command MCP: Add Server and choose HTTP.",
+          "Paste {{url}} and give it a name.",
+          "Start the server and sign in to Studytomy when prompted."
+        ],
+        "claude_code": [
+          "Run: claude mcp add --transport http studytomy {{url}}",
+          "Inside Claude Code run /mcp and choose studytomy to sign in."
+        ]
+      },
+      "connections_title": "Connected apps",
+      "connections_description": "Every AI app a member connected to this organization. Disconnecting signs the app out right away.",
+      "no_connections": "No apps connected yet.",
+      "connected_by": "Connected by {{name}}",
+      "connected_on": "on {{date}}",
+      "last_used": "last used {{date}}",
+      "access_write": "Read and edit",
+      "access_read": "Read only",
+      "disconnect": "Disconnect",
+      "toasts": {
+        "enabled": "AI app connections turned on",
+        "disabled": "AI app connections turned off",
+        "disconnected": "{{app}} disconnected",
+        "error": "Something went wrong",
+        "copy_failed": "Could not copy the URL"
+      },
+      "description_member": "Use Studytomy from Claude, ChatGPT, Cursor and other AI apps that support MCP. You sign in with this account, choose the organization and pick read-only or read and edit access. The app can never do more than your role allows.",
+      "org_disabled": "An admin turned off AI app connections for this organization.",
+      "connections_description_member": "Apps you connected to this organization. Disconnecting signs the app out right away.",
+      "plans_note_member": "Available on every plan. Tools for features your plan or role doesn't include stay hidden.",
+      "toolsets_hint": "If an app limits how many tools it loads, add ?toolsets=essentials (or authoring, admin) to the URL, or pick groups such as ?toolsets=courses,content (also: teaching, advanced, paths, library, communities, playgrounds, boards, people, org). Search and reading tools are always included.",
+      "access_admin": "Admin"
+    },
+    "atlas": {
+      "title": "Atlas",
+      "pro_title": "Atlas is a Pro feature",
+      "pro_description": "Atlas is an AI agent that builds and edits your courses from a chat. Upgrade to the Pro plan to use it.",
+      "open": "Open Atlas",
+      "open_side_panel": "Open Atlas in side panel",
+      "toggle_quick_assist": "Toggle Atlas quick assist",
+      "close": "Close Atlas",
+      "retry": "Retry",
+      "loading_chat": "Loading chat...",
+      "placeholder": "Ask Atlas to build, edit, or explore...",
+      "placeholder_short": "Ask Atlas...",
+      "starting": "Starting Atlas...",
+      "stop": "Stop",
+      "send": "Send",
+      "chats": "Chats",
+      "new_chat": "New chat",
+      "no_chats": "No past chats yet. Send a message to start one.",
+      "untitled": "Untitled",
+      "favorite": "Favorite",
+      "unfavorite": "Unfavorite",
+      "rename": "Rename",
+      "delete": "Delete",
+      "delete_confirm": "Delete \"{{title}}\"?",
+      "remove_reference": "Remove reference",
+      "groups": {
+        "favorites": "Favorites",
+        "today": "Today",
+        "previous_7_days": "Previous 7 days",
+        "older": "Older"
+      },
+      "reference_types": {
+        "activity": "activity",
+        "chapter": "chapter"
+      },
+      "errors": {
+        "start_session": "Could not start Atlas session.",
+        "load_chat": "Could not load that chat.",
+        "stream_failed": "Stream failed."
+      },
+      "empty": {
+        "title": "Ask me to build or edit a course.",
+        "description": "I focus on one course at a time and work by name, so there are no IDs to copy. Creating, renaming, publishing, reordering, writing content, adding quizzes: just say it.",
+        "prompt_create_course": "Create a course about Python fundamentals with 4 chapters.",
+        "prompt_publish_all": "Publish every activity in my DNS course.",
+        "prompt_add_quiz": "Add a quiz about DNS records to the \"What is DNS?\" activity.",
+        "prompt_recent_courses": "Show me my 5 most recently updated courses."
+      },
+      "focus": {
+        "label": "Focus",
+        "none": "No focus",
+        "clear": "Clear focus",
+        "course": "Course",
+        "chapter": "Chapter",
+        "activity": "Activity"
+      },
+      "quick_actions": {
+        "activity_shorter": "Make this shorter",
+        "activity_friendlier": "Rewrite with a friendlier tone",
+        "activity_translate": "Translate to French",
+        "activity_quiz": "Add a 3-question quiz",
+        "course_summarize": "Summarize this course",
+        "course_add_chapter": "Add a new chapter at the end",
+        "course_publish_all": "Publish every activity",
+        "course_reorder": "Reorder chapters by topic",
+        "home_recent": "Show my 5 most recent courses",
+        "home_plan": "Plan a course about distributed systems",
+        "home_drafts": "List all my draft courses"
+      },
+      "picker": {
+        "attach": "Attach reference",
+        "search_placeholder": "Find activity or chapter...",
+        "no_course_focused": "No course focused",
+        "open_course_hint": "Open a course to pick references from it.",
+        "loading": "Loading...",
+        "no_matches": "Nothing matches.",
+        "untitled_chapter": "Untitled chapter",
+        "attached": "attached",
+        "load_failed": "Failed to load.",
+        "load_course_failed": "Failed to load course ({{status}})"
+      },
+      "thinking": "Thinking...",
+      "stopped": "Stopped",
+      "no_reply": "Atlas did not reply. Try rephrasing your request.",
+      "tool_status": {
+        "running": "Running",
+        "ok": "Done",
+        "error": "Failed",
+        "awaiting": "Waiting for approval",
+        "skipped": "Skipped"
+      },
+      "entity": {
+        "found": "Found",
+        "ambiguous": "Several matches for \"{{selector}}\"",
+        "not_found": "No {{kind}} matches \"{{selector}}\""
+      },
+      "entity_kinds": {
+        "course": "Course",
+        "chapter": "Chapter",
+        "activity": "Activity",
+        "assignment": "Assignment",
+        "assignment_task": "Assignment task",
+        "board": "Board",
+        "community": "Community",
+        "discussion": "Discussion",
+        "folder": "Folder",
+        "media": "Media",
+        "organization": "Organization",
+        "playground": "Playground",
+        "role": "Role",
+        "user": "User",
+        "usergroup": "User group",
+        "resource": "Item"
+      },
+      "results": {
+        "count": "{{count}} found",
+        "empty": "Nothing found.",
+        "show_more": "Show {{count}} more",
+        "show_less": "Show less",
+        "published": "Published",
+        "draft": "Draft",
+        "activities": "Activities: {{count}}"
+      },
+      "tier": {
+        "create": "Create",
+        "edit": "Edit",
+        "destructive": "Destructive"
+      },
+      "action": {
+        "awaiting": "Needs your approval",
+        "apply": "Apply",
+        "applying": "Applying...",
+        "applied": "Applied",
+        "retry": "Try again",
+        "cancel": "Cancel",
+        "cancelled": "Cancelled",
+        "open_course": "Open course",
+        "type_to_confirm": "To confirm, type",
+        "confirm_input": "Confirmation phrase",
+        "apply_failed": "Could not apply this action.",
+        "cancel_failed": "Could not cancel this action.",
+        "no_result": "The server did not report a result.",
+        "dropped": {
+          "superseded": "Replaced by a newer proposal",
+          "cancelled": "Cancelled",
+          "expired": "This proposal expired",
+          "subject_change": "No longer applies"
+        },
+        "in_parent": "In {{kind}}: {{name}}"
+      },
+      "tool_names": {
+        "resolve_entity": "Looking up by name",
+        "list_courses": "Courses",
+        "search_courses": "Course search",
+        "search": "Search",
+        "get_course": "Reading course",
+        "get_course_structure": "Reading course outline",
+        "list_course_chapters": "Chapters",
+        "get_activity": "Reading activity",
+        "read_activity_content": "Reading activity content",
+        "create_course": "Create course",
+        "update_course": "Update course",
+        "delete_course": "Delete course",
+        "create_chapter": "Create chapter",
+        "update_chapter": "Update chapter",
+        "delete_chapter": "Delete chapter",
+        "create_activity": "Create activity",
+        "update_activity": "Update activity",
+        "delete_activity": "Delete activity",
+        "write_activity_content": "Write activity content",
+        "reorder_course_structure": "Reorder course",
+        "list_org_users": "Members",
+        "list_usergroups": "User groups",
+        "list_communities": "Communities"
+      }
+    },
+    "organization": {
+      "settings": {
+        "title": "Organization Settings",
+        "subtitle": "Manage your organization's profile and settings",
+        "tabs": {
+          "general": "General",
+          "landing": "Landing Page",
+          "branding": "Branding",
+          "ai": "AI",
+          "domains": "Domains",
+          "api": "API Access",
+          "sso": "SSO",
+          "features": "Features",
+          "usage": "Usage",
+          "other": "Other",
+          "seo": "SEO",
+          "automations": "Automations",
+          "menu": "Menu",
+          "danger": "Danger Zone",
+          "course_end": "Course completion",
+          "mcp": "AI apps",
+          "analytics": "Analytics"
+        },
+        "pages": {
+          "general": {
+            "title": "General",
+            "subtitle": "Manage your organization settings"
+          },
+          "branding": {
+            "title": "Branding",
+            "subtitle": "Manage your organization's visual identity and social presence"
+          },
+          "landing": {
+            "title": "Landing Page",
+            "subtitle": "Customize your organization landing page"
+          },
+          "other": {
+            "title": "Other",
+            "subtitle": "Manage additional organization settings"
+          },
+          "ai": {
+            "title": "AI Features",
+            "subtitle": "Configure AI capabilities for your organization"
+          },
+          "api": {
+            "title": "API Access",
+            "subtitle": "Manage API tokens and programmatic access"
+          },
+          "domains": {
+            "title": "Custom Domains",
+            "subtitle": "Configure custom domains for your organization"
+          },
+          "features": {
+            "title": "Features",
+            "subtitle": "Choose which features your organization uses"
+          },
+          "sso": {
+            "title": "Single Sign-On",
+            "subtitle": "Configure SSO for your organization"
+          },
+          "usage": {
+            "title": "Usage",
+            "subtitle": "Monitor your organization's resource usage and plan limits"
+          },
+          "menu": {
+            "title": "Public menu",
+            "subtitle": "Choose and order the links shown in your public navigation"
+          },
+          "danger": {
+            "title": "Danger Zone",
+            "subtitle": "Irreversible and destructive actions for this organization"
+          },
+          "seo": {
+            "subtitle": "Manage search engine optimization settings"
+          },
+          "course_end": {
+            "title": "Course completion",
+            "subtitle": "Customize the screen learners see when they finish a course"
+          },
+          "mcp": {
+            "title": "AI apps (MCP)",
+            "subtitle": "Connect Claude, ChatGPT, Cursor and other AI apps to your organization"
+          },
+          "analytics": {
+            "title": "Analytics",
+            "subtitle": "Choose how long analytics data is kept and what gets collected"
+          }
+        },
+        "name": "Organization Name",
+        "name_placeholder": "Organization Name",
+        "short_description": "Short Description",
+        "short_description_placeholder": "Brief description of your organization",
+        "label": "Organization Label",
+        "label_placeholder": "Select organization label",
+        "about": "About Organization",
+        "about_placeholder": "Detailed description of your organization",
+        "save_changes": "Save Changes",
+        "saving": "Saving...",
+        "update_success": "Organization Updated",
+        "update_error": "Failed to update organization",
+        "updating": "Updating organization...",
+        "footer_text": "Footer Text",
+        "footer_text_placeholder": "Enter footer text...",
+        "footer_text_desc": "Custom text displayed at the bottom of your organization pages",
+        "email_sender_name": "Email Sender Name",
+        "email_sender_name_placeholder": "Your organization's name",
+        "email_sender_name_desc": "The name recipients see on emails sent for this organization: login links, password resets, invitations, verification and welcome emails. Those emails also carry your logo, your brand color on buttons and your watermark setting. Only the name changes here; the sending address stays the platform's, which is what keeps these emails passing SPF and DKIM checks. Leave empty to use the platform default.",
+        "default_language": "Default Language",
+        "default_language_desc": "The language new visitors see by default and the language used for emails sent on behalf of this organization. Members can still switch their own UI language.",
+        "watermark_label": "\"Made with Studytomy\" watermark",
+        "watermark_desc": "Show the Studytomy branding watermark on your organization pages",
+        "watermark_free_plan": "Watermark is always shown on the free plan",
+        "watermark_ee": "Hidden by your Enterprise Edition license"
+      },
+      "images": {
+        "title": "Images & Previews",
+        "subtitle": "Manage your organization's logo, thumbnail, and preview images",
+        "tabs": {
+          "logo": "Logo",
+          "thumbnail": "Thumbnail",
+          "previews": "Previews"
+        },
+        "upload_logo": "Upload New Logo",
+        "upload_thumbnail": "Upload New Thumbnail",
+        "uploading": "Uploading...",
+        "uploading_logo": "Uploading logo...",
+        "uploading_thumbnail": "Uploading thumbnail...",
+        "uploading_previews_one": "Uploading {{count}} preview...",
+        "uploading_previews_other": "Uploading {{count}} previews...",
+        "accepted_files": "Accepts PNG, JPG (max 5MB)",
+        "recommended_size": "Recommended size: 200x100 pixels",
+        "add_preview": "Add Preview",
+        "drag_to_reorder": "Drag to reorder • Maximum 4 previews • Supports images & videos",
+        "video_modal": {
+          "title": "Add Preview",
+          "images": "Upload Images",
+          "youtube": "YouTube",
+          "youtube_desc": "Add YouTube video",
+          "loom": "Loom",
+          "loom_desc": "Add Loom video",
+          "url_placeholder": "Paste your {{service}} video URL",
+          "add_button": "Add Video"
+        },
+        "toasts": {
+          "logo_success": "Logo Updated",
+          "logo_error": "Failed to upload logo",
+          "thumbnail_success": "Thumbnail Updated",
+          "thumbnail_error": "Failed to upload thumbnail",
+          "preview_added_one": "{{count}} preview added",
+          "preview_added_other": "{{count}} previews added",
+          "preview_error": "Failed to upload previews",
+          "preview_removed": "Preview removed",
+          "preview_remove_error": "Failed to remove preview",
+          "order_updated": "Preview order updated",
+          "order_update_error": "Failed to update preview order",
+          "max_previews_one": "You can only upload {{count}} more preview",
+          "max_previews_other": "You can only upload {{count}} more previews",
+          "invalid_url": "Invalid {{type}} URL",
+          "video_exists": "This video has already been added",
+          "adding_video": "Adding video preview...",
+          "video_preview_added": "Video preview added",
+          "video_preview_error": "Failed to add video preview",
+          "updating_order": "Updating preview order..."
+        },
+        "favicon_preview": "Favicon preview (32×32)"
+      },
+      "branding": {
+        "title": "Branding",
+        "subtitle": "Manage your organization's visual identity and social presence",
+        "tabs": {
+          "images": "Images & Previews",
+          "theme": "Theme",
+          "social": "Social & links",
+          "auth": "Sign-in page",
+          "logos": "Logos",
+          "previews": "Previews"
+        },
+        "where_it_appears": "Where it appears",
+        "specs": {
+          "formats": "PNG or JPG",
+          "max_size": "Up to 5 MB",
+          "wide_size": "About 400×200 px",
+          "square_size": "512×512 px, no rounded corners",
+          "favicon_size": "64×64 px",
+          "thumbnail_size": "1200×600 px",
+          "transparent_png": "Transparent PNG works best"
+        },
+        "logos": {
+          "wide": {
+            "title": "Wide logo",
+            "description": "Your main logo. It sits in the public header, on certificates, and anywhere there is room for a horizontal mark.",
+            "add": "Add wide logo",
+            "replace": "Replace wide logo"
+          },
+          "square": {
+            "title": "Square logo",
+            "description": "A compact mark for square spaces: the sign-in panel, the organization switcher, and the dashboard sidebar. Until you add one, the wide logo is fitted into those boxes.",
+            "add": "Add square logo",
+            "replace": "Replace square logo",
+            "inherited": "Using the wide logo for now. Add a square version so it fills the box."
+          },
+          "favicon": {
+            "title": "Favicon",
+            "description": "The small icon in the browser tab and in bookmarks.",
+            "add": "Add favicon",
+            "replace": "Replace favicon"
+          },
+          "toasts": {
+            "uploading": "Uploading…",
+            "wide_success": "Wide logo updated",
+            "wide_error": "Could not upload the wide logo",
+            "square_success": "Square logo updated",
+            "square_error": "Could not upload the square logo",
+            "favicon_success": "Favicon updated",
+            "favicon_error": "Could not upload the favicon"
+          }
+        },
+        "vignettes": {
+          "public_header": "Public header",
+          "sign_in": "Sign-in page",
+          "org_switcher": "Organization switcher",
+          "sidebar": "Dashboard sidebar",
+          "browser_tab": "Browser tab",
+          "certificate": "Certificate",
+          "explore_card": "Explore listing",
+          "link_preview": "Link preview",
+          "gallery": "Explore gallery",
+          "footer": "Public footer"
+        },
+        "theme": {
+          "color_title": "Primary color",
+          "color_desc": "Tints the public header and the page background behind it. Leave it empty for the plain white header.",
+          "no_color": "No color",
+          "clear": "Clear",
+          "font_title": "Font",
+          "font_desc": "Used on every public page. Pick from the curated list or search all Google Fonts.",
+          "search_fonts": "Search fonts…",
+          "no_fonts": "No fonts found",
+          "all_fonts": "Showing results from all Google Fonts",
+          "default": "default",
+          "preview": "Live preview",
+          "note": "Changes apply to your public pages after you save."
+        },
+        "auth": {
+          "message_title": "Welcome message",
+          "message_desc": "Shown under your name on the sign-in and sign-up pages. Leave it empty for the default.",
+          "background_title": "Background",
+          "background_desc": "What sits behind your logo on the sign-in panel: the default gradient, or a photo you upload or generate.",
+          "text_title": "Text color",
+          "text_desc": "Light text for dark backgrounds, dark text for light ones.",
+          "preview_note": "The logo box uses your square logo, or fits the wide logo if you have not added one."
+        },
+        "social": {
+          "title": "Social profiles",
+          "description": "Linked from the footer of every public page.",
+          "links_title": "Custom links",
+          "links_desc": "Up to three extra links in the footer, such as your main website or a help center."
+        },
+        "previews": {
+          "thumbnail_title": "Thumbnail",
+          "thumbnail_desc": "The cover image for your organization when it is listed or shared: on the Studytomy explore page and in link previews.",
+          "thumbnail_add": "Add thumbnail",
+          "thumbnail_replace": "Replace thumbnail",
+          "gallery_title": "Preview gallery",
+          "gallery_desc": "Up to four images or videos shown on your organization's explore listing. Drag to reorder."
+        },
+        "vignette_text": {
+          "your_organization": "Your organization",
+          "sign_up": "Sign up",
+          "welcome_to": "Welcome to {{name}}",
+          "your_school": "your school",
+          "default_description": "A short description of what you teach.",
+          "certificate_of_completion": "Certificate of completion",
+          "links_placeholder": "Links you add will show here"
+        },
+        "font_sample": "The quick brown fox jumps over the lazy dog"
+      },
+      "auth_branding": {
+        "title": "Auth Page Branding",
+        "subtitle": "Customize the look and feel of your login and signup pages",
+        "welcome_message": "Welcome Message",
+        "welcome_placeholder": "Enter a custom welcome message for your login page...",
+        "welcome_desc": "This message will be displayed on the login and signup pages. Leave empty for default.",
+        "default_welcome": "Sign in to access your learning content",
+        "background_type": "Background Type",
+        "bg_gradient": "Gradient",
+        "bg_custom": "Custom",
+        "text_color": "Text Color",
+        "text_light": "Light",
+        "text_dark": "Dark",
+        "text_color_desc": "Choose light text for dark backgrounds, dark text for light backgrounds.",
+        "preview": "Live Preview",
+        "preview_hint": "This is how your login and signup pages will appear",
+        "saving": "Saving...",
+        "save_success": "Auth branding settings saved successfully",
+        "save_error": "Failed to save auth branding settings",
+        "uploading": "Uploading background...",
+        "upload_success": "Background image uploaded successfully",
+        "upload_error": "Failed to upload background image"
+      },
+      "theme": {
+        "primary_color": "Primary Color",
+        "primary_color_desc": "Choose a primary color for your organization's header and page background tint.",
+        "clear_color": "Clear color",
+        "preview": "Live Preview",
+        "preview_hint": "This is how your organization header and background will appear",
+        "footer_text": "Footer Text",
+        "footer_text_desc": "Add custom text to display in the page footer.",
+        "footer_text_placeholder": "Enter footer text..."
+      },
+      "socials": {
+        "title": "Social Links",
+        "subtitle": "Manage your organization's social media presence",
+        "labels": {
+          "social_links": "Social Links",
+          "custom_links": "Custom Links"
+        },
+        "placeholders": {
+          "twitter": "Twitter profile URL",
+          "facebook": "Facebook profile URL",
+          "instagram": "Instagram profile URL",
+          "youtube": "YouTube channel URL",
+          "label": "Label",
+          "url": "URL"
+        },
+        "add_link": "Add Link",
+        "custom_links_desc": "Add up to 3 custom links that will appear on your organization's profile"
+      },
+      "scripts": {
+        "title": "Scripts",
+        "subtitle": "Add custom JavaScript scripts to your organization",
+        "custom_domain_only": "Scripts only run when your organization is visited on its custom domain.",
+        "warning": "For your organization's safety, please ensure you trust and understand any scripts before adding them. Scripts can interact with your organization's pages.",
+        "add_script": "Add Script",
+        "no_scripts": "No scripts added yet",
+        "add_first_script": "Add your first script to get started",
+        "script_name": "Script Name",
+        "script_content": "Script Content",
+        "placeholders": {
+          "name": "Enter script name",
+          "content": "Enter JavaScript code"
+        },
+        "save_script": "Save Script",
+        "toasts": {
+          "save_success": "Script saved successfully",
+          "delete_success": "Script deleted successfully"
+        }
+      },
+      "ai": {
+        "title": "AI Features",
+        "subtitle": "Configure AI capabilities for your organization",
+        "enable_ai": "Enable AI Features",
+        "enable_ai_description": "Allow AI-powered features across your organization's content and learning experiences",
+        "admin_only": "Only administrators can modify AI settings.",
+        "currently_disabled": "AI features are currently turned off for this organization. Turn on the switch below to restore them.",
+        "features_enabled": "AI Features Available",
+        "feature_editor": "AI-powered content editor assistance",
+        "feature_activity": "AI learning activity interactions",
+        "feature_canvas": "AI canvas and design tools",
+        "toasts": {
+          "save_success": "AI settings updated successfully",
+          "save_error": "Failed to update AI settings"
+        },
+        "ai_copilot": "AI Copilot",
+        "ai_copilot_description": "Let learners ask questions about course content. Uses indexed material to provide grounded answers with source citations.",
+        "feature_editor_description": "AI-powered content editing assistance for course creators.",
+        "feature_activity_description": "AI assistant available within activities to help learners.",
+        "always_on": "Always on"
+      },
+      "sso": {
+        "title": "Single Sign-On (SSO)",
+        "subtitle": "Configure enterprise SSO for your organization",
+        "status_enabled": "Enabled",
+        "status_disabled": "Disabled",
+        "provider": "SSO Provider",
+        "select_provider": "Select a provider",
+        "not_configured": "Not configured",
+        "workos_info": "WorkOS provides enterprise SSO with support for SAML and OIDC identity providers.",
+        "workos_org_id": "WorkOS Organization ID",
+        "workos_org_id_help": "This ID is automatically generated when you configure SSO through the setup portal.",
+        "open_setup_portal": "Configure Identity Provider",
+        "oidc_info": "Connect directly to any OpenID Connect compatible identity provider (Azure AD, Okta, Google Workspace, Keycloak).",
+        "oidc_issuer_url": "Issuer URL",
+        "oidc_issuer_url_help": "The OIDC issuer URL. Endpoints will be auto-discovered from /.well-known/openid-configuration.",
+        "oidc_client_id": "Client ID",
+        "oidc_client_secret": "Client Secret",
+        "oidc_client_secret_help": "Keep this secret secure. It's used to authenticate with your identity provider.",
+        "oidc_scopes": "Scopes",
+        "oidc_scopes_help": "OAuth scopes to request (space-separated). Default: openid email profile",
+        "enable_sso": "Enable SSO",
+        "enable_sso_desc": "Allow users to authenticate using your organization's identity provider.",
+        "allowed_domains": "Allowed Email Domains",
+        "allowed_domains_help": "Comma-separated list of email domains allowed to login via SSO (e.g., example.com, company.org). Leave empty to allow all domains.",
+        "auto_provision": "Auto-provision Users",
+        "auto_provision_desc": "Automatically create user accounts for first-time SSO logins.",
+        "save": "Save Configuration",
+        "saving": "Saving...",
+        "delete": "Delete SSO Configuration",
+        "delete_confirm": "Are you sure you want to delete this SSO configuration? Users will no longer be able to log in via SSO.",
+        "load_error": "Failed to load SSO configuration",
+        "save_success": "SSO configuration saved successfully",
+        "save_error": "Failed to save SSO configuration",
+        "delete_success": "SSO configuration deleted",
+        "delete_error": "Failed to delete SSO configuration",
+        "deleting": "Deleting...",
+        "setup_not_available": "Setup portal is not available. Please configure the provider first.",
+        "setup_error": "Failed to get setup portal URL"
+      },
+      "audit_logs": {
+        "title": "Audit Logs",
+        "subtitle": "Track and monitor all activities within your organization",
+        "refresh": "Refresh logs",
+        "export": "Export",
+        "search_by": "Search by",
+        "placeholders": {
+          "search": "Search..."
+        },
+        "filters": {
+          "resource": "Resource",
+          "status": "Status",
+          "date": "Date"
+        },
+        "resources": {
+          "all": "All Resources",
+          "user": "User",
+          "course": "Course",
+          "org": "Organization"
+        },
+        "date_ranges": {
+          "all": "All Time",
+          "today": "Today",
+          "7d": "Last 7 Days",
+          "30d": "Last 30 Days",
+          "custom": "Custom Range"
+        },
+        "table": {
+          "timestamp": "Timestamp",
+          "user": "User",
+          "resource": "Resource",
+          "path_method": "Path & Method",
+          "ip_address": "IP Address",
+          "status": "Status",
+          "payload": "Payload"
+        },
+        "loading": "Loading activity...",
+        "no_logs": "No logs found",
+        "pagination": {
+          "showing": "Showing {{start}} to {{end}} of {{total}} logs"
+        },
+        "enterprise_only": "Audit logs are only available on the Enterprise plan",
+        "enterprise_feature": "Enterprise Feature",
+        "enterprise_description": "Audit logs are a premium feature available only to organizations on our Enterprise plan. Upgrade to gain full visibility into your organization's activities.",
+        "upgrade_button": "Upgrade to Enterprise",
+        "modals": {
+          "payload": {
+            "title": "Event Payload",
+            "description": "Detailed data for action: {{action}}"
+          }
+        },
+        "export_toasts": {
+          "generating": "Generating CSV...",
+          "success": "CSV exported successfully",
+          "error": "Failed to export CSV"
+        },
+        "date_to": "to",
+        "system_user": "System"
+      },
+      "landing": {
+        "title": "Landing Page",
+        "subtitle": "Customize your organization's landing page",
+        "beta": "BETA",
+        "save_changes": "Save Changes",
+        "saving": "Saving...",
+        "saved_success": "Landing page saved successfully",
+        "save_error": "Error saving landing page",
+        "sections": "Sections",
+        "select_section": "Select a section to edit or add a new one",
+        "section_types": {
+          "hero": {
+            "label": "Hero",
+            "description": "Add a hero section with heading and call-to-action"
+          },
+          "text_and_image": {
+            "label": "Text & Image",
+            "description": "Add a section with text and an image"
+          },
+          "logos": {
+            "label": "Logos",
+            "description": "Add a section to showcase logos"
+          },
+          "people": {
+            "label": "People",
+            "description": "Add a section to highlight team members"
+          },
+          "featured_courses": {
+            "label": "Courses",
+            "description": "Add a section to showcase selected courses"
+          },
+          "video": {
+            "label": "Video",
+            "description": "Embed a YouTube, Vimeo or Loom video, or upload your own"
+          },
+          "rich_text": {
+            "label": "Text",
+            "description": "A heading and formatted text, written in Markdown"
+          },
+          "features": {
+            "label": "Features",
+            "description": "A grid of cards with an icon, a title and a description"
+          },
+          "stats": {
+            "label": "Stats",
+            "description": "Big numbers with a label, like learners or courses"
+          },
+          "testimonials": {
+            "label": "Testimonials",
+            "description": "Quotes from learners or customers"
+          },
+          "faq": {
+            "label": "FAQ",
+            "description": "Questions that expand to show their answer"
+          },
+          "cta": {
+            "label": "Call to action",
+            "description": "A bold banner with a heading and buttons"
+          },
+          "gallery": {
+            "label": "Gallery",
+            "description": "A grid of images"
+          },
+          "spacer": {
+            "label": "Spacer",
+            "description": "Empty space, with an optional dividing line"
+          },
+          "pricing": {
+            "label": "Pricing",
+            "description": "Plan cards with a price, a feature list and a button"
+          },
+          "steps": {
+            "label": "Steps",
+            "description": "A numbered sequence, side by side or stacked"
+          },
+          "columns": {
+            "label": "Columns",
+            "description": "Two to four columns of Markdown text"
+          },
+          "image": {
+            "label": "Image",
+            "description": "A single large image with an optional caption and link"
+          },
+          "embed": {
+            "label": "Embed",
+            "description": "A form, calendar, map or board from a supported service"
+          },
+          "banner": {
+            "label": "Announcement",
+            "description": "A slim bar for news or promotions"
+          },
+          "countdown": {
+            "label": "Countdown",
+            "description": "A live timer to a launch or deadline"
+          }
+        },
+        "add_section": "Add Section",
+        "hero_editor": {
+          "title": "Hero Section",
+          "section_title": "Section Title",
+          "section_title_placeholder": "Enter section title",
+          "tabs": {
+            "content": "Content",
+            "background": "Background",
+            "buttons": "Buttons",
+            "illustration": "Illustration"
+          },
+          "heading": "Heading",
+          "heading_placeholder": "Enter heading text",
+          "heading_color": "Heading Color",
+          "subheading": "Subheading",
+          "subheading_placeholder": "Enter subheading text",
+          "subheading_color": "Subheading Color",
+          "background_type": "Background Type",
+          "background_type_placeholder": "Select background type",
+          "background_types": {
+            "solid": "Solid Color",
+            "gradient": "Gradient",
+            "image": "Image"
+          },
+          "background_color": "Background Color",
+          "gradient_type": "Gradient Type",
+          "gradient_type_placeholder": "Select gradient type",
+          "gradient_types": {
+            "preset": "Preset Gradients",
+            "custom": "Custom Gradient"
+          },
+          "start_color": "Start Color",
+          "end_color": "End Color",
+          "gradient_direction": "Gradient Direction",
+          "gradient_direction_placeholder": "Select gradient direction",
+          "gradient_preset": "Gradient Preset",
+          "gradient_preset_placeholder": "Select gradient preset",
+          "background_image": "Background Image",
+          "upload_image": "Upload Image",
+          "button_text_colors": "Button Text & Colors",
+          "button_text": "Button text",
+          "text_color": "Text",
+          "background_color_label": "Background",
+          "button_link": "Button Link",
+          "button_link_placeholder": "Button link",
+          "add_button": "Add Button",
+          "illustration_image": "Illustration Image",
+          "illustration_url": "Illustration URL",
+          "alt_text": "Alt text",
+          "upload_illustration": "Upload Illustration",
+          "position": "Position",
+          "position_placeholder": "Select position",
+          "positions": {
+            "left": "Left",
+            "right": "Right"
+          },
+          "size": "Size",
+          "size_placeholder": "Select size",
+          "sizes": {
+            "small": "Small",
+            "medium": "Medium",
+            "large": "Large"
+          },
+          "remove_illustration": "Remove Illustration",
+          "background_preview": "Background preview"
+        },
+        "text_image_editor": {
+          "title": "Text & Image Section",
+          "title_label": "Title",
+          "title_placeholder": "Enter section title",
+          "content": "Content",
+          "content_placeholder": "Enter section content",
+          "image_position": "Image Position",
+          "image_position_placeholder": "Select image position",
+          "positions": {
+            "left": "Left",
+            "right": "Right"
+          },
+          "image": "Image",
+          "image_url": "Image URL",
+          "alt_text": "Alt text",
+          "upload_new_image": "Upload New Image"
+        },
+        "logos_editor": {
+          "title": "Logos Section",
+          "title_label": "Title",
+          "title_placeholder": "Enter section title",
+          "logos": "Logos",
+          "logo_url": "Logo URL",
+          "alt_text": "Alt text",
+          "upload_logo": "Upload Logo",
+          "add_logo": "Add Logo"
+        },
+        "people_editor": {
+          "title": "People Section",
+          "title_label": "Title",
+          "title_placeholder": "Enter section title",
+          "people": "People",
+          "name": "Name",
+          "name_placeholder": "Person's name",
+          "username": "Username",
+          "username_placeholder": "@username",
+          "image": "Image",
+          "image_url": "Image URL",
+          "upload_avatar": "Upload Avatar",
+          "description": "Description",
+          "description_placeholder": "Description or role",
+          "add_person": "Add Person"
+        },
+        "courses_editor": {
+          "title": "Courses Section",
+          "title_label": "Title",
+          "title_placeholder": "Enter section title",
+          "select_courses": "Select Courses",
+          "loading_courses": "Loading courses...",
+          "selected": "Selected",
+          "select": "Select",
+          "private_badge": "Users only",
+          "private_badge_hint": "Visitors who aren't signed in won't see this course on the landing page.",
+          "private_selected_warning": "Some selected courses are set to Users only, so visitors who aren't signed in won't see them. Make those courses public to show them to everyone."
+        },
+        "org_id_not_found": "Organization ID not found",
+        "unknown_section_type": "Unknown section type",
+        "video_editor": {
+          "title": "Video Section",
+          "title_label": "Title",
+          "title_placeholder": "Watch the tour",
+          "description_label": "Description",
+          "description_placeholder": "Optional text shown above the video",
+          "url_label": "Video",
+          "url_help": "Paste a YouTube, Vimeo or Loom link, a direct video file URL, or upload an MP4/WebM file.",
+          "upload_video": "Upload video"
+        },
+        "visibility": {
+          "title": "Visibility",
+          "description": "Choose who sees this section on the landing page",
+          "everyone": "Everyone",
+          "logged_in": "Signed-in users only",
+          "logged_out": "Signed-out visitors only"
+        },
+        "templates": {
+          "title": "Start from a template",
+          "description": "Pick a starting point, then edit every section. Or add sections one by one.",
+          "sections_count_one": "{{count}} section",
+          "sections_count_other": "{{count}} sections",
+          "academy": {
+            "name": "Academy",
+            "description": "Separate heroes for visitors and members, stats, how it works, courses, testimonials, FAQ and a sign-up banner."
+          },
+          "product": {
+            "name": "Product training",
+            "description": "Hero, tour video, topics, latest courses and a contact banner."
+          },
+          "minimal": {
+            "name": "Minimal",
+            "description": "A short introduction and your latest courses."
+          },
+          "launch": {
+            "name": "Launch",
+            "description": "Announcement bar, tall hero, live countdown, steps, columns, pricing plans and FAQ, with entrance animations."
+          }
+        },
+        "blocks": {
+          "title_label": "Title",
+          "subtitle_label": "Subtitle",
+          "description_label": "Description",
+          "columns": "Columns",
+          "align": "Alignment",
+          "align_start": "Start",
+          "align_center": "Center",
+          "move_up": "Move up",
+          "move_down": "Move down",
+          "remove": "Remove",
+          "duplicate": "Duplicate section",
+          "upload_image": "Upload image",
+          "hidden": "Hide this section",
+          "hidden_help": "Keep it in the editor without showing it on the landing page.",
+          "style": "Background, colors and spacing",
+          "background": "Background",
+          "background_none": "None",
+          "background_solid": "Solid color",
+          "background_gradient": "Gradient",
+          "background_image": "Image",
+          "color": "Color",
+          "gradient_from": "From",
+          "gradient_to": "To",
+          "text_color": "Text color",
+          "spacing": "Vertical spacing",
+          "spacing_none": "None",
+          "spacing_small": "Small",
+          "spacing_medium": "Medium",
+          "spacing_large": "Large",
+          "anchor": "Anchor",
+          "anchor_help": "Lets a button jump to this section.",
+          "buttons": "Buttons",
+          "add_button": "Add button",
+          "button_text": "Button text",
+          "button_text_default": "Browse courses",
+          "button_background": "Background",
+          "button_color": "Text",
+          "rich_text": {
+            "title": "Text Section",
+            "content": "Content",
+            "markdown_help": "Markdown: **bold**, *italic*, [link](https://...), lists and ## headings.",
+            "default_title": "About us",
+            "default_content": "Write something about your school. **Markdown** is supported."
+          },
+          "features": {
+            "title": "Features Section",
+            "add": "Add feature",
+            "icon": "Icon (emoji)",
+            "default_title": "Why learn with us",
+            "default_item_title": "Feature",
+            "default_item_description": "Describe this feature in a sentence."
+          },
+          "stats": {
+            "title": "Stats Section",
+            "add": "Add stat",
+            "value": "Value",
+            "label": "Label",
+            "default_label": "Learners"
+          },
+          "testimonials": {
+            "title": "Testimonials Section",
+            "add": "Add testimonial",
+            "quote": "Quote",
+            "author": "Name",
+            "role": "Role or company",
+            "photo_url": "Photo URL",
+            "default_title": "What learners say"
+          },
+          "faq": {
+            "title": "FAQ Section",
+            "add": "Add question",
+            "question": "Question",
+            "answer": "Answer",
+            "default_title": "Frequently asked questions"
+          },
+          "cta": {
+            "title": "Call to Action Section",
+            "heading": "Heading",
+            "default_heading": "Ready to start?"
+          },
+          "gallery": {
+            "title": "Gallery Section",
+            "add": "Add image",
+            "alt": "Alt text"
+          },
+          "spacer": {
+            "title": "Spacer",
+            "size": "Size",
+            "divider": "Show a dividing line"
+          },
+          "courses": {
+            "mode": "Courses to show",
+            "mode_selected": "Courses I select",
+            "mode_latest": "Latest courses",
+            "limit": "How many"
+          },
+          "device": "Devices",
+          "device_all": "All devices",
+          "device_desktop": "Desktop only",
+          "device_mobile": "Mobile only",
+          "show_from": "Show from",
+          "show_until": "Show until",
+          "width": "Width",
+          "width_normal": "Normal",
+          "width_narrow": "Narrow",
+          "title_align": "Title alignment",
+          "animation": "Entrance animation",
+          "animation_none": "None",
+          "animation_fade": "Fade in",
+          "animation_slide_up": "Slide up",
+          "export": "Export",
+          "import": "Import",
+          "import_invalid": "This file is not a valid landing export",
+          "import_done": "Landing imported ({{count}} sections). Save to publish it.",
+          "hero": {
+            "title": "Hero size and overlay",
+            "height": "Height",
+            "height_screen": "Full screen",
+            "overlay": "Dark overlay",
+            "overlay_help": "Darkens the background so text stays readable over a photo."
+          },
+          "pricing": {
+            "title": "Pricing Section",
+            "add": "Add plan",
+            "name": "Plan name",
+            "price": "Price",
+            "period": "/ month",
+            "features": "Features, one per line",
+            "highlighted": "Highlight this plan",
+            "button_default": "Get started",
+            "default_title": "Simple pricing",
+            "default_plan": "Free",
+            "linked_offer": "Linked store product",
+            "linked_none": "None (type the price yourself)",
+            "linked_missing": "Product no longer available",
+            "linked_help": "Price and checkout link come from the store and stay in sync. Name, description and features use the product's unless you type your own.",
+            "linked_missing_help": "This product is archived or not publicly listed, so this plan is hidden on the landing page.",
+            "store_hint": "Your store has products you can turn into plans.",
+            "add_from_store": "Add plans from store",
+            "store_empty": "No publicly listed store products. Create one under Payments to link plans to checkout.",
+            "buy_default": "Buy now"
+          },
+          "steps": {
+            "title": "Steps Section",
+            "layout": "Layout",
+            "horizontal": "Side by side",
+            "vertical": "Stacked",
+            "add": "Add step",
+            "default_title": "How it works"
+          },
+          "columns_block": {
+            "title": "Columns Section",
+            "add": "Add column"
+          },
+          "image": {
+            "title": "Image Section",
+            "caption": "Caption",
+            "link": "Link",
+            "rounded": "Rounded corners and shadow"
+          },
+          "embed": {
+            "title": "Embed Section",
+            "url": "URL",
+            "help": "Supported: Calendly, Typeform, Tally, Airtable, Google Docs, Forms and Maps embeds, Figma, Loom, Canva, Miro, YouTube, Vimeo.",
+            "not_allowed": "This service is not supported, so nothing will be shown.",
+            "height": "Height (px)"
+          },
+          "banner": {
+            "title": "Announcement",
+            "text": "Text",
+            "link_text": "Link text",
+            "schedule_tip": "Tip: use \"Show from\" and \"Show until\" above to run this announcement for a limited time.",
+            "default_text": "New course just launched"
+          },
+          "countdown": {
+            "title": "Countdown Section",
+            "target": "Counts down to",
+            "done_text": "Text once it is over",
+            "default_heading": "Launching soon"
+          },
+          "page": {
+            "title": "Page settings",
+            "description": "Settings for the whole landing page.",
+            "width": "Content width",
+            "width_wide": "Wide",
+            "gap": "Gap between sections"
+          }
+        }
+      },
+      "seo": {
+        "org_seo": {
+          "quick_links": "Quick Links",
+          "important_seo_urls": "Important SEO URLs for your organization",
+          "sitemap": "Sitemap:",
+          "robots_txt": "Robots.txt:",
+          "default_meta_tags": "Default Meta Tags",
+          "set_default_metadata": "Set default metadata for all pages",
+          "title_suffix": "Title Suffix",
+          "title_suffix_hint": "Appended to all page titles, e.g. \" | My Academy\"",
+          "default_description": "Default Description",
+          "default_description_hint": "Fallback description when a page has no specific one",
+          "social_open_graph": "Social & Open Graph",
+          "social_open_graph_hint": "Control how your pages appear when shared on social media",
+          "default_og_image": "Default OG Image",
+          "default_og_image_hint": "Default sharing image for social media (1200x630 recommended)",
+          "twitter_handle": "Twitter Handle",
+          "twitter_handle_hint": "Shown on Twitter cards as the site account",
+          "search_engine_verification": "Search Engine Verification",
+          "search_engine_verification_hint": "Verify ownership with search engines",
+          "google_search_console": "Google Search Console",
+          "google_search_console_hint": "Verification code from Google Search Console",
+          "indexing_controls": "Indexing Controls",
+          "indexing_controls_hint": "Control which pages search engines can index",
+          "hide_communities": "Hide Communities",
+          "hide_communities_hint": "Hide community pages from search engines"
+        },
+        "copied_to_clipboard": "Copied to clipboard",
+        "save_failed": "Failed to save SEO settings",
+        "characters_left_one": "{{count}} character left",
+        "characters_left_other": "{{count}} characters left",
+        "description_placeholder": "A brief description of your organization for search engines",
+        "og_image_preview": "OG Image Preview",
+        "google_verification_placeholder": "Google verification code",
+        "saving": "Saving SEO settings...",
+        "saved": "SEO settings saved successfully",
+        "change_image": "Change Image",
+        "upload_image": "Upload Image"
+      },
+      "domains": {
+        "title": "Custom Domains",
+        "subtitle": "Configure custom domains to access your organization",
+        "empty_description": "Add your own domain to provide a branded experience for your learners.",
+        "add_domain": "Add Domain",
+        "domain_name": "Domain Name",
+        "enter_domain": "Enter your domain",
+        "verify": "Verify",
+        "verify_domain": "Verify Domain",
+        "verifying": "Verifying...",
+        "verify_dns": "Verify DNS",
+        "remove": "Remove",
+        "pending": "Pending",
+        "active": "Active",
+        "failed": "Failed",
+        "ssl_active": "SSL Active",
+        "failed_add": "Failed to add domain",
+        "failed_delete": "Failed to delete domain",
+        "failed_verify": "Failed to verify domain",
+        "verifying_domain": "Verifying domain...",
+        "domain_verified": "Domain verified successfully",
+        "domain_added": "Domain added",
+        "domain_removed": "Domain removed",
+        "no_domains_yet": "No custom domains yet",
+        "add_first_domain": "Add your first domain to get started",
+        "add_custom_domain": "Add Custom Domain",
+        "add_custom_domain_desc": "Enter the domain you want to use for your organization.",
+        "domain_label": "Domain",
+        "domain_hint": "Enter a domain or subdomain (e.g., learn.mycompany.com or academy.example.org)",
+        "domain_required": "Domain is required",
+        "domain_added_success": "Domain added successfully",
+        "domain_deleted_success": "Domain deleted successfully",
+        "copied_to_clipboard": "Copied to clipboard",
+        "table_domain": "Domain",
+        "table_status": "Status",
+        "table_ssl": "SSL",
+        "table_added": "Added",
+        "table_verified": "Verified",
+        "table_actions": "Actions",
+        "adding_domain": "Adding domain...",
+        "deleting_domain": "Deleting domain...",
+        "dns_config_required": "DNS Configuration Required",
+        "dns_config_description": "Add these records at your domain registrar (e.g., Cloudflare, GoDaddy, Namecheap). DNS changes may take up to 48 hours to propagate.",
+        "txt_record": "TXT Record",
+        "for_verification": "For verification",
+        "cname_record": "CNAME Record",
+        "for_routing": "For routing",
+        "host_name": "Host / Name",
+        "value": "Value",
+        "value_target": "Value / Target",
+        "ssl_certificate": "SSL Certificate",
+        "https_status": "HTTPS status",
+        "check": "Check",
+        "checking_ssl": "Checking SSL status...",
+        "delete_domain_title": "Delete Custom Domain",
+        "delete_domain_confirm": "Are you sure you want to delete this domain? This action cannot be undone.",
+        "delete_domain": "Delete Domain",
+        "verify_domain_desc": "Add the following DNS records at your domain provider to verify ownership.",
+        "issuer": "Issuer",
+        "expires": "Expires",
+        "ssl_check_failed": "Could not check SSL status.",
+        "not_available": "N/A",
+        "checking": "Checking...",
+        "provisioning": "Provisioning",
+        "invalid": "Invalid",
+        "verified": "Verified",
+        "never": "Never",
+        "domain_placeholder": "learn.mycompany.com"
+      },
+      "automations": {
+        "webhooks_title": "Webhooks",
+        "webhooks_subtitle": "Send real-time event notifications to external services like Make.com, n8n, or your own API",
+        "webhooks_description": "Webhook endpoints receive HTTP POST requests when events happen in your organization.",
+        "toasts": {
+          "url_required": "URL is required",
+          "select_event": "Select at least one event",
+          "creating": "Creating webhook...",
+          "created": "Webhook created",
+          "deleting": "Deleting webhook...",
+          "deleted": "Webhook deleted",
+          "regenerating": "Regenerating secret...",
+          "regenerated": "Secret regenerated",
+          "sending_test": "Sending test event...",
+          "test_sent": "Test event sent",
+          "logs_failed": "Failed to load delivery logs",
+          "saving": "Saving...",
+          "updated": "Webhook updated",
+          "copied": "Copied to clipboard",
+          "create_failed": "Failed to create webhook",
+          "delete_failed": "Failed to delete",
+          "regenerate_failed": "Failed to regenerate",
+          "test_failed": "Failed to send test",
+          "update_failed": "Failed to update",
+          "disabling": "Disabling...",
+          "enabling": "Enabling...",
+          "disabled": "Webhook disabled",
+          "enabled": "Webhook enabled"
+        },
+        "beta": "Beta",
+        "active_zaps_one": "{{count}} active Zap",
+        "active_zaps_other": "{{count}} active Zaps",
+        "zapier_description": "Connect Studytomy to thousands of apps without writing code.",
+        "manage_zaps": "Manage Zaps",
+        "connect": "Connect",
+        "add_endpoint": "Add Endpoint",
+        "no_endpoints": "No webhook endpoints yet",
+        "no_endpoints_hint": "Create your first endpoint to start receiving events",
+        "add_dialog_title": "Add Webhook Endpoint",
+        "add_dialog_desc": "Events will be sent as HTTP POST requests with a signed payload.",
+        "save_secret_title": "Save your signing secret now!",
+        "save_secret_hint": "This is the only time you'll see this secret. Use it to verify webhook signatures.",
+        "signing_secret": "Signing Secret",
+        "done": "Done",
+        "endpoint_url_required": "Endpoint URL *",
+        "description": "Description",
+        "description_placeholder": "What is this webhook for?",
+        "events_required": "Events *",
+        "select_all": "Select all",
+        "clear": "Clear",
+        "create_endpoint": "Create Endpoint",
+        "delete_title": "Delete Webhook",
+        "delete_desc": "This will permanently delete this endpoint and all its delivery logs.",
+        "events_subscribed_one": "{{count}} event subscribed",
+        "events_subscribed_other": "{{count}} events subscribed",
+        "delete_endpoint": "Delete Endpoint",
+        "regenerate_title": "Regenerate Signing Secret",
+        "regenerate_desc": "The old secret will immediately stop working. Update your integration with the new secret.",
+        "save_new_secret_title": "Save your new secret!",
+        "save_new_secret_hint": "This is the only time you'll see it.",
+        "regenerate": "Regenerate",
+        "delivery_logs": "Delivery Logs",
+        "delivery_logs_desc": "Recent delivery attempts for this endpoint (last 30)",
+        "log_event": "Event",
+        "log_response": "Response",
+        "log_attempt": "Attempt",
+        "log_time": "Time",
+        "log_error": "Error",
+        "no_logs": "No delivery logs yet",
+        "active": "Active",
+        "inactive": "Inactive",
+        "send_test_event": "Send test event",
+        "view_delivery_logs": "View delivery logs",
+        "endpoint_url": "Endpoint URL",
+        "events": "Events",
+        "events_count": "Events ({{count}})",
+        "created_on": "Created {{date}}",
+        "updated_on": "Updated {{date}}",
+        "edit": "Edit",
+        "rotate_secret": "Rotate Secret",
+        "view_example_payload": "View example payload",
+        "zapier_integration": "Zapier integration",
+        "disconnect_zap": "Disconnect this Zap"
+      },
+      "api_access": {
+        "title": "API Access",
+        "api_tokens": "API Tokens",
+        "docs_playground": "Documentation & Playground",
+        "something_not_working": "Something not working as expected?",
+        "tokens_description": "API tokens allow external applications to access your organization's data securely.",
+        "create_token": "Create Token",
+        "no_tokens_yet": "No API tokens yet",
+        "create_first_token": "Create your first token to get started",
+        "create_api_token": "Create API Token",
+        "token_name": "Token Name *",
+        "expires": "Expires",
+        "never": "Never",
+        "revoked": "Revoked",
+        "revoke": "Revoke",
+        "api_docs_title": "API Documentation & Playground",
+        "create_token_desc": "Create a new API token for programmatic access. The token will only be shown once.",
+        "token_name_label": "Token Name *",
+        "description_label": "Description",
+        "expiration_label": "Expiration Date (optional)",
+        "expiration_hint": "Leave empty for a token that never expires",
+        "permissions_label": "Permissions",
+        "read_only": "Read Only",
+        "full_access": "Full Access",
+        "custom": "Custom",
+        "cancel": "Cancel",
+        "save_token_warning": "Save your token now!",
+        "save_token_hint": "This is the only time you'll see this token. Copy it and store it securely.",
+        "your_api_token": "Your API Token",
+        "done": "Done",
+        "toasts": {
+          "name_required": "Token name is required",
+          "creating": "Creating API token...",
+          "created": "API token created successfully",
+          "revoking": "Revoking API token...",
+          "revoked": "API token revoked successfully",
+          "regenerating": "Regenerating API token...",
+          "regenerated": "API token regenerated successfully",
+          "copied": "Token copied to clipboard",
+          "create_failed": "Failed to create token",
+          "revoke_failed": "Failed to revoke token",
+          "regenerate_failed": "Failed to regenerate token"
+        },
+        "docs_subtitle": "Explore and test API endpoints using your API tokens",
+        "contact_support": "Contact Studytomy support",
+        "name": "Name",
+        "token_prefix": "Token Prefix",
+        "last_used": "Last Used",
+        "actions": "Actions",
+        "active": "Active",
+        "token_name_placeholder": "e.g., CI/CD Pipeline, Mobile App",
+        "description_placeholder": "What will this token be used for?",
+        "token_details": "Token Details",
+        "created": "Created",
+        "revoke_title": "Revoke API Token",
+        "revoke_confirm": "Are you sure you want to revoke this token? This action cannot be undone.",
+        "revoke_token": "Revoke Token",
+        "regenerate_title": "Regenerate API Token",
+        "regenerate_desc": "This will generate a new secret for this token. The old token will immediately stop working.",
+        "save_new_token": "Save your new token!",
+        "save_new_token_hint": "This is the only time you'll see this token.",
+        "regenerate": "Regenerate",
+        "resources": {
+          "courses": "Courses",
+          "activities": "Activities",
+          "assignments": "Assignments",
+          "chapters": "Chapters",
+          "folders": "Folders",
+          "media": "Media",
+          "certifications": "Certifications",
+          "user_groups": "User Groups",
+          "payments": "Payments",
+          "users_admin": "Users (Admin API)",
+          "roles_admin": "Roles (Admin API)"
+        },
+        "resource": "Resource",
+        "perm_create": "Create",
+        "perm_read": "Read",
+        "perm_update": "Update",
+        "perm_summary": {
+          "certs": "Certs",
+          "groups": "Groups"
+        },
+        "docs": {
+          "tag_headless": "Headless",
+          "load_failed": "Failed to load API documentation",
+          "curl_copied": "cURL command copied",
+          "error": "Error",
+          "loading": "Loading API documentation...",
+          "token_label": "API Token (for testing)",
+          "token_placeholder": "Enter your API token (lh_...)",
+          "token_hint": "Enter an API token to authenticate your test requests",
+          "search_placeholder": "Search endpoints...",
+          "parameters": "Parameters",
+          "required": "required",
+          "request_body": "Request Body (JSON)",
+          "executing": "Executing...",
+          "send_request": "Send Request",
+          "response": "Response",
+          "no_response": "Send a request to see the response",
+          "expected_responses": "Expected Responses",
+          "select_endpoint": "Select an endpoint to view details",
+          "select_endpoint_hint": "and test API calls"
+        }
+      },
+      "usage": {
+        "plan_resource_usage": "Plan & Resource Usage",
+        "courses": "Courses",
+        "members_label": "Members",
+        "admin_seats": "Admin Seats",
+        "unlimited": "Unlimited",
+        "ai_credits": "AI Credits",
+        "credit_usage": "Credit Usage",
+        "base_credits": "Base Credits",
+        "purchased": "Purchased",
+        "used": "Used",
+        "remaining": "Remaining",
+        "upsell": {
+          "title": "Do more with a higher plan",
+          "subtitle": "Upgrade to raise your limits and unlock more features.",
+          "popular": "Popular",
+          "compare": "Compare all plans",
+          "per_month": "/mo",
+          "upgrade_to": "Upgrade to {{plan}}"
+        },
+        "plan_purchased": "Plan: {{plan}} + Purchased: {{purchased}} = {{total}}",
+        "limit_reached": "Limit reached",
+        "remaining_count": "{{count}} remaining",
+        "unavailable": "Usage data unavailable",
+        "active_packs": "Active Packs",
+        "active": "Active",
+        "need_capacity": "Need more capacity?",
+        "purchase_credits": "Purchase additional AI credits.",
+        "buy_more": "Buy More",
+        "no_credits": "No credits remaining"
+      },
+      "general": {
+        "validation": {
+          "short_description_required": "Short description is required",
+          "short_description_max": "Short description must be 100 characters or less",
+          "about_max": "About text must be 400 characters or less",
+          "label_required": "Organization label is required",
+          "name_required": "Name is required",
+          "name_max": "Organization name must be 60 characters or less"
+        },
+        "org_labels": {
+          "languages": "Languages",
+          "business": "Business",
+          "ecommerce": "E-commerce",
+          "gaming": "Gaming",
+          "music": "Music",
+          "sports": "Sports",
+          "cars": "Cars",
+          "sales_marketing": "Sales & Marketing",
+          "tech": "Tech",
+          "photo_video": "Photo & Video",
+          "pets": "Pets",
+          "personal_development": "Personal Development",
+          "real_estate": "Real Estate",
+          "beauty_fashion": "Beauty & Fashion",
+          "travel": "Travel",
+          "productivity": "Productivity",
+          "health_fitness": "Health & Fitness",
+          "finance": "Finance",
+          "arts_crafts": "Arts & Crafts",
+          "education": "Education",
+          "stem": "STEM",
+          "humanities": "Humanities",
+          "professional_skills": "Professional Skills",
+          "digital_skills": "Digital Skills",
+          "creative_arts": "Creative Arts",
+          "social_sciences": "Social Sciences",
+          "test_prep": "Test Preparation",
+          "vocational": "Vocational Training",
+          "early_education": "Early Education"
+        }
+      },
+      "menu": {
+        "title": "Public navigation",
+        "subtitle": "Toggle, reorder, rename links and add your own. Links only appear if the related feature is on your plan and enabled.",
+        "save": "Save changes",
+        "saving": "Saving menu…",
+        "saved": "Menu updated",
+        "error": "Couldn't update the menu",
+        "add_custom": "Add a custom link",
+        "add": "Add",
+        "label_placeholder": "Label",
+        "custom_required": "A label and a URL are required",
+        "plan_locked": "Requires {{plan}} plan",
+        "feature_off": "Feature is off",
+        "change_icon": "Change icon",
+        "reorder": "Reorder",
+        "remove": "Remove"
+      },
+      "danger_zone": {
+        "delete_org_tooltip": "Permanently delete org",
+        "no_permission": "You don't have permission to manage this organization's danger zone.",
+        "removing_members": "Removing all members…",
+        "members_removed": "All other members removed",
+        "remove_members_failed": "Failed to remove members",
+        "wiping_content": "Wiping organization content…",
+        "content_wiped": "Content wiped",
+        "content_wiped_count_one": "Content wiped ({{count}} course deleted)",
+        "content_wiped_count_other": "Content wiped ({{count}} courses deleted)",
+        "wipe_failed": "Failed to wipe content",
+        "deleting_org": "Deleting organization…",
+        "org_deleted": "Organization deleted",
+        "delete_org_failed": "Failed to delete organization",
+        "title": "Danger Zone",
+        "subtitle": "These actions are permanent and cannot be undone.",
+        "remove_members_title": "Remove all members",
+        "remove_members_desc": "Remove every member from this organization except you. Courses and other content are kept.",
+        "remove_members_confirm": "Every member except you will be removed from this organization. This cannot be undone.",
+        "remove_members_dialog": "Remove all members?",
+        "remove_all": "Remove all",
+        "wipe_title": "Wipe all content",
+        "wipe_desc": "Permanently delete all courses and their content. The organization and its members are kept.",
+        "wipe_confirm": "All courses and their content will be permanently deleted. This cannot be undone.",
+        "wipe_dialog": "Wipe all content?",
+        "wipe_content": "Wipe content",
+        "delete_title": "Delete this organization",
+        "delete_desc": "Permanently delete <strong>{{name}}</strong> and everything in it: members, courses, content and settings. This cannot be undone.",
+        "type_to_confirm": "Type <code>{{slug}}</code> to confirm.",
+        "delete_org": "Delete organization"
+      },
+      "security": {
+        "saving": "Saving security policy…",
+        "save_error": "Could not save the security policy.",
+        "save_success": "Security policy updated",
+        "admin_mfa_first": "Enable two-factor on your own account before requiring it for the organization.",
+        "admin_mfa_first_why": "Otherwise the policy would lock you out of your own organization the moment it saves, and no admin would be left to turn it back off.",
+        "admin_mfa_first_cta": "Set up two-factor on your account",
+        "not_admin_title": "You don’t have access to this setting",
+        "not_admin_body": "Only organization admins can view or change the two-factor requirement.",
+        "read_only": "You can review this page, but only an organization admin can change the policy.",
+        "methods_title": "Allowed sign-in methods",
+        "methods_description": "Choose how members are allowed to sign in to this organization. Leave every method checked to keep sign-in unrestricted.",
+        "methods_empty_warning": "With no method selected, no one could sign in to this organization. Pick at least one.",
+        "methods_effect": "Unchecked methods disappear from this organization’s login page, and members already signed in with one are asked to sign in again with an allowed method.",
+        "session_sharing_label": "Allow sharing sessions with {{domain}}",
+        "session_sharing_hint": "When off, signing in at {{domain}} won’t let members into this org; they must sign in again from this org’s login page using an allowed method.",
+        "saving_short": "Saving…",
+        "save": "Save changes",
+        "cancel": "Cancel",
+        "load_error": "Could not load your organization’s two-factor status.",
+        "reset_error": "Could not reset this member’s two-factor.",
+        "load_error_title": "Something went wrong",
+        "retry": "Retry",
+        "subtitle": "Require two-factor authentication for everyone in this organization.",
+        "compliance_title": "Two-factor coverage",
+        "compliance_count": "{{enabled}} of {{total}} members have two-factor enabled",
+        "refresh": "Refresh",
+        "stat_enrolled": "Enrolled",
+        "stat_exempt": "Exempt (external sign-in)",
+        "stat_blocked": "Would be blocked",
+        "blocked_hint_active": "These members lose access to this organization when their grace period ends, unless they enroll.",
+        "members_title": "Members",
+        "members_sorted": "not enrolled first",
+        "members_empty": "No members in this organization yet.",
+        "you": "you",
+        "badge_enrolled": "Enrolled",
+        "badge_exempt": "Exempt: {{method}}",
+        "badge_not_enrolled": "Not enrolled",
+        "reset_hint": "Clear this member’s two-factor so they can set it up again",
+        "resetting": "Resetting…",
+        "reset_confirm": "Confirm reset?",
+        "reset_2fa": "Reset 2FA",
+        "show_less": "Show less",
+        "show_all": "Show all {{count}} members",
+        "policy_title": "Require two-factor authentication",
+        "policy_description": "Members without a second factor are blocked from this organization once their grace period ends. They keep their account and any other organization they belong to, and regain access the moment they enroll.",
+        "active_since": "Policy active since {{date}}",
+        "active_no_date": "Policy is active",
+        "no_restart_note": "Saving changes to an already-active policy does not restart anyone’s countdown; existing deadlines stay anchored to the date above. The countdown only resets if you turn the requirement off and back on.",
+        "grace_label": "Grace period",
+        "grace_immediately": "Immediately",
+        "grace_days": "{{count}} days",
+        "grace_hint_immediate": "Members without two-factor are blocked as soon as the policy is saved.",
+        "grace_hint_days": "Members get {{count}} days to enroll before they are blocked. New members get the same window from the day they join.",
+        "exempt_label": "Exempt users who sign in via Google or SSO",
+        "exempt_hint": "Their identity provider already handles multi-factor, so asking them for a second factor here adds nothing.",
+        "self_blocking": "Your own deadline has passed. Enroll now to keep access to this organization.",
+        "self_days_left": "You have {{count}} days left to enroll in two-factor yourself.",
+        "confirm_title": "Require two-factor for everyone?",
+        "confirm_none": "Everyone in this organization either has two-factor enabled or is exempt. No one loses access.",
+        "confirm_immediate": "{{count}} of {{total}} members will lose access to this organization immediately, as soon as you save.",
+        "confirm_deadline": "{{count}} of {{total}} members will lose access to this organization on {{date}} unless they enable two-factor before then.",
+        "confirm_list_title": "Who is affected",
+        "confirm_exempt_note": "{{count}} members are exempt because they sign in through an external identity provider.",
+        "confirm_reversible": "This is reversible: turning the requirement off restores access immediately.",
+        "confirm_button": "Yes, require two-factor",
+        "method_password": "Email + password",
+        "method_password_hint": "Sign in with an email address and password.",
+        "method_magic_login": "Magic login link",
+        "method_magic_login_hint": "Sign in through a one-time link sent by email.",
+        "method_google": "Google",
+        "method_google_hint": "Sign in with a Google account.",
+        "method_sso": "SSO",
+        "method_sso_hint": "Sign in through your configured single sign-on provider."
+      },
+      "course_end": {
+        "title": "Course completion screen",
+        "subtitle": "Shown to learners after they finish a course",
+        "save": "Save",
+        "saving": "Saving...",
+        "saved": "Course completion screen saved",
+        "error": "Could not save the course completion screen",
+        "message_label": "Message",
+        "message_help": "Replaces the default line under the congratulations heading. Leave empty to keep the default.",
+        "button_text_label": "Button text",
+        "button_link_label": "Button link",
+        "button_link_help": "An internal path like /courses, or a full https:// URL. Leave empty to link to your course catalog.",
+        "link_invalid": "Use an internal path starting with / or a full http(s) URL",
+        "preview": "Preview"
+      },
+      "analytics_settings": {
+        "title": "Analytics data",
+        "subtitle": "Retention and privacy for your organization's analytics",
+        "save": "Save",
+        "saving": "Saving...",
+        "saved": "Analytics settings saved",
+        "error": "Could not save the analytics settings",
+        "load_error": "Could not load the analytics settings",
+        "admin_only": "Only organization admins can change analytics settings.",
+        "retention_title": "Data retention",
+        "retention_description": "How long analytics events are kept before they are deleted.",
+        "retention_note": "Shortening retention deletes older data at the next nightly cleanup.",
+        "retention_default": "{{label}} (default)",
+        "retention_options": {
+          "days_90": "90 days",
+          "days_180": "6 months",
+          "days_365": "1 year",
+          "days_730": "2 years",
+          "days_1095": "3 years",
+          "days_1825": "5 years",
+          "days_2555": "7 years",
+          "days_n": "{{count}} days"
+        },
+        "extended_locked": "Keeping data for more than a year is available on the Enterprise plan.",
+        "privacy_title": "Privacy",
+        "track_anonymous": "Count visitors who aren't signed in",
+        "track_anonymous_description": "Include page and course views from people without an account. They're counted without cookies, using an anonymous ID that changes every day.",
+        "collect_location": "Store visitor country",
+        "collect_location_description": "Record which country a visit comes from. IP addresses are never stored.",
+        "exclude_staff": "Leave admins and maintainers out of stats",
+        "exclude_staff_description": "Views from people who manage the organization aren't counted, so your own testing doesn't skew the numbers.",
+        "export_title": "Download raw events (CSV)",
+        "export_description": "Every stored analytics event for the chosen period, one row per event.",
+        "export_period": "Export period",
+        "export_last_days": "Last {{count}} days",
+        "export_all": "Everything kept",
+        "export_button": "Download CSV",
+        "exporting": "Preparing your download...",
+        "export_done": "Download started",
+        "export_error": "Could not export the analytics events",
+        "export_locked": "Raw event export is available on the Enterprise plan."
+      }
+    }
+  }
+}

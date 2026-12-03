@@ -51,6 +51,23 @@ export function hasEditorContentChanged(
   return getEditorContentSnapshot(currentContent) !== savedSnapshot;
 }
 
+type EditorDocument = { type: string; content?: Array<{ type: string }> };
+
+export function isAutomaticTrailingParagraph(
+  before: EditorDocument,
+  after: EditorDocument,
+  edited: boolean
+): boolean {
+  if (edited || before.type !== "doc" || after.type !== "doc" || !before.content?.length) {
+    return false;
+  }
+  if (after.content?.length !== before.content.length + 1) return false;
+  return (
+    JSON.stringify(after.content.at(-1)) === '{"type":"paragraph"}' &&
+    JSON.stringify({ ...after, content: after.content.slice(0, -1) }) === JSON.stringify(before)
+  );
+}
+
 export function createBeforeUnloadHandler(
   hasUnsavedChanges: () => boolean
 ) {

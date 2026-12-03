@@ -28,8 +28,11 @@ import uuid
 from dataclasses import dataclass
 from typing import Any, Callable, Iterator
 
+from src.services.courses.activities.chart_data import chart_problem, chart_text
+
 MAX_DEPTH = 40
 MAX_DOC_CHARS = 2_000_000
+MAX_INLINE_LATEX_CHARS = 1000
 CALLOUT_TYPES = ("info", "warning", "tip", "success", "error")
 
 
@@ -63,13 +66,21 @@ SCHEMA: dict[str, Spec] = {
     "doc": Spec("", "block+"),
     "text": Spec(INLINE, None),
     "hardBreak": Spec(INLINE, None),
+    "inlineMath": Spec(INLINE, None, ("latex",)),
     "paragraph": Spec(BLOCK, "inline*"),
     "heading": Spec(BLOCK, "inline*", ("level",)),
     "blockquote": Spec(BLOCK, "block+"),
+    "imageCompare": Spec(BLOCK, None, ("before", "after", "start", "orientation"), authorable=False,
+                         why_not="Image comparisons are edited in the lesson editor."),
+    "gallery": Spec(BLOCK, None, ("blockId", "layout", "columns", "images"), authorable=False,
+                    why_not="Image galleries are edited in the lesson editor."),
+    "tabs": Spec(BLOCK, "tabItem{2,8}", ("blockId", "variant")),
+    "tabItem": Spec("", "block+", ("title", "icon")),
+    "toggleBlock": Spec(BLOCK, "block+", ("summary", "defaultOpen", "variant", "icon")),
     "bulletList": Spec(BLOCK, "listItem+"),
     "orderedList": Spec(BLOCK, "listItem+", ("start", "type")),
     "listItem": Spec("", "paragraph block*"),
-    "codeBlock": Spec(BLOCK, "text*", ("language",), marks=False),
+    "codeBlock": Spec(BLOCK, "text*", ("language", "filename", "wrap", "showLineNumbers", "highlightLines"), marks=False),
     "horizontalRule": Spec(BLOCK, None),
     "table": Spec(BLOCK, "tableRow+"),
     "tableRow": Spec("", "(tableCell | tableHeader)*"),
@@ -95,6 +106,7 @@ SCHEMA: dict[str, Spec] = {
         ("url", "title", "description", "og_image", "favicon", "og_type", "og_url",
          "alignment", "buttonLabel", "showButton", "openInPopup"),
     ),
+    "chart": Spec(BLOCK, None, ("type", "title", "data")),
     "blockMathEquation": Spec(BLOCK, None, ("math_equation",)),
     "blockQuiz": Spec(BLOCK, None, ("quizId", "questions")),
     "scenarios": Spec(BLOCK, None, ("title", "scenarios", "currentScenarioId")),
@@ -149,6 +161,7 @@ MEDIA_TYPES = ("blockImage", "blockVideo", "blockAudio", "blockPDF")
 # (allowed first child, allowed other children, minimum count)
 _MODELS: dict[str, tuple[frozenset | None, frozenset, int]] = {
     "block+": (None, BLOCK_TYPES, 1),
+    "tabItem{2,8}": (None, frozenset({"tabItem"}), 2),
     "inline*": (None, INLINE_TYPES, 0),
     "text*": (None, frozenset({"text"}), 0),
     "listItem+": (None, frozenset({"listItem"}), 1),
@@ -287,6 +300,8 @@ def content_problem(node: dict, path: tuple = ()) -> str | None:
         return None
     first, rest, minimum = _MODELS[spec.content]
     kids = kids if isinstance(kids, list) else []
+    if spec.content == "tabItem{2,8}" and len(kids) > 8:
+        return f"Lesson tabs at {_where(path)} hold at most eight panels."
     if len(kids) < minimum:
         need = "a paragraph first" if first else f"at least one of {_names(rest)}"
         return f"A {kind(node)} at {_where(path)} needs {need}."
@@ -527,8 +542,19 @@ def _image_size(v: Any) -> str | None:
 
 _VALIDATORS: dict[str, dict[str, Callable[[Any], str | None]]] = {
     "heading": {"level": _int(1, 6)},
+    "tabs": {"blockId": _str(160), "variant": _str(20)},
+    "tabItem": {"title": _str(160, null=False), "icon": _str(80)},
+    "toggleBlock": {
+        "summary": _str(160, null=False),
+        "defaultOpen": _bool,
+        "variant": _one_of(None, "default", "bordered", "filled"),
+        "icon": _one_of(None, "chevron", "plus"),
+    },
     "orderedList": {"start": _int(0, 1_000_000), "type": _one_of(None, "1", "a", "A", "i", "I")},
-    "codeBlock": {"language": _language},
+    "codeBlock": {
+        "language": _language, "filename": _str(120, null=False), "wrap": _bool,
+        "showLineNumbers": _bool, "highlightLines": _str(240, null=False),
+    },
     "tableCell": {"colspan": _int(1, 100), "rowspan": _int(1, 100)},
     "tableHeader": {"colspan": _int(1, 100), "rowspan": _int(1, 100)},
     "callout": {"type": _one_of(*CALLOUT_TYPES), "dismissible": _bool},
@@ -549,6 +575,7 @@ _VALIDATORS: dict[str, dict[str, Callable[[Any], str | None]]] = {
         "alignment": _ALIGN, "buttonLabel": _str(100), "showButton": _bool, "openInPopup": _bool,
     },
     "blockMathEquation": {"math_equation": _str(10_000, null=False)},
+    "inlineMath": {"latex": _str(MAX_INLINE_LATEX_CHARS, null=False, empty=False)},
     "blockQuiz": {"quizId": _str(100), "questions": _quiz_questions},
     "scenarios": {"title": _str(500), "scenarios": _scenarios, "currentScenarioId": _str(100)},
     "blockMagic": {"htmlContent": _str(500_000), "title": _str(200), "height": _int(50, 5000)},
@@ -564,6 +591,9 @@ _VALIDATORS: dict[str, dict[str, Callable[[Any], str | None]]] = {
 
 def attrs_problems(t: str, attrs: Any, where: tuple = ()) -> list[str]:
     spec = SCHEMA[t]
+    if t == "chart":
+        problem = chart_problem(attrs)
+        return [problem] if problem else []
     if attrs is None:
         attrs = {}
     if not isinstance(attrs, dict):
@@ -579,6 +609,8 @@ def attrs_problems(t: str, attrs: Any, where: tuple = ()) -> list[str]:
             problem = validators[key](value)
             if problem:
                 out.append(f"{t}.{key} {problem}.")
+    if t == "inlineMath" and "latex" not in attrs:
+        out.append("An inlineMath node needs LaTeX.")
     if t == "blockEmbed" and not (attrs.get("embedUrl") or attrs.get("embedCode")):
         out.append("A blockEmbed needs embedUrl or embedCode.")
     try:
@@ -804,6 +836,8 @@ def inline_text(node: dict) -> str:
             parts.append(child.get("text") or "")
         elif kind(child) == "hardBreak":
             parts.append("\n")
+        elif kind(child) == "inlineMath":
+            parts.append(str((child.get("attrs") or {}).get("latex") or ""))
     return "".join(parts)
 
 
@@ -823,6 +857,10 @@ def block_text(node: Any, depth: int = 0) -> str:
             rows.append(" | ".join(block_text(cell, depth + 2).replace("\n", " ") for cell in children(row)))
         return "\n".join(rows)
     parts = [block_text(c, depth + 1) for c in children(node)]
+    if t == "toggleBlock":
+        parts.insert(0, str((node.get("attrs") or {}).get("summary") or ""))
+    if t == "tabItem":
+        parts.insert(0, str((node.get("attrs") or {}).get("title") or ""))
     return "\n".join(p for p in parts if p)
 
 
@@ -846,6 +884,8 @@ def atom_text(node: dict) -> str:
                 lines.append(str(s.get("text") or ""))
                 lines.extend(str(o.get("text") or "") for o in s.get("options") or [] if isinstance(o, dict))
         return "\n".join(lines)
+    if t == "chart":
+        return chart_text(a)
     if t == "blockMathEquation":
         return str(a.get("math_equation") or "")
     if t == "blockCode":

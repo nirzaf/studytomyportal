@@ -44,6 +44,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/studytomy/orgs/{org_uuid}/courses/{course_uuid}/collection-assignment-candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Collection Assignment Candidates */
+        get: operations["api_collection_assignment_candidates_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__collection_assignment_candidates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/studytomy/orgs/{org_uuid}/courses/{course_uuid}/readiness": {
         parameters: {
             query?: never;
@@ -143,6 +160,23 @@ export interface paths {
         put?: never;
         /** Propose a draft Studytomy policy version */
         post: operations["api_propose_policy_api_v1_studytomy_orgs__org_uuid__policies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studytomy/orgs/{org_uuid}/policy-workspace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Policy Workspace */
+        get: operations["api_policy_workspace_api_v1_studytomy_orgs__org_uuid__policy_workspace_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -268,6 +302,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/studytomy/orgs/{org_uuid}/my-relationships/request-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api My Relationship Request Options */
+        get: operations["api_my_relationship_request_options_api_v1_studytomy_orgs__org_uuid__my_relationships_request_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/studytomy/orgs/{org_uuid}/my-relationships": {
         parameters: {
             query?: never;
@@ -364,6 +415,23 @@ export interface paths {
         put?: never;
         /** Restrict, dispute or revoke one learner relationship */
         post: operations["api_restrict_relationship_authority_api_v1_studytomy_orgs__org_uuid__learners__learner_uuid__relationships__relationship_uuid__restrictions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studytomy/orgs/{org_uuid}/my-sharing-grants/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api My Sharing Options */
+        get: operations["api_my_sharing_options_api_v1_studytomy_orgs__org_uuid__my_sharing_grants_options_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1349,6 +1417,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/studytomy/orgs/{org_uuid}/collections/pending-collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Pending Manual Collections */
+        get: operations["get_pending_manual_collections_api_v1_studytomy_orgs__org_uuid__collections_pending_collections_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studytomy/orgs/{org_uuid}/collections/pending-allocations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Pending Manual Allocations */
+        get: operations["get_pending_manual_allocations_api_v1_studytomy_orgs__org_uuid__collections_pending_allocations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/studytomy/orgs/{org_uuid}/learning/access-history": {
         parameters: {
             query?: never;
@@ -1375,6 +1477,23 @@ export interface paths {
         };
         /** Get My Managed Releases */
         get: operations["get_my_managed_releases_api_v1_studytomy_orgs__org_uuid__learning_releases_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studytomy/orgs/{org_uuid}/learning/paths": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get My Managed Paths */
+        get: operations["get_my_managed_paths_api_v1_studytomy_orgs__org_uuid__learning_paths_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1485,6 +1604,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/studytomy/orgs/{org_uuid}/learning/courses/{course_uuid}/releases/{release_uuid}/lessons/{activity_uuid}/syllabus-citations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Managed Lesson Syllabus Citations */
+        get: operations["get_managed_lesson_syllabus_citations_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__lessons__activity_uuid__syllabus_citations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studytomy/orgs/{org_uuid}/learning/courses/{course_uuid}/releases/{release_uuid}/lessons/{activity_uuid}/syllabus-citations/{mapping_uuid}/page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Managed Lesson Syllabus Page */
+        get: operations["get_managed_lesson_syllabus_page_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__lessons__activity_uuid__syllabus_citations__mapping_uuid__page_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studytomy/orgs/{org_uuid}/learning/courses/{course_uuid}/releases/{release_uuid}/lessons/{activity_uuid}/syllabus-citations/{mapping_uuid}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Managed Lesson Syllabus Pdf */
+        get: operations["get_managed_lesson_syllabus_pdf_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__lessons__activity_uuid__syllabus_citations__mapping_uuid__pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/studytomy/orgs/{org_uuid}/learning/courses/{course_uuid}/releases/{release_uuid}/lessons/{activity_uuid}/completion": {
         parameters: {
             query?: never;
@@ -1494,8 +1664,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Complete Managed Text Lesson */
-        post: operations["complete_managed_text_lesson_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__lessons__activity_uuid__completion_post"];
+        /** Complete Managed Lesson */
+        post: operations["complete_managed_lesson_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__lessons__activity_uuid__completion_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1547,6 +1717,40 @@ export interface paths {
         get: operations["get_managed_linked_assignment_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__assignments__activity_uuid__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studytomy/orgs/{org_uuid}/learning/courses/{course_uuid}/releases/{release_uuid}/assignments/{activity_uuid}/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open Managed Scheduled Assignment */
+        post: operations["open_managed_scheduled_assignment_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__assignments__activity_uuid__open_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studytomy/orgs/{org_uuid}/learning/courses/{course_uuid}/releases/{release_uuid}/assignments/{activity_uuid}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Managed Timed Exam */
+        post: operations["start_managed_timed_exam_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__assignments__activity_uuid__start_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1696,7 +1900,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Get Manual Attempt */
+        get: operations["get_manual_attempt_api_v1_studytomy_orgs__org_uuid__collections__customer_ref__manual_attempts__attempt_reference__get"];
         /** Put Manual Attempt */
         put: operations["put_manual_attempt_api_v1_studytomy_orgs__org_uuid__collections__customer_ref__manual_attempts__attempt_reference__put"];
         post?: never;
@@ -2115,6 +2320,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/studytomy/orgs/{org_uuid}/courses/{course_uuid}/lessons/{lesson_uuid}/media-templates/equivalent-fractions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Download an equivalent-fractions animation project for a private draft */
+        post: operations["download_equivalent_fractions_project_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__lessons__lesson_uuid__media_templates_equivalent_fractions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/studytomy/orgs/{org_uuid}/courses/{course_uuid}/lessons/{lesson_uuid}/draft-sources": {
         parameters: {
             query?: never;
@@ -2298,6 +2520,108 @@ export interface paths {
         get: operations["api_read_syllabus_pages_api_v1_studytomy_orgs__org_uuid__syllabus_sources__version_uuid__pages_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studytomy/orgs/{org_uuid}/syllabus-sources/{version_uuid}/review-pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Read Package Review Pages */
+        get: operations["api_read_package_review_pages_api_v1_studytomy_orgs__org_uuid__syllabus_sources__version_uuid__review_pages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studytomy/orgs/{org_uuid}/syllabus-sources/{version_uuid}/mapping-candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Read Package Mapping Candidates */
+        get: operations["api_read_package_mapping_candidates_api_v1_studytomy_orgs__org_uuid__syllabus_sources__version_uuid__mapping_candidates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studytomy/orgs/{org_uuid}/syllabus-packages/preflight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Syllabus Package Preflight */
+        post: operations["api_syllabus_package_preflight_api_v1_studytomy_orgs__org_uuid__syllabus_packages_preflight_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studytomy/orgs/{org_uuid}/syllabus-packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Import Syllabus Package */
+        post: operations["api_import_syllabus_package_api_v1_studytomy_orgs__org_uuid__syllabus_packages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studytomy/orgs/{org_uuid}/syllabus-sources/{version_uuid}/figures/{figure_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Read Syllabus Package Figure */
+        get: operations["api_read_syllabus_package_figure_api_v1_studytomy_orgs__org_uuid__syllabus_sources__version_uuid__figures__figure_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studytomy/orgs/{org_uuid}/syllabus-packages/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Search Private Syllabus Packages */
+        post: operations["api_search_private_syllabus_packages_api_v1_studytomy_orgs__org_uuid__syllabus_packages_search_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2952,6 +3276,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/studytomy/adaptive/orgs/{org_uuid}/courses/{course_uuid}/assignments/{assignment_uuid}/submissions/{submission_uuid}/rubrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Read Rubric Tasks */
+        get: operations["api_read_rubric_tasks_api_v1_studytomy_adaptive_orgs__org_uuid__courses__course_uuid__assignments__assignment_uuid__submissions__submission_uuid__rubrics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/studytomy/adaptive/orgs/{org_uuid}/courses/{course_uuid}/assignments/{assignment_uuid}/submissions/{submission_uuid}/review-evidence": {
         parameters: {
             query?: never;
@@ -3157,6 +3498,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/studytomy/adaptive/orgs/{org_uuid}/courses/{course_uuid}/exam-papers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Exam Builder Options */
+        get: operations["api_exam_builder_options_api_v1_studytomy_adaptive_orgs__org_uuid__courses__course_uuid__exam_papers_get"];
+        put?: never;
+        /** Api Assemble Exam Paper */
+        post: operations["api_assemble_exam_paper_api_v1_studytomy_adaptive_orgs__org_uuid__courses__course_uuid__exam_papers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studytomy/adaptive/orgs/{org_uuid}/courses/{course_uuid}/exam-papers/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Preview Exam Paper */
+        post: operations["api_preview_exam_paper_api_v1_studytomy_adaptive_orgs__org_uuid__courses__course_uuid__exam_papers_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/studytomy/adaptive/orgs/{org_uuid}/me/diagnostic-attempts": {
         parameters: {
             query?: never;
@@ -3219,6 +3595,23 @@ export interface paths {
         put?: never;
         /** Api Start Tutor Session */
         post: operations["api_start_tutor_session_api_v1_studytomy_adaptive_orgs__org_uuid__me_tutor_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studytomy/adaptive/orgs/{org_uuid}/me/tutor-sessions/{session_uuid}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Resume Tutor Session */
+        get: operations["api_resume_tutor_session_api_v1_studytomy_adaptive_orgs__org_uuid__me_tutor_sessions__session_uuid__resume_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3320,6 +3713,23 @@ export interface paths {
         };
         /** Api Read Learner Mastery */
         get: operations["api_read_learner_mastery_api_v1_studytomy_adaptive_orgs__org_uuid__me_mastery_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studytomy/adaptive/orgs/{org_uuid}/staff/courses/{course_uuid}/report-learners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api List Report Learners */
+        get: operations["api_list_report_learners_api_v1_studytomy_adaptive_orgs__org_uuid__staff_courses__course_uuid__report_learners_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3659,6 +4069,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/studytomy/adaptive/orgs/{org_uuid}/me/study-sequence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Read Release Study Sequence */
+        get: operations["api_read_release_study_sequence_api_v1_studytomy_adaptive_orgs__org_uuid__me_study_sequence_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studytomy/adaptive/orgs/{org_uuid}/me/study-sequence/actions/{concept_uuid}/completion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Complete Reviewed Study Action */
+        post: operations["api_complete_reviewed_study_action_api_v1_studytomy_adaptive_orgs__org_uuid__me_study_sequence_actions__concept_uuid__completion_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/studytomy/adaptive/orgs/{org_uuid}/me/attempts/options": {
         parameters: {
             query?: never;
@@ -3873,6 +4317,23 @@ export interface paths {
         get?: never;
         /** Api Replace Concept Mappings */
         put: operations["api_replace_concept_mappings_api_v1_studytomy_adaptive_orgs__org_uuid__concepts__concept_uuid__activities_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studytomy/adaptive/orgs/{org_uuid}/curriculum-revisions/{revision_uuid}/coverage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Curriculum Coverage */
+        get: operations["api_curriculum_coverage_api_v1_studytomy_adaptive_orgs__org_uuid__curriculum_revisions__revision_uuid__coverage_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -8814,6 +9275,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/activities/video/{activity_uuid}/captions/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a WebVTT caption track to an unpublished hosted video */
+        post: operations["api_upload_video_captions_api_v1_activities_video__activity_uuid__captions_upload_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/activities/video/{activity_uuid}/chapters": {
         parameters: {
             query?: never;
@@ -12946,8 +13424,19 @@ export interface components {
          * @enum {string}
          */
         ActivitySubTypeEnum: "SUBTYPE_DYNAMIC_PAGE" | "SUBTYPE_DYNAMIC_MARKDOWN" | "SUBTYPE_DYNAMIC_EMBED" | "SUBTYPE_DYNAMIC_RESOURCE" | "SUBTYPE_VIDEO_YOUTUBE" | "SUBTYPE_VIDEO_HOSTED" | "SUBTYPE_DOCUMENT_PDF" | "SUBTYPE_DOCUMENT_DOC" | "SUBTYPE_ASSIGNMENT_ANY" | "SUBTYPE_CUSTOM" | "SUBTYPE_SCORM_12" | "SUBTYPE_SCORM_2004" | "SUBTYPE_LIVE_SESSION";
+        /** ActivitySyllabusPageImage */
+        ActivitySyllabusPageImage: {
+            /** Page */
+            page: number;
+            /** Figure Id */
+            figure_id: string;
+            /** Curriculum Uuid */
+            curriculum_uuid: string;
+        };
         /** ActivitySyllabusSourceRead */
         ActivitySyllabusSourceRead: {
+            /** Mapping Uuid */
+            mapping_uuid: string;
             /** Source Uuid */
             source_uuid: string;
             /** Version Uuid */
@@ -12974,7 +13463,8 @@ export interface components {
             /** Curriculum Label */
             curriculum_label: string;
             /** Pdf Url */
-            pdf_url: string;
+            pdf_url: string | null;
+            cited_page_image?: components["schemas"]["ActivitySyllabusPageImage"] | null;
         };
         /**
          * ActivityTypeEnum
@@ -13058,6 +13548,12 @@ export interface components {
             can_author: boolean;
             /** Can Review */
             can_review: boolean;
+            /** Can View Topic Timeline */
+            can_view_topic_timeline: boolean;
+            /** Can View Staff Mastery */
+            can_view_staff_mastery: boolean;
+            /** Can Review Reports */
+            can_review_reports: boolean;
             /** Curricula */
             curricula: components["schemas"]["DefinitionChoice"][];
             /** Concepts */
@@ -13273,6 +13769,15 @@ export interface components {
                 }
             ][];
         };
+        /** AssembleExamPaper */
+        AssembleExamPaper: {
+            /** Assignment Uuid */
+            assignment_uuid: string;
+            /** Blueprint Key */
+            blueprint_key: string;
+            /** Expected Digest */
+            expected_digest: string;
+        };
         /** AssessmentAppealAvailability */
         AssessmentAppealAvailability: {
             receipt: components["schemas"]["AssessmentAppealReceipt"] | null;
@@ -13296,6 +13801,8 @@ export interface components {
             status: string;
             /** Decision Uuid */
             decision_uuid?: string | null;
+            /** Reason */
+            reason?: ("marking" | "submitted_response" | "assessment_conditions") | null;
         };
         /** AssessmentAppealReopen */
         AssessmentAppealReopen: {
@@ -13312,6 +13819,8 @@ export interface components {
              * Format: uuid
              */
             result_uuid: string;
+            /** Reason */
+            reason?: ("marking" | "submitted_response" | "assessment_conditions") | null;
         };
         /** AssessmentDeadlineAdjustment */
         AssessmentDeadlineAdjustment: {
@@ -13573,6 +14082,10 @@ export interface components {
             } | null;
             /** Grade */
             grade?: number | null;
+            /** Rubric Scores */
+            rubric_scores?: {
+                [key: string]: number;
+            } | null;
             /** Task Submission Grade Feedback */
             task_submission_grade_feedback?: string | null;
             /** Manually Graded */
@@ -14355,6 +14868,18 @@ export interface components {
              */
             metadata: string;
         };
+        /** Body_api_upload_video_captions_api_v1_activities_video__activity_uuid__captions_upload_post */
+        Body_api_upload_video_captions_api_v1_activities_video__activity_uuid__captions_upload_post: {
+            /** Caption File */
+            caption_file: string;
+            /** Language */
+            language: string;
+            /**
+             * Label
+             * @default
+             */
+            label?: string;
+        };
         /** Body_attach_case_evidence_api_v1_studytomy_orgs__org_uuid__safeguarding_cases__case_uuid__evidence_post */
         Body_attach_case_evidence_api_v1_studytomy_orgs__org_uuid__safeguarding_cases__case_uuid__evidence_post: {
             /** File */
@@ -14939,6 +15464,25 @@ export interface components {
              */
             limit?: number;
         };
+        /** CollectionAssignmentOrder */
+        CollectionAssignmentOrder: {
+            /**
+             * Customer Ref
+             * Format: uuid
+             */
+            customer_ref: string;
+            /** Total Minor */
+            total_minor: number;
+            /** Currency */
+            currency: string;
+        };
+        /** CollectionAssignmentPage */
+        CollectionAssignmentPage: {
+            /** Orders */
+            orders: components["schemas"]["CollectionAssignmentOrder"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         /** CollectionOverlapAcknowledgement */
         CollectionOverlapAcknowledgement: {
             /** Snapshot Sha256 */
@@ -15090,6 +15634,25 @@ export interface components {
             /** Curriculum Uuid */
             curriculum_uuid: string;
         };
+        /** ConceptCoverage */
+        ConceptCoverage: {
+            /** Concept Uuid */
+            concept_uuid: string;
+            /** Title */
+            title: string;
+            /** Teaching Lessons */
+            teaching_lessons: number;
+            /** Practice Lessons */
+            practice_lessons: number;
+            /** Review Lessons */
+            review_lessons: number;
+            /** Changed Mappings */
+            changed_mappings: number;
+            /** Published Question Families */
+            published_question_families: number;
+            /** Reviewed Exam Questions */
+            reviewed_exam_questions: number | null;
+        };
         /** ConceptDraft */
         ConceptDraft: {
             /** Code */
@@ -15210,6 +15773,16 @@ export interface components {
              * @default false
              */
             media_review_blocked?: boolean;
+            /** Exam Papers */
+            exam_papers?: components["schemas"]["ExamPaperPreview"][];
+            /**
+             * Exam Review Blocked
+             * @default false
+             */
+            exam_review_blocked?: boolean;
+            rubric_binding?: components["schemas"]["CourseRubricBinding"] | null;
+            /** Syllabus Citations */
+            syllabus_citations?: components["schemas"]["ReleaseSyllabusCitation"][];
         };
         /** ContentReviewEvidenceSelection */
         ContentReviewEvidenceSelection: {
@@ -15505,6 +16078,13 @@ export interface components {
             /** Decision */
             decision: string;
         };
+        /** CourseRubricBinding */
+        CourseRubricBinding: {
+            /** Assessment Policy Id */
+            assessment_policy_id: number;
+            /** Tasks */
+            tasks: components["schemas"]["RubricReview"][];
+        };
         /** CourseUpdate */
         CourseUpdate: {
             /** Name */
@@ -15602,6 +16182,13 @@ export interface components {
             /** Archived */
             archived: boolean;
         };
+        /** CurriculumCoverageRead */
+        CurriculumCoverageRead: {
+            /** Curriculum Uuid */
+            curriculum_uuid: string;
+            /** Concepts */
+            concepts: components["schemas"]["ConceptCoverage"][];
+        };
         /** CurriculumDraftCreate */
         CurriculumDraftCreate: {
             /** Subject */
@@ -15692,6 +16279,17 @@ export interface components {
             /** Prerequisites */
             prerequisites: components["schemas"]["PrerequisiteDraft"][];
         };
+        /** CurriculumMappingReference */
+        CurriculumMappingReference: {
+            /** Concept Uuid */
+            concept_uuid: string;
+            /** Course Uuid */
+            course_uuid: string;
+            /** Activity Uuid */
+            activity_uuid: string;
+            /** Usage */
+            usage: string;
+        };
         /** CurriculumMappingSnapshot */
         CurriculumMappingSnapshot: {
             /** Concept Uuid */
@@ -15700,16 +16298,25 @@ export interface components {
             course_uuid: string;
             /** Activity Uuid */
             activity_uuid: string;
+            /** Usage */
+            usage: string;
             /** Activity Version */
             activity_version: number;
             /** Activity Digest */
             activity_digest: string;
-            /** Usage */
-            usage: string;
             /** Archived */
             archived: boolean;
             /** Review Reference */
             review_reference: string | null;
+        };
+        /** CurriculumMappingValidation */
+        CurriculumMappingValidation: {
+            /** Active Concepts */
+            active_concepts: number;
+            /** Concepts With Current Mappings */
+            concepts_with_current_mappings: number;
+            /** Stale Mappings */
+            stale_mappings: components["schemas"]["CurriculumMappingReference"][];
         };
         /** CurriculumPublish */
         CurriculumPublish: {
@@ -15745,6 +16352,7 @@ export interface components {
             mappings: components["schemas"]["CurriculumMappingSnapshot"][];
             /** Content Digest */
             content_digest: string;
+            mapping_validation?: components["schemas"]["CurriculumMappingValidation"] | null;
         };
         /** CurriculumReviewedRead */
         CurriculumReviewedRead: {
@@ -16613,6 +17221,15 @@ export interface components {
             /** Value */
             value: string;
         };
+        /** EquivalentFractionsParameters */
+        EquivalentFractionsParameters: {
+            /** Numerator */
+            numerator: number;
+            /** Denominator */
+            denominator: number;
+            /** Scale */
+            scale: number;
+        };
         /** EvidenceCandidate */
         EvidenceCandidate: {
             /** Evidence Reference */
@@ -16695,6 +17312,157 @@ export interface components {
              * Format: date-time
              */
             removed_at: string;
+        };
+        /** ExamBankCandidate */
+        ExamBankCandidate: {
+            /** Task Uuid */
+            task_uuid: string;
+            /** Assignment Title */
+            assignment_title: string;
+            /** Title */
+            title: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "QUIZ" | "NUMBER_ANSWER" | "SHORT_ANSWER";
+            /** Digest */
+            digest: string;
+        };
+        /** ExamBlueprint */
+        ExamBlueprint: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** Curriculum Uuid */
+            curriculum_uuid: string;
+            /** Sections */
+            sections: components["schemas"]["ExamSection"][];
+            /**
+             * Due At
+             * Format: date-time
+             */
+            due_at: string;
+            /** Duration Minutes */
+            duration_minutes?: number | null;
+            /** Pass Percentage */
+            pass_percentage: number;
+            /** Max Attempts */
+            max_attempts: number;
+            /** Show Correct Answers */
+            show_correct_answers: boolean;
+        };
+        /** ExamBuilderOptions */
+        ExamBuilderOptions: {
+            /** Blueprints */
+            blueprints: components["schemas"]["ExamBlueprint"][];
+            /** Drafts */
+            drafts: components["schemas"]["NativeExamReference"][];
+            /** Bank Items */
+            bank_items: components["schemas"]["ExamBankCandidate"][];
+        };
+        /** ExamDraftSelection */
+        ExamDraftSelection: {
+            /** Assignment Uuid */
+            assignment_uuid: string;
+            /** Blueprint Key */
+            blueprint_key: string;
+        };
+        /** ExamPaperPreview */
+        ExamPaperPreview: {
+            /** Title */
+            title: string;
+            /** Curriculum Uuid */
+            curriculum_uuid: string;
+            /**
+             * Due At
+             * Format: date-time
+             */
+            due_at: string;
+            /** Duration Minutes */
+            duration_minutes?: number | null;
+            /** Total Marks */
+            total_marks: number;
+            /** Sections */
+            sections: components["schemas"]["ExamSectionView"][];
+            /** Digest */
+            digest: string;
+        };
+        /** ExamPaperReceipt */
+        ExamPaperReceipt: {
+            /** Assignment Uuid */
+            assignment_uuid: string;
+            /** Activity Uuid */
+            activity_uuid: string;
+            /** Title */
+            title: string;
+            /**
+             * Status
+             * @default draft
+             * @constant
+             */
+            status?: "draft";
+            /** Total Marks */
+            total_marks: number;
+            /** Question Count */
+            question_count: number;
+        };
+        /** ExamQuestionView */
+        ExamQuestionView: {
+            /** Title */
+            title: string;
+            /** Prompt */
+            prompt: string;
+            /** Concept */
+            concept: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "QUIZ" | "NUMBER_ANSWER" | "SHORT_ANSWER";
+            /** Marks */
+            marks: number;
+            /** Choices */
+            choices?: string[];
+            /** Key */
+            key: string[];
+            /** Response Type */
+            response_type?: ("single" | "multiple") | null;
+            /** Unit */
+            unit?: string | null;
+            /** Tolerance */
+            tolerance?: number | null;
+        };
+        /** ExamSection */
+        ExamSection: {
+            /** Title */
+            title: string;
+            /** Slots */
+            slots: components["schemas"]["ExamSlot"][];
+        };
+        /** ExamSectionView */
+        ExamSectionView: {
+            /** Title */
+            title: string;
+            /** Questions */
+            questions?: components["schemas"]["ExamQuestionView"][];
+        };
+        /** ExamSlot */
+        ExamSlot: {
+            /** Concept Uuid */
+            concept_uuid: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "QUIZ" | "NUMBER_ANSWER" | "SHORT_ANSWER";
+            /** Difficulty */
+            difficulty: number;
+            /** Count */
+            count: number;
+            /** Marks */
+            marks: number;
         };
         /** ExecuteBatchRequest */
         ExecuteBatchRequest: {
@@ -16787,12 +17555,25 @@ export interface components {
             /** Excerpt */
             excerpt: string;
             /** Pdf Url */
-            pdf_url: string;
+            pdf_url: string | null;
             /**
              * Coverage
              * @enum {string}
              */
             coverage: "confirmed_selected_syllabus" | "other_approved_syllabus" | "supplementary" | "unverified";
+            /** Printed Page */
+            printed_page?: string | null;
+            /** Figures */
+            figures?: components["schemas"]["ExploreCitationFigure"][];
+        };
+        /** ExploreCitationFigure */
+        ExploreCitationFigure: {
+            /** Id */
+            id: string;
+            /** Alt Text */
+            alt_text: string;
+            /** Url */
+            url: string;
         };
         /** ExploreTopicRequest */
         ExploreTopicRequest: {
@@ -16803,6 +17584,11 @@ export interface components {
              * @default false
              */
             sources_only?: boolean;
+            /**
+             * Include Visuals
+             * @default false
+             */
+            include_visuals?: boolean;
             /** Context Question */
             context_question?: string | null;
             /**
@@ -17334,6 +18120,10 @@ export interface components {
             quiz: {
                 [key: string]: unknown;
             };
+            /** Requested Question Count */
+            requested_question_count: number;
+            /** Generated Question Count */
+            generated_question_count: number;
         };
         /** GenerateScenarioRequest */
         GenerateScenarioRequest: {
@@ -17401,6 +18191,13 @@ export interface components {
             grading_type: string;
             /** Tasks */
             tasks?: components["schemas"]["GeneratedTask"][];
+            /** Requested Task Count */
+            requested_task_count?: number | null;
+            /**
+             * Discarded Question Count
+             * @default 0
+             */
+            discarded_question_count?: number;
         };
         /**
          * GeneratedTask
@@ -17962,6 +18759,46 @@ export interface components {
             /** Attempt Number */
             attempt_number: number | null;
         };
+        /** LearnerRubricRead */
+        LearnerRubricRead: {
+            /** Criteria */
+            criteria: components["schemas"]["RubricCriterion"][];
+            /** Scores */
+            scores?: {
+                [key: string]: number;
+            } | null;
+        };
+        /** LearnerSyllabusCitation */
+        LearnerSyllabusCitation: {
+            /** Mapping Uuid */
+            mapping_uuid: string;
+            /** Title */
+            title: string;
+            /** Publisher */
+            publisher: string;
+            /** Syllabus Edition */
+            syllabus_edition: string;
+            /** Concept Title */
+            concept_title: string;
+            /** Page Start */
+            page_start: number;
+            /** Page End */
+            page_end: number;
+            /**
+             * Evidence Kind
+             * @enum {string}
+             */
+            evidence_kind: "official" | "supplementary";
+            /** Evidence Quote */
+            evidence_quote: string;
+            /** Original Page */
+            original_page?: number | null;
+            /**
+             * Pdf Available
+             * @default false
+             */
+            pdf_available?: boolean;
+        };
         /** LearningAvailability */
         LearningAvailability: {
             /** Available */
@@ -18229,6 +19066,36 @@ export interface components {
             /** Completion Before Window */
             completion_before_window?: true | null;
         };
+        /** ManagedAssessmentResultSummary */
+        ManagedAssessmentResultSummary: {
+            /** Score Points */
+            score_points: number;
+            /** Maximum Points */
+            maximum_points: number;
+            /**
+             * Corrected By Review
+             * @default false
+             */
+            corrected_by_review?: boolean;
+        };
+        /** ManagedAssessmentSummary */
+        ManagedAssessmentSummary: {
+            /** Activity Uuid */
+            activity_uuid: string;
+            /** Title */
+            title: string;
+            /** Availability */
+            availability?: ("ready" | "in_progress" | "closed" | "unavailable") | null;
+            /** Deadline */
+            deadline?: string | null;
+            /** Deadline Kind */
+            deadline_kind?: ("scheduled" | "adjusted" | "attempt" | "adjusted_attempt") | null;
+            /** Duration Minutes */
+            duration_minutes?: number | null;
+            /** Submission Status */
+            submission_status?: ("submitted" | "graded") | null;
+            published_result?: components["schemas"]["ManagedAssessmentResultSummary"] | null;
+        };
         /** ManagedAssignmentTaskSummary */
         ManagedAssignmentTaskSummary: {
             /** Assignment Task Uuid */
@@ -18253,6 +19120,7 @@ export interface components {
             submitted_answer?: {
                 [key: string]: unknown;
             } | null;
+            rubric?: components["schemas"]["LearnerRubricRead"] | null;
         };
         /** ManagedCertificateChange */
         ManagedCertificateChange: {
@@ -18359,12 +19227,32 @@ export interface components {
             /** Course Completed */
             course_completed: boolean;
         };
+        /** ManagedExamTiming */
+        ManagedExamTiming: {
+            /** Duration Minutes */
+            duration_minutes: number;
+            /**
+             * Server Now
+             * Format: date-time
+             */
+            server_now: string;
+            /** Startable */
+            startable: boolean;
+            /** Started At */
+            started_at?: string | null;
+            /** Expires At */
+            expires_at?: string | null;
+        };
         /** ManagedLessonIndex */
         ManagedLessonIndex: {
             /** Requires First Use */
             requires_first_use: boolean;
             /** Lessons */
             lessons: components["schemas"]["ManagedLessonSummary"][];
+            /** Learning Goals */
+            learning_goals?: string[];
+            /** Assessments */
+            assessments?: components["schemas"]["ManagedAssessmentSummary"][];
         };
         /** ManagedLessonSummary */
         ManagedLessonSummary: {
@@ -18383,6 +19271,7 @@ export interface components {
             media_type: string | null;
             /** Available */
             available: boolean;
+            completion?: components["schemas"]["ManagedCompletionReceipt"] | null;
             /** Caption Codes */
             caption_codes?: string[];
             /** Linked Assignment Activity Uuid */
@@ -18404,6 +19293,15 @@ export interface components {
             assignment_uuid: string;
             /** Submission Uuid */
             submission_uuid?: string | null;
+            /** Result Uuid */
+            result_uuid?: string | null;
+            /**
+             * Grade Corrected By Review
+             * @default false
+             */
+            grade_corrected_by_review?: boolean;
+            /** Grade Before Review */
+            grade_before_review?: number | null;
             /** Title */
             title: string;
             /** Description */
@@ -18452,6 +19350,7 @@ export interface components {
             max_retries?: number;
             /** Release Conflict Uuid */
             release_conflict_uuid?: string | null;
+            exam_timing?: components["schemas"]["ManagedExamTiming"] | null;
             /** Tasks */
             tasks?: components["schemas"]["ManagedAssignmentTaskSummary"][];
             /** Accepted File Formats */
@@ -18470,6 +19369,35 @@ export interface components {
             assignment_uuid: string;
             /** Title */
             title: string;
+        };
+        /** ManagedPathRead */
+        ManagedPathRead: {
+            /** Path Uuid */
+            path_uuid: string;
+            /** Title */
+            title: string;
+            /** Courses */
+            courses: components["schemas"]["ManagedPathSlot"][];
+            /** Required Done */
+            required_done: number;
+            /** Required Total */
+            required_total: number;
+            /** Electives Done */
+            electives_done: number;
+            /** Electives Required */
+            electives_required: number;
+            /** Completed */
+            completed: boolean;
+        };
+        /** ManagedPathSlot */
+        ManagedPathSlot: {
+            /** Required */
+            required: boolean;
+            /** Completed */
+            completed: boolean;
+            /** Locked */
+            locked: boolean;
+            release: components["schemas"]["ManagedReleaseOverview"] | null;
         };
         /** ManagedReleaseCatalog */
         ManagedReleaseCatalog: {
@@ -18514,6 +19442,8 @@ export interface components {
             /** Paragraphs */
             paragraphs: string[];
             completion?: components["schemas"]["ManagedCompletionReceipt"] | null;
+            /** Syllabus Citations */
+            syllabus_citations?: components["schemas"]["LearnerSyllabusCitation"][];
         };
         /** ManagedVirtualLabLesson */
         ManagedVirtualLabLesson: {
@@ -18559,6 +19489,24 @@ export interface components {
              */
             settled_at: string;
         };
+        /** ManualCollectionStatus */
+        ManualCollectionStatus: {
+            /**
+             * Attempt Reference
+             * Format: uuid
+             */
+            attempt_reference: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "not_started" | "pending" | "evidence_attested" | "confirmed" | "remedy_review" | "resolved";
+            /** Order Amount Minor */
+            order_amount_minor: number;
+            /** Order Currency */
+            order_currency: string;
+            evidence?: components["schemas"]["RetainedBankEvidence"] | null;
+        };
         /** ManualRemedyResolution */
         ManualRemedyResolution: {
             /**
@@ -18570,6 +19518,13 @@ export interface components {
             evidence_reference: string;
             /** Record Sha256 */
             record_sha256: string;
+        };
+        /** MappingEvidenceSeed */
+        MappingEvidenceSeed: {
+            /** Page */
+            page: number;
+            /** Quote */
+            quote: string;
         };
         /** MasteryPage */
         MasteryPage: {
@@ -18845,6 +19800,13 @@ export interface components {
             /** Confirmation Sha256 */
             confirmation_sha256: string;
         };
+        /** NativeExamReference */
+        NativeExamReference: {
+            /** Assignment Uuid */
+            assignment_uuid: string;
+            /** Title */
+            title: string;
+        };
         /** NativeItemSourceRead */
         NativeItemSourceRead: {
             /** Source Task Uuid */
@@ -18917,6 +19879,17 @@ export interface components {
             /** Value */
             value: string;
         };
+        /** ObservedError */
+        ObservedError: {
+            /** Code */
+            code: string;
+            /** Independent Count */
+            independent_count: number;
+            /** Assisted Count */
+            assisted_count: number;
+            /** Unknown Count */
+            unknown_count: number;
+        };
         /** OfferDraftReadiness */
         OfferDraftReadiness: {
             /** Version Uuid */
@@ -18948,13 +19921,13 @@ export interface components {
             currency: string;
             /** Order Total Minor */
             order_total_minor: number;
-            /** Confirmed Minor */
-            confirmed_minor: number;
             /**
              * Collection Status
              * @enum {string}
              */
             collection_status: "not_required" | "awaiting_collection" | "pending_collection" | "confirmed";
+            /** Confirmed Minor */
+            confirmed_minor: number;
             /** Finance Review Required */
             finance_review_required: boolean;
             /** Allocations */
@@ -18976,6 +19949,11 @@ export interface components {
             currency: string;
             /** Order Total Minor */
             order_total_minor: number;
+            /**
+             * Collection Status
+             * @enum {string}
+             */
+            collection_status: "not_required" | "awaiting_collection" | "pending_collection" | "confirmed";
         };
         /** OrgCloudConfig */
         OrgCloudConfig: {
@@ -19495,6 +20473,88 @@ export interface components {
             /** Active Pack Count */
             active_pack_count: number;
         };
+        /** PackageMappingCandidate */
+        PackageMappingCandidate: {
+            /** Id */
+            id: string;
+            /** First Page */
+            first_page: number;
+            /** Last Page */
+            last_page: number;
+            /** Block Id */
+            block_id?: string | null;
+            /** Concept Identifier */
+            concept_identifier: string;
+            /** Objective */
+            objective: string;
+            /** Evidence Quote */
+            evidence_quote: string;
+            /**
+             * Status
+             * @default candidate
+             * @enum {string}
+             */
+            status?: "candidate" | "checked" | "rejected";
+            mapping_evidence?: components["schemas"]["MappingEvidenceSeed"] | null;
+        };
+        /** PackageMappingCandidates */
+        PackageMappingCandidates: {
+            /** Version Uuid */
+            version_uuid: string;
+            /** Package Fingerprint */
+            package_fingerprint: string;
+            /** Candidates */
+            candidates: components["schemas"]["PackageMappingCandidate"][];
+            /** Next Offset */
+            next_offset: number | null;
+        };
+        /** PackageReviewBlockers */
+        PackageReviewBlockers: {
+            /** Draft */
+            draft: boolean;
+            /** Missing Fields */
+            missing_fields: string[];
+            /** Pages For Review */
+            pages_for_review: number;
+            /** Unresolved Issues */
+            unresolved_issues: number;
+        };
+        /** PackageReviewPage */
+        PackageReviewPage: {
+            /** Page */
+            page: number;
+            /** Text */
+            text: string;
+            /** Printed Page */
+            printed_page?: string | null;
+            /** Status */
+            status?: string | null;
+            /** Figure Ids */
+            figure_ids?: string[] | null;
+            /** Original Figure Id */
+            original_figure_id: string;
+            /** Issues */
+            issues: components["schemas"]["ReviewIssue"][];
+            /** Disposition Reason */
+            disposition_reason?: string | null;
+        };
+        /** PackageReviewPages */
+        PackageReviewPages: {
+            /** Version Uuid */
+            version_uuid: string;
+            /** Package Fingerprint */
+            package_fingerprint: string;
+            /** Total Pages */
+            total_pages: number;
+            /** Pages Needing Review */
+            pages_needing_review: number;
+            /** Unresolved Issues */
+            unresolved_issues: number;
+            /** Pages */
+            pages: components["schemas"]["PackageReviewPage"][];
+            /** Next Offset */
+            next_offset: number | null;
+        };
         /** PathCourseInput */
         PathCourseInput: {
             /** Course Uuid */
@@ -19809,6 +20869,48 @@ export interface components {
              * @default false
              */
             enabled?: boolean;
+        };
+        /** PendingAllocation */
+        PendingAllocation: {
+            /**
+             * Customer Ref
+             * Format: uuid
+             */
+            customer_ref: string;
+            /**
+             * Attempt Reference
+             * Format: uuid
+             */
+            attempt_reference: string;
+            /**
+             * Confirmed At
+             * Format: date-time
+             */
+            confirmed_at: string;
+        };
+        /** PendingAllocationPage */
+        PendingAllocationPage: {
+            /** Cases */
+            cases: components["schemas"]["PendingAllocation"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** PendingCollection */
+        PendingCollection: {
+            /**
+             * Customer Ref
+             * Format: uuid
+             */
+            customer_ref: string;
+            /** Attempt Reference */
+            attempt_reference: string | null;
+        };
+        /** PendingCollectionPage */
+        PendingCollectionPage: {
+            /** Cases */
+            cases: components["schemas"]["PendingCollection"][];
+            /** Next Cursor */
+            next_cursor: string | null;
         };
         /** Permission */
         Permission: {
@@ -20295,6 +21397,15 @@ export interface components {
              */
             limit?: number;
         };
+        /** PolicyWorkspaceRead */
+        PolicyWorkspaceRead: {
+            /** Can Propose */
+            can_propose: boolean;
+            /** Responsibilities */
+            responsibilities: components["schemas"]["StudyOwnerFunction"][];
+            /** Policies */
+            policies: components["schemas"]["StudyPolicyVersionRead"][];
+        };
         /** PracticeAction */
         PracticeAction: {
             /**
@@ -20442,6 +21553,22 @@ export interface components {
             /** User Uuid */
             user_uuid?: string | null;
         };
+        /** PrivatePackageSearch */
+        PrivatePackageSearch: {
+            /** Query */
+            query: string;
+            /** Subject */
+            subject: string;
+            /** Grade */
+            grade?: string | null;
+            /** Source Version Uuid */
+            source_version_uuid?: string | null;
+            /**
+             * Limit
+             * @default 5
+             */
+            limit?: number;
+        };
         /**
          * ProgrammeMetadata
          * @description Optional verified official syllabus identity & cohort coverage metadata.
@@ -20467,6 +21594,10 @@ export interface components {
             coverage_status?: "unverified" | "partial" | "supplementary_only" | "verified_complete";
             /** Source Language */
             source_language?: string | null;
+            /** Effective From */
+            effective_from?: string | null;
+            /** Effective Until */
+            effective_until?: string | null;
         };
         /** PublicOption */
         PublicOption: {
@@ -20524,10 +21655,14 @@ export interface components {
             curriculum_title: string;
             /** Course Title */
             course_title: string;
+            /** Replaces Published Version */
+            replaces_published_version?: number | null;
             /** Learner Name */
             learner_name: string;
             /** Can Request Review */
             can_request_review: boolean;
+            /** Requested Review Reasons */
+            requested_review_reasons?: ("evidence_error" | "report_inaccurate" | "privacy_concern" | "other")[];
             /**
              * Evidence Cutoff
              * Format: date-time
@@ -20536,6 +21671,12 @@ export interface components {
             summary: components["schemas"]["ReportSummary"];
             /** Commentary */
             commentary: string | null;
+            /** Next Steps */
+            next_steps?: components["schemas"]["ReportNextStep"][];
+            /** Next Step Lessons */
+            next_step_lessons?: {
+                [key: string]: components["schemas"]["ReportLessonLink"];
+            };
         };
         /** PurchasePage */
         PurchasePage: {
@@ -20700,6 +21841,8 @@ export interface components {
             customer_terms: string;
             /** Correction Status */
             correction_status?: "corrected" | null;
+            /** Fulfilment Status */
+            fulfilment_status?: ("awaiting_allocation" | "partially_allocated" | "allocated" | "allocation_ended") | null;
         };
         /** Recommendation */
         Recommendation: {
@@ -20915,6 +22058,52 @@ export interface components {
              */
             review_required?: boolean;
         };
+        /** ReleaseStudySequence */
+        ReleaseStudySequence: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "awaiting_diagnostic" | "ready";
+            /** Steps */
+            steps?: components["schemas"]["StudySequenceStep"][];
+            /** Reviewed Steps */
+            reviewed_steps?: components["schemas"]["ReviewedStudyStep"][];
+        };
+        /** ReleaseSyllabusCitation */
+        ReleaseSyllabusCitation: {
+            /** Mapping Uuid */
+            mapping_uuid: string;
+            /** Source Version Uuid */
+            source_version_uuid: string;
+            /** Source Sha256 */
+            source_sha256: string;
+            /** Package Fingerprint */
+            package_fingerprint: string | null;
+            /** Title */
+            title: string;
+            /** Publisher */
+            publisher: string;
+            /** Syllabus Edition */
+            syllabus_edition: string;
+            /** Concept Uuid */
+            concept_uuid: string;
+            /** Concept Title */
+            concept_title: string;
+            /** Activity Uuids */
+            activity_uuids: string[];
+            /** Page Start */
+            page_start: number;
+            /** Page End */
+            page_end: number;
+            /**
+             * Evidence Kind
+             * @enum {string}
+             */
+            evidence_kind: "official" | "supplementary";
+            /** Evidence Quote */
+            evidence_quote: string;
+        };
         /** ReminderCreate */
         ReminderCreate: {
             /** Org Id */
@@ -21004,13 +22193,52 @@ export interface components {
             /** Digest */
             digest: string;
             summary: components["schemas"]["ReportSummary"];
+            /** Next Steps */
+            next_steps?: components["schemas"]["ReportNextStep"][];
         };
         /** ReportEdit */
         ReportEdit: {
             /** Expected Version */
             expected_version: number;
+            /** Next Steps */
+            next_steps?: components["schemas"]["ReportNextStep"][] | null;
             /** Commentary */
             commentary: string | null;
+        };
+        /** ReportInterventionSuggestion */
+        ReportInterventionSuggestion: {
+            /** Concept Uuid */
+            concept_uuid: string;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "independent_error" | "independence_unverified";
+        };
+        /** ReportLearnerOption */
+        ReportLearnerOption: {
+            /** Learner Uuid */
+            learner_uuid: string;
+            /** First Name */
+            first_name: string;
+        };
+        /** ReportLearnerPage */
+        ReportLearnerPage: {
+            /** Items */
+            items: components["schemas"]["ReportLearnerOption"][];
+            /** Next Offset */
+            next_offset: number | null;
+        };
+        /** ReportLessonLink */
+        ReportLessonLink: {
+            /** Course Uuid */
+            course_uuid: string;
+            /** Release Uuid */
+            release_uuid: string;
+            /** Activity Uuid */
+            activity_uuid: string;
+            /** Title */
+            title: string;
         };
         /** ReportMetadata */
         ReportMetadata: {
@@ -21032,6 +22260,16 @@ export interface components {
             curriculum_title: string;
             /** Course Title */
             course_title: string;
+            /** Replaces Published Version */
+            replaces_published_version?: number | null;
+        };
+        /** ReportNextStep */
+        ReportNextStep: {
+            /** Concept Uuid */
+            concept_uuid: string;
+            /** Action */
+            action: string;
+            target?: components["schemas"]["ReportStudyTarget"] | null;
         };
         /** ReportNotificationRead */
         ReportNotificationRead: {
@@ -21076,6 +22314,11 @@ export interface components {
             grant_uuid: string;
             /** First Name */
             first_name: string;
+            /**
+             * Included In Previous Publication
+             * @default false
+             */
+            included_in_previous_publication?: boolean;
         };
         /** ReportRecipientPage */
         ReportRecipientPage: {
@@ -21113,6 +22356,29 @@ export interface components {
              * @constant
              */
             status?: "received";
+        };
+        /** ReportStudyOption */
+        ReportStudyOption: {
+            /** Release Uuid */
+            release_uuid: string;
+            /** Activity Uuid */
+            activity_uuid: string;
+            /** Concept Uuid */
+            concept_uuid: string;
+            /** Title */
+            title: string;
+            /**
+             * Released At
+             * Format: date-time
+             */
+            released_at: string;
+        };
+        /** ReportStudyTarget */
+        ReportStudyTarget: {
+            /** Release Uuid */
+            release_uuid: string;
+            /** Activity Uuid */
+            activity_uuid: string;
         };
         /** ReportSummary */
         ReportSummary: {
@@ -21185,6 +22451,20 @@ export interface components {
          * @enum {string}
          */
         ResourceAuthorshipStatusEnum: "ACTIVE" | "PENDING" | "INACTIVE";
+        /** RetainedBankEvidence */
+        RetainedBankEvidence: {
+            /** Amount Minor */
+            amount_minor: number;
+            /** Currency */
+            currency: string;
+            /**
+             * Settled At
+             * Format: date-time
+             */
+            settled_at: string;
+            /** Record Sha256 */
+            record_sha256: string;
+        };
         /** RetainedCompletion */
         RetainedCompletion: {
             /** Course Uuid */
@@ -21196,6 +22476,23 @@ export interface components {
             recorded_at: string;
             /** Release Uuid */
             release_uuid?: string | null;
+        };
+        /** ReviewIssue */
+        ReviewIssue: {
+            /** Page */
+            page: number;
+            /** Code */
+            code: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "unresolved" | "resolved" | "excluded";
+            /**
+             * Detail
+             * @default
+             */
+            detail?: string;
         };
         /** ReviewedCurriculumObjectives */
         ReviewedCurriculumObjectives: {
@@ -21211,6 +22508,51 @@ export interface components {
             revisions: components["schemas"]["CurriculumReviewedRead"][];
             /** Next Cursor */
             next_cursor: string | null;
+        };
+        /** ReviewedStudyActionCompletion */
+        ReviewedStudyActionCompletion: {
+            /** Course Uuid */
+            course_uuid: string;
+            /** Course Release Uuid */
+            course_release_uuid: string;
+            /** Report Uuid */
+            report_uuid: string;
+            /** Report Version */
+            report_version: number;
+        };
+        /** ReviewedStudyActionReceipt */
+        ReviewedStudyActionReceipt: {
+            /** Report Uuid */
+            report_uuid: string;
+            /** Report Version */
+            report_version: number;
+            /** Concept Uuid */
+            concept_uuid: string;
+            /**
+             * Acknowledged
+             * @default true
+             * @constant
+             */
+            acknowledged?: true;
+        };
+        /** ReviewedStudyStep */
+        ReviewedStudyStep: {
+            /** Concept Uuid */
+            concept_uuid: string;
+            /** Action */
+            action: string;
+            target?: components["schemas"]["ReportStudyTarget"] | null;
+            /** Concept Title */
+            concept_title: string;
+            lesson?: components["schemas"]["ReportLessonLink"] | null;
+            /** Report Uuid */
+            report_uuid: string;
+            /** Report Version */
+            report_version: number;
+            /** Can Acknowledge */
+            can_acknowledge: boolean;
+            /** Acknowledged */
+            acknowledged: boolean;
         };
         /** Rights */
         Rights: {
@@ -21348,6 +22690,44 @@ export interface components {
             rights?: components["schemas"]["Rights"] | {
                 [key: string]: unknown;
             } | null;
+        };
+        /** RubricCriterion */
+        RubricCriterion: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Maximum Points */
+            maximum_points: number;
+        };
+        /** RubricReview */
+        RubricReview: {
+            /** Task Uuid */
+            task_uuid: string;
+            /** Title */
+            title: string;
+            /** Criteria */
+            criteria: components["schemas"]["RubricCriterion"][];
+        };
+        /** RubricTaskRead */
+        RubricTaskRead: {
+            /** Task Uuid */
+            task_uuid: string;
+            /** Submission Uuid */
+            submission_uuid: string;
+            /** Title */
+            title: string;
+            /** Criteria */
+            criteria: components["schemas"]["RubricCriterion"][];
+            /** Scores */
+            scores?: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Feedback
+             * @default
+             */
+            feedback?: string;
         };
         /** SafeguardingAssignment */
         SafeguardingAssignment: {
@@ -21905,6 +23285,30 @@ export interface components {
              */
             rights_status?: "unverified" | "verified_permitted" | "restricted";
         };
+        /** StaffMasteryPage */
+        StaffMasteryPage: {
+            /** Curriculum Revision Uuid */
+            curriculum_revision_uuid: string;
+            /** Mastery Policy Uuid */
+            mastery_policy_uuid: string;
+            /** Policy Version */
+            policy_version: number;
+            /** Evidence Watermark */
+            evidence_watermark: number;
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            /** Concepts */
+            concepts: components["schemas"]["MasteryRead"][];
+            /** Next Offset */
+            next_offset: number | null;
+            /** Observed Errors */
+            observed_errors?: {
+                [key: string]: components["schemas"]["ObservedError"][];
+            };
+        };
         /** StaffReportList */
         StaffReportList: {
             /** Items */
@@ -21933,6 +23337,11 @@ export interface components {
              * Format: date-time
              */
             period_to: string;
+            /**
+             * Review Request Count
+             * @default 0
+             */
+            review_request_count?: number;
         };
         /** StaffReportReview */
         StaffReportReview: {
@@ -21946,6 +23355,14 @@ export interface components {
             review_state: "current" | "stale" | "correction_pending" | "withdrawn";
             /** Review Requests */
             review_requests: components["schemas"]["StaffReportReviewSignal"][];
+            /** Previous Published Version */
+            previous_published_version?: number | null;
+            /** Lesson Options */
+            lesson_options?: components["schemas"]["ReportStudyOption"][];
+            /** Intervention Suggestions */
+            intervention_suggestions?: components["schemas"]["ReportInterventionSuggestion"][];
+            /** Study Action Acknowledgements */
+            study_action_acknowledgements?: string[] | null;
         };
         /** StaffReportReviewSignal */
         StaffReportReviewSignal: {
@@ -22819,6 +24236,11 @@ export interface components {
             /** Evidence Reference */
             evidence_reference: string;
         };
+        /** StudyRelationshipRequestOptions */
+        StudyRelationshipRequestOptions: {
+            /** Scope Codes */
+            scope_codes: string[];
+        };
         /**
          * StudyRelationshipRestrictionAction
          * @enum {string}
@@ -22911,6 +24333,17 @@ export interface components {
             /** Reason Code */
             reason_code: string;
         };
+        /** StudySequenceStep */
+        StudySequenceStep: {
+            lesson: components["schemas"]["ManagedLessonSummary"];
+            /** Concept Title */
+            concept_title: string;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "prerequisite_gap" | "practice_needed" | "more_evidence_needed" | "not_yet_assessed" | "review_due";
+        };
         /**
          * StudySharingGrantCreate
          * @description A learner's explicit voluntary disclosure choice.
@@ -22966,6 +24399,11 @@ export interface components {
         StudySharingGrantWithdrawal: {
             /** Expected Version */
             expected_version: number;
+        };
+        /** StudySharingOptions */
+        StudySharingOptions: {
+            /** Scope Codes */
+            scope_codes: string[];
         };
         /** StudyStaffScopeCreate */
         StudyStaffScopeCreate: {
@@ -23274,6 +24712,8 @@ export interface components {
             evidence_kind: "official" | "supplementary";
             /** Evidence Quote */
             evidence_quote: string;
+            /** Package Candidate Id */
+            package_candidate_id?: string | null;
         };
         /** SyllabusMappingRead */
         SyllabusMappingRead: {
@@ -23347,6 +24787,36 @@ export interface components {
             /** Evidence */
             evidence: string;
         };
+        /** SyllabusPackagePreflight */
+        SyllabusPackagePreflight: {
+            /** Package Id */
+            package_id: string;
+            /** Title */
+            title: string;
+            /** Package Revision */
+            package_revision: number;
+            /** Fingerprint */
+            fingerprint: string;
+            /** Source Sha256 */
+            source_sha256: string;
+            /** Physical Pages */
+            physical_pages: number;
+            /** Chapters */
+            chapters: number;
+            /** Text Blocks */
+            text_blocks: number;
+            /** Figures */
+            figures: number;
+            /** Pages For Review */
+            pages_for_review: number;
+            /** Unresolved Issues */
+            unresolved_issues: number;
+            review_blockers: components["schemas"]["PackageReviewBlockers"];
+            /** Estimated Embeddings */
+            estimated_embeddings: number;
+            /** Existing Version Uuid */
+            existing_version_uuid: string | null;
+        };
         /** SyllabusRevocation */
         SyllabusRevocation: {
             /** Evidence */
@@ -23365,6 +24835,14 @@ export interface components {
             page: number;
             /** Text */
             text: string;
+            /** Printed Page */
+            printed_page?: string | null;
+            /** Status */
+            status?: string | null;
+            /** Figure Ids */
+            figure_ids?: string[] | null;
+            /** Original Figure Id */
+            original_figure_id?: string | null;
         };
         /** SyllabusSourcePages */
         SyllabusSourcePages: {
@@ -23459,6 +24937,18 @@ export interface components {
              * @default false
              */
             duplicate?: boolean;
+            /** Package Fingerprint */
+            package_fingerprint?: string | null;
+            /** Package Review Ready */
+            package_review_ready?: boolean | null;
+            package_review_blockers?: components["schemas"]["PackageReviewBlockers"] | null;
+            /** Package Has Newer Revision */
+            package_has_newer_revision?: boolean | null;
+            /**
+             * Source Uses Packages
+             * @default false
+             */
+            source_uses_packages?: boolean;
         };
         /** TeachingResult */
         TeachingResult: {
@@ -23472,7 +24962,7 @@ export interface components {
             /** Check Prompt */
             check_prompt?: string | null;
             /** Source Refs */
-            source_refs?: "current_lesson"[];
+            source_refs?: ("current_lesson" | "reviewed_syllabus")[];
             /** Fallback Used */
             fallback_used: boolean;
             /**
@@ -23482,6 +24972,22 @@ export interface components {
             context_limited?: boolean;
             /** Hint Level */
             hint_level?: number | null;
+            /** Source Quote */
+            source_quote?: string | null;
+            syllabus_citation?: components["schemas"]["TeachingSyllabusCitation"] | null;
+        };
+        /** TeachingSyllabusCitation */
+        TeachingSyllabusCitation: {
+            /** Title */
+            title: string;
+            /** Page Start */
+            page_start: number;
+            /** Page End */
+            page_end: number;
+            /** Mapping Uuid */
+            mapping_uuid?: string | null;
+            /** Original Page */
+            original_page?: number | null;
         };
         /** TestCase */
         TestCase: {
@@ -23827,7 +25333,7 @@ export interface components {
              */
             mode: "legacy" | "guided" | "unavailable";
             /** Actions */
-            actions?: ("explain" | "hint" | "check_understanding")[];
+            actions?: ("explain" | "hint" | "check_understanding" | "deepen_topic")[];
             /** Reason */
             reason?: ("assessment_in_progress" | "guidance_unavailable") | null;
             /** Practice Attempt Uuid */
@@ -23836,6 +25342,8 @@ export interface components {
             remaining_turns?: number | null;
             /** Assistance Status */
             assistance_status?: ("available" | "reviewed_only" | "unavailable" | "exhausted") | null;
+            /** Resume Session Uuid */
+            resume_session_uuid?: string | null;
         };
         /** TutorSessionRead */
         TutorSessionRead: {
@@ -23855,6 +25363,11 @@ export interface components {
             version: number;
             /** Closed At */
             closed_at: string | null;
+        };
+        /** TutorSessionResume */
+        TutorSessionResume: {
+            session: components["schemas"]["TutorSessionRead"];
+            latest_turn?: components["schemas"]["TutorTurnRead"] | null;
         };
         /** TutorStart */
         TutorStart: {
@@ -23882,7 +25395,7 @@ export interface components {
              * Action
              * @enum {string}
              */
-            action: "explain" | "hint" | "check_understanding";
+            action: "explain" | "hint" | "check_understanding" | "deepen_topic";
             /** Message */
             message?: string | null;
         };
@@ -24691,6 +26204,42 @@ export interface operations {
             };
         };
     };
+    api_collection_assignment_candidates_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__collection_assignment_candidates_get: {
+        parameters: {
+            query: {
+                owner_uuid: string;
+                after?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                org_uuid: string;
+                course_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionAssignmentPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     api_course_offer_readiness_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__readiness_get: {
         parameters: {
             query?: {
@@ -25011,6 +26560,39 @@ export interface operations {
             };
         };
     };
+    api_policy_workspace_api_v1_studytomy_orgs__org_uuid__policy_workspace_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                org_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyWorkspaceRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     api_approve_policy_api_v1_studytomy_orgs__org_uuid__policies__policy_uuid__approvals_post: {
         parameters: {
             query?: never;
@@ -25270,6 +26852,37 @@ export interface operations {
             };
         };
     };
+    api_my_relationship_request_options_api_v1_studytomy_orgs__org_uuid__my_relationships_request_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyRelationshipRequestOptions"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     api_list_my_relationship_requests_api_v1_studytomy_orgs__org_uuid__my_relationships_get: {
         parameters: {
             query?: never;
@@ -25469,6 +27082,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StudyRelationshipRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_my_sharing_options_api_v1_studytomy_orgs__org_uuid__my_sharing_grants_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudySharingOptions"];
                 };
             };
             /** @description Validation Error */
@@ -27782,6 +29426,74 @@ export interface operations {
             };
         };
     };
+    get_pending_manual_collections_api_v1_studytomy_orgs__org_uuid__collections_pending_collections_get: {
+        parameters: {
+            query?: {
+                after?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                org_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingCollectionPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_pending_manual_allocations_api_v1_studytomy_orgs__org_uuid__collections_pending_allocations_get: {
+        parameters: {
+            query?: {
+                after?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                org_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingAllocationPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_my_managed_access_history_api_v1_studytomy_orgs__org_uuid__learning_access_history_get: {
         parameters: {
             query?: {
@@ -27837,6 +29549,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ManagedReleaseCatalog"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_my_managed_paths_api_v1_studytomy_orgs__org_uuid__learning_paths_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedPathRead"][];
                 };
             };
             /** @description Validation Error */
@@ -28050,7 +29793,111 @@ export interface operations {
             };
         };
     };
-    complete_managed_text_lesson_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__lessons__activity_uuid__completion_post: {
+    get_managed_lesson_syllabus_citations_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__lessons__activity_uuid__syllabus_citations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_uuid: string;
+                course_uuid: string;
+                release_uuid: string;
+                activity_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearnerSyllabusCitation"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_managed_lesson_syllabus_page_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__lessons__activity_uuid__syllabus_citations__mapping_uuid__page_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_uuid: string;
+                course_uuid: string;
+                release_uuid: string;
+                activity_uuid: string;
+                mapping_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_managed_lesson_syllabus_pdf_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__lessons__activity_uuid__syllabus_citations__mapping_uuid__pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_uuid: string;
+                course_uuid: string;
+                release_uuid: string;
+                activity_uuid: string;
+                mapping_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    complete_managed_lesson_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__lessons__activity_uuid__completion_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -28153,6 +30000,74 @@ export interface operations {
         };
     };
     get_managed_linked_assignment_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__assignments__activity_uuid__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_uuid: string;
+                course_uuid: string;
+                release_uuid: string;
+                activity_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedLinkedAssignment"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_managed_scheduled_assignment_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__assignments__activity_uuid__open_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_uuid: string;
+                course_uuid: string;
+                release_uuid: string;
+                activity_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedLinkedAssignment"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_managed_timed_exam_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__assignments__activity_uuid__start_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -28457,6 +30372,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_manual_attempt_api_v1_studytomy_orgs__org_uuid__collections__customer_ref__manual_attempts__attempt_reference__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_uuid: string;
+                customer_ref: string;
+                attempt_reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualCollectionStatus"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -29375,6 +31323,43 @@ export interface operations {
             };
         };
     };
+    download_equivalent_fractions_project_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__lessons__lesson_uuid__media_templates_equivalent_fractions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_uuid: string;
+                course_uuid: string;
+                lesson_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EquivalentFractionsParameters"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_sources_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__lessons__lesson_uuid__draft_sources_get: {
         parameters: {
             query?: {
@@ -29731,6 +31716,9 @@ export interface operations {
             query?: {
                 limit?: number;
                 offset?: number;
+                flagged_packages_only?: boolean;
+                pending_packages_only?: boolean;
+                search?: string;
             };
             header?: never;
             path: {
@@ -29797,7 +31785,9 @@ export interface operations {
     };
     api_read_syllabus_pages_api_v1_studytomy_orgs__org_uuid__syllabus_sources__version_uuid__pages_get: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number | null;
+            };
             header?: never;
             path: {
                 org_uuid: string;
@@ -29814,6 +31804,227 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SyllabusSourcePages"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_read_package_review_pages_api_v1_studytomy_orgs__org_uuid__syllabus_sources__version_uuid__review_pages_get: {
+        parameters: {
+            query?: {
+                needs_review?: boolean;
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                org_uuid: string;
+                version_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackageReviewPages"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_read_package_mapping_candidates_api_v1_studytomy_orgs__org_uuid__syllabus_sources__version_uuid__mapping_candidates_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                org_uuid: string;
+                version_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackageMappingCandidates"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_syllabus_package_preflight_api_v1_studytomy_orgs__org_uuid__syllabus_packages_preflight_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyllabusPackagePreflight"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_import_syllabus_package_api_v1_studytomy_orgs__org_uuid__syllabus_packages_post: {
+        parameters: {
+            query?: {
+                expected_fingerprint?: string | null;
+            };
+            header?: never;
+            path: {
+                org_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyllabusSourceVersionRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_read_syllabus_package_figure_api_v1_studytomy_orgs__org_uuid__syllabus_sources__version_uuid__figures__figure_id__get: {
+        parameters: {
+            query?: {
+                curriculum_uuid?: string | null;
+            };
+            header?: never;
+            path: {
+                org_uuid: string;
+                version_uuid: string;
+                figure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_search_private_syllabus_packages_api_v1_studytomy_orgs__org_uuid__syllabus_packages_search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrivatePackageSearch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
                 };
             };
             /** @description Validation Error */
@@ -30172,7 +32383,9 @@ export interface operations {
     };
     api_list_activity_syllabus_sources_api_v1_studytomy_orgs__org_uuid__course_activities__activity_uuid__syllabus_sources_get: {
         parameters: {
-            query?: never;
+            query?: {
+                activity_version?: number | null;
+            };
             header?: never;
             path: {
                 org_uuid: string;
@@ -31222,6 +33435,40 @@ export interface operations {
             };
         };
     };
+    api_read_rubric_tasks_api_v1_studytomy_adaptive_orgs__org_uuid__courses__course_uuid__assignments__assignment_uuid__submissions__submission_uuid__rubrics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_uuid: string;
+                assignment_uuid: string;
+                submission_uuid: string;
+                org_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RubricTaskRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     api_assessment_review_evidence_api_v1_studytomy_adaptive_orgs__org_uuid__courses__course_uuid__assignments__assignment_uuid__submissions__submission_uuid__review_evidence_get: {
         parameters: {
             query?: {
@@ -31692,6 +33939,112 @@ export interface operations {
             };
         };
     };
+    api_exam_builder_options_api_v1_studytomy_adaptive_orgs__org_uuid__courses__course_uuid__exam_papers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_uuid: string;
+                org_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamBuilderOptions"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_assemble_exam_paper_api_v1_studytomy_adaptive_orgs__org_uuid__courses__course_uuid__exam_papers_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                course_uuid: string;
+                org_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssembleExamPaper"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamPaperReceipt"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_preview_exam_paper_api_v1_studytomy_adaptive_orgs__org_uuid__courses__course_uuid__exam_papers_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_uuid: string;
+                org_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamDraftSelection"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamPaperPreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     api_start_diagnostic_api_v1_studytomy_adaptive_orgs__org_uuid__me_diagnostic_attempts_post: {
         parameters: {
             query?: never;
@@ -31823,6 +34176,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TutorSessionRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_resume_tutor_session_api_v1_studytomy_adaptive_orgs__org_uuid__me_tutor_sessions__session_uuid__resume_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_uuid: string;
+                org_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorSessionResume"];
                 };
             };
             /** @description Validation Error */
@@ -32071,6 +34456,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MasteryPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_list_report_learners_api_v1_studytomy_adaptive_orgs__org_uuid__staff_courses__course_uuid__report_learners_get: {
+        parameters: {
+            query: {
+                curriculum_revision_uuid: string;
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                course_uuid: string;
+                org_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportLearnerPage"];
                 };
             };
             /** @description Validation Error */
@@ -32749,7 +35170,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MasteryPage"];
+                    "application/json": components["schemas"]["StaffMasteryPage"];
                 };
             };
             /** @description Validation Error */
@@ -32821,6 +35242,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": (components["schemas"]["Recommendation"] | components["schemas"]["NoRecommendation"])[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_read_release_study_sequence_api_v1_studytomy_adaptive_orgs__org_uuid__me_study_sequence_get: {
+        parameters: {
+            query: {
+                course_uuid: string;
+                course_release_uuid: string;
+            };
+            header?: never;
+            path: {
+                org_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReleaseStudySequence"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_complete_reviewed_study_action_api_v1_studytomy_adaptive_orgs__org_uuid__me_study_sequence_actions__concept_uuid__completion_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concept_uuid: string;
+                org_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewedStudyActionCompletion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewedStudyActionReceipt"];
                 };
             };
             /** @description Validation Error */
@@ -33274,6 +35765,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConceptMappingRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_curriculum_coverage_api_v1_studytomy_adaptive_orgs__org_uuid__curriculum_revisions__revision_uuid__coverage_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                revision_uuid: string;
+                org_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumCoverageRead"];
                 };
             };
             /** @description Validation Error */
@@ -35522,6 +38045,13 @@ export interface operations {
             };
             /** @description No authenticated session was found */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An API-token session cannot revoke account sessions. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -44282,7 +46812,9 @@ export interface operations {
     api_create_assignment_tasks_api_v1_assignments__assignment_uuid__tasks_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
             path: {
                 assignment_uuid: string;
             };
@@ -46955,6 +49487,43 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CaptionsConfigIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_upload_video_captions_api_v1_activities_video__activity_uuid__captions_upload_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                activity_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_api_upload_video_captions_api_v1_activities_video__activity_uuid__captions_upload_post"];
             };
         };
         responses: {
@@ -55494,6 +58063,7 @@ export interface operations {
                 org_id: number;
                 limit?: number;
                 offset?: number;
+                course_uuid?: string | null;
             };
             header?: never;
             path?: never;

@@ -13,7 +13,7 @@ since the editor stores pictures as uploaded files; with media=True, an image
 alone on a top-level line and ```image / ```video / ```audio / ```pdf fences
 are listed in Converted.media so the caller can fetch and store them (see
 content_assets.attach_media), each standing in as a link until then.
-Inline $math$ stays text: the editor has no inline math. Fenced blocks named
+Inline $math$ stays text; use explicit \\(...\\) for inline formulas. Fenced blocks named
 quiz, flipcards, embed, button or badge become those rich blocks (see
 fences.py); a fence that cannot be read fails the call with the line number.
 
@@ -175,6 +175,10 @@ def _is_space(c: str) -> bool:
     return c == "" or c.isspace()
 
 
+# Skip long text runs without crossing a delimiter or a space used by hard breaks.
+_PLAIN_INLINE_RUN = re.compile(r"[^\\`\n!\[<*_~ ]{16,}")
+
+
 class _Inline:
     """One left-to-right pass: code spans, links, escapes and breaks become
     tokens; emphasis runs are matched with per-kind stacks (each delimiter is
@@ -191,6 +195,21 @@ class _Inline:
     def _prepare(self) -> None:
         t = self.text
         n = len(t)
+        self.gt: list[int] | None = None
+        has_autolinks = self.links and "<" in t and ">" in t
+        if not self.links or ("[" not in t and not has_autolinks):
+            # Plain and code text never use the link lookup tables.
+            self.tick_close = {}
+            last_by_len = {}
+            for run in re.finditer(r"`+", t):
+                start, end = run.span()
+                length = end - start
+                previous = last_by_len.get(length)
+                if previous is not None:
+                    self.tick_close[previous] = start
+                last_by_len[length] = start
+            return
+
         # backtick runs: the closer of a run is the next run of the same length
         self.tick_close: dict[int, int] = {}
         last_by_len: dict[int, int] = {}
@@ -223,23 +242,25 @@ class _Inline:
                 self.bracket[stack.pop()] = i
         # next whitespace or ')' / '>' / '"' at or after each position
         self.stop = [n] * (n + 1)
-        self.gt = [n] * (n + 1)
+        if has_autolinks:
+            self.gt = [n] * (n + 1)
         self.quote = [n] * (n + 1)
         for i in range(n - 1, -1, -1):
             c = t[i]
             self.stop[i] = i if (c.isspace() or c == ")") else self.stop[i + 1]
-            self.gt[i] = i if c == ">" else self.gt[i + 1]
+            if self.gt is not None:
+                self.gt[i] = i if c == ">" else self.gt[i + 1]
             self.quote[i] = i if c == '"' else self.quote[i + 1]
 
-    # tokens: ["text", s] ["code", s] ["break"] ["link", href, nodes] ["delim", char, units...]
+    # tokens: ["text", [pieces]] ["code", s] ["break"] ["link", href, nodes] ["delim", char, units...]
 
     def _text(self, s: str) -> None:
         if not s:
             return
         if self.tokens and self.tokens[-1][0] == "text":
-            self.tokens[-1][1] += s
+            self.tokens[-1][1].append(s)
         else:
-            self.tokens.append(["text", s])
+            self.tokens.append(["text", [s]])
 
     def _link_at(self, i: int) -> tuple[int, str] | None:
         """(end index, href) for a [label](url "title") starting at i."""
@@ -320,6 +341,14 @@ class _Inline:
 
         while i < n:
             c = t[i]
+            if t.startswith(r"\(", i):
+                end = t.find(r"\)", i + 2, i + d.MAX_INLINE_LATEX_CHARS + 4)
+                latex = t[i + 2:end].strip() if end >= 0 else ""
+                if latex and "\n" not in latex:
+                    flush()
+                    self.tokens.append(["node", {"type": "inlineMath", "attrs": {"latex": latex}}])
+                    i = end + 2
+                    continue
             if c == "\\" and i + 1 < n:
                 nxt = t[i + 1]
                 if nxt == "\n":
@@ -386,7 +415,7 @@ class _Inline:
                     self._emit_link(t[i + 1: self.bracket[i]], url)
                     i = end
                     continue
-            if self.links and c == "<":
+            if self.gt is not None and c == "<":
                 close = self.gt[i + 1]
                 inner = t[i + 1: close] if close < n and close - i <= 2050 else ""
                 if inner and d.is_web_url(inner):
@@ -397,6 +426,11 @@ class _Inline:
             if c in "*_~":
                 flush()
                 i = self._delim(i)
+                continue
+            if (i + 16 <= n and c.isalnum() and t[i + 1].isalnum()
+                    and (plain := _PLAIN_INLINE_RUN.match(t, i))):
+                buf.append(plain.group())
+                i = plain.end()
                 continue
             buf.append(c)
             i += 1
@@ -464,7 +498,7 @@ class _Inline:
         for tok in self.tokens:
             kind = tok[0]
             if kind == "text":
-                add_text(tok[1])
+                add_text("".join(tok[1]))
             elif kind == "code":
                 add_node(d.text_node(tok[1], [{"type": "code"}]))
             elif kind == "break":
@@ -966,7 +1000,13 @@ def _heading_node(level: int, content: list[dict]) -> dict:
 _LINE_START = re.compile(r"^(#{1,6}(\s|$)|>|[-+*](\s|$)|\d{1,9}[.)](\s|$)|=+\s*$|\$\$|<!--|`{3,}|~{3,}|\|)")
 
 
+_SIMPLE_ESCAPES = str.maketrans({char: "\\" + char for char in "\\`*[]"})
+
+
 def _escape(text: str) -> str:
+    if not any(char in text for char in "_~<"):
+        return text.translate(_SIMPLE_ESCAPES)
+
     out = []
     n = len(text)
     for i, c in enumerate(text):
@@ -1017,6 +1057,14 @@ def inline_markdown(nodes: list, *, breaks: str = "\\\n") -> str:
             while active:
                 out.append(_DELIM[active.pop()])
             out.append(pending + breaks)
+            pending = ""
+            i += 1
+            continue
+        if t == "inlineMath":
+            while active:
+                out.append(_DELIM[active.pop()])
+            latex = (node.get("attrs") or {}).get("latex") or ""
+            out.append(pending + rf"\({latex}\)")
             pending = ""
             i += 1
             continue
@@ -1229,7 +1277,7 @@ def is_prose(node: Any, depth: int = 0) -> bool:
     if not isinstance(node, dict) or depth > d.MAX_DEPTH:
         return False
     t = d.kind(node)
-    if t in ("text", "hardBreak", "horizontalRule", "blockMathEquation", "codeBlock"):
+    if t in ("text", "hardBreak", "inlineMath", "horizontalRule", "blockMathEquation", "codeBlock"):
         return True
     if t in ("paragraph", "heading", "calloutInfo", "calloutWarning"):
         return True

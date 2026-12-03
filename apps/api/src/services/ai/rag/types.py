@@ -70,6 +70,7 @@ class Segment:
     locator: Optional[dict] = None
     # Course-level rows: the chapter this segment describes.
     chapter_name: Optional[str] = None
+    media_revision: Optional[str] = None
 
 
 @dataclass

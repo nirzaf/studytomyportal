@@ -1,0 +1,7 @@
+fastembed==0.9.1
+PyMuPDF==1.27.2.3
+
+# Match the API lockfile's patched versions for the isolated syllabus tooling.
+anyio==4.15.1
+certifi==2026.10.19
+idna==3.20

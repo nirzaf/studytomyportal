@@ -89,15 +89,18 @@ approval, so they read back as block comments that keep them exactly.
 
 from __future__ import annotations
 
+import json
 import re
 import uuid
 from typing import Any, Callable
 
 from src.services.ai.tools import doc_ops as d
+from src.services.courses.activities.chart_data import chart_problem
 
 # fence language -> kind
 KINDS = {
     "quiz": "quiz",
+    "chart": "chart",
     "flipcards": "flipcards",
     "flipcard": "flipcards",
     "embed": "embed",
@@ -239,6 +242,14 @@ def _number(name: str, value: str, low: int, high: int) -> int:
 
 def parse(kind: str, body: str, inline: Callable[[str], list[dict]]) -> dict:
     """The node for a fence of `kind` (a key of KINDS' values)."""
+    if kind == "chart":
+        try:
+            attrs = json.loads(body)
+        except (ValueError, RecursionError) as exc:
+            raise FenceError("A chart fence must contain a JSON object.") from exc
+        if problem := chart_problem(attrs):
+            raise FenceError(problem.rstrip("."))
+        return {"type": "chart", "attrs": attrs}
     if kind == "quiz":
         return _quiz(body, inline)
     if kind == "flipcards":
@@ -992,6 +1003,8 @@ def renders(node: dict) -> bool:
     """Whether render() can write this block as a fence without loss."""
     t = d.kind(node)
     a = node.get("attrs") or {}
+    if t == "chart":
+        return chart_problem(a) is None
     if t in _ROUND_TRIP:
         return _round_trips(node)
     if t == "blockQuiz":
@@ -1045,6 +1058,8 @@ def render(node: dict, inline_markdown: Callable[..., str]) -> list[str]:
     """The fence for a block renders() accepted."""
     t = d.kind(node)
     a = node.get("attrs") or {}
+    if t == "chart":
+        return _fence("chart", [json.dumps(a, ensure_ascii=False, allow_nan=False)])
     if t in _ROUND_TRIP:
         kind, lines_of, _key = _ROUND_TRIP[t]
         return _fence(kind, lines_of(node))

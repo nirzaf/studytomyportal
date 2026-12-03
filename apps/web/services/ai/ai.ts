@@ -284,7 +284,8 @@ export interface StreamCallbacks {
  */
 async function processStream(
   response: Response,
-  callbacks: StreamCallbacks
+  callbacks: StreamCallbacks,
+  signal?: AbortSignal
 ): Promise<void> {
   const reader = response.body?.getReader()
   if (!reader) {
@@ -294,11 +295,12 @@ async function processStream(
 
   const decoder = new TextDecoder()
   let buffer = ''
+  let terminal = false
 
   try {
     while (true) {
       const { done, value } = await reader.read()
-      if (done) break
+      if (done || signal?.aborted) break
 
       buffer += decoder.decode(value, { stream: true })
 
@@ -307,6 +309,7 @@ async function processStream(
       buffer = lines.pop() || '' // Keep incomplete data in buffer
 
       for (const line of lines) {
+        if (signal?.aborted) break
         if (line.startsWith('data: ')) {
           try {
             const jsonStr = line.slice(6) // Remove 'data: ' prefix
@@ -320,6 +323,7 @@ async function processStream(
                 callbacks.onChunk(event.content)
                 break
               case 'done':
+                terminal = true
                 callbacks.onComplete({
                   aichat_uuid: event.aichat_uuid,
                   activity_uuid: event.activity_uuid,
@@ -335,6 +339,7 @@ async function processStream(
                 callbacks.onSessionTitle?.(event.title)
                 break
               case 'error':
+                terminal = true
                 callbacks.onError(event.message)
                 break
             }
@@ -344,8 +349,9 @@ async function processStream(
         }
       }
     }
+    if (!terminal && !signal?.aborted) callbacks.onError('The response was interrupted.')
   } catch (error) {
-    callbacks.onError(error instanceof Error ? error.message : 'Stream processing failed')
+    if (!terminal && !signal?.aborted) callbacks.onError(error instanceof Error ? error.message : 'Stream processing failed')
   } finally {
     reader.releaseLock()
   }
@@ -358,7 +364,8 @@ export async function startActivityAIChatSessionStream(
   message: string,
   activity_uuid: string,
   access_token: string,
-  callbacks: StreamCallbacks
+  callbacks: StreamCallbacks,
+  signal?: AbortSignal
 ): Promise<void> {
   const data = {
     message,
@@ -375,18 +382,20 @@ export async function startActivityAIChatSessionStream(
           Authorization: `Bearer ${access_token}`,
         },
         body: JSON.stringify(data),
+        signal,
       }
     )
 
+    if (signal?.aborted) return
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({ detail: 'Unknown error' }))
-      callbacks.onError(detailMessage(errorData.detail, `HTTP error ${response.status}`))
+      if (!signal?.aborted) callbacks.onError(detailMessage(errorData.detail, `HTTP error ${response.status}`))
       return
     }
 
-    await processStream(response, callbacks)
+    await processStream(response, callbacks, signal)
   } catch (error) {
-    callbacks.onError(error instanceof Error ? error.message : 'Failed to start chat session')
+    if (!signal?.aborted) callbacks.onError(error instanceof Error ? error.message : 'Failed to start chat session')
   }
 }
 
@@ -398,7 +407,8 @@ export async function sendActivityAIChatMessageStream(
   aichat_uuid: string,
   activity_uuid: string,
   access_token: string,
-  callbacks: StreamCallbacks
+  callbacks: StreamCallbacks,
+  signal?: AbortSignal
 ): Promise<void> {
   const data = {
     aichat_uuid,
@@ -416,18 +426,20 @@ export async function sendActivityAIChatMessageStream(
           Authorization: `Bearer ${access_token}`,
         },
         body: JSON.stringify(data),
+        signal,
       }
     )
 
+    if (signal?.aborted) return
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({ detail: 'Unknown error' }))
-      callbacks.onError(detailMessage(errorData.detail, `HTTP error ${response.status}`))
+      if (!signal?.aborted) callbacks.onError(detailMessage(errorData.detail, `HTTP error ${response.status}`))
       return
     }
 
-    await processStream(response, callbacks)
+    await processStream(response, callbacks, signal)
   } catch (error) {
-    callbacks.onError(error instanceof Error ? error.message : 'Failed to send message')
+    if (!signal?.aborted) callbacks.onError(error instanceof Error ? error.message : 'Failed to send message')
   }
 }
 

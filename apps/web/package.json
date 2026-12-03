@@ -8,6 +8,7 @@
     "dev": "next dev --turbopack",
     "dev-https": "next dev --experimental-https -p 443",
     "build": "next build",
+    "check:js-budget": "bun scripts/check-js-budget.mjs",
     "start": "next start",
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",
@@ -169,6 +170,7 @@
     "typescript": "6.0.3"
   },
   "overrides": {
+    "cross-spawn": "7.1.0",
     "@typescript-eslint/eslint-plugin": "8.73.0",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",

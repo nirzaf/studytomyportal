@@ -5,8 +5,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
+from sqlmodel import select
 
-from src.db.courses.activities import ActivityCreate, ActivityRead, ActivityTypeEnum, ActivitySubTypeEnum, ActivityUpdate
+from src.db.courses.activities import Activity, ActivityCreate, ActivityRead, ActivityTypeEnum, ActivitySubTypeEnum, ActivityUpdate
 from src.db.organizations import OrganizationRead
 from src.db.resource_authors import (
     ResourceAuthor,
@@ -83,6 +84,40 @@ class TestCreateActivity:
 
         assert isinstance(result, ActivityRead)
         assert result.name == "New Activity"
+
+
+    @pytest.mark.parametrize("block", [
+        {"type": "chart", "attrs": {"title": "Incomplete chart"}},
+        {"type": "imageCompare", "attrs": {"before": {"url": "https://example.test/external.png"}}},
+        {"type": "gallery", "attrs": {"images": [{"id": "foreign", "url": "https://example.test/image.png"}]}},
+        {"type": "tabs", "content": [{"type": "tabItem", "content": [{"type": "paragraph"}]}]},
+        {"type": "toggleBlock", "attrs": {"summary": "Empty worked example"}, "content": []},
+    ])
+    async def test_rejects_invalid_blocks_before_creating_activity(
+        self, mock_request, db, org, course, chapter, admin_user, block,
+    ):
+        command = ActivityCreate(
+            name="Invalid lesson",
+            activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
+            activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE,
+            chapter_id=chapter.id,
+            course_id=course.id,
+            org_id=org.id,
+            content={"type": "doc", "content": [block]},
+        )
+        with patch(
+            "src.services.courses.activities.activities.check_resource_access",
+            new_callable=AsyncMock,
+        ) as authorize, patch("src.services.courses.activities.activities.index_activity") as index:
+            with pytest.raises(HTTPException) as failure:
+                await create_activity(mock_request, command, admin_user, db)
+        assert failure.value.status_code == 422
+        authorize.assert_awaited_once()
+        index.assert_not_called()
+        records = await db.execute(select(Activity.id).where(
+            Activity.course_id == course.id, Activity.name == command.name,
+        ))
+        assert records.first() is None
 
 
 class TestGetEditorBootstrap:
@@ -335,6 +370,53 @@ class TestUpdateActivity:
             )
         assert isinstance(result, ActivityRead)
         assert result.name == "Renamed Activity"
+
+    async def test_incomplete_chart_data_does_not_save_a_content_version(
+        self, mock_request, db, activity, admin_user
+    ):
+        version = activity.current_version
+        original_content = activity.content
+        update = ActivityUpdate(
+            expected_current_version=version,
+            content={"type": "doc", "content": [{"type": "chart", "attrs": {
+                "type": "line", "title": "Plant height (cm)",
+                "data": {"labels": ["Day 1", "Day 2"], "series": [{"name": "Tray A", "values": [4]}]},
+            }}]},
+        )
+        with patch(
+            "src.services.courses.activities.activities.check_resource_access",
+            new_callable=AsyncMock,
+        ):
+            with pytest.raises(HTTPException) as error:
+                await update_activity(mock_request, update, activity.activity_uuid, admin_user, db)
+
+        assert error.value.status_code == 422
+        assert activity.current_version == version
+        assert activity.content == original_content
+
+    async def test_invalid_expandable_section_does_not_save_a_content_version(
+        self, mock_request, db, activity, admin_user
+    ):
+        version = activity.current_version
+        original_content = activity.content
+        update = ActivityUpdate(
+            expected_current_version=version,
+            content={"type": "doc", "content": [{
+                "type": "toggleBlock",
+                "attrs": {"summary": "Worked example", "defaultOpen": "false"},
+                "content": [{"type": "paragraph"}],
+            }]},
+        )
+        with patch(
+            "src.services.courses.activities.activities.check_resource_access",
+            new_callable=AsyncMock,
+        ):
+            with pytest.raises(HTTPException) as error:
+                await update_activity(mock_request, update, activity.activity_uuid, admin_user, db)
+
+        assert error.value.status_code == 422
+        assert activity.current_version == version
+        assert activity.content == original_content
 
     @pytest.mark.asyncio
     async def test_updates_activity_content_creates_version(

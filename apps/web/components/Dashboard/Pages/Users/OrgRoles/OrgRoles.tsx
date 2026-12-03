@@ -1,4 +1,5 @@
 'use client'
+import { roleLabel } from '@/lib/role-label'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import AddRole from '@components/Objects/Modals/Dash/OrgRoles/AddRole'
@@ -233,7 +234,7 @@ function OrgRoles() {
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center space-x-2">
                                         <Shield className="w-4 h-4 text-gray-400" />
-                                        <span className="font-medium text-sm">{role.name}</span>
+                                        <span className="font-medium text-sm">{roleLabel(role, t)}</span>
                                         {isSystem && (
                                             <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
                                                 <Globe className="w-3 h-3 me-1" />
@@ -260,7 +261,7 @@ function OrgRoles() {
                                         dialogContent={
                                             <RightsDetailView rights={role.rights} />
                                         }
-                                        dialogTitle={t('dashboard.users.roles.modals.view_rights.title', { roleName: role.name })}
+                                        dialogTitle={t('dashboard.users.roles.modals.view_rights.title', { roleName: roleLabel(role, t) })}
                                         dialogDescription={t('dashboard.users.roles.modals.view_rights.description')}
                                         dialogTrigger={
                                             <button className="flex-1 flex justify-center items-center gap-1.5 h-8 px-3 bg-sky-50 text-sky-700 hover:bg-sky-100 rounded-md text-xs font-semibold transition-all">
@@ -356,7 +357,7 @@ function OrgRoles() {
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-2">
                                                 <Shield className="w-4 h-4 text-gray-400" />
-                                                <span className="font-semibold text-gray-800 text-sm">{role.name}</span>
+                                                <span className="font-semibold text-gray-800 text-sm">{roleLabel(role, t)}</span>
                                                 {isSystem && (
                                                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-700">
                                                         <Globe className="w-3 h-3" />
@@ -379,7 +380,7 @@ function OrgRoles() {
                                                     minHeight="md"
                                                     minWidth='lg'
                                                     dialogContent={<RightsDetailView rights={role.rights} />}
-                                                    dialogTitle={t('dashboard.users.roles.modals.view_rights.title', { roleName: role.name })}
+                                                    dialogTitle={t('dashboard.users.roles.modals.view_rights.title', { roleName: roleLabel(role, t) })}
                                                     dialogDescription={t('dashboard.users.roles.modals.view_rights.description')}
                                                     dialogTrigger={
                                                         <button className="flex items-center gap-1.5 h-8 px-3 bg-sky-50 text-sky-700 hover:bg-sky-100 rounded-md text-xs font-semibold transition-all">

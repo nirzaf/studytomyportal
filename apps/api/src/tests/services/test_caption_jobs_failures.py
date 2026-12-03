@@ -238,7 +238,68 @@ async def test_generate_upload_failure_refunds(bound, org, course, engine_mocks,
     monkeypatch.setattr(cj, "upload_directory_to_s3", lambda d, p: False)
     await _add(bound, org, course, "upfail", captions=_enabled("fr"))
     assert await cj.generate_activity_captions("upfail") is False
-    assert (await _captions(bound, "upfail"))["error"] == "upload_failed"
+    cap = await _captions(bound, "upfail")
+    assert cap["error"] == "upload_failed"
+    assert all(language["status"] != "ready" for language in cap["languages"])
+    assert engine_mocks["refunds"] == [3]
+
+
+async def test_ready_tracks_are_published_only_after_storage_finishes(bound, org, course, engine_mocks, monkeypatch):
+    from threading import Event
+
+    loop = asyncio.get_running_loop()
+    entered = asyncio.Event()
+    release = Event()
+
+    def upload(directory, prefix):
+        loop.call_soon_threadsafe(entered.set)
+        return release.wait(timeout=5)
+
+    monkeypatch.setattr(cj, "upload_directory_to_s3", upload)
+    await _add(bound, org, course, "delayedupload", captions=_enabled("fr", "de"))
+    task = asyncio.create_task(cj.generate_activity_captions("delayedupload"))
+    try:
+        await asyncio.wait_for(entered.wait(), timeout=5)
+        pending = await _captions(bound, "delayedupload")
+        assert pending["status"] == "processing"
+        assert all(language["status"] == "queued" for language in pending["languages"])
+    finally:
+        release.set()
+        assert await task is True
+
+    ready = await _captions(bound, "delayedupload")
+    assert ready["status"] == "ready"
+    assert all(language["status"] == "ready" for language in ready["languages"])
+
+
+async def test_video_replaced_during_upload_does_not_publish_old_tracks(bound, org, course, engine_mocks, monkeypatch):
+    from threading import Event
+
+    loop = asyncio.get_running_loop()
+    entered = asyncio.Event()
+    release = Event()
+    deleted = []
+
+    def upload(directory, prefix):
+        loop.call_soon_threadsafe(entered.set)
+        return release.wait(timeout=5)
+
+    monkeypatch.setattr(cj, "upload_directory_to_s3", upload)
+    monkeypatch.setattr(cj, "delete_storage_file", lambda key: deleted.append(key))
+    activity = await _add(bound, org, course, "replaced", captions=_enabled("fr"))
+    task = asyncio.create_task(cj.generate_activity_captions("replaced"))
+    try:
+        await asyncio.wait_for(entered.wait(), timeout=5)
+        activity.content = {"filename": "replacement.mp4"}
+        activity.extra_metadata = {"captions": _enabled("fr") | {"status": "queued"}}
+        await bound.commit()
+    finally:
+        release.set()
+    assert await task is False
+    captions = await _captions(bound, "replaced")
+    assert captions["status"] == "queued"
+    assert captions["languages"][0]["status"] == "queued"
+    assert len(deleted) == 1 and "/captions/" in deleted[0] and deleted[0].endswith("/fr.vtt")
     assert engine_mocks["refunds"] == [3]
 
 
@@ -248,8 +309,10 @@ async def test_generate_filesystem_mode_copies_vtts(bound, org, course, engine_m
     monkeypatch.chdir(tmp_path)
     await _add(bound, org, course, "localfs", captions=_enabled("fr"))
     assert await cj.generate_activity_captions("localfs") is True
+    org_uuid, course_uuid = org.org_uuid, course.course_uuid
+    generation = (await _captions(bound, "localfs"))["storage_generation"]
     out = tmp_path / (
-        f"content/orgs/{org.org_uuid}/courses/{course.course_uuid}/activities/localfs/video/captions/fr.vtt"
+        f"content/orgs/{org_uuid}/courses/{course_uuid}/activities/localfs/video/captions/{generation}/fr.vtt"
     )
     assert out.read_text(encoding="utf-8").startswith("WEBVTT")
     assert (await _captions(bound, "localfs"))["status"] == "ready"
@@ -462,3 +525,39 @@ async def test_stop_consumer_tolerates_rpush_error_and_awaits_children(monkeypat
     await cj.stop_consumer()
     assert finished == [True]
     assert child.done()
+
+
+async def test_caption_url_resolves_only_the_current_authorized_generation(monkeypatch):
+    from types import SimpleNamespace
+
+    from src.routers import stream
+
+    generation = "c" * 32
+    activity = SimpleNamespace(
+        org_id=1, activity_sub_type=ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED,
+        content={"filename": "current.mp4"},
+        extra_metadata={"captions": {
+            "enabled": True, "storage_generation": generation, "storage_filename": "current.mp4",
+            "languages": [{"code": "fr", "status": "ready"}],
+        }},
+    )
+    monkeypatch.setattr(stream, "_verify_course_activity_access", AsyncMock(return_value=activity))
+    reader = MagicMock(return_value=SOURCE_VTT.encode())
+    monkeypatch.setattr(stream, "read_file_content", reader)
+    db = SimpleNamespace(get=AsyncMock(return_value=SimpleNamespace(org_uuid="org_fixture")))
+    response = await stream.stream_activity_captions(
+        object(), "org_fixture", "course_fixture", "activity_fixture", "fr", object(), db,
+    )
+    assert response.media_type.startswith("text/vtt")
+    reader.assert_called_once_with(
+        f"content/orgs/org_fixture/courses/course_fixture/activities/activity_fixture/video/captions/{generation}/fr.vtt"
+    )
+
+    reader.reset_mock()
+    activity.content = {"filename": "replacement.mp4"}
+    with pytest.raises(HTTPException) as missing:
+        await stream.stream_activity_captions(
+            object(), "org_fixture", "course_fixture", "activity_fixture", "fr", object(), db,
+        )
+    assert missing.value.status_code == 404
+    reader.assert_not_called()

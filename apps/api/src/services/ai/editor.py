@@ -1,3 +1,4 @@
+import re
 from typing import Dict, Any, Optional
 from fastapi import HTTPException, Request
 from sqlmodel import select
@@ -14,6 +15,8 @@ from src.db.courses.activities import Activity, ActivityRead
 from src.services.ai.base import chat_session_belongs_to_user, get_chat_session_history
 from src.services.ai.llm import model_for_tier
 from src.services.ai.schemas.editor import (
+    CONTENT_START_MARKER,
+    CONTENT_END_MARKER,
     StartEditorAIChatSession,
     SendEditorAIChatMessage,
     EDITOR_AI_SYSTEM_PROMPT,
@@ -22,6 +25,70 @@ from src.services.studytomy.privacy import (
     project_public_author,
     require_studytomy_learner_ai_policy,
 )
+
+
+EDITOR_CONTEXT_CHARS = 4000
+_OMITTED = "\n[…]\n"
+_DRAFT_BLOCK = re.compile(
+    re.escape(CONTENT_START_MARKER) + r".*?" + re.escape(CONTENT_END_MARKER),
+    re.DOTALL,
+)
+
+
+def _content_window(text: str, selection: str | None) -> str:
+    if len(text) <= EDITOR_CONTEXT_CHARS:
+        return text
+
+    budget = EDITOR_CONTEXT_CHARS - 2 * len(_OMITTED)
+    selected = (selection or "").strip()
+    match = text.find(selected) if selected else -1
+    if match >= 0 and text.rfind(selected) == match:
+        context_before = max(0, (budget - len(selected)) // 2)
+        start = max(0, min(match - context_before, len(text) - budget))
+        end = start + budget
+        excerpt = text[start:end]
+        return (_OMITTED if start else "") + excerpt + (_OMITTED if end < len(text) else "")
+
+    head = (EDITOR_CONTEXT_CHARS - len(_OMITTED)) // 2
+    tail = EDITOR_CONTEXT_CHARS - len(_OMITTED) - head
+    return text[:head] + _OMITTED + text[-tail:]
+
+
+def _history_for_model(history: Any) -> list[dict]:
+    # Keep the newest draft available for direct follow-up requests, including
+    # drafts the author chose not to insert. Earlier turns keep their prose.
+    if not isinstance(history, list):
+        return []
+    compacted = list(history)
+    kept_latest = False
+    for index in range(len(history) - 1, -1, -1):
+        message = history[index]
+        if not isinstance(message, dict) or message.get("role") != "model":
+            continue
+        content = message.get("content")
+        if not isinstance(content, str):
+            continue
+        completed, marker, remainder = content.rpartition(CONTENT_END_MARKER)
+        if not marker or CONTENT_START_MARKER not in completed:
+            continue
+        if not kept_latest:
+            kept_latest = True
+            continue
+        compacted[index] = {
+            **message,
+            "content": _DRAFT_BLOCK.sub("[Earlier editor draft omitted]", completed + marker) + remainder,
+        }
+    return compacted
+
+
+def _editor_context(course_name: str, activity_name: str, request: StartEditorAIChatSession | SendEditorAIChatMessage) -> str:
+    content = _serialize_tiptap_content_to_text(request.current_content)
+    excerpt = _content_window(content, request.selected_text)
+    if request.selected_text:
+        instruction = f'User has selected this text (your content will REPLACE this selection): "{request.selected_text}"'
+    else:
+        instruction = "No text is selected. Your content will be INSERTED at the cursor position."
+    return f"Course: {course_name}\nLecture: {activity_name}\n\nCurrent Editor Content:\n{excerpt}\n\n{instruction}"
 
 
 # ProseMirror only defines heading levels 1-6.
@@ -66,6 +133,12 @@ def _serialize_tiptap_content_to_text(content: Any) -> str:
             # Handle text nodes
             if node_type == 'text':
                 text_parts.append(node.get('text', ''))
+                return
+
+            if node_type == 'inlineMath':
+                latex = _node_attrs(node).get('latex')
+                if isinstance(latex, str) and latex.strip():
+                    text_parts.append(rf"\({latex}\)")
                 return
 
             # Handle heading nodes - add level indicator
@@ -262,22 +335,7 @@ async def editor_ai_start_chat_session_stream(
     # Atomic credit reservation to prevent concurrent over-use.
     await reserve_ai_credit(org.id, db_session)
 
-    # Serialize current content to text for AI context
-    content_text = _serialize_tiptap_content_to_text(chat_session_object.current_content)
-
-    # Build context with selected text if provided
-    context_parts = [
-        f"Course: {course.name}",
-        f"Lecture: {activity.name}",
-        f"\nCurrent Editor Content:\n{content_text[:4000]}"  # Limit content size
-    ]
-
-    if chat_session_object.selected_text:
-        context_parts.append(f"\n\nUser has selected this text (your content will REPLACE this selection): \"{chat_session_object.selected_text}\"")
-    else:
-        context_parts.append("\n\nNo text is selected. Your content will be INSERTED at the cursor position.")
-
-    ai_friendly_text = "\n".join(context_parts)
+    ai_friendly_text = _editor_context(course.name, activity.name, chat_session_object)
 
     chat_session = get_chat_session_history()
 
@@ -383,24 +441,13 @@ async def editor_ai_send_message_stream(
     # Atomic credit reservation to prevent concurrent over-use.
     await reserve_ai_credit(org.id, db_session)
 
-    # Serialize current content to text for AI context
-    content_text = _serialize_tiptap_content_to_text(chat_session_object.current_content)
-
-    # Build context with selected text if provided
-    context_parts = [
-        f"Course: {course.name}",
-        f"Lecture: {activity.name}",
-        f"\nCurrent Editor Content:\n{content_text[:4000]}"  # Limit content size
-    ]
-
-    if chat_session_object.selected_text:
-        context_parts.append(f"\n\nUser has selected this text (your content will REPLACE this selection): \"{chat_session_object.selected_text}\"")
-    else:
-        context_parts.append("\n\nNo text is selected. Your content will be INSERTED at the cursor position.")
-
-    ai_friendly_text = "\n".join(context_parts)
+    ai_friendly_text = _editor_context(course.name, activity.name, chat_session_object)
 
     chat_session = get_chat_session_history(chat_session_object.aichat_uuid)
+    chat_session = {
+        **chat_session,
+        "message_history": _history_for_model(chat_session["message_history"]),
+    }
 
     # Default editor model (provider-agnostic; resolved from AI config)
     ai_model = model_for_tier("standard")

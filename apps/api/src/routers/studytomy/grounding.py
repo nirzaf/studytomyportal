@@ -1,5 +1,6 @@
 """Authenticated intake for managed-course draft source files."""
 
+import os
 from typing import Annotated
 from uuid import UUID
 
@@ -9,19 +10,54 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.core.events.database import get_db_session
 from src.db.users import PublicUser
-from src.routers.studytomy.private_route import PRIVATE_HEADERS, PrivateStudyTomyRoute
+from src.routers.studytomy.private_route import PRIVATE_HEADERS, PrivateStudytomyRoute
 from src.security.api_token_utils import get_authenticated_non_api_token_user
 from src.services.studytomy.grounding import (
     DraftMaterialPage, DraftMaterialReceipt, GroundedLessonPreview, GroundedLessonRequest, GroundedQuizPreview,
     GroundedLessonSave, GroundedLessonSources, GroundedQuizSave, GroundedQuizSources,
     SaveGroundedLessonRequest, SaveGroundedQuizRequest, SourceProvenance,
-    preview_grounded_lesson,
+    authorize_draft_material_lesson, preview_grounded_lesson,
     preview_grounded_quiz, read_grounded_lesson_sources, read_grounded_quiz_sources, revoke_draft_material, save_grounded_lesson,
     list_draft_materials, save_grounded_quiz, upload_draft_material,
 )
 
-router = APIRouter(route_class=PrivateStudyTomyRoute)
+from src.services.studytomy.media_templates import (
+    EquivalentFractionsParameters,
+    build_equivalent_fractions_project,
+)
+
+router = APIRouter(route_class=PrivateStudytomyRoute)
 _LESSON = "/orgs/{org_uuid}/courses/{course_uuid}/lessons/{lesson_uuid}"
+
+
+@router.post(
+    _LESSON + "/media-templates/equivalent-fractions",
+    summary="Download an equivalent-fractions animation project for a private draft",
+    response_class=Response,
+    responses={200: {"content": {"application/zip": {}}}},
+)
+async def download_equivalent_fractions_project(
+    org_uuid: str, course_uuid: str, lesson_uuid: str, request: Request,
+    command: EquivalentFractionsParameters,
+    actor: Annotated[PublicUser, Depends(get_authenticated_non_api_token_user)],
+    db: Annotated[AsyncSession, Depends(get_db_session)],
+) -> Response:
+    if os.getenv("LEARNHOUSE_STUDYTOMY_MEDIA_TEMPLATES_ENABLED") != "true":
+        raise HTTPException(404, "Educational media templates are unavailable.")
+    _, lesson = await authorize_draft_material_lesson(db, request, actor, org_uuid, course_uuid, lesson_uuid)
+    activity_uuid, activity_version = lesson.activity_uuid, lesson.current_version
+    await db.rollback()
+    return Response(
+        build_equivalent_fractions_project(
+            command, activity_uuid=activity_uuid, activity_version=activity_version,
+        ),
+        media_type="application/zip",
+        headers={
+            **PRIVATE_HEADERS,
+            "Content-Disposition": 'attachment; filename="equivalent-fractions.zip"',
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @router.get(_LESSON + "/draft-sources")

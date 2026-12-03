@@ -146,7 +146,7 @@ For repeatable automated role/access cases, use the synthetic actors and explici
 
 These are tests, **not a supported persistent demo-account seeder**. They include destructive-to-fixture lifecycle assertions such as retirement and revocation. Do not run the full test and assume its leftover records are a usable demonstration. Reset by creating a new isolated database/container and reinstalling, not by weakening immutable-history triggers or clearing a shared database.
 
-The four-account seed above provides persistent native identities. `scripts/local_virtual_lab_e2e_scenario.py` now prepares a single synthetic managed Momentum Lab journey for the live browser test. It uses ordinary local API routes and records synthetic-only policy, rights, consent, eligibility and release decisions; it is not a real approval or a general managed-course seeder. The adaptive diagnostic/practice/progress and guardian/report workflows remain separate. Never send invitations to real addresses or copy synthetic decisions into an organization.
+The four-account seed provides persistent native identities for the managed Momentum Lab browser check. `scripts/local_virtual_lab_e2e_scenario.py` uses local API routes for synthetic policy, rights, consent, eligibility, release, and checkout readiness checks. It seeds one first-use grant in the disposable database for the lab journey after verifying that the exact draft offer is hidden and its acceptance returns `OFFER_SALES_PAUSED`. Keep synthetic decisions and grants in the test database and use only synthetic addresses.
 
 ## 4. Launch API and web
 
@@ -223,7 +223,25 @@ The current `client.generate` sets `openai_reasoning_effort=none` only for struc
 
 ## 8. Guardian/report limits and cleanup
 
-Dependent-child guardian report acceptance is **not implemented end-to-end** in the inspected report pathway. Independent learner-selected report recipients are a different feature. Do not label them guardians or invent consent. Current report lookup also requires the native course to be published; converting a retained test course to private managed delivery can yield an empty recipient list despite a valid sharing grant. This needs a separate supported scenario/integration review, not a bypass.
+The [live dependent guardian case](../apps/e2e/features/studytomy/tests/23-dependent-guardian-report-live.spec.ts) exercises the current reviewed private release, guardian consent, diagnostic, study sequence, reassessment and report workflow on a disposable loopback stack. The [local verification record](studytomy/LOCAL-VERIFICATION.md#managed-study-sequence-and-reassessment-2-december-2026) gives the executed result.
+
+Prepare a fresh test organisation with six distinct synthetic accounts. Use the normal course, diagnostic, authority and approval operations to set up the following state.
+
+1. The teacher owns a managed course with a reviewed PDF release. The diagnostic concept maps to the PDF and a released practice lesson. Its prerequisite concept maps to a separate released text lesson. Approve the exact curriculum, diagnostic, questions and complete course release. Include both lesson names and a synthetic chapter ID in the fixture.
+2. Publish a one-item diagnostic named `Fractions diagnostic` from two distinct approved private numeric question families with the answer `0.25`. The synthetic attempts policy allows two attempts with zero wait. Each attempt must issue a different family. Include the diagnostic and assessed concept references in the manifest.
+3. The teacher and report reviewer both have course update permission and `progress_report_review` scope for the exact course and learner. The report reviewer has report scope as their sole Studytomy capability.
+4. The family reviewer records dependent learning eligibility and a single accepted guardian relationship with private verified evidence and the `consent_management` and `adaptive_report_summary` scopes. Leave the second guardian request pending. Activate the learner after the accepted decision. Keep the learning consent notice ready for the guardian to accept in the browser. The notice includes `course_release`, `adaptive_diagnostics`, `adaptive_mastery` and `adaptive_progress_report`.
+5. Provide a synthetic first-use grant for that exact release in the disposable database. Save normal signed-in browser state for each account with [the local browser-state helper](../apps/e2e/scripts/live-vlab-browser-state.mjs). Keep the state files and manifest owner-only and outside Git. The manifest type in the spec lists the opaque entity references and the six state paths. Set `syntheticOnly` to true.
+
+With the matching web and API runtime identity and migrated test database, run from `apps/e2e`.
+
+```sh
+E2E_STUDYTOMY_GUARDIAN_REPORT_FIXTURE="$fixture" \
+  ./node_modules/.bin/playwright test \
+  features/studytomy/tests/23-dependent-guardian-report-live.spec.ts --project=chromium
+```
+
+The test consumes the diagnostic and revokes the guardian relationship. Provision both afresh for another run. Production activation depends on the formal [policy decisions](studytomy/SRI-LANKA-DECISION-BASELINE.md).
 
 Stop only API/web processes started for this run, then stop the exact owned containers:
 
@@ -241,6 +259,8 @@ Use a fresh disposable database, native account manifest and local API, web and 
 
 The browser runner blocks non-loopback browser requests, but it does not control network access from the separate API process. Clear email-provider settings and block API outbound network access before a repeat; otherwise notification code may attempt external delivery during author/reviewer setup. Do not treat invalid provider credentials as an egress control.
 
+Set `LEARNHOUSE_STUDYTOMY_APPROVED_LAB_ORIGINS=http://127.0.0.1:4173` in the disposable API process before starting it. Run `node apps/labs/momentum-pilot/scripts/serve-dist.mjs --host 127.0.0.1 --port 4173` to serve the build with the required iframe and JavaScript module headers. Run the web app at `http://localhost:3000`, which the pinned lab allows as a local frame ancestor.
+
 ```sh
 DEMO_PRIVATE=/tmp/studytomy-demo-private.<unique>
 mkdir -m 700 -p "$DEMO_PRIVATE/vlab-output"
@@ -254,7 +274,7 @@ python3 scripts/local_virtual_lab_e2e_scenario.py \
   --output "$DEMO_PRIVATE/vlab-scenario.json" \
   --synthetic-only
 
-export E2E_BASE_URL=http://localhost:3042
+export E2E_BASE_URL=http://localhost:3000
 export E2E_API_URL=http://127.0.0.1:1342/api/v1
 export E2E_LIVE_VLAB_SCENARIO="$DEMO_PRIVATE/vlab-scenario.json"
 export E2E_LIVE_VLAB_OUTPUT_DIR="$DEMO_PRIVATE/vlab-output"
@@ -266,7 +286,48 @@ apps/e2e/node_modules/.bin/playwright test \
   --config apps/e2e/playwright.vlab-live.config.ts --project chromium
 ```
 
-Set `LEARNHOUSE_SQL_CONNECTION_STRING` to the same disposable database already migrated and seeded by `scripts/local_demo_seed.py`. The author/reviewer helper signs in through the browser, saves the pinned build in the managed editor, then uses the independent reviewer’s content review and release controls. The fixture prepares the linked assignment, synthetic policies, and evidence attachments. The learner browser-state helper performs normal login and aborts non-loopback requests. The live Playwright case also enforces loopback-only HTTP and WebSocket traffic in its desktop and mobile contexts, blocks service workers, and fails if an external browser request is attempted. Neither guard restricts network access from the separate API process. The dedicated Playwright config runs only `17-managed-virtual-lab-live.spec.ts`, uses one worker, and keeps artifacts outside the checkout. All four accounts and product records are synthetic. The fixture grants synthetic approvals only to reach the product workflow; it does not satisfy educator, safeguarding, content-rights, curriculum or real release approval. Do not enable an AI provider for this run.
+Set `LEARNHOUSE_SQL_CONNECTION_STRING` to the same disposable database already migrated and seeded by `scripts/local_demo_seed.py`. The author/reviewer helper signs in through the browser, saves the pinned build in the managed editor, then uses the independent reviewer’s content review and release controls. The fixture prepares the linked assignment, synthetic policies, and evidence attachments. The learner browser-state helper performs normal login and aborts non-loopback requests. The live Playwright case enforces loopback-only HTTP and WebSocket traffic in its learner and reviewer contexts, blocks service workers, and fails if an external browser request is attempted. The API process needs separate network isolation. The dedicated Playwright config runs only `17-managed-virtual-lab-live.spec.ts` with one worker and keeps artifacts outside the checkout. All accounts, policies, and approvals in the fixture are synthetic. Real use requires educator, safeguarding, content-rights, curriculum, and release approval. Run with the instance AI provider disabled.
+
+The fixture uses password-only sign-in for its disposable organisation. It sets one required text lesson and a private award that requires both course completion and a verified pass on the practical. The synthetic reviewer has assessment moderation scope for that course and learner. The browser case checks the staff evidence preview before and after lesson completion, then issues the certificate and opens it from the learner’s account. It also checks access after consent withdrawal, so provision a fresh fixture for each run.
+
+The fixture also adds a standalone assessment with single-choice, multiple-choice, short-answer and numeric tasks. Its activity is listed under the exact course in the approved D-09 `release_schedule.ungated_assignment_activities` field. The live case checks discovery in My learning, opening the assessment, resuming saved choices and receiving a server-computed grade. To reproduce with different questions, review and release the course containing those exact tasks and retain the approved D-08 assessment and D-09 schedule versions.
+
+### Rubric grades and appeals
+
+For a managed assignment with manual grading, approve D-08 `marking_method.rubrics_by_course`. Under the exact course UUID, list the task UUID and each criterion's stable key, label and maximum points. The criterion maxima must add up to the task maximum. Include the assignment in the course candidate. Have a separate course reviewer inspect the rubric and record the reviewed release.
+
+After a synthetic learner submits, open the assignment's Submissions tab as the teacher. Enter the criterion scores and feedback, select **Record rubric mark**, and select **Set final grade**. Reopen My learning as the learner and verify the grade, scores and feedback. A revised criterion mark becomes visible after the teacher finalizes the updated grade.
+
+With current D-04, D-08 and D-15 decisions, request review from the learner assignment. If a policy blocks a new request, verify that the learner sees the support message and can refresh review status. If the grade changes before the learner submits a review request, verify that **Load updated grade** replaces the request action until the latest result is displayed. If loading the grade fails temporarily, verify that the learner sees the error and can retry without re-enabling the appeal for the previous result. Sign in as a separate moderator with native course staff access plus course and learner assessment moderation scopes. Load review evidence and record a decision for the appealed result. Verify the learner can read the corrected grade and that the original teacher cannot moderate the same attempt. [Verified journey](studytomy/LOCAL-VERIFICATION.md#rubric-grading-and-appeal-acceptance-2-december-2026)
+
+### Reviewed exam papers
+
+Use a private managed course, one published curriculum revision owned by that course, a private native assignment for original bank questions, and an empty private assignment for the paper. Keep the source assignment and its activity unpublished. The Exam papers panel under Adaptive learning shows the private task references and digests for review.
+
+1. Prepare and approve a D-08 `marking_method.exam_blueprints_by_course` entry keyed by the exact course UUID. Each blueprint has a key, title, curriculum UUID, time-zone-aware due date, pass percentage, attempt limit, answer reveal rule, and sections with slots for concept, format, difficulty, count and marks.
+2. Record the exact source task UUID, digest, curriculum UUID, concept UUID, difficulty, rights reference and review evidence under D-16 `review_approvals.exam_questions_by_course`. Include the rights reference in D-16 `content_rights.exam_question_rights` and keep the exact curriculum approval current. Use reviewed original synthetic items for local verification.
+3. Preview and save the paper from the teacher's Exam papers panel. Include the assembled assignment and its activity in the course candidate, and add the activity to the D-09 `release_schedule.ungated_assignment_activities` list. The containing managed course stays private.
+4. Sign in as a separate authorized reviewer. Inspect the paper and marking scheme in Content review. Record the evidence, approval and release. Then sign in as an authorized learner and open the paper from My learning. Verify that the learner receives the questions and grade with the approved marks and reveal behavior.
+
+If a source question changes, obtain a new exact approval and assemble a replacement in a new empty draft. Remove the stale draft from the candidate before reviewing the replacement and update its schedule through governance. Existing attempts continue to reference their retained release. For an overview of the synthetic test, see [exam paper acceptance](studytomy/LOCAL-VERIFICATION.md#reviewed-exam-paper-acceptance-2-december-2026).
+
+For a timed paper, include an approved `duration_minutes` from 1 to 480 in the D-08 blueprint. Opening the paper shows the instructions. **Start timed exam** reveals the questions and starts one server-recorded window for that attempt. Reloading preserves its expiry. The earlier of the course deadline and attempt expiry closes submissions. Expired attempts retain saved answers for review. A moderator scoped to the course and learner can use the existing **Extend attempt deadline** action for an approved adjustment. The learner uses **Refresh deadline** to reopen the same attempt and its draft. If the approved blueprint permits a retry, configure `retention.managed_assessment_archive_days` in D-13 so the previous responses can be retained. Starting that new attempt creates its own window.
+
+### Managed assessment lifecycle
+
+The assessment list uses the current retained attempt and effective deadline for its status. For a timed assessment, confirm **Ready to start** before starting and **In progress** after starting. Leave the course page open until the effective deadline and confirm that the list refreshes to **Submission closed**. Reopen the assessment to confirm the saved work remains readable. After a reviewed deadline adjustment, use **Refresh assessment status** to fetch the current deadline. A temporary error keeps the last known status visible and offers the same button for retry. A server response denying course access clears the course view. Submitted and graded assessments display their retained submission status.
+
+In the assignments dashboard, use a staff account with native access to review the course submission and separate assessment moderation authority. The deadline adjustment checks both course and learner scopes and active D-04, D-08 and D-15 decisions. Open **Submissions**, choose **Review** on the learner's row, and expand **Assessment moderation**. For an open attempt, enter the approved extension and reason. For a finalized result, load review evidence before granting a retry. Confirm the receipt and check that the learner sees the same deadline after refreshing. A correctable deadline error keeps the date in the form. If receipt confirmation fails temporarily, repeat the same details. A changed review requires reloading the submission before retrying. If a policy decision blocks moderation, the form identifies the decision and directs staff to its responsible owner.
+
+### Managed learning paths
+
+Create a private unpublished path with the native authoring workflow. Approve its exact UUID, title, sequential setting, elective minimum and ordered course slots in D-09 `release_schedule.managed_learning_paths`. Each slot carries the course UUID and whether the course is required. Approve the order and course completion rules before recording the member course releases under that D-09 version.
+
+For a course that requires a reviewed PDF or hosted video, list its activity UUID under that course in D-09 `completion_prerequisites.course_completion_media_activities` and `release_schedule.ungated_media_activities`. Retain the lesson and its media in the reviewed release and apply the D-15 format and accessibility rules. Open the lesson as a learner with an active grant, then select **Mark lesson complete**. The server requires an authorised preparation of the original PDF or video under the active media policy. Fetching captions alone does not supply that evidence. Repeat for every required text and media lesson and return to the path to check the member course's completion. The acknowledgement records learner-declared completion. Grades and demonstrated mastery continue to use their own evidence.
+
+Return to the course's lesson list between acknowledgements. It shows **Completion pending** or **Completed** for each available required text, PDF or video lesson. The course completion message appears when the last requirement is recorded. Optional lessons are listed without a completion label.
+
+In My learning, the learner opens **Learning paths** and sees courses available under their current grants. Unavailable slots omit the course identity. Sequential paths guide the learner through required courses before later courses. Course completion comes from the exact released text completion criteria, and the elective minimum also counts toward path completion. Record a new approved path configuration if the draft name or settings change.
 
 The loopback egress guard has a standalone synthetic Chromium check: `cd apps/e2e && bun run test:browser-egress`. It verifies external HTTP and WebSocket attempts are intercepted and recorded without contacting those hosts. This does not verify or restrict API-process egress.
 
@@ -358,7 +419,7 @@ Before implementing the missing transition, read
 [`ADR-LEARNER-CREDENTIALS.md`](studytomy/ADR-LEARNER-CREDENTIALS.md).
 It is explicitly **proposed, not approved**, with no selected credential option,
 permitted cohort, named approval/evidence or effective/review dates. The source
-specification ([`TASK-010`](../STUDYTOMY-FAMILY-LEARNING-ATOMIC-IMPLEMENTATION-SPEC.md#task-010),
+specification ([`TASK-010`](../Studytomy-FAMILY-LEARNING-ATOMIC-IMPLEMENTATION-SPEC.md#task-010),
 blocked on the unapproved `D-01`/`D-03`/`D-12` credential decisions; the file was
 condensed to a checklist on 2026-11-20, so the `:276,305` line numbers cited by this
 2026-11-19 run no longer resolve)

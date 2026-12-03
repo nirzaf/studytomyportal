@@ -516,6 +516,24 @@ ASSESSMENT_ARCHIVE_POSTGRES_GUARD = (
 _POSTGRES_GUARDS = (
     (
         "st_syllabus_source_version",
+        "st_syllabus_package_identity_immutable",
+        """
+        CREATE OR REPLACE FUNCTION protect_st_syllabus_package_identity() RETURNS trigger AS $$
+        BEGIN
+            IF NEW.package_fingerprint IS DISTINCT FROM OLD.package_fingerprint
+                OR NEW.package_metadata::text IS DISTINCT FROM OLD.package_metadata::text THEN
+                RAISE EXCEPTION 'syllabus package provenance is immutable';
+            END IF;
+            RETURN NEW;
+        END;
+        $$ LANGUAGE plpgsql
+        """,
+        "CREATE TRIGGER st_syllabus_package_identity_immutable "
+        "BEFORE UPDATE ON st_syllabus_source_version FOR EACH ROW "
+        "EXECUTE FUNCTION protect_st_syllabus_package_identity()",
+    ),
+    (
+        "st_syllabus_source_version",
         "st_syllabus_version_identity_immutable",
         """
         CREATE OR REPLACE FUNCTION protect_st_syllabus_version_identity() RETURNS trigger AS $$

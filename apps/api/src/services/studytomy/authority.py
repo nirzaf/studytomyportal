@@ -25,6 +25,7 @@ from src.db.studytomy.family import (
     StudyRelationshipDecisionOutcome,
     StudyRelationshipRead,
     StudyRelationshipRequestCreate,
+    StudyRelationshipRequestOptions,
     StudyRelationshipRestrictionAction,
     StudyRelationshipRestrictionCreate,
     StudyRelationshipReviewRead,
@@ -298,6 +299,16 @@ async def _reviewer_owner_assignment(
         "OWNER_ASSIGNMENT_CHANGED",
         "The assigned family-services reviewer is no longer active for this learner.",
     )
+
+
+async def read_my_relationship_request_options(
+    db: AsyncSession, org: Organization, actor: PublicUser,
+) -> StudyRelationshipRequestOptions:
+    if not await _require_current_membership(db, org, int(actor.id)):
+        raise HTTPException(status_code=404, detail="Organization not found")
+    _, allowed = await _current_relationship_policies(db, org, datetime.now(timezone.utc))
+    supported = ("consent_management", "adaptive_report_summary", "adaptive_report_email", "purchase_allocation")
+    return StudyRelationshipRequestOptions(scope_codes=[code for code in supported if code in allowed])
 
 
 async def create_relationship_request(

@@ -9,7 +9,7 @@ from starlette.exceptions import HTTPException
 PRIVATE_HEADERS = {"Cache-Control": "private, no-store"}
 
 
-class PrivateStudyTomyRoute(APIRoute):
+class PrivateStudytomyRoute(APIRoute):
     def get_route_handler(self) -> Callable[[Request], Awaitable[Response]]:
         handler = super().get_route_handler()
 

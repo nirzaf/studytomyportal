@@ -527,11 +527,17 @@ async def latest_assessment_result(
         submission.assignmentusersubmission_uuid,
         submission.attempt_number if attempt_number is None else attempt_number,
     )
+    return await latest_assessment_result_for_round(db, assignment.org_id, round_uuid)
+
+
+async def latest_assessment_result_for_round(
+    db: AsyncSession, org_id: int, round_uuid: str,
+) -> StudyBusinessEvent | None:
     return (
         await db.execute(
             select(StudyBusinessEvent)
             .where(
-                StudyBusinessEvent.org_id == assignment.org_id,
+                StudyBusinessEvent.org_id == org_id,
                 StudyBusinessEvent.resource_uuid == round_uuid,
                 StudyBusinessEvent.action == RESULT_RECORDED_ACTION,
             )
@@ -539,6 +545,33 @@ async def latest_assessment_result(
             .limit(1)
         )
     ).scalar_one_or_none()
+
+
+async def assessment_score_before_correction(db: AsyncSession, correction: StudyBusinessEvent) -> int | None:
+    if correction.reason != APPEAL_CORRECTION_REASON or not isinstance(correction.after_state, dict):
+        return None
+    current = correction.after_state
+    previous_uuid = current.get("previous_event_uuid")
+    version = current.get("version")
+    maximum = current.get("maximum_points")
+    if not isinstance(previous_uuid, str) or type(version) is not int or type(maximum) is not int:
+        return None
+    previous = await db.scalar(select(StudyBusinessEvent.after_state).where(
+        StudyBusinessEvent.org_id == correction.org_id,
+        StudyBusinessEvent.resource_kind == "assignment_round",
+        StudyBusinessEvent.resource_uuid == correction.resource_uuid,
+        StudyBusinessEvent.event_uuid == previous_uuid,
+        StudyBusinessEvent.action == RESULT_RECORDED_ACTION,
+        StudyBusinessEvent.id < correction.id,
+    ))
+    if not isinstance(previous, dict):
+        return None
+    score = previous.get("score_points")
+    if (previous.get("version") == version - 1 and previous.get("maximum_points") == maximum
+            and previous.get("grading_contract_event_uuid") == current.get("grading_contract_event_uuid")
+            and type(score) is int and 0 <= score <= maximum):
+        return score
+    return None
 
 
 async def latest_assessment_results(
@@ -579,6 +612,8 @@ async def record_assessment_result(
     contract: StudyBusinessEvent,
     computed: dict,
     reviewer: PublicUser | APITokenUser | None,
+    *,
+    rubric_mark_cutoff: int | None = None,
 ) -> None:
     """Append the aggregate while the caller holds the native attempt lock."""
     previous = await latest_assessment_result(db, assignment, submission)
@@ -597,6 +632,8 @@ async def record_assessment_result(
         "result_digest": task_marks_digest(computed["tasks"]),
         "grading_type": assignment.grading_type.value,
     }
+    if rubric_mark_cutoff is not None:
+        result["rubric_mark_cutoff"] = rubric_mark_cutoff
     if previous and all(
         previous.after_state.get(key) == value for key, value in result.items()
     ):

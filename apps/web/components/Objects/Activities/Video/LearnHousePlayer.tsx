@@ -14,6 +14,14 @@ import {
   type CaptionTrack,
   type VideoChapter,
 } from './videoSource'
+import {
+  readPlaybackPreferences,
+  resolvePlaybackStart,
+  resumablePosition,
+  savePlaybackPreferences,
+  videoPlaybackStorage,
+} from './playbackPreferences'
+import type { TranscriptTrack } from './VideoTranscript'
 import { useShowLearnHouseBranding } from '@components/Hooks/useLearnHouseBranding'
 
 interface VideoDetails {
@@ -52,6 +60,8 @@ interface LearnHousePlayerProps {
   /** Progressive MP4 URL to fall back to if the HLS source errors. */
   fallbackSrc?: string
   details?: VideoDetails
+  linkedStart?: number
+  playbackPreferenceKey?: string | null
   onReady?: () => void
   poster?: string
   /** Shown at the top of the player while the controls are visible. */
@@ -60,6 +70,7 @@ interface LearnHousePlayerProps {
   thumbnails?: ThumbnailsConfig | null
   /** Ready WebVTT caption tracks to attach (subtitles/CC menu). */
   captions?: CaptionTrack[]
+  onTranscriptTracks?: (tracks: TranscriptTrack[]) => void
   /** Used by reviewed media that requires at least one available track. */
   onCaptionsUnavailable?: () => void
   /** Paint a soft glow from the current frame under the player (theater pages). */
@@ -77,15 +88,14 @@ interface LearnHousePlayerProps {
   onMediaError?: () => void
 }
 
-interface LoadedCaption {
-  code: string
-  label: string
+interface LoadedCaption extends TranscriptTrack {
   blobUrl: string
 }
 
 // An HLS master that loads but whose segments never arrive fires no error, so
 // a watchdog moves to the MP4 fallback if metadata hasn't loaded by then.
 const LOAD_WATCHDOG_MS = 15000
+const PLAYBACK_SAVE_INTERVAL_MS = 5000
 
 // Send the auth cookie only to our API playlist/key endpoints (RBAC); presigned
 // R2 segment requests must stay uncredentialed (R2 CORS).
@@ -238,11 +248,14 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
   isHls = false,
   fallbackSrc,
   details,
+  linkedStart,
+  playbackPreferenceKey = null,
   onReady,
   poster,
   title,
   thumbnails,
   captions,
+  onTranscriptTracks,
   onCaptionsUnavailable,
   ambient = false,
   prevItem,
@@ -257,6 +270,8 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
   const resumeAtRef = useRef(0)
   const startAppliedRef = useRef(false)
   const metaLoadedRef = useRef(false)
+  const playedElementRef = useRef<HTMLVideoElement | null>(null)
+  const lastPlaybackWrite = useRef(0)
   const [loadedCaptions, setLoadedCaptions] = useState<LoadedCaption[]>([])
 
   const playingHls = isHls && !fellBack
@@ -267,6 +282,8 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
     resumeAtRef.current = 0
     startAppliedRef.current = false
     metaLoadedRef.current = false
+    playedElementRef.current = null
+    lastPlaybackWrite.current = 0
   }, [src, isHls, fallbackSrc])
 
   const fallBack = () => {
@@ -304,9 +321,10 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
           if (!res.ok) return null
           const vtt = await res.text()
           if (cancelled) return null
-          const blobUrl = URL.createObjectURL(new Blob([vtt], { type: 'text/vtt' }))
+          const blob = new Blob([vtt], { type: 'text/vtt' })
+          const blobUrl = URL.createObjectURL(blob)
           created.push(blobUrl)
-          return { code: track.code, label: track.label, blobUrl }
+          return { code: track.code, label: track.label, blobUrl, blob }
         } catch {
           return null
         }
@@ -315,6 +333,7 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
       if (!cancelled) {
         const tracks = loaded.filter((c): c is LoadedCaption => !!c)
         setLoadedCaptions(tracks)
+        onTranscriptTracks?.(tracks)
         if (!tracks.length) onCaptionsUnavailable?.()
       }
     })
@@ -324,7 +343,7 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
       created.forEach((u) => URL.revokeObjectURL(u))
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [captionsKey])
+  }, [captionsKey, onTranscriptTracks])
 
   // The skin reads hover previews from a `thumbnails` metadata track, so turn
   // the sprite grid into a storyboard VTT.
@@ -391,25 +410,72 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
     mediaRef.current?.setAttribute('controlsList', 'nodownload')
   }, [playingHls])
 
-  const handleLoadedMetadata = (e: React.SyntheticEvent<HTMLVideoElement>) => {
-    metaLoadedRef.current = true
-    const el = e.currentTarget
-    if (resumeAtRef.current > 0) {
-      el.currentTime = resumeAtRef.current
-      resumeAtRef.current = 0
-    } else if (details?.startTime && !startAppliedRef.current) {
-      el.currentTime = details.startTime
+  const startTime = details?.startTime
+  const endTime = details?.endTime
+  const persistPlayback = React.useCallback((video: HTMLVideoElement, finished = false) => {
+    if (!playbackPreferenceKey || playedElementRef.current !== video || video.readyState < 1) return
+    const position = finished || video.ended
+      ? null
+      : resumablePosition(video.currentTime, { startTime, endTime, duration: video.duration })
+    savePlaybackPreferences(videoPlaybackStorage(), playbackPreferenceKey, {
+      position, rate: video.playbackRate,
+    })
+    lastPlaybackWrite.current = performance.now()
+  }, [playbackPreferenceKey, startTime, endTime])
+
+  useEffect(() => {
+    const video = mediaRef.current
+    if (!playbackPreferenceKey || !video) return
+    const flush = () => persistPlayback(video)
+    window.addEventListener('pagehide', flush)
+    return () => {
+      window.removeEventListener('pagehide', flush)
+      flush()
     }
+  }, [playbackPreferenceKey, persistPlayback, playingHls])
+
+  const initializePlayback = React.useCallback((el: HTMLVideoElement) => {
+    if (metaLoadedRef.current) return
+    metaLoadedRef.current = true
+    const saved = playbackPreferenceKey ? readPlaybackPreferences(videoPlaybackStorage(), playbackPreferenceKey) : null
+    if (resumeAtRef.current > 0 || !startAppliedRef.current) {
+      const start = resolvePlaybackStart({
+        startTime, endTime, duration: el.duration, linkedStart, savedPosition: saved?.position,
+        fallbackPosition: resumeAtRef.current || undefined,
+      })
+      resumeAtRef.current = 0
+      if (start > 0) el.currentTime = start
+    }
+    if (saved && el.playbackRate !== saved.rate) el.playbackRate = saved.rate
     startAppliedRef.current = true
     onReady?.()
+  }, [startTime, endTime, linkedStart, onReady, playbackPreferenceKey])
+
+  useEffect(() => {
+    // A cached video can already have metadata when the player attaches.
+    const video = mediaRef.current
+    if (video && video.readyState >= 1) initializePlayback(video)
+  }, [initializePlayback, playingHls, src, fallbackSrc])
+
+  const handleTimeUpdate = (e: React.SyntheticEvent<HTMLVideoElement>) => {
+    const video = e.currentTarget
+    if (endTime && video.currentTime >= endTime) video.pause()
+    if (playbackPreferenceKey && !video.paused && performance.now() - lastPlaybackWrite.current >= PLAYBACK_SAVE_INTERVAL_MS) {
+      persistPlayback(video)
+    }
   }
 
-  const endTime = details?.endTime
-  const handleTimeUpdate = endTime
-    ? (e: React.SyntheticEvent<HTMLVideoElement>) => {
-        if (e.currentTarget.currentTime >= endTime) e.currentTarget.pause()
-      }
-    : undefined
+  const handleRateChange = (e: React.SyntheticEvent<HTMLVideoElement>) => {
+    if (!playbackPreferenceKey || !metaLoadedRef.current) return
+    const video = e.currentTarget
+    if (playedElementRef.current === video) {
+      persistPlayback(video)
+    } else {
+      const storage = videoPlaybackStorage()
+      const saved = readPlaybackPreferences(storage, playbackPreferenceKey)
+      savePlaybackPreferences(storage, playbackPreferenceKey, { position: saved?.position ?? null, rate: video.playbackRate })
+    }
+  }
 
   const mediaProps = {
     ref: mediaRef,
@@ -418,8 +484,15 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
     preload: 'metadata' as const,
     autoPlay: !!details?.autoplay,
     muted: !!details?.muted,
-    onLoadedMetadata: handleLoadedMetadata,
+    onLoadedMetadata: (event: React.SyntheticEvent<HTMLVideoElement>) => initializePlayback(event.currentTarget),
+    onLoadedData: (event: React.SyntheticEvent<HTMLVideoElement>) => initializePlayback(event.currentTarget),
     onTimeUpdate: handleTimeUpdate,
+    onPlay: playbackPreferenceKey ? (e: React.SyntheticEvent<HTMLVideoElement>) => {
+      playedElementRef.current = e.currentTarget
+    } : undefined,
+    onPause: playbackPreferenceKey ? (e: React.SyntheticEvent<HTMLVideoElement>) => persistPlayback(e.currentTarget) : undefined,
+    onEnded: playbackPreferenceKey ? (e: React.SyntheticEvent<HTMLVideoElement>) => persistPlayback(e.currentTarget, true) : undefined,
+    onRateChange: playbackPreferenceKey ? handleRateChange : undefined,
     onError: canFallBack
       ? fallBack
       : onMediaError

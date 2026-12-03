@@ -627,9 +627,10 @@ class TestRetrySchemaFields:
         assert dumped["allow_retries"] is True
         assert dumped["max_retries"] == 5
 
-    def test_assignment_user_submission_read_exposes_attempt_number(self):
+    def test_assignment_user_submission_read_exposes_attempt_number_and_reference(self):
         read = AssignmentUserSubmissionRead(
             id=1,
+            assignmentusersubmission_uuid="assignmentusersubmission_example",
             user_id=1,
             assignment_id=1,
             grade=0,
@@ -640,6 +641,7 @@ class TestRetrySchemaFields:
         )
         dumped = read.model_dump()
         assert dumped["attempt_number"] == 4
+        assert dumped["assignmentusersubmission_uuid"] == "assignmentusersubmission_example"
         assert dumped["submission_status"] == AssignmentUserSubmissionStatus.PENDING.value
 
 

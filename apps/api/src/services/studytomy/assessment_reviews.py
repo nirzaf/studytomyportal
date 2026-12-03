@@ -18,6 +18,7 @@ from src.db.courses.assignments import (
 from src.db.courses.courses import Course
 from src.db.organizations import Organization
 from src.db.studytomy.assessment_archive import StudyAssessmentResponseArchive
+from src.db.studytomy.education import StudyCourseRelease
 from src.db.studytomy.family import StudyLearnerProfile
 from src.db.studytomy.governance import (
     StudyBusinessEvent,
@@ -31,6 +32,7 @@ from src.security.studytomy_access import (
 )
 from src.services.studytomy.assignment_adapter import native_round_uuid
 from src.services.studytomy.business_events import append_business_event
+from src.services.studytomy.exam_attempt_timing import EXAM_DEADLINE_ADJUSTED_ACTION, started_exam_scope
 from src.services.studytomy.grading import (
     APPEAL_CORRECTION_REASON,
     RESULT_RECORDED_ACTION,
@@ -44,6 +46,12 @@ from src.services.studytomy.policies import lock_organization
 REVIEW_POLICIES = (StudyPolicyKey.D_04, StudyPolicyKey.D_08, StudyPolicyKey.D_15)
 DEADLINE_ADJUSTMENT_ACTION = "studytomy.assessment.deadline_adjusted"
 RETRY_GRANTED_ACTION = "studytomy.assessment.retry_granted"
+AssessmentAppealReason = Literal["marking", "submitted_response", "assessment_conditions"]
+APPEAL_REASON_EVENTS: dict[AssessmentAppealReason, str] = {
+    "marking": "LEARNER_REVIEW_MARKING",
+    "submitted_response": "LEARNER_REVIEW_SUBMITTED_RESPONSE",
+    "assessment_conditions": "LEARNER_REVIEW_ASSESSMENT_CONDITIONS",
+}
 
 
 class AssessmentReviewEvidence(BaseModel):
@@ -66,6 +74,7 @@ class AssessmentAppealRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     result_uuid: UUID
+    reason: AssessmentAppealReason | None = None
 
 
 class AssessmentAppealReceipt(BaseModel):
@@ -74,6 +83,7 @@ class AssessmentAppealReceipt(BaseModel):
     result_uuid: str
     status: str
     decision_uuid: str | None = None
+    reason: AssessmentAppealReason | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class AssessmentAppealAvailability(BaseModel):
@@ -390,6 +400,20 @@ async def record_assessment_deadline_adjustment(
     from src.services.courses.activities.assignments import _assignment_deadline
 
     original = _assignment_deadline(assignment)
+    action = DEADLINE_ADJUSTMENT_ACTION
+    release_binding = {}
+    exam = await started_exam_scope(db, assignment, submission)
+    if exam is not None:
+        release, window, scheduled = exam
+        assessment = next(policy for policy in policies if policy.policy_key == StudyPolicyKey.D_08.value)
+        if release.assessment_policy_id != assessment.id:
+            raise HTTPException(409, "The timed assessment requires its current approved policy.")
+        extension = await assessment_deadline_extension(db, assignment, submission.user_id)
+        if extension is not None and (scheduled is None or extension > scheduled.astimezone(UTC)):
+            scheduled = extension
+        original = min(window.effective_to, scheduled.astimezone(UTC)) if scheduled else window.effective_to
+        action = EXAM_DEADLINE_ADJUSTED_ACTION
+        release_binding = {"assessment_release_uuid": release.uuid, "assessment_release_sha256": release.snapshot_sha256}
     if original is None or deadline <= original.astimezone(UTC):
         raise HTTPException(422, "The adjustment must extend a scheduled deadline.")
     round_uuid = native_round_uuid(
@@ -397,7 +421,7 @@ async def record_assessment_deadline_adjustment(
         submission.assignmentusersubmission_uuid,
         submission.attempt_number,
     )
-    previous = await _current_deadline_adjustment(db, org.id, round_uuid)
+    previous = await _current_deadline_adjustment(db, org.id, round_uuid, action=action)
     if previous is not None:
         recorded_deadline = datetime.fromisoformat(previous.after_state["effective_to"])
         if deadline == recorded_deadline and body.reason == previous.reason:
@@ -413,7 +437,7 @@ async def record_assessment_deadline_adjustment(
         org_id=org.id,
         actor_user_id=actor.id,
         actor_capacity="assessment_moderator",
-        action=DEADLINE_ADJUSTMENT_ACTION,
+        action=action,
         reason_code=body.reason,
         subject_uuid=profile.learner_uuid,
         resource_kind="assignment_round",
@@ -423,6 +447,7 @@ async def record_assessment_deadline_adjustment(
             "effective_from": now.isoformat(),
             "effective_to": deadline.isoformat(),
             "previous_event_uuid": previous.event_uuid if previous else None,
+            **release_binding,
         },
     )
     await db.commit()
@@ -435,17 +460,40 @@ async def _current_deadline_adjustment(
     db: AsyncSession,
     org_id: int,
     round_uuid: str,
+    *,
+    action: str = DEADLINE_ADJUSTMENT_ACTION,
 ) -> StudyBusinessEvent | None:
     return await db.scalar(
         select(StudyBusinessEvent)
         .where(
             StudyBusinessEvent.org_id == org_id,
-            StudyBusinessEvent.action == DEADLINE_ADJUSTMENT_ACTION,
+            StudyBusinessEvent.action == action,
             StudyBusinessEvent.resource_uuid == round_uuid,
         )
         .order_by(StudyBusinessEvent.id.desc())
         .limit(1)
     )
+
+
+async def exam_deadline_adjustment(
+    db: AsyncSession, org: Organization, release: StudyCourseRelease, submission: AssignmentUserSubmission, now: datetime,
+) -> datetime | None:
+    round_uuid = native_round_uuid(org.id, submission.assignmentusersubmission_uuid, submission.attempt_number)
+    event = await _current_deadline_adjustment(db, org.id, round_uuid, action=EXAM_DEADLINE_ADJUSTED_ACTION)
+    if event is None:
+        return None
+    state = event.after_state or {}
+    if state.get("assessment_release_uuid") != release.uuid or state.get("assessment_release_sha256") != release.snapshot_sha256:
+        return None
+    try:
+        policies = await _current_policies(db, org, REVIEW_POLICIES, now)
+    except HTTPException as error:
+        if error.status_code != 409:
+            raise
+        return None
+    if event.policy_refs != [policy.id for policy in policies]:
+        return None
+    return datetime.fromisoformat(state["effective_to"])
 
 
 async def assessment_deadline_extension(
@@ -714,7 +762,11 @@ async def request_assessment_appeal(
     result = await latest_assessment_result(db, assignment, submission)
     if result is None or result.event_uuid != str(body.result_uuid):
         raise HTTPException(
-            409, "An appeal must reference the current finalized result."
+            409,
+            detail={
+                "code": "APPEAL_RESULT_CHANGED",
+                "message": "An appeal must reference the current finalized result.",
+            },
         )
 
     dedupe_key = f"assessment_appeal:{org.id}:{result.event_uuid}"
@@ -733,7 +785,7 @@ async def request_assessment_appeal(
             actor_user_id=actor.id,
             actor_capacity="learner",
             action="studytomy.assessment.appeal_requested",
-            reason_code="LEARNER_REQUESTED_REVIEW",
+            reason_code=APPEAL_REASON_EVENTS[body.reason] if body.reason else "LEARNER_REQUESTED_REVIEW",
             subject_uuid=profile.learner_uuid,
             resource_kind="assignment_result",
             resource_uuid=result.event_uuid,
@@ -822,6 +874,7 @@ async def _appeal_receipt(
         if outcome and outcome.after_state
         else ("result_confirmed" if outcome else "received"),
         decision_uuid=outcome.event_uuid if outcome else None,
+        reason=next((reason for reason, code in APPEAL_REASON_EVENTS.items() if code == request.reason), None),
     )
 
 
@@ -1055,10 +1108,4 @@ async def reopen_assessment_appeal(
         },
     )
     await db.commit()
-    return AssessmentAppealReceipt(
-        appeal_uuid=appeal_uuid,
-        appealed_result_uuid=request.resource_uuid,
-        result_uuid=evidence.result_uuid,
-        status="reopened",
-        decision_uuid=outcome.event_uuid,
-    )
+    return receipt.model_copy(update={"status": "reopened", "decision_uuid": outcome.event_uuid})

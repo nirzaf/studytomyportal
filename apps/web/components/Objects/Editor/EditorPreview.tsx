@@ -13,6 +13,12 @@ import Youtube from '@tiptap/extension-youtube'
 import VideoBlock from './Extensions/Video/VideoBlock'
 import AudioBlock from './Extensions/Audio/AudioBlock'
 import MathEquationBlock from './Extensions/MathEquation/MathEquationBlock'
+import InlineMath from './Extensions/MathEquation/InlineMath'
+import Chart from './Extensions/Chart/Chart'
+import { ImageComparison } from './Extensions/ImageCompare/ImageComparison'
+import { LessonGallery } from './Extensions/Gallery/LessonGallery'
+import { LessonTab, LessonTabs } from './Extensions/Tabs/LessonTabs'
+import ToggleBlock from './Extensions/Toggle/ToggleBlock'
 import PDFBlock from './Extensions/PDF/PDFBlock'
 import H5PBlock from './Extensions/H5P/H5PBlock'
 import LibraryBlock from './Extensions/Library/LibraryBlock'
@@ -39,8 +45,7 @@ import { CommunityTag } from '@components/Objects/Communities/Tags/CommunityTag'
 import { normalizeCalloutContent } from './Extensions/Callout/calloutContent'
 
 // Lowlight with a slim grammar set; see editorLowlight.ts
-import { lowlight } from './editorLowlight'
-import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight'
+import { CodePresentation } from '@components/Objects/Editor/Extensions/CodePresentation/CodePresentation'
 
 interface EditorPreviewProps {
   content: any
@@ -86,6 +91,13 @@ function EditorPreview({ content, activity }: EditorPreviewProps) {
         editable: false,
         activity: activity,
       }),
+      Chart,
+      LessonGallery.configure({ activityUuid: activity?.activity_uuid }),
+      ImageComparison.configure({ activityUuid: activity?.activity_uuid }),
+      ToggleBlock,
+      LessonTabs,
+      LessonTab,
+      InlineMath,
       MathEquationBlock.configure({
         editable: false,
         activity: activity,
@@ -110,9 +122,7 @@ function EditorPreview({ content, activity }: EditorPreviewProps) {
         controls: true,
         modestBranding: true,
       }),
-      CodeBlockLowlight.configure({
-        lowlight,
-      }),
+      CodePresentation,
       EmbedObjects.configure({
         editable: false,
         activity: activity,

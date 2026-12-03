@@ -10,7 +10,6 @@ Anonymous users can only stream content from public+published resources.
 
 import asyncio
 import os
-import re
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Path
 from fastapi.responses import StreamingResponse, Response, RedirectResponse
@@ -18,7 +17,7 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.courses.courses import Course
-from src.db.courses.activities import Activity
+from src.db.courses.activities import Activity, ActivitySubTypeEnum
 from src.db.users import AnonymousUser, PublicUser, APITokenUser
 from src.core.events.database import get_db_session
 from src.routers.content_files import PRIVATE_CACHE_CONTROL, _verify_episode_access
@@ -114,7 +113,7 @@ async def _verify_course_activity_access(
     activity_uuid: str,
     current_user: PublicUser | AnonymousUser | APITokenUser,
     db_session: AsyncSession,
-) -> None:
+) -> Activity:
     """
     Verify user has read access to the course/activity.
 
@@ -140,6 +139,7 @@ async def _verify_course_activity_access(
     # Course read, published state, paywall and locks: the same gate the
     # activity read applies, or the files are a way around it.
     await verify_activity_reader_access(request, activity, course, current_user, db_session)
+    return activity
 
 
 async def _verify_podcast_episode_access(
@@ -192,6 +192,8 @@ async def stream_activity_video(
     # SECURITY: Verify user has access to this course/activity
     await _verify_course_activity_access(request, course_uuid, activity_uuid, current_user, db_session)
 
+    if os.path.normpath(filename.replace("\\", "/")).split("/", 1)[0] == "captions":
+        raise HTTPException(status_code=404, detail="Video not found")
     # Construct and validate the file path
     file_path = validate_video_path(
         CONTENT_DIR,
@@ -443,11 +445,6 @@ async def stream_block_hls(
     )
 
 
-# Caption language codes are bare BCP-47-ish tokens (letters/digits/hyphen). This
-# rejects path traversal, slashes, and dots so it can't escape the captions dir.
-_CAPTION_LANG_RE = re.compile(r"^[A-Za-z0-9-]{2,20}$")
-
-
 @router.get(
     "/captions/{org_uuid}/{course_uuid}/{activity_uuid}/{lang}.vtt",
     summary="Serve a WebVTT caption track for an activity video",
@@ -472,12 +469,21 @@ async def stream_activity_captions(
     db_session: AsyncSession = Depends(get_db_session),
 ):
     """Serve a WebVTT caption track. RBAC runs before any content is read."""
-    await _verify_course_activity_access(request, course_uuid, activity_uuid, current_user, db_session)
-    if not _CAPTION_LANG_RE.match(lang):
+    from src.db.organizations import Organization
+    from src.services.courses.activities.caption_storage import ready_caption_path
+
+    activity = await _verify_course_activity_access(request, course_uuid, activity_uuid, current_user, db_session)
+    organization = await db_session.get(Organization, activity.org_id)
+    metadata = activity.extra_metadata or {}
+    path = ready_caption_path(metadata.get("captions"), (activity.content or {}).get("filename"), lang)
+    if (
+        activity.activity_sub_type != ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED
+        or organization is None or organization.org_uuid != org_uuid or path is None
+    ):
         raise HTTPException(status_code=404, detail="Caption track not found")
     asset_key = (
         f"{CONTENT_DIR}/orgs/{org_uuid}/courses/{course_uuid}"
-        f"/activities/{activity_uuid}/video/captions/{lang}.vtt"
+        f"/activities/{activity_uuid}/video/{path}"
     )
     raw = await asyncio.to_thread(read_file_content, asset_key)
     if raw is None:
@@ -486,7 +492,7 @@ async def stream_activity_captions(
         content=raw,
         media_type="text/vtt; charset=utf-8",
         headers={
-            "Cache-Control": "private, max-age=300",
+            "Cache-Control": PRIVATE_CACHE_CONTROL,
             "X-Content-Type-Options": "nosniff",
         },
     )

@@ -16,10 +16,12 @@ test('open an accepted purchase by keyboard and revalidate its private receipt',
     accepted_at: '2026-11-17T09:00:00Z',
     currency: 'AUD',
     order_total_minor: 125,
+    collection_status: 'pending_collection',
   }
   let authorized = true
   let reserved = false
   let settled = false
+  let accessAllocated = false
   const submissions: string[] = []
   const api = '**/studytomy/orgs/*/'
   await page.route(`${api}purchases?*`, route => route.fulfill({
@@ -36,6 +38,7 @@ test('open an accepted purchase by keyboard and revalidate its private receipt',
         allocations: [{
           position: 1,
           courses: ['Synthetic course'],
+          fulfilment_status: accessAllocated ? 'allocated' : 'awaiting_allocation',
           access: { clock: 'after_first_access', duration_days: 14, starts_at: null, ends_at: null },
           price: { currency: 'AUD', total_minor: 125, lines: [
             { kind: 'charge', label: 'Course access', amount_minor: 150 },
@@ -72,6 +75,10 @@ test('open an accepted purchase by keyboard and revalidate its private receipt',
   const purchases = page.getByRole('region', { name: 'Studytomy purchases' })
   const link = purchases.getByRole('link', { name: /Receipt for/ })
   await expect(link).toBeVisible({ timeout: 60_000 })
+  await expect(link.getByText('Payment verification pending')).toBeVisible()
+  order.collection_status = 'confirmed'
+  await purchases.getByRole('button', { name: 'Refresh purchases' }).click()
+  await expect(link.getByText('Payment confirmed')).toBeVisible()
   await expect(link).toHaveAttribute('href', new RegExp(`order=${order.customer_ref}$`))
   await link.focus()
   await expect(link).toBeFocused()
@@ -80,6 +87,10 @@ test('open an accepted purchase by keyboard and revalidate its private receipt',
   const receipt = page.getByRole('region', { name: 'Studytomy receipt' })
   await expect(receipt.getByRole('heading', { name: 'Synthetic course' })).toBeVisible()
   await expect(receipt.getByText('Payment confirmed')).toBeVisible()
+  await expect(receipt.getByText('Awaiting course allocation')).toBeVisible()
+  accessAllocated = true
+  await receipt.getByRole('button', { name: 'Refresh receipt' }).click()
+  await expect(receipt.getByText('Course access allocated')).toBeVisible()
   await expect(receipt.getByText('Finance review is pending.')).toBeVisible()
   await expect(receipt.getByText('14 days of access from first use')).toBeVisible()
   await expect(receipt.getByText('Synthetic terms accepted at checkout.')).toBeVisible()

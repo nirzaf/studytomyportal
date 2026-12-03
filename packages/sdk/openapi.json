@@ -150,6 +150,97 @@
         }
       }
     },
+    "/api/v1/studytomy/orgs/{org_uuid}/courses/{course_uuid}/collection-assignment-candidates": {
+      "get": {
+        "tags": [
+          "studytomy-governance"
+        ],
+        "summary": "Api Collection Assignment Candidates",
+        "operationId": "api_collection_assignment_candidates_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__collection_assignment_candidates_get",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "course_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Course Uuid"
+            }
+          },
+          {
+            "name": "owner_uuid",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "title": "Owner Uuid"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionAssignmentPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/studytomy/orgs/{org_uuid}/courses/{course_uuid}/readiness": {
       "get": {
         "tags": [
@@ -722,6 +813,60 @@
         }
       }
     },
+    "/api/v1/studytomy/orgs/{org_uuid}/policy-workspace": {
+      "get": {
+        "tags": [
+          "studytomy-governance"
+        ],
+        "summary": "Api Policy Workspace",
+        "operationId": "api_policy_workspace_api_v1_studytomy_orgs__org_uuid__policy_workspace_get",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyWorkspaceRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/studytomy/orgs/{org_uuid}/policies/{policy_uuid}/approvals": {
       "post": {
         "tags": [
@@ -1196,6 +1341,48 @@
         }
       }
     },
+    "/api/v1/studytomy/orgs/{org_uuid}/my-relationships/request-options": {
+      "get": {
+        "tags": [
+          "studytomy-family"
+        ],
+        "summary": "Api My Relationship Request Options",
+        "operationId": "api_my_relationship_request_options_api_v1_studytomy_orgs__org_uuid__my_relationships_request_options_get",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyRelationshipRequestOptions"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/studytomy/orgs/{org_uuid}/my-relationships": {
       "get": {
         "tags": [
@@ -1574,6 +1761,48 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StudyRelationshipRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studytomy/orgs/{org_uuid}/my-sharing-grants/options": {
+      "get": {
+        "tags": [
+          "studytomy-family"
+        ],
+        "summary": "Api My Sharing Options",
+        "operationId": "api_my_sharing_options_api_v1_studytomy_orgs__org_uuid__my_sharing_grants_options_get",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudySharingOptions"
                 }
               }
             }
@@ -5704,6 +5933,148 @@
         }
       }
     },
+    "/api/v1/studytomy/orgs/{org_uuid}/collections/pending-collections": {
+      "get": {
+        "tags": [
+          "studytomy-checkout"
+        ],
+        "summary": "Get Pending Manual Collections",
+        "operationId": "get_pending_manual_collections_api_v1_studytomy_orgs__org_uuid__collections_pending_collections_get",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingCollectionPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studytomy/orgs/{org_uuid}/collections/pending-allocations": {
+      "get": {
+        "tags": [
+          "studytomy-checkout"
+        ],
+        "summary": "Get Pending Manual Allocations",
+        "operationId": "get_pending_manual_allocations_api_v1_studytomy_orgs__org_uuid__collections_pending_allocations_get",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingAllocationPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/studytomy/orgs/{org_uuid}/learning/access-history": {
       "get": {
         "tags": [
@@ -5830,6 +6201,52 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ManagedReleaseCatalog"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studytomy/orgs/{org_uuid}/learning/paths": {
+      "get": {
+        "tags": [
+          "studytomy-checkout"
+        ],
+        "summary": "Get My Managed Paths",
+        "operationId": "get_my_managed_paths_api_v1_studytomy_orgs__org_uuid__learning_paths_get",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ManagedPathRead"
+                  },
+                  "title": "Response Get My Managed Paths Api V1 Studytomy Orgs  Org Uuid  Learning Paths Get"
                 }
               }
             }
@@ -6224,13 +6641,238 @@
         }
       }
     },
+    "/api/v1/studytomy/orgs/{org_uuid}/learning/courses/{course_uuid}/releases/{release_uuid}/lessons/{activity_uuid}/syllabus-citations": {
+      "get": {
+        "tags": [
+          "studytomy-checkout"
+        ],
+        "summary": "Get Managed Lesson Syllabus Citations",
+        "operationId": "get_managed_lesson_syllabus_citations_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__lessons__activity_uuid__syllabus_citations_get",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "course_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Course Uuid"
+            }
+          },
+          {
+            "name": "release_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Release Uuid"
+            }
+          },
+          {
+            "name": "activity_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Activity Uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LearnerSyllabusCitation"
+                  },
+                  "title": "Response Get Managed Lesson Syllabus Citations Api V1 Studytomy Orgs  Org Uuid  Learning Courses  Course Uuid  Releases  Release Uuid  Lessons  Activity Uuid  Syllabus Citations Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studytomy/orgs/{org_uuid}/learning/courses/{course_uuid}/releases/{release_uuid}/lessons/{activity_uuid}/syllabus-citations/{mapping_uuid}/page": {
+      "get": {
+        "tags": [
+          "studytomy-checkout"
+        ],
+        "summary": "Get Managed Lesson Syllabus Page",
+        "operationId": "get_managed_lesson_syllabus_page_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__lessons__activity_uuid__syllabus_citations__mapping_uuid__page_get",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "course_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Course Uuid"
+            }
+          },
+          {
+            "name": "release_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Release Uuid"
+            }
+          },
+          {
+            "name": "activity_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Activity Uuid"
+            }
+          },
+          {
+            "name": "mapping_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mapping Uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studytomy/orgs/{org_uuid}/learning/courses/{course_uuid}/releases/{release_uuid}/lessons/{activity_uuid}/syllabus-citations/{mapping_uuid}/pdf": {
+      "get": {
+        "tags": [
+          "studytomy-checkout"
+        ],
+        "summary": "Get Managed Lesson Syllabus Pdf",
+        "operationId": "get_managed_lesson_syllabus_pdf_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__lessons__activity_uuid__syllabus_citations__mapping_uuid__pdf_get",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "course_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Course Uuid"
+            }
+          },
+          {
+            "name": "release_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Release Uuid"
+            }
+          },
+          {
+            "name": "activity_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Activity Uuid"
+            }
+          },
+          {
+            "name": "mapping_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mapping Uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/studytomy/orgs/{org_uuid}/learning/courses/{course_uuid}/releases/{release_uuid}/lessons/{activity_uuid}/completion": {
       "post": {
         "tags": [
           "studytomy-checkout"
         ],
-        "summary": "Complete Managed Text Lesson",
-        "operationId": "complete_managed_text_lesson_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__lessons__activity_uuid__completion_post",
+        "summary": "Complete Managed Lesson",
+        "operationId": "complete_managed_lesson_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__lessons__activity_uuid__completion_post",
         "parameters": [
           {
             "name": "org_uuid",
@@ -6438,6 +7080,144 @@
         ],
         "summary": "Get Managed Linked Assignment",
         "operationId": "get_managed_linked_assignment_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__assignments__activity_uuid__get",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "course_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Course Uuid"
+            }
+          },
+          {
+            "name": "release_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Release Uuid"
+            }
+          },
+          {
+            "name": "activity_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Activity Uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedLinkedAssignment"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studytomy/orgs/{org_uuid}/learning/courses/{course_uuid}/releases/{release_uuid}/assignments/{activity_uuid}/open": {
+      "post": {
+        "tags": [
+          "studytomy-checkout"
+        ],
+        "summary": "Open Managed Scheduled Assignment",
+        "operationId": "open_managed_scheduled_assignment_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__assignments__activity_uuid__open_post",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "course_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Course Uuid"
+            }
+          },
+          {
+            "name": "release_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Release Uuid"
+            }
+          },
+          {
+            "name": "activity_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Activity Uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedLinkedAssignment"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studytomy/orgs/{org_uuid}/learning/courses/{course_uuid}/releases/{release_uuid}/assignments/{activity_uuid}/start": {
+      "post": {
+        "tags": [
+          "studytomy-checkout"
+        ],
+        "summary": "Start Managed Timed Exam",
+        "operationId": "start_managed_timed_exam_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__assignments__activity_uuid__start_post",
         "parameters": [
           {
             "name": "org_uuid",
@@ -7138,6 +7918,66 @@
       }
     },
     "/api/v1/studytomy/orgs/{org_uuid}/collections/{customer_ref}/manual-attempts/{attempt_reference}": {
+      "get": {
+        "tags": [
+          "studytomy-checkout"
+        ],
+        "summary": "Get Manual Attempt",
+        "operationId": "get_manual_attempt_api_v1_studytomy_orgs__org_uuid__collections__customer_ref__manual_attempts__attempt_reference__get",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "customer_ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Customer Ref"
+            }
+          },
+          {
+            "name": "attempt_reference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Attempt Reference"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManualCollectionStatus"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
       "put": {
         "tags": [
           "studytomy-checkout"
@@ -8793,6 +9633,72 @@
         }
       }
     },
+    "/api/v1/studytomy/orgs/{org_uuid}/courses/{course_uuid}/lessons/{lesson_uuid}/media-templates/equivalent-fractions": {
+      "post": {
+        "tags": [
+          "studytomy-grounding"
+        ],
+        "summary": "Download an equivalent-fractions animation project for a private draft",
+        "operationId": "download_equivalent_fractions_project_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__lessons__lesson_uuid__media_templates_equivalent_fractions_post",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "course_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Course Uuid"
+            }
+          },
+          {
+            "name": "lesson_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lesson Uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EquivalentFractionsParameters"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/zip": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/studytomy/orgs/{org_uuid}/courses/{course_uuid}/lessons/{lesson_uuid}/draft-sources": {
       "get": {
         "tags": [
@@ -9500,6 +10406,37 @@
               "default": 0,
               "title": "Offset"
             }
+          },
+          {
+            "name": "flagged_packages_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Flagged Packages Only"
+            }
+          },
+          {
+            "name": "pending_packages_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Pending Packages Only"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 180,
+              "default": "",
+              "title": "Search"
+            }
           }
         ],
         "responses": {
@@ -9601,6 +10538,24 @@
               "type": "string",
               "title": "Version Uuid"
             }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 1200,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Page"
+            }
           }
         ],
         "responses": {
@@ -9610,6 +10565,437 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SyllabusSourcePages"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studytomy/orgs/{org_uuid}/syllabus-sources/{version_uuid}/review-pages": {
+      "get": {
+        "tags": [
+          "studytomy-syllabus-library"
+        ],
+        "summary": "Api Read Package Review Pages",
+        "operationId": "api_read_package_review_pages_api_v1_studytomy_orgs__org_uuid__syllabus_sources__version_uuid__review_pages_get",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "version_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Version Uuid"
+            }
+          },
+          {
+            "name": "needs_review",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Needs Review"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1200,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 1,
+              "default": 8,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackageReviewPages"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studytomy/orgs/{org_uuid}/syllabus-sources/{version_uuid}/mapping-candidates": {
+      "get": {
+        "tags": [
+          "studytomy-syllabus-library"
+        ],
+        "summary": "Api Read Package Mapping Candidates",
+        "operationId": "api_read_package_mapping_candidates_api_v1_studytomy_orgs__org_uuid__syllabus_sources__version_uuid__mapping_candidates_get",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "version_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Version Uuid"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 1,
+              "default": 8,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackageMappingCandidates"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studytomy/orgs/{org_uuid}/syllabus-packages/preflight": {
+      "post": {
+        "tags": [
+          "studytomy-syllabus-library"
+        ],
+        "summary": "Api Syllabus Package Preflight",
+        "operationId": "api_syllabus_package_preflight_api_v1_studytomy_orgs__org_uuid__syllabus_packages_preflight_post",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyllabusPackagePreflight"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studytomy/orgs/{org_uuid}/syllabus-packages": {
+      "post": {
+        "tags": [
+          "studytomy-syllabus-library"
+        ],
+        "summary": "Api Import Syllabus Package",
+        "operationId": "api_import_syllabus_package_api_v1_studytomy_orgs__org_uuid__syllabus_packages_post",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "expected_fingerprint",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Fingerprint"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyllabusSourceVersionRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studytomy/orgs/{org_uuid}/syllabus-sources/{version_uuid}/figures/{figure_id}": {
+      "get": {
+        "tags": [
+          "studytomy-syllabus-library"
+        ],
+        "summary": "Api Read Syllabus Package Figure",
+        "operationId": "api_read_syllabus_package_figure_api_v1_studytomy_orgs__org_uuid__syllabus_sources__version_uuid__figures__figure_id__get",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "version_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Version Uuid"
+            }
+          },
+          {
+            "name": "figure_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Figure Id"
+            }
+          },
+          {
+            "name": "curriculum_uuid",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Curriculum Uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studytomy/orgs/{org_uuid}/syllabus-packages/search": {
+      "post": {
+        "tags": [
+          "studytomy-syllabus-library"
+        ],
+        "summary": "Api Search Private Syllabus Packages",
+        "operationId": "api_search_private_syllabus_packages_api_v1_studytomy_orgs__org_uuid__syllabus_packages_search_post",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrivatePackageSearch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "title": "Response Api Search Private Syllabus Packages Api V1 Studytomy Orgs  Org Uuid  Syllabus Packages Search Post"
                 }
               }
             }
@@ -10218,6 +11604,23 @@
             "schema": {
               "type": "string",
               "title": "Activity Uuid"
+            }
+          },
+          {
+            "name": "activity_version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Activity Version"
             }
           }
         ],
@@ -12254,6 +13657,85 @@
         }
       }
     },
+    "/api/v1/studytomy/adaptive/orgs/{org_uuid}/courses/{course_uuid}/assignments/{assignment_uuid}/submissions/{submission_uuid}/rubrics": {
+      "get": {
+        "tags": [
+          "studytomy-adaptive"
+        ],
+        "summary": "Api Read Rubric Tasks",
+        "operationId": "api_read_rubric_tasks_api_v1_studytomy_adaptive_orgs__org_uuid__courses__course_uuid__assignments__assignment_uuid__submissions__submission_uuid__rubrics_get",
+        "parameters": [
+          {
+            "name": "course_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Course Uuid"
+            }
+          },
+          {
+            "name": "assignment_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Assignment Uuid"
+            }
+          },
+          {
+            "name": "submission_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Submission Uuid"
+            }
+          },
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RubricTaskRead"
+                  },
+                  "title": "Response Api Read Rubric Tasks Api V1 Studytomy Adaptive Orgs  Org Uuid  Courses  Course Uuid  Assignments  Assignment Uuid  Submissions  Submission Uuid  Rubrics Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/studytomy/adaptive/orgs/{org_uuid}/courses/{course_uuid}/assignments/{assignment_uuid}/submissions/{submission_uuid}/review-evidence": {
       "get": {
         "tags": [
@@ -13333,6 +14815,194 @@
         }
       }
     },
+    "/api/v1/studytomy/adaptive/orgs/{org_uuid}/courses/{course_uuid}/exam-papers": {
+      "get": {
+        "tags": [
+          "studytomy-adaptive"
+        ],
+        "summary": "Api Exam Builder Options",
+        "operationId": "api_exam_builder_options_api_v1_studytomy_adaptive_orgs__org_uuid__courses__course_uuid__exam_papers_get",
+        "parameters": [
+          {
+            "name": "course_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Course Uuid"
+            }
+          },
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamBuilderOptions"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "studytomy-adaptive"
+        ],
+        "summary": "Api Assemble Exam Paper",
+        "operationId": "api_assemble_exam_paper_api_v1_studytomy_adaptive_orgs__org_uuid__courses__course_uuid__exam_papers_post",
+        "parameters": [
+          {
+            "name": "course_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Course Uuid"
+            }
+          },
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssembleExamPaper"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamPaperReceipt"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studytomy/adaptive/orgs/{org_uuid}/courses/{course_uuid}/exam-papers/preview": {
+      "post": {
+        "tags": [
+          "studytomy-adaptive"
+        ],
+        "summary": "Api Preview Exam Paper",
+        "operationId": "api_preview_exam_paper_api_v1_studytomy_adaptive_orgs__org_uuid__courses__course_uuid__exam_papers_preview_post",
+        "parameters": [
+          {
+            "name": "course_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Course Uuid"
+            }
+          },
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamDraftSelection"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamPaperPreview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/studytomy/adaptive/orgs/{org_uuid}/me/diagnostic-attempts": {
       "post": {
         "tags": [
@@ -13582,6 +15252,59 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TutorSessionRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studytomy/adaptive/orgs/{org_uuid}/me/tutor-sessions/{session_uuid}/resume": {
+      "get": {
+        "tags": [
+          "studytomy-adaptive"
+        ],
+        "summary": "Api Resume Tutor Session",
+        "operationId": "api_resume_tutor_session_api_v1_studytomy_adaptive_orgs__org_uuid__me_tutor_sessions__session_uuid__resume_get",
+        "parameters": [
+          {
+            "name": "session_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "title": "Session Uuid"
+            }
+          },
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorSessionResume"
                 }
               }
             }
@@ -14062,6 +15785,93 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MasteryPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studytomy/adaptive/orgs/{org_uuid}/staff/courses/{course_uuid}/report-learners": {
+      "get": {
+        "tags": [
+          "studytomy-adaptive"
+        ],
+        "summary": "Api List Report Learners",
+        "operationId": "api_list_report_learners_api_v1_studytomy_adaptive_orgs__org_uuid__staff_courses__course_uuid__report_learners_get",
+        "parameters": [
+          {
+            "name": "course_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Course Uuid"
+            }
+          },
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "curriculum_revision_uuid",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^curriculum_[0-9a-f-]{36}$",
+              "title": "Curriculum Revision Uuid"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportLearnerPage"
                 }
               }
             }
@@ -15392,7 +17202,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MasteryPage"
+                  "$ref": "#/components/schemas/StaffMasteryPage"
                 }
               }
             }
@@ -15592,6 +17402,131 @@
                     ]
                   },
                   "title": "Response Api Read Learner Recommendations Api V1 Studytomy Adaptive Orgs  Org Uuid  Me Recommendations Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studytomy/adaptive/orgs/{org_uuid}/me/study-sequence": {
+      "get": {
+        "tags": [
+          "studytomy-adaptive"
+        ],
+        "summary": "Api Read Release Study Sequence",
+        "operationId": "api_read_release_study_sequence_api_v1_studytomy_adaptive_orgs__org_uuid__me_study_sequence_get",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "course_uuid",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Course Uuid"
+            }
+          },
+          {
+            "name": "course_release_uuid",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^course_release_[0-9a-f-]{36}$",
+              "title": "Course Release Uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseStudySequence"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studytomy/adaptive/orgs/{org_uuid}/me/study-sequence/actions/{concept_uuid}/completion": {
+      "post": {
+        "tags": [
+          "studytomy-adaptive"
+        ],
+        "summary": "Api Complete Reviewed Study Action",
+        "operationId": "api_complete_reviewed_study_action_api_v1_studytomy_adaptive_orgs__org_uuid__me_study_sequence_actions__concept_uuid__completion_post",
+        "parameters": [
+          {
+            "name": "concept_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^concept_[0-9a-f-]{36}$",
+              "title": "Concept Uuid"
+            }
+          },
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewedStudyActionCompletion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewedStudyActionReceipt"
                 }
               }
             }
@@ -16450,6 +18385,59 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ConceptMappingRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studytomy/adaptive/orgs/{org_uuid}/curriculum-revisions/{revision_uuid}/coverage": {
+      "get": {
+        "tags": [
+          "studytomy-adaptive"
+        ],
+        "summary": "Api Curriculum Coverage",
+        "operationId": "api_curriculum_coverage_api_v1_studytomy_adaptive_orgs__org_uuid__curriculum_revisions__revision_uuid__coverage_get",
+        "parameters": [
+          {
+            "name": "revision_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "title": "Revision Uuid"
+            }
+          },
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurriculumCoverageRead"
                 }
               }
             }
@@ -19426,6 +21414,9 @@
           },
           "401": {
             "description": "No authenticated session was found"
+          },
+          "403": {
+            "description": "An API-token session cannot revoke account sessions."
           },
           "503": {
             "description": "Durable session revocation could not be recorded."
@@ -29640,6 +31631,23 @@
               "type": "string",
               "title": "Assignment Uuid"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
           }
         ],
         "requestBody": {
@@ -32683,6 +34691,60 @@
                   "type": "object",
                   "additionalProperties": true,
                   "title": "Response Api Configure Video Captions Api V1 Activities Video  Activity Uuid  Captions Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/activities/video/{activity_uuid}/captions/upload": {
+      "post": {
+        "tags": [
+          "activities"
+        ],
+        "summary": "Upload a WebVTT caption track to an unpublished hosted video",
+        "operationId": "api_upload_video_captions_api_v1_activities_video__activity_uuid__captions_upload_post",
+        "parameters": [
+          {
+            "name": "activity_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Activity Uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_api_upload_video_captions_api_v1_activities_video__activity_uuid__captions_upload_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Api Upload Video Captions Api V1 Activities Video  Activity Uuid  Captions Upload Post"
                 }
               }
             }
@@ -42932,6 +44994,22 @@
               "default": 0,
               "title": "Offset"
             }
+          },
+          {
+            "name": "course_uuid",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Course Uuid"
+            }
           }
         ],
         "responses": {
@@ -46565,8 +48643,35 @@
         ],
         "title": "ActivitySubTypeEnum"
       },
+      "ActivitySyllabusPageImage": {
+        "properties": {
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "figure_id": {
+            "type": "string",
+            "title": "Figure Id"
+          },
+          "curriculum_uuid": {
+            "type": "string",
+            "title": "Curriculum Uuid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "page",
+          "figure_id",
+          "curriculum_uuid"
+        ],
+        "title": "ActivitySyllabusPageImage"
+      },
       "ActivitySyllabusSourceRead": {
         "properties": {
+          "mapping_uuid": {
+            "type": "string",
+            "title": "Mapping Uuid"
+          },
           "source_uuid": {
             "type": "string",
             "title": "Source Uuid"
@@ -46616,12 +48721,30 @@
             "title": "Curriculum Label"
           },
           "pdf_url": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Pdf Url"
+          },
+          "cited_page_image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActivitySyllabusPageImage"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
         "required": [
+          "mapping_uuid",
           "source_uuid",
           "version_uuid",
           "title",
@@ -46885,6 +49008,18 @@
             "type": "boolean",
             "title": "Can Review"
           },
+          "can_view_topic_timeline": {
+            "type": "boolean",
+            "title": "Can View Topic Timeline"
+          },
+          "can_view_staff_mastery": {
+            "type": "boolean",
+            "title": "Can View Staff Mastery"
+          },
+          "can_review_reports": {
+            "type": "boolean",
+            "title": "Can Review Reports"
+          },
           "curricula": {
             "items": {
               "$ref": "#/components/schemas/DefinitionChoice"
@@ -46925,6 +49060,9 @@
         "required": [
           "can_author",
           "can_review",
+          "can_view_topic_timeline",
+          "can_view_staff_mastery",
+          "can_review_reports",
           "curricula",
           "concepts",
           "items",
@@ -47448,6 +49586,35 @@
         ],
         "title": "ArchivedAssessmentResponses"
       },
+      "AssembleExamPaper": {
+        "properties": {
+          "assignment_uuid": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Assignment Uuid"
+          },
+          "blueprint_key": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}$",
+            "title": "Blueprint Key"
+          },
+          "expected_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Digest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "assignment_uuid",
+          "blueprint_key",
+          "expected_digest"
+        ],
+        "title": "AssembleExamPaper"
+      },
       "AssessmentAppealAvailability": {
         "properties": {
           "receipt": {
@@ -47515,6 +49682,22 @@
               }
             ],
             "title": "Decision Uuid"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "marking",
+                  "submitted_response",
+                  "assessment_conditions"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
           }
         },
         "type": "object",
@@ -47547,6 +49730,22 @@
             "type": "string",
             "format": "uuid",
             "title": "Result Uuid"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "marking",
+                  "submitted_response",
+                  "assessment_conditions"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
           }
         },
         "additionalProperties": false,
@@ -48253,6 +50452,24 @@
               }
             ],
             "title": "Grade"
+          },
+          "rubric_scores": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer",
+                  "maximum": 10000,
+                  "minimum": 0
+                },
+                "type": "object",
+                "maxProperties": 20,
+                "minProperties": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rubric Scores"
           },
           "task_submission_grade_feedback": {
             "anyOf": [
@@ -50546,6 +52763,32 @@
         ],
         "title": "Body_api_upload_syllabus_source_api_v1_studytomy_orgs__org_uuid__syllabus_sources_post"
       },
+      "Body_api_upload_video_captions_api_v1_activities_video__activity_uuid__captions_upload_post": {
+        "properties": {
+          "caption_file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Caption File"
+          },
+          "language": {
+            "type": "string",
+            "maxLength": 20,
+            "title": "Language"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Label",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "caption_file",
+          "language"
+        ],
+        "title": "Body_api_upload_video_captions_api_v1_activities_video__activity_uuid__captions_upload_post"
+      },
       "Body_attach_case_evidence_api_v1_studytomy_orgs__org_uuid__safeguarding_cases__case_uuid__evidence_post": {
         "properties": {
           "file": {
@@ -52037,6 +54280,59 @@
         "type": "object",
         "title": "CollaborationOrgConfig"
       },
+      "CollectionAssignmentOrder": {
+        "properties": {
+          "customer_ref": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Customer Ref"
+          },
+          "total_minor": {
+            "type": "integer",
+            "title": "Total Minor"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          }
+        },
+        "type": "object",
+        "required": [
+          "customer_ref",
+          "total_minor",
+          "currency"
+        ],
+        "title": "CollectionAssignmentOrder"
+      },
+      "CollectionAssignmentPage": {
+        "properties": {
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/CollectionAssignmentOrder"
+            },
+            "type": "array",
+            "title": "Orders"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "orders",
+          "next_cursor"
+        ],
+        "title": "CollectionAssignmentPage"
+      },
       "CollectionOverlapAcknowledgement": {
         "properties": {
           "snapshot_sha256": {
@@ -52430,6 +54726,61 @@
         ],
         "title": "ConceptChoice"
       },
+      "ConceptCoverage": {
+        "properties": {
+          "concept_uuid": {
+            "type": "string",
+            "title": "Concept Uuid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "teaching_lessons": {
+            "type": "integer",
+            "title": "Teaching Lessons"
+          },
+          "practice_lessons": {
+            "type": "integer",
+            "title": "Practice Lessons"
+          },
+          "review_lessons": {
+            "type": "integer",
+            "title": "Review Lessons"
+          },
+          "changed_mappings": {
+            "type": "integer",
+            "title": "Changed Mappings"
+          },
+          "published_question_families": {
+            "type": "integer",
+            "title": "Published Question Families"
+          },
+          "reviewed_exam_questions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed Exam Questions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "concept_uuid",
+          "title",
+          "teaching_lessons",
+          "practice_lessons",
+          "review_lessons",
+          "changed_mappings",
+          "published_question_families",
+          "reviewed_exam_questions"
+        ],
+        "title": "ConceptCoverage"
+      },
       "ConceptDraft": {
         "properties": {
           "code": {
@@ -52702,6 +55053,35 @@
             "type": "boolean",
             "title": "Media Review Blocked",
             "default": false
+          },
+          "exam_papers": {
+            "items": {
+              "$ref": "#/components/schemas/ExamPaperPreview"
+            },
+            "type": "array",
+            "title": "Exam Papers"
+          },
+          "exam_review_blocked": {
+            "type": "boolean",
+            "title": "Exam Review Blocked",
+            "default": false
+          },
+          "rubric_binding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CourseRubricBinding"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "syllabus_citations": {
+            "items": {
+              "$ref": "#/components/schemas/ReleaseSyllabusCitation"
+            },
+            "type": "array",
+            "title": "Syllabus Citations"
           }
         },
         "type": "object",
@@ -53417,6 +55797,27 @@
         ],
         "title": "CourseReviewReceipt"
       },
+      "CourseRubricBinding": {
+        "properties": {
+          "assessment_policy_id": {
+            "type": "integer",
+            "title": "Assessment Policy Id"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/RubricReview"
+            },
+            "type": "array",
+            "title": "Tasks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "assessment_policy_id",
+          "tasks"
+        ],
+        "title": "CourseRubricBinding"
+      },
       "CourseUpdate": {
         "properties": {
           "name": {
@@ -53769,6 +56170,27 @@
         ],
         "title": "CurriculumConceptSnapshot"
       },
+      "CurriculumCoverageRead": {
+        "properties": {
+          "curriculum_uuid": {
+            "type": "string",
+            "title": "Curriculum Uuid"
+          },
+          "concepts": {
+            "items": {
+              "$ref": "#/components/schemas/ConceptCoverage"
+            },
+            "type": "array",
+            "title": "Concepts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "curriculum_uuid",
+          "concepts"
+        ],
+        "title": "CurriculumCoverageRead"
+      },
       "CurriculumDraftCreate": {
         "properties": {
           "subject": {
@@ -54076,6 +56498,34 @@
         ],
         "title": "CurriculumGraphUpdate"
       },
+      "CurriculumMappingReference": {
+        "properties": {
+          "concept_uuid": {
+            "type": "string",
+            "title": "Concept Uuid"
+          },
+          "course_uuid": {
+            "type": "string",
+            "title": "Course Uuid"
+          },
+          "activity_uuid": {
+            "type": "string",
+            "title": "Activity Uuid"
+          },
+          "usage": {
+            "type": "string",
+            "title": "Usage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "concept_uuid",
+          "course_uuid",
+          "activity_uuid",
+          "usage"
+        ],
+        "title": "CurriculumMappingReference"
+      },
       "CurriculumMappingSnapshot": {
         "properties": {
           "concept_uuid": {
@@ -54090,6 +56540,10 @@
             "type": "string",
             "title": "Activity Uuid"
           },
+          "usage": {
+            "type": "string",
+            "title": "Usage"
+          },
           "activity_version": {
             "type": "integer",
             "title": "Activity Version"
@@ -54098,10 +56552,6 @@
             "type": "string",
             "pattern": "^[0-9a-f]{64}$",
             "title": "Activity Digest"
-          },
-          "usage": {
-            "type": "string",
-            "title": "Usage"
           },
           "archived": {
             "type": "boolean",
@@ -54124,13 +56574,39 @@
           "concept_uuid",
           "course_uuid",
           "activity_uuid",
+          "usage",
           "activity_version",
           "activity_digest",
-          "usage",
           "archived",
           "review_reference"
         ],
         "title": "CurriculumMappingSnapshot"
+      },
+      "CurriculumMappingValidation": {
+        "properties": {
+          "active_concepts": {
+            "type": "integer",
+            "title": "Active Concepts"
+          },
+          "concepts_with_current_mappings": {
+            "type": "integer",
+            "title": "Concepts With Current Mappings"
+          },
+          "stale_mappings": {
+            "items": {
+              "$ref": "#/components/schemas/CurriculumMappingReference"
+            },
+            "type": "array",
+            "title": "Stale Mappings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "active_concepts",
+          "concepts_with_current_mappings",
+          "stale_mappings"
+        ],
+        "title": "CurriculumMappingValidation"
       },
       "CurriculumPublish": {
         "properties": {
@@ -54225,6 +56701,16 @@
             "type": "string",
             "pattern": "^[0-9a-f]{64}$",
             "title": "Content Digest"
+          },
+          "mapping_validation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CurriculumMappingValidation"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -56499,6 +58985,36 @@
         ],
         "title": "EditorVariableVariant"
       },
+      "EquivalentFractionsParameters": {
+        "properties": {
+          "numerator": {
+            "type": "integer",
+            "maximum": 11,
+            "minimum": 1,
+            "title": "Numerator"
+          },
+          "denominator": {
+            "type": "integer",
+            "maximum": 12,
+            "minimum": 2,
+            "title": "Denominator"
+          },
+          "scale": {
+            "type": "integer",
+            "maximum": 6,
+            "minimum": 2,
+            "title": "Scale"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "numerator",
+          "denominator",
+          "scale"
+        ],
+        "title": "EquivalentFractionsParameters"
+      },
       "EvidenceCandidate": {
         "properties": {
           "evidence_reference": {
@@ -56677,6 +59193,457 @@
           "removed_at"
         ],
         "title": "EvidenceRemovalReceipt"
+      },
+      "ExamBankCandidate": {
+        "properties": {
+          "task_uuid": {
+            "type": "string",
+            "title": "Task Uuid"
+          },
+          "assignment_title": {
+            "type": "string",
+            "title": "Assignment Title"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "QUIZ",
+              "NUMBER_ANSWER",
+              "SHORT_ANSWER"
+            ],
+            "title": "Kind"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Digest"
+          }
+        },
+        "type": "object",
+        "required": [
+          "task_uuid",
+          "assignment_title",
+          "title",
+          "kind",
+          "digest"
+        ],
+        "title": "ExamBankCandidate"
+      },
+      "ExamBlueprint": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}$",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "curriculum_uuid": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Curriculum Uuid"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/ExamSection"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Sections"
+          },
+          "due_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Due At"
+          },
+          "duration_minutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 480,
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Minutes"
+          },
+          "pass_percentage": {
+            "type": "number",
+            "maximum": 100,
+            "minimum": 0,
+            "title": "Pass Percentage"
+          },
+          "max_attempts": {
+            "type": "integer",
+            "maximum": 20,
+            "minimum": 1,
+            "title": "Max Attempts"
+          },
+          "show_correct_answers": {
+            "type": "boolean",
+            "title": "Show Correct Answers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "curriculum_uuid",
+          "sections",
+          "due_at",
+          "pass_percentage",
+          "max_attempts",
+          "show_correct_answers"
+        ],
+        "title": "ExamBlueprint"
+      },
+      "ExamBuilderOptions": {
+        "properties": {
+          "blueprints": {
+            "items": {
+              "$ref": "#/components/schemas/ExamBlueprint"
+            },
+            "type": "array",
+            "title": "Blueprints"
+          },
+          "drafts": {
+            "items": {
+              "$ref": "#/components/schemas/NativeExamReference"
+            },
+            "type": "array",
+            "title": "Drafts"
+          },
+          "bank_items": {
+            "items": {
+              "$ref": "#/components/schemas/ExamBankCandidate"
+            },
+            "type": "array",
+            "title": "Bank Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "blueprints",
+          "drafts",
+          "bank_items"
+        ],
+        "title": "ExamBuilderOptions"
+      },
+      "ExamDraftSelection": {
+        "properties": {
+          "assignment_uuid": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Assignment Uuid"
+          },
+          "blueprint_key": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}$",
+            "title": "Blueprint Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "assignment_uuid",
+          "blueprint_key"
+        ],
+        "title": "ExamDraftSelection"
+      },
+      "ExamPaperPreview": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "curriculum_uuid": {
+            "type": "string",
+            "title": "Curriculum Uuid"
+          },
+          "due_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Due At"
+          },
+          "duration_minutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 480,
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Minutes"
+          },
+          "total_marks": {
+            "type": "integer",
+            "title": "Total Marks"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/ExamSectionView"
+            },
+            "type": "array",
+            "title": "Sections"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Digest"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "curriculum_uuid",
+          "due_at",
+          "total_marks",
+          "sections",
+          "digest"
+        ],
+        "title": "ExamPaperPreview"
+      },
+      "ExamPaperReceipt": {
+        "properties": {
+          "assignment_uuid": {
+            "type": "string",
+            "title": "Assignment Uuid"
+          },
+          "activity_uuid": {
+            "type": "string",
+            "title": "Activity Uuid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "string",
+            "const": "draft",
+            "title": "Status",
+            "default": "draft"
+          },
+          "total_marks": {
+            "type": "integer",
+            "title": "Total Marks"
+          },
+          "question_count": {
+            "type": "integer",
+            "title": "Question Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "assignment_uuid",
+          "activity_uuid",
+          "title",
+          "total_marks",
+          "question_count"
+        ],
+        "title": "ExamPaperReceipt"
+      },
+      "ExamQuestionView": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt"
+          },
+          "concept": {
+            "type": "string",
+            "title": "Concept"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "QUIZ",
+              "NUMBER_ANSWER",
+              "SHORT_ANSWER"
+            ],
+            "title": "Kind"
+          },
+          "marks": {
+            "type": "integer",
+            "title": "Marks"
+          },
+          "choices": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Choices"
+          },
+          "key": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Key"
+          },
+          "response_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "single",
+                  "multiple"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Type"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "tolerance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tolerance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "prompt",
+          "concept",
+          "kind",
+          "marks",
+          "key"
+        ],
+        "title": "ExamQuestionView"
+      },
+      "ExamSection": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/ExamSlot"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Slots"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "slots"
+        ],
+        "title": "ExamSection"
+      },
+      "ExamSectionView": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/ExamQuestionView"
+            },
+            "type": "array",
+            "title": "Questions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "ExamSectionView"
+      },
+      "ExamSlot": {
+        "properties": {
+          "concept_uuid": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Concept Uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "QUIZ",
+              "NUMBER_ANSWER",
+              "SHORT_ANSWER"
+            ],
+            "title": "Kind"
+          },
+          "difficulty": {
+            "type": "integer",
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Difficulty"
+          },
+          "count": {
+            "type": "integer",
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Count"
+          },
+          "marks": {
+            "type": "integer",
+            "maximum": 1000,
+            "minimum": 1,
+            "title": "Marks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "concept_uuid",
+          "kind",
+          "difficulty",
+          "count",
+          "marks"
+        ],
+        "title": "ExamSlot"
       },
       "ExecuteBatchRequest": {
         "properties": {
@@ -56932,7 +59899,14 @@
             "title": "Excerpt"
           },
           "pdf_url": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Pdf Url"
           },
           "coverage": {
@@ -56944,6 +59918,24 @@
               "unverified"
             ],
             "title": "Coverage"
+          },
+          "printed_page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Printed Page"
+          },
+          "figures": {
+            "items": {
+              "$ref": "#/components/schemas/ExploreCitationFigure"
+            },
+            "type": "array",
+            "title": "Figures"
           }
         },
         "type": "object",
@@ -56967,6 +59959,29 @@
         ],
         "title": "ExploreCitation"
       },
+      "ExploreCitationFigure": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "alt_text": {
+            "type": "string",
+            "title": "Alt Text"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "alt_text",
+          "url"
+        ],
+        "title": "ExploreCitationFigure"
+      },
       "ExploreTopicRequest": {
         "properties": {
           "query": {
@@ -56978,6 +59993,11 @@
           "sources_only": {
             "type": "boolean",
             "title": "Sources Only",
+            "default": false
+          },
+          "include_visuals": {
+            "type": "boolean",
+            "title": "Include Visuals",
             "default": false
           },
           "context_question": {
@@ -58501,13 +61521,23 @@
             "additionalProperties": true,
             "type": "object",
             "title": "Quiz"
+          },
+          "requested_question_count": {
+            "type": "integer",
+            "title": "Requested Question Count"
+          },
+          "generated_question_count": {
+            "type": "integer",
+            "title": "Generated Question Count"
           }
         },
         "type": "object",
         "required": [
           "ai_generation_uuid",
           "session_uuid",
-          "quiz"
+          "quiz",
+          "requested_question_count",
+          "generated_question_count"
         ],
         "title": "GenerateQuizResponse"
       },
@@ -58687,6 +61717,22 @@
             },
             "type": "array",
             "title": "Tasks"
+          },
+          "requested_task_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested Task Count"
+          },
+          "discarded_question_count": {
+            "type": "integer",
+            "title": "Discarded Question Count",
+            "default": 0
           }
         },
         "type": "object",
@@ -60064,6 +63110,109 @@
         ],
         "title": "LearnerIntegrityReceipt"
       },
+      "LearnerRubricRead": {
+        "properties": {
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/RubricCriterion"
+            },
+            "type": "array",
+            "title": "Criteria"
+          },
+          "scores": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scores"
+          }
+        },
+        "type": "object",
+        "required": [
+          "criteria"
+        ],
+        "title": "LearnerRubricRead"
+      },
+      "LearnerSyllabusCitation": {
+        "properties": {
+          "mapping_uuid": {
+            "type": "string",
+            "title": "Mapping Uuid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "publisher": {
+            "type": "string",
+            "title": "Publisher"
+          },
+          "syllabus_edition": {
+            "type": "string",
+            "title": "Syllabus Edition"
+          },
+          "concept_title": {
+            "type": "string",
+            "title": "Concept Title"
+          },
+          "page_start": {
+            "type": "integer",
+            "title": "Page Start"
+          },
+          "page_end": {
+            "type": "integer",
+            "title": "Page End"
+          },
+          "evidence_kind": {
+            "type": "string",
+            "enum": [
+              "official",
+              "supplementary"
+            ],
+            "title": "Evidence Kind"
+          },
+          "evidence_quote": {
+            "type": "string",
+            "title": "Evidence Quote"
+          },
+          "original_page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Page"
+          },
+          "pdf_available": {
+            "type": "boolean",
+            "title": "Pdf Available",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "mapping_uuid",
+          "title",
+          "publisher",
+          "syllabus_edition",
+          "concept_title",
+          "page_start",
+          "page_end",
+          "evidence_kind",
+          "evidence_quote"
+        ],
+        "title": "LearnerSyllabusCitation"
+      },
       "LearningAvailability": {
         "properties": {
           "available": {
@@ -60801,6 +63950,129 @@
         ],
         "title": "ManagedAccessHistory"
       },
+      "ManagedAssessmentResultSummary": {
+        "properties": {
+          "score_points": {
+            "type": "integer",
+            "title": "Score Points"
+          },
+          "maximum_points": {
+            "type": "integer",
+            "title": "Maximum Points"
+          },
+          "corrected_by_review": {
+            "type": "boolean",
+            "title": "Corrected By Review",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "score_points",
+          "maximum_points"
+        ],
+        "title": "ManagedAssessmentResultSummary"
+      },
+      "ManagedAssessmentSummary": {
+        "properties": {
+          "activity_uuid": {
+            "type": "string",
+            "title": "Activity Uuid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "availability": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ready",
+                  "in_progress",
+                  "closed",
+                  "unavailable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability"
+          },
+          "deadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline"
+          },
+          "deadline_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "scheduled",
+                  "adjusted",
+                  "attempt",
+                  "adjusted_attempt"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline Kind"
+          },
+          "duration_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Minutes"
+          },
+          "submission_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "submitted",
+                  "graded"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submission Status"
+          },
+          "published_result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ManagedAssessmentResultSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "activity_uuid",
+          "title"
+        ],
+        "title": "ManagedAssessmentSummary"
+      },
       "ManagedAssignmentTaskSummary": {
         "properties": {
           "assignment_task_uuid": {
@@ -60868,6 +64140,16 @@
               }
             ],
             "title": "Submitted Answer"
+          },
+          "rubric": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LearnerRubricRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -61141,6 +64423,54 @@
         ],
         "title": "ManagedCompletionReceipt"
       },
+      "ManagedExamTiming": {
+        "properties": {
+          "duration_minutes": {
+            "type": "integer",
+            "title": "Duration Minutes"
+          },
+          "server_now": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Server Now"
+          },
+          "startable": {
+            "type": "boolean",
+            "title": "Startable"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "duration_minutes",
+          "server_now",
+          "startable"
+        ],
+        "title": "ManagedExamTiming"
+      },
       "ManagedLessonIndex": {
         "properties": {
           "requires_first_use": {
@@ -61153,6 +64483,20 @@
             },
             "type": "array",
             "title": "Lessons"
+          },
+          "learning_goals": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Learning Goals"
+          },
+          "assessments": {
+            "items": {
+              "$ref": "#/components/schemas/ManagedAssessmentSummary"
+            },
+            "type": "array",
+            "title": "Assessments"
           }
         },
         "type": "object",
@@ -61201,6 +64545,16 @@
           "available": {
             "type": "boolean",
             "title": "Available"
+          },
+          "completion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ManagedCompletionReceipt"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "caption_codes": {
             "items": {
@@ -61289,6 +64643,33 @@
               }
             ],
             "title": "Submission Uuid"
+          },
+          "result_uuid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Uuid"
+          },
+          "grade_corrected_by_review": {
+            "type": "boolean",
+            "title": "Grade Corrected By Review",
+            "default": false
+          },
+          "grade_before_review": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade Before Review"
           },
           "title": {
             "type": "string",
@@ -61398,6 +64779,16 @@
             ],
             "title": "Release Conflict Uuid"
           },
+          "exam_timing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ManagedExamTiming"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "tasks": {
             "items": {
               "$ref": "#/components/schemas/ManagedAssignmentTaskSummary"
@@ -61453,6 +64844,91 @@
           "title"
         ],
         "title": "ManagedLinkedAssignmentSummary"
+      },
+      "ManagedPathRead": {
+        "properties": {
+          "path_uuid": {
+            "type": "string",
+            "title": "Path Uuid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "courses": {
+            "items": {
+              "$ref": "#/components/schemas/ManagedPathSlot"
+            },
+            "type": "array",
+            "title": "Courses"
+          },
+          "required_done": {
+            "type": "integer",
+            "title": "Required Done"
+          },
+          "required_total": {
+            "type": "integer",
+            "title": "Required Total"
+          },
+          "electives_done": {
+            "type": "integer",
+            "title": "Electives Done"
+          },
+          "electives_required": {
+            "type": "integer",
+            "title": "Electives Required"
+          },
+          "completed": {
+            "type": "boolean",
+            "title": "Completed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path_uuid",
+          "title",
+          "courses",
+          "required_done",
+          "required_total",
+          "electives_done",
+          "electives_required",
+          "completed"
+        ],
+        "title": "ManagedPathRead"
+      },
+      "ManagedPathSlot": {
+        "properties": {
+          "required": {
+            "type": "boolean",
+            "title": "Required"
+          },
+          "completed": {
+            "type": "boolean",
+            "title": "Completed"
+          },
+          "locked": {
+            "type": "boolean",
+            "title": "Locked"
+          },
+          "release": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ManagedReleaseOverview"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "required",
+          "completed",
+          "locked",
+          "release"
+        ],
+        "title": "ManagedPathSlot"
       },
       "ManagedReleaseCatalog": {
         "properties": {
@@ -61572,6 +65048,13 @@
                 "type": "null"
               }
             ]
+          },
+          "syllabus_citations": {
+            "items": {
+              "$ref": "#/components/schemas/LearnerSyllabusCitation"
+            },
+            "type": "array",
+            "title": "Syllabus Citations"
           }
         },
         "type": "object",
@@ -61711,6 +65194,53 @@
         ],
         "title": "ManualBankEvidence"
       },
+      "ManualCollectionStatus": {
+        "properties": {
+          "attempt_reference": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attempt Reference"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "not_started",
+              "pending",
+              "evidence_attested",
+              "confirmed",
+              "remedy_review",
+              "resolved"
+            ],
+            "title": "Status"
+          },
+          "order_amount_minor": {
+            "type": "integer",
+            "title": "Order Amount Minor"
+          },
+          "order_currency": {
+            "type": "string",
+            "title": "Order Currency"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RetainedBankEvidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "attempt_reference",
+          "status",
+          "order_amount_minor",
+          "order_currency"
+        ],
+        "title": "ManualCollectionStatus"
+      },
       "ManualRemedyResolution": {
         "properties": {
           "outcome": {
@@ -61741,6 +65271,24 @@
           "record_sha256"
         ],
         "title": "ManualRemedyResolution"
+      },
+      "MappingEvidenceSeed": {
+        "properties": {
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote"
+          }
+        },
+        "type": "object",
+        "required": [
+          "page",
+          "quote"
+        ],
+        "title": "MappingEvidenceSeed"
       },
       "MasteryPage": {
         "properties": {
@@ -62460,6 +66008,24 @@
         ],
         "title": "NamedOrderQuote"
       },
+      "NativeExamReference": {
+        "properties": {
+          "assignment_uuid": {
+            "type": "string",
+            "title": "Assignment Uuid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "assignment_uuid",
+          "title"
+        ],
+        "title": "NativeExamReference"
+      },
       "NativeItemSourceRead": {
         "properties": {
           "source_task_uuid": {
@@ -62644,6 +66210,34 @@
         ],
         "title": "NumberResponse"
       },
+      "ObservedError": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "independent_count": {
+            "type": "integer",
+            "title": "Independent Count"
+          },
+          "assisted_count": {
+            "type": "integer",
+            "title": "Assisted Count"
+          },
+          "unknown_count": {
+            "type": "integer",
+            "title": "Unknown Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "independent_count",
+          "assisted_count",
+          "unknown_count"
+        ],
+        "title": "ObservedError"
+      },
       "OfferDraftReadiness": {
         "properties": {
           "version_uuid": {
@@ -62710,10 +66304,6 @@
             "type": "integer",
             "title": "Order Total Minor"
           },
-          "confirmed_minor": {
-            "type": "integer",
-            "title": "Confirmed Minor"
-          },
           "collection_status": {
             "type": "string",
             "enum": [
@@ -62723,6 +66313,10 @@
               "confirmed"
             ],
             "title": "Collection Status"
+          },
+          "confirmed_minor": {
+            "type": "integer",
+            "title": "Confirmed Minor"
           },
           "finance_review_required": {
             "type": "boolean",
@@ -62742,8 +66336,8 @@
           "accepted_at",
           "currency",
           "order_total_minor",
-          "confirmed_minor",
           "collection_status",
+          "confirmed_minor",
           "finance_review_required",
           "allocations"
         ],
@@ -62768,6 +66362,16 @@
           "order_total_minor": {
             "type": "integer",
             "title": "Order Total Minor"
+          },
+          "collection_status": {
+            "type": "string",
+            "enum": [
+              "not_required",
+              "awaiting_collection",
+              "pending_collection",
+              "confirmed"
+            ],
+            "title": "Collection Status"
           }
         },
         "type": "object",
@@ -62775,7 +66379,8 @@
           "customer_ref",
           "accepted_at",
           "currency",
-          "order_total_minor"
+          "order_total_minor",
+          "collection_status"
         ],
         "title": "OrderSummary"
       },
@@ -64058,6 +67663,288 @@
         ],
         "title": "PackSummaryResponse"
       },
+      "PackageMappingCandidate": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,79}$",
+            "title": "Id"
+          },
+          "first_page": {
+            "type": "integer",
+            "maximum": 1200,
+            "minimum": 1,
+            "title": "First Page"
+          },
+          "last_page": {
+            "type": "integer",
+            "maximum": 1200,
+            "minimum": 1,
+            "title": "Last Page"
+          },
+          "block_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,79}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Block Id"
+          },
+          "concept_identifier": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Concept Identifier"
+          },
+          "objective": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Objective"
+          },
+          "evidence_quote": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Evidence Quote"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "candidate",
+              "checked",
+              "rejected"
+            ],
+            "title": "Status",
+            "default": "candidate"
+          },
+          "mapping_evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MappingEvidenceSeed"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "first_page",
+          "last_page",
+          "concept_identifier",
+          "objective",
+          "evidence_quote"
+        ],
+        "title": "PackageMappingCandidate"
+      },
+      "PackageMappingCandidates": {
+        "properties": {
+          "version_uuid": {
+            "type": "string",
+            "title": "Version Uuid"
+          },
+          "package_fingerprint": {
+            "type": "string",
+            "title": "Package Fingerprint"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/PackageMappingCandidate"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version_uuid",
+          "package_fingerprint",
+          "candidates",
+          "next_offset"
+        ],
+        "title": "PackageMappingCandidates"
+      },
+      "PackageReviewBlockers": {
+        "properties": {
+          "draft": {
+            "type": "boolean",
+            "title": "Draft"
+          },
+          "missing_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Fields"
+          },
+          "pages_for_review": {
+            "type": "integer",
+            "title": "Pages For Review"
+          },
+          "unresolved_issues": {
+            "type": "integer",
+            "title": "Unresolved Issues"
+          }
+        },
+        "type": "object",
+        "required": [
+          "draft",
+          "missing_fields",
+          "pages_for_review",
+          "unresolved_issues"
+        ],
+        "title": "PackageReviewBlockers"
+      },
+      "PackageReviewPage": {
+        "properties": {
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "printed_page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Printed Page"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "figure_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Figure Ids"
+          },
+          "original_figure_id": {
+            "type": "string",
+            "title": "Original Figure Id"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewIssue"
+            },
+            "type": "array",
+            "title": "Issues"
+          },
+          "disposition_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disposition Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "page",
+          "text",
+          "original_figure_id",
+          "issues"
+        ],
+        "title": "PackageReviewPage"
+      },
+      "PackageReviewPages": {
+        "properties": {
+          "version_uuid": {
+            "type": "string",
+            "title": "Version Uuid"
+          },
+          "package_fingerprint": {
+            "type": "string",
+            "title": "Package Fingerprint"
+          },
+          "total_pages": {
+            "type": "integer",
+            "title": "Total Pages"
+          },
+          "pages_needing_review": {
+            "type": "integer",
+            "title": "Pages Needing Review"
+          },
+          "unresolved_issues": {
+            "type": "integer",
+            "title": "Unresolved Issues"
+          },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/PackageReviewPage"
+            },
+            "type": "array",
+            "title": "Pages"
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version_uuid",
+          "package_fingerprint",
+          "total_pages",
+          "pages_needing_review",
+          "unresolved_issues",
+          "pages",
+          "next_offset"
+        ],
+        "title": "PackageReviewPages"
+      },
       "PathCourseInput": {
         "properties": {
           "course_uuid": {
@@ -64670,6 +68557,117 @@
         },
         "type": "object",
         "title": "PaymentOrgConfig"
+      },
+      "PendingAllocation": {
+        "properties": {
+          "customer_ref": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Customer Ref"
+          },
+          "attempt_reference": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attempt Reference"
+          },
+          "confirmed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Confirmed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "customer_ref",
+          "attempt_reference",
+          "confirmed_at"
+        ],
+        "title": "PendingAllocation"
+      },
+      "PendingAllocationPage": {
+        "properties": {
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/PendingAllocation"
+            },
+            "type": "array",
+            "title": "Cases"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cases",
+          "next_cursor"
+        ],
+        "title": "PendingAllocationPage"
+      },
+      "PendingCollection": {
+        "properties": {
+          "customer_ref": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Customer Ref"
+          },
+          "attempt_reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt Reference"
+          }
+        },
+        "type": "object",
+        "required": [
+          "customer_ref",
+          "attempt_reference"
+        ],
+        "title": "PendingCollection"
+      },
+      "PendingCollectionPage": {
+        "properties": {
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/PendingCollection"
+            },
+            "type": "array",
+            "title": "Cases"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cases",
+          "next_cursor"
+        ],
+        "title": "PendingCollectionPage"
       },
       "Permission": {
         "properties": {
@@ -66122,6 +70120,35 @@
         "type": "object",
         "title": "PodcastsOrgConfig"
       },
+      "PolicyWorkspaceRead": {
+        "properties": {
+          "can_propose": {
+            "type": "boolean",
+            "title": "Can Propose"
+          },
+          "responsibilities": {
+            "items": {
+              "$ref": "#/components/schemas/StudyOwnerFunction"
+            },
+            "type": "array",
+            "title": "Responsibilities"
+          },
+          "policies": {
+            "items": {
+              "$ref": "#/components/schemas/StudyPolicyVersionRead"
+            },
+            "type": "array",
+            "title": "Policies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "can_propose",
+          "responsibilities",
+          "policies"
+        ],
+        "title": "PolicyWorkspaceRead"
+      },
       "PracticeAction": {
         "properties": {
           "surface_id": {
@@ -66500,6 +70527,62 @@
         "title": "PreviewPersona",
         "description": "A simulated reader for the editor's \"view as\" preview."
       },
+      "PrivatePackageSearch": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 400,
+            "minLength": 2,
+            "title": "Query"
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Subject"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          },
+          "source_version_uuid": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Version Uuid"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 10,
+            "minimum": 1,
+            "title": "Limit",
+            "default": 5
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "query",
+          "subject"
+        ],
+        "title": "PrivatePackageSearch"
+      },
       "ProgrammeMetadata": {
         "properties": {
           "authority": {
@@ -66553,6 +70636,30 @@
               }
             ],
             "title": "Source Language"
+          },
+          "effective_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective From"
+          },
+          "effective_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Until"
           }
         },
         "additionalProperties": false,
@@ -66711,6 +70818,17 @@
             "type": "string",
             "title": "Course Title"
           },
+          "replaces_published_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replaces Published Version"
+          },
           "learner_name": {
             "type": "string",
             "title": "Learner Name"
@@ -66718,6 +70836,19 @@
           "can_request_review": {
             "type": "boolean",
             "title": "Can Request Review"
+          },
+          "requested_review_reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "evidence_error",
+                "report_inaccurate",
+                "privacy_concern",
+                "other"
+              ]
+            },
+            "type": "array",
+            "title": "Requested Review Reasons"
           },
           "evidence_cutoff": {
             "type": "string",
@@ -66737,6 +70868,20 @@
               }
             ],
             "title": "Commentary"
+          },
+          "next_steps": {
+            "items": {
+              "$ref": "#/components/schemas/ReportNextStep"
+            },
+            "type": "array",
+            "title": "Next Steps"
+          },
+          "next_step_lessons": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ReportLessonLink"
+            },
+            "type": "object",
+            "title": "Next Step Lessons"
           }
         },
         "type": "object",
@@ -67178,6 +71323,23 @@
               }
             ],
             "title": "Correction Status"
+          },
+          "fulfilment_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "awaiting_allocation",
+                  "partially_allocated",
+                  "allocated",
+                  "allocation_ended"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fulfilment Status"
           }
         },
         "type": "object",
@@ -67627,6 +71789,129 @@
         ],
         "title": "RefundSettlementReceipt"
       },
+      "ReleaseStudySequence": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "awaiting_diagnostic",
+              "ready"
+            ],
+            "title": "Status"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/StudySequenceStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "reviewed_steps": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewedStudyStep"
+            },
+            "type": "array",
+            "title": "Reviewed Steps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "ReleaseStudySequence"
+      },
+      "ReleaseSyllabusCitation": {
+        "properties": {
+          "mapping_uuid": {
+            "type": "string",
+            "title": "Mapping Uuid"
+          },
+          "source_version_uuid": {
+            "type": "string",
+            "title": "Source Version Uuid"
+          },
+          "source_sha256": {
+            "type": "string",
+            "title": "Source Sha256"
+          },
+          "package_fingerprint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Package Fingerprint"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "publisher": {
+            "type": "string",
+            "title": "Publisher"
+          },
+          "syllabus_edition": {
+            "type": "string",
+            "title": "Syllabus Edition"
+          },
+          "concept_uuid": {
+            "type": "string",
+            "title": "Concept Uuid"
+          },
+          "concept_title": {
+            "type": "string",
+            "title": "Concept Title"
+          },
+          "activity_uuids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Activity Uuids"
+          },
+          "page_start": {
+            "type": "integer",
+            "title": "Page Start"
+          },
+          "page_end": {
+            "type": "integer",
+            "title": "Page End"
+          },
+          "evidence_kind": {
+            "type": "string",
+            "enum": [
+              "official",
+              "supplementary"
+            ],
+            "title": "Evidence Kind"
+          },
+          "evidence_quote": {
+            "type": "string",
+            "title": "Evidence Quote"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mapping_uuid",
+          "source_version_uuid",
+          "source_sha256",
+          "package_fingerprint",
+          "title",
+          "publisher",
+          "syllabus_edition",
+          "concept_uuid",
+          "concept_title",
+          "activity_uuids",
+          "page_start",
+          "page_end",
+          "evidence_kind",
+          "evidence_quote"
+        ],
+        "title": "ReleaseSyllabusCitation"
+      },
       "ReminderCreate": {
         "properties": {
           "org_id": {
@@ -67842,6 +72127,13 @@
           },
           "summary": {
             "$ref": "#/components/schemas/ReportSummary"
+          },
+          "next_steps": {
+            "items": {
+              "$ref": "#/components/schemas/ReportNextStep"
+            },
+            "type": "array",
+            "title": "Next Steps"
           }
         },
         "type": "object",
@@ -67867,6 +72159,21 @@
             "minimum": 1,
             "title": "Expected Version"
           },
+          "next_steps": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ReportNextStep"
+                },
+                "type": "array",
+                "maxItems": 5
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Steps"
+          },
           "commentary": {
             "anyOf": [
               {
@@ -67889,6 +72196,102 @@
           "commentary"
         ],
         "title": "ReportEdit"
+      },
+      "ReportInterventionSuggestion": {
+        "properties": {
+          "concept_uuid": {
+            "type": "string",
+            "title": "Concept Uuid"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "independent_error",
+              "independence_unverified"
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "concept_uuid",
+          "reason"
+        ],
+        "title": "ReportInterventionSuggestion"
+      },
+      "ReportLearnerOption": {
+        "properties": {
+          "learner_uuid": {
+            "type": "string",
+            "title": "Learner Uuid"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "learner_uuid",
+          "first_name"
+        ],
+        "title": "ReportLearnerOption"
+      },
+      "ReportLearnerPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReportLearnerOption"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_offset"
+        ],
+        "title": "ReportLearnerPage"
+      },
+      "ReportLessonLink": {
+        "properties": {
+          "course_uuid": {
+            "type": "string",
+            "title": "Course Uuid"
+          },
+          "release_uuid": {
+            "type": "string",
+            "title": "Release Uuid"
+          },
+          "activity_uuid": {
+            "type": "string",
+            "title": "Activity Uuid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "course_uuid",
+          "release_uuid",
+          "activity_uuid",
+          "title"
+        ],
+        "title": "ReportLessonLink"
       },
       "ReportMetadata": {
         "properties": {
@@ -67917,6 +72320,17 @@
           "course_title": {
             "type": "string",
             "title": "Course Title"
+          },
+          "replaces_published_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replaces Published Version"
           }
         },
         "type": "object",
@@ -67929,6 +72343,39 @@
           "course_title"
         ],
         "title": "ReportMetadata"
+      },
+      "ReportNextStep": {
+        "properties": {
+          "concept_uuid": {
+            "type": "string",
+            "pattern": "^concept_[0-9a-f-]{36}$",
+            "title": "Concept Uuid"
+          },
+          "action": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "pattern": "^[^<>\\x00-\\x1f\\x7f]+$",
+            "title": "Action"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportStudyTarget"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "concept_uuid",
+          "action"
+        ],
+        "title": "ReportNextStep"
       },
       "ReportNotificationRead": {
         "properties": {
@@ -68039,6 +72486,11 @@
           "first_name": {
             "type": "string",
             "title": "First Name"
+          },
+          "included_in_previous_publication": {
+            "type": "boolean",
+            "title": "Included In Previous Publication",
+            "default": false
           }
         },
         "type": "object",
@@ -68147,6 +72599,64 @@
           "report_version"
         ],
         "title": "ReportReviewRequestReceipt"
+      },
+      "ReportStudyOption": {
+        "properties": {
+          "release_uuid": {
+            "type": "string",
+            "pattern": "^course_release_[0-9a-f-]{36}$",
+            "title": "Release Uuid"
+          },
+          "activity_uuid": {
+            "type": "string",
+            "pattern": "^activity_[0-9a-f-]{36}$",
+            "title": "Activity Uuid"
+          },
+          "concept_uuid": {
+            "type": "string",
+            "title": "Concept Uuid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "released_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Released At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "release_uuid",
+          "activity_uuid",
+          "concept_uuid",
+          "title",
+          "released_at"
+        ],
+        "title": "ReportStudyOption"
+      },
+      "ReportStudyTarget": {
+        "properties": {
+          "release_uuid": {
+            "type": "string",
+            "pattern": "^course_release_[0-9a-f-]{36}$",
+            "title": "Release Uuid"
+          },
+          "activity_uuid": {
+            "type": "string",
+            "pattern": "^activity_[0-9a-f-]{36}$",
+            "title": "Activity Uuid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "release_uuid",
+          "activity_uuid"
+        ],
+        "title": "ReportStudyTarget"
       },
       "ReportSummary": {
         "properties": {
@@ -68313,6 +72823,35 @@
         ],
         "title": "ResourceAuthorshipStatusEnum"
       },
+      "RetainedBankEvidence": {
+        "properties": {
+          "amount_minor": {
+            "type": "integer",
+            "title": "Amount Minor"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "settled_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Settled At"
+          },
+          "record_sha256": {
+            "type": "string",
+            "title": "Record Sha256"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount_minor",
+          "currency",
+          "settled_at",
+          "record_sha256"
+        ],
+        "title": "RetainedBankEvidence"
+      },
       "RetainedCompletion": {
         "properties": {
           "course_uuid": {
@@ -68342,6 +72881,44 @@
           "recorded_at"
         ],
         "title": "RetainedCompletion"
+      },
+      "ReviewIssue": {
+        "properties": {
+          "page": {
+            "type": "integer",
+            "maximum": 1200,
+            "minimum": 1,
+            "title": "Page"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,79}$",
+            "title": "Code"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "unresolved",
+              "resolved",
+              "excluded"
+            ],
+            "title": "Status"
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Detail",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "page",
+          "code",
+          "status"
+        ],
+        "title": "ReviewIssue"
       },
       "ReviewedCurriculumObjectives": {
         "properties": {
@@ -68398,6 +72975,137 @@
           "next_cursor"
         ],
         "title": "ReviewedCurriculumPage"
+      },
+      "ReviewedStudyActionCompletion": {
+        "properties": {
+          "course_uuid": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Course Uuid"
+          },
+          "course_release_uuid": {
+            "type": "string",
+            "pattern": "^course_release_[0-9a-f-]{36}$",
+            "title": "Course Release Uuid"
+          },
+          "report_uuid": {
+            "type": "string",
+            "pattern": "^report_[0-9a-f-]{36}$",
+            "title": "Report Uuid"
+          },
+          "report_version": {
+            "type": "integer",
+            "minimum": 1,
+            "title": "Report Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "course_uuid",
+          "course_release_uuid",
+          "report_uuid",
+          "report_version"
+        ],
+        "title": "ReviewedStudyActionCompletion"
+      },
+      "ReviewedStudyActionReceipt": {
+        "properties": {
+          "report_uuid": {
+            "type": "string",
+            "title": "Report Uuid"
+          },
+          "report_version": {
+            "type": "integer",
+            "title": "Report Version"
+          },
+          "concept_uuid": {
+            "type": "string",
+            "title": "Concept Uuid"
+          },
+          "acknowledged": {
+            "type": "boolean",
+            "const": true,
+            "title": "Acknowledged",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "report_uuid",
+          "report_version",
+          "concept_uuid"
+        ],
+        "title": "ReviewedStudyActionReceipt"
+      },
+      "ReviewedStudyStep": {
+        "properties": {
+          "concept_uuid": {
+            "type": "string",
+            "pattern": "^concept_[0-9a-f-]{36}$",
+            "title": "Concept Uuid"
+          },
+          "action": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "pattern": "^[^<>\\x00-\\x1f\\x7f]+$",
+            "title": "Action"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportStudyTarget"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "concept_title": {
+            "type": "string",
+            "title": "Concept Title"
+          },
+          "lesson": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportLessonLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "report_uuid": {
+            "type": "string",
+            "title": "Report Uuid"
+          },
+          "report_version": {
+            "type": "integer",
+            "title": "Report Version"
+          },
+          "can_acknowledge": {
+            "type": "boolean",
+            "title": "Can Acknowledge"
+          },
+          "acknowledged": {
+            "type": "boolean",
+            "title": "Acknowledged"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "concept_uuid",
+          "action",
+          "concept_title",
+          "report_uuid",
+          "report_version",
+          "can_acknowledge",
+          "acknowledged"
+        ],
+        "title": "ReviewedStudyStep"
       },
       "Rights": {
         "properties": {
@@ -68705,6 +73413,111 @@
         },
         "type": "object",
         "title": "RoleUpdate"
+      },
+      "RubricCriterion": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}$",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Label"
+          },
+          "maximum_points": {
+            "type": "integer",
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Maximum Points"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "maximum_points"
+        ],
+        "title": "RubricCriterion"
+      },
+      "RubricReview": {
+        "properties": {
+          "task_uuid": {
+            "type": "string",
+            "title": "Task Uuid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/RubricCriterion"
+            },
+            "type": "array",
+            "title": "Criteria"
+          }
+        },
+        "type": "object",
+        "required": [
+          "task_uuid",
+          "title",
+          "criteria"
+        ],
+        "title": "RubricReview"
+      },
+      "RubricTaskRead": {
+        "properties": {
+          "task_uuid": {
+            "type": "string",
+            "title": "Task Uuid"
+          },
+          "submission_uuid": {
+            "type": "string",
+            "title": "Submission Uuid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/RubricCriterion"
+            },
+            "type": "array",
+            "title": "Criteria"
+          },
+          "scores": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scores"
+          },
+          "feedback": {
+            "type": "string",
+            "title": "Feedback",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "task_uuid",
+          "submission_uuid",
+          "title",
+          "criteria"
+        ],
+        "title": "RubricTaskRead"
       },
       "SafeguardingAssignment": {
         "properties": {
@@ -69978,6 +74791,70 @@
         "title": "SourceProvenance",
         "description": "Optional auditable lineage for bounded PDF source extracts."
       },
+      "StaffMasteryPage": {
+        "properties": {
+          "curriculum_revision_uuid": {
+            "type": "string",
+            "title": "Curriculum Revision Uuid"
+          },
+          "mastery_policy_uuid": {
+            "type": "string",
+            "title": "Mastery Policy Uuid"
+          },
+          "policy_version": {
+            "type": "integer",
+            "title": "Policy Version"
+          },
+          "evidence_watermark": {
+            "type": "integer",
+            "title": "Evidence Watermark"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time",
+            "title": "As Of"
+          },
+          "concepts": {
+            "items": {
+              "$ref": "#/components/schemas/MasteryRead"
+            },
+            "type": "array",
+            "title": "Concepts"
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Offset"
+          },
+          "observed_errors": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/ObservedError"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Observed Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "curriculum_revision_uuid",
+          "mastery_policy_uuid",
+          "policy_version",
+          "evidence_watermark",
+          "as_of",
+          "concepts",
+          "next_offset"
+        ],
+        "title": "StaffMasteryPage"
+      },
       "StaffReportList": {
         "properties": {
           "items": {
@@ -70035,6 +74912,11 @@
             "type": "string",
             "format": "date-time",
             "title": "Period To"
+          },
+          "review_request_count": {
+            "type": "integer",
+            "title": "Review Request Count",
+            "default": 0
           }
         },
         "type": "object",
@@ -70072,6 +74954,45 @@
             },
             "type": "array",
             "title": "Review Requests"
+          },
+          "previous_published_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Published Version"
+          },
+          "lesson_options": {
+            "items": {
+              "$ref": "#/components/schemas/ReportStudyOption"
+            },
+            "type": "array",
+            "title": "Lesson Options"
+          },
+          "intervention_suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/ReportInterventionSuggestion"
+            },
+            "type": "array",
+            "title": "Intervention Suggestions"
+          },
+          "study_action_acknowledgements": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Study Action Acknowledgements"
           }
         },
         "type": "object",
@@ -72771,6 +77692,22 @@
         "title": "StudyRelationshipRequestCreate",
         "description": "A learner/adult scope request; the authenticated adult is the subject."
       },
+      "StudyRelationshipRequestOptions": {
+        "properties": {
+          "scope_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Scope Codes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scope_codes"
+        ],
+        "title": "StudyRelationshipRequestOptions"
+      },
       "StudyRelationshipRestrictionAction": {
         "type": "string",
         "enum": [
@@ -73059,6 +77996,35 @@
         "title": "StudyRelationshipWithdrawalCreate",
         "description": "Requester-controlled, versioned closure of a pending authority request."
       },
+      "StudySequenceStep": {
+        "properties": {
+          "lesson": {
+            "$ref": "#/components/schemas/ManagedLessonSummary"
+          },
+          "concept_title": {
+            "type": "string",
+            "title": "Concept Title"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "prerequisite_gap",
+              "practice_needed",
+              "more_evidence_needed",
+              "not_yet_assessed",
+              "review_due"
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lesson",
+          "concept_title",
+          "reason"
+        ],
+        "title": "StudySequenceStep"
+      },
       "StudySharingGrantCreate": {
         "properties": {
           "recipient_user_uuid": {
@@ -73189,6 +78155,22 @@
           "expected_version"
         ],
         "title": "StudySharingGrantWithdrawal"
+      },
+      "StudySharingOptions": {
+        "properties": {
+          "scope_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Scope Codes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scope_codes"
+        ],
+        "title": "StudySharingOptions"
       },
       "StudyStaffScopeCreate": {
         "properties": {
@@ -73782,13 +78764,13 @@
           },
           "page_start": {
             "type": "integer",
-            "maximum": 200,
+            "maximum": 1200,
             "minimum": 1,
             "title": "Page Start"
           },
           "page_end": {
             "type": "integer",
-            "maximum": 200,
+            "maximum": 1200,
             "minimum": 1,
             "title": "Page End"
           },
@@ -73805,6 +78787,18 @@
             "maxLength": 1000,
             "minLength": 15,
             "title": "Evidence Quote"
+          },
+          "package_candidate_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,79}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Package Candidate Id"
           }
         },
         "additionalProperties": false,
@@ -74055,6 +79049,90 @@
         ],
         "title": "SyllabusMappingRevocation"
       },
+      "SyllabusPackagePreflight": {
+        "properties": {
+          "package_id": {
+            "type": "string",
+            "title": "Package Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "package_revision": {
+            "type": "integer",
+            "title": "Package Revision"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          },
+          "source_sha256": {
+            "type": "string",
+            "title": "Source Sha256"
+          },
+          "physical_pages": {
+            "type": "integer",
+            "title": "Physical Pages"
+          },
+          "chapters": {
+            "type": "integer",
+            "title": "Chapters"
+          },
+          "text_blocks": {
+            "type": "integer",
+            "title": "Text Blocks"
+          },
+          "figures": {
+            "type": "integer",
+            "title": "Figures"
+          },
+          "pages_for_review": {
+            "type": "integer",
+            "title": "Pages For Review"
+          },
+          "unresolved_issues": {
+            "type": "integer",
+            "title": "Unresolved Issues"
+          },
+          "review_blockers": {
+            "$ref": "#/components/schemas/PackageReviewBlockers"
+          },
+          "estimated_embeddings": {
+            "type": "integer",
+            "title": "Estimated Embeddings"
+          },
+          "existing_version_uuid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Existing Version Uuid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "package_id",
+          "title",
+          "package_revision",
+          "fingerprint",
+          "source_sha256",
+          "physical_pages",
+          "chapters",
+          "text_blocks",
+          "figures",
+          "pages_for_review",
+          "unresolved_issues",
+          "review_blockers",
+          "estimated_embeddings",
+          "existing_version_uuid"
+        ],
+        "title": "SyllabusPackagePreflight"
+      },
       "SyllabusRevocation": {
         "properties": {
           "evidence": {
@@ -74107,6 +79185,53 @@
           "text": {
             "type": "string",
             "title": "Text"
+          },
+          "printed_page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Printed Page"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "figure_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Figure Ids"
+          },
+          "original_figure_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Figure Id"
           }
         },
         "type": "object",
@@ -74368,6 +79493,54 @@
             "type": "boolean",
             "title": "Duplicate",
             "default": false
+          },
+          "package_fingerprint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Package Fingerprint"
+          },
+          "package_review_ready": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Package Review Ready"
+          },
+          "package_review_blockers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PackageReviewBlockers"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "package_has_newer_revision": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Package Has Newer Revision"
+          },
+          "source_uses_packages": {
+            "type": "boolean",
+            "title": "Source Uses Packages",
+            "default": false
           }
         },
         "type": "object",
@@ -74437,7 +79610,10 @@
           "source_refs": {
             "items": {
               "type": "string",
-              "const": "current_lesson"
+              "enum": [
+                "current_lesson",
+                "reviewed_syllabus"
+              ]
             },
             "type": "array",
             "title": "Source Refs"
@@ -74463,6 +79639,27 @@
               }
             ],
             "title": "Hint Level"
+          },
+          "source_quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Quote"
+          },
+          "syllabus_citation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TeachingSyllabusCitation"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -74472,6 +79669,51 @@
           "fallback_used"
         ],
         "title": "TeachingResult"
+      },
+      "TeachingSyllabusCitation": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "page_start": {
+            "type": "integer",
+            "title": "Page Start"
+          },
+          "page_end": {
+            "type": "integer",
+            "title": "Page End"
+          },
+          "mapping_uuid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping Uuid"
+          },
+          "original_page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Page"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "page_start",
+          "page_end"
+        ],
+        "title": "TeachingSyllabusCitation"
       },
       "TestCase": {
         "properties": {
@@ -75399,7 +80641,8 @@
               "enum": [
                 "explain",
                 "hint",
-                "check_understanding"
+                "check_understanding",
+                "deepen_topic"
               ]
             },
             "type": "array",
@@ -75458,6 +80701,17 @@
               }
             ],
             "title": "Assistance Status"
+          },
+          "resume_session_uuid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resume Session Uuid"
           }
         },
         "type": "object",
@@ -75512,6 +80766,28 @@
           "closed_at"
         ],
         "title": "TutorSessionRead"
+      },
+      "TutorSessionResume": {
+        "properties": {
+          "session": {
+            "$ref": "#/components/schemas/TutorSessionRead"
+          },
+          "latest_turn": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TutorTurnRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "session"
+        ],
+        "title": "TutorSessionResume"
       },
       "TutorStart": {
         "properties": {
@@ -75597,7 +80873,8 @@
             "enum": [
               "explain",
               "hint",
-              "check_understanding"
+              "check_understanding",
+              "deepen_topic"
             ],
             "title": "Action"
           },

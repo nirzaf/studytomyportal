@@ -87,12 +87,21 @@ CATALOG: dict[str, dict[str, Any]] = {
         "example": {"type": "callout", "attrs": {"type": "tip", "dismissible": False}, "content": [_p("Turn on versioning before you need it.")]},
         "notes": "Holds paragraphs and lists only (never bare text). Change the style with set_attrs {type}.",
     },
+    "chart": {
+        "use": "Chart measured data as columns or a line.",
+        "add": "Markdown: use a chart fence containing a JSON object.",
+        "attrs": {"type": "column or line", "title": "Chart title and units", "data": "Labels and named series"},
+        "example": {"type": "chart", "attrs": {
+            "type": "line", "title": "Plant height (cm)",
+            "data": {"labels": ["Day 1", "Day 2"], "series": [{"name": "Tray A", "values": [1.25, 2.75]}]},
+        }},
+    },
     "blockMathEquation": {
         "use": "Display math (LaTeX, rendered with KaTeX).",
         "add": "Markdown: $$ ... $$ on their own lines.",
         "attrs": {"math_equation": "LaTeX source"},
         "example": {"type": "blockMathEquation", "attrs": {"math_equation": "E = mc^2"}},
-        "notes": "There is no inline math; $...$ inside a sentence stays text.",
+        "notes": "Use explicit LaTeX parentheses for inline formulas. $...$ inside a sentence stays text.",
     },
     "blockQuiz": {
         "use": "Multiple-choice check for understanding (ungraded).",
@@ -308,17 +317,17 @@ async def _describe_activity_blocks(ctx: ToolContext, p: DescribeBlocksParams):
                 entry["fence_rules"] = rules
         return entry
     return {
-        "page": "A page is {type: doc, content: [blocks]}. Paths: [i] is a top-level block, [i, j] a child of it.",
+        "page": "{type: doc, content: [blocks]}. Paths: [i] for a block, [i,j] for its child.",
         "how": (
-            "Write Markdown (create_course or create_activities pages, write_activity_content, or "
-            "edit_activity_content insert {markdown}). The rich blocks below are Markdown fences, "
-            "so a whole page, images included, fits in one call; else insert {node}. "
+            "Use Markdown with create_course pages, create_activities pages, write_activity_content or "
+            "edit_activity_content insert {markdown}. Fences support rich blocks and images. "
+            "Otherwise insert {node}. "
             "Media, preview, h5p and widget need approval."
         ),
         "fences": FENCES,
         "blocks": [{"type": name, "use": e["use"], "add": e["add"]} for name, e in CATALOG.items()],
         "read_only": _READ_ONLY,
-        "detail": "Call again with type=<name> for shape, fence rules and an example.",
+        "detail": "Use type=<name> for shape, fence rules and an example.",
     }
 
 

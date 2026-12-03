@@ -7,9 +7,11 @@ underlying provider is a config concern, not a code concern. These wrap Pydantic
 
 from __future__ import annotations
 
+import asyncio
 import base64
+from contextlib import aclosing
 import logging
-from typing import Any, AsyncGenerator, Optional, Sequence, Type, Union
+from typing import Any, AsyncGenerator, AsyncIterator, Optional, Sequence, Type, Union
 
 from pydantic_ai import Agent
 from pydantic_ai.messages import (
@@ -33,6 +35,7 @@ logger = logging.getLogger(__name__)
 # Per-request timeouts (seconds). Mirrors the previous hand-rolled asyncio timeouts.
 DEFAULT_TIMEOUT = 60.0
 STREAM_TIMEOUT = 90.0
+STREAM_BATCH_SECONDS = 0.1
 
 # A single user turn: a prompt string plus optional multimodal parts (images/docs/video).
 UserPrompt = Union[str, Sequence[Any]]
@@ -190,5 +193,50 @@ async def generate_stream(
         message_history=_history_with_system(history, system_prompt),
         model_settings=_settings(max_tokens, temperature, timeout),
     ) as result:
-        async for chunk in result.stream_text(delta=True):
-            yield chunk
+        async with (
+            aclosing(result.stream_text(delta=True, debounce_by=None)) as deltas,
+            aclosing(_first_then_batched(deltas, window=STREAM_BATCH_SECONDS)) as chunks,
+        ):
+            async for chunk in chunks:
+                yield chunk
+
+
+async def _first_then_batched(deltas: AsyncIterator[str], *, window: float) -> AsyncGenerator[str, None]:
+    """Forward the first delta immediately and batch the rest in bounded windows.
+
+    Adapted from LearnHouse #1381 (AGPL-3.0).
+    """
+    try:
+        first = await anext(deltas)
+    except StopAsyncIteration:
+        return
+    yield first
+
+    clock = asyncio.get_running_loop()
+    pending: asyncio.Future[str] | None = None
+    buffer: list[str] = []
+    deadline: float | None = None
+    try:
+        while True:
+            if pending is None:
+                pending = asyncio.ensure_future(anext(deltas))
+            timeout = max(0, deadline - clock.time()) if deadline is not None else None
+            ready, _ = await asyncio.wait({pending}, timeout=timeout)
+            if ready:
+                finished, pending = pending, None
+                try:
+                    buffer.append(finished.result())
+                except StopAsyncIteration:
+                    break
+                if deadline is None:
+                    deadline = clock.time() + window
+            if deadline is not None and clock.time() >= deadline:
+                yield "".join(buffer)
+                buffer.clear()
+                deadline = None
+        if buffer:
+            yield "".join(buffer)
+    finally:
+        if pending is not None:
+            pending.cancel()
+            await asyncio.gather(pending, return_exceptions=True)

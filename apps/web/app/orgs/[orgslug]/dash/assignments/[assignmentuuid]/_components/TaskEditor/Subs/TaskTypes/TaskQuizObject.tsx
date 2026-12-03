@@ -25,6 +25,8 @@ import {
     scoreQuizQuestion,
 } from '@/lib/quiz/modes';
 
+const MAX_QUIZ_OPTIONS = 5;
+
 type QuizSchema = {
     questionText: string;
     questionUUID?: string;
@@ -129,9 +131,15 @@ function TaskQuizObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskQui
     };
 
     const addOption = (qIndex: number) => {
-        const updatedQuestions = [...questions];
-        updatedQuestions[qIndex].options.push({ text: '', fileID: '', type: 'text', assigned_right_answer: false, optionUUID: 'option_' + uuidv4() });
-        setQuestions(updatedQuestions);
+        const optionUUID = 'option_' + uuidv4();
+        setQuestions((currentQuestions) => currentQuestions.map((question, index) =>
+            index === qIndex && question.options.length < MAX_QUIZ_OPTIONS
+                ? { ...question, options: [
+                    ...question.options,
+                    { text: '', fileID: '', type: 'text', assigned_right_answer: false, optionUUID },
+                ] }
+                : question
+        ));
     };
 
     const removeOption = (qIndex: number, oIndex: number) => {
@@ -815,20 +823,20 @@ function TaskQuizObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskQui
                                             )}
 
                                         </div>
-                                        {view === 'teacher' && oIndex === question.options.length - 1 && questions[qIndex].options.length <= 4 && (
-                                            <div className="flex justify-center mx-auto px-2">
-                                                <div
-                                                    className="outline text-xs outline-3 outline-white px-2 shadow-sm w-full flex items-center h-[30px] hover:bg-opacity-100 hover:shadow-md rounded-lg bg-white duration-150 cursor-pointer ease-linear nice-shadow"
-                                                    onClick={() => addOption(qIndex)}
-                                                >
-                                                    <Plus size={14} className="inline-block" />
-                                                    <span></span>
-                                                </div>
-                                            </div>
-                                        )}
                                     </div>
                                 ))}
                             </div>
+                            {view === 'teacher' && (
+                                <button
+                                    type="button"
+                                    disabled={question.options.length >= MAX_QUIZ_OPTIONS}
+                                    onClick={() => addOption(qIndex)}
+                                    className="inline-flex min-h-9 items-center gap-2 self-start rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 nice-shadow hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    <Plus size={14} aria-hidden="true" />
+                                    {t('editor.blocks.quiz_block.add_answer')}
+                                </button>
+                            )}
                         </div>
                         );
                     })}

@@ -456,7 +456,12 @@ class TestBuildExportZip:
                                     "name": "Activity 2",
                                     "activity_type": ActivityTypeEnum.TYPE_VIDEO.value,
                                     "activity_sub_type": ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED.value,
-                                    "content": {"type": "video"},
+                                    "content": {"filename": "lesson.mp4"},
+                                    "extra_metadata": {"captions": {"enabled": True, "languages": [
+                                        {"code": "en", "status": "ready", "source": "upload",
+                                         "storage_generation": "a" * 32, "storage_filename": "lesson.mp4"},
+                                        {"code": "ta", "status": "ready"},
+                                    ]}},
                                     "details": None,
                                     "published": False,
                                     "order": 2,
@@ -472,6 +477,16 @@ class TestBuildExportZip:
             )
         ]
 
+        video_path = "content/orgs/org-1/courses/course-1/activities/activity-2/video"
+        current_caption = "captions/" + ("a" * 32) + "/en.vtt"
+        old_caption = "captions/" + ("b" * 32) + "/en.vtt"
+        caption_files = {
+            f"{video_path}/{current_caption}": b"current English",
+            f"{video_path}/{old_caption}": b"superseded English",
+            f"{video_path}/captions/ta.vtt": b"legacy Tamil",
+            f"{video_path}/captions/en.vtt": b"legacy stale English",
+        }
+
         def _read_file_content(path: str):
             mapping = {
                 "content/orgs/org-1/courses/course-1/thumbnails/thumb.jpg": b"thumb-jpg",
@@ -480,7 +495,7 @@ class TestBuildExportZip:
                 "content/orgs/org-1/courses/course-1/activities/activity-1/video.mp4": b"video-bytes",
                 "content/orgs/org-1/courses/course-1/activities/activity-1/doc.txt": b"doc-bytes",
             }
-            return mapping.get(path, b"")
+            return mapping.get(path, caption_files.get(path, b""))
 
         def _walk_directory(path: str):
             if path.endswith("/activities/activity-1"):
@@ -490,7 +505,9 @@ class TestBuildExportZip:
                     ["video.mp4", "doc.txt"],
                 )]
             if path.endswith("/activities/activity-2"):
-                return []
+                return [
+                    (name.rsplit("/", 1)[0], [], [name.rsplit("/", 1)[1]]) for name in caption_files
+                ]
             return []
 
         with patch(
@@ -520,6 +537,12 @@ class TestBuildExportZip:
             assert "courses/course-1/chapters/chapter-1/activities/activity-1/files/video.mp4" in names
             assert "courses/course-1/chapters/chapter-1/activities/activity-1/files/doc.txt" in names
             assert "courses/course-1/chapters/chapter-1/activities/activity-1/blocks/block-1/block.json" in names
+
+            video_zip = "courses/course-1/chapters/chapter-1/activities/activity-2/files/video"
+            assert zf.read(f"{video_zip}/{current_caption}") == b"current English"
+            assert zf.read(f"{video_zip}/captions/ta.vtt") == b"legacy Tamil"
+            assert f"{video_zip}/{old_caption}" not in names
+            assert f"{video_zip}/captions/en.vtt" not in names
 
             thumb_jpg = zf.getinfo("courses/course-1/thumbnails/thumb.jpg")
             thumb_txt = zf.getinfo("courses/course-1/thumbnails/thumb.txt")

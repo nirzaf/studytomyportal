@@ -5,7 +5,7 @@ Only nodes the course editor registers are produced (see
 ``apps/web/components/Objects/Editor/Editor.tsx``): paragraphs, headings,
 lists, blockquote, codeBlock, tables, horizontalRule, hardBreak, callout and
 the file-backed ``blockImage``/``blockVideo``/``blockAudio``/``blockPDF``
-nodes, plus ``blockEmbed`` and ``blockMathEquation``. Anything else in the
+nodes, plus ``blockEmbed``, ``blockMathEquation`` and ``inlineMath``. Anything else in the
 source HTML is flattened to text so the page never carries a node the editor
 would drop or refuse to render.
 
@@ -18,6 +18,7 @@ from __future__ import annotations
 import base64
 import binascii
 import hashlib
+import json
 import os
 import re
 from dataclasses import dataclass, field
@@ -28,6 +29,8 @@ from bs4 import BeautifulSoup, NavigableString, Tag
 # Comment, Doctype, CData, Declaration and ProcessingInstruction: never page text
 from bs4.element import PreformattedString
 
+from ..activities.chart_data import chart_problem
+from ..activities.lesson_layout import GALLERY_LAYOUTS, MAX_GALLERY_IMAGES
 from .ir import Asset, MediaKind, RichText
 
 # Editor link mark only accepts these schemes (EditorConf.ts)
@@ -73,6 +76,7 @@ _AUDIO_EXTS = {"mp3", "wav", "ogg", "m4a", "oga", "aac", "flac", "wma", "aif", "
 _WS = re.compile(r"\s+")
 # Display math: $$...$$ and \[...\]; inline: \(...\)
 _DISPLAY_MATH = re.compile(r"\$\$(.+?)\$\$|\\\[(.+?)\\\]", re.S)
+MAX_INLINE_LATEX_CHARS = 1000
 _INLINE_MATH = re.compile(r"\\\((.+?)\\\)", re.S)
 # A paragraph that is a single formula. The groups refuse to span a closing
 # delimiter, so "$$a$$ and $$b$$" is two formulas with text between, not one.
@@ -312,6 +316,10 @@ class HtmlConverter:
         name = (node.name or "").lower()
         if name in _DROP_TAGS or _is_icon(node):
             return []
+        if name == "span" and node.has_attr("data-inline-math") and not _has_mark(marks, "code"):
+            latex = node.get("data-latex")
+            if isinstance(latex, str) and 0 < len(latex.strip()) <= MAX_INLINE_LATEX_CHARS:
+                return [{"type": "inlineMath", "attrs": {"latex": latex.strip()}}]
         if name == "br":
             return [{"type": "hardBreak"}]
         if name in _MEDIA_TAGS:
@@ -372,6 +380,25 @@ class HtmlConverter:
         return out
 
     def _block(self, node: Tag, name: str) -> list[dict]:
+        if name == "figure" and node.get("data-type") == "image-compare":
+            comparison = self._image_comparison(node)
+            if comparison is not None:
+                return comparison
+        if name == "figure" and node.get("data-type") == "gallery":
+            gallery = self._gallery(node)
+            if gallery is not None:
+                return gallery
+        if name == "figure" and node.has_attr("data-lesson-chart"):
+            raw = node.get("data-lesson-chart")
+            attrs = None
+            if isinstance(raw, str) and len(raw) < 20_000:
+                try:
+                    attrs = json.loads(raw)
+                except (ValueError, RecursionError):
+                    pass
+            if chart_problem(attrs) is None:
+                return [{"type": "chart", "attrs": attrs}]
+            self.warn("An unsupported chart was imported as its visible text.")
         if name in _HEADINGS:
             inline, extra = self._inline_only(node)
             blocks = []
@@ -380,6 +407,48 @@ class HtmlConverter:
             return blocks + extra
         if name in ("ul", "ol"):
             return [self._list(node, name)]
+        if name == "div" and node.get("data-type") == "tabs":
+            children = [child for child in node.children if not isinstance(child, NavigableString) or child.strip()]
+            if 2 <= len(children) <= 8 and all(
+                isinstance(child, Tag) and child.name == "section" and child.get("data-type") == "tab-item"
+                and child.find("div", attrs={"data-tab-body": True}, recursive=False)
+                for child in children
+            ):
+                panels = []
+                for child in children:
+                    heading = child.find("h3", recursive=False)
+                    title = str(child.get("data-title") or (heading.get_text(" ", strip=True) if heading else ""))
+                    inner = self._blocks([part for part in child.children if part is not heading], [])
+                    panels.append({
+                        "type": "tabItem",
+                        "attrs": {"title": title[:160], "icon": str(child.get("data-icon") or "")[:80]},
+                        "content": inner or [{"type": "paragraph"}],
+                    })
+                return [{
+                    "type": "tabs",
+                    "attrs": {"blockId": str(node.get("data-block-id") or "")[:160],
+                              "variant": str(node.get("data-variant") or "line")[:20]},
+                    "content": panels,
+                }]
+            self.warn("Unsupported lesson tabs were imported as ordinary lesson content.")
+        if name in ("details", "div") and node.get("data-type") == "toggle-block":
+            summary = node.find("summary", recursive=False)
+            label = node.get("data-summary")
+            if not isinstance(label, str):
+                label = summary.get_text(" ", strip=True) if summary else ""
+            inner = self._blocks([child for child in node.children if child is not summary], [])
+            if not inner:
+                inner = [{"type": "paragraph"}]
+            return [{
+                "type": "toggleBlock",
+                "attrs": {
+                    "summary": label[:160],
+                    "defaultOpen": node.has_attr("open") or node.get("data-open") == "true",
+                    "variant": node.get("data-variant") if node.get("data-variant") in ("default", "bordered", "filled") else None,
+                    "icon": node.get("data-icon") if node.get("data-icon") in ("chevron", "plus") else None,
+                },
+                "content": inner,
+            }]
         if name == "blockquote":
             inner = self._blocks(list(node.children), [])
             return [{"type": "blockquote", "content": inner}] if inner else []
@@ -453,7 +522,20 @@ class HtmlConverter:
             br.replace_with("\n")
         code = node.get_text()
         code = code.strip("\n")
-        result: dict = {"type": "codeBlock", "attrs": {"language": language}}
+        attrs: dict = {"language": language}
+        filename = node.get("data-code-filename")
+        if isinstance(filename, str):
+            clean_filename = re.sub(r"[\x00-\x1f\x7f-\x9f]", "", filename)[:120]
+            if clean_filename:
+                attrs["filename"] = clean_filename
+        if node.get("data-code-wrap") == "true":
+            attrs["wrap"] = True
+        if node.get("data-code-line-numbers") == "true":
+            attrs["showLineNumbers"] = True
+        highlights = node.get("data-code-highlight-lines")
+        if isinstance(highlights, str) and 0 < len(highlights) <= 240:
+            attrs["highlightLines"] = highlights
+        result: dict = {"type": "codeBlock", "attrs": attrs}
         if code:
             result["content"] = [text_node(code)]
         return result
@@ -511,6 +593,83 @@ class HtmlConverter:
             {"_after": after} if after else {})}
 
     # ---------------------------------------------------------------- media
+
+    def _gallery(self, node: Tag) -> list[dict] | None:
+        children = [child for child in node.children if not isinstance(child, NavigableString) or child.strip()]
+        grid = children[0] if len(children) == 1 and isinstance(children[0], Tag) and children[0].name == "div" else node
+        items = [child for child in grid.children if not isinstance(child, NavigableString) or child.strip()]
+        if not 1 <= len(items) <= MAX_GALLERY_IMAGES or any(
+            not isinstance(item, Tag) or item.name != "figure" for item in items
+        ):
+            return None
+        imported = self._pack_image_items(items, caption_limit=300)
+        if imported is None:
+            return None
+        images, fallback = imported
+        if len(images) != len(items):
+            self.warn("Gallery imports with unavailable or external media were preserved as ordinary lesson content.")
+            return fallback
+        layout = node.get("data-layout")
+        columns = node.get("data-columns")
+        return [{"type": "gallery", "attrs": {
+            "blockId": str(node.get("data-block-id") or "")[:160],
+            "layout": layout if layout in GALLERY_LAYOUTS else "grid",
+            "columns": int(columns) if columns in ("2", "3", "4") else 3,
+            "images": images,
+        }}]
+
+    def _image_comparison(self, node: Tag) -> list[dict] | None:
+        items = [child for child in node.children if not isinstance(child, NavigableString) or child.strip()]
+        if len(items) != 2 or any(
+            not isinstance(item, Tag) or item.name != "figure" or item.get("data-side") != key
+            for item, key in zip(items, ("before", "after"))
+        ):
+            return None
+        imported = self._pack_image_items(items, caption_limit=120)
+        if imported is None:
+            return None
+        images, fallback = imported
+        if len(images) != 2:
+            self.warn("Image comparisons with unavailable or external media were imported as ordinary lesson content.")
+            return fallback
+        raw_start = node.get("data-start")
+        start = min(100, int(raw_start)) if isinstance(raw_start, str) and re.fullmatch(r"[0-9]{1,3}", raw_start) else 50
+        return [{"type": "imageCompare", "attrs": {
+            "orientation": "vertical" if node.get("data-orientation") == "vertical" else "horizontal",
+            "start": start,
+            **{key: {"label": image["caption"], "alt": image["alt"], "blockObject": image["blockObject"]}
+               for key, image in zip(("before", "after"), images, strict=True)},
+        }}]
+
+    def _pack_image_items(self, items: list[Tag], *, caption_limit: int) -> tuple[list[dict], list[dict]] | None:
+        # Only group canonical image-and-caption items. Leave other HTML to
+        # the ordinary importer so descriptions and alternate media survive.
+        if any(
+            [child.name if isinstance(child, Tag) else str(child) for child in item.children
+             if not isinstance(child, NavigableString) or child.strip()]
+            not in (["img"], ["img", "figcaption"])
+            or len(str(item.img.get("alt") or "")) > 500
+            or (item.figcaption and len(item.figcaption.get_text(" ", strip=True)) > caption_limit)
+            for item in items
+        ):
+            return None
+        images = []
+        fallback = []
+        for index, item in enumerate(items, start=1):
+            img = item.find("img", recursive=False)
+            caption_node = item.find("figcaption", recursive=False)
+            alt = str(img.get("alt") or "")[:500]
+            caption = caption_node.get_text(" ", strip=True) if caption_node else ""
+            blocks = self._image(img)
+            fallback.extend(blocks)
+            if caption:
+                fallback.append(paragraph([text_node(caption)]))
+            attrs = blocks[0].get("attrs", {}) if len(blocks) == 1 and blocks[0]["type"] == "blockImage" else {}
+            if block := attrs.get("blockObject"):
+                images.append({"id": str(index), "alt": alt, "caption": caption, "blockObject": block})
+            elif alt and not caption:
+                fallback.append(paragraph([text_node(alt)]))
+        return images, fallback
 
     def _media(self, node: Tag) -> list[dict]:
         name = node.name.lower()
@@ -714,11 +873,7 @@ def _finish_paragraph(buf: list[dict]) -> list[dict]:
 
 
 def _inline_math(inline: list[dict]) -> list[dict]:
-    """``\\(x^{2}\\)`` inside running text becomes readable italic text (``x^2``).
-
-    The editor only has a block-level math node; showing raw TeX in a code
-    mark read poorly in real courses (OpenStax, edX), so simple expressions
-    are rewritten the same way plain-text fields are."""
+    """Keep explicit inline TeX as an editable formula outside code spans."""
     out: list[dict] = []
     for node in inline:
         if node.get("type") != "text" or not _INLINE_MATH.search(node["text"]) or _has_mark(node.get("marks", []), "code"):
@@ -729,10 +884,11 @@ def _inline_math(inline: list[dict]) -> list[dict]:
         for m in _INLINE_MATH.finditer(text):
             if m.start() > pos:
                 out.append(dict(node, text=text[pos:m.start()]))
-            readable = latex_to_text(m.group(1))
-            if readable:
-                marks = [mk for mk in node.get("marks", []) if mk.get("type") != "italic"] + [{"type": "italic"}]
-                out.append(text_node(readable, marks))
+            latex = m.group(1).strip()
+            if 0 < len(latex) <= MAX_INLINE_LATEX_CHARS:
+                out.append({"type": "inlineMath", "attrs": {"latex": latex}})
+            else:
+                out.append(dict(node, text=m.group(0)))
             pos = m.end()
         if pos < len(text):
             out.append(dict(node, text=text[pos:]))

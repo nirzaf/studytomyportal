@@ -52,6 +52,7 @@ from src.db.users import PublicUser, User
 from src.router import v1_router
 from src.routers.studytomy.commerce import router
 from src.security.api_token_utils import get_authenticated_non_api_token_user
+from src.security.rbac.constants import ADMIN_OR_MAINTAINER_ROLE_IDS, ADMIN_ROLE_ID
 from src.security.studytomy_access import StudytomyCapabilityName
 from src.services.auth.session import mint_session_tokens
 from src.services.studytomy import orders as orders_service
@@ -60,10 +61,12 @@ from src.services.studytomy.collections import (
     allocate_confirmed_order,
     attest_manual_bank_evidence,
     confirm_manual_collection,
+    list_pending_manual_collections,
     record_manual_collection_attempt,
 )
 from src.services.studytomy.offers import _terms_snapshot
 from src.services.studytomy.policies import POLICY_REQUIRED_RESPONSIBILITIES
+from src.services.studytomy.receipts import list_my_purchases
 from src.services.studytomy.refunds import (
     RefundReservationRequest,
     reserve_manual_refund,
@@ -352,7 +355,10 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
                     **({"ungated_media_activities": {
                         course.course_uuid: [media_activity_uuid, video_activity_uuid, unsupported_media_uuid],
                     }} if media_scenario else {}),
-                }} if row.policy_key == StudyPolicyKey.D_09.value else None
+                }, **({"completion_prerequisites": {
+                    "course_completion_text_activities": {course.course_uuid: [activity_uuid]},
+                    "course_completion_media_activities": {course.course_uuid: [media_activity_uuid, video_activity_uuid]},
+                }} if correction_scenario == "media_delivery" else {})} if row.policy_key == StudyPolicyKey.D_09.value else None
                 row.body = _synthetic_policy_body(StudyPolicyKey(row.policy_key), specified).model_dump(mode="json")
             row.effective_from = datetime.now(UTC)
         decisions = {
@@ -365,7 +371,7 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
                 "information_uses": {
                     "learning_terms": ["course_release"],
                     "purchase_receipt": (["order_summary"] if correction_scenario == "receipt_scope_absent"
-                                         else ["order_summary", "allocation_correction_status"]),
+                                         else ["order_summary", "allocation_correction_status", "allocation_fulfilment_status"]),
                     "allocation_correction": ["first_content_delivery"],
                     "learning_access_history": ["access_window", "course_completion"],
                     "record_request": ["self_learning_records", "self_learning_request_status", "staff_review_evidence",
@@ -535,12 +541,6 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
         # The exact D-17 allowlist is insufficient without current F07 readiness.
         assert checkout_offers.json() == []
 
-        async def synthetic_ready_course_offer(_db, _org, _terms):
-            # Later assertions exercise settlement mechanics under an explicitly
-            # simulated readiness result; the real predicate was checked above.
-            return True
-
-        monkeypatch.setattr(orders_service, "_course_offer_ready_for_sale", synthetic_ready_course_offer)
         checkout_learners = await client.get(f"{prefix}/learners")
         assert checkout_learners.status_code == 200, checkout_learners.text
         assert checkout_learners.headers["cache-control"] == "private, no-store"
@@ -564,6 +564,29 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
         assert draft.status_code == 201, draft.text
         ref = draft.json()["customer_ref"]
         assert (await client.get(purchase_path)).json() == {"orders": [], "next_cursor": None}
+        if price_minor and not overlap_before_settlement and correction_scenario is None:
+            blocked = await client.post(f"{prefix}/orders/{ref}/accept", json=confirmation)
+            assert blocked.status_code == 409, blocked.text
+            assert blocked.json()["detail"]["code"] == "OFFER_SALES_PAUSED"
+            assert (await client.get(f"{prefix}/orders/{ref}/receipt")).status_code == 404
+            assert (await client.get(purchase_path)).json() == {"orders": [], "next_cursor": None}
+            async with postgres_session_factory() as db:
+                retained_draft = (await db.execute(select(StudyOrder).where(
+                    StudyOrder.org_id == org.id, StudyOrder.customer_ref == ref,
+                ))).scalar_one()
+                assert await db.get(StudyOrderAcceptance, retained_draft.id) is None
+                assert (await db.execute(select(StudyCapacityHold.id).where(
+                    StudyCapacityHold.offer_id == offer.id, StudyCapacityHold.request_uuid == ref,
+                ))).first() is None
+                assert (await db.execute(select(StudyCourseAccessGrant.id).where(
+                    StudyCourseAccessGrant.org_id == org.id,
+                ))).first() is None
+
+        async def synthetic_ready_course_offer(_db, _org, _terms):
+            # The remaining assertions exercise settlement under simulated readiness.
+            return True
+
+        monkeypatch.setattr(orders_service, "_course_offer_ready_for_sale", synthetic_ready_course_offer)
         if delay_remedy_policy:
             failed = await client.post(f"{prefix}/orders/{ref}/accept", json=confirmation)
             assert failed.status_code == 409, failed.text
@@ -1013,12 +1036,19 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
         assert awaiting.json()["collection_status"] == ("not_required" if free_approved else "awaiting_collection")
         assert awaiting.json()["confirmed_minor"] == 0
         assert awaiting.json()["allocations"][0]["correction_status"] is None
+        assert awaiting.json()["allocations"][0].get("fulfilment_status") == (
+            None if correction_scenario == "receipt_scope_absent" else
+            "allocated" if free_approved else "awaiting_allocation"
+        )
+        if correction_scenario == "receipt_scope_absent":
+            assert "fulfilment_status" not in awaiting.json()["allocations"][0]
         purchases = await client.get(purchase_path, params={"limit": 1})
         assert purchases.status_code == 200, purchases.text
         assert purchases.headers["cache-control"] == "private, no-store"
         assert purchases.json() == {"orders": [{
             "customer_ref": ref, "accepted_at": awaiting.json()["accepted_at"],
             "currency": "AUD", "order_total_minor": price_minor,
+            "collection_status": awaiting.json()["collection_status"],
         }], "next_cursor": None}
         assert (await client.get(purchase_path, params={"after": ref})).json() == {
             "orders": [], "next_cursor": None,
@@ -1071,6 +1101,9 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
                             "format": "text",
                             "media_type": None,
                             "available": True,
+                            **({"completion": {"activity_uuid": activity_uuid, "activity_completed": False,
+                                               "course_completed": False}}
+                               if correction_scenario == "media_delivery" else {}),
                             "unavailable_reason": None,
                         },
                         {
@@ -1080,6 +1113,9 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
                             "format": "pdf",
                             "media_type": "application/pdf",
                             "available": True,
+                            **({"completion": {"activity_uuid": media_activity_uuid, "activity_completed": False,
+                                               "course_completed": False}}
+                               if correction_scenario == "media_delivery" else {}),
                             "unavailable_reason": None,
                         },
                         {
@@ -1090,6 +1126,9 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
                             "media_type": "video/mp4",
                             "available": True,
                             "caption_codes": ["en"],
+                            **({"completion": {"activity_uuid": video_activity_uuid, "activity_completed": False,
+                                               "course_completed": False}}
+                               if correction_scenario == "media_delivery" else {}),
                             "unavailable_reason": None,
                         },
                         {
@@ -1154,6 +1193,10 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
                 caption_path = f"{video_path}/captions/en"
                 assert (await client.get(caption_path, headers=headers)).status_code == 404
                 assert storage_reads == []
+                pdf_completion = f"{overview_path}/lessons/{media_activity_uuid}/completion"
+                video_completion = f"{overview_path}/lessons/{video_activity_uuid}/completion"
+                if correction_scenario == "media_delivery":
+                    assert (await client.post(pdf_completion, headers=headers)).status_code == 404
 
                 invalid_range = await client.post(
                     f"{media_path}/open", headers={**headers, "Range": f"bytes={len(release_media_bytes)}-"},
@@ -1201,9 +1244,37 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
                     assert len(delivered) == 1
 
                 caption = await client.get(caption_path, headers=headers)
+                if correction_scenario == "media_delivery":
+                    assert (await client.post(video_completion, headers=headers)).status_code == 404
                 video = await client.get(video_path, headers={**headers, "Range": "bytes=1-4"})
                 assert video.status_code == 206
                 assert video.content == release_video_bytes[1:5]
+                if correction_scenario == "media_delivery":
+                    pdf_done = await client.post(pdf_completion, headers=headers)
+                    assert pdf_done.status_code == 200, pdf_done.text
+                    assert pdf_done.json() == {"activity_uuid": media_activity_uuid, "activity_completed": True,
+                                               "course_completed": False}
+                    progress = await client.get(f"{overview_path}/lessons", headers=headers)
+                    recorded = {row["activity_uuid"]: row.get("completion") for row in progress.json()["lessons"]}
+                    assert recorded[media_activity_uuid] == pdf_done.json()
+                    assert recorded[activity_uuid]["activity_completed"] is False
+                    assert recorded[video_activity_uuid]["activity_completed"] is False
+                    assert recorded[unsupported_media_uuid] is None
+                    text_completion = f"{overview_path}/lessons/{activity_uuid}/completion"
+                    text_done = await client.post(text_completion, headers=headers)
+                    assert text_done.status_code == 200, text_done.text
+                    assert text_done.json() == {"activity_uuid": activity_uuid, "activity_completed": True,
+                                                "course_completed": False}
+                    assert (await client.post(video_completion, headers=finance_headers)).status_code == 404
+                    final, replay = await asyncio.gather(*[client.post(video_completion, headers=headers) for _ in range(2)])
+                    assert final.status_code == replay.status_code == 200
+                    assert final.json() == replay.json() == {"activity_uuid": video_activity_uuid,
+                                                             "activity_completed": True, "course_completed": True}
+                    reloaded = await client.get(f"{overview_path}/lessons", headers=headers)
+                    resumed = {row["activity_uuid"]: row.get("completion") for row in reloaded.json()["lessons"]}
+                    assert resumed[activity_uuid] == text_done.json() | {"course_completed": True}
+                    assert resumed[media_activity_uuid] == pdf_done.json() | {"course_completed": True}
+                    assert resumed[video_activity_uuid] == final.json()
                 assert caption.status_code == 200
                 assert caption.content == caption_bytes
                 assert caption.headers["content-type"].startswith("text/vtt")
@@ -1558,10 +1629,6 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
         )
         await _seed_staff_scope(
             db, org.id, owners[StudyOwnerFunction.COMMERCIAL].id,
-            StudytomyCapabilityName.FINANCIAL_RECONCILIATION, "collection", ref, purchaser.id,
-        )
-        await _seed_staff_scope(
-            db, org.id, owners[StudyOwnerFunction.COMMERCIAL].id,
             StudytomyCapabilityName.REFUND_APPROVAL, "order", ref, purchaser.id,
         )
         await _seed_staff_scope(
@@ -1579,6 +1646,58 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
                 db, org.id, assignment.id, StudytomyCapabilityName.REFUND_APPROVAL, "order", ref, owner.id,
             )
         operator = PublicUser.model_validate(owner)
+        member_role = Role(
+            name="Collection fixture member", org_id=org.id, role_type=RoleTypeEnum.TYPE_ORGANIZATION,
+            role_uuid=f"role_{uuid4()}", rights=USER_RIGHTS.model_dump(),
+        )
+        db.add(member_role)
+        await db.flush()
+        assert member_role.id not in ADMIN_OR_MAINTAINER_ROLE_IDS
+        purchaser_membership = (await db.execute(select(UserOrganization).where(
+            UserOrganization.org_id == org.id, UserOrganization.user_id == purchaser.id,
+        ))).scalar_one()
+        purchaser_membership.role_id = member_role.id
+        admin_membership = (await db.execute(select(UserOrganization).where(
+            UserOrganization.org_id == org.id, UserOrganization.user_id == verifier.id,
+        ))).scalar_one()
+        verifier_role = admin_membership.role_id
+        admin_membership.role_id = ADMIN_ROLE_ID
+        await db.commit()
+        collection_queue = f"/api/v1/studytomy/orgs/{org.org_uuid}/collections/pending-collections"
+        commercial = owners[StudyOwnerFunction.COMMERCIAL].owner_uuid
+        org_endpoint = f"/api/v1/studytomy/orgs/{org.org_uuid}"
+        candidates = f"{org_endpoint}/courses/{course.course_uuid}/collection-assignment-candidates"
+        admin_token = mint_session_tokens(verifier.email, amr="mfa", org_id=org.id).access_token
+        admin_headers = {"Authorization": f"Bearer {admin_token}", "Idempotency-Key": f"collection-scope-{token}"}
+        queue_token = mint_session_tokens(owner.email, amr="mfa", org_id=org.id).access_token
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            params = {"owner_uuid": commercial}
+            found = await client.get(candidates, params=params, headers=admin_headers)
+            assert found.status_code == 200, found.text
+            assert found.headers["cache-control"] == "private, no-store"
+            assert found.json() == {"orders": [{"customer_ref": ref, "total_minor": 125, "currency": "AUD"}], "next_cursor": None}
+            assert (await client.get(candidates, params=params, headers=headers)).status_code == 403
+            assert (await client.get(candidates, params={"owner_uuid": str(uuid4())}, headers=admin_headers)).status_code == 404
+            created = await client.post(f"{org_endpoint}/service-owners/{commercial}/scopes", headers=admin_headers, json={
+                "capability": "financial_reconciliation", "scope_kind": "collection",
+                "scope_uuid": ref, "evidence_reference": "Synthetic assignment approval",
+            })
+            assert created.status_code == 201, created.text
+            assert (await client.get(candidates, params=params, headers=admin_headers)).json() == {
+                "orders": [], "next_cursor": None,
+            }
+            new_work = await client.get(collection_queue, headers={"Authorization": f"Bearer {queue_token}"})
+            assert new_work.status_code == 200, new_work.text
+            assert new_work.headers["cache-control"] == "private, no-store"
+            assert new_work.json() == {
+                "cases": [{"customer_ref": ref, "attempt_reference": None}], "next_cursor": None,
+            }
+            assert (await client.get(collection_queue, headers=headers)).json() == {"cases": [], "next_cursor": None}
+            assert (await client.get(
+                collection_queue, params={"after": ref}, headers={"Authorization": f"Bearer {queue_token}"},
+            )).json() == {"cases": [], "next_cursor": None}
+        admin_membership.role_id = verifier_role
+        await db.commit()
         attempt_refs = (uuid4(), uuid4(), uuid4())
         attempts = [
             await record_manual_collection_attempt(
@@ -1593,6 +1712,10 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
         assert not (await db.execute(select(StudyMoneyMovement.id).where(
             StudyMoneyMovement.order_id == order.id,
         ))).first()
+        pending_page = await list_my_purchases(db, org, purchaser.id, after=None, limit=1)
+        assert pending_page.orders[0].collection_status == "pending_collection"
+        pending_work = await list_pending_manual_collections(db, org, operator, after=None, limit=1)
+        assert [item.attempt_reference for item in pending_work.cases] == [attempt_refs[-1]]
 
         def movement(attempt):
             return StudyMoneyMovement(
@@ -1627,6 +1750,8 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
             db, org, operator, customer_ref=UUID(ref), attempt_reference=attempt_refs[0], command=command,
         )
         assert evidence.attempt_id == replay.attempt_id == attempts[0].id
+        attested_work = await list_pending_manual_collections(db, org, operator, after=None, limit=1)
+        assert [item.attempt_reference for item in attested_work.cases] == [attempt_refs[0]]
         with pytest.raises(HTTPException) as unassigned:
             await attest_manual_bank_evidence(
                 db, org, PublicUser.model_validate(purchaser),
@@ -1648,6 +1773,7 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
             db, org, operator, customer_ref=UUID(ref), attempt_reference=attempt_refs[1],
         )
         assert isinstance(mismatch, StudyCollectionRemedy) and mismatch.reason == "amount_or_currency_mismatch"
+        assert (await list_pending_manual_collections(db, org, operator, after=None, limit=1)).cases == []
         assert (await confirm_manual_collection(
             db, org, operator, customer_ref=UUID(ref), attempt_reference=attempt_refs[1],
         )).attempt_id == mismatch.attempt_id
@@ -1729,6 +1855,7 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
         denied = await client.put(collection_path, headers=headers)
         assert denied.status_code in (403, 404)
         finance_headers = {"Authorization": f"Bearer {finance_access}"}
+        assert (await client.get(collection_queue, headers=finance_headers)).json() == {"cases": [], "next_cursor": None}
         foreign_receipt = await client.get(receipt_path, headers=finance_headers)
         assert foreign_receipt.status_code == 404
         assert foreign_receipt.headers["cache-control"] == "private, no-store"
@@ -1742,19 +1869,39 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
         assert paid.json()["collection_status"] == "confirmed"
         assert paid.json()["confirmed_minor"] == 125 and paid.json()["finance_review_required"] is True
         assert paid.json()["allocations"][0]["courses"] == ["Synthetic course"]
+        assert paid.json()["allocations"][0]["fulfilment_status"] == "awaiting_allocation"
+        settled_purchases = await client.get(purchase_path, headers=headers)
+        assert settled_purchases.status_code == 200
+        assert settled_purchases.json()["orders"][0]["collection_status"] == "confirmed"
+        assert profile.learner_uuid not in settled_purchases.text and f"bank-{token}" not in settled_purchases.text
         assert profile.learner_uuid not in paid.text and f"bank-{token}" not in paid.text
+        missing = await client.get(collection_path, headers=finance_headers)
+        assert missing.status_code == 200, missing.text
+        assert missing.headers["cache-control"] == "private, no-store"
+        assert missing.json()["status"] == "not_started"
+        assert missing.json()["order_amount_minor"] == 125
+        assert (await client.get(collection_path, headers=headers)).status_code in (403, 404)
         opened = await client.put(collection_path, headers=finance_headers)
         assert opened.status_code == 200, opened.text
         assert opened.json() == {"attempt_reference": new_attempt, "status": "pending"}
+        assert (await client.get(collection_path, headers=finance_headers)).json()["status"] == "pending"
         statement = command.model_dump(mode="json")
         statement["external_reference"] = f"additional-{token}"
         reviewed = await client.put(collection_path + "/bank-evidence", json=statement, headers=finance_headers)
         assert reviewed.status_code == 200, reviewed.text
         assert reviewed.json() == {"attempt_reference": new_attempt, "status": "evidence_attested"}
+        retained = await client.get(collection_path, headers=finance_headers)
+        assert retained.json()["status"] == "evidence_attested"
+        assert retained.json()["evidence"]["amount_minor"] == 125
+        assert retained.json()["evidence"]["currency"] == "AUD"
+        assert retained.json()["evidence"]["record_sha256"] == statement["record_sha256"]
+        assert statement["external_reference"] not in retained.text
+        assert statement["evidence_reference"] not in retained.text
         remedy = await client.put(collection_path + "/confirmation", headers=finance_headers)
         assert remedy.status_code == 202, remedy.text
         assert remedy.headers["cache-control"] == "private, no-store"
         assert remedy.json() == {"attempt_reference": new_attempt, "status": "remedy_review"}
+        assert (await client.get(collection_path, headers=finance_headers)).json()["status"] == "remedy_review"
         queue = f"/api/v1/studytomy/orgs/{org.org_uuid}/collections/reviews"
         staff_page = await client.get(queue, params={"limit": 1}, headers=finance_headers)
         assert staff_page.status_code == 200, staff_page.text
@@ -1784,11 +1931,13 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
         assert conflict.json()["detail"]["code"] == "COLLECTION_RESOLUTION_CONFLICT"
         status = await client.put(collection_path + "/confirmation", headers=finance_headers)
         assert status.json()["status"] == "resolved"
+        assert (await client.get(collection_path, headers=finance_headers)).json()["status"] == "resolved"
         remaining = await client.get(queue, headers=finance_headers)
         assert {case["attempt_reference"] for case in remaining.json()["cases"]} == {
             str(attempt_refs[1]), str(attempt_refs[2]),
         }
         confirmed_path = collection_path.replace(new_attempt, str(attempt_refs[0]))
+        assert (await client.get(confirmed_path, headers=finance_headers)).json()["status"] == "confirmed"
         refund_ids = [str(uuid4()) for _ in range(2)]
         refund_paths = [f"{confirmed_path}/refund-reservations/{refund_id}" for refund_id in refund_ids]
         request_paths = [f"{prefix}/orders/{ref}/refund-requests/{refund_id}" for refund_id in refund_ids]
@@ -2069,6 +2218,15 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
         unconfirmed = await client.put(collection_path + "/allocation", headers=finance_headers)
         assert unconfirmed.status_code == 409
         assert unconfirmed.json()["detail"]["code"] == "COLLECTION_CONFIRMATION_REQUIRED"
+        allocation_queue = f"/api/v1/studytomy/orgs/{org.org_uuid}/collections/pending-allocations"
+        ready = await client.get(allocation_queue, headers=finance_headers)
+        assert ready.status_code == 200, ready.text
+        assert ready.headers["cache-control"] == "private, no-store"
+        assert len(ready.json()["cases"]) == 1 and ready.json()["next_cursor"] is None
+        [candidate] = ready.json()["cases"]
+        assert set(candidate) == {"customer_ref", "attempt_reference", "confirmed_at"}
+        assert candidate["customer_ref"] == ref and candidate["attempt_reference"] == str(attempt_refs[0])
+        assert (await client.get(allocation_queue, headers=headers)).json() == {"cases": [], "next_cursor": None}
         allocations = await asyncio.gather(*[
             client.put(confirmed_path + "/allocation", headers=finance_headers)
             for _ in range(2)
@@ -2077,6 +2235,11 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
             assert allocated.status_code == 200, allocated.text
             assert allocated.headers["cache-control"] == "private, no-store"
             assert allocated.json() == {"attempt_reference": str(attempt_refs[0]), "grant_count": 1}
+        allocated_receipt = await client.get(receipt_path, headers=headers)
+        assert allocated_receipt.status_code == 200
+        assert allocated_receipt.json()["allocations"][0]["fulfilment_status"] == "allocated"
+        assert (await client.get(allocation_queue, headers=finance_headers)).json() == {"cases": [], "next_cursor": None}
+        assert profile.learner_uuid not in allocated_receipt.text and release.uuid not in allocated_receipt.text
         async with postgres_session_factory() as db:
             grant = (await db.execute(select(StudyCourseAccessGrant).where(
                 StudyCourseAccessGrant.org_id == org.id,
@@ -2202,6 +2365,7 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
             assert cleared.status_code == 200, cleared.text
         before_overlap = await client.get(receipt_path, headers=headers)
         assert before_overlap.status_code == 200 and before_overlap.json()["finance_review_required"] is False
+        assert before_overlap.json()["allocations"][0]["fulfilment_status"] == "allocation_ended"
         overlap_path = f"{confirmed_path}/overlap-review"
         balanced = await client.get(overlap_path, headers=finance_headers)
         assert balanced.status_code == 200 and balanced.json()["review_required"] is False
@@ -2425,6 +2589,24 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
         assert receipt == {"case_uuid": receipt["case_uuid"], "topic": "Orders", "status": "assigned"}
         assert (await client.get(f"{support_path}/{receipt['case_uuid']}", headers=headers)).json() == receipt
         assert (await client.get(lesson_path, headers=headers)).status_code == 404
+        next_access_start = now + timedelta(minutes=5)
+        next_access_end = now + timedelta(minutes=10)
+        async with postgres_session_factory() as db:
+            db.add_all([
+                StudyCourseAccessGrant(
+                    org_id=org.id, course_uuid=course.course_uuid, release_id=release.id,
+                    learner_profile_id=profile.id, source_kind="free",
+                    source_uuid=f"scheduled-{offset}-{token}", start_basis="fixed_period",
+                    starts_at=now + timedelta(minutes=offset), ends_at=now + timedelta(minutes=end_offset),
+                )
+                for offset, end_offset in ((5, 10), (15, 25))
+            ])
+            await db.commit()
+        scheduled = await client.get(history_path, headers=headers)
+        assert scheduled.status_code == 200
+        assert scheduled.json()["status"] == "scheduled"
+        assert datetime.fromisoformat(scheduled.json()["starts_at"]) == next_access_start
+        assert (await client.get(lesson_path, headers=headers)).status_code == 404
         history_list = f"{org_path}/learning/access-history"
         retained = await client.get(history_list, headers=headers)
         assert retained.status_code == 200 and retained.headers["cache-control"] == "private, no-store"
@@ -2434,6 +2616,33 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
         }
         assert (await client.get(catalog_path, headers=headers)).json() == {"releases": [], "next_cursor": None}
         assert (await client.get(history_list, headers=finance_headers)).status_code == 404
+
+        from src.services.studytomy import access_policy
+
+        access_time = next_access_start
+
+        class AccessClock(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return access_time.astimezone(tz) if tz is not None else access_time.replace(tzinfo=None)
+
+        with monkeypatch.context() as clock:
+            clock.setattr(access_policy, "datetime", AccessClock)
+            active = await client.get(history_path, headers=headers)
+            assert active.status_code == 200
+            assert active.json()["status"] == "active"
+            assert datetime.fromisoformat(active.json()["ends_at"]) == next_access_end
+            assert (await client.get(catalog_path, headers=headers)).json()["releases"] == [overview.json()]
+            assert (await client.get(lesson_path, headers=headers)).status_code == 200
+
+            access_time = next_access_end
+            between_windows = await client.get(history_path, headers=headers)
+            assert between_windows.status_code == 200
+            assert between_windows.json()["status"] == "scheduled"
+            assert datetime.fromisoformat(between_windows.json()["starts_at"]) == now + timedelta(minutes=15)
+            assert (await client.get(catalog_path, headers=headers)).json()["releases"] == []
+            assert (await client.get(lesson_path, headers=headers)).status_code == 404
+
         withdrawn = await client.post(
             f"{consent_path}/{consent.json()['event_uuid']}/withdraw",
             headers={**headers, "Idempotency-Key": "synthetic-course-withdraw"},

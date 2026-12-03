@@ -78,21 +78,30 @@ class CurriculumRetire(BaseModel):
     reason: Literal["SUPERSEDED", "CONTENT_WITHDRAWN", "REVIEW_REQUIRED"]
 
 
-class CurriculumMappingSnapshot(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
+class CurriculumMappingReference(BaseModel):
     concept_uuid: str
     course_uuid: str
     activity_uuid: str
+    usage: str
+
+
+class CurriculumMappingSnapshot(CurriculumMappingReference):
+    model_config = ConfigDict(from_attributes=True)
+
     activity_version: int
     activity_digest: Digest
-    usage: str
     archived: bool
     review_reference: str | None
 
 
 class CurriculumConceptSnapshot(ConceptRead):
     archived: bool
+
+
+class CurriculumMappingValidation(BaseModel):
+    active_concepts: int
+    concepts_with_current_mappings: int
+    stale_mappings: list[CurriculumMappingReference]
 
 
 class CurriculumReviewSnapshot(BaseModel):
@@ -103,6 +112,7 @@ class CurriculumReviewSnapshot(BaseModel):
     prerequisites: list[PrerequisiteDraft]
     mappings: list[CurriculumMappingSnapshot]
     content_digest: Digest
+    mapping_validation: CurriculumMappingValidation | None = None
 
 
 class ReviewedCurriculumObjectives(BaseModel):
@@ -168,6 +178,7 @@ async def _snapshot(
     *,
     draft_projection: CurriculumDraftRead | None = None,
     allow_empty_draft: bool = False,
+    stale_mapping_uuids: set[str] | None = None,
 ) -> CurriculumReviewSnapshot:
     concepts = list(
         (
@@ -244,11 +255,37 @@ async def _snapshot(
             ),
         ),
     }
+    # Bind approval to the revision manifest and report current-source checks separately.
+    validation = None
+    if stale_mapping_uuids is not None:
+        active_concepts = {concept.id for concept in concepts if not concept.archived}
+        current_concepts = set()
+        stale = []
+        for mapping in mappings:
+            if mapping.archived:
+                continue
+            if mapping.uuid in stale_mapping_uuids:
+                stale.append(CurriculumMappingReference(
+                    concept_uuid=by_id[mapping.concept_id].uuid,
+                    course_uuid=mapping.course_uuid,
+                    activity_uuid=mapping.activity_uuid,
+                    usage=mapping.usage,
+                ))
+            elif mapping.concept_id in active_concepts:
+                current_concepts.add(mapping.concept_id)
+        validation = CurriculumMappingValidation(
+            active_concepts=len(active_concepts),
+            concepts_with_current_mappings=len(current_concepts),
+            stale_mappings=sorted(stale, key=lambda mapping: (
+                mapping.concept_uuid, mapping.course_uuid, mapping.activity_uuid, mapping.usage,
+            )),
+        )
     return CurriculumReviewSnapshot(
         **manifest,
         content_digest=canonical_request_hash(
             {"schema": "adaptive_curriculum_review_v1", **manifest}
         ),
+        mapping_validation=validation,
     )
 
 
@@ -270,7 +307,10 @@ async def curriculum_review_snapshot(
         {mapping.course_uuid for mapping in mappings} - {row.owner_course_uuid}
     ):
         await _authorize_preview(request, db, org, actor, course_uuid)
-    return await _snapshot(db, row, mappings, allow_empty_draft=True)
+    stale_mapping_uuids = await _stale_mapping_uuids(db, org, mappings)
+    return await _snapshot(
+        db, row, mappings, allow_empty_draft=True, stale_mapping_uuids=stale_mapping_uuids,
+    )
 
 
 async def read_reviewed_curriculum_objectives(
@@ -341,14 +381,14 @@ async def _authorize_preview(
         )
 
 
-async def _require_current_sources(
+async def _stale_mapping_uuids(
     db: AsyncSession,
     org: Organization,
     mappings: list[StudyConceptActivity],
-) -> None:
+) -> set[str]:
     active = [mapping for mapping in mappings if not mapping.archived]
     if not active:
-        return
+        return set()
     pairs = (
         await db.execute(
             select(Activity, Course)
@@ -364,6 +404,7 @@ async def _require_current_sources(
         )
     ).all()
     by_id = {activity.id: (activity, course) for activity, course in pairs}
+    stale = set()
     for mapping in active:
         source = by_id.get(mapping.activity_id)
         if source is not None:
@@ -376,9 +417,8 @@ async def _require_current_sources(
                 and curriculum_activity_digest(activity) == mapping.activity_digest
             ):
                 continue
-        raise studytomy_http_error(
-            409, STALE_VERSION, "A mapped lesson changed. Review its current revision."
-        )
+        stale.add(mapping.uuid)
+    return stale
 
 
 def _require_exact_policy_approval(
@@ -533,7 +573,10 @@ async def review_curriculum(
                 409, STALE_VERSION, "The reviewed curriculum digest has changed."
             )
         _require_exact_policy_approval(policies, row, command)
-        await _require_current_sources(db, org, mappings)
+        if await _stale_mapping_uuids(db, org, mappings):
+            raise studytomy_http_error(
+                409, STALE_VERSION, "A mapped lesson changed. Review its current revision."
+            )
         row.status = "published"
         row.reviewer_id = actor.id
         row.approved_at = now

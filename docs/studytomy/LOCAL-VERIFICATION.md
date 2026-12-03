@@ -50,7 +50,7 @@ From `apps/api`, `./.venv/bin/pytest -q src/tests/core/test_migrations_postgres.
 
 The refreshed local E2E runbook's pinned PG19 image and tmpfs mount syntax passed a Docker CLI check with `--network none --pull=never`; the check ran `/bin/true`, so it validated mount parsing without starting a database. The separate `docs` workspace has no installed `node_modules`, so its Fumadocs/MDX build was not run and no dependencies were installed. `git diff --check` passed.
 
-The three remaining StudyTOMY failures are existing behavior questions, not PG19-specific regressions: two adaptive-retention tests expect `ADAPTIVE_RETENTION_REVIEW_REQUIRED` but receive `MANAGED_ASSESSMENT_SOURCE_RETAINED`; one service-case test expects `assigned` but receives `acknowledged`. The same three expectations failed on an isolated PG16 database. Their owner rulings remain open in the prior verification record. The outdated test pin for Alembic head `b91d2f6a08c3` was updated to current head `b7c2e9a4d1f0`; its focused test passed.
+The three remaining Studytomy failures are existing behavior questions, not PG19-specific regressions: two adaptive-retention tests expect `ADAPTIVE_RETENTION_REVIEW_REQUIRED` but receive `MANAGED_ASSESSMENT_SOURCE_RETAINED`; one service-case test expects `assigned` but receives `acknowledged`. The same three expectations failed on an isolated PG16 database. Their owner rulings remain open in the prior verification record. The outdated test pin for Alembic head `b91d2f6a08c3` was updated to current head `b7c2e9a4d1f0`; its focused test passed.
 
 An initial attempt at the actual CLI backup used local filesystem content mode, so `docker compose run` began pulling `ghcr.io/learnhouse/app:dev` for the content archive. I interrupted that command before an app container started. Compose had created only this fresh project's named Redis/content volumes; they were retained. The temporary install was then set to database-only backup mode, and backup/restore passed without another app-image pull. No app UI was booted. After verification, only the three database services created for these tests were stopped; all five named volumes remain, and no volume removal or prune ran. The Playwright live lab journey remains unrun because the checked-in harness needs a teacher/reviewer/learner scenario and an approved rights-reviewed release; Grade 12 Physics educator and safeguarding sign-offs remain pending. No production optimization was applied; the small synthetic profile below is not a representative workload. No production cutover or hosted migration is authorized.
 
@@ -378,7 +378,7 @@ At `c60238a865921425a3b31daa95db164394e68354`, the authorized report fixture use
 
 - **Recorded:** 2026-11-18
 - **Source revision inspected/tested:** `d49838fa3584f0510112a90e606bddda12d1f8b0`
-- **Scope result:** API quote, draft, accept, purchase-list and receipt contracts exist in `apps/api/src/routers/studytomy/commerce.py:146-207`. The OSS `/store` and offer routes re-export Enterprise `StorePage`/`OfferPage`; OSS `OfferCard` and Enterprise purchase stubs render `null`. The custom `StudyTomyPurchases` component reads only the purchaser's order list or receipt; it does not call the quote, draft or accept APIs. No OSS path currently connects a catalog selection to these checkout APIs.
+- **Scope result:** API quote, draft, accept, purchase-list and receipt contracts exist in `apps/api/src/routers/studytomy/commerce.py:146-207`. The OSS `/store` and offer routes re-export Enterprise `StorePage`/`OfferPage`; OSS `OfferCard` and Enterprise purchase stubs render `null`. The custom `StudytomyPurchases` component reads only the purchaser's order list or receipt; it does not call the quote, draft or accept APIs. No OSS path currently connects a catalog selection to these checkout APIs.
 - **Server gates:** `orders.py` requires an exact D-17 pilot offer version, D-18 approved customer terms, and current D-01/D-03/D-05/D-17/D-18/D-20 policy versions at acceptance. Server quotes calculate prices, bind named learners and overlap acknowledgment, and are rechecked before acceptance. Nonzero orders use the staff-led manual collection path; receipt status is `awaiting_collection` or `pending_collection` until confirmed. The checkout API test uses synthetic policy fixtures only.
 - **Check:** `uv run --no-sync python -m pytest -q src/tests/studytomy/test_checkout_router.py` from `apps/api` with the dedicated loopback PostgreSQL URL — **PASS:** 12 passed, including the fail-closed missing-approval/client-price case and 11 PostgreSQL checkout/collection scenarios.
 - **Boundary:** No checkout UI or catalog endpoint was added. AUD-14 remains approval-gated until the named decision-makers approve the exact offer/version, claims, price/access/allocation, customer terms, discount/sample handling and chosen staff-led or self-service path. The draft course-only guidance is not approval. No browser purchase, actual payment, external provider or learner activation was tested.
@@ -832,7 +832,7 @@ The follow-up docs audit corrected the stale current-status wording and updated 
 |---|---|
 | F01 credit settlement, board/playground routes, and MCP OAuth regressions | 48 passed. |
 | Full API tests excluding PostgreSQL-marked and Ollama tests | 10,704 passed, 14 skipped, 211 existing warnings. |
-| Isolated PostgreSQL 19 StudyTOMY integration suite | 93 passed, 413 deselected; migration tests separately passed 4 with 1 expected skip. Disposable loopback test data only. |
+| Isolated PostgreSQL 19 Studytomy integration suite | 93 passed, 413 deselected; migration tests separately passed 4 with 1 expected skip. Disposable loopback test data only. |
 | API Ruff on the changed retention/governance policy paths | Passed. |
 | Web unit suite, TypeScript, lint, and production build | 809 passed; typecheck passed; lint exit 0 with 965 warnings and no errors; build passed with 41/41 static pages. Existing Sentry/Turbopack tracing warnings remain. |
 | CLI typecheck and test suite | Passed; 22 files, 855 passed, 1 skipped. |
@@ -945,7 +945,7 @@ The source review continued through F10–F21 at `b7e57929eba1230577fe23767aac16
 |---|---|
 | F10 | **Locally verified:** root and API images built under OrbStack in the preceding receipt, with non-root runtime, `ffmpeg`, packaged momentum manifest and writable paths checked. The web image had a separate build/smoke check there. No service health transition was exercised. |
 | F11 | **Partial:** the focused guidance, policy, topic-check and learning-surface API set passed **78**, with **3 PostgreSQL cases skipped** because `STUDYTOMY_TEST_DATABASE_URL` was not configured for this invocation. Focused tutor/configuration and learning-surface web tests passed **15** (89 assertions). Policy resolvers are fail-closed for D-10/D-13; real-user activation still requires current policy/consent approvals and a live learner journey. The four-value `LessonTutorAction` enum remains vocabulary only, with no production route/caller. |
-| F12 | **Partial / approval-gated:** guest challenge issuance and redemption use hashed single-use tokens, rate limits, D-04/D-12 authorization and a feature opt-in; existing PostgreSQL case tests were included in the earlier isolated StudyTOMY run (**93 passed** across that suite). New case categories, external contact, or sanction/appeal policy remain unavailable until the named decisions exist. No real contact was sent. |
+| F12 | **Partial / approval-gated:** guest challenge issuance and redemption use hashed single-use tokens, rate limits, D-04/D-12 authorization and a feature opt-in; existing PostgreSQL case tests were included in the earlier isolated Studytomy run (**93 passed** across that suite). New case categories, external contact, or sanction/appeal policy remain unavailable until the named decisions exist. No real contact was sent. |
 | F13 | **Focused checks passed:** organization help-route and active-navigation tests passed (**3**). Staff workspaces are projected by the authorized API and linked from desktop/mobile organization navigation. No signed-in role-by-role browser acceptance was run. |
 | F14 | **Focused checks passed:** edition-route gate, navigation and billing-webhook test group passed (**18**). OSS routes return 404 through the route gate; billing webhook checks its feature guard before payload processing. Paid-edition behavior remains source/test verified, not exercised against a licensed runtime. |
 | F15 | **Blocked by policy:** recurring memberships, withdrawal remedies, promotions and managed-learner community remain unavailable pending D-05/D-06/D-07/D-11/D-18/D-19/D-20 and a separately approved provider. No commercial behavior or price terms were invented. |
@@ -1009,3 +1009,34 @@ This verification began on `main` at `b7e57929eba1230577fe23767aac162fefccf80d` 
 The supplied virtual-laboratory research is recorded in [VIRTUAL-LAB-REPOSITORY-RESEARCH.md](VIRTUAL-LAB-REPOSITORY-RESEARCH.md), linked from the [Studytomy documentation index](README.md) and root [AGENTS.md](../../AGENTS.md). It is a candidate inventory only: repository-level OSS status does not clear third-party code, assets, datasets, or educational content. Each candidate still requires immutable-revision license and provenance checks plus scientific, syllabus, educator, rights, privacy, safety, and safeguarding review. No new laboratory source was copied or integrated.
 
 **Still open:** F01 remains partial because a process crash between reservation and refund confirmation has no durable reconciliation record. The broad API 401/403 discrepancy remains to be root-caused. Full real signed-in multi-role acceptance remains unrun because this continuation did not establish an isolated application stack with verified source identity and pre-provisioned synthetic reviewer/learner data. F08/F09 and other policy-dependent activation remain gated by their named decisions. The successful mocked, unit, and service-level checks are not substitutes for those gates.
+
+## Strict syllabus catalog audit (3 December 2026)
+
+Ran the read-only `audit-catalog` command from `e90104d4e` against the complete National Syllabus input directory, its retained sealed packages and the private loopback authoring catalog. The command used the pinned local tokenizer, filesystem verification and the prior checkpoint vector digest.
+
+| Evidence | Verified count |
+|---|---:|
+| Original PDFs with matching sealed packages and stored source versions | 77 |
+| Physical pages | 7,902 |
+| Stored pgvector chunks with matching positions and text | 12,892 |
+| Private files with matching byte counts and SHA-256 hashes | 14,999 |
+| OCR pages | 501 |
+| Pages marked for review | 64 |
+
+The ordered stored-vector digest matched the prior checkpoint. This run inspected the current catalog and storage without writing, embedding or performing a new restore. All 77 versions remain pending review, with rights unverified. The owner-only metadata evidence lists edition, applicable cohort, publisher and exam-board fields for review across all 77 packages, with grade also missing in eight. These review inputs and the 64 flagged pages require educator verification before learner access.
+
+## Syllabus review search browser acceptance (3 December 2026)
+
+Ran the web and API source from `75d928fe3` on loopback with a disposable PostgreSQL 19 database and pgvector 0.8.7. A synthetic educator used the normal login and staged a one-page PDF with a flagged OCR issue. Staging used a deterministic embedding fixture. Chromium called the real source library API and loaded assets through the authenticated routes.
+
+- An unmatched title showed the empty result. Switching to flagged packages and submitting a mixed-case search with surrounding spaces returned the staged source. The response included `Cache-Control: private, no-store`.
+- The educator opened the result's review panel, saw that **Needs review only** was already selected, and inspected and closed the original page image. The page review and image requests both returned HTTP 200.
+- A signed-in learner received HTTP 403 from the source search route. Page review returned HTTP 403 for the learner and HTTP 401 without sign-in.
+
+The first browser script waited for a second page-review request by checking a box that the flagged queue had already selected. The corrected run observed the initial request and passed. Rights, independent approval, and learner visibility for the National Syllabus corpus were outside this synthetic search check.
+
+## Opening the cited syllabus page from guided help (3 December 2026)
+
+An independently reviewed synthetic managed lesson exposed a permitted page from a separate reviewed syllabus package. After guardian consent, the learner requested a further explanation. The deterministic provider fixture supplied the exact quote from physical PDF page 201. Chromium opened that image beside the quote through the authenticated course release, lesson and mapping route. A fresh browser restored the same response and image action without charging another turn. After the reviewer revoked the mapping, the page route returned HTTP 404 and the retained response was withheld. A separate authority check denied session recovery after consent withdrawal.
+
+The first browser login failed while the development login route was compiling. The successful retry warmed the route before starting the browser. Verification used an isolated synthetic PostgreSQL 19 database, local source assets and provider fixtures.

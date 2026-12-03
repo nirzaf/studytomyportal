@@ -41,6 +41,9 @@ jobs:
           LEARNHOUSE_PUBLIC: "true"
         run: bun run build
 
+      - name: Check first-load JavaScript budgets
+        run: bun run check:js-budget
+
   build-api:
     name: Build API (FastAPI)
     runs-on: ubuntu-latest

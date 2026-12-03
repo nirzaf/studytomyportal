@@ -160,9 +160,11 @@ class TestGenerationRoutersCheckOwnership:
         assert exc.value.status_code == 404
         reserve.assert_not_called()
 
-    async def test_quiz_passes_owner_to_service(self, ai_redis):
+    async def test_quiz_passes_only_scoped_drafts_to_service(self, ai_redis):
         _seed_session(ai_redis, "mine", owner=1)
         gen = AsyncMock(return_value=({"questions": [{"q": 1}]}, "mine"))
+        history = [{"role": "user", "content": "Authorized earlier draft"}]
+        load = AsyncMock(return_value=history)
         body = GenerateQuizRequest(org_id=5, prompt="p", session_uuid="mine")
         with patch.object(quiz_router, "is_org_member", new=AsyncMock(return_value=True)), \
              patch.object(quiz_router, "enforce_org_mfa", new=AsyncMock()), \
@@ -170,13 +172,15 @@ class TestGenerationRoutersCheckOwnership:
              patch.object(quiz_router, "enforce_ai_rate_limit"), \
              patch.object(quiz_router, "reserve_ai_credit", new=AsyncMock()), \
              patch.object(quiz_router, "resolve_model_for_org", new=AsyncMock(return_value="m")), \
+             patch.object(quiz_router, "_refine_history", new=load), \
              patch.object(quiz_router, "generate_quiz", new=gen), \
              patch.object(quiz_router, "record_generation",
                           new=AsyncMock(return_value=SimpleNamespace(ai_generation_uuid="g"))):
             await quiz_router.api_generate_quiz(
-                body, MagicMock(), SimpleNamespace(id=1), _db_returning(SimpleNamespace(id=5))
+                body, MagicMock(), SimpleNamespace(id=1), _db_returning(SimpleNamespace(id=5), SimpleNamespace(id=5))
             )
-        assert gen.await_args.kwargs["user_id"] == 1
+        assert load.await_args.args[:4] == ("mine", 5, 1, None)
+        assert gen.await_args.kwargs["history"] == history
 
     async def test_scenario_foreign_session_404_before_credit(self, ai_redis):
         _seed_session(ai_redis, "victim", owner=99)
@@ -193,13 +197,16 @@ class TestGenerationRoutersCheckOwnership:
         assert exc.value.status_code == 404
         reserve.assert_not_called()
 
-    async def test_assignment_foreign_session_404_before_credit(self, ai_redis):
-        _seed_session(ai_redis, "victim", owner=99)
+    async def test_assignment_foreign_session_404_before_credit(self):
         reserve = AsyncMock()
         body = GenerateAssignmentRequest(
             org_id=5, course_uuid="course_1", prompt="p", session_uuid="victim"
         )
         course = SimpleNamespace(id=3, org_id=5, course_uuid="course_1")
+        db = _db_returning(SimpleNamespace(id=5), course)
+        unavailable = MagicMock()
+        unavailable.all.return_value = []
+        db.execute.side_effect = [*db.execute.side_effect, unavailable]
         with patch.object(ag_router, "is_org_member", new=AsyncMock(return_value=True)), \
              patch.object(ag_router, "enforce_org_mfa", new=AsyncMock()), \
              patch.object(ag_router, "check_resource_access", new=AsyncMock()), \
@@ -207,7 +214,7 @@ class TestGenerationRoutersCheckOwnership:
             with pytest.raises(HTTPException) as exc:
                 await ag_router.api_generate_assignment(
                     body, MagicMock(), SimpleNamespace(id=1),
-                    _db_returning(SimpleNamespace(id=5), course),
+                    db,
                 )
         assert exc.value.status_code == 404
         reserve.assert_not_called()

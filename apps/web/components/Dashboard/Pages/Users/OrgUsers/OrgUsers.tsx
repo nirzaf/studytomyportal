@@ -1,4 +1,5 @@
 'use client'
+import { roleLabel } from '@/lib/role-label'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
@@ -361,7 +362,7 @@ function OrgUsers() {
                   <SelectItem value="all">{t('dashboard.users.active_users.filters.all_roles')}</SelectItem>
                   {roles?.map((role: any) => (
                     <SelectItem key={role.id} value={role.id.toString()}>
-                      {role.name}
+                      {roleLabel(role, t)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -713,7 +714,7 @@ function OrgUsers() {
                                   ) : (
                                     <User className="w-3.5 h-3.5" />
                                   )}
-                                  <span>{user.role.name}</span>
+                                  <span>{roleLabel(user.role, t)}</span>
                                 </div>
                               </SelectValue>
                             </SelectTrigger>
@@ -728,7 +729,7 @@ function OrgUsers() {
                                     ) : (
                                       <User className="w-3.5 h-3.5 text-gray-500" />
                                     )}
-                                    <span>{role.name}</span>
+                                    <span>{roleLabel(role, t)}</span>
                                   </div>
                                 </SelectItem>
                               ))}

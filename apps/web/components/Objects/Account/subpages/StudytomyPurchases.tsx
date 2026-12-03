@@ -12,17 +12,20 @@ import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/reque
 import PurchaserRefundRequest from '@components/Studytomy/PurchaserRefundRequest'
 import StudytomyCheckout from '@components/Studytomy/StudytomyCheckout'
 
+type CollectionStatus = 'not_required' | 'awaiting_collection' | 'pending_collection' | 'confirmed'
+type AllocationFulfilmentStatus = 'awaiting_allocation' | 'partially_allocated' | 'allocated' | 'allocation_ended'
 type Order = {
   customer_ref: string
   accepted_at: string
   currency: string
   order_total_minor: number
+  collection_status?: CollectionStatus
 }
 
 type PurchasePage = { orders: Order[]; next_cursor: string | null }
 type Receipt = Order & {
   confirmed_minor: number
-  collection_status: 'not_required' | 'awaiting_collection' | 'pending_collection' | 'confirmed'
+  collection_status: CollectionStatus
   finance_review_required: boolean
   allocations: {
     position: number
@@ -40,6 +43,7 @@ type Receipt = Order & {
     }
     customer_terms: string
     correction_status?: 'corrected' | null
+    fulfilment_status?: AllocationFulfilmentStatus
   }[]
 }
 
@@ -56,8 +60,14 @@ const collectionLabels: Record<Receipt['collection_status'], string> = {
   pending_collection: 'Payment verification pending',
   confirmed: 'Payment confirmed',
 }
+const fulfilmentLabels: Record<AllocationFulfilmentStatus, string> = {
+  awaiting_allocation: 'Awaiting course allocation',
+  partially_allocated: 'Some course access allocated',
+  allocated: 'Course access allocated',
+  allocation_ended: 'Access from this order ended',
+}
 
-export default function StudyTomyPurchases(props: Props) {
+export default function StudytomyPurchases(props: Props) {
   const session = useLHSession()
   const token = session?.data?.tokens?.access_token
   if (session?.status !== 'authenticated' || !token) {
@@ -157,12 +167,18 @@ function PurchasesView({ orgUuid, orgSlug, orderRef, token, sessionIdentity }: P
                 <Link href={`${purchasesUrl}?order=${encodeURIComponent(order.customer_ref)}`} prefetch={false}
                   className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 hover:bg-muted focus-visible:bg-muted">
                   <span>Receipt for <time dateTime={order.accepted_at}>{date(order.accepted_at)}</time></span>
-                  <span>{money(order.order_total_minor, order.currency)}</span>
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    {order.collection_status && <span className="text-sm text-muted-foreground">{collectionLabels[order.collection_status]}</span>}
+                    <span>{money(order.order_total_minor, order.currency)}</span>
+                  </span>
                 </Link>
               </li>
             ))}
           </ul>}
           <div className="flex flex-wrap gap-2">
+            {view.page.orders.length > 0 && <Button type="button" variant="outline" onClick={() => setRetry(value => value + 1)}>
+              Refresh purchases
+            </Button>}
             {after && <Button type="button" variant="outline" onClick={() => setAfter(undefined)}>First page</Button>}
             {view.page.next_cursor && (
               <Button type="button" variant="outline" onClick={() => setAfter(view.page.next_cursor ?? undefined)}>Next page</Button>
@@ -180,12 +196,19 @@ function PurchasesView({ orgUuid, orgSlug, orderRef, token, sessionIdentity }: P
             <div><dt>Payment status</dt><dd>{collectionLabels[view.receipt.collection_status]}</dd></div>
           </dl>
           {view.receipt.finance_review_required && <p role="status">Finance review is pending.</p>}
+          {(view.receipt.collection_status === 'awaiting_collection' ||
+            view.receipt.collection_status === 'pending_collection' ||
+            view.receipt.allocations.some(allocation => allocation.fulfilment_status === 'awaiting_allocation' ||
+              allocation.fulfilment_status === 'partially_allocated')) && (
+            <Button type="button" variant="outline" onClick={() => setRetry(value => value + 1)}>Refresh receipt</Button>
+          )}
           {view.receipt.collection_status === 'confirmed' && (
             <PurchaserRefundRequest orgUuid={orgUuid} orderRef={view.receipt.customer_ref} token={token} />
           )}
-          {view.receipt.allocations.map(({ position, courses, access, price, customer_terms, correction_status }) => (
+          {view.receipt.allocations.map(({ position, courses, access, price, customer_terms, correction_status, fulfilment_status }) => (
             <div key={position} className="space-y-3 rounded-lg border p-4">
               <h3 className="font-semibold">{courses.join(', ')}</h3>
+              {fulfilment_status && <p>{fulfilmentLabels[fulfilment_status]}</p>}
               {correction_status === 'corrected' && <p>Learner allocation corrected.</p>}
               {access.clock === 'fixed_period' && access.starts_at && access.ends_at && (
                 <p>Access period from {date(access.starts_at)} to {date(access.ends_at)}</p>

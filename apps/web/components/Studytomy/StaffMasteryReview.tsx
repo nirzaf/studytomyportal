@@ -9,6 +9,9 @@ type Mastery = {
   mastery_policy_uuid: string
   next_offset: number | null
   concepts: { concept_uuid: string; title: string; state: string; independent_family_count: number }[]
+  observed_errors?: Record<string, {
+    code: string; independent_count: number; assisted_count: number; unknown_count: number
+  }[]>
 }
 type Integrity = {
   status: 'current' | 'missing' | 'mismatch' | 'repaired'
@@ -143,6 +146,19 @@ export default function StaffMasteryReview({ client, curricula }: {
       {visible.data.concepts.map((concept) => <li key={concept.concept_uuid} className="space-y-2 rounded border p-3">
         <h3 className="text-sm font-medium">{concept.title}</h3>
         <p className="text-sm">{concept.state.replaceAll('_', ' ')} · Independent evidence families {concept.independent_family_count}</p>
+        {visible.data.observed_errors?.[concept.concept_uuid]?.length ? (
+          <div className="space-y-1 text-sm">
+            <h4 className="font-medium">Observed answer patterns</h4>
+            <ul className="list-disc space-y-1 ps-5">
+              {visible.data.observed_errors[concept.concept_uuid].map(pattern => (
+                <li className="break-words" key={pattern.code}>
+                  {pattern.code.replaceAll('_', ' ')} · {pattern.independent_count} independent,
+                  {' '}{pattern.assisted_count} assisted, {pattern.unknown_count} unverified
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         <Button type="button" size="sm" variant="outline" disabled={busy}
           onClick={() => preview(concept.concept_uuid)}>Preview reconciliation</Button>
         {review?.concept === concept.concept_uuid && <div className="space-y-2 text-sm">

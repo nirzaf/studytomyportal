@@ -10,6 +10,7 @@ from pathlib import PurePosixPath
 from tempfile import TemporaryFile
 from typing import BinaryIO
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -22,7 +23,7 @@ from src.db.courses.chapters import Chapter
 from src.db.courses.course_chapters import CourseChapter
 from src.db.courses.courses import Course
 from src.db.organizations import Organization
-from src.db.studytomy.governance import StudyPolicyKey, inspect_study_policy_body
+from src.db.studytomy.governance import StudyPolicyBody, StudyPolicyKey, inspect_study_policy_body
 from src.services.ai.chapters import parse_vtt_cues
 from src.services.courses.activities.video import (
     _CAPTION_LANG_RE,
@@ -33,6 +34,7 @@ from src.services.studytomy.awards import validate_release_certificate_condition
 from src.services.studytomy.errors import studytomy_http_error
 from src.services.studytomy.idempotency import canonical_request_hash
 from src.services.studytomy.learners import _current_policies
+from src.services.studytomy.managed_assessments import validate_release_assignment_schedule
 from src.services.studytomy.prerequisites import (
     validate_release_completion_requirements,
     validate_release_pass_prerequisites,
@@ -262,11 +264,34 @@ async def load_release_policy_binding(
     now: datetime,
     *,
     candidate_snapshot: dict | None = None,
+    reviewer_user_id: int | None = None,
 ) -> ReleasePolicyBinding:
     """Pin currently approved decisions and check prerequisite references for new releases."""
     policies = await _current_policies(db, org, _RELEASE_POLICIES, now)
     if candidate_snapshot is not None:
+        from src.services.studytomy.adaptive_curriculum import curriculum_is_effective_on
+        from src.services.studytomy.assessment_rubrics import CourseRubricBinding, validate_release_rubrics
+        from src.services.studytomy.exam_papers import review_exam_papers
+
+        binding = candidate_snapshot.get("curriculum_binding")
+        if isinstance(binding, dict):
+            try:
+                effective = curriculum_is_effective_on(binding, now.astimezone(ZoneInfo("Asia/Colombo")).date())
+            except (TypeError, ValueError) as error:
+                raise studytomy_http_error(
+                    409, "CURRICULUM_EFFECTIVE_DATES_INVALID", "The approved curriculum dates need review.",
+                ) from error
+            if not effective:
+                raise studytomy_http_error(
+                    409, "CURRICULUM_NOT_EFFECTIVE", "The reviewed curriculum is outside its effective dates for a new release.",
+                )
+        await review_exam_papers(db, org, candidate_snapshot, reviewer_user_id=reviewer_user_id)
         by_key = {policy.policy_key: policy for policy in policies}
+        assessment = by_key[StudyPolicyKey.D_08.value]
+        rubric_tasks = validate_release_rubrics(StudyPolicyBody.model_validate(assessment.body), candidate_snapshot)
+        rubric_binding = CourseRubricBinding(assessment_policy_id=assessment.id, tasks=rubric_tasks) if rubric_tasks else None
+        if candidate_snapshot.get("rubric_binding") != (rubric_binding.model_dump(mode="json") if rubric_binding else None):
+            raise studytomy_http_error(409, "RELEASE_RUBRIC_INVALID", "The rubric changed since review. Reload the course candidate.")
         progression = by_key[StudyPolicyKey.D_09.value]
         rights = by_key[StudyPolicyKey.D_16.value]
         progression_body, _ = inspect_study_policy_body(StudyPolicyKey.D_09, progression.body)
@@ -275,6 +300,7 @@ async def load_release_policy_binding(
             raise studytomy_http_error(409, "POLICY_BODY_INVALID", "The approved release policies are invalid.")
         validate_release_pass_prerequisites(progression_body, candidate_snapshot)
         validate_release_completion_requirements(progression_body, candidate_snapshot)
+        validate_release_assignment_schedule(progression_body, candidate_snapshot)
         validate_release_certificate_conditions(rights_body, progression_body, candidate_snapshot)
     retention = next(
         policy for policy in policies if policy.policy_key == StudyPolicyKey.D_13.value
@@ -354,10 +380,14 @@ async def capture_native_release_media(
                 raise _release_media_unsupported()
             delivery_media_types[source_reference] = media_type
             if activity["activity_sub_type"] == "SUBTYPE_VIDEO_HOSTED":
-                caption_directory = f"{root}/activities/{activity['activity_uuid']}/video/captions"
+                video_directory = f"{root}/activities/{activity['activity_uuid']}/video"
                 for code in _ready_caption_codes(activity):
-                    references.add((caption_directory, f"{code}.vtt"))
-                    delivery_media_types[f"{caption_directory}/{code}.vtt"] = "text/vtt"
+                    path = _release_caption_path(activity, code)
+                    if path is None:
+                        raise _release_media_unsupported()
+                    directory, filename = path.rsplit("/", 1)
+                    references.add((f"{video_directory}/{directory}", filename))
+                    delivery_media_types[f"{video_directory}/{path}"] = "text/vtt"
     for assignment in assignments.values():
         if assignment.get("solution_file"):
             activity = activities.get(assignment["activity_id"])
@@ -413,16 +443,27 @@ async def capture_native_release_media(
     return manifest
 
 
+def _release_caption_path(activity: dict, code: str) -> str | None:
+    from src.services.courses.activities.caption_storage import ready_caption_path
+
+    metadata = activity.get("extra_metadata") or {}
+    content = activity.get("content") or {}
+    return ready_caption_path(metadata.get("captions"), content.get("filename"), code)
+
+
 def _ready_caption_codes(activity: dict) -> list[str]:
     metadata = activity.get("extra_metadata")
     captions = metadata.get("captions") if isinstance(metadata, dict) else None
-    if (
-        not isinstance(captions, dict)
-        or captions.get("enabled") is not True
-        or captions.get("status") not in ("ready", "partial")
-    ):
+    if not isinstance(captions, dict) or captions.get("enabled") is not True:
         return []
     languages = captions.get("languages")
+    if captions.get("status") not in ("ready", "partial"):
+        # Authored tracks have independent storage and readiness. A background
+        # generation failure must only withhold that job's own tracks.
+        languages = [
+            track for track in languages
+            if isinstance(track, dict) and track.get("source") == "upload"
+        ] if isinstance(languages, list) else []
     if not isinstance(languages, list) or len(languages) > MAX_CAPTION_LANGUAGES:
         raise _release_media_unsupported()
     codes = []
@@ -569,8 +610,13 @@ async def course_candidate_snapshot(
         ],
     }
     if course.studytomy_managed:
+        from src.services.studytomy.assessment_rubrics import current_rubric_binding
         from src.services.studytomy.grounding import course_grounding_evidence
+        from src.services.studytomy.syllabus_library import capture_release_syllabus_citations
 
+        rubric_binding = await current_rubric_binding(db, course, snapshot)
+        if rubric_binding is not None:
+            snapshot["rubric_binding"] = rubric_binding.model_dump(mode="json")
         evidence = await course_grounding_evidence(db, course, activities, tasks)
         if evidence:
             snapshot["grounded_source_evidence"] = evidence
@@ -579,6 +625,9 @@ async def course_candidate_snapshot(
         )
         if curriculum_binding is not None:
             snapshot["curriculum_binding"] = curriculum_binding
+            citations = await capture_release_syllabus_citations(db, course.org_id, curriculum_binding)
+            if citations:
+                snapshot["syllabus_citations"] = [citation.model_dump(mode="json") for citation in citations]
     return snapshot
 
 
@@ -593,7 +642,7 @@ async def _resolve_course_curriculum_binding(
         StudyConceptActivity,
         StudyCurriculumRevision,
     )
-    from src.services.studytomy.adaptive_curriculum import curriculum_activity_snapshot_digest
+    from src.services.studytomy.adaptive_curriculum import curriculum_activity_snapshot_digest, curriculum_is_effective_on
 
     published_revs = (
         await db.execute(
@@ -608,6 +657,14 @@ async def _resolve_course_curriculum_binding(
     ).scalars().all()
     if not published_revs:
         return None
+    school_date = datetime.now(ZoneInfo("Asia/Colombo")).date()
+    try:
+        effective_revs = [rev for rev in published_revs if curriculum_is_effective_on(rev.programme_metadata, school_date)]
+    except (TypeError, ValueError) as error:
+        raise studytomy_http_error(
+            409, "CURRICULUM_EFFECTIVE_DATES_INVALID", "The approved curriculum dates need review.",
+        ) from error
+    candidates = effective_revs or published_revs
 
     snapshot_by_uuid: dict[str, tuple[int, int, str]] = {}
     for act in snapshot_activities:
@@ -628,7 +685,7 @@ async def _resolve_course_curriculum_binding(
                 continue
             snapshot_by_uuid[act_uuid] = (act_id, act_ver, act_digest)
 
-    rev_ids = [int(rev.id) for rev in published_revs]
+    rev_ids = [int(rev.id) for rev in candidates]
     mapping_rows = (
         await db.execute(
             select(StudyConceptActivity, StudyConcept.uuid)
@@ -662,7 +719,7 @@ async def _resolve_course_curriculum_binding(
             rev_entries[mapping.activity_uuid] = (act_id, act_ver, act_digest, set())
         rev_entries[mapping.activity_uuid][3].add(str(concept_uuid))
 
-    matched_revs = [rev for rev in published_revs if by_rev.get(int(rev.id))]
+    matched_revs = [rev for rev in candidates if by_rev.get(int(rev.id))]
     if len(matched_revs) > 1 or (len(published_revs) > 1 and not matched_revs):
         raise studytomy_http_error(
             409,
@@ -670,7 +727,7 @@ async def _resolve_course_curriculum_binding(
             "Multiple published curriculum revisions exist for this course. Retire prior revisions before freezing a course release.",
         )
 
-    selected = matched_revs[0] if len(matched_revs) == 1 else published_revs[0]
+    selected = matched_revs[0] if len(matched_revs) == 1 else candidates[0]
     selected_entries = by_rev.get(int(selected.id), {})
     return {
         "curriculum_revision_id": int(selected.id),
@@ -678,6 +735,8 @@ async def _resolve_course_curriculum_binding(
         "curriculum_key": selected.curriculum_key,
         "revision": int(selected.revision),
         "content_digest": str(selected.content_digest),
+        **{key: selected.programme_metadata[key] for key in ("effective_from", "effective_until")
+           if selected.programme_metadata and selected.programme_metadata.get(key) is not None},
         "activity_concepts": {
             act_uuid: {
                 "activity_id": int(act_id),

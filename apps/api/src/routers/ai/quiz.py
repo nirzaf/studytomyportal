@@ -5,6 +5,7 @@ schema-valid and safe to insert into the editor. Same guard/credit ordering as
 the other AI routers.
 """
 
+import asyncio
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -12,7 +13,7 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.core.events.database import get_db_session
-from src.db.ai.generations import AIGenerationKind
+from src.db.ai.generations import AIGeneration, AIGenerationKind
 from src.db.courses.activities import Activity
 from src.db.courses.courses import Course
 from src.db.organizations import Organization
@@ -28,7 +29,7 @@ from src.services.ai.generations import (
     record_generation,
 )
 from src.services.ai.llm import AINotConfiguredError, resolve_model_for_org
-from src.services.ai.quiz import generate_quiz
+from src.services.ai.quiz import MAX_QUESTIONS, compact_quiz_turn, generate_quiz
 from src.services.ai.schemas.quiz import (
     AIQuizHistoryItem,
     GenerateQuizRequest,
@@ -64,7 +65,7 @@ async def _load_activity_content(
     rights before the (possibly restricted) content grounds the prompt."""
     activity = (
         await db_session.execute(
-            select(Activity).where(Activity.activity_uuid == activity_uuid)
+            select(Activity).where(Activity.activity_uuid == activity_uuid, Activity.org_id == org_id)
         )
     ).scalars().first()
     if not activity:
@@ -78,6 +79,54 @@ async def _load_activity_content(
         # Don't leak cross-org content into the prompt.
         return None, None, None
     return (activity.content or None), activity.id, course.course_uuid
+
+
+async def _author_activity(
+    activity_uuid: str | None, org_id: int, current_user: PublicUser, request: Request, db_session: AsyncSession,
+    *, reuse_request_cache: bool = True,
+) -> tuple[dict | None, int | None, str | None]:
+    if not activity_uuid:
+        await require_org_create_permission(current_user, org_id, db_session, "courses")
+        return None, None, None
+
+    content, activity_id, course_uuid = await _load_activity_content(activity_uuid, org_id, db_session)
+    if not course_uuid:
+        raise HTTPException(status_code=404, detail="Activity not found")
+    await check_resource_access(
+        request, db_session, current_user, course_uuid, AccessAction.UPDATE,
+        reuse_request_cache=reuse_request_cache,
+    )
+    return content, activity_id, course_uuid
+
+
+async def _refine_history(
+    session_uuid: str, org_id: int, user_id: int, activity_id: int | None, db_session: AsyncSession,
+) -> list[dict[str, str]]:
+    drafts = (await db_session.execute(
+        select(AIGeneration.prompt, AIGeneration.result)
+        .where(
+            AIGeneration.session_uuid == session_uuid,
+            AIGeneration.org_id == org_id,
+            AIGeneration.user_id == user_id,
+            AIGeneration.kind == AIGenerationKind.QUIZ,
+            AIGeneration.activity_id == activity_id,
+        )
+        .order_by(AIGeneration.id.desc())
+        .limit(3)
+    )).all()
+    if not drafts:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    history = []
+    for prompt, draft in reversed(drafts):
+        try:
+            turn = compact_quiz_turn(draft)
+        except (KeyError, TypeError):
+            continue
+        history.extend(({"role": "user", "content": prompt}, {"role": "model", "content": turn}))
+    if not history:
+        raise HTTPException(status_code=404, detail="Session not found")
+    return history
 
 
 @router.post(
@@ -101,66 +150,68 @@ async def api_generate_quiz(
 
     org = await _authorize_org(body.org_id, current_user, db_session)
     assert org.id is not None
+    org_id = org.id
+    user_id = current_user.id
+    source = await _author_activity(body.activity_uuid, org_id, current_user, request, db_session)
+    activity_content, activity_id, _ = source
 
-    activity_content: dict | None = None
-    activity_id: int | None = None
-    if body.activity_uuid:
-        activity_content, activity_id, course_uuid = await _load_activity_content(
-            body.activity_uuid, org.id, db_session
-        )
-        # Grounding a quiz on an activity's (possibly restricted/draft) content
-        # is an authoring action: require content-author rights on that course,
-        # not bare org membership.
-        if not course_uuid:
-            # Unknown activity: don't fall through to a path with no gate.
-            raise HTTPException(status_code=404, detail="Activity not found")
-        await check_resource_access(
-            request, db_session, current_user, course_uuid, AccessAction.UPDATE
-        )
-    else:
-        # Quizzes are editor blocks: creating one takes course-author rights.
-        await require_org_create_permission(current_user, org.id, db_session, "courses")
+    history = []
+    if body.session_uuid:
+        if not chat_session_belongs_to_user(body.session_uuid, resolve_acting_user_id(current_user)):
+            raise HTTPException(status_code=404, detail="Session not found")
+        history = await _refine_history(body.session_uuid, org_id, user_id, activity_id, db_session)
 
-    # A refine turn may only continue the caller's own session, checked
-    # before any credit is reserved.
-    acting_user_id = resolve_acting_user_id(current_user)
-    if body.session_uuid and not chat_session_belongs_to_user(body.session_uuid, acting_user_id):
-        raise HTTPException(status_code=404, detail="Session not found")
-
-    enforce_ai_rate_limit(current_user.id, org.id)
-    await reserve_ai_credit(org.id, db_session, amount=QUIZ_CREDIT_COST)
-
-    model_name = await resolve_model_for_org(org.id, db_session, purpose="planning")
-
+    enforce_ai_rate_limit(user_id, org_id)
+    await reserve_ai_credit(org_id, db_session, amount=QUIZ_CREDIT_COST)
+    requested_count = max(1, min(body.num_questions, MAX_QUESTIONS))
     try:
+        model_name = await resolve_model_for_org(org_id, db_session, purpose="planning")
+        await db_session.rollback()
         block_quiz, session_uuid = await generate_quiz(
-            org_id=org.id,
             prompt=body.prompt,
             model_name=model_name,
             activity_content=activity_content,
-            num_questions=body.num_questions,
+            num_questions=requested_count,
             difficulty=body.difficulty,
             session_uuid=body.session_uuid,
-            user_id=acting_user_id,
+            history=history,
         )
+    except asyncio.CancelledError:
+        refund_ai_credit(org_id, QUIZ_CREDIT_COST)
+        raise
     except AINotConfiguredError as e:
-        refund_ai_credit(org.id, QUIZ_CREDIT_COST)
+        refund_ai_credit(org_id, QUIZ_CREDIT_COST)
         raise HTTPException(status_code=403, detail=str(e))
     except Exception:
-        refund_ai_credit(org.id, QUIZ_CREDIT_COST)
+        refund_ai_credit(org_id, QUIZ_CREDIT_COST)
         logger.exception("Quiz generation failed")
         raise HTTPException(status_code=502, detail="Quiz generation failed. Please try again.")
 
     if not block_quiz.get("questions"):
-        refund_ai_credit(org.id, QUIZ_CREDIT_COST)
+        refund_ai_credit(org_id, QUIZ_CREDIT_COST)
         raise HTTPException(status_code=502, detail="The model returned no questions. Try rephrasing.")
+
+    try:
+        await _authorize_org(org_id, current_user, db_session)
+        current_source = await _author_activity(
+            body.activity_uuid, org_id, current_user, request, db_session, reuse_request_cache=False,
+        )
+        if current_source != source:
+            raise HTTPException(status_code=409, detail="The lesson changed while generating. Try again.")
+    except (HTTPException, asyncio.CancelledError):
+        refund_ai_credit(org_id, QUIZ_CREDIT_COST)
+        raise
+    except Exception:
+        refund_ai_credit(org_id, QUIZ_CREDIT_COST)
+        logger.exception("Failed to recheck quiz generation permissions")
+        raise HTTPException(status_code=502, detail="Quiz generation failed. Please try again.")
 
     try:
         record = await record_generation(
             db_session,
             kind=AIGenerationKind.QUIZ,
-            org_id=org.id,
-            user_id=current_user.id,
+            org_id=org_id,
+            user_id=user_id,
             prompt=body.prompt.strip(),
             result=block_quiz,
             session_uuid=session_uuid,
@@ -168,7 +219,7 @@ async def api_generate_quiz(
         )
     except Exception:
         # Refund the reserved credits if persisting the history record fails.
-        refund_ai_credit(org.id, QUIZ_CREDIT_COST)
+        refund_ai_credit(org_id, QUIZ_CREDIT_COST)
         logger.exception("Failed to record quiz generation")
         raise HTTPException(status_code=502, detail="Quiz generation failed. Please try again.")
 
@@ -176,6 +227,8 @@ async def api_generate_quiz(
         ai_generation_uuid=record.ai_generation_uuid,
         session_uuid=session_uuid,
         quiz=block_quiz,
+        requested_question_count=requested_count,
+        generated_question_count=len(block_quiz["questions"]),
     )
 
 
@@ -185,6 +238,7 @@ async def api_generate_quiz(
     summary="List AI quiz generation history",
 )
 async def api_list_quiz_history(
+    request: Request,
     org_id: int,
     limit: int = 30,
     offset: int = 0,
@@ -200,6 +254,26 @@ async def api_list_quiz_history(
         limit=limit,
         offset=offset,
     )
+    # A saved draft can contain excerpts from its lesson. Check current
+    # author rights before returning any lesson-bound prompt or answer key.
+    activity_ids = {row.activity_id for row in rows if row.activity_id is not None}
+    activity_courses = {}
+    if activity_ids:
+        activity_courses = dict((await db_session.execute(
+            select(Activity.id, Course.course_uuid)
+            .join(Course, Course.id == Activity.course_id)
+            .where(Activity.id.in_(activity_ids), Course.org_id == org_id, Activity.org_id == org_id)
+        )).all())
+    allowed_courses = set()
+    for course_uuid in set(activity_courses.values()):
+        try:
+            await check_resource_access(request, db_session, current_user, course_uuid, AccessAction.UPDATE)
+        except HTTPException as exc:
+            if exc.status_code not in (403, 404):
+                raise
+        else:
+            allowed_courses.add(course_uuid)
+
     return [
         AIQuizHistoryItem(
             ai_generation_uuid=r.ai_generation_uuid,
@@ -209,6 +283,7 @@ async def api_list_quiz_history(
             creation_date=r.creation_date,
         )
         for r in rows
+        if r.activity_id is None or activity_courses.get(r.activity_id) in allowed_courses
     ]
 
 

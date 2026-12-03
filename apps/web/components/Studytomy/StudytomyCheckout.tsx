@@ -8,6 +8,7 @@ import { formatCurrency } from '@/lib/format'
 import { getUriWithOrg } from '@services/config/config'
 import {
   acceptCheckoutDraft,
+  CheckoutRequestError,
   createCheckoutDraft,
   getCheckoutQuote,
   loadCheckoutOptions,
@@ -106,11 +107,21 @@ export default function StudytomyCheckout({ orgUuid, orgSlug, sessionIdentity, t
       .then((loaded) => {
         if (!request.signal.aborted) {
           setOptions(loaded)
-          setOfferUuid((current) => current || loaded.offers[0]?.offer_uuid || '')
+          const eligibleLearners = new Set(loaded.learners.map(learner => learner.learner_uuid))
+          setOfferUuid(current => loaded.offers.some(offer => offer.offer_uuid === current)
+            ? current : loaded.offers[0]?.offer_uuid ?? '')
+          setSelectedLearners(current => current.filter(uuid => eligibleLearners.has(uuid)))
+          setProposal(current => current && loaded.offers.some(offer =>
+            offer.offer_uuid === current.selection.offer_uuid &&
+            offer.offer_version_uuid === current.selection.offer_version_uuid
+          ) && current.selection.learner_uuids.every(uuid => eligibleLearners.has(uuid)) ? current : undefined)
         }
       })
       .catch(() => {
-        if (!request.signal.aborted) setError('Current checkout options are unavailable.')
+        if (!request.signal.aborted) {
+          setOptions(undefined)
+          setError('Current checkout options are unavailable.')
+        }
       })
       .finally(() => {
         if (!request.signal.aborted) setLoading(false)
@@ -122,9 +133,10 @@ export default function StudytomyCheckout({ orgUuid, orgSlug, sessionIdentity, t
     () => new Map((options?.learners ?? []).map(learner => [learner.learner_uuid, learner.label])),
     [options],
   )
-  const digits = proposal?.quote.price_per_learner.currency
+  const quoteCurrency = (pendingOrder?.quote ?? proposal?.quote)?.price_per_learner.currency
+  const digits = quoteCurrency
     ? new Intl.NumberFormat(i18n.language, {
-      style: 'currency', currency: proposal.quote.price_per_learner.currency,
+      style: 'currency', currency: quoteCurrency,
     }).resolvedOptions().maximumFractionDigits ?? 2
     : 2
   const money = (minor: number, currency: string | null) => currency
@@ -148,12 +160,13 @@ export default function StudytomyCheckout({ orgUuid, orgSlug, sessionIdentity, t
   }
 
   async function reviewQuote() {
-    if (!options || pendingOrder || busy || !offerUuid || selectedLearners.length === 0) return
+    if (!options || pendingOrder || busy || loading || !offerUuid || selectedLearners.length === 0) return
     controller.current?.abort()
     const request = new AbortController()
     controller.current = request
     setBusy(true)
     setError(undefined)
+    setProposal(undefined)
     const offer = options.offers.find(item => item.offer_uuid === offerUuid)
     if (!offer) {
       setBusy(false)
@@ -185,7 +198,7 @@ export default function StudytomyCheckout({ orgUuid, orgSlug, sessionIdentity, t
   }
 
   async function confirmOrder(retryPending = false) {
-    if (operationLock.current || busy) return
+    if (operationLock.current || busy || loading) return
     let operation = retryPending ? pendingOrder : undefined
     if (!operation) {
       if (!proposal || (proposal.quote.learners_with_overlap.length > 0 && !acknowledgedOverlap)) return
@@ -227,8 +240,20 @@ export default function StudytomyCheckout({ orgUuid, orgSlug, sessionIdentity, t
       sessionStorage.removeItem(storageKey)
       setPendingOrder(undefined)
       setAcceptedRef(customerRef)
-    } catch {
-      if (!request.signal.aborted) setError('The order response may be delayed. Retry this same confirmation to recover its receipt.')
+    } catch (error) {
+      if (request.signal.aborted) return
+      if (error instanceof CheckoutRequestError && error.status === 409 &&
+        (error.code === 'OFFER_SALES_PAUSED' || error.code === 'ORDER_QUOTE_CHANGED')) {
+        sessionStorage.removeItem(storageKey)
+        setPendingOrder(undefined)
+        setProposal(undefined)
+        setAcknowledgedOverlap(false)
+        setError(error.code === 'ORDER_QUOTE_CHANGED'
+          ? 'The quote changed. Review the current price and terms again.'
+          : 'This offer is currently paused. Refresh checkout options before choosing an offer again.')
+      } else {
+        setError('The order response may be delayed. Retry this same confirmation to recover its receipt.')
+      }
     } finally {
       operationLock.current = false
       if (!request.signal.aborted) setBusy(false)
@@ -256,7 +281,7 @@ export default function StudytomyCheckout({ orgUuid, orgSlug, sessionIdentity, t
             offer_version_uuid: pendingOrder.confirmation.offer_version_uuid,
             learner_uuids: pendingOrder.confirmation.learner_uuids,
           }, quote: pendingOrder.quote }} learnerLabels={learnerLabels} money={money} />
-          <Button type="button" className="min-h-11" disabled={busy} onClick={() => void confirmOrder(true)}>
+          <Button type="button" className="min-h-11" disabled={busy || loading} onClick={() => void confirmOrder(true)}>
             {busy ? 'Confirming…' : 'Continue or retry this order'}
           </Button>
         </div>
@@ -264,7 +289,7 @@ export default function StudytomyCheckout({ orgUuid, orgSlug, sessionIdentity, t
         <div className="space-y-4">
           <label className="grid gap-1 text-sm font-medium">
             Course offer
-            <select className="min-h-11 rounded-md border bg-background px-3" value={offerUuid} onChange={event => changeOffer(event.target.value)}>
+            <select className="min-h-11 rounded-md border bg-background px-3" value={offerUuid} disabled={busy || loading} onChange={event => changeOffer(event.target.value)}>
               {options.offers.map(offer => <option key={offer.offer_uuid} value={offer.offer_uuid}>{offer.title}</option>)}
             </select>
           </label>
@@ -274,6 +299,7 @@ export default function StudytomyCheckout({ orgUuid, orgSlug, sessionIdentity, t
               <label key={learner.learner_uuid} className="flex min-h-11 items-center gap-3 rounded-md border px-3">
                 <input
                   type="checkbox"
+                  disabled={busy || loading}
                   checked={selectedLearners.includes(learner.learner_uuid)}
                   onChange={event => toggleLearner(learner.learner_uuid, event.target.checked)}
                 />
@@ -281,7 +307,7 @@ export default function StudytomyCheckout({ orgUuid, orgSlug, sessionIdentity, t
               </label>
             ))}
           </fieldset>
-          <Button type="button" variant="outline" className="min-h-11" disabled={busy || selectedLearners.length === 0} onClick={() => void reviewQuote()}>
+          <Button type="button" variant="outline" className="min-h-11" disabled={busy || loading || selectedLearners.length === 0} onClick={() => void reviewQuote()}>
             {busy ? 'Checking current price…' : 'Review current price and terms'}
           </Button>
           {proposal && <div className="space-y-3 border-t pt-4">
@@ -290,7 +316,7 @@ export default function StudytomyCheckout({ orgUuid, orgSlug, sessionIdentity, t
               <input className="mt-1" type="checkbox" checked={acknowledgedOverlap} onChange={event => setAcknowledgedOverlap(event.target.checked)} />
               <span>Some selected learners already have overlapping course access. I have reviewed this before continuing.</span>
             </label>}
-            <Button type="button" className="min-h-11" disabled={busy || (proposal.quote.learners_with_overlap.length > 0 && !acknowledgedOverlap)} onClick={() => void confirmOrder()}>
+            <Button type="button" className="min-h-11" disabled={busy || loading || (proposal.quote.learners_with_overlap.length > 0 && !acknowledgedOverlap)} onClick={() => void confirmOrder()}>
               {busy ? 'Saving order…' : 'Accept order'}
             </Button>
           </div>}
@@ -298,7 +324,7 @@ export default function StudytomyCheckout({ orgUuid, orgSlug, sessionIdentity, t
       ) : (
         <p role="status">Self-service checkout is unavailable for this account or current offer.</p>
       )}
-      <Button type="button" variant="ghost" className="min-h-11" onClick={() => setRetry(value => value + 1)}>
+      <Button type="button" variant="ghost" className="min-h-11" disabled={busy || loading} onClick={() => setRetry(value => value + 1)}>
         Refresh checkout options
       </Button>
     </section>

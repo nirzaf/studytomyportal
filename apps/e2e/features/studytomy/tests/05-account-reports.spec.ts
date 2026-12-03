@@ -23,13 +23,18 @@ test('account reports revalidate a previously visible report link', async ({ pag
   let submissions = 0
   const api = '**/studytomy/adaptive/orgs/*/'
   await page.route(`${api}me/reports?*`, route => route.fulfill({
-    json: { items: withdrawn ? [] : [metadata], next_cursor: null },
+    json: {
+      items: withdrawn ? [] : [{ ...metadata, ...(metadata.version === 4 ? { replaces_published_version: 3 } : {}) }],
+      next_cursor: null,
+    },
   }))
   await page.route(`${api}reports/${metadata.uuid}`, route => {
     reads += 1
     return withdrawn ? route.fulfill({ status: 404, json: { detail: 'Learning record not found.' } })
       : route.fulfill({ json: {
         ...metadata, learner_name: 'Synthetic learner', commentary: null, can_request_review: true,
+        ...(metadata.version === 4 ? { replaces_published_version: 3 } : {}),
+        ...(submissions >= 2 ? { requested_review_reasons: ['evidence_error'] } : {}),
         evidence_cutoff: metadata.period_to,
         summary: {
           native_completions: 1,
@@ -57,6 +62,7 @@ test('account reports revalidate a previously visible report link', async ({ pag
     } })
   })
 
+  await page.clock.install()
   await page.goto(new URL('/account/reports', BASE_URL).href, { waitUntil: 'domcontentloaded', timeout: 90_000 })
   const reports = page.getByRole('region', { name: 'Progress reports' })
   const link = reports.getByRole('link', { name: metadata.course_title })
@@ -79,15 +85,28 @@ test('account reports revalidate a previously visible report link', async ({ pag
   await expect(reports.getByText('This report changed.', { exact: false })).toBeVisible()
   await reports.getByRole('button', { name: 'Reload report' }).click()
   await expect(reason).toBeVisible()
+  await expect(reports.getByText('This report replaces version 3.')).toBeVisible()
   await expect(reason).toHaveValue('')
   await reason.selectOption('evidence_error')
   await expect(reason).toHaveValue('evidence_error')
   await submit.click()
   await expect(reports.getByRole('status')).toHaveText('Your review request was received.')
   expect(submissions).toBe(2)
+  await page.reload()
+  await expect(reports.getByText('Your review request was received.')).toBeVisible()
+  await expect(reason.locator('option[value="evidence_error"]')).toBeDisabled()
+  await reports.getByRole('link', { name: 'Back to reports' }).click()
+  await expect(reports.getByText('Version 4 replaces version 3.', { exact: true })).toBeVisible()
+  expect(await link.getAttribute('href')).toBe(href)
+  await link.click()
+  await expect(reports.getByText('Your review request was received.')).toBeVisible()
+  const validReads = reads
+  await page.clock.fastForward(30_000)
+  await expect.poll(() => reads).toBeGreaterThan(validReads)
+  await expect(reports.getByRole('status')).toHaveText('Your review request was received.')
   const priorReads = reads
   withdrawn = true
-  await page.reload({ waitUntil: 'domcontentloaded', timeout: 60_000 })
+  await page.clock.fastForward(30_000)
   await expect(reports.getByText('This report is unavailable.')).toBeVisible({ timeout: 45_000 })
   expect(reads).toBeGreaterThan(priorReads)
   await expect(reports.getByText('Synthetic learner')).toHaveCount(0)
@@ -181,4 +200,60 @@ test('discard a pending private report across a shared browser account switch', 
     await detailFinished
     await controls.close()
   }
+})
+
+test('learner reviews and withdraws a time-limited progress-report sharing choice', async ({ page }) => {
+  const base = '**/studytomy/orgs/*/my-sharing-grants'
+  const recipient = `user_${randomUUID()}`
+  const grantUuid = `sharing_${randomUUID()}`
+  let saved: { recipient_user_uuid: string; scope_codes: string[]; valid_to: string } | undefined
+  let withdrawals = 0
+  let withdrawalKey: string | undefined
+  await page.route('**/studytomy/privacy/me', route => route.fulfill({ json: { learner_profile_protected: true } }))
+  await page.route(`${base}/options`, route => route.fulfill({
+    json: { scope_codes: ['adaptive_report_summary'] },
+  }))
+  await page.route(base, route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: [] })
+    expect(route.request().method()).toBe('POST')
+    expect(route.request().headers()['idempotency-key']).toBeTruthy()
+    const body = route.request().postDataJSON()
+    expect(body.recipient_user_uuid).toBe(recipient)
+    expect(body.scope_codes).toEqual(['adaptive_report_summary'])
+    expect(Date.parse(body.valid_to)).toBeGreaterThan(Date.now())
+    saved = body
+    return route.fulfill({ status: 201, json: { ...body, grant_uuid: grantUuid, status: 'active', authority_version: 1 } })
+  })
+  await page.route(`${base}/${grantUuid}`, route => {
+    expect(route.request().method()).toBe('DELETE')
+    expect(route.request().postDataJSON()).toEqual({ expected_version: 1 })
+    const key = route.request().headers()['idempotency-key']
+    expect(key).toBeTruthy()
+    if (withdrawals++ === 0) {
+      withdrawalKey = key
+      return route.abort('connectionreset')
+    }
+    expect(key).toBe(withdrawalKey)
+    return route.fulfill({ json: { ...saved, grant_uuid: grantUuid, status: 'withdrawn', authority_version: 2 } })
+  })
+  await page.goto(new URL('/account/privacy', BASE_URL).href, { waitUntil: 'domcontentloaded' })
+  const sharing = page.getByRole('region', { name: 'Progress-report sharing' })
+  await sharing.getByRole('button', { name: 'Manage sharing choices' }).click()
+  await expect(sharing.getByRole('checkbox')).toHaveCount(0)
+  await sharing.getByLabel('Recipient sharing reference').fill(recipient)
+  const end = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 16)
+  await sharing.getByLabel('Sharing ends (local time)').fill(end)
+  await sharing.getByRole('button', { name: 'Review sharing', exact: true }).click()
+  expect(saved).toBeUndefined()
+  await expect(sharing.getByText(`Recipient ${recipient}`, { exact: true })).toBeVisible()
+  await sharing.getByRole('button', { name: 'Confirm sharing', exact: true }).click()
+  await expect(sharing.getByRole('status')).toHaveText('Sharing choice saved.')
+  await sharing.getByRole('button', { name: 'Withdraw sharing' }).click()
+  expect(withdrawals).toBe(0)
+  const confirm = sharing.getByRole('button', { name: 'Confirm withdrawal' })
+  await confirm.click()
+  await expect(sharing.getByRole('alert')).toContainText('Unable to verify withdrawal')
+  await confirm.click()
+  await expect(sharing.getByRole('status')).toHaveText('Sharing withdrawn.')
+  await expect(sharing.getByRole('button', { name: 'Withdraw sharing' })).toHaveCount(0)
 })

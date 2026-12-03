@@ -122,7 +122,7 @@ Approval record per decision: scope, selected policy, rationale, effective date,
 
 - [x] <a id="task-051"></a>**TASK-051** Produce reviewed staff-led parent progress reports · cond:included report
 - [x] <a id="task-052"></a>**TASK-052** Revalidate recipients and correct wrong disclosures · cond:included report — focused report-routing check open at `ef6b730d` (case `acknowledged` where `assigned` is asserted)
-- [ ] <a id="task-053"></a>**TASK-053** Show reliable deadlines and material date changes — not started
+- [ ] <a id="task-053"></a>**TASK-053** Show reliable deadlines and material date changes — partial: managed assessments display the reviewed deadline and current attempt adjustments in My learning
 - [ ] <a id="task-054"></a>**TASK-054** Separate service messages, optional reminders and marketing — not started
 - [ ] <a id="task-055"></a>**TASK-055** Constrain course spaces, membership and adult contact · cond:community — not started
 

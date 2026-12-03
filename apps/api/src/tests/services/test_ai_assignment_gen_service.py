@@ -1,6 +1,6 @@
 """Tests for src/services/ai/assignment_gen.py (AI assignment generation)."""
 
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
@@ -103,31 +103,50 @@ def test_builders_default_when_subobject_missing():
 
 # --- _course_context ---
 
+async def test_course_context_stops_extracting_when_prompt_is_full(monkeypatch):
+    async def chunks(*args):
+        yield {"text": "x" * ag.MAX_CONTEXT_CHARS, "activity_name": "First lesson"}
+        raise AssertionError("Extracted another lesson after filling the prompt")
+
+    monkeypatch.setattr(ag, "iter_course_content", chunks)
+    context = await ag._course_context(1, 1, AsyncMock())
+    assert context.startswith("#  / First lesson")
+    assert len(context) == ag.MAX_CONTEXT_CHARS
+
+
 async def test_course_context_joins_chunks():
     chunks = [
         {"text": "content one", "chapter_name": "Ch1", "activity_name": "A1"},
         {"text": "", "chapter_name": "Ch1", "activity_name": "A2"},  # skipped
     ]
-    with patch.object(ag, "extract_all_course_content", new=AsyncMock(return_value=chunks)):
+    async def iterate(*args):
+        for chunk in chunks:
+            yield chunk
+
+    with patch.object(ag, "iter_course_content", new=iterate):
         ctx = await ag._course_context(1, 1, AsyncMock())
     assert "content one" in ctx and "A1" in ctx
 
 
 async def test_course_context_extraction_failure_requires_readable_material():
-    with patch.object(ag, "extract_all_course_content", new=AsyncMock(side_effect=Exception("boom"))):
+    with patch.object(ag, "iter_course_content", side_effect=RuntimeError("boom")):
         with pytest.raises(ag.AssignmentGroundingUnavailable, match="could not be read"):
             await ag._course_context(1, 1, AsyncMock())
 
 
 async def test_assignment_generation_skips_provider_for_empty_extraction():
+    async def empty(*args):
+        yield {"text": " "}
+
+    extract = Mock(side_effect=empty)
     with (
-        patch.object(ag, "extract_all_course_content", new=AsyncMock(return_value=[{"text": " "}])) as extract,
+        patch.object(ag, "iter_course_content", new=extract),
         patch.object(ag, "generate", new=AsyncMock()) as generate,
     ):
         db = AsyncMock()
         with pytest.raises(ag.AssignmentGroundingUnavailable, match="Add readable course material"):
             await ag.generate_assignment_plan(org_id=7, course_id=3, prompt="Draft a quiz", model_name="", db_session=db)
-    extract.assert_awaited_once_with(3, 7, db)
+    extract.assert_called_once_with(3, 7, db)
     generate.assert_not_awaited()
 
 
@@ -148,18 +167,15 @@ def _plan():
 
 async def test_generate_assignment_plan_filters_disallowed_types():
     with patch.object(ag, "_course_context", new=AsyncMock(return_value="ctx")), \
-         patch.object(ag, "get_chat_session_history", return_value={"aichat_uuid": "s1", "message_history": []}), \
-         patch.object(ag, "generate", new=AsyncMock(return_value=_plan())), \
-         patch.object(ag, "save_message_to_history") as save:
+         patch.object(ag, "generate", new=AsyncMock(return_value=_plan())):
         # Only SHORT_ANSWER allowed -> the QUIZ task is filtered out.
         plan, session_uuid = await ag.generate_assignment_plan(
             org_id=1, course_id=2, prompt="p", model_name="m", db_session=AsyncMock(),
             num_tasks=2, allowed_task_types=["SHORT_ANSWER"],
         )
-    assert session_uuid == "s1"
+    assert session_uuid.startswith("aichat_")
     assert [t.assignment_type for t in plan.tasks] == ["SHORT_ANSWER"]
     assert plan.title == "Quiz Assignment"
-    save.assert_called_once()
 
 
 async def test_generate_assignment_plan_caps_tasks_to_requested_count():
@@ -175,9 +191,7 @@ async def test_generate_assignment_plan_caps_tasks_to_requested_count():
             ],
         )
     with patch.object(ag, "_course_context", new=AsyncMock(return_value="ctx")), \
-         patch.object(ag, "get_chat_session_history", return_value={"aichat_uuid": "s1", "message_history": []}), \
-         patch.object(ag, "generate", new=AsyncMock(return_value=_two())), \
-         patch.object(ag, "save_message_to_history"):
+         patch.object(ag, "generate", new=AsyncMock(return_value=_two())):
         plan, _ = await ag.generate_assignment_plan(
             org_id=1, course_id=2, prompt="p", model_name="m", db_session=AsyncMock(),
             num_tasks=1, allowed_task_types=["SHORT_ANSWER"],
@@ -193,9 +207,7 @@ async def test_generate_assignment_plan_clamps_num_tasks():
         return _plan()
 
     with patch.object(ag, "_course_context", new=AsyncMock(return_value="ctx")), \
-         patch.object(ag, "get_chat_session_history", return_value={"aichat_uuid": "s1", "message_history": []}), \
-         patch.object(ag, "generate", new=fake_generate), \
-         patch.object(ag, "save_message_to_history"):
+         patch.object(ag, "generate", new=fake_generate):
         await ag.generate_assignment_plan(
             org_id=1, course_id=2, prompt="p", model_name="m", db_session=AsyncMock(), num_tasks=999,
         )
@@ -257,11 +269,45 @@ async def test_generate_assignment_plan_drops_quiz_without_correct_option():
         ],
     )
     with patch.object(ag, "_course_context", new=AsyncMock(return_value="ctx")), \
-         patch.object(ag, "get_chat_session_history", return_value={"aichat_uuid": "s1", "message_history": []}), \
-         patch.object(ag, "generate", new=AsyncMock(return_value=bad_plan)), \
-         patch.object(ag, "save_message_to_history"):
+         patch.object(ag, "generate", new=AsyncMock(return_value=bad_plan)):
         plan, _ = await ag.generate_assignment_plan(
             org_id=1, course_id=2, prompt="p", model_name="m", db_session=AsyncMock(),
         )
     # The keyless QUIZ is dropped; the valid SHORT_ANSWER survives.
     assert [t.assignment_type for t in plan.tasks] == ["SHORT_ANSWER"]
+
+
+async def test_assignment_preview_reports_questions_rejected_by_validation():
+    def question(text, options):
+        return AIQuizQuestion(
+            question_text=text,
+            options=[AIQuizOption(text=answer, is_correct=right) for answer, right in options],
+        )
+
+    plan = AIAssignmentPlan(title="Draft", description="", tasks=[
+        AITask(title="Quiz", description="", assignment_type="QUIZ", quiz=AIQuizContents(questions=[
+            question("State the unit", [("m", True), ("M", False)]),
+            question(" State   the unit ", [("m", True), ("M", False)]),
+            question("Choose an answer", [("x", True), (" x ", False), ("y", False)]),
+            question("Choose a value", [(" ", True), ("1", False)]),
+            question("Find the result", [("0", False), ("1", False)]),
+        ])),
+        AITask(title="Blanks", description="", assignment_type="FORM", form=AIFormContents(questions=[
+            AIFormQuestion(question_text="Two blanks", blanks=[
+                AIFormBlank(placeholder="_", correct_answer="m"),
+                AIFormBlank(placeholder="_", correct_answer=" "),
+            ]),
+        ])),
+    ])
+    with (
+        patch.object(ag, "_course_context", new=AsyncMock(return_value="ctx")),
+        patch.object(ag, "generate", new=AsyncMock(return_value=plan)),
+    ):
+        generated, _ = await ag.generate_assignment_plan(
+            org_id=1, course_id=2, prompt="p", model_name="m", db_session=AsyncMock(), num_tasks=2,
+        )
+
+    assert [task.assignment_type for task in generated.tasks] == ["QUIZ"]
+    assert [q["questionText"] for q in generated.tasks[0].contents["questions"]] == ["State the unit"]
+    assert generated.discarded_question_count == 5
+    assert generated.requested_task_count == 2

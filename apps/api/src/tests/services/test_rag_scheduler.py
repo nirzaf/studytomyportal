@@ -36,7 +36,8 @@ def _no_task():
 
 
 @pytest.fixture
-def session(db):
+def session(db, monkeypatch):
+    monkeypatch.setenv("LEARNHOUSE_IS_AI_ENABLED", "true")
     with patch.object(pipeline, "_session", new=lambda: same_session(db)), \
          patch.object(pipeline, "generate_embeddings", new=AsyncMock(side_effect=_fake_embeddings)), \
          patch("src.core.events.database._async_session_factory", new=lambda: same_session(db)):
@@ -219,16 +220,22 @@ class TestSweep:
 
     async def test_iso_dates_compare_by_the_second(self, session, org, course, chapter, rag_dispatch):
         activity = await _page(session, org, course, chapter, 10)
-        await pipeline.run_course(course.id)
+        course_indexed_at = datetime.now() + timedelta(seconds=5)
+        activity_indexed_at = course_indexed_at + timedelta(seconds=1)
+        with patch.object(pipeline, "datetime") as clock:
+            clock.now.side_effect = [course_indexed_at, activity_indexed_at]
+            await pipeline.run_course(course.id)
         indexed = (await session.execute(select(CourseEmbedding.update_date).where(CourseEmbedding.activity_id == 10))).scalars().first()
 
         # Same moment written as isoformat(): not newer, so not stale.
         activity.update_date = indexed.replace(" ", "T")
         session.add(activity)
         await session.commit()
-        # Stamping the activity also moves its course's date; put that back so
-        # only the activity's comparison is under test.
-        await session.execute(update(Course).where(Course.id == course.id).values(update_date=indexed))
+        # Stamping the activity also moves its course's date. Restore the
+        # course's own indexed timestamp, which precedes the activity's.
+        await session.execute(
+            update(Course).where(Course.id == course.id).values(update_date=str(course_indexed_at))
+        )
         await session.commit()
         assert (await scheduler.sweep(session)).queued == 0
 

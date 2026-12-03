@@ -191,10 +191,8 @@ class TestActivityChatAuthorization:
         ) as rbac, patch.object(
             ai_service, "model_for_tier", return_value="test-model"
         ), patch.object(
-            ai_service, "structure_activity_content_by_type", return_value=[]
-        ), patch.object(
             ai_service,
-            "serialize_activity_text_to_ai_comprehensible_text",
+            "build_lesson_context",
             return_value="course context",
         ):
             (
@@ -230,10 +228,8 @@ class TestActivityChatAuthorization:
         ) as rate_limit, patch.object(
             ai_service, "reserve_ai_credit", new_callable=AsyncMock
         ) as reserve, patch.object(
-            ai_service, "structure_activity_content_by_type", return_value=[]
-        ), patch.object(
             ai_service,
-            "serialize_activity_text_to_ai_comprehensible_text",
+            "build_lesson_context",
             return_value="course context",
         ), patch.object(
             ai_service, "model_for_tier", return_value="test-model"
@@ -274,10 +270,8 @@ class TestActivityChatAuthorization:
         ), patch.object(
             ai_service, "reserve_ai_credit", new_callable=AsyncMock
         ) as reserve, patch.object(
-            ai_service, "structure_activity_content_by_type", return_value=[]
-        ), patch.object(
             ai_service,
-            "serialize_activity_text_to_ai_comprehensible_text",
+            "build_lesson_context",
             return_value="course context",
         ), patch.object(
             ai_service, "model_for_tier", return_value="test-model"
@@ -330,10 +324,8 @@ class TestActivityChatAuthorization:
         ), patch.object(
             ai_service, "refund_ai_credit"
         ) as refund, patch.object(
-            ai_service, "structure_activity_content_by_type", return_value=[]
-        ), patch.object(
             ai_service,
-            "serialize_activity_text_to_ai_comprehensible_text",
+            "build_lesson_context",
             return_value="course context",
         ), patch.object(
             ai_service, "model_for_tier", return_value="test-model"

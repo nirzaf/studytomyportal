@@ -1,5 +1,6 @@
 'use client'
 
+import { v4 as uuidv4 } from 'uuid'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
@@ -44,11 +45,19 @@ interface GeneratedTask {
   max_grade_value: number
 }
 
+type DraftTask = GeneratedTask & { saveKey: string; saveUnconfirmed?: boolean }
+
+function prepareDraftTasks(tasks: GeneratedTask[]): DraftTask[] {
+  return tasks.map(task => ({ ...clone(task), saveKey: uuidv4() }))
+}
+
 interface AIPlan {
   title?: string
   description?: string
   grading_type?: string
   tasks: GeneratedTask[]
+  requested_task_count?: number | null
+  discarded_question_count?: number
 }
 
 interface HistoryItem {
@@ -93,6 +102,7 @@ function GenerateTasksAIModal({
   const session = useLHSession() as any
   const access_token = session?.data?.tokens?.access_token
   const org = useOrg() as any
+  const orgId = org?.id
   const queryClient = useQueryClient()
 
   // Resolve the assignment's course_uuid (used to ground the generation).
@@ -120,8 +130,9 @@ function GenerateTasksAIModal({
 
   // --- Preview / editing state ---
   const [plan, setPlan] = React.useState<AIPlan | null>(null)
-  const [tasks, setTasks] = React.useState<GeneratedTask[]>([])
+  const [tasks, setTasks] = React.useState<DraftTask[]>([])
   const [isSaving, setIsSaving] = React.useState(false)
+  const hasUnconfirmedSave = tasks.some(task => task.saveUnconfirmed)
 
   // --- History state ---
   const [history, setHistory] = React.useState<HistoryItem[]>([])
@@ -172,10 +183,15 @@ function GenerateTasksAIModal({
       if (res.success && res.data?.plan) {
         setSessionUuid(res.data.session_uuid)
         setPlan(res.data.plan)
-        setTasks(clone(res.data.plan.tasks ?? []))
+        setTasks(prepareDraftTasks(res.data.plan.tasks ?? []))
         toast.success(
           refine ? t('dashboard.assignments.editor.generate_ai_modal.refined') : t('dashboard.assignments.editor.generate_ai_modal.generated', { count: res.data.plan.tasks?.length ?? 0 })
         )
+      } else if (refine && res.status === 404 && res.data?.detail === 'Session not found') {
+        setSessionUuid(undefined)
+        toast.error(t('ai.quiz_generator.refinement_unavailable'))
+      } else if (res.status === 409 && typeof res.data?.detail === 'string') {
+        toast.error(res.data.detail)
       } else {
         toast.error(t('dashboard.assignments.editor.generate_ai_modal.generation_failed'))
       }
@@ -186,28 +202,11 @@ function GenerateTasksAIModal({
     }
   }
 
-  async function loadHistory() {
-    if (!org?.id) return
-    setIsLoadingHistory(true)
-    try {
-      const res = await fetchAIAssignmentHistory(org.id, access_token)
-      if (res.success && Array.isArray(res.data)) {
-        setHistory(res.data as HistoryItem[])
-      } else {
-        setHistory([])
-      }
-    } catch {
-      setHistory([])
-    } finally {
-      setIsLoadingHistory(false)
-    }
-  }
-
   function loadFromHistory(item: HistoryItem) {
     setPrompt(item.prompt || '')
     setSessionUuid(item.session_uuid)
     setPlan(item.plan)
-    setTasks(clone(item.plan?.tasks ?? []))
+    setTasks(prepareDraftTasks(item.plan?.tasks ?? []))
     setTab('generate')
     toast.success(t('dashboard.assignments.editor.generate_ai_modal.loaded_previous'))
   }
@@ -223,9 +222,24 @@ function GenerateTasksAIModal({
   }
 
   React.useEffect(() => {
-    if (tab === 'history') loadHistory()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab])
+    if (tab !== 'history' || !orgId || !course_uuid || !access_token) return
+    let active = true
+
+    async function loadHistory(courseUuid: string) {
+      setIsLoadingHistory(true)
+      try {
+        const res = await fetchAIAssignmentHistory(orgId, access_token, 30, courseUuid)
+        if (active) setHistory(res.success && Array.isArray(res.data) ? res.data : [])
+      } catch {
+        if (active) setHistory([])
+      } finally {
+        if (active) setIsLoadingHistory(false)
+      }
+    }
+
+    void loadHistory(course_uuid)
+    return () => { active = false }
+  }, [tab, orgId, course_uuid, access_token])
 
   // --- Task editing helpers ---
   const updateTask = (index: number, patch: Partial<GeneratedTask>) => {
@@ -248,15 +262,9 @@ function GenerateTasksAIModal({
   }
 
   async function saveAll() {
-    if (tasks.length === 0) return
+    if (isSaving || isGenerating || tasks.length === 0) return
     setIsSaving(true)
-    let saved = 0
-    let failed = 0
-    // Tasks that didn't persist this round. On a partial failure we keep only
-    // these in the preview, so pressing Save again retries just the failures
-    // instead of re-posting the ones that already succeeded (which duplicated
-    // them).
-    const remaining: typeof tasks = []
+    const remaining: DraftTask[] = []
     try {
       for (const task of tasks) {
         const body = {
@@ -268,34 +276,31 @@ function GenerateTasksAIModal({
           contents: task.contents ?? {},
           max_grade_value: task.max_grade_value ?? 100,
         }
-        // createAssignmentTask returns { success: false } on non-200 (it does not throw).
-        const res = await createAssignmentTask(body, assignment_uuid, access_token)
-        if (res?.success === false) {
-          failed += 1
-          remaining.push(task)
-        } else {
-          saved += 1
+        try {
+          const res = await createAssignmentTask(body, assignment_uuid, access_token, task.saveKey)
+          if (!res.success) {
+            remaining.push({
+              ...task,
+              saveUnconfirmed: task.saveUnconfirmed || res.status >= 500 || res.status === 409,
+            })
+          }
+        } catch {
+          remaining.push({ ...task, saveUnconfirmed: true })
         }
       }
-      // Refresh the task list the editor page renders (react-query key used by
-      // AssignmentProvider / Tasks list).
-      queryClient.invalidateQueries({ queryKey: queryKeys.assignments.tasks(assignment_uuid) })
-      queryClient.invalidateQueries({ queryKey: queryKeys.assignments.detail(assignment_uuid) })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.assignments.tasks(assignment_uuid) })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.assignments.detail(assignment_uuid) })
+
+      const saved = tasks.length - remaining.length
       if (saved > 0) {
         toast.success(t('dashboard.assignments.editor.generate_ai_modal.added_count', { count: saved }))
       }
-      if (failed > 0) {
-        toast.error(t('dashboard.assignments.editor.generate_ai_modal.save_failed_count', { count: failed }))
-      }
-      // Only close when everything saved; otherwise keep ONLY the failed tasks
-      // in the preview so a retry re-posts just those, never the saved ones.
-      if (failed === 0) {
-        closeModal(false)
-      } else {
+      if (remaining.length > 0) {
         setTasks(remaining)
+        toast.error(t('dashboard.assignments.editor.generate_ai_modal.save_failed_count', { count: remaining.length }))
+      } else {
+        closeModal(false)
       }
-    } catch {
-      toast.error(t('dashboard.assignments.editor.generate_ai_modal.save_failed_some'))
     } finally {
       setIsSaving(false)
     }
@@ -321,6 +326,7 @@ function GenerateTasksAIModal({
         <button
           type="button"
           onClick={() => setTab('history')}
+          disabled={isSaving || hasUnconfirmedSave}
           className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
             tab === 'history' ? 'bg-white text-gray-900 nice-shadow' : 'text-gray-500 hover:text-gray-700'
           }`}
@@ -406,17 +412,17 @@ function GenerateTasksAIModal({
               <button
                 type="button"
                 onClick={() => runGenerate(false)}
-                disabled={isGenerating}
+                disabled={isGenerating || isSaving || hasUnconfirmedSave}
                 className="flex items-center gap-1.5 px-4 py-2 bg-gray-900 text-white text-xs font-semibold rounded-lg hover:bg-black transition-colors disabled:opacity-50"
               >
                 {isGenerating ? <CircleNotch weight="duotone" size={14} className="animate-spin" /> : <Sparkle weight="duotone" size={14} />}
                 {plan ? t('dashboard.assignments.editor.generate_ai_modal.regenerate') : t('dashboard.assignments.editor.generate_ai_modal.generate')}
               </button>
-              {plan && (
+              {plan && sessionUuid && (
                 <button
                   type="button"
                   onClick={() => runGenerate(true)}
-                  disabled={isGenerating}
+                  disabled={isGenerating || isSaving || hasUnconfirmedSave}
                   className="flex items-center gap-1.5 px-4 py-2 bg-white text-gray-700 text-xs font-semibold rounded-lg border border-gray-200 hover:border-gray-300 transition-colors disabled:opacity-50"
                   title={t('dashboard.assignments.editor.generate_ai_modal.refine_title')}
                 >
@@ -450,16 +456,41 @@ function GenerateTasksAIModal({
                 </span>
               </div>
 
+              {!!plan.requested_task_count && plan.tasks.length < plan.requested_task_count && (
+                <p role="status" className="text-xs text-amber-800">
+                  {t('dashboard.assignments.editor.generate_ai_modal.task_shortfall', {
+                    defaultValue: 'Generated {{actual}} of {{requested}} requested tasks.',
+                    actual: plan.tasks.length,
+                    requested: plan.requested_task_count,
+                  })}
+                </p>
+              )}
+              {!!plan.discarded_question_count && (
+                <p role="status" className="text-xs text-amber-800">
+                  {t('dashboard.assignments.editor.generate_ai_modal.discarded_questions', {
+                    defaultValue: 'Questions removed during validation: {{count}}.',
+                    count: plan.discarded_question_count,
+                  })}
+                </p>
+              )}
+
               {tasks.map((task, index) => (
-                <TaskPreviewCard
-                  key={index}
-                  task={task}
-                  index={index}
-                  onUpdateTask={updateTask}
-                  onUpdateContents={updateContents}
-                  onRemove={removeTask}
-                />
+                <fieldset key={task.saveKey} disabled={isSaving || task.saveUnconfirmed}>
+                  <TaskPreviewCard
+                    task={task}
+                    index={index}
+                    onUpdateTask={updateTask}
+                    onUpdateContents={updateContents}
+                    onRemove={removeTask}
+                  />
+                </fieldset>
               ))}
+
+              {hasUnconfirmedSave && (
+                <p role="status" className="text-xs text-amber-800">
+                  {t('dashboard.assignments.editor.generate_ai_modal.save_unconfirmed')}
+                </p>
+              )}
 
               {tasks.length === 0 && (
                 <div className="rounded-lg border border-dashed border-gray-200 bg-gray-50/50 px-4 py-8 text-center text-xs text-gray-400">
@@ -471,6 +502,7 @@ function GenerateTasksAIModal({
                 <button
                   type="button"
                   onClick={() => closeModal(false)}
+                  disabled={isSaving}
                   className="px-4 py-2 text-xs font-semibold text-gray-600 rounded-lg hover:bg-gray-100 transition-colors"
                 >
                   {t('common.cancel')}
@@ -478,7 +510,7 @@ function GenerateTasksAIModal({
                 <button
                   type="button"
                   onClick={saveAll}
-                  disabled={isSaving || tasks.length === 0}
+                  disabled={isSaving || isGenerating || tasks.length === 0}
                   className="flex items-center gap-1.5 px-4 py-2 bg-gray-900 text-white text-xs font-semibold rounded-lg hover:bg-black transition-colors disabled:opacity-50"
                 >
                   {isSaving ? <CircleNotch weight="duotone" size={14} className="animate-spin" /> : <Plus weight="duotone" size={14} />}

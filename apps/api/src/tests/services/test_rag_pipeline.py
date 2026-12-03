@@ -1,12 +1,15 @@
 """The indexing pipeline: ref -> segments -> chunks -> embeddings -> rows."""
 
+from contextlib import asynccontextmanager
 from unittest.mock import AsyncMock, patch
 
 import pytest
 from sqlmodel import select
 
 from src.db.course_embeddings import CourseEmbedding
+from src.db.courses.activities import Activity
 from src.db.organization_config import OrganizationConfig
+from src.services.ai.lesson_context import indexed_activity_media
 from src.services.ai.rag import pipeline, store
 from src.services.ai.rag.media import Media
 from src.services.ai.rag.types import ContentRef
@@ -33,7 +36,8 @@ def embed():
 
 
 @pytest.fixture
-def session(db):
+def session(db, monkeypatch):
+    monkeypatch.setenv("LEARNHOUSE_IS_AI_ENABLED", "true")
     with patch.object(pipeline, "_session", new=lambda: same_session(db)):
         yield db
 
@@ -81,7 +85,7 @@ class TestRun:
         session.add(activity)
         await session.commit()
         await pipeline.run(ContentRef.activity(11))
-        assert embed.await_count == 1
+        embed.assert_awaited_once_with(["Activity: New name"])
 
         # Nothing changed at all: no embedding call, rows untouched.
         embed.reset_mock()
@@ -89,6 +93,22 @@ class TestRun:
         await pipeline.run(ContentRef.activity(11))
         embed.assert_not_awaited()
         assert [r.id for r in await _rows(session, activity_id=11)] == before
+
+    async def test_repeated_text_only_embeds_once_per_batch(self, session, embed, org, course, chapter):
+        await _page_activity(session, org, course, chapter, 52, "Repeated definition", name="Repeated definition")
+        with patch.object(pipeline, "_chunks", wraps=lambda extraction: [
+            (segment.text, index, segment)
+            for segment in extraction.segments
+            for index in range(2)
+        ]):
+            assert await pipeline.run(ContentRef.activity(52)) == 4
+
+        embed.assert_awaited_once_with(["Activity: Repeated definition", "Repeated definition"])
+        rows = await _rows(session, activity_id=52)
+        assert [(row.chunk_text, row.chunk_index) for row in rows] == [
+            ("Activity: Repeated definition", 0), ("Activity: Repeated definition", 1),
+            ("Repeated definition", 0), ("Repeated definition", 1),
+        ]
 
     async def test_hash_match_still_refreshes_copied_names(self, session, embed, org, course, chapter):
         await _page_activity(session, org, course, chapter, 12, "Text")
@@ -145,6 +165,37 @@ class TestRun:
 
         assert [r.id for r in await _rows(session, activity_id=13)] == untouched
         assert "Second, edited" in [r.chunk_text for r in await _rows(session, activity_id=14)]
+
+    async def test_provider_wait_releases_session_and_discards_a_changed_source(
+        self, session, embed, org, course, chapter, monkeypatch,
+    ):
+        activity = await _page_activity(session, org, course, chapter, 53, "Last indexed lesson")
+        ref = ContentRef.activity(53)
+        await pipeline.run(ref)
+        previous = [row.chunk_text for row in await _rows(session, activity_id=53)]
+        activity.content = _page("Queued lesson edit")
+        await session.commit()
+        active_sessions = 0
+
+        @asynccontextmanager
+        async def tracked_session():
+            nonlocal active_sessions
+            active_sessions += 1
+            try:
+                yield session
+            finally:
+                active_sessions -= 1
+
+        async def provider(texts):
+            assert active_sessions == 0
+            activity.content = _page("Newer lesson edit")
+            await session.commit()
+            return await _fake_embeddings(texts)
+
+        monkeypatch.setattr(pipeline, "_session", tracked_session)
+        embed.side_effect = provider
+        assert await pipeline.run(ref) == 0
+        assert [row.chunk_text for row in await _rows(session, activity_id=53)] == previous
 
     async def test_embedding_failure_keeps_previous_rows(self, session, embed, org, course, chapter):
         activity = await _page_activity(session, org, course, chapter, 15, "Before")
@@ -234,6 +285,9 @@ class TestTranscriptionStage:
         assert count == 2
         video = next(r for r in rows if r.source_type == "video")
         assert (video.chunk_text, video.locator) == ("Hello class", {"start": 1.0})
+
+        activity = await session.get(Activity, 20)
+        assert await indexed_activity_media(activity, session) == "[Video at 0:01]\nHello class"
 
     async def test_failed_transcription_does_not_loop(self, session, embed, org, course, chapter):
         await self._video(session, org, course, chapter)

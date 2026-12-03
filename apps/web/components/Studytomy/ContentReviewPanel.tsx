@@ -2,6 +2,7 @@
 
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ExamPaperDetails } from '@components/Studytomy/ExamPaperBuilder'
 import {
   CourseReviewError,
   type CourseReleaseReceipt,
@@ -33,6 +34,7 @@ export default function ContentReviewPanel({ client, initial }: {
   const attempt = useRef<{ body: string; id: string } | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const uploadAttempt = useRef<{ revision: string; purpose: string; file: File; id: string } | null>(null)
+  const reviewBlocked = candidate.grounding_review_required || candidate.media_review_blocked || candidate.exam_review_blocked
 
   useEffect(() => () => {
     active.current?.abort()
@@ -57,6 +59,10 @@ export default function ContentReviewPanel({ client, initial }: {
         const code = failure instanceof CourseReviewError ? failure.code : undefined
         if (code === 'RELEASE_MEDIA_UNSUPPORTED') {
           setError(t('contentReview.unsupportedMedia', 'This release cannot retain one or more lesson formats or media dependencies. Keep this version in draft and review the affected lessons.'))
+        } else if (code === 'CURRICULUM_NOT_EFFECTIVE' || code === 'CURRICULUM_EFFECTIVE_DATES_INVALID') {
+          setError('The reviewed syllabus is outside its effective dates. Check the curriculum edition before recording this release.')
+        } else if (code === 'RELEASE_RUBRIC_INVALID') {
+          setError('The approved rubric changed or its marks do not match the task. Check the assessment and reload the candidate.')
         } else if (code === 'STALE_VERSION' || code === 'GROUNDED_SOURCE_REVIEW_REQUIRED' || code === 'CURRENT_COURSE_REVIEW_REQUIRED') {
           setError(t('contentReview.stale', 'The candidate changed. Reload it before making a decision.'))
         } else {
@@ -139,7 +145,7 @@ export default function ContentReviewPanel({ client, initial }: {
     const button = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
     const decision = button?.value
     if (decision !== 'approved' && decision !== 'changes_requested') return
-    if (decision === 'approved' && (candidate.grounding_review_required || candidate.media_review_blocked)) return
+    if (decision === 'approved' && reviewBlocked) return
     const body = {
       revision_sha256: candidate.revision_sha256,
       rights_evidence_uuid: rights,
@@ -169,6 +175,10 @@ export default function ContentReviewPanel({ client, initial }: {
         current_review: latest.revision_sha256 === current.revision_sha256 ? latest.current_review : null,
         grounding_review_required: latest.grounding_review_required,
         media_review_blocked: latest.media_review_blocked,
+        exam_review_blocked: latest.exam_review_blocked,
+        exam_papers: latest.revision_sha256 === current.revision_sha256 ? latest.exam_papers : undefined,
+        rubric_binding: latest.revision_sha256 === current.revision_sha256 ? latest.rubric_binding : undefined,
+        syllabus_citations: latest.revision_sha256 === current.revision_sha256 ? latest.syllabus_citations : undefined,
       }))
       setRelease(null)
       setStatus(t('contentReview.saved', 'Review decision recorded.'))
@@ -191,7 +201,7 @@ export default function ContentReviewPanel({ client, initial }: {
 
   const review = candidate.current_review
   const canRecordRelease = review?.decision === 'approved' && review.revision_sha256 === candidate.revision_sha256
-    && !candidate.grounding_review_required && !candidate.media_review_blocked
+    && !reviewBlocked
 
   function recordRelease() {
     if (!canRecordRelease || !review) return
@@ -220,6 +230,33 @@ export default function ContentReviewPanel({ client, initial }: {
       {candidate.media_review_blocked && <p role="status" className="text-sm text-gray-800">
         {t('contentReview.unsupportedMedia', 'This release cannot retain one or more lesson formats or media dependencies. Keep this version in draft and review the affected lessons.')}
       </p>}
+      {candidate.exam_review_blocked && <p role="status" className="text-sm text-gray-800">
+        The exam paper needs current source approval, an approved schedule, and a matching paper draft. Resolve the affected draft and reload the candidate.
+      </p>}
+      {!!candidate.exam_papers?.length && <section className="space-y-3" aria-label="Exam papers for review">
+        <h3 className="font-semibold">Exam papers for review</h3>
+        {candidate.exam_papers.map(paper => <ExamPaperDetails key={paper.digest} paper={paper} />)}
+      </section>}
+      {!!candidate.syllabus_citations?.length && <section className="space-y-3" aria-labelledby="review-syllabus-evidence">
+        <h3 id="review-syllabus-evidence" className="font-semibold">Syllabus evidence in this release</h3>
+        {candidate.syllabus_citations.map(citation => <details key={citation.mapping_uuid} className="rounded-md border p-3 text-sm">
+          <summary className="cursor-pointer font-medium">
+            {citation.concept_title} · {citation.title} · PDF {citation.page_start === citation.page_end
+              ? `page ${citation.page_start}` : `pages ${citation.page_start}–${citation.page_end}`}
+          </summary>
+          <p className="mt-2 text-gray-700">{citation.evidence_kind === 'official' ? 'Official syllabus evidence' : 'Supplementary evidence'} · {citation.publisher} · {citation.syllabus_edition}</p>
+          <blockquote className="mt-2 whitespace-pre-wrap border-s-2 ps-3">{citation.evidence_quote}</blockquote>
+        </details>)}
+      </section>}
+      {!!candidate.rubric_binding?.tasks.length && <section className="space-y-3" aria-label="Approved marking rubrics">
+        <h3 className="font-semibold">Approved marking rubrics</h3>
+        {candidate.rubric_binding.tasks.map(task => <article key={task.task_uuid} className="space-y-2 rounded-md border p-3 text-sm">
+          <h4 className="font-medium">{task.title}</h4>
+          <ul className="list-disc ps-5">
+            {task.criteria.map(criterion => <li key={criterion.key}>{criterion.label} · {criterion.maximum_points} points</li>)}
+          </ul>
+        </article>)}
+      </section>}
       {candidate.current_review && <p className="text-sm font-medium text-gray-800">
         {candidate.current_review.decision === 'approved'
           ? t('contentReview.approvalRecorded', 'Approval recorded for this candidate.')
@@ -299,7 +336,7 @@ export default function ContentReviewPanel({ client, initial }: {
             {t('contentReview.requestChanges', 'Request changes')}
           </button>
           <button className={control} type="submit" value="approved"
-            disabled={busy || !rights || !accessibility || !accessible || !assessment || candidate.grounding_review_required || candidate.media_review_blocked}>
+            disabled={busy || !rights || !accessibility || !accessible || !assessment || reviewBlocked}>
             {t('contentReview.approve', 'Record approval')}
           </button>
         </div>

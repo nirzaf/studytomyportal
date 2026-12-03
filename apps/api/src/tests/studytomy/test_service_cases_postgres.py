@@ -1090,7 +1090,7 @@ async def test_report_routing_enforces_persisted_approval_and_exact_case_grant(p
             workspace_path = f"/api/v1/studytomy/orgs/{org.org_uuid}/me/staff-workspaces"
             unassigned_workspaces = await client.get(workspace_path)
             assert unassigned_workspaces.status_code == 200
-            assert unassigned_workspaces.json() == ["cases"]
+            assert unassigned_workspaces.json() == ["cases", "policy-decisions"]
             monkeypatch.setattr(auth, "get_authenticated_user", authenticate_reporter)
             assert (await client.get(workspace_path)).json() == []
             monkeypatch.setattr(auth, "get_authenticated_user", authenticate_other_member)

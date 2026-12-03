@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Callable, Optional
 
 from sqlmodel import select
 
 from src.db.courses.activities import Activity, ActivityTypeEnum
 from src.db.courses.blocks import Block, BlockTypeEnum
+from src.services.courses.activities.chart_data import chart_text
 from src.services.courses.activities.dynamic_content import strip_dynamic_content
+from src.services.ai.rag.media_revision import block_media_revision
 from src.services.ai.rag.media import Media, status_of, transcript_segments
 from src.services.ai.rag.sources import SourceContext, source
 from src.services.ai.rag.formats import (
@@ -72,11 +75,15 @@ def _block_file_key(block: Block, ctx: SourceContext) -> Optional[str]:
 async def _block_segments(block: Block, activity: Activity, ctx: SourceContext) -> list[Segment]:
     content = block.content or {}
     label = content.get("file_name") or ""
+    revision = block_media_revision(block, activity.activity_uuid)
 
     if block.block_type == BlockTypeEnum.BLOCK_DOCUMENT_PDF:
         key = _block_file_key(block, ctx)
         return [
-            Segment(text=text, source_type=SourceType.PDF_BLOCK, block_uuid=block.block_uuid, locator={"page": page})
+            Segment(
+                text=text, source_type=SourceType.PDF_BLOCK, block_uuid=block.block_uuid,
+                locator={"page": page}, media_revision=revision,
+            )
             for page, text in (await read_pdf_pages(key) if key else [])
         ]
 
@@ -91,7 +98,10 @@ async def _block_segments(block: Block, activity: Activity, ctx: SourceContext) 
         if key:
             media = Media(org_id=activity.org_id, owner="block", owner_id=block.id, source_key=key,
                           status=status_of(content))
-            segments += await transcript_segments(ctx, media, source_type, block.block_uuid)
+            segments.extend(
+                replace(segment, media_revision=revision)
+                for segment in await transcript_segments(ctx, media, source_type, block.block_uuid)
+            )
         return segments
 
     if block.block_type == BlockTypeEnum.BLOCK_IMAGE:
@@ -176,6 +186,10 @@ def _collect_inline_text(node: dict) -> str:
             texts.append(text if isinstance(text, str) else "")
         elif child.get("type") == "hardBreak":
             texts.append("\n")
+        elif child.get("type") == "inlineMath":
+            latex = _str(_attrs(child).get("latex"))
+            if latex:
+                texts.append(rf"\({latex}\)")
         else:
             texts.append(_collect_inline_text(child))
     return "".join(texts)
@@ -218,6 +232,40 @@ def _list_item(node, parts):
             _walk_prosemirror_node(child, parts)
     if texts:
         parts.append("- " + " ".join(texts))
+
+
+def _comparison(node, parts):
+    attrs = _attrs(node)
+    for key in ("before", "after"):
+        image = attrs.get(key)
+        if isinstance(image, dict):
+            label = _str(image.get("label"))[:120]
+            alt = _str(image.get("alt"))[:500]
+            _append(parts, label)
+            if alt != label:
+                _append(parts, alt)
+
+
+def _gallery(node, parts):
+    images = _attrs(node).get("images")
+    if not isinstance(images, list):
+        return
+    for image in images[:40]:
+        if not isinstance(image, dict):
+            continue
+        alt = _str(image.get("alt"))[:500]
+        caption = _str(image.get("caption"))[:300]
+        _append(parts, alt)
+        if caption != alt:
+            _append(parts, caption)
+
+
+def _titled_container(node, parts):
+    summary = _attrs(node).get("title" if node.get("type") == "tabItem" else "summary")
+    if isinstance(summary, str):
+        _append(parts, summary)
+    for child in _child_nodes(node):
+        _walk_prosemirror_node(child, parts)
 
 
 def _blockquote(node, parts):
@@ -283,6 +331,10 @@ def _scenarios(node, parts):
     _append(parts, join(lines))
 
 
+def _chart(node, parts):
+    _append(parts, chart_text(_attrs(node)))
+
+
 def _math(node, parts):
     equation = _str(_attrs(node).get("math_equation"))
     if equation:
@@ -330,6 +382,10 @@ _NODE_HANDLERS: dict[str, Callable[[dict, list[str]], None]] = {
     "orderedList": _list,
     "listItem": _list_item,
     "blockquote": _blockquote,
+    "gallery": _gallery,
+    "imageCompare": _comparison,
+    "toggleBlock": _titled_container,
+    "tabItem": _titled_container,
     "codeBlock": _code_block,
     "calloutInfo": _callout,
     "calloutWarning": _callout,
@@ -341,6 +397,7 @@ _NODE_HANDLERS: dict[str, Callable[[dict, list[str]], None]] = {
     "flipcard": _flipcard,
     "scenarios": _scenarios,
     "blockMathEquation": _math,
+    "chart": _chart,
     "blockCode": _code_playground,
     "blockWebPreview": _web_preview,
     "blockLibrary": _library,

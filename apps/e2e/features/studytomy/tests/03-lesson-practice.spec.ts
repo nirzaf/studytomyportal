@@ -113,7 +113,6 @@ test('lesson practice preserves a draft, recovers saved feedback, and falls back
   await page.goto(new URL(path, BASE_URL).href, { waitUntil: 'domcontentloaded', timeout: 180_000 })
   const ask = page.getByText('Ask AI', { exact: true }).first()
   await expect(ask).toBeVisible({ timeout: 60_000 })
-  await ask.click()
   const practice = page.getByRole('region', { name: 'Lesson visuals and practice' })
   const start = practice.getByRole('button', { name: 'Practise this' })
   await expect(start).toBeVisible()
@@ -145,15 +144,13 @@ test('lesson practice preserves a draft, recovers saved feedback, and falls back
   expect(actionCalls).toBe(3)
 
   await page.reload({ waitUntil: 'domcontentloaded', timeout: 90_000 })
-  await expect(ask).toBeVisible({ timeout: 60_000 })
-  await ask.click()
   await expect(practice.getByText('Practice answer saved.')).toBeVisible()
   expect(generationCalls).toBe(2)
   quotaDenied = true
   await start.click()
   await expect(practice.getByText(/a new visual is unavailable/i)).toBeVisible()
   await expect(practice.getByText('Practice answer saved.')).toBeVisible()
-  await expect(page.getByRole('textbox', { name: 'Ask AI About this Lecture' })).toBeVisible()
+  await expect(ask).toBeVisible()
   policyDenied = true
   const priorReads = availabilityReads
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))

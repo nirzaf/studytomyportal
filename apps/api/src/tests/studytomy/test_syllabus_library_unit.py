@@ -13,6 +13,7 @@ from src.services.studytomy.syllabus_library import (
     SyllabusSourceUpload,
     SyllabusSourceReview,
     _GeneratedAnswer,
+    _activity_syllabus_page_image,
     _classify_source_coverage,
     _claim_is_supported,
     _claim_answers_question,
@@ -27,6 +28,7 @@ from src.services.studytomy.syllabus_library import (
     _normalize_topic_query,
     _query_terms,
     _topic_alias_terms,
+    _topic_alias_phrases,
     _query_identifiers,
     _query_matches_concept,
     _query_phrases,
@@ -36,6 +38,27 @@ from src.services.studytomy.syllabus_library import (
     _validate_generated_claims,
 )
 from src.tests.services.rag_helpers import make_pdf
+
+
+def test_activity_syllabus_image_uses_original_from_the_page_with_the_quote():
+    quote = "A triangle has three straight sides."
+    revision = SimpleNamespace(uuid="curriculum_fixture")
+    version = SimpleNamespace(
+        package_fingerprint="fixture",
+        extracted_pages=[
+            {"page": 1, "text": "An introduction to polygons.", "status": "native_text", "figure_ids": ["page-1"]},
+            {"page": 2, "text": quote, "status": "reviewed_text", "figure_ids": ["crop", "page-2"]},
+        ],
+        package_metadata={"figures": [
+            {"id": "page-1", "kind": "page_evidence"},
+            {"id": "crop", "kind": "diagram"},
+            {"id": "page-2", "kind": "page_evidence"},
+        ]},
+    )
+    image = _activity_syllabus_page_image(1, 2, quote, version, revision)
+    assert image.model_dump() == {"page": 2, "figure_id": "page-2", "curriculum_uuid": revision.uuid}
+    version.extracted_pages[1]["status"] = "restricted"
+    assert _activity_syllabus_page_image(1, 2, quote, version, revision) is None
 
 
 _PDF_COVER = "Synthetic Grade 12 Chemistry reference"
@@ -164,6 +187,40 @@ def test_natural_language_lexical_search_keeps_topic_aliases_codes_and_phrases()
     assert "iso" in _topic_search_terms("CHEM-ISO")
     assert _query_identifiers("What is H2O?") == ["H2O"]
     assert "atomic number" in _query_phrases("What is atomic number?")
+
+
+@pytest.mark.parametrize(("question", "expected"), [
+    ("Why does a pencil seem broken in a glass of water?", {"refraction"}),
+    ("Which quantity is conserved in an isolated collision?", {"momentum"}),
+    ("How much water fits in a glass with a straw?", set()),
+    ("Why was the road isolated after a collision?", set()),
+])
+def test_science_aliases_require_concept_specific_context(question, expected):
+    assert _topic_alias_terms(question) == expected
+    assert expected <= set(_topic_search_terms(_normalize_topic_query(question)))
+
+
+@pytest.mark.parametrize(("query", "phrase", "correct", "unrelated"), [
+    (
+        "How can I add fractions with unlike denominators?",
+        ("common", "denominator"),
+        "Use a common denominator before adding fractions.",
+        "The denominator is printed below the line.",
+    ),
+    (
+        "How can I rewrite fractions and retain the same amount?",
+        ("equivalent", "fraction"),
+        "Equivalent fractions represent the same part of a whole.",
+        "Fractions and equivalent decimals appear in the table.",
+    ),
+])
+def test_fraction_aliases_accept_the_full_topic_phrase(query, phrase, correct, unrelated):
+    aliases = _topic_alias_phrases(query)
+    assert aliases == (phrase,)
+    terms = _query_terms(_normalize_topic_query(query))
+    frequencies = {term: 5 for term in terms}
+    assert _lexical_match_score(terms, [], correct, frequencies, 5, alias_phrases=aliases) == 1.0
+    assert _lexical_match_score(terms, [], unrelated, frequencies, 5, alias_phrases=aliases) is None
 
 
 def test_keyword_retrieval_rejects_passages_that_match_only_one_part_of_a_question():
@@ -323,6 +380,16 @@ def test_supported_claim_must_answer_the_question_as_well_as_quote_the_source():
     })
     with pytest.raises(ValueError, match="question and cited PDF passage"):
         _validate_generated_claims(proposal, [candidate], "Why do metals conduct electricity?")
+
+
+def test_triangle_area_answer_requires_geometry_specific_evidence():
+    question = "How can I calculate the area of a triangle?"
+    assert _claim_answers_question(
+        "The area of a triangle equals half its base times its perpendicular height.", question,
+    )
+    assert not _claim_answers_question(
+        "Measure the altitude at right angles to the base of the parallelogram.", question,
+    )
 
 
 def test_zero_claims_and_conservative_semantic_evidence_threshold():
@@ -593,3 +660,50 @@ async def test_syllabus_ai_requires_exact_policy_and_available_allowance(monkeyp
         consume.assert_called_once_with(7, 12, 3)
     else:
         consume.assert_not_called()
+
+
+async def test_embedding_batch_reuses_current_space_and_deduplicates_new_text(monkeypatch):
+    from unittest.mock import AsyncMock
+
+    from src.services.studytomy import syllabus_library as library
+
+    existing = [1.0] + [0.0] * 767
+    new = [0.0, 1.0] + [0.0] * 766
+    provider = AsyncMock(return_value=[new])
+    monkeypatch.setattr(library, "generate_embeddings", provider)
+    monkeypatch.setattr(library, "embedding_provenance", lambda: ("space", {"dimensions": 768}))
+    chunks = [(1, 0, "unchanged"), (2, 0, "new"), (3, 0, "new")]
+    space, result = await library._embedding_batch(chunks, reuse=("space", {"unchanged": existing}))
+    provider.assert_awaited_once_with(["new"])
+    assert space == "space" and result == [existing, new, new]
+
+
+async def test_cancelled_pdf_write_settles_before_storage_cleanup(monkeypatch):
+    import asyncio
+    from threading import Event
+
+    from src.services.studytomy import syllabus_library as library
+
+    loop = asyncio.get_running_loop()
+    started = asyncio.Event()
+    finish = Event()
+    written = Event()
+
+    def write_file(_reference, _data):
+        loop.call_soon_threadsafe(started.set)
+        assert finish.wait(timeout=5)
+        written.set()
+        return True
+
+    monkeypatch.setattr(library, "write_file_content", write_file)
+    task = asyncio.create_task(library._write_syllabus_pdf("private-test.pdf", b"synthetic"))
+    try:
+        await asyncio.wait_for(started.wait(), timeout=5)
+        task.cancel()
+        await asyncio.sleep(0)
+        assert not task.done()
+    finally:
+        finish.set()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+    assert written.is_set()

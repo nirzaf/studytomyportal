@@ -59,6 +59,8 @@ _SAFE_STATE_KEYS = frozenset(
         "scope_codes",
         "valid_from",
         "source_mapping_id",
+        "package_candidate_id",
+        "package_fingerprint",
         "source_snapshot_digest",
         "grading_contract_event_uuid",
         "completion_event_uuid",
@@ -69,6 +71,8 @@ _SAFE_STATE_KEYS = frozenset(
         "mastery_policy_uuid",
         "mastery_policy_digest",
         "score_points",
+        "rubric_mark_cutoff",
+        "rubric_points",
         "maximum_points",
         "evaluator_version",
         "passing_threshold",
@@ -119,7 +123,13 @@ def _safe_state(state: Optional[dict[str, Any]]) -> Optional[dict[str, Any]]:
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="Business-event state contains an unapproved or sensitive field",
             )
-        if key == "assessment_result_event_uuids":
+        if key == "package_candidate_id":
+            if not isinstance(value, str) or re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,79}", value) is None:
+                raise HTTPException(422, "Syllabus mapping evidence requires a bounded candidate identifier")
+        elif key == "package_fingerprint":
+            if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None:
+                raise HTTPException(422, "Syllabus mapping evidence requires a valid package fingerprint")
+        elif key == "assessment_result_event_uuids":
             if (
                 not isinstance(value, list)
                 or len(value) > 50
@@ -130,6 +140,14 @@ def _safe_state(state: Optional[dict[str, Any]]) -> Optional[dict[str, Any]]:
                 )
             ):
                 raise HTTPException(422, "Award evidence must reference bounded event identifiers")
+        elif key == "rubric_mark_cutoff":
+            if type(value) is not int or value <= 0:
+                raise HTTPException(422, "Rubric publication requires a valid mark cutoff.")
+        elif key == "rubric_points":
+            if not isinstance(value, list) or not 1 <= len(value) <= 20 or any(
+                type(points) is not int or not 0 <= points <= 10_000 for points in value
+            ):
+                raise HTTPException(422, "Rubric evidence requires bounded whole-number scores.")
         elif key in _SAFE_STATE_LIST_KEYS:
             if (
                 not isinstance(value, list)
