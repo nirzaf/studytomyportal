@@ -25,7 +25,7 @@ Both reviewed upstream branches declare AGPL-3.0. Feature and edition compatibil
 | Public access | [#1358](https://github.com/learnhouse/learnhouse/pull/1358) `ec9ebed5ac6b` | **Partial**. The native reader and course retrieval check chapter drip access. The public activity sitemap and lesson search metadata share the anonymous course projection, including publication, chapter release, locks and paid-access markers. Course metadata bypasses Redis caching when drip is active. The upstream SEO Markdown service has no direct equivalent in the target. |
 | Translation split | [#1374](https://github.com/learnhouse/learnhouse/pull/1374) `b10d1f2243f3` | **Implemented locally for dashboard-only groups**. Scoped resources reduce shared first-load JavaScript; shared labels and English fallback behavior are verified. |
 | Bundle checks | [#1376](https://github.com/learnhouse/learnhouse/pull/1376) `e72aba03ce05` | **Implemented locally**. Web CI checks ten first-load route budgets generated from the Studytomy production baseline. Hosted execution remains unverified. |
-| Dashboard | [#1359](https://github.com/learnhouse/learnhouse/pull/1359) `a300eb2dd39c` | **Partial**. Recent Members, organisation users and organisation roles reuse existing built-in role labels keyed by role UUID. Custom names and permission checks retain existing behavior. Other layout changes still require route-level verification. |
+| Dashboard | [#1359](https://github.com/learnhouse/learnhouse/pull/1359) `a300eb2dd39c` | **Partial**. Recent Members, organisation users and organisation roles reuse existing built-in role labels keyed by role UUID. Custom names and permission checks retain existing behavior. The assignment quiz editor aligns answer rows and has a keyboard-focusable Add answer button. Other layout changes still require route-level verification. |
 | Cache invalidation | [#1377](https://github.com/learnhouse/learnhouse/pull/1377) `2efb2da3efb6` | **Unverified** topology benefit. Upstream changes dependencies and cache handler configuration. Establish a multi-instance deployment requirement first. |
 | Type tooling | [#1375](https://github.com/learnhouse/learnhouse/pull/1375) `dbe8b6b7d866` | **Unverified** under the existing Next.js and lockfile. Evaluate separately from functional changes. |
 | Peer review | [#1325](https://github.com/learnhouse/learnhouse/pull/1325) `59309c56d82b` | **Missing**, approval-gated. Adds migration, role-sensitive API, rubric and learner UI. Await safeguarding, moderation and educator oversight decisions. |
@@ -476,3 +476,12 @@ Recent Members, organisation member filters and role selectors, and organisation
 Five focused tests passed against the English locale, covering all four built-in roles and the custom and legacy name fallback. Scoped lint retained one pre-existing memoization warning and reported no errors.
 
 The full web suite passed 847 tests. The production build and ten route budgets passed. The dashboard home bundle increased from 823.01 to 823.13 KiB gzip, below its 863 KiB budget. This display-only change requires no migration or configuration update.
+
+
+### Assignment quiz answer controls
+
+The teacher's Add answer button sits beneath the answer rows so all rows have the same width. It uses native button semantics and is available to repair an existing question with no options. The existing five-option limit is enforced in the state update as well as the button. The change preserves the saved option shape and keeps the control out of learner and grading views.
+
+A mounted component regression failed on the previous editor because the button was missing. With the fix, the test verifies that a teacher can focus the button, restore an empty question and add up to five options. A sixth activation leaves the count unchanged.
+
+The editor reuses the existing quiz label and adds no locale keys. All 848 web tests passed, including translation coverage and the mounted regression. Scoped lint reported two existing hook warnings and zero errors.
