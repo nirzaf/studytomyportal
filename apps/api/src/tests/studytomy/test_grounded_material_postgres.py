@@ -219,6 +219,11 @@ async def test_upload_retains_one_private_source_version(postgres_session_factor
         }
         assert "first page" not in provider.call_args.kwargs["user_prompt"]
 
+        plural = await client.post(preview, json={**command, "topic": "Energies"})
+        assert plural.status_code == 200, plural.text
+        assert plural.json()["blocks"][0]["citation"]["page"] == 3
+        assert plural.json()["blocks"][0]["citation"]["quote"] == source_text
+
         generation_started = asyncio.Event()
 
         async def wait_for_cancellation(**kwargs):

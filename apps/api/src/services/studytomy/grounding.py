@@ -57,6 +57,7 @@ from src.services.studytomy.idempotency import (
     complete_idempotency,
 )
 from src.services.studytomy.policies import lock_organization
+from src.services.studytomy.search_terms import canonical_search_term
 
 _PDF_LIMIT = 4 * 1024 * 1024
 _PAGE_EXCERPT_LIMIT = 2000
@@ -237,7 +238,7 @@ class GroundedQuizSources(BaseModel):
 
 
 def _terms(text: str) -> set[str]:
-    return set(re.findall(r"[^\W_]{3,}", text.casefold())) - _COMMON_TERMS
+    return {canonical_search_term(term) for term in re.findall(r"[^\W_]{3,}", text)} - _COMMON_TERMS
 
 
 def _active_source_scope(course: Course, lesson: Activity, identifiers: set[str]):

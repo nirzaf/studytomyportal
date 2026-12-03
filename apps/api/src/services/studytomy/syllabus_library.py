@@ -63,6 +63,7 @@ from src.services.studytomy.consents import has_current_consent_scope
 from src.services.studytomy.learners import _active_policy
 from src.services.studytomy.policies import lock_organization, syllabus_exploration_approval
 from src.services.studytomy.privacy import is_protected_studytomy_learner
+from src.services.studytomy.search_terms import canonical_search_term
 from src.services.studytomy.syllabus_packages import MAX_PAGES, Identifier, PackageReviewBlockers, package_review_blockers
 
 _PDF_LIMIT = 4 * 1024 * 1024
@@ -2384,7 +2385,7 @@ async def _coverage_for_sources(
 
 def _query_terms(text: str) -> set[str]:
     return {
-        _canonical_search_term(term)
+        canonical_search_term(term)
         for term in re.findall(r"[^\W_]+", text, flags=re.UNICODE)
         if len(term) > 1 and term.casefold() not in _QUERY_STOPWORDS
     }
@@ -2399,7 +2400,7 @@ def _normalize_topic_query(text: str) -> str:
 def _topic_alias_terms(text: str) -> set[str]:
     """Return curated concept names for natural-language question aliases."""
     return {
-        _canonical_search_term(term)
+        canonical_search_term(term)
         for pattern, expansion in _TOPIC_ALIASES
         if pattern.search(text)
         for term in _query_terms(expansion)
@@ -2424,23 +2425,6 @@ def _topic_search_terms(text: str) -> list[str]:
         for term in _query_terms(identifier):
             terms.update(_search_lexeme_variants(term))
     return sorted(terms, key=lambda term: (-len(term), term))[:32]
-
-
-def _canonical_search_term(term: str) -> str:
-    """Normalize common English plurals without stemming scientific words such as photosynthesis."""
-    token = term.casefold()
-    if token.endswith("ies") and token not in {"species", "series"} and len(token) > 4:
-        return f"{token[:-3]}y"
-    if token.endswith(("sses", "shes", "ches", "xes", "zes")):
-        return token[:-2]
-    if (
-        len(token) > 4
-        and token.endswith("s")
-        and not token.endswith(("ss", "us", "is"))
-        and token not in {"gas", "lens", "species", "series"}
-    ):
-        return token[:-1]
-    return token
 
 
 def _search_lexeme_variants(term: str) -> set[str]:
@@ -2495,7 +2479,7 @@ async def _topic_term_frequencies(
 
 
 def _search_tokens(text: str) -> list[str]:
-    return [_canonical_search_term(term) for term in re.findall(r"[^\W_]+", text, flags=re.UNICODE)]
+    return [canonical_search_term(term) for term in re.findall(r"[^\W_]+", text, flags=re.UNICODE)]
 
 
 def _literal_topic_tokens(text: str) -> tuple[str, ...]:
@@ -2631,7 +2615,7 @@ def _claim_is_supported(statement: str, quote: str) -> bool:
         for token in re.findall(r"[^\W_]+(?:[.-][^\W_]+)*", text.casefold(), flags=re.UNICODE):
             if token in {"a", "an", "the"}:
                 continue
-            normalized = _canonical_search_term(token)
+            normalized = canonical_search_term(token)
             if normalized in {"need", "require"}:
                 normalized = "need_require"
             result.append(normalized)
