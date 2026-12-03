@@ -176,37 +176,34 @@ ADVERSARIAL = {
 }
 
 
-def _convert_time(text: str) -> float:
-    """Best of five runs with GC paused, so a busy machine adds less noise.
-
-    The suite runs in parallel, so a worker can lose the CPU for a run; one
-    clean run out of five is enough to see the real growth rate.
-    """
-    best = float("inf")
+def _convert_time(text: str) -> tuple[float, float]:
+    """Return the best parser CPU time and elapsed time from five runs."""
+    cpu = elapsed = float("inf")
+    gc_was_enabled = gc.isenabled()
     gc.disable()
     try:
         for _ in range(5):
-            start = time.perf_counter()
+            started = time.perf_counter()
+            cpu_started = time.thread_time()
             doc_to_markdown(markdown_to_doc(text))
-            best = min(best, time.perf_counter() - start)
+            cpu = min(cpu, time.thread_time() - cpu_started)
+            elapsed = min(elapsed, time.perf_counter() - started)
     finally:
-        gc.enable()
-    return best
+        if gc_was_enabled:
+            gc.enable()
+    return cpu, elapsed
 
 
 @pytest.mark.parametrize("name", list(ADVERSARIAL))
 def test_linear_time(name):
     text = ADVERSARIAL[name][: md.MAX_CHARS]
-    full = _convert_time(text)
-    quarter = _convert_time(text[: len(text) // 4])
-    # Growth, not wall clock, so a loaded CI runner does not fail it: four
-    # times the input may take about four times as long, never sixteen
-    # (quadratic). The old converter took about 23 s on the backtick case.
-    # The floor covers inputs whose quarter is microseconds: a truncated
-    # fence loses its closing backtick and takes a shortcut, so the ratio
-    # alone means nothing there, and a CI runner needs ~60ms for the full one.
-    assert full < 8 * quarter + 0.25, f"{name}: {quarter:.3f}s for a quarter, {full:.3f}s for all"
-    assert full < 10, f"{name}: {full:.2f}s"
+    full, elapsed = _convert_time(text)
+    quarter, _ = _convert_time(text[: len(text) // 4])
+    # Measure parser growth without counting time a parallel worker spends
+    # waiting for CPU. The truncated fence can take a shortcut, so retain the
+    # fixed allowance as well as the growth bound. Keep the elapsed ceiling.
+    assert full < 8 * quarter + 0.25, f"{name}: {quarter:.3f}s CPU for a quarter, {full:.3f}s CPU for all"
+    assert elapsed < 10, f"{name}: {elapsed:.2f}s elapsed"
 
 
 def test_round_trip():
