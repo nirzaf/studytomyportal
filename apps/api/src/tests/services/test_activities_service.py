@@ -228,6 +228,11 @@ class TestGetEditorBootstrap:
             monkeypatch.delenv("LEARNHOUSE_STUDYTOMY_GROUNDED_DRAFTS_ENABLED", raising=False)
             disabled = await get_editor_bootstrap(mock_request, activity.activity_uuid, admin_user, db)
             assert disabled.course.grounded_sources_available is False
+            assert disabled.course.media_templates_available is False
+            monkeypatch.setenv("LEARNHOUSE_STUDYTOMY_MEDIA_TEMPLATES_ENABLED", "true")
+            template = await get_editor_bootstrap(mock_request, activity.activity_uuid, admin_user, db)
+            assert template.course.media_templates_available is True
+            assert template.course.grounded_sources_available is False
             monkeypatch.setenv("LEARNHOUSE_STUDYTOMY_GROUNDED_DRAFTS_ENABLED", "true")
             enabled = await get_editor_bootstrap(mock_request, activity.activity_uuid, admin_user, db)
             assert enabled.course.grounded_sources_available is True
@@ -236,10 +241,12 @@ class TestGetEditorBootstrap:
             await db.commit()
             assignment = await get_editor_bootstrap(mock_request, activity.activity_uuid, admin_user, db)
             assert assignment.course.grounded_sources_available is True
+            assert assignment.course.media_templates_available is False
             activity.published = True
             await db.commit()
             published = await get_editor_bootstrap(mock_request, activity.activity_uuid, admin_user, db)
             assert published.course.grounded_sources_available is False
+            assert published.course.media_templates_available is False
 
     @pytest.mark.asyncio
     async def test_scrubs_content_when_no_paid_access(

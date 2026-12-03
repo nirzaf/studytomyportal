@@ -5084,6 +5084,24 @@
     }
   },
   "editor": {
+    "fraction_project": {
+      "narrate": "Add local English narration",
+      "render_description": "Render a video with captions and a thumbnail, or download the editable HyperFrames project. Review it before adding it to the lesson.",
+      "render": "Render video",
+      "rendering": "Rendering video…",
+      "render_busy": "A video is already rendering. Try again shortly.",
+      "title": "Fraction animation",
+      "description": "Download a HyperFrames project with captions. Render and review it before adding it to the lesson.",
+      "numerator": "Numerator",
+      "denominator": "Denominator",
+      "scale": "Multiply by",
+      "invalid_values": "Use a numerator smaller than the denominator and at most 24 scaled parts.",
+      "stale": "This lesson changed. Reload the editor before downloading the project.",
+      "unavailable": "The project could not be downloaded. Try again.",
+      "downloaded": "Project download started.",
+      "preparing": "Preparing project…",
+      "download": "Download project"
+    },
     "code_filename": "File name",
     "code_wrap_lines": "Wrap long lines",
     "code_line_numbers": "Show line numbers",

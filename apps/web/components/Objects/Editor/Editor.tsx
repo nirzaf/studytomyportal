@@ -33,6 +33,7 @@ import AudioBlock from './Extensions/Audio/AudioBlock'
 import { Eye, History, AlertTriangle, RefreshCw, Loader2, LayoutTemplate, UserRoundSearch } from 'lucide-react'
 import EditorActionMenu from './Toolbar/EditorActionMenu'
 import GroundedLessonSources from '@components/Studytomy/GroundedLessonSources'
+import EquivalentFractionsProject from '@components/Studytomy/EquivalentFractionsProject'
 import { EditorSyllabusSources } from '@components/Studytomy/ActivitySyllabusSources'
 import MathEquationBlock from './Extensions/MathEquation/MathEquationBlock'
 import InlineMath from './Extensions/MathEquation/InlineMath'
@@ -568,6 +569,18 @@ function Editor(props: EditorProps) {
               {props.org?.org_uuid && sourceToken && (
                 <EditorSyllabusSources orgUuid={props.org.org_uuid} activityUuid={props.activity.activity_uuid}
                   version={props.localVersion} token={sourceToken} />
+              )}
+              {props.course.media_templates_available && sourceToken && !hasUnsavedChanges && (
+                <EquivalentFractionsProject
+                  key={`${props.activity.activity_uuid}:${props.localVersion}`}
+                  orgUuid={props.course.org_uuid}
+                  courseUuid={props.course.course_uuid}
+                  activityUuid={props.activity.activity_uuid}
+                  version={props.localVersion}
+                  token={sourceToken}
+                  renderAvailable={props.course.media_render_available}
+                  narrationAvailable={props.course.media_narration_available}
+                />
               )}
               {props.course.grounded_sources_available && sourceToken && !hasUnsavedChanges && (
                 <GroundedLessonSources

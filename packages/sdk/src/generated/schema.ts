@@ -2329,7 +2329,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Download an equivalent-fractions animation project for a private draft */
+        /** Download or render an equivalent-fractions animation project for a private draft */
         post: operations["download_equivalent_fractions_project_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__lessons__lesson_uuid__media_templates_equivalent_fractions_post"];
         delete?: never;
         options?: never;
@@ -17076,6 +17076,21 @@ export interface components {
              * @default false
              */
             grounded_sources_available?: boolean;
+            /**
+             * Media Templates Available
+             * @default false
+             */
+            media_templates_available?: boolean;
+            /**
+             * Media Render Available
+             * @default false
+             */
+            media_render_available?: boolean;
+            /**
+             * Media Narration Available
+             * @default false
+             */
+            media_narration_available?: boolean;
         };
         /** EditorBootstrapResponse */
         EditorBootstrapResponse: {
@@ -17221,14 +17236,16 @@ export interface components {
             /** Value */
             value: string;
         };
-        /** EquivalentFractionsParameters */
-        EquivalentFractionsParameters: {
+        /** EquivalentFractionsDownload */
+        EquivalentFractionsDownload: {
             /** Numerator */
             numerator: number;
             /** Denominator */
             denominator: number;
             /** Scale */
             scale: number;
+            /** Expected Current Version */
+            expected_current_version?: number | null;
         };
         /** EvidenceCandidate */
         EvidenceCandidate: {
@@ -31325,7 +31342,10 @@ export interface operations {
     };
     download_equivalent_fractions_project_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__lessons__lesson_uuid__media_templates_equivalent_fractions_post: {
         parameters: {
-            query?: never;
+            query?: {
+                render?: boolean;
+                narrate?: boolean;
+            };
             header?: never;
             path: {
                 org_uuid: string;
@@ -31336,7 +31356,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["EquivalentFractionsParameters"];
+                "application/json": components["schemas"]["EquivalentFractionsDownload"];
             };
         };
         responses: {

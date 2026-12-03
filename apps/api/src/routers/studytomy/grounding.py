@@ -1,14 +1,14 @@
 """Authenticated intake for managed-course draft source files."""
 
-import os
 from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile
-from pydantic import ValidationError
+from pydantic import Field, ValidationError
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.core.events.database import get_db_session
+from src.db.courses.activities import ActivitySubTypeEnum
 from src.db.users import PublicUser
 from src.routers.studytomy.private_route import PRIVATE_HEADERS, PrivateStudytomyRoute
 from src.security.api_token_utils import get_authenticated_non_api_token_user
@@ -24,37 +24,70 @@ from src.services.studytomy.grounding import (
 from src.services.studytomy.media_templates import (
     EquivalentFractionsParameters,
     build_equivalent_fractions_project,
+    media_templates_enabled,
 )
+
+from src.services.studytomy.media_templates.render import render_fraction_project
 
 router = APIRouter(route_class=PrivateStudytomyRoute)
 _LESSON = "/orgs/{org_uuid}/courses/{course_uuid}/lessons/{lesson_uuid}"
 
 
+class EquivalentFractionsDownload(EquivalentFractionsParameters):
+    expected_current_version: Annotated[int, Field(strict=True, ge=1)] | None = None
+
+
 @router.post(
     _LESSON + "/media-templates/equivalent-fractions",
-    summary="Download an equivalent-fractions animation project for a private draft",
+    summary="Download or render an equivalent-fractions animation project for a private draft",
     response_class=Response,
     responses={200: {"content": {"application/zip": {}}}},
 )
 async def download_equivalent_fractions_project(
     org_uuid: str, course_uuid: str, lesson_uuid: str, request: Request,
-    command: EquivalentFractionsParameters,
+    command: EquivalentFractionsDownload,
     actor: Annotated[PublicUser, Depends(get_authenticated_non_api_token_user)],
     db: Annotated[AsyncSession, Depends(get_db_session)],
+    render: bool = False,
+    narrate: bool = False,
 ) -> Response:
-    if os.getenv("LEARNHOUSE_STUDYTOMY_MEDIA_TEMPLATES_ENABLED") != "true":
+    if not media_templates_enabled():
         raise HTTPException(404, "Educational media templates are unavailable.")
+    if narrate and not render:
+        raise HTTPException(422, "Narration is available when rendering a video.")
     _, lesson = await authorize_draft_material_lesson(db, request, actor, org_uuid, course_uuid, lesson_uuid)
+    if lesson.activity_sub_type != ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE:
+        raise HTTPException(404, "Animation templates are available for draft pages.")
     activity_uuid, activity_version = lesson.activity_uuid, lesson.current_version
+    if command.expected_current_version is not None and command.expected_current_version != activity_version:
+        raise HTTPException(409, "This lesson changed. Reload the editor before downloading the project.")
+    parameters = EquivalentFractionsParameters(
+        numerator=command.numerator, denominator=command.denominator, scale=command.scale,
+    )
     await db.rollback()
+    project = build_equivalent_fractions_project(
+        parameters, activity_uuid=activity_uuid, activity_version=activity_version,
+    )
+    filename = "equivalent-fractions.zip"
+    if render:
+        project = await render_fraction_project(project, narrate=narrate)
+        # Membership roles are memoized per session, including across rollbacks.
+        # Start a new session so revocation during rendering is observed.
+        async with AsyncSession(bind=db.bind) as fresh_db:
+            _, current = await authorize_draft_material_lesson(
+                fresh_db, request, actor, org_uuid, course_uuid, lesson_uuid, fresh_permissions=True,
+            )
+            if (
+                current.current_version != activity_version
+                or current.activity_sub_type != ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE
+            ):
+                raise HTTPException(409, "This lesson changed during rendering. Reload the editor and try again.")
+        filename = "equivalent-fractions-render.zip"
     return Response(
-        build_equivalent_fractions_project(
-            command, activity_uuid=activity_uuid, activity_version=activity_version,
-        ),
-        media_type="application/zip",
+        project, media_type="application/zip",
         headers={
             **PRIVATE_HEADERS,
-            "Content-Disposition": 'attachment; filename="equivalent-fractions.zip"',
+            "Content-Disposition": f'attachment; filename="{filename}"',
             "X-Content-Type-Options": "nosniff",
         },
     )

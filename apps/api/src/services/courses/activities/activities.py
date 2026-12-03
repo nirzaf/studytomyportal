@@ -212,6 +212,9 @@ class EditorBootstrapCourse(BaseModel):
     org_uuid: str
     org_id: int
     grounded_sources_available: bool = False
+    media_templates_available: bool = False
+    media_render_available: bool = False
+    media_narration_available: bool = False
 
 
 class EditorBootstrapResponse(BaseModel):
@@ -284,6 +287,19 @@ async def get_editor_bootstrap(
 
         virtual_lab_options = [option.model_dump(mode="json") for option in governed_virtual_lab_editor_options()]
 
+    from src.services.studytomy.media_templates import media_templates_enabled
+    from src.services.studytomy.media_templates.render import fraction_narration_available, fraction_render_available
+
+    private_managed_draft = (
+        course.studytomy_managed is True
+        and course.public is False and course.published is False
+        and course.open_to_contributors is False and activity.published is False
+    )
+    media_templates_available = (
+        media_templates_enabled() and private_managed_draft
+        and activity.activity_sub_type == ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE
+    )
+    media_render_available = media_templates_available and fraction_render_available()
     return EditorBootstrapResponse(
         activity=activity_read,
         virtual_lab_options=virtual_lab_options,
@@ -296,14 +312,15 @@ async def get_editor_bootstrap(
             org_id=org.id or 0,
             grounded_sources_available=(
                 os.getenv("LEARNHOUSE_STUDYTOMY_GROUNDED_DRAFTS_ENABLED") == "true"
-                and course.studytomy_managed is True
-                and course.public is False and course.published is False
-                and course.open_to_contributors is False and activity.published is False
+                and private_managed_draft
                 and (
                     activity.activity_sub_type == "SUBTYPE_DYNAMIC_PAGE"
                     or activity.activity_type == ActivityTypeEnum.TYPE_ASSIGNMENT
                 )
             ),
+            media_templates_available=media_templates_available,
+            media_render_available=media_render_available,
+            media_narration_available=media_render_available and fraction_narration_available(),
         ),
         org=org_read,
     )

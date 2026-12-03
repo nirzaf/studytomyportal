@@ -9638,7 +9638,7 @@
         "tags": [
           "studytomy-grounding"
         ],
-        "summary": "Download an equivalent-fractions animation project for a private draft",
+        "summary": "Download or render an equivalent-fractions animation project for a private draft",
         "operationId": "download_equivalent_fractions_project_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__lessons__lesson_uuid__media_templates_equivalent_fractions_post",
         "parameters": [
           {
@@ -9667,6 +9667,26 @@
               "type": "string",
               "title": "Lesson Uuid"
             }
+          },
+          {
+            "name": "render",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Render"
+            }
+          },
+          {
+            "name": "narrate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Narrate"
+            }
           }
         ],
         "requestBody": {
@@ -9674,7 +9694,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/EquivalentFractionsParameters"
+                "$ref": "#/components/schemas/EquivalentFractionsDownload"
               }
             }
           }
@@ -58597,6 +58617,21 @@
             "type": "boolean",
             "title": "Grounded Sources Available",
             "default": false
+          },
+          "media_templates_available": {
+            "type": "boolean",
+            "title": "Media Templates Available",
+            "default": false
+          },
+          "media_render_available": {
+            "type": "boolean",
+            "title": "Media Render Available",
+            "default": false
+          },
+          "media_narration_available": {
+            "type": "boolean",
+            "title": "Media Narration Available",
+            "default": false
           }
         },
         "type": "object",
@@ -58985,7 +59020,7 @@
         ],
         "title": "EditorVariableVariant"
       },
-      "EquivalentFractionsParameters": {
+      "EquivalentFractionsDownload": {
         "properties": {
           "numerator": {
             "type": "integer",
@@ -59004,6 +59039,18 @@
             "maximum": 6,
             "minimum": 2,
             "title": "Scale"
+          },
+          "expected_current_version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Current Version"
           }
         },
         "additionalProperties": false,
@@ -59013,7 +59060,7 @@
           "denominator",
           "scale"
         ],
-        "title": "EquivalentFractionsParameters"
+        "title": "EquivalentFractionsDownload"
       },
       "EvidenceCandidate": {
         "properties": {
