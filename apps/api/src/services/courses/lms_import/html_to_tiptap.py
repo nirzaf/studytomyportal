@@ -398,6 +398,24 @@ class HtmlConverter:
             return blocks + extra
         if name in ("ul", "ol"):
             return [self._list(node, name)]
+        if name in ("details", "div") and node.get("data-type") == "toggle-block":
+            summary = node.find("summary", recursive=False)
+            label = node.get("data-summary")
+            if not isinstance(label, str):
+                label = summary.get_text(" ", strip=True) if summary else ""
+            inner = self._blocks([child for child in node.children if child is not summary], [])
+            if not inner:
+                inner = [{"type": "paragraph"}]
+            return [{
+                "type": "toggleBlock",
+                "attrs": {
+                    "summary": label[:160],
+                    "defaultOpen": node.has_attr("open") or node.get("data-open") == "true",
+                    "variant": node.get("data-variant") if node.get("data-variant") in ("default", "bordered", "filled") else None,
+                    "icon": node.get("data-icon") if node.get("data-icon") in ("chevron", "plus") else None,
+                },
+                "content": inner,
+            }]
         if name == "blockquote":
             inner = self._blocks(list(node.children), [])
             return [{"type": "blockquote", "content": inner}] if inner else []

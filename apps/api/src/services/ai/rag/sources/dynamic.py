@@ -234,6 +234,14 @@ def _list_item(node, parts):
         parts.append("- " + " ".join(texts))
 
 
+def _toggle(node, parts):
+    summary = _attrs(node).get("summary")
+    if isinstance(summary, str):
+        _append(parts, summary)
+    for child in _child_nodes(node):
+        _walk_prosemirror_node(child, parts)
+
+
 def _blockquote(node, parts):
     for child in _child_nodes(node):
         sub_parts: list[str] = []
@@ -348,6 +356,7 @@ _NODE_HANDLERS: dict[str, Callable[[dict, list[str]], None]] = {
     "orderedList": _list,
     "listItem": _list_item,
     "blockquote": _blockquote,
+    "toggleBlock": _toggle,
     "codeBlock": _code_block,
     "calloutInfo": _callout,
     "calloutWarning": _callout,

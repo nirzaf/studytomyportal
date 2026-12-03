@@ -45,7 +45,7 @@ ATOM_BLOCKS = {
 }
 BLOCK_TYPES = {
     "paragraph", "heading", "bulletList", "orderedList", "blockquote", "codeBlock", "table",
-    "callout", "flipcardGrid", "flipcard", *ATOM_BLOCKS,
+    "callout", "flipcardGrid", "flipcard", "toggleBlock", *ATOM_BLOCKS,
 }
 ALLOWED_KEYS = {"type", "content", "attrs", "marks", "text"}
 
@@ -146,7 +146,7 @@ def _check_block(n, path: str):
             start = attrs.get("start", 1)
             if not isinstance(start, int) or start < 0:
                 _fail(p, f"bad start {start!r}")
-    elif t == "blockquote":
+    elif t in ("blockquote", "toggleBlock"):
         _check_blocks(content, p)
     elif t == "codeBlock":
         if "language" not in attrs:
@@ -1201,3 +1201,30 @@ def test_html_chart_keeps_source_values_and_warns_on_invalid_data():
     out, _, warnings = conv('<figure data-lesson-chart="broken"><figcaption>Height</figcaption></figure>')
     assert out[0]["content"][0]["text"] == "Height"
     assert any("unsupported chart" in warning for warning in warnings)
+
+
+def test_expandable_section_import_is_valid_and_readable():
+    from src.services.ai.rag.sources.dynamic import extract_text_from_prosemirror
+    from src.services.ai.tools.doc_ops import block_text, check_new
+    from src.services.ai.tools.markdown import KEEP, convert, doc_to_markdown
+    from src.services.courses.activities.toggle_data import document_toggle_problem
+
+    blocks, _, _ = conv(
+        '<details data-type="toggle-block" open><summary>Worked example</summary><p>Find the gradient.</p>'
+        '<div data-type="toggle-block" data-summary="Hint" data-icon="plus"><p>Use the rise.</p></div></details>'
+    )
+    assert blocks[0]["attrs"]["summary"] == "Worked example"
+    assert blocks[0]["attrs"]["defaultOpen"] is True
+    nested = blocks[0]["content"][1]
+    assert nested["attrs"] == {"summary": "Hint", "defaultOpen": False, "variant": None, "icon": "plus"}
+    doc = {"type": "doc", "content": blocks}
+    check_new(doc)
+    assert document_toggle_problem(doc) is None
+    for content in [block_text(blocks[0]), extract_text_from_prosemirror(doc)]:
+        assert content.index("Worked example") < content.index("Find the gradient.") < content.index("Hint")
+        assert "Use the rise." in content
+    assert convert(doc_to_markdown(doc), keep_blocks=True).doc["content"] == [
+        {"type": KEEP, "path": [0], "node_type": "toggleBlock"}
+    ]
+    nested["content"] = []
+    assert document_toggle_problem(doc) == "An expandable section must contain lesson blocks."

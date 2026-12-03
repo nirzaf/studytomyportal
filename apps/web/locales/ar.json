@@ -1282,6 +1282,13 @@
       "add": "إضافة تفاعل"
     },
     "editor": {
+    "toggle": {
+      "insert_title": "قسم قابل للتوسيع",
+      "insert_description": "اعرض شرحًا أو مثالًا محلولًا عند الطلب",
+      "default_title": "مزيد من التفاصيل",
+      "title": "عنوان القسم",
+      "default_open": "مفتوح افتراضيًا"
+    },
       "placeholder": "اكتب نقاشك...",
       "bold": "غامق (Ctrl+B)",
       "italic": "مائل (Ctrl+I)",

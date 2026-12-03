@@ -9,6 +9,7 @@ import {
   Save,
   Split,
   BadgeHelp,
+  ChevronDown,
   Code,
   CodeSquare,
   Cuboid,
@@ -319,6 +320,22 @@ export const slashCommands: SlashCommandItem[] = [
     keywords: ['h5p', 'interactive', 'embed', 'lumi', 'moodle', 'hvp', 'activity'],
     command: (editor) => {
       editor.chain().focus().insertContent({ type: 'blockH5P' }).run()
+    },
+  },
+  {
+    id: 'toggleBlock',
+    title: 'Expandable section',
+    description: 'Show an explanation or worked example on demand',
+    titleKey: 'editor.toggle.insert_title',
+    descriptionKey: 'editor.toggle.insert_description',
+    icon: <ChevronDown size={18} />,
+    category: 'interactive',
+    keywords: ['toggle', 'details', 'expand', 'worked example'],
+    command: (editor) => {
+      editor.chain().focus().insertContent({
+        type: 'toggleBlock',
+        content: [{ type: 'paragraph' }],
+      }).run()
     },
   },
   {

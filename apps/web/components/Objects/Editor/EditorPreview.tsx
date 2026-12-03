@@ -15,6 +15,7 @@ import AudioBlock from './Extensions/Audio/AudioBlock'
 import MathEquationBlock from './Extensions/MathEquation/MathEquationBlock'
 import InlineMath from './Extensions/MathEquation/InlineMath'
 import Chart from './Extensions/Chart/Chart'
+import ToggleBlock from './Extensions/Toggle/ToggleBlock'
 import PDFBlock from './Extensions/PDF/PDFBlock'
 import H5PBlock from './Extensions/H5P/H5PBlock'
 import LibraryBlock from './Extensions/Library/LibraryBlock'
@@ -89,6 +90,7 @@ function EditorPreview({ content, activity }: EditorPreviewProps) {
         activity: activity,
       }),
       Chart,
+      ToggleBlock,
       InlineMath,
       MathEquationBlock.configure({
         editable: false,

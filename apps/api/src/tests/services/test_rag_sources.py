@@ -96,8 +96,9 @@ def _doc(*nodes):
 
 
 class TestTipTapAttributeNodes:
-    def test_quiz_keeps_questions_and_answers_but_not_the_key(self):
-        text = dynamic.extract_text_from_prosemirror(_doc({
+    @pytest.mark.parametrize("expandable", [False, True])
+    def test_quiz_keeps_questions_and_answers_but_not_the_key(self, expandable):
+        quiz = {
             "type": "blockQuiz",
             "attrs": {"questions": [{
                 "question": "Powerhouse of the cell?",
@@ -106,8 +107,11 @@ class TestTipTapAttributeNodes:
                     {"answer": "Nucleus", "correct": False},
                 ],
             }]},
-        }))
-        assert text == "Quiz question: Powerhouse of the cell?\n- Mitochondria\n- Nucleus"
+        }
+        node = {"type": "toggleBlock", "attrs": {"summary": "Practice"}, "content": [quiz]} if expandable else quiz
+        text = dynamic.extract_text_from_prosemirror(_doc(node))
+        expected = "Quiz question: Powerhouse of the cell?\n- Mitochondria\n- Nucleus"
+        assert text == ("Practice\n" + expected if expandable else expected)
         assert "correct" not in text.lower() and "True" not in text
 
     def test_flipcards_inside_a_grid(self):

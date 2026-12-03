@@ -36,6 +36,11 @@ from src.services.courses.transfer.import_service import (
 COURSE_META = {"category": "engineering", "audience": ["staff"]}
 CHAPTER_META = {"reviewer": "alice", "weight": 3}
 ACTIVITY_META = {"duration_minutes": 12, "tags": ["video", "intro"]}
+ACTIVITY_CONTENT = {"type": "doc", "content": [{
+    "type": "toggleBlock",
+    "attrs": {"summary": "Worked example", "defaultOpen": True, "variant": "filled", "icon": "plus"},
+    "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Example steps"}]}],
+}]}
 
 
 async def _seed(db, org):
@@ -79,7 +84,7 @@ async def _seed(db, org):
         name="Meta Activity",
         activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
         activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE,
-        content={"type": "doc", "content": []},
+        content=ACTIVITY_CONTENT,
         published=True,
         org_id=org.id,
         course_id=course.id,
@@ -114,6 +119,7 @@ async def test_export_serialization_includes_extra_metadata(db, org):
     assert len(activities) == 1
     activity_dict, _blocks = activities[0]
     assert activity_dict["extra_metadata"] == ACTIVITY_META
+    assert activity_dict["content"] == ACTIVITY_CONTENT
 
 
 @pytest.mark.asyncio
@@ -142,7 +148,7 @@ async def test_import_constructors_restore_extra_metadata(db, org, tmp_path):
         "name": "Imported Activity",
         "activity_type": "TYPE_DYNAMIC",
         "activity_sub_type": "SUBTYPE_DYNAMIC_PAGE",
-        "content": {"type": "doc", "content": []},
+        "content": ACTIVITY_CONTENT,
         "details": None, "published": True, "order": 1,
         "extra_metadata": dict(ACTIVITY_META),
     }
@@ -186,3 +192,4 @@ async def test_import_constructors_restore_extra_metadata(db, org, tmp_path):
     assert persisted_course.extra_metadata == COURSE_META
     assert persisted_chapter.extra_metadata == CHAPTER_META
     assert persisted_activity.extra_metadata == ACTIVITY_META
+    assert persisted_activity.content == ACTIVITY_CONTENT

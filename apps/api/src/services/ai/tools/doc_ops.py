@@ -70,6 +70,7 @@ SCHEMA: dict[str, Spec] = {
     "paragraph": Spec(BLOCK, "inline*"),
     "heading": Spec(BLOCK, "inline*", ("level",)),
     "blockquote": Spec(BLOCK, "block+"),
+    "toggleBlock": Spec(BLOCK, "block+", ("summary", "defaultOpen", "variant", "icon")),
     "bulletList": Spec(BLOCK, "listItem+"),
     "orderedList": Spec(BLOCK, "listItem+", ("start", "type")),
     "listItem": Spec("", "paragraph block*"),
@@ -532,6 +533,12 @@ def _image_size(v: Any) -> str | None:
 
 _VALIDATORS: dict[str, dict[str, Callable[[Any], str | None]]] = {
     "heading": {"level": _int(1, 6)},
+    "toggleBlock": {
+        "summary": _str(160, null=False),
+        "defaultOpen": _bool,
+        "variant": _one_of(None, "default", "bordered", "filled"),
+        "icon": _one_of(None, "chevron", "plus"),
+    },
     "orderedList": {"start": _int(0, 1_000_000), "type": _one_of(None, "1", "a", "A", "i", "I")},
     "codeBlock": {"language": _language},
     "tableCell": {"colspan": _int(1, 100), "rowspan": _int(1, 100)},
@@ -836,6 +843,8 @@ def block_text(node: Any, depth: int = 0) -> str:
             rows.append(" | ".join(block_text(cell, depth + 2).replace("\n", " ") for cell in children(row)))
         return "\n".join(rows)
     parts = [block_text(c, depth + 1) for c in children(node)]
+    if t == "toggleBlock":
+        parts.insert(0, str((node.get("attrs") or {}).get("summary") or ""))
     return "\n".join(p for p in parts if p)
 
 

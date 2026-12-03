@@ -559,8 +559,9 @@ async def update_activity(
         )
     if isinstance(content, dict):
         from src.services.courses.activities.chart_data import document_chart_problem
+        from src.services.courses.activities.toggle_data import document_toggle_problem
 
-        if problem := document_chart_problem(content):
+        if problem := document_chart_problem(content) or document_toggle_problem(content):
             raise HTTPException(422, problem)
     if isinstance(content, dict) and "virtual_lab" in content:
         from src.services.studytomy.virtual_labs import validate_governed_virtual_lab_content
