@@ -191,3 +191,5 @@ The strict local authoring audit on 3 December 2026 reconciled all 77 supplied P
 A separate encrypted checkpoint rehearsal verified the restored database, exact vector bytes, private asset hashes, sample retrieval order and a retrieved figure. The rehearsal reused the stored vectors. These checks cover private authoring and recovery. Learner access requires verified rights, independent educator approval, published curriculum and applicable disclosure permissions.
 
 A follow-up read-only SQL check against the live loopback authoring database confirmed that all 77 package versions and 12,892 vectors are still present. Every stored vector has 768 dimensions. Zero versions currently meet both the verified-rights and educator-approval requirements.
+
+The combined-branch `audit-catalog` rerun reconciled the 77 current Dropbox PDFs, sealed packages, 14,999 private files and 12,892 database vectors against the prior vector digest. It completed successfully in a read-only session with no embedding or external model requests. The live catalog still reports all 77 versions as pending review with unverified rights.
