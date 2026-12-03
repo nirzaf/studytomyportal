@@ -12,7 +12,7 @@ async def test_native_model_and_embeddings_share_only_the_active_credential_scop
     ))
     monkeypatch.setattr(provider, "get_learnhouse_config", lambda: config)
     monkeypatch.setattr(embeddings, "get_learnhouse_config", lambda: config)
-    provider.start_openai_provider_pool()
+    provider.start_provider_pool()
     try:
         original = provider.build_model("synthetic").client
         assert provider.build_model("different-model").client is original
@@ -31,22 +31,22 @@ async def test_native_model_and_embeddings_share_only_the_active_credential_scop
         assert different_url is not different_org
         assert str(different_url.base_url) == "http://127.0.0.1:2/v1/"
     finally:
-        await provider.close_openai_provider_pool()
+        await provider.close_provider_pool()
     assert all(client.is_closed() for client in (original, rotated, different_org, different_url))
 
 
 async def test_openai_pool_has_independent_event_loop_and_capacity(monkeypatch):
-    monkeypatch.setattr(provider, "_OPENAI_POOL_LIMIT", 1)
-    provider.start_openai_provider_pool()
+    monkeypatch.setattr(provider, "_PROVIDER_POOL_LIMIT", 1)
+    provider.start_provider_pool()
     try:
         primary = provider.openai_provider("openai", api_key="synthetic-first", base_url="http://127.0.0.1:1/v1")
 
         async def on_another_loop():
-            provider.start_openai_provider_pool()
+            provider.start_provider_pool()
             try:
                 return provider.openai_provider("openai", api_key="synthetic-first", base_url="http://127.0.0.1:1/v1")
             finally:
-                await provider.close_openai_provider_pool()
+                await provider.close_provider_pool()
 
         detached = await asyncio.to_thread(asyncio.run, on_another_loop())
         assert detached is not primary
@@ -61,7 +61,7 @@ async def test_openai_pool_has_independent_event_loop_and_capacity(monkeypatch):
             await fallback.client.close()
             await other_fallback.client.close()
     finally:
-        await provider.close_openai_provider_pool()
+        await provider.close_provider_pool()
     assert primary.client.is_closed()
 
 
@@ -73,7 +73,7 @@ async def test_ollama_model_and_embeddings_share_only_the_active_credential_scop
     monkeypatch.setattr(embeddings, "get_learnhouse_config", lambda: config)
     monkeypatch.setenv("OLLAMA_API_KEY", "synthetic-ollama-first")
     clients = []
-    provider.start_openai_provider_pool()
+    provider.start_provider_pool()
     try:
         original = provider.build_model("qwen3").client
         clients.append(original)
@@ -100,7 +100,7 @@ async def test_ollama_model_and_embeddings_share_only_the_active_credential_scop
         assert str(moved.base_url) == "http://127.0.0.1:2/v1/"
         assert not original.is_closed()
     finally:
-        await provider.close_openai_provider_pool()
+        await provider.close_provider_pool()
         leaked = [client for client in set(clients) if not client.is_closed()]
         for client in leaked:
             await client.close()
@@ -134,7 +134,7 @@ async def test_gateway_pool_preserves_sdk_identity_and_configuration(
         assert result.system == sdk_name
         return result.client
 
-    provider.start_openai_provider_pool()
+    provider.start_provider_pool()
     try:
         original = model("synthetic-first-model")
         assert model("synthetic-other-model") is original
@@ -153,9 +153,53 @@ async def test_gateway_pool_preserves_sdk_identity_and_configuration(
         assert rotated not in (original, changed_environment)
         assert rotated.api_key == config.ai_config.api_key
     finally:
-        await provider.close_openai_provider_pool()
+        await provider.close_provider_pool()
         unclosed = [client for client in clients if not client.is_closed()]
         for client in unclosed:
             await client.close()
+
+    assert not unclosed
+
+
+async def test_gemini_reuses_transport_for_matching_chat_and_embeddings_only(monkeypatch):
+    from google.genai import _base_url
+
+    config = SimpleNamespace(ai_config=SimpleNamespace(
+        provider="gemini", api_key=None, gemini_api_key="synthetic-gemini-first",
+    ))
+    monkeypatch.setattr(provider, "get_learnhouse_config", lambda: config)
+    monkeypatch.setattr(embeddings, "get_learnhouse_config", lambda: config)
+    monkeypatch.setattr(_base_url, "_default_base_gemini_url", "http://127.0.0.1:1")
+    clients = []
+    provider.start_provider_pool()
+    try:
+        model = provider.build_model("gemini-2.5-flash")
+        first = model.client
+        clients.append(first)
+        embedded = embeddings.build_embedding_model()._provider.client
+        clients.append(embedded)
+        assert embedded is first
+
+        config.ai_config.gemini_api_key = "synthetic-gemini-rotated"
+        rotated = provider.build_model("gemini-2.5-flash").client
+        clients.append(rotated)
+        assert rotated is not first
+        assert embeddings.build_embedding_model()._provider.client is rotated
+
+        monkeypatch.setattr(_base_url, "_default_base_gemini_url", "http://127.0.0.1:2")
+        moved = provider.build_model("gemini-2.5-flash").client
+        clients.append(moved)
+        assert moved is not rotated
+        assert str(moved._api_client._http_options.base_url) == "http://127.0.0.1:2"
+
+        config.ai_config.provider = "anthropic"
+        assert embeddings.build_embedding_model()._provider.client is moved
+    finally:
+        await provider.close_provider_pool()
+        unclosed = [client for client in set(clients) if not client._api_client._async_httpx_client.is_closed]
+        for client in unclosed:
+            await client._api_client._async_httpx_client.aclose()
+            await client.aio.aclose()
+            client.close()
 
     assert not unclosed

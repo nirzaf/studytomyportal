@@ -26,6 +26,7 @@ from src.services.ai.llm.provider import (
     AINotConfiguredError,
     _GOOGLE_ALIASES,
     _OPENAI_ALIASES,
+    google_provider,
     ollama_provider,
     openai_provider,
 )
@@ -96,7 +97,6 @@ def build_embedding_model() -> EmbeddingModel:
 
     if prov in _GOOGLE_ALIASES:
         from pydantic_ai.embeddings.google import GoogleEmbeddingModel
-        from pydantic_ai.providers.google import GoogleProvider
 
         # Use the main api_key only when the main provider is also Google; otherwise the
         # dedicated gemini_api_key carries the Google credentials.
@@ -107,7 +107,7 @@ def build_embedding_model() -> EmbeddingModel:
             )
         return GoogleEmbeddingModel(
             model_name,
-            provider=GoogleProvider(api_key=key),
+            provider=google_provider(key),
             settings=settings,
         )
 
@@ -138,14 +138,13 @@ def build_embedding_model() -> EmbeddingModel:
     gemini_key = getattr(cfg, "gemini_api_key", None)
     if gemini_key:
         from pydantic_ai.embeddings.google import GoogleEmbeddingModel
-        from pydantic_ai.providers.google import GoogleProvider
 
         logger.info(
             "Provider '%s' has no embeddings API; using Google embeddings for RAG.", prov
         )
         return GoogleEmbeddingModel(
             model_name,
-            provider=GoogleProvider(api_key=gemini_key),
+            provider=google_provider(gemini_key),
             settings=settings,
         )
 

@@ -8,15 +8,17 @@ logic touches a vendor SDK. Embeddings are handled provider-agnostically in ``em
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 from hashlib import sha256
 import logging
 import os
 from threading import Lock
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 from weakref import WeakKeyDictionary
 
 if TYPE_CHECKING:
+    from google.genai import Client
     from openai import AsyncOpenAI
     from pydantic_ai.providers import Provider
 
@@ -37,41 +39,49 @@ _GOOGLE_ALIASES = {"google", "google-gla", "gemini"}
 _OPENAI_ALIASES = {"openai", "openai-compatible", "azure", "together"}
 
 
-_OPENAI_POOL_LIMIT = 16
-_OPENAI_POOLS: WeakKeyDictionary[asyncio.AbstractEventLoop, dict[bytes, Provider[AsyncOpenAI]]] = WeakKeyDictionary()
+@dataclass(frozen=True)
+class _Connection[P]:
+    provider: P
+    is_closed: Callable[[], bool]
+    close: Callable[[], Awaitable[None]]
+
+
+_PROVIDER_POOL_LIMIT = 16
+_PROVIDER_POOLS: WeakKeyDictionary[asyncio.AbstractEventLoop, dict[bytes, _Connection[object]]] = WeakKeyDictionary()
 _POOL_LOCK = Lock()
 _HTTP_ENV = {"http_proxy", "https_proxy", "all_proxy", "no_proxy", "ssl_cert_file", "ssl_cert_dir"}
 
 
-def start_openai_provider_pool() -> None:
+def start_provider_pool() -> None:
     """Enable connection reuse for the application's current event loop."""
     loop = asyncio.get_running_loop()
     with _POOL_LOCK:
-        _OPENAI_POOLS.setdefault(loop, {})
+        _PROVIDER_POOLS.setdefault(loop, {})
 
 
-async def close_openai_provider_pool() -> None:
+async def close_provider_pool() -> None:
     """Release this loop's SDK connections after request and worker shutdown."""
     loop = asyncio.get_running_loop()
     with _POOL_LOCK:
-        pool = _OPENAI_POOLS.pop(loop, {})
-    closed = await asyncio.gather(*(provider.client.close() for provider in pool.values()), return_exceptions=True)
+        pool = _PROVIDER_POOLS.pop(loop, {})
+    closed = await asyncio.gather(*(entry.close() for entry in pool.values()), return_exceptions=True)
     if any(isinstance(result, BaseException) for result in closed):
         logger.warning("One or more AI provider connections could not be closed.")
 
 
-def _shared_openai_sdk_provider(
+def _shared_provider[P](
     scope: tuple[str | None, ...],
     env_prefixes: tuple[str, ...],
-    build: Callable[[], Provider[AsyncOpenAI]],
-) -> Provider[AsyncOpenAI]:
+    build: Callable[[], P],
+    connect: Callable[[], _Connection[P]],
+) -> P:
     """Reuse an SDK wrapper for one event loop and credential scope."""
     try:
         loop = asyncio.get_running_loop()
     except RuntimeError:
         return build()
     with _POOL_LOCK:
-        pool = _OPENAI_POOLS.get(loop)
+        pool = _PROVIDER_POOLS.get(loop)
     if pool is None:
         return build()
 
@@ -84,15 +94,28 @@ def _shared_openai_sdk_provider(
     )
     key = sha256(repr((scope, environment)).encode()).digest()
     existing = pool.get(key)
-    if existing is not None and not existing.client.is_closed():
-        return existing
+    if existing is not None and not existing.is_closed():
+        return cast(P, existing.provider)
 
-    provider = build()
     # Keep existing connections available to in-flight requests. Leave
     # additional configurations uncached until this application loop ends.
-    if existing is not None or len(pool) < _OPENAI_POOL_LIMIT:
-        pool[key] = provider
-    return provider
+    if existing is None and len(pool) >= _PROVIDER_POOL_LIMIT:
+        return build()
+    entry = connect()
+    pool[key] = entry
+    return entry.provider
+
+
+def _shared_openai_sdk_provider(
+    scope: tuple[str | None, ...],
+    env_prefixes: tuple[str, ...],
+    build: Callable[[], Provider[AsyncOpenAI]],
+) -> Provider[AsyncOpenAI]:
+    def connect() -> _Connection[Provider[AsyncOpenAI]]:
+        provider = build()
+        return _Connection(provider, provider.client.is_closed, provider.client.close)
+
+    return _shared_provider(scope, env_prefixes, build, connect)
 
 
 def openai_provider(provider_id: str, *, api_key: str, base_url: str | None) -> Provider[AsyncOpenAI]:
@@ -113,6 +136,37 @@ def ollama_provider(base_url: str | None) -> Provider[AsyncOpenAI]:
         ("ollama", url),
         ("OLLAMA_", "OPENAI_"),
         lambda: OllamaProvider(base_url=url),
+    )
+
+
+def google_provider(api_key: str) -> Provider[Client]:
+    from google.genai._base_url import get_base_url
+    from pydantic_ai.providers.google import GoogleProvider, _create_google_httpx2_client
+
+    base_url = get_base_url(vertexai=False)
+
+    def connect() -> _Connection[Provider[Client]]:
+        # Passing our transport makes ownership explicit. Gemini's SDK will
+        # not close an injected transport on its own.
+        transport = _create_google_httpx2_client()
+        provider = GoogleProvider(api_key=api_key, base_url=base_url, http_client=transport)
+
+        async def close() -> None:
+            try:
+                await provider.client.aio.aclose()
+            finally:
+                try:
+                    await transport.aclose()
+                finally:
+                    provider.client.close()
+
+        return _Connection(provider, lambda: transport.is_closed, close)
+
+    return _shared_provider(
+        ("google", api_key, base_url),
+        ("GOOGLE_", "GEMINI_"),
+        lambda: GoogleProvider(api_key=api_key),
+        connect,
     )
 
 
@@ -161,9 +215,7 @@ def build_model(model_name: str) -> Model:
 
     if provider_id in _GOOGLE_ALIASES:
         from pydantic_ai.models.google import GoogleModel
-        from pydantic_ai.providers.google import GoogleProvider
-
-        return GoogleModel(model_name, provider=GoogleProvider(api_key=api_key))
+        return GoogleModel(model_name, provider=google_provider(api_key))
 
     # OpenRouter: an OpenAI-compatible gateway to many models. Its provider auto-configures
     # the base URL, so users only set provider + api_key + a model slug (e.g.
