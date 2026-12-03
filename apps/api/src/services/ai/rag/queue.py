@@ -31,6 +31,7 @@ from src.core.redis import get_redis_client
 from src.db.courses.activities import Activity
 from src.services.ai.llm.errors import log_ai_failure
 from src.services.ai.rag.types import ContentRef
+from src.services.utils.idle_poll import IdleBackoff
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +42,7 @@ POLL_SECONDS = 2.0
 JOB_TIMEOUT_SECONDS = 45 * 60
 
 _consumer_task: Optional[asyncio.Task] = None
+_idle_backoff: IdleBackoff | None = None
 _children: set[asyncio.Task] = set()
 _inflight: dict[str, bool] = {}
 _local_timers: dict[str, asyncio.TimerHandle] = {}
@@ -100,6 +102,8 @@ def _dispatch(ref: ContentRef, delay: float, transcribe: bool = False) -> None:
         if transcribe:
             client.sadd(TRANSCRIBE_KEY, ref.key)
         client.zadd(REDIS_KEY, {ref.key: time.time() + delay})
+        if _idle_backoff is not None:
+            _idle_backoff.wake()
         return
     if transcribe:
         _local_transcribe.add(ref.key)
@@ -146,40 +150,51 @@ async def _run(ref: ContentRef, sem: Optional[asyncio.Semaphore] = None, *, tran
             sem.release()
 
 
-def _claim_due(client) -> Optional[tuple[str, bool]]:
-    """Pop one due ref and its transcribe flag. ZREM decides the winner when
-    several pods race; only the winner takes the flag."""
-    for member in client.zrangebyscore(REDIS_KEY, 0, time.time(), start=0, num=5):
+def _claim_due(client) -> tuple[tuple[str, bool] | None, float | None]:
+    """Claim one due ref, or return the earliest known future deadline."""
+    now = time.time()
+    for member, score in client.zrangebyscore(REDIS_KEY, 0, "+inf", start=0, num=5, withscores=True):
+        if score > now:
+            return None, score
         key = member.decode() if isinstance(member, (bytes, bytearray)) else member
         if client.zrem(REDIS_KEY, key):
-            return key, bool(client.srem(TRANSCRIBE_KEY, key))
-    return None
+            return (key, bool(client.srem(TRANSCRIBE_KEY, key))), None
+    return None, None
 
 
 async def _consumer_loop() -> None:
+    global _idle_backoff
     client = get_redis_client()
     if client is None:
         return
     sem = asyncio.Semaphore(concurrency())
+    backoff = _idle_backoff = IdleBackoff(POLL_SECONDS)
     failures = 0
-    while True:
-        await sem.acquire()
-        try:
-            claimed = await asyncio.to_thread(_claim_due, client)
-            failures = 0
-        except asyncio.CancelledError:
-            sem.release()
-            raise
-        except Exception as e:
-            failures += 1
-            (logger.error if failures >= 3 else logger.warning)("RAG consumer: poll error: %s", e)
-            claimed = None
-        ref = ContentRef.parse(claimed[0]) if claimed else None
-        if ref is None:
-            sem.release()
-            await asyncio.sleep(POLL_SECONDS)
-            continue
-        _spawn(ref, sem, transcribe=claimed[1])
+    try:
+        while True:
+            await sem.acquire()
+            try:
+                claimed, next_due = await asyncio.to_thread(_claim_due, client)
+                failures = 0
+            except asyncio.CancelledError:
+                sem.release()
+                raise
+            except Exception as e:
+                failures += 1
+                (logger.error if failures >= 3 else logger.warning)("RAG consumer: poll error: %s", e)
+                sem.release()
+                await asyncio.sleep(POLL_SECONDS)
+                continue
+            ref = ContentRef.parse(claimed[0]) if claimed else None
+            if ref is None:
+                sem.release()
+                await backoff.idle(until_due=next_due - time.time() if next_due is not None else None)
+                continue
+            backoff.found()
+            _spawn(ref, sem, transcribe=claimed[1])
+    finally:
+        if _idle_backoff is backoff:
+            _idle_backoff = None
 
 
 def start_consumer() -> None:

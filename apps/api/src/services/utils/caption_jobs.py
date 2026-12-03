@@ -25,6 +25,7 @@ from sqlmodel import select
 
 from src.core.events.database import _async_session_factory
 from src.core.redis import get_redis_client
+from src.services.utils.idle_poll import IdleBackoff
 from src.db.courses.activities import Activity, ActivitySubTypeEnum
 from src.db.courses.courses import Course
 from src.db.organizations import Organization
@@ -56,6 +57,7 @@ REAPER_INTERVAL_SECONDS = 5 * 60
 # before we treat the condition as a real outage rather than a blip.
 CONSECUTIVE_POLL_FAILURES_BEFORE_ERROR = 3
 
+_idle_backoff: IdleBackoff | None = None
 _consumer_task: Optional["asyncio.Task"] = None
 _reaper_task: Optional["asyncio.Task"] = None
 _children: set = set()
@@ -138,6 +140,8 @@ def enqueue(activity_uuid: str) -> None:
             logger.info("Captions: %s already queued; skipping", activity_uuid)
             return
         client.rpush(REDIS_QUEUE_KEY, activity_uuid)
+        if _idle_backoff is not None:
+            _idle_backoff.wake()
     except Exception as e:
         logger.warning("Captions: could not enqueue %s: %s", activity_uuid, e)
 
@@ -400,30 +404,37 @@ async def _consumer_loop(poll_seconds: int = CONSUMER_POLL_SECONDS) -> None:
     # connection and the next poll reconnects. Only a *run* of failures means
     # Redis is actually down.
     poll_failures = 0
+    global _idle_backoff
+    backoff = _idle_backoff = IdleBackoff(poll_seconds)
 
-    while True:
-        await sem.acquire()
-        try:
-            item = await asyncio.to_thread(client.lpop, REDIS_QUEUE_KEY)
-            poll_failures = 0
-        except asyncio.CancelledError:
-            sem.release()
-            raise
-        except Exception as e:
-            poll_failures += 1
-            log = logger.error if poll_failures >= CONSECUTIVE_POLL_FAILURES_BEFORE_ERROR else logger.warning
-            log("Captions consumer: poll error (%s in a row): %s", poll_failures, e)
-            sem.release()
-            await asyncio.sleep(poll_seconds)
-            continue
-        if not item:
-            sem.release()
-            await asyncio.sleep(poll_seconds)
-            continue
-        activity_uuid = item.decode() if isinstance(item, (bytes, bytearray)) else item
-        task = asyncio.create_task(_run(activity_uuid))
-        _children.add(task)
-        task.add_done_callback(_children.discard)
+    try:
+        while True:
+            await sem.acquire()
+            try:
+                item = await asyncio.to_thread(client.lpop, REDIS_QUEUE_KEY)
+                poll_failures = 0
+            except asyncio.CancelledError:
+                sem.release()
+                raise
+            except Exception as e:
+                poll_failures += 1
+                log = logger.error if poll_failures >= CONSECUTIVE_POLL_FAILURES_BEFORE_ERROR else logger.warning
+                log("Captions consumer: poll error (%s in a row): %s", poll_failures, e)
+                sem.release()
+                await asyncio.sleep(poll_seconds)
+                continue
+            if not item:
+                sem.release()
+                await backoff.idle()
+                continue
+            backoff.found()
+            activity_uuid = item.decode() if isinstance(item, (bytes, bytearray)) else item
+            task = asyncio.create_task(_run(activity_uuid))
+            _children.add(task)
+            task.add_done_callback(_children.discard)
+    finally:
+        if _idle_backoff is backoff:
+            _idle_backoff = None
 
 
 async def _requeue_stale_processing(stale_after: int = STALE_PROCESSING_SECONDS) -> int:

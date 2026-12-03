@@ -12,7 +12,7 @@ Both reviewed upstream branches declare AGPL-3.0. Feature and edition compatibil
 |---|---|---|
 | UP-01 | [#1381](https://github.com/learnhouse/learnhouse/pull/1381) `9c2045d95cf1` | **Missing** provider connection cache in the inspected LLM layer. Review provider lifetime, keys, loop isolation, first delta, credit errors and shutdown. |
 | UP-02 | [#1314](https://github.com/learnhouse/learnhouse/pull/1314) `6635f23e44d7` | **Partial**. Separate release-bound guidance already commits before external generation. Audit streamed routes, RAG and media independently before accepting upstream session boundaries. |
-| UP-03 | [#1394](https://github.com/learnhouse/learnhouse/pull/1394) `abc0298dcd5b` | **Missing** adaptive idle intervals in the inspected queue loops. Measure idle reads and prove wake-up and cross-process pickup without changing lease behavior. |
+| UP-03 | [#1394](https://github.com/learnhouse/learnhouse/pull/1394) `abc0298dcd5b` | **Implemented and verified locally** for native RAG, HLS and caption workers. Uses the existing Redis queues and claim rules. |
 | UP-04 | [#1371](https://github.com/learnhouse/learnhouse/pull/1371) `dcf582be6a1c` | **Implemented and verified locally** for native organization tokens. The target has no backoffice token service. Concurrent usage updates compare the observed timestamp before updating. |
 | UP-05 | [#1382](https://github.com/learnhouse/learnhouse/pull/1382) `030e82e79af4` | **Partial**. Native RAG has a whole-content hash and embedding-space checks. Verify chunk reuse within an authorized scope against concurrent replacements and provider failure. |
 | UP-06 | [#1382](https://github.com/learnhouse/learnhouse/pull/1382) `030e82e79af4` | **Partial**. Preserve existing retrieval permissions and bounded query paths. Compare extraction and ranking against a frozen query set before tuning pgvector. |
@@ -36,8 +36,8 @@ Both reviewed upstream branches declare AGPL-3.0. Feature and edition compatibil
 - [x] Collect all 19 complete upstream diffs and identify test, migration and dependency changes.
 - [x] Establish the clean build, web, collaboration, focused API and first-load JavaScript baselines.
 - [x] Port API token telemetry with serial and concurrent write measurements.
-- [ ] Collect queue, AI, RAG, authoring and learner baselines before changing those seams.
-- [ ] Adapt queue timing without letting idle backoff silently extend the RAG debounce window. Measure local wake-up and cross-process pickup.
+- [ ] Collect remaining AI, retrieval, authoring and learner baselines before changing those seams.
+- [x] Adapt queue timing with deadline-aware RAG polling. Measure local wake-up and cross-process pickup.
 - [ ] Validate provider lifetime and database transaction boundaries, then adapt incremental embedding work.
 - [ ] Compare retrieval and assess authoring, editor and learner UX changes against compatible existing routes.
 - [ ] Run the cross-feature regression and browser matrix. Record evidence, deferred decisions and rollback for each independently reversible change.
@@ -53,3 +53,15 @@ At the Studytomy base, 809 web tests, 48 collaboration tests and 81 focused API 
 Ten sequential valid requests within five minutes reduced usage-related transaction commits from 10 to 1 in the API service regression. With two concurrent requests reading the same stale timestamp on PostgreSQL 19, successful timestamp updates fell from 2 to 1. Both requests authenticated. A separate assertion proved a legacy token hash was upgraded despite a recent timestamp. The verification selection passed 136 tests, including the existing expiry, revocation, organization membership, role demotion and principal coverage. The concurrency fixture controlled when each authenticated request reached the write.
 
 The port changes routine telemetry on native organization API tokens. The compare-and-set write checks the observed timestamp and current hash. Token validity, plan checks and the creator’s current role continue to be checked on each request. There are no schema, dependency, deployment or configuration changes. To roll back after integration, revert the token adaptation commit. Existing timestamp strings and hashes remain valid for the older code.
+
+## UP-03 result
+
+The idle Redis poll interval increases from 2 to 4, 8, 16 and then 30 seconds. Successful local enqueues wake the consumer, work resets the interval, and Redis errors retain the normal retry interval. The RAG lookup returns the first future score when no due job is claimed, so an observed debounce deadline limits the wait. An enqueue from a different process can wait until the next poll. Existing queue keys, exclusivity, transcribe flags, processing leases and retry paths remain in place.
+
+| Empty-queue command | Before, 61 s | After, 61 s |
+|---|---:|---:|
+| `LPOP`, HLS and captions | 62 | 12 |
+| `ZRANGEBYSCORE`, RAG | 31 | 6 |
+| Total | 93 | 18 |
+
+Both windows used the same three consumers and an otherwise empty disposable loopback Redis. A separate producer process also enqueued a delayed RAG job in Redis with a compressed test clock. Pickup was 24.6 ms after its deadline with a 200 ms test cap. This checks cross-process behavior without reporting that timing as deployment latency. The 186-test queue selection included local wake-ups, the 30-second cap, RAG deadlines, failed workers and recovery paths. There are no configuration, schema or dependency changes. Revert the queue adaptation commit to restore fixed polling.
