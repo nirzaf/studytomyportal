@@ -8,6 +8,7 @@ External I/O is fully mocked. Handler functions are called directly with an
 AsyncMock db_session and a fake current_user. No network, no app spin-up.
 """
 
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -17,6 +18,35 @@ from src.services.ai.schemas.ai import (
     SendActivityAIChatMessage,
     StartActivityAIChatSession,
 )
+
+
+@pytest.mark.parametrize(("route", "prepare", "events"), [
+    ("api_ai_start_activity_chat_session_stream", "ai_start_activity_chat_session_stream", "activity_chat_event_generator"),
+    ("api_ai_send_activity_chat_message_stream", "ai_send_activity_chat_message_stream", "activity_chat_event_generator"),
+    ("api_editor_ai_start_chat_session_stream", "editor_ai_start_chat_session_stream", "editor_chat_event_generator"),
+    ("api_editor_ai_send_message_stream", "editor_ai_send_message_stream", "editor_chat_event_generator"),
+])
+async def test_chat_releases_request_session_before_body(monkeypatch, route, prepare, events):
+    db = AsyncMock()
+    prepared = {
+        "chat_session": {"aichat_uuid": "synthetic-chat", "message_history": []},
+        "activity": SimpleNamespace(activity_uuid="synthetic-activity"),
+        "course": SimpleNamespace(org_id=1, course_uuid="synthetic-course"),
+        "user_message": "synthetic", "ai_friendly_text": "", "message": "", "system_prompt": "",
+        "ai_model": "synthetic-model",
+    }
+    prepare_context = AsyncMock(return_value=prepared)
+    monkeypatch.setattr(ai_router, prepare, prepare_context)
+
+    async def stream(*_args, **_kwargs):
+        db.close.assert_awaited_once()
+        yield "data: synthetic\n\n"
+
+    monkeypatch.setattr(ai_router, events, stream)
+    response = await getattr(ai_router, route)(object(), object(), SimpleNamespace(id=9), db)
+    prepare_context.assert_awaited_once()
+    assert response.media_type == "text/event-stream"
+    assert [chunk async for chunk in response.body_iterator] == ["data: synthetic\n\n"]
 
 
 # ---------------------------------------------------------------------------

@@ -265,7 +265,7 @@ async def api_ai_start_activity_chat_session_stream(
         context["ai_model"],
     )
 
-    return StreamingResponse(
+    response = StreamingResponse(
         activity_chat_event_generator(
             stream,
             context["chat_session"]["aichat_uuid"],
@@ -284,6 +284,9 @@ async def api_ai_start_activity_chat_session_stream(
             "X-Accel-Buffering": "no",
         }
     )
+    # The prepared SSE body uses no request database session.
+    await db_session.close()
+    return response
 
 
 @router.post(
@@ -323,7 +326,7 @@ async def api_ai_send_activity_chat_message_stream(
         context["ai_model"],
     )
 
-    return StreamingResponse(
+    response = StreamingResponse(
         activity_chat_event_generator(
             stream,
             context["chat_session"]["aichat_uuid"],
@@ -342,6 +345,9 @@ async def api_ai_send_activity_chat_message_stream(
             "X-Accel-Buffering": "no",
         }
     )
+    # The prepared SSE body uses no request database session.
+    await db_session.close()
+    return response
 
 
 # ============================================================================
@@ -552,7 +558,7 @@ async def api_editor_ai_start_chat_session_stream(
         context["ai_model"],
     )
 
-    return StreamingResponse(
+    response = StreamingResponse(
         editor_chat_event_generator(
             stream,
             context["chat_session"]["aichat_uuid"],
@@ -570,6 +576,9 @@ async def api_editor_ai_start_chat_session_stream(
             "X-Accel-Buffering": "no",
         }
     )
+    # The prepared SSE body uses no request database session.
+    await db_session.close()
+    return response
 
 
 @router.post(
@@ -609,7 +618,7 @@ async def api_editor_ai_send_message_stream(
         context["ai_model"],
     )
 
-    return StreamingResponse(
+    response = StreamingResponse(
         editor_chat_event_generator(
             stream,
             context["chat_session"]["aichat_uuid"],
@@ -627,3 +636,6 @@ async def api_editor_ai_send_message_stream(
             "X-Accel-Buffering": "no",
         }
     )
+    # The prepared SSE body uses no request database session.
+    await db_session.close()
+    return response

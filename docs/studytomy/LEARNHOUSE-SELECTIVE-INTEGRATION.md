@@ -11,7 +11,7 @@ Both reviewed upstream branches declare AGPL-3.0. Feature and edition compatibil
 | Work item | Upstream PR and merge revision | Target classification and next verification |
 |---|---|---|
 | UP-01 | [#1381](https://github.com/learnhouse/learnhouse/pull/1381) `9c2045d95cf1` | **Partial**. First-delta batching and native OpenAI-compatible connection reuse are verified locally. Redis already uses a bounded shared pool. Additional provider SDKs still need equivalent lifecycle verification. |
-| UP-02 | [#1314](https://github.com/learnhouse/learnhouse/pull/1314) `6635f23e44d7` | **Partial**. Separate release-bound guidance already commits before external generation. Audit streamed routes, RAG and media independently before accepting upstream session boundaries. |
+| UP-02 | [#1314](https://github.com/learnhouse/learnhouse/pull/1314) `6635f23e44d7` | **Partial**. Four native chat streams release the request database session before SSE. Release-bound guidance already commits before external generation. RAG and media still require stale-write and lifecycle verification. |
 | UP-03 | [#1394](https://github.com/learnhouse/learnhouse/pull/1394) `abc0298dcd5b` | **Implemented and verified locally** for native RAG, HLS and caption workers. Uses the existing Redis queues and claim rules. |
 | UP-04 | [#1371](https://github.com/learnhouse/learnhouse/pull/1371) `dcf582be6a1c` | **Implemented and verified locally** for native organization tokens. The target has no backoffice token service. Concurrent usage updates compare the observed timestamp before updating. |
 | UP-05 | [#1382](https://github.com/learnhouse/learnhouse/pull/1382) `030e82e79af4` | **Partial**. Native RAG has a whole-content hash and embedding-space checks. Verify chunk reuse within an authorized scope against concurrent replacements and provider failure. |
@@ -85,3 +85,15 @@ The separate loopback OpenAI-compatible baseline accepted 20 TCP connections for
 Native generation and embedding builders share a provider only for compatible OpenAI configuration on the same application event loop. The cache is limited to 16 entries per loop. Excess configurations use the existing uncached path, so they cannot evict connections in use. Configuration signatures include the explicit key and endpoint, SDK OpenAI environment settings, and proxy and certificate settings. The lifespan closes cached SDK connections after worker and MCP shutdown. Ollama and other native SDKs retain their current connection paths.
 
 With identical synthetic inputs, one loopback TCP connection served 20 requests after the change, versus 20 connections before. The warm request medians were 55.94 ms before and 47.47 ms after in the same local HTTP harness. This measures loopback latency and connection count, not a hosted model SLA. The 77-test focused suite covered generation, embeddings, credential rotation, organization and endpoint separation, event-loop boundaries, capacity, lifespan and streaming. There are no schema, configuration or dependency changes. Revert this adaptation commit to disable the native OpenAI-compatible pool.
+
+## UP-02 activity and editor chat streams
+
+The initial and follow-up activity and editor chat routes finish authorization and credit reservation, prepare their SSE bodies, then release the request database session before streaming. The generators use the same history, telemetry, refund and cancellation paths. No activity state is written through the closed session.
+
+A synthetic loopback PostgreSQL probe prepared each route with a real checked-out connection and observed one held connection per route at its first event before the change and zero after. Auth and provider work were simulated in the probe. The 45-test selection covered all four handlers, AI credit handling and stream cancellation. Revert the adaptation commit to restore the previous request-session lifetime.
+
+RAG embedding is still open. A baseline with eight synthetic indexing jobs and a four-connection PostgreSQL pool held all four connections at every provider entry. The next change needs a fresh authorization and source-revision check before vector replacement. The upstream transaction split alone does not demonstrate that a delayed worker cannot overwrite newer vectors.
+
+## Broad API rerun
+
+The rerun through the drip fixture and streaming commits passed 10,717 tests with 21 skipped and one failure. The Markdown converter's wall-clock linear-time check failed in the parallel suite. The unchanged Markdown and drip selections passed together in isolation, 104 tests. The parallel failure remains open. The later OpenAI pool and chat-session release changes passed their focused selections. The full suite has not been rerun at the final head.
