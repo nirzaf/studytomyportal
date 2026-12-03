@@ -20,7 +20,9 @@ function styleAttribute(name: string, allowed: string[]) {
 
 function ToggleView({ node, editor, extension, updateAttributes }: NodeViewProps) {
   const { t } = useTranslation()
-  const summary = node.attrs.summary || t('editor.toggle.default_title', 'More details')
+  const title = typeof node.attrs.summary === 'string' ? node.attrs.summary : ''
+  const summary = title || t('editor.toggle.default_title', 'More details')
+  const openByDefault = node.attrs.defaultOpen === true
 
   return <NodeViewWrapper className="my-3 rounded-lg border border-slate-200">
     {extension.options.authoring && editor.isEditable ? (
@@ -28,10 +30,10 @@ function ToggleView({ node, editor, extension, updateAttributes }: NodeViewProps
         <div contentEditable={false} className="flex flex-wrap items-center gap-3 border-b p-3">
           <input className="min-w-40 flex-1 rounded border px-2 py-1 text-sm"
             aria-label={t('editor.toggle.title', 'Section title')}
-            placeholder={summary} maxLength={160} value={node.attrs.summary}
+            placeholder={summary} maxLength={160} value={title}
             onChange={(event) => updateAttributes({ summary: event.target.value })} />
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={node.attrs.defaultOpen}
+            <input type="checkbox" checked={openByDefault}
               onChange={(event) => updateAttributes({ defaultOpen: event.target.checked })} />
             {t('editor.toggle.default_open', 'Open by default')}
           </label>
@@ -39,7 +41,7 @@ function ToggleView({ node, editor, extension, updateAttributes }: NodeViewProps
         <NodeViewContent className="px-3" />
       </>
     ) : (
-      <details open={node.attrs.defaultOpen}>
+      <details open={openByDefault}>
         <summary contentEditable={false} className="cursor-pointer p-3 font-semibold">{summary}</summary>
         <NodeViewContent className="px-3" />
       </details>
@@ -65,12 +67,12 @@ export default Node.create<{ authoring: boolean }>({
         default: '',
         parseHTML: (element: HTMLElement) =>
           (element.getAttribute('data-summary') ?? element.querySelector(':scope > summary')?.textContent ?? '').slice(0, 160),
-        renderHTML: ({ summary }) => ({ 'data-summary': summary }),
+        renderHTML: ({ summary }) => ({ 'data-summary': typeof summary === 'string' ? summary : '' }),
       },
       defaultOpen: {
         default: false,
         parseHTML: (element: HTMLElement) => element.hasAttribute('open') || element.getAttribute('data-open') === 'true',
-        renderHTML: ({ defaultOpen }) => defaultOpen ? { open: '' } : {},
+        renderHTML: ({ defaultOpen }) => defaultOpen === true ? { open: '' } : {},
       },
     }
   },
@@ -83,8 +85,9 @@ export default Node.create<{ authoring: boolean }>({
   },
 
   renderHTML({ node, HTMLAttributes }) {
+    const title = typeof node.attrs.summary === 'string' ? node.attrs.summary : ''
     return ['details', mergeAttributes(HTMLAttributes, { 'data-type': 'toggle-block' }),
-      ['summary', node.attrs.summary || 'More details'],
+      ['summary', title || 'More details'],
       ['div', { 'data-toggle-body': '' }, 0],
     ]
   },

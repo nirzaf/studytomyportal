@@ -23,3 +23,23 @@ test('upstream expandable section survives native disclosure clipboard HTML', as
     await dom.happyDOM.close()
   }
 })
+
+
+test('malformed stored disclosure attributes fall back to plain text and a closed section', async () => {
+  const dom = new Window()
+  const schema = getSchema([StarterKit, ToggleBlock])
+  try {
+    const doc = schema.nodeFromJSON({ type: 'doc', content: [{
+      type: 'toggleBlock',
+      attrs: { summary: ['img', { src: 'invalid' }], defaultOpen: 'false' },
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Preserve this lesson.' }] }],
+    }] })
+    const serialized = DOMSerializer.fromSchema(schema).serializeNode(doc.firstChild, { document: dom.document })
+    expect(serialized.hasAttribute('open')).toBe(false)
+    expect(serialized.querySelector('summary').textContent).toBe('More details')
+    expect(serialized.querySelector('img')).toBeNull()
+    expect(serialized.querySelector('p').textContent).toBe('Preserve this lesson.')
+  } finally {
+    await dom.happyDOM.close()
+  }
+})
