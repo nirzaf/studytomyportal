@@ -3,16 +3,17 @@ type PlaybackScope = {
   orgUuid?: string
   courseUuid?: string
   activityUuid: string
-  filename?: string
-}
+} & ({ filename?: string; releaseUuid?: never } | { releaseUuid: string; filename?: never })
 
 type PlaybackPreferences = { position: number | null; rate: number }
 type PlaybackStorage = Pick<Storage, 'getItem' | 'setItem'>
 
 export function playbackPreferenceKey(scope: PlaybackScope): string | null {
-  const parts = [scope.learnerUuid, scope.orgUuid, scope.courseUuid, scope.activityUuid, scope.filename]
+  const source = scope.releaseUuid === undefined ? scope.filename : scope.releaseUuid
+  const parts = [scope.learnerUuid, scope.orgUuid, scope.courseUuid, scope.activityUuid, source]
   if (!parts.every((part) => typeof part === 'string' && part.length > 0)) return null
-  return `studytomy:video-playback:v1:${JSON.stringify(parts)}`
+  const prefix = scope.releaseUuid === undefined ? 'video-playback' : 'managed-video-playback'
+  return `studytomy:${prefix}:v1:${JSON.stringify(parts)}`
 }
 
 export function videoPlaybackStorage(): Storage | null {

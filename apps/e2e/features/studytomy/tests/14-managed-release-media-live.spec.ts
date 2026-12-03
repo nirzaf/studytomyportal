@@ -111,6 +111,14 @@ test('activates and opens a reviewed PDF through the real managed release API', 
       Array.from(video.textTracks).some(track => track.mode === 'showing' && Boolean(track.cues?.length)),
     )).toBe(true)
     await expect.poll(() => player.evaluate((video: HTMLVideoElement) => video.readyState)).toBeGreaterThan(0)
+    await page.getByRole('button', { name: 'Transcript', exact: true }).click()
+    const search = page.getByRole('searchbox', { name: 'Search transcript' })
+    await expect(search).toBeVisible()
+    await search.fill('synthetic-unmatched-transcript-line')
+    await expect(page.getByText('No matching transcript lines.')).toBeVisible()
+    await search.clear()
+    const transcript = search.locator('xpath=../..')
+    await expect(transcript.getByRole('listitem').first().getByRole('button')).toBeEnabled()
     await player.evaluate(async (video: HTMLVideoElement) => {
       video.muted = true
       await video.play()

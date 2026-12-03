@@ -15,6 +15,8 @@ import type { LessonRecommendation } from '@components/Objects/Activities/Adapti
 import { LessonTutorContent, useLessonTutor } from '@components/Objects/Activities/AI/LessonTutorPanel'
 import DocumentPdfActivity from '@components/Objects/Activities/DocumentPdf/DocumentPdf'
 import LearnHousePlayer from '@components/Objects/Activities/Video/LearnHousePlayer'
+import { playbackPreferenceKey } from '@components/Objects/Activities/Video/playbackPreferences'
+import VideoTranscript, { type TranscriptTrack } from '@components/Objects/Activities/Video/VideoTranscript'
 import {
   type LinkedAssignment,
   ManagedLinkedAssignmentPanel,
@@ -860,6 +862,9 @@ function LearningView({
       content = <>
         <Button variant="outline" className="min-h-11" onClick={() => act(() => showLessons(view.release))}>Back to lessons</Button>
         <ManagedReleaseMedia
+          key={mediaUrl}
+          learnerUuid={learnerUuid}
+          orgUuid={orgUuid}
           release={view.release}
           lesson={view.lesson}
           mediaUrl={mediaUrl}
@@ -1216,11 +1221,15 @@ function LessonCompletion({ receipt, request, onComplete, media }: {
 }
 
 function ManagedReleaseMedia({
+  learnerUuid,
+  orgUuid,
   release,
   lesson,
   mediaUrl,
   refreshSession,
 }: {
+  learnerUuid?: string
+  orgUuid: string
   release: Release
   lesson: Lesson
   mediaUrl: string
@@ -1229,8 +1238,17 @@ function ManagedReleaseMedia({
   const [retry, setRetry] = useState(0)
   const [failed, setFailed] = useState(false)
 
+  const [video, setVideo] = useState<HTMLVideoElement | null>(null)
+  const [tracks, setTracks] = useState<TranscriptTrack[] | null>(null)
+  const preferenceKey = playbackPreferenceKey({
+    learnerUuid, orgUuid, courseUuid: release.course_uuid,
+    releaseUuid: release.release_uuid, activityUuid: lesson.activity_uuid,
+  })
+
   async function retryMedia() {
     setFailed(false)
+    setTracks(null)
+    setVideo(null)
     await refreshSession?.(true).catch(() => {})
     setRetry(value => value + 1)
   }
@@ -1261,6 +1279,9 @@ function ManagedReleaseMedia({
           src={mediaUrl}
           title={lesson.name}
           crossOrigin="use-credentials"
+          playbackPreferenceKey={preferenceKey}
+          onVideoElement={setVideo}
+          onTranscriptTracks={setTracks}
           poster={lesson.has_poster ? `${mediaUrl}/poster` : undefined}
           captions={lesson.caption_codes?.map(code => ({
             code, label: code, url: `${mediaUrl}/captions/${encodeURIComponent(code)}`,
@@ -1269,6 +1290,7 @@ function ManagedReleaseMedia({
           onMediaError={() => setFailed(true)}
         />
       </div>}
+      {!failed && !!lesson.caption_codes?.length && <VideoTranscript key={retry} tracks={tracks} video={video} />}
       {failed && <div className="space-y-2" role="alert">
         <p>Video could not be loaded. Your access may have expired or the connection may have changed.</p>
         <Button type="button" variant="outline" className="min-h-11" onClick={() => void retryMedia()}>
