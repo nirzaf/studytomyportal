@@ -66,7 +66,7 @@ test('hosted player restores and saves media state, then isolates the next learn
   const second = playbackPreferenceKey({ ...scope, learnerUuid: 'user_two' })
   savePlaybackPreferences(dom.localStorage, first, { position: 42, rate: 1.5 })
 
-  async function mountPlayer(key) {
+  async function mountPlayer(key, readinessEvent = 'loadedmetadata') {
     await act(async () => root.render(React.createElement(Player, {
       key, src: '/synthetic.mp4', playbackPreferenceKey: key, details: { startTime: 20, endTime: 90 },
     })))
@@ -75,12 +75,12 @@ test('hosted player restores and saves media state, then isolates the next learn
       duration: { value: 100, configurable: true },
       readyState: { value: 1, configurable: true },
     })
-    await act(async () => video.dispatchEvent(new dom.Event('loadedmetadata')))
+    await act(async () => video.dispatchEvent(new dom.Event(readinessEvent)))
     return video
   }
 
   try {
-    const video = await mountPlayer(first)
+    const video = await mountPlayer(first, 'loadeddata')
     expect(video.currentTime).toBe(42)
     expect(video.playbackRate).toBe(1.5)
     await act(async () => {

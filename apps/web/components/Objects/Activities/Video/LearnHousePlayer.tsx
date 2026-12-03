@@ -434,9 +434,9 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
     }
   }, [playbackPreferenceKey, persistPlayback, playingHls])
 
-  const handleLoadedMetadata = (e: React.SyntheticEvent<HTMLVideoElement>) => {
+  const initializePlayback = React.useCallback((el: HTMLVideoElement) => {
+    if (metaLoadedRef.current) return
     metaLoadedRef.current = true
-    const el = e.currentTarget
     const saved = playbackPreferenceKey ? readPlaybackPreferences(videoPlaybackStorage(), playbackPreferenceKey) : null
     if (resumeAtRef.current > 0 || !startAppliedRef.current) {
       const start = resolvePlaybackStart({
@@ -449,7 +449,13 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
     if (saved && el.playbackRate !== saved.rate) el.playbackRate = saved.rate
     startAppliedRef.current = true
     onReady?.()
-  }
+  }, [startTime, endTime, linkedStart, onReady, playbackPreferenceKey])
+
+  useEffect(() => {
+    // A cached video can already have metadata when the player attaches.
+    const video = mediaRef.current
+    if (video && video.readyState >= 1) initializePlayback(video)
+  }, [initializePlayback, playingHls, src, fallbackSrc])
 
   const handleTimeUpdate = (e: React.SyntheticEvent<HTMLVideoElement>) => {
     const video = e.currentTarget
@@ -478,7 +484,8 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
     preload: 'metadata' as const,
     autoPlay: !!details?.autoplay,
     muted: !!details?.muted,
-    onLoadedMetadata: handleLoadedMetadata,
+    onLoadedMetadata: (event: React.SyntheticEvent<HTMLVideoElement>) => initializePlayback(event.currentTarget),
+    onLoadedData: (event: React.SyntheticEvent<HTMLVideoElement>) => initializePlayback(event.currentTarget),
     onTimeUpdate: handleTimeUpdate,
     onPlay: playbackPreferenceKey ? (e: React.SyntheticEvent<HTMLVideoElement>) => {
       playedElementRef.current = e.currentTarget
