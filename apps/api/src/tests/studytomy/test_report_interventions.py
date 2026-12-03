@@ -1,7 +1,13 @@
+from datetime import UTC, datetime
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 from uuid import uuid4
 
+import pytest
+from fastapi import HTTPException
+
 from src.db.studytomy.governance import StudyBusinessEvent
+from src.services.studytomy import access_policy, adaptive_reports
 from src.services.studytomy.adaptive_reports import (
     _STUDY_ACTION_ACKNOWLEDGED,
     _acknowledged_study_actions,
@@ -74,3 +80,45 @@ async def test_action_progress_reads_only_the_exact_report_and_learner(db, org, 
     assert await _acknowledged_study_actions(
         db, report, regular_user.id, [done, old_action, other_actor, unrelated_event],
     ) == {done}
+
+
+@pytest.mark.parametrize("source_available", [True, False])
+async def test_reviewed_action_reuses_lesson_index_and_checks_source(monkeypatch, source_available):
+    concept = f"concept_{uuid4()}"
+    activity = f"activity_{uuid4()}"
+    release = SimpleNamespace(uuid=f"course_release_{uuid4()}")
+    curriculum = SimpleNamespace(id=1)
+    course = SimpleNamespace(course_uuid=f"course_{uuid4()}", studytomy_managed=True)
+    row = SimpleNamespace(next_steps=[
+        ReportNextStep(concept_uuid=concept, action="Review the concept.").model_dump(),
+    ])
+    index = access_policy.ManagedLessonIndex(
+        requires_first_use=False,
+        lessons=[access_policy.ManagedLessonSummary(
+            activity_uuid=activity, name="Practice", position=1, format="text", available=True,
+            media_type=None, unavailable_reason=None,
+        )],
+    )
+    db = SimpleNamespace(execute=AsyncMock(return_value=SimpleNamespace(scalars=lambda: [release])))
+    monkeypatch.setattr(adaptive_reports, "resolve_release_curriculum_binding", AsyncMock(
+        return_value=(curriculum, {activity: {"concept_uuids": [concept]}}),
+    ))
+    index_read = AsyncMock(side_effect=AssertionError("Authorized lesson index was already read"))
+    monkeypatch.setattr(access_policy, "list_managed_text_lessons", index_read)
+    source = AsyncMock(
+        return_value=SimpleNamespace(concept_uuids=(concept,)),
+        side_effect=None if source_available else HTTPException(404),
+    )
+    monkeypatch.setattr(adaptive_reports, "resolve_managed_release_lesson_source", source)
+    org, actor, profile, now = SimpleNamespace(id=1), object(), SimpleNamespace(id=1), datetime.now(UTC)
+
+    links = await adaptive_reports._report_lesson_links(
+        db, org, actor, row, profile, curriculum, course, now,
+        release_uuid=release.uuid, lesson_index=index,
+    )
+
+    index_read.assert_not_awaited()
+    source.assert_awaited_once_with(db, org, actor, course.course_uuid, release.uuid, activity, now)
+    assert list(links) == ([concept] if source_available else [])
+    if source_available:
+        assert links[concept].activity_uuid == activity

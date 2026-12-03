@@ -46,6 +46,7 @@ from src.security.studytomy_access import (
     StudytomyCapabilityName,
     authorize_studytomy_staff_action,
 )
+from src.services.studytomy.access_policy import ManagedLessonIndex
 from src.services.studytomy.adaptive_access import (
     _is_learning_eligible,
     adaptive_enabled,
@@ -1351,7 +1352,7 @@ async def _report_projection(
 async def _report_lesson_links(
     db: AsyncSession, org: Organization, actor: PublicUser, row: StudyProgressReport,
     profile: StudyLearnerProfile, curriculum: StudyCurriculumRevision, course: Course, now: datetime,
-    *, release_uuid: str | None = None,
+    *, release_uuid: str | None = None, lesson_index: ManagedLessonIndex | None = None,
 ) -> dict[str, ReportLessonLink]:
     from src.services.studytomy.access_policy import _available_learner_releases, list_managed_text_lessons
 
@@ -1373,7 +1374,9 @@ async def _report_lesson_links(
             bound = await resolve_release_curriculum_binding(db, org, course.course_uuid, release)
             if bound is None or bound[0].id != curriculum.id:
                 continue
-            index = await list_managed_text_lessons(db, org, actor, course.course_uuid, release.uuid)
+            index = lesson_index if release.uuid == release_uuid else None
+            if index is None:
+                index = await list_managed_text_lessons(db, org, actor, course.course_uuid, release.uuid)
         except HTTPException as error:
             if error.status_code not in (403, 404, 409):
                 raise
@@ -1503,13 +1506,17 @@ async def _acknowledged_study_actions(
 async def read_reviewed_study_steps(
     db: AsyncSession, org: Organization, actor: PublicUser, profile: StudyLearnerProfile,
     curriculum: StudyCurriculumRevision, course_uuid: str, release_uuid: str, now: datetime,
+    *, lesson_index: ManagedLessonIndex | None = None,
 ) -> list[ReviewedStudyStep]:
     context = await _current_reviewed_study_report(db, org, actor, profile, curriculum, course_uuid, now)
     if context is None:
         return []
     row, course = context
     steps = [ReportNextStep.model_validate(step) for step in row.next_steps or []]
-    links = await _report_lesson_links(db, org, actor, row, profile, curriculum, course, now, release_uuid=release_uuid)
+    links = await _report_lesson_links(
+        db, org, actor, row, profile, curriculum, course, now,
+        release_uuid=release_uuid, lesson_index=lesson_index,
+    )
     titles = {item.concept_uuid: item.title for item in ReportSummary.model_validate(row.summary).concepts}
     acknowledged = await _acknowledged_study_actions(db, row, profile.user_id, [step.concept_uuid for step in steps])
     return [

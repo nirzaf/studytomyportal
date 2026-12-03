@@ -117,9 +117,6 @@ async def read_release_study_sequence(
     profile = await lock_attempt_learner(db, org, actor, now, "adaptive_mastery")
     authority = await resolve_managed_release_authority(db, org, actor, course_uuid, release_uuid, now=now)
     scope = await resolve_release_curriculum_binding(db, org, course_uuid, authority.release)
-    reviewed = await read_reviewed_study_steps(
-        db, org, actor, profile, scope[0], course_uuid, release_uuid, now,
-    ) if scope is not None else []
     attempt_uuid = (
         await db.execute(
             select(StudyLearningAttempt.uuid)
@@ -138,6 +135,9 @@ async def read_release_study_sequence(
         )
     ).scalar_one_or_none()
     if attempt_uuid is None:
+        reviewed = await read_reviewed_study_steps(
+            db, org, actor, profile, scope[0], course_uuid, release_uuid, now,
+        ) if scope is not None else []
         return ReleaseStudySequence(status="awaiting_diagnostic", reviewed_steps=reviewed)
 
     attempt, access, now = await _own_attempt(request, db, org, actor, attempt_uuid, validate_pool=False)
@@ -180,6 +180,9 @@ async def read_release_study_sequence(
     index = await list_managed_text_lessons(db, org, actor, course_uuid, release_uuid)
     if index.requires_first_use:
         raise HTTPException(404, "Study sequence not found.")
+    reviewed = await read_reviewed_study_steps(
+        db, org, actor, profile, scope[0], course_uuid, release_uuid, now, lesson_index=index,
+    ) if scope is not None else []
     lessons = {
         lesson.activity_uuid: lesson for lesson in index.lessons
         if lesson.available and (
