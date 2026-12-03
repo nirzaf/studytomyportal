@@ -23,7 +23,7 @@ from src.security.studytomy_access import StudytomyCapabilityName, authorize_stu
 from src.services.ai.llm import AINotConfiguredError
 from src.services.ai.llm.provider import build_model
 from src.services.studytomy.adaptive_diagnostics import _policy_body
-from src.services.studytomy.adaptive_guidance import load_guidance_context
+from src.services.studytomy.adaptive_guidance import GuidanceContext, GuidanceProviderMaterials, load_guidance_context
 from src.services.studytomy.adaptive_teaching import (
     TeachingResult,
     apply_reviewed_hint,
@@ -51,7 +51,7 @@ class TutorTurnCreate(BaseModel):
 
     operation_uuid: UUID
     expected_version: Annotated[int, Field(strict=True, ge=1)]
-    action: Literal["explain", "hint", "check_understanding"]
+    action: Literal["explain", "hint", "check_understanding", "deepen_topic"]
     message: Annotated[str, Field(min_length=1, max_length=500)] | None = None
 
 
@@ -119,12 +119,6 @@ class _ProviderSupervision(BaseModel):
     mode: Literal["independent"]
 
 
-class _ProviderMaterials(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
-    scope: Literal["release_bound"]
-
-
 def _guidance_rules(body, area: str):
     value = body.specified_value(area)
     return value.get("adaptive_guidance") if isinstance(value, dict) else None
@@ -158,7 +152,7 @@ async def _turn_policy(
         try:
             approval = _ProviderApproval.model_validate(review)
             _ProviderSupervision.model_validate(_guidance_rules(d10, "supervision"))
-            _ProviderMaterials.model_validate(_guidance_rules(d10, "materials"))
+            GuidanceProviderMaterials.model_validate(_guidance_rules(d10, "materials"))
         except ValidationError as error:
             raise studytomy_http_error(
                 409,
@@ -257,14 +251,25 @@ async def _find_turn(
     ).scalar_one_or_none()
 
 
-def _read(turn: StudyTutorTurn) -> TutorTurnRead:
+def _syllabus_context_digest(context: GuidanceContext) -> str | None:
+    return (
+        canonical_request_hash([citation.model_dump(mode="json") for citation in context.syllabus_citations])
+        if context.syllabus_citations else None
+    )
+
+
+def _read(turn: StudyTutorTurn, context: GuidanceContext | None = None) -> TutorTurnRead:
     version = turn.requested_version + int(turn.state == "completed")
+    result = turn.result
+    evidence = result.get("_syllabus_context_digest") if result is not None else None
+    if evidence is not None and (context is None or evidence != _syllabus_context_digest(context)):
+        result = None
     return TutorTurnRead(
         operation_uuid=turn.operation_uuid,
         state=turn.state,
         session_version=version,
-        result=TeachingResult.model_validate(turn.result)
-        if turn.result is not None
+        result=TeachingResult.model_validate(result)
+        if result is not None
         and _as_utc(turn.result_expires_at) > datetime.now(UTC)
         else None,
     )
@@ -275,10 +280,14 @@ def _complete(
     turn: StudyTutorTurn,
     result: TeachingResult,
     now: datetime,
+    *,
+    syllabus_digest: str | None = None,
 ):
     turn.state = "completed"
     turn.finished_at = now
     turn.result = result.model_dump(mode="json")
+    if syllabus_digest is not None:
+        turn.result["_syllabus_context_digest"] = syllabus_digest
     session.step += 1
     session.version += 1
 
@@ -291,12 +300,12 @@ async def read_tutor_turn(
     session_uuid: str,
     operation_uuid: UUID,
 ) -> TutorTurnRead:
-    session, _ = await load_guidance_context(request, db, org, actor, session_uuid)
+    session, context = await load_guidance_context(request, db, org, actor, session_uuid)
     await _maintain_turns(db, org.id, session.learner_profile_id, datetime.now(UTC))
     turn = await _find_turn(db, org.id, session.id, operation_uuid)
     if turn is None:
         raise HTTPException(404, "Guidance turn not found.")
-    response = _read(turn)
+    response = _read(turn, context)
     await db.commit()
     return response
 
@@ -323,7 +332,7 @@ async def create_tutor_turn(
                 "IDEMPOTENCY_CONFLICT",
                 "The operation already has a different request.",
             )
-        response = _read(turn)
+        response = _read(turn, context)
         await db.commit()
         return response
     if session.version != body.expected_version:
@@ -350,6 +359,10 @@ async def create_tutor_turn(
         release_bound=bool(session.source_binding_digest),
         use_provider=body.action != "hint" and not context.practice_linked,
     )
+    if body.action == "deepen_topic" and (not context.deepening_allowed or model is None or body.message is not None):
+        raise studytomy_http_error(
+            409, POLICY_NOT_APPROVED, "Further explanation requires an approved lesson and guidance policy.",
+        )
     used = await _guidance_turns_used(db, org.id, session.learner_profile_id, now)
     if used >= limit:
         raise HTTPException(429, "The approved daily guidance limit has been reached.")
@@ -420,8 +433,9 @@ async def create_tutor_turn(
         result = await generate_teaching(context, action=body.action, model_name=model)
     except TimeoutError, ConnectionError, TransportError, ModelAPIError:
         return await _mark_uncertain(db, org_id, session_id, body.operation_uuid)
+    syllabus_digest = _syllabus_context_digest(context) if body.action == "deepen_topic" and not result.fallback_used else None
     return await _finish(
-        request, db, org, actor, session_uuid, session_id, body.operation_uuid, result
+        request, db, org, actor, session_uuid, session_id, body.operation_uuid, result, syllabus_digest=syllabus_digest,
     )
 
 
@@ -446,10 +460,12 @@ async def _finish(
     session_id: int,
     operation_uuid: UUID,
     result: TeachingResult | None,
+    *,
+    syllabus_digest: str | None = None,
 ):
     org_id = org.id
     try:
-        session, _ = await load_guidance_context(
+        session, context = await load_guidance_context(
             request, db, org, actor, session_uuid
         )
     except HTTPException:
@@ -462,6 +478,7 @@ async def _finish(
             session.version != turn.requested_version
             or _as_utc(turn.created_at) <= now - _DISPATCH_WINDOW
             or _as_utc(turn.result_expires_at) <= now
+            or (syllabus_digest is not None and syllabus_digest != _syllabus_context_digest(context))
         ):
             turn.state = "reconciliation_required"
             turn.finished_at = now
@@ -469,8 +486,8 @@ async def _finish(
             turn.state = "failed"
             turn.finished_at = now
         else:
-            _complete(session, turn, result, now)
-    response = _read(turn)
+            _complete(session, turn, result, now, syllabus_digest=syllabus_digest)
+    response = _read(turn, context)
     await db.commit()
     return response
 

@@ -10,7 +10,8 @@ from fastapi import HTTPException
 from src.db.studytomy.adaptive_guidance import StudyTutorTurn
 from src.services.studytomy.adaptive_guidance import GuidanceContext
 from src.services.studytomy.adaptive_teaching import generate_teaching
-from src.services.studytomy.adaptive_turns import _read, _turn_policy, read_guidance_allowance
+from src.services.studytomy.adaptive_turns import _read, _syllabus_context_digest, _turn_policy, read_guidance_allowance
+from src.services.studytomy.syllabus_library import LearnerSyllabusCitation
 
 _CONTEXT = GuidanceContext(
     lesson_title="Fractions",
@@ -28,6 +29,40 @@ _VALID = {
     "source_refs": ["current_lesson"],
 }
 _GENERATE = "src.services.studytomy.adaptive_teaching.generate"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("index", "quote", "accepted"), [
+    (0, "A fraction expresses selected equal parts.", True),
+    (2, "A fraction expresses selected equal parts.", False),
+    (0, "This invented quote has no source.", False),
+])
+async def test_deeper_guidance_validates_syllabus_quote_and_retained_authority(index, quote, accepted):
+    citation = LearnerSyllabusCitation(
+        mapping_uuid="syllabus_map_fixture", title="Reviewed fractions", publisher="Fixture publisher",
+        syllabus_edition="2026", concept_title="Equal parts", page_start=7, page_end=7,
+        evidence_kind="supplementary", evidence_quote="A fraction expresses selected equal parts.",
+    )
+    context = replace(_CONTEXT, deepening_allowed=True, syllabus_citations=(citation,))
+    with patch(_GENERATE, new=AsyncMock(return_value={
+        "message": "Start by finding the equal parts.", "teaching_action": "explain",
+        "source_refs": ["reviewed_syllabus"], "syllabus_index": index, "source_quote": quote,
+    })) as provider:
+        result = await generate_teaching(context, action="deepen_topic", model_name="synthetic")
+    assert json.loads(provider.call_args.kwargs["user_prompt"])["syllabus_excerpts"] == [citation.evidence_quote]
+    assert result.fallback_used is not accepted
+    if not accepted:
+        assert result.syllabus_citation is None and result.source_quote is None
+        return
+    assert result.syllabus_citation.model_dump() == {"title": citation.title, "page_start": 7, "page_end": 7}
+    turn = SimpleNamespace(
+        operation_uuid="00000000-0000-0000-0000-000000000000",
+        requested_version=1, state="completed", result_expires_at=datetime.now(UTC) + timedelta(hours=1),
+        result={**result.model_dump(), "_syllabus_context_digest": _syllabus_context_digest(context)},
+    )
+    assert _read(turn, context).result == result
+    assert _read(turn, replace(context, syllabus_citations=())).result is None
+    assert "_syllabus_context_digest" not in _read(turn, context).model_dump_json()
 
 
 @pytest.mark.asyncio

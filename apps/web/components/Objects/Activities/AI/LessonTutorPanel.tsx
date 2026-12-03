@@ -8,7 +8,7 @@ import { Button } from '@components/ui/button'
 import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope'
 import { AdaptiveRequestError, adaptiveRequest, type AdaptiveRequest } from '@services/studytomy/adaptive'
 
-type Action = 'explain' | 'hint' | 'check_understanding'
+type Action = 'explain' | 'hint' | 'check_understanding' | 'deepen_topic'
 type Options = {
   mode: 'legacy' | 'guided' | 'unavailable'
   actions: Action[]
@@ -35,6 +35,8 @@ type Turn = {
     fallback_used: boolean
     context_limited: boolean
     hint_level: number | null
+    source_quote?: string
+    syllabus_citation?: { title: string; page_start: number; page_end: number }
   } | null
 }
 
@@ -247,6 +249,7 @@ function GuidedLesson({ client, activityUuid, options, sessionKey, release, refr
     explain: t('ai.guided.explain', 'Explain this concept'),
     hint: t('ai.guided.hint', 'Get a reviewed hint'),
     check_understanding: t('ai.guided.check', 'Check my understanding'),
+    deepen_topic: t('ai.guided.deepen', 'Explain in more depth'),
   }
   function sendFeedback(operationUuid: string, issue: FeedbackIssue, signal: AbortSignal) {
     if (!stored) return Promise.reject(new Error("Missing tutor session"))
@@ -306,6 +309,14 @@ function GuidedLesson({ client, activityUuid, options, sessionKey, release, refr
       {result.context_limited && <p>{t('ai.guided.limited', 'This response used a limited lesson excerpt.')}</p>}
       <p className="whitespace-pre-wrap"><bdi>{result.message}</bdi></p>
       {result.check_prompt && <p><bdi>{result.check_prompt}</bdi></p>}
+      {result.source_quote && <blockquote className="border-s-2 ps-2"><bdi>{result.source_quote}</bdi></blockquote>}
+      {result.syllabus_citation && <p className="text-muted-foreground">
+        <bdi>{result.syllabus_citation.title}</bdi> · {result.syllabus_citation.page_start === result.syllabus_citation.page_end
+          ? t('contentReview.syllabusPage', 'PDF page {{page}}', { page: result.syllabus_citation.page_start })
+          : t('contentReview.syllabusPages', 'PDF pages {{start}}–{{end}}', {
+              start: result.syllabus_citation.page_start, end: result.syllabus_citation.page_end,
+            })}
+      </p>}
       {stored && turn.state === 'completed' && (
         <TurnFeedback key={turn.operation_uuid} operationUuid={turn.operation_uuid}
           send={sendFeedback} execute={execute} busy={busy} />

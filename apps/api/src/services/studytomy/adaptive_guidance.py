@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from typing import Annotated, Literal
 
 from fastapi import HTTPException, Request
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 from sqlalchemy import or_, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -38,6 +38,7 @@ from src.services.studytomy.errors import (
 )
 from src.services.studytomy.learners import _current_policies, _latest_decisions
 from src.services.studytomy.policies import lock_organization
+from src.services.studytomy.syllabus_library import LearnerSyllabusCitation, guidance_release_syllabus_citations
 
 _SCOPE = "adaptive_guidance"
 _POLICIES = (*_REVIEW_POLICIES, StudyPolicyKey.D_08, StudyPolicyKey.D_13)
@@ -77,7 +78,7 @@ class TutorStart(BaseModel):
 
 class TutorOptions(BaseModel):
     mode: Literal["legacy", "guided", "unavailable"]
-    actions: list[Literal["explain", "hint", "check_understanding"]] = Field(
+    actions: list[Literal["explain", "hint", "check_understanding", "deepen_topic"]] = Field(
         default_factory=list
     )
     reason: Literal["assessment_in_progress", "guidance_unavailable"] | None = None
@@ -158,7 +159,7 @@ async def read_tutor_options(
         db, org, bound.profile_id, now,
         release_bound=bool(bound.source_binding_digest), use_provider=not bool(practice_uuid),
     )
-    return TutorOptions(
+    options = TutorOptions(
         mode="guided",
         actions=(
             (["hint"] if practice_uuid else ["explain", "check_understanding"])
@@ -168,6 +169,10 @@ async def read_tutor_options(
         remaining_turns=remaining,
         assistance_status=assistance,
     )
+    if assistance == "available" and bound.context.deepening_allowed:
+        options.actions.append("deepen_topic")
+    return options
+
 
 
 class TutorClose(BaseModel):
@@ -196,6 +201,20 @@ class GuidanceContext:
     context_limited: bool = False
     practice_linked: bool = False
     instruction_language: str = "en"
+    deepening_allowed: bool = False
+    syllabus_citations: tuple[LearnerSyllabusCitation, ...] = ()
+
+
+class GuidanceProviderMaterials(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    scope: Literal["release_bound"]
+    allow_topic_depth: bool = False
+    syllabus_source_version_uuids: Annotated[
+        list[Annotated[str, Field(pattern=r"^syllabus_version_[0-9a-f-]{36}$")]], Field(max_length=30),
+    ] = Field(default_factory=list)
+
+
 
 
 @dataclass(frozen=True, slots=True)
@@ -436,6 +455,19 @@ async def _binding(
         if activity_type == ActivityTypeEnum.TYPE_DYNAMIC
         else ("", False)
     )
+    materials = _policy_body(policies, StudyPolicyKey.D_10).specified_value("materials")
+    guidance_materials = materials.get(_SCOPE) if isinstance(materials, dict) else None
+    try:
+        reviewed_materials = GuidanceProviderMaterials.model_validate(guidance_materials)
+    except ValidationError:
+        reviewed_materials = None
+    syllabus = ()
+    if (release_source is not None and practice_id is None and reviewed_materials
+            and reviewed_materials.allow_topic_depth and reviewed_materials.syllabus_source_version_uuids):
+        syllabus = await guidance_release_syllabus_citations(
+            db, org, release_source.authorization.release.snapshot, body.activity_uuid, concept.uuid,
+            reviewed_materials.syllabus_source_version_uuids,
+        )
     return GuidanceBinding(
         profile_id=profile.id,
         curriculum_id=curriculum.id,
@@ -461,6 +493,11 @@ async def _binding(
             limited or len(lesson_title) > 200,
             practice_id is not None,
             curriculum.language or "en",
+            deepening_allowed=bool(
+                release_source is not None and practice_id is None and len(prose.strip()) >= 16
+                and reviewed_materials and reviewed_materials.allow_topic_depth
+            ),
+            syllabus_citations=syllabus,
         ),
     )
 

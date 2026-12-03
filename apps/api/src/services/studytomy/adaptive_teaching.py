@@ -32,7 +32,8 @@ from src.services.studytomy.adaptive_practice import require_practice_access
 from src.services.studytomy.errors import STALE_VERSION, studytomy_http_error
 
 _Source = Literal["current_lesson"]
-InstructionAction = Literal["explain", "check_understanding"]
+_DeepeningSource = Literal["current_lesson", "reviewed_syllabus"]
+InstructionAction = Literal["explain", "check_understanding", "deepen_topic"]
 _UNSAFE = re.compile(
     r"[<>\u202a-\u202e\u2066-\u2069]|"
     r"(?i:\b(?:https?|ftp|javascript|data|vbscript|mailto)\s*:|\bwww\.|\]\s*\(|"
@@ -85,14 +86,43 @@ class TeachingOutput(BaseModel):
         return self
 
 
+class TeachingSyllabusCitation(BaseModel):
+    title: str
+    page_start: int
+    page_end: int
+
+
 class TeachingResult(BaseModel):
     message: str
     teaching_action: Literal["explain", "ask_check", "hint", "return_to_lesson"]
     check_prompt: str | None = None
-    source_refs: list[_Source] = Field(default_factory=list)
+    source_refs: list[_DeepeningSource] = Field(default_factory=list)
     fallback_used: bool
     context_limited: bool = False
     hint_level: Annotated[int, Field(ge=1, le=3)] | None = None
+    source_quote: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    syllabus_citation: TeachingSyllabusCitation | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
+class DeepeningOutput(TeachingOutput):
+    teaching_action: Literal["explain"]
+    source_quote: Annotated[str, Field(min_length=16, max_length=260)]
+
+    @field_validator("source_quote")
+    @classmethod
+    def validate_quote(cls, quote: str) -> str:
+        return _plain_text(quote)
+
+
+class SyllabusDeepeningOutput(DeepeningOutput):
+    source_refs: Annotated[list[_DeepeningSource], Field(min_length=1, max_length=1)]
+    syllabus_index: Annotated[int, Field(ge=0, lt=3)] | None = None
+
+    @model_validator(mode="after")
+    def check_reference(self):
+        if (self.source_refs == ["reviewed_syllabus"]) != (self.syllabus_index is not None):
+            raise ValueError("A syllabus citation requires its supplied excerpt index.")
+        return self
 
 
 def reviewed_explanation(context: GuidanceContext) -> TeachingResult:
@@ -128,11 +158,15 @@ async def generate_teaching(
     """Run one bounded generation after the caller has reserved an authorized turn."""
     if context.practice_linked:
         return _return_to_lesson(context)
+    deeper = action == "deepen_topic"
+    if deeper and not context.deepening_allowed:
+        return _return_to_lesson(context)
+    expected_action = "ask_check" if action == "check_understanding" else "explain"
+    syllabus = context.syllabus_citations if deeper else ()
+    output_schema = SyllabusDeepeningOutput if syllabus else DeepeningOutput if deeper else TeachingOutput
     prompt = json.dumps(
         {
-            "requested_action": "ask_check"
-            if action == "check_understanding"
-            else "explain",
+            "requested_action": "deepen_topic" if deeper else expected_action,
             "instruction_language": context.instruction_language,
             "source_ref": "current_lesson",
             "lesson_title": context.lesson_title,
@@ -140,15 +174,24 @@ async def generate_teaching(
             "reviewed_objective": context.objective,
             "lesson_excerpt": context.lesson_prose,
             "context_limited": context.context_limited,
+            **({"syllabus_excerpts": [citation.evidence_quote for citation in syllabus]} if syllabus else {}),
         },
         ensure_ascii=False,
     )
     try:
         output = await generate(
             model_name=model_name,
-            system_prompt=_SYSTEM,
+            system_prompt=_SYSTEM + (
+                " For deepen_topic, explain a connection or why a step works in the supplied lesson. "
+                "Return an exact supporting source_quote from lesson_excerpt. "
+                "If the lesson cannot support this, return no claim." if deeper else ""
+            ) + (
+                " You may instead cite an exact quote from a syllabus_excerpts entry with source_refs "
+                "set to [reviewed_syllabus] and syllabus_index set to that entry's zero-based position."
+                if syllabus else ""
+            ),
             user_prompt=prompt,
-            output_type=TeachingOutput,
+            output_type=output_schema,
             max_tokens=640,
             temperature=0.2,
             timeout=15,
@@ -157,15 +200,26 @@ async def generate_teaching(
         # Revalidate even typed results at the provider boundary.
         if isinstance(output, TeachingOutput):
             output = output.model_dump()
-        result = TeachingOutput.model_validate(output)
-        if result.teaching_action != (
-            "ask_check" if action == "check_understanding" else "explain"
-        ):
+        result = output_schema.model_validate(output)
+        if result.teaching_action != expected_action:
             raise ValueError("The generated action differs from the requested action.")
+        citation = None
+        if isinstance(result, DeepeningOutput):
+            quote = result.source_quote
+            source = context.lesson_prose
+            if isinstance(result, SyllabusDeepeningOutput) and result.syllabus_index is not None:
+                if result.syllabus_index >= len(syllabus):
+                    raise ValueError("The syllabus excerpt index is unavailable.")
+                selected = syllabus[result.syllabus_index]
+                source = selected.evidence_quote
+                citation = TeachingSyllabusCitation.model_validate(selected, from_attributes=True)
+            if len(quote.strip()) < 16 or quote not in source:
+                raise ValueError("The cited quotation is absent from the indicated excerpt.")
     except UnexpectedModelBehavior, ValidationError, ValueError:
         return reviewed_explanation(context)
     return TeachingResult(
-        **result.model_dump(),
+        **result.model_dump(exclude={"syllabus_index"}),
+        syllabus_citation=citation,
         fallback_used=False,
         context_limited=context.context_limited,
     )
