@@ -296,7 +296,7 @@ test('returns to a timed assessment with the saved answer and current access', a
   }
 
   let opened = 0
-  let revoked = false
+  let deadline: 'expired' | 'unreachable' | 'extended' | 'revoked' = 'expired'
   await page.route(`${base}/releases`, route => route.fulfill({ json: { releases: [release], next_cursor: null } }))
   await page.route(`${releaseUrl}/lessons`, route => route.fulfill({ json: {
     requires_first_use: false, lessons: [],
@@ -308,12 +308,16 @@ test('returns to a timed assessment with the saved answer and current access', a
   })
   await page.route(assignmentUrl, route => {
     expect(route.request().method()).toBe('GET')
-    return revoked
-      ? route.fulfill({ status: 404 })
-      : route.fulfill({ json: {
-        ...attempt, past_due: true, can_submit: false,
-        exam_timing: { ...timing, server_now: timing.expires_at },
-      } })
+    if (deadline === 'revoked') return route.fulfill({ status: 404 })
+    if (deadline === 'unreachable') return route.fulfill({ status: 503 })
+    const extended = deadline === 'extended'
+    return route.fulfill({ json: {
+      ...attempt, past_due: !extended, can_submit: extended,
+      exam_timing: {
+        ...timing, server_now: timing.expires_at,
+        expires_at: extended ? '2026-12-03T08:15:00Z' : timing.expires_at,
+      },
+    } })
   })
 
   await page.goto(new URL('/account/learning', BASE_URL).href, { waitUntil: 'domcontentloaded' })
@@ -330,8 +334,25 @@ test('returns to a timed assessment with the saved answer and current access', a
   await expect(answer).toBeDisabled()
   expect(opened).toBe(1)
 
-  revoked = true
+  const refresh = page.getByRole('button', { name: 'Refresh deadline' })
+  deadline = 'unreachable'
+  await refresh.click()
+  await expect(page.getByText('The exam deadline could not be refreshed.')).toBeVisible()
+  await expect(answer).toHaveValue('42')
+  await expect(answer).toBeDisabled()
+
+  deadline = 'extended'
+  await refresh.click()
+  await expect(page.getByText('The reviewed deadline is available. You can continue the exam.')).toBeVisible()
+  await expect(answer).toHaveValue('42')
+  await expect(answer).toBeEnabled()
+  await expect(page.getByRole('timer')).toBeVisible()
+
+  deadline = 'expired'
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect(refresh).toBeVisible()
+  deadline = 'revoked'
+  await refresh.click()
   await expect(page.getByText('Learning is unavailable for this account.')).toBeVisible()
   await expect(answer).toHaveCount(0)
   expect(opened).toBe(1)

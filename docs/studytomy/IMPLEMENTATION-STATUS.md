@@ -387,3 +387,7 @@ Three signed Chromium cases used the actual application APIs, disposable Postgre
 ### Timed assessment on browser return
 
 My learning reloads a standalone timed assessment through its exact release-scoped read endpoint. The browser regression reproduced the previous catalogue reset and verified that a return after expiry shows the retained answer with editing disabled. A subsequent denied read removes the answer. The browser used a signed session and simulated assessment responses. All five focused browser cases and four PostgreSQL timing and grading cases passed, including reviewed expiry restoration without starting a new round. The production build, 818 web tests, scoped lint, Playwright type checking and changed-source secret scan passed.
+
+### Manual deadline refresh
+
+The signed-in browser kept the saved answer read-only after a simulated 503, resumed the same assessment after a simulated reviewed extension, and cleared the answer when a later manual refresh returned 404. The previous build retained the answer after that denial. The five focused browser cases, four PostgreSQL timing and grading cases, 818 web tests, scoped lint, type checking and production build passed.

@@ -156,12 +156,14 @@ export function ManagedLinkedAssignmentPanel({
   assignment,
   standalone = false,
   onAssignmentUpdated,
+  onAssignmentAccessLost,
 }: {
   orgUuid: string
   token: string
   assignment: LinkedAssignment
   standalone?: boolean
   onAssignmentUpdated: (_next: LinkedAssignment) => void
+  onAssignmentAccessLost: () => void
 }) {
   const [textDrafts, setTextDrafts] = useState<Record<string, string>>({})
   const [quizDrafts, setQuizDrafts] = useState<Record<string, QuizResponse[]>>({})
@@ -195,6 +197,10 @@ export function ManagedLinkedAssignmentPanel({
     try {
       const request = RequestBodyWithAuthHeader(start ? 'POST' : 'GET', null, null, token)
       const response = await secureFetch(start ? `${basePath}/start` : basePath, { ...request, cache: 'no-store' })
+      if (!start && [401, 403, 404].includes(response.status)) {
+        onAssignmentAccessLost()
+        return
+      }
       if (!response.ok) throw new Error(await readErrorMessage(response, fallback))
       const updated = await response.json() as LinkedAssignment
       onAssignmentUpdated(updated)

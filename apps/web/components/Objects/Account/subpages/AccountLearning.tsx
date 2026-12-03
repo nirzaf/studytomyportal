@@ -922,6 +922,11 @@ function LearningView({
           token={token}
           assignment={assignment}
           standalone={!returnLab}
+          onAssignmentAccessLost={() =>
+            setView(current => current.kind === 'assignment' && current.panelId === view.panelId
+              ? { kind: 'unavailable' }
+              : current)
+          }
           onAssignmentUpdated={nextAssignment =>
             setView(current => current.kind === 'assignment' && current.panelId === view.panelId
               ? { ...current, assignment: nextAssignment }
