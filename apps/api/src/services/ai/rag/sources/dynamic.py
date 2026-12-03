@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Callable, Optional
 
 from sqlmodel import select
@@ -9,6 +10,7 @@ from sqlmodel import select
 from src.db.courses.activities import Activity, ActivityTypeEnum
 from src.db.courses.blocks import Block, BlockTypeEnum
 from src.services.courses.activities.dynamic_content import strip_dynamic_content
+from src.services.ai.rag.media_revision import block_media_revision
 from src.services.ai.rag.media import Media, status_of, transcript_segments
 from src.services.ai.rag.sources import SourceContext, source
 from src.services.ai.rag.formats import (
@@ -72,11 +74,15 @@ def _block_file_key(block: Block, ctx: SourceContext) -> Optional[str]:
 async def _block_segments(block: Block, activity: Activity, ctx: SourceContext) -> list[Segment]:
     content = block.content or {}
     label = content.get("file_name") or ""
+    revision = block_media_revision(block, activity.activity_uuid)
 
     if block.block_type == BlockTypeEnum.BLOCK_DOCUMENT_PDF:
         key = _block_file_key(block, ctx)
         return [
-            Segment(text=text, source_type=SourceType.PDF_BLOCK, block_uuid=block.block_uuid, locator={"page": page})
+            Segment(
+                text=text, source_type=SourceType.PDF_BLOCK, block_uuid=block.block_uuid,
+                locator={"page": page}, media_revision=revision,
+            )
             for page, text in (await read_pdf_pages(key) if key else [])
         ]
 
@@ -91,7 +97,10 @@ async def _block_segments(block: Block, activity: Activity, ctx: SourceContext) 
         if key:
             media = Media(org_id=activity.org_id, owner="block", owner_id=block.id, source_key=key,
                           status=status_of(content))
-            segments += await transcript_segments(ctx, media, source_type, block.block_uuid)
+            segments.extend(
+                replace(segment, media_revision=revision)
+                for segment in await transcript_segments(ctx, media, source_type, block.block_uuid)
+            )
         return segments
 
     if block.block_type == BlockTypeEnum.BLOCK_IMAGE:

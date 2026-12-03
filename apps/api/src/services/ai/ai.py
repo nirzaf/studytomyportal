@@ -234,7 +234,7 @@ async def ai_start_activity_chat_session(
         expand_variables=False,
     )
 
-    media = await indexed_activity_media(activity, db_session)
+    media = await indexed_activity_media(activity, db_session, reader_content=content)
     ai_friendly_text = build_lesson_context(content, course, activity, media=media)
 
     # Get Activity Organization
@@ -385,7 +385,7 @@ async def ai_send_activity_chat_message(
         expand_variables=False,
     )
 
-    media = await indexed_activity_media(activity, db_session)
+    media = await indexed_activity_media(activity, db_session, reader_content=content)
     ai_friendly_text = build_lesson_context(content, course, activity, media=media)
 
     # Get Activity Organization
@@ -535,7 +535,7 @@ async def _get_activity_and_course_info(
         expand_variables=False,
     )
 
-    media = await indexed_activity_media(activity, db_session)
+    media = await indexed_activity_media(activity, db_session, reader_content=content)
     ai_friendly_text = build_lesson_context(content, course, activity, media=media)
 
     # Get Organization Config

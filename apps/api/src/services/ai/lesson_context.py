@@ -2,13 +2,17 @@
 
 from math import isfinite
 
-from sqlmodel import select
+from sqlmodel import and_, or_, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.course_embeddings import CourseEmbedding
-from src.db.courses.activities import Activity, ActivityRead
+from src.db.courses.activities import Activity, ActivityRead, ActivityTypeEnum
+from src.db.courses.blocks import Block
 from src.db.courses.courses import Course
-from src.services.ai.rag.media_revision import ACTIVITY_MEDIA_TYPES, activity_media_revision
+from src.services.ai.rag.formats import is_safe_file_name
+from src.services.ai.rag.media_revision import (
+    ACTIVITY_MEDIA_TYPES, BLOCK_MEDIA_TYPES, activity_media_revision, block_media_revision,
+)
 from src.services.ai.rag.types import SourceType
 from src.services.ai.rag.sources.dynamic import extract_text_from_prosemirror
 
@@ -57,15 +61,94 @@ def _learner_text_tree(node, depth=0):
     return projected
 
 
-async def indexed_activity_media(activity: Activity | ActivityRead, db: AsyncSession) -> str:
-    source_type = ACTIVITY_MEDIA_TYPES.get((activity.activity_type, activity.activity_sub_type))
-    revision = activity_media_revision(activity)
-    if activity.id is None or source_type is None or revision is None:
-        return ""
+def _visible_block_files(node, depth=0):
+    if depth >= 48 or not isinstance(node, dict):
+        return
+    kind = node.get("type")
+    if not isinstance(kind, str):
+        return
+    if kind in BLOCK_MEDIA_TYPES:
+        attrs = node.get("attrs")
+        block = attrs.get("blockObject") if isinstance(attrs, dict) else None
+        content = block.get("content") if isinstance(block, dict) else None
+        if not isinstance(content, dict) or (kind == "blockAudio" and block.get("source_type") != "upload"):
+            return
+        uuid, file_id, file_format = block.get("block_uuid"), content.get("file_id"), content.get("file_format")
+        if all(is_safe_file_name(value) for value in (uuid, file_id, file_format)):
+            yield uuid, kind, file_id, file_format, content.get("activity_uuid")
+        return
+    children = node.get("content")
+    if kind in _SAFE_NODES and isinstance(children, list):
+        for child in children:
+            yield from _visible_block_files(child, depth + 1)
 
+
+async def _embedded_media_filters(activity, reader_content, db):
+    visible = {}
+    for uuid, kind, file_id, file_format, owner_uuid in _visible_block_files(reader_content):
+        if owner_uuid and owner_uuid != activity.activity_uuid:
+            continue
+        key = (kind, file_id, file_format)
+        if uuid in visible and key != visible[uuid]:
+            visible[uuid] = None
+        else:
+            visible.setdefault(uuid, key)
+        if len(visible) >= MAX_MEDIA_CHUNKS:
+            break
+    if not visible:
+        return []
+
+    blocks = (await db.exec(select(Block).where(
+        Block.activity_id == activity.id,
+        Block.org_id == activity.org_id,
+        Block.course_id == activity.course_id,
+        Block.block_uuid.in_(tuple(visible)),
+    ))).all()
+
+    filters = []
+    for block in blocks:
+        match = visible[block.block_uuid]
+        if not match:
+            continue
+        kind, file_id, file_format = match
+        block_type, source_type = BLOCK_MEDIA_TYPES[kind]
+        content = block.content or {}
+        if (block.block_type, content.get("file_id"), content.get("file_format")) != (block_type, file_id, file_format):
+            continue
+        revision = block_media_revision(block, activity.activity_uuid)
+        if revision:
+            filters.append(and_(
+                CourseEmbedding.block_uuid == block.block_uuid,
+                CourseEmbedding.source_type == source_type.value,
+                CourseEmbedding.provenance["media_revision"].as_string() == revision,
+            ))
+    return filters
+
+
+async def indexed_activity_media(
+    activity: Activity | ActivityRead, db: AsyncSession, *, reader_content=None,
+) -> str:
+    if activity.id is None:
+        return ""
     row = CourseEmbedding
+    if activity.activity_type == ActivityTypeEnum.TYPE_DYNAMIC:
+        filters = await _embedded_media_filters(activity, reader_content, db)
+        if not filters:
+            return ""
+        current_source = or_(*filters)
+    else:
+        source_type = ACTIVITY_MEDIA_TYPES.get((activity.activity_type, activity.activity_sub_type))
+        revision = activity_media_revision(activity)
+        if source_type is None or revision is None:
+            return ""
+        current_source = and_(
+            row.block_uuid.is_(None),
+            row.source_type == source_type.value,
+            row.provenance["media_revision"].as_string() == revision,
+        )
+
     rows = (await db.execute(
-        select(row.chunk_text, row.locator)
+        select(row.chunk_text, row.locator, row.source_type)
         .join(Activity, Activity.id == row.activity_id)
         .join(Course, Course.id == Activity.course_id)
         .where(
@@ -78,19 +161,17 @@ async def indexed_activity_media(activity: Activity | ActivityRead, db: AsyncSes
             row.course_id == activity.course_id,
             row.activity_id == activity.id,
             row.activity_uuid == activity.activity_uuid,
-            row.block_uuid.is_(None),
-            row.source_type == source_type.value,
-            row.provenance["media_revision"].as_string() == revision,
+            current_source,
         )
         .order_by(row.id)
         .limit(MAX_MEDIA_CHUNKS)
     )).all()
 
     excerpts: list[str] = []
-    for text, locator in rows:
+    for text, locator, source_type in rows:
         if not text.strip() or not isinstance(locator, dict):
             continue
-        if source_type == SourceType.DOCUMENT:
+        if source_type in (SourceType.DOCUMENT, SourceType.PDF_BLOCK):
             page = locator.get("page")
             if type(page) is int and page > 0:
                 excerpts.append(f"[PDF, page {page}]\n{text}")
@@ -98,7 +179,8 @@ async def indexed_activity_media(activity: Activity | ActivityRead, db: AsyncSes
             start = locator.get("start")
             if type(start) in (int, float) and 0 <= start < 1_000_000_000 and isfinite(start):
                 minutes, seconds = divmod(int(start), 60)
-                excerpts.append(f"[Video at {minutes}:{seconds:02d}]\n{text}")
+                label = "Audio" if source_type == SourceType.AUDIO_BLOCK else "Video"
+                excerpts.append(f"[{label} at {minutes}:{seconds:02d}]\n{text}")
     return "\n\n".join(dict.fromkeys(excerpts))
 
 

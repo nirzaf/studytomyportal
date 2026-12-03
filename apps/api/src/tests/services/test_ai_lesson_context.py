@@ -82,3 +82,57 @@ async def test_indexed_lesson_media_rejects_stale_and_unproven_rows(db, org, cou
 
     activity.content = {"filename": "replacement.pdf"}
     assert await indexed_activity_media(activity, db) == ""
+
+
+async def test_embedded_media_requires_visible_current_file_in_same_activity(db, org, course, chapter):
+    from src.db.course_embeddings import CourseEmbedding
+    from src.db.courses.blocks import Block, BlockTypeEnum
+    from src.services.ai.lesson_context import indexed_activity_media
+    from src.services.ai.rag.media_revision import block_media_revision
+    from src.services.courses.activities.dynamic_content import RenderContext, render_document
+    from src.tests.services.rag_helpers import ActivitySubTypeEnum, ActivityTypeEnum, add_activity
+
+    activity = await add_activity(
+        db, org, course, chapter, 94, activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
+        sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE,
+    )
+
+    def node(uuid, file_id):
+        return {"type": "blockPDF", "attrs": {"blockObject": {
+            "block_uuid": uuid, "content": {"file_id": file_id, "file_format": "pdf"},
+        }}}
+
+    content = {"type": "doc", "content": [
+        node("block_visible", "current"),
+        node("block_stale", "old_upload"),
+        {"type": "conditionalBlock", "attrs": {"rules": {"conditions": [
+            {"field": "user.role", "op": "eq", "value": "admin"},
+        ]}},
+         "content": [node("block_hidden", "current")]},
+        {"type": "assessmentSolution", "content": [node("block_protected", "current")]},
+    ]}
+    rendered, _ = render_document(content, RenderContext())
+
+    for name in ("visible", "stale", "hidden", "protected", "removed"):
+        block = Block(
+            org_id=org.id, course_id=course.id, activity_id=activity.id,
+            block_type=BlockTypeEnum.BLOCK_DOCUMENT_PDF, block_uuid=f"block_{name}",
+            content={"file_id": "current", "file_format": "pdf"},
+            creation_date="", update_date="",
+        )
+        db.add(block)
+        await db.flush()
+        db.add(CourseEmbedding(
+            org_id=org.id, course_id=course.id, activity_id=activity.id, activity_uuid=activity.activity_uuid,
+            block_uuid=block.block_uuid, source_type="pdf_block",
+            chunk_text=name, locator={"page": 1}, embedding=[0.0] * 768,
+            provenance={"media_revision": block_media_revision(block, activity.activity_uuid)},
+        ))
+    await db.commit()
+
+    assert await indexed_activity_media(activity, db, reader_content=rendered) == "[PDF, page 1]\nvisible"
+
+    admin_render, _ = render_document(content, RenderContext(role="admin"))
+    assert await indexed_activity_media(activity, db, reader_content=admin_render) == (
+        "[PDF, page 1]\nvisible\n\n[PDF, page 1]\nhidden"
+    )
