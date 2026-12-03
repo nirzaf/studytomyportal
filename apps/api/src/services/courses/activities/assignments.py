@@ -2426,6 +2426,12 @@ async def handle_assignment_task_submission(
         is_instructor = await authorization_verify_based_on_roles(request, current_user.id, "update", course.course_uuid, db_session)
         is_token_submit = False
 
+    rubric_scores = assignment_task_submission_object.rubric_scores
+    if rubric_scores is not None and (
+        not is_instructor or course.studytomy_managed is not True or not assignment_task_submission_uuid
+    ):
+        raise HTTPException(403, "Rubric scores require a managed submission and educator access.")
+
     # For non-instructors (session students AND token submit-on-behalf), the call
     # writes a learner ANSWER, never a grade.
     if not is_instructor:
@@ -2602,6 +2608,9 @@ async def handle_assignment_task_submission(
                 latest_assessment_result,
                 resolve_submission_assessment_scope,
             )
+            from src.services.studytomy.assessment_rubrics import (
+                TASK_MARKED_ACTION, recorded_rubric_mark, retained_rubrics,
+            )
 
             recorded_result = await latest_assessment_result(db_session, assignment, attempt)
             if recorded_result and recorded_result.reason == APPEAL_CORRECTION_REASON:
@@ -2609,7 +2618,7 @@ async def handle_assignment_task_submission(
                     status_code=409,
                     detail="This result was corrected on appeal and requires independent review.",
                 )
-            _, eff_tasks, _, _, _ = await resolve_submission_assessment_scope(
+            _, eff_tasks, _, release_uuid, _ = await resolve_submission_assessment_scope(
                 db_session, assignment, attempt, [assignment_task]
             )
             eff_task = next(
@@ -2627,11 +2636,38 @@ async def handle_assignment_task_submission(
             if assignment_task_submission is None:
                 raise HTTPException(status_code=409, detail="The task response changed before marking.")
             grade = assignment_task_submission_object.grade
+            feedback = assignment_task_submission_object.task_submission_grade_feedback
+            rubric_evidence = {}
+            mark_changed = True
+            if any(value is not None for value in (
+                grade, rubric_scores, feedback, assignment_task_submission_object.manually_graded,
+            )):
+                rubrics = await retained_rubrics(db_session, course.org_id, release_uuid)
+                rubric = rubrics.get(assignment_task.assignment_task_uuid)
+                if rubric_scores is not None:
+                    if rubric is None or grade is not None or assignment_task_submission_object.manually_graded is not True:
+                        raise HTTPException(422, "Provide an explicit manual mark using the approved rubric scores.")
+                    from src.services.studytomy.idempotency import canonical_request_hash
+
+                    points = rubric.ordered_points(rubric_scores)
+                    grade = sum(points)
+                    assignment_task_submission_object.grade = grade
+                    rubric_evidence = {"rubric_points": points, "evidence_sha256": canonical_request_hash(rubric)}
+                    prior_mark = await recorded_rubric_mark(
+                        db_session, course.org_id, attempt, rubric, assignment_task_submission_uuid,
+                    )
+                    mark_changed = not (
+                        prior_mark and prior_mark[1] == rubric_scores
+                        and assignment_task_submission.manually_graded and assignment_task_submission.grade == grade
+                        and (feedback is None or feedback == assignment_task_submission.task_submission_grade_feedback)
+                    )
+                elif rubric is not None:
+                    raise HTTPException(422, "Use the approved rubric to mark this task.")
             if grade is not None and not 0 <= grade <= eff_task.max_grade_value:
                 raise HTTPException(status_code=422, detail="The mark is outside the task score range.")
             if (grade is not None) != (assignment_task_submission_object.manually_graded is True):
                 raise HTTPException(status_code=422, detail="A manual mark requires an explicit task score.")
-            if grade is not None:
+            if grade is not None and mark_changed:
                 from src.services.studytomy.assignment_adapter import native_round_uuid
                 from src.services.studytomy.business_events import append_business_event
 
@@ -2645,7 +2681,7 @@ async def handle_assignment_task_submission(
                     org_id=course.org_id,
                     actor_user_id=current_user.id,
                     actor_capacity="educator",
-                    action="studytomy.assessment.task_marked",
+                    action=TASK_MARKED_ACTION,
                     reason_code="EDUCATOR_MARK_UPDATED" if previous_score is not None else "EDUCATOR_MARK_RECORDED",
                     resource_kind="assignment_task_submission",
                     resource_uuid=assignment_task_submission_uuid,
@@ -2653,7 +2689,7 @@ async def handle_assignment_task_submission(
                         course.org_id, attempt.assignmentusersubmission_uuid, attempt.attempt_number
                     ),
                     before_state={"score_points": previous_score},
-                    after_state={"score_points": grade, "maximum_points": eff_task.max_grade_value},
+                    after_state={"score_points": grade, "maximum_points": eff_task.max_grade_value, **rubric_evidence},
                 )
             # The educator client may echo the answer alongside the mark.
             # Preserve the stored learner response.
@@ -4234,7 +4270,10 @@ async def _apply_grade_and_finalize(
         assignment_tasks = (await db_session.execute(tasks_statement)).scalars().all()
     effective_assignment = assignment
     managed_course = course.studytomy_managed is True
+    rubrics = {}
+    rubric_mark_cutoff = None
     if managed_course:
+        from src.services.studytomy.assessment_rubrics import recorded_rubric_mark, retained_rubrics
         from src.services.studytomy.grading import (
             APPEAL_CORRECTION_REASON,
             assessment_responses_match_hand_in,
@@ -4268,7 +4307,7 @@ async def _apply_grade_and_finalize(
         )
         if grading_contract is None:
             return {"finalized": False, "reason": "managed_assessment_contract_unverified"}
-        effective_assignment, assignment_tasks, _, _, _ = await resolve_submission_assessment_scope(
+        effective_assignment, assignment_tasks, _, release_uuid, _ = await resolve_submission_assessment_scope(
             db_session, assignment, locked_attempt, assignment_tasks
         )
         if effective_assignment.ungraded:
@@ -4278,6 +4317,8 @@ async def _apply_grade_and_finalize(
             )
         if not await assessment_responses_match_hand_in(db_session, assignment, locked_attempt):
             return {"finalized": False, "reason": "managed_assessment_responses_unverified"}
+        if not effective_assignment.auto_grading:
+            rubrics = await retained_rubrics(db_session, course.org_id, release_uuid)
 
     max_grade = 0
     for task in assignment_tasks:
@@ -4292,6 +4333,8 @@ async def _apply_grade_and_finalize(
             AssignmentTaskSubmission.user_id == user_id,
             AssignmentTaskSubmission.assignment_task_id.in_(task_ids),  # type: ignore[attr-defined]
         )
+        if managed_course:
+            ts_statement = ts_statement.execution_options(populate_existing=True)
         for ts in (await db_session.execute(ts_statement)).scalars().all():
             task_submissions_by_task_id[ts.assignment_task_id] = ts
 
@@ -4318,6 +4361,16 @@ async def _apply_grade_and_finalize(
         ts = task_submissions_by_task_id.get(task.id)
         if managed_course and (ts is None or not ts.task_submission):
             managed_review_pending = True
+            continue
+        rubric = rubrics.get(task.assignment_task_uuid)
+        if rubric is not None:
+            mark = await recorded_rubric_mark(
+                db_session, course.org_id, assignment_user_submission, rubric, ts.assignment_task_submission_uuid,
+            ) if ts.manually_graded else None
+            if mark is None or sum(mark[1].values()) != ts.grade:
+                managed_review_pending = True
+            else:
+                rubric_mark_cutoff = max(rubric_mark_cutoff or 0, mark[0])
             continue
         if ts is not None and ts.manually_graded:
             if managed_course and not 0 <= int(ts.grade or 0) <= int(task.max_grade_value or 0):
@@ -4405,8 +4458,10 @@ async def _apply_grade_and_finalize(
     if managed_course:
         from src.services.studytomy.grading import record_assessment_result
 
+        rubric_publication = {"rubric_mark_cutoff": rubric_mark_cutoff} if rubric_mark_cutoff is not None else {}
         await record_assessment_result(
-            db_session, effective_assignment, assignment_user_submission, grading_contract, computed, reviewer
+            db_session, effective_assignment, assignment_user_submission, grading_contract, computed, reviewer,
+            **rubric_publication,
         )
     assignment_user_submission.grade = computed["grade"]
     assignment_user_submission.submission_status = AssignmentUserSubmissionStatus.GRADED

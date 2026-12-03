@@ -1,4 +1,4 @@
-"""Policy-bound retention and removal for ungraded interactive lesson practice."""
+"""Policy-bound lesson practice retention and scheduled learning content expiry."""
 
 import asyncio
 import logging
@@ -24,6 +24,7 @@ from src.services.studytomy.policies import lock_organization
 _HOLD = "studytomy.learning_practice.retention_hold_placed"
 _RELEASE = "studytomy.learning_practice.retention_hold_released"
 _REMOVED = "studytomy.learning_practice.retention_removed"
+_TUTOR_EXPIRY_BATCH_SIZE = 500
 ReasonCode = Annotated[str, StringConstraints(pattern=r"^[A-Z][A-Z0-9_]{2,63}$")]
 logger = logging.getLogger(__name__)
 
@@ -380,9 +381,22 @@ async def expire_practice_batch(db: AsyncSession, org: Organization, *, limit: i
 
 async def _retention_scheduler_loop() -> None:
     from src.core.events.database import _async_session_factory
+    from src.services.studytomy.adaptive_turns import expire_tutor_content_batch
 
     while True:
         await asyncio.sleep(3600)
+        try:
+            for _ in range(20):
+                async with _async_session_factory() as db, db.begin():
+                    erased = await expire_tutor_content_batch(
+                        db, datetime.now(UTC), limit=_TUTOR_EXPIRY_BATCH_SIZE,
+                    )
+                if erased < _TUTOR_EXPIRY_BATCH_SIZE:
+                    break
+            else:
+                logger.warning("Lesson tutor retention reached its batch limit")
+        except Exception as error:
+            logger.warning("Lesson tutor retention pass failed (%s)", type(error).__name__)
         try:
             async with _async_session_factory() as db:
                 org_ids = (await db.execute(select(StudyLearningSurface.org_id).where(

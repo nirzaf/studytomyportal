@@ -296,7 +296,7 @@ Validation passed 19 focused tests, including malicious or malformed output, tra
 
 API-23 reserves one logical operation by session and client UUID, hashes the request for conflict detection, and enforces the approved rolling learner usage limit. Reviewed static hints and local fallback finalize within the same transaction as the turn and session step. A provider-backed turn commits its reservation before crossing to the existing AI credit store, records the observed credit counter, reauthorizes, releases the database transaction before dispatch, and reauthorizes again before storing or releasing the validated result. A repeat operation reads the existing receipt. A timeout, ambiguous credit-store failure or abandoned running marker becomes `reconciliation_required` without retrying the call or claiming a refund.
 
-API-24 returns the same private, current-authorized receipt. Expired result text is cleared during later authorized turn activity while operation status is retained. Background erasure for dormant sessions and an operator reconciliation workflow remain open. Learner free text contributes to the operation digest and does not enter the provider request or durable result. Exact provider, model and alternate endpoint approval are required to dispatch. Provider and credit outcomes in the test suite are simulated. Live provider acceptance and retention operations remain gated.
+API-24 returns the same private, current-authorized receipt. Expired result text is cleared during later authorized turn activity and by the hourly learning retention worker, which also covers dormant sessions. The worker clears response text and optional feedback notes using the deadline set when the turn was reserved. It preserves the operation receipt and structured feedback metadata. An operator workflow for reconciling uncertain provider calls remains open. Learner free text contributes to the operation digest and does not enter the provider request or durable result. Exact provider, model and alternate endpoint approval are required to dispatch. Provider and credit outcomes in the test suite are simulated. Live provider acceptance remains gated. [Tutor retention operations](OPERATIONS.md#lesson-tutor-retention)
 
 Migration `950ec32a74bf` adds the tenant-scoped tutor turn table and operation uniqueness. The local PostgreSQL rehearsal verified downgrade to `37e0adb59ca1` removed the table and re-upgrade restored both the table and tenant foreign key.
 
@@ -372,7 +372,7 @@ Verification passed 18 focused tests including signed learner, staff and recipie
 
 ### ALE-031 account report viewer
 
-The existing account navigation now includes Progress reports on desktop and mobile. The page browses paginated private summaries and opens a selected report through the protected detail endpoint. Every report view is keyed by the authenticated account, organization and report UUID. Route changes and unmounts abort outstanding requests. Visibility and history restoration clear the current view and re-fetch. Report data is kept in component state and is absent from browser storage, analytics payloads and server-rendered account props.
+The existing account navigation now includes Progress reports on desktop and mobile. The page browses paginated private summaries and opens a selected report through the protected detail endpoint. Every report view is keyed by the authenticated account, organization and report UUID. Route changes and unmounts abort outstanding requests. Visibility and history restoration clear the current view and re-fetch. An open, visible report is rechecked every 30 seconds through the protected detail endpoint. A denied read clears the report, and a detail request that stalls for 15 seconds clears the content and offers a retry. Report data is kept in component state and is absent from browser storage, analytics payloads and server-rendered account props.
 
 The report separates native completion from observed independent responses and supported practice. It explicitly labels missing or pending evidence. An unavailable report clears the detail and offers a route back to the list. No schema changed.
 
@@ -390,7 +390,7 @@ Verification passed 121 local tests for signed queueing, deduplicated replay, ve
 
 API-34 appends a withdrawal version under current scoped reviewer authority and an expected-version check. Existing links and listings stop serving historical published versions. Queued and retryable notices are suppressed in the same transaction. Active leases still go through the existing authority check before dispatch. Prior report versions and delivery outcomes are retained. A withdrawal receipt describes future access and queued notices only.
 
-API-35 accepts the current published or withdrawn version and creates a fresh evidence snapshot for review. The draft records the correction reason and actor, clears prior approval and commentary, and requires fresh review and recipient selection. The existing evidence revalidation remains active on report access. The staff course workspace surfaces the correction controls described below.
+API-35 accepts the current published or withdrawn version and creates a fresh evidence snapshot for review. The draft records the correction reason and actor, clears prior approval and commentary, and requires fresh review and recipient selection. After approval, the recipient picker labels currently authorized people who were included in the most recent prior publication. Staff select and preview the recipients for the replacement. Once the replacement is published, readers with current access see which published version it replaces when they reopen the report. The report displays its current version and announces a version change while it is open. A review request applies to the displayed version. The existing evidence revalidation remains active on report access. The staff course workspace surfaces the correction controls described below. The review view identifies the last published version while staff work on the replacement.
 
 Migration `448cf67b5309` adds the actor, reason, and lifecycle constraints. An empty disposable PostgreSQL database successfully downgraded to `b2460ac8149e` and upgraded to `448cf67b5309`. The downgrade refuses to run once correction or withdrawal records exist, preserving their history.
 
@@ -436,7 +436,13 @@ Verification passed seven focused API tests on the signed SQLite and isolated Do
 
 ### ALE-030 staff report directory and draft creation
 
-The course workspace lists report versions after the reviewer supplies a learner reference and selects a published curriculum. The API returns one latest version per report, including withdrawals, paginates newest first and exposes only references, version, lifecycle status and reporting dates. The directory requires the same current native course rights and learner/course report-review scopes as the detail and creation endpoints. Draft creation uses explicit UTC boundaries and reuses the operation reference on in-session retries with the same inputs. The browser still requires a learner reference obtained through authorized staff workflows.
+In the course workspace, select a curriculum and use **Find assigned learners** to fill the learner reference, or enter a known reference directly. The picker starts from exact learner assignments and rechecks course and learner report permissions, eligibility, consent and applicable curriculum access before returning the learner reference and first name. **Find reports** lists one latest version per report, including withdrawals, in newest-first order. Draft creation uses explicit UTC boundaries and reuses the operation reference on in-session retries with the same inputs. Each report read and mutation rechecks current authority.
+
+Current drafts can suggest learning actions from evidence in the reporting period. An independently incorrect response suggests reviewing a worked example and trying a similar question. Supported or unverified responses can suggest an independent follow-up when there is no independent evidence and no activity pending for that concept. Selecting a suggestion fills an editable next-step field. The educator chooses any linked lesson and saves, approves and publishes the report through the usual workflow.
+
+In **My learning**, the learner can select **Mark action done** on their current published educator next step. This records a private acknowledgement of the exact report version and concept. The API rechecks the learner's report consent and active course access, including the selected lesson when one was explicitly assigned. The browser reads the acknowledgement again after reopening the study sequence. Lesson completion, marks and mastery continue to use their own evidence.
+
+In **Progress report review**, scoped educators can refresh action progress for a current published managed-course report. Each action shows whether the learner has acknowledged it. The status is read live for the exact report version and stays outside the saved report and guardian summary.
 
 Two signed API workflows passed, one each on SQLite and disposable loopback Docker PostgreSQL 16. They verified pagination, absence of historical duplicates, projection minimization and denial to a learner caller. Ten focused web tests, TypeScript, zero-warning panel ESLint, Ruff and Git whitespace checks passed. No migration changed. The signed browser fixture results are recorded below.
 
@@ -591,3 +597,32 @@ workflows, independent-session concurrency, immutable evidence, and shared
 commerce and authorization cases. The container was removed. This run
 exercised fresh bootstrap. The earlier populated rehearsals cover their
 respective migration ranges.
+
+## Learner-controlled progress-report sharing
+
+Independent learners can open **Account → Privacy → Progress-report sharing**
+to see saved choices. A recipient can give the learner the reference shown
+under **My sharing reference**. The learner enters that exact reference,
+chooses a future end time, and confirms the reviewed summary disclosure.
+The form offers email notification permission when the current policy includes
+that scope. Educators still approve and publish each report.
+
+From **Saved sharing choices**, select **Withdraw sharing** and confirm.
+The report route checks the current grant on every read. A recipient's
+access under the withdrawn grant ends immediately. The learner can reload
+saved choices if a request outcome is uncertain.
+
+## Guardian relationship requests
+
+An adult can open **Account → Privacy → Guardian requests** to see the
+request history. Family services supplies the learner reference and an
+opaque evidence or case reference. Use those exact references to request
+the permissions offered by the current policy. Confirming the form records
+a pending request for the assigned reviewer. The existing reviewer workspace
+binds and verifies evidence before recording an authority decision.
+
+The requesting adult can withdraw a pending request using its current
+version and an evidence or case reference. If the submission or withdrawal
+response is lost, retry the same confirmed command or reload the request
+history. Current guardian authority and consent continue to govern report
+access.

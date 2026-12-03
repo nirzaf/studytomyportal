@@ -20,9 +20,10 @@ type Submission = { key: string } & ({ answer: Answer } | { end: true })
 type Receipt = { version: number; status: AdaptiveAttempt['status']; next_item: AdaptiveAttempt['current_item'] }
 type Summary = { coverage_complete: boolean; correct_count: number | null; scored_count: number | null }
 
-export default function AdaptiveAttemptPanel({ orgUuid, orgSlug, activityUuid, release, onOpenRecommendation }: {
+export default function AdaptiveAttemptPanel({ orgUuid, orgSlug, activityUuid, release, onOpenRecommendation, onViewStudySequence }: {
   orgUuid?: string; orgSlug?: string; activityUuid: string; release?: AdaptiveReleaseScope
   onOpenRecommendation?: (_recommendation: LessonRecommendation) => Promise<boolean>
+  onViewStudySequence?: () => void
 }) {
   const session = useLHSession()
   const token = session?.data?.tokens?.access_token
@@ -31,12 +32,13 @@ export default function AdaptiveAttemptPanel({ orgUuid, orgSlug, activityUuid, r
   const identity = getAuthenticatedSessionIdentity(user?.id ?? user?.user_uuid, session.data)
   const tutorScope = JSON.stringify([identity, orgUuid, activityUuid])
   return <RecoveredAttempts key={JSON.stringify([tutorScope, orgSlug, release?.course_uuid, release?.course_release_uuid])}
-    {...{ orgUuid, orgSlug, activityUuid, token, tutorScope, release, onOpenRecommendation }} />
+    {...{ orgUuid, orgSlug, activityUuid, token, tutorScope, release, onOpenRecommendation, onViewStudySequence }} />
 }
 
-function RecoveredAttempts({ orgUuid, orgSlug, activityUuid, token, tutorScope, release, onOpenRecommendation }: {
+function RecoveredAttempts({ orgUuid, orgSlug, activityUuid, token, tutorScope, release, onOpenRecommendation, onViewStudySequence }: {
   orgUuid: string; orgSlug?: string; activityUuid: string; token: string; tutorScope: string; release?: AdaptiveReleaseScope
   onOpenRecommendation?: (_recommendation: LessonRecommendation) => Promise<boolean>
+  onViewStudySequence?: () => void
 }) {
   const client = useMemo(() => adaptiveRequest(orgUuid, token), [orgUuid, token])
   const [options, setOptions] = useState<StartOption[]>([])
@@ -51,12 +53,13 @@ function RecoveredAttempts({ orgUuid, orgSlug, activityUuid, token, tutorScope, 
   }, [client, activityUuid, release])
   return <><AdaptiveLessonProgress {...{ client, activityUuid, orgSlug, release, onOpenRecommendation }} refreshKey={progressRefreshKey} />{purposes.map(purpose => <RecoveredAttempt key={purpose}
     options={options.filter(option => option.purpose === purpose)} onCompleted={() => setProgressRefreshKey(value => value + 1)}
-    {...{ client, activityUuid, purpose, tutorScope, release }} />)}</>
+    {...{ client, activityUuid, purpose, tutorScope, release, onViewStudySequence }} />)}</>
 }
 
-function RecoveredAttempt({ client, activityUuid, purpose, options, tutorScope, release, onCompleted }: {
+function RecoveredAttempt({ client, activityUuid, purpose, options, tutorScope, release, onCompleted, onViewStudySequence }: {
   client: ReturnType<typeof adaptiveRequest>; activityUuid: string; purpose: AttemptPurpose; options: StartOption[]; tutorScope: string
   onCompleted: () => void
+  onViewStudySequence?: () => void
   release?: AdaptiveReleaseScope
 }) {
   const { t } = useTranslation()
@@ -228,6 +231,10 @@ function RecoveredAttempt({ client, activityUuid, purpose, options, tutorScope, 
         })}
       </span>}
     </p>}
+    {purpose === 'diagnostic' && attempt?.status === 'completed' && onViewStudySequence &&
+      <Button type="button" variant="outline" className="mt-3 min-h-11" onClick={onViewStudySequence}>
+        {t('adaptiveLearner.viewStudySequence', 'View study sequence')}
+      </Button>}
     {!attempt && <ul className="mt-3 grid gap-2">
       {options.map(option => <li key={option.uuid}>
         <Button type="button" variant="outline" className="min-h-11 h-auto whitespace-normal text-start"

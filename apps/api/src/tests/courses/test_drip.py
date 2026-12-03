@@ -657,11 +657,13 @@ class TestMoreConditions:
     async def test_tree_reports_closing_date(self, db, org, course, regular_user):
         from src.db.courses.chapters import ChapterRead
 
-        course.drip_settings = {"enabled": True, "anchor": "fixed_date", "start_date": (NOW - timedelta(days=1)).isoformat()}
+        starts_at = datetime.now(timezone.utc).replace(microsecond=0) - timedelta(days=1)
+        course.drip_settings = {"enabled": True, "anchor": "fixed_date", "start_date": starts_at.isoformat()}
         ch = await _add_chapter(db, org, course, 1, 1, {"available_days": 30})
         reads = [ChapterRead(**ch.model_dump(), activities=[])]
         await drip_service.apply_drip_to_chapters(reads, course, regular_user, db, None)
-        assert reads[0].drip_closes_at is not None and not reads[0].drip_locked
+        assert reads[0].drip_closes_at == (starts_at + timedelta(days=30)).isoformat()
+        assert not reads[0].drip_locked
 
 
 class TestScheduleValidation:

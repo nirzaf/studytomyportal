@@ -11,9 +11,35 @@ from src.services.studytomy.grading_contract import retained_grading_contract_di
 from src.services.studytomy.idempotency import canonical_request_hash
 from src.services.studytomy.prerequisites import (
     ungated_by_assessed_pass,
+    validate_release_completion_requirements,
     validate_release_pass_prerequisites,
 )
 from src.tests.studytomy.test_studytomy_access import _synthetic_policy_body
+
+
+@pytest.mark.parametrize("case", ["unpublished", "unsupported", "outside_schedule", "duplicate"])
+def test_media_completion_requires_scheduled_and_reviewed_media(case):
+    course_uuid, activity_uuid = "course_synthetic", "activity_pdf"
+    activity = {"activity_uuid": activity_uuid, "published": True,
+                "activity_type": "TYPE_DOCUMENT", "activity_sub_type": "SUBTYPE_DOCUMENT_PDF"}
+    snapshot = {"course": {"course_uuid": course_uuid}, "activities": [activity]}
+    schedule = {course_uuid: [activity_uuid]}
+    required = {course_uuid: [activity_uuid]}
+    decision = {"release_schedule": {"ungated_media_activities": schedule},
+                "completion_prerequisites": {"course_completion_media_activities": required}}
+    validate_release_completion_requirements(_synthetic_policy_body(StudyPolicyKey.D_09, decision), snapshot)
+
+    if case == "unpublished":
+        activity["published"] = False
+    elif case == "unsupported":
+        activity.update(activity_type="TYPE_VIDEO", activity_sub_type="SUBTYPE_VIDEO_YOUTUBE")
+    elif case == "outside_schedule":
+        schedule[course_uuid] = ["activity_other"]
+    else:
+        required[course_uuid].append(activity_uuid)
+    with pytest.raises(HTTPException) as error:
+        validate_release_completion_requirements(_synthetic_policy_body(StudyPolicyKey.D_09, decision), snapshot)
+    assert error.value.detail["code"] == "RELEASE_COMPLETION_REQUIREMENTS_INVALID"
 
 
 @pytest.mark.parametrize("location,rule", [

@@ -1,12 +1,15 @@
 """Use cases for explicit Studytomy policy and service-owner decisions."""
 
 from datetime import datetime, timezone
+from typing import Annotated, Literal
 
 from fastapi import HTTPException, status
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError, model_validator
 from sqlalchemy import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.organizations import Organization
+from src.db.studytomy.adaptive import StudyCurriculumRevision
 from src.db.studytomy.governance import (
     StudyFinancialDelegationCreate,
     StudyFinancialDelegationRead,
@@ -18,6 +21,7 @@ from src.db.studytomy.governance import (
     StudyPolicyApproval,
     StudyPolicyApprovalRead,
     StudyPolicyApprovalRequest,
+    StudyPolicyBody,
     StudyPolicyKey,
     StudyPolicyProposal,
     StudyPolicyStatus,
@@ -31,9 +35,11 @@ from src.db.studytomy.governance import (
     inspect_study_policy_body,
 )
 from src.db.user_organizations import UserOrganization
+from src.db.studytomy.syllabus import StudySyllabusSourceVersion
 from src.db.users import User
 from src.services.studytomy.business_events import append_business_event
 from src.services.studytomy.idempotency import claim_idempotency, complete_idempotency
+from src.services.studytomy.syllabus_packages import SyllabusPackageUse
 
 
 async def _owner_assignment_read(
@@ -134,7 +140,9 @@ def _validate_effective_range(start: datetime, end: datetime | None) -> None:
 async def lock_organization(db_session: AsyncSession, org_id: int) -> Organization:
     """Serialize governance mutations per organization on PostgreSQL."""
     result = await db_session.execute(
-        select(Organization).where(Organization.id == org_id).with_for_update()
+        # FOR NO KEY UPDATE stays exclusive to governance callers and lets
+        # independent writes verify foreign keys referencing the same org ID.
+        select(Organization).where(Organization.id == org_id).with_for_update(key_share=True)
     )
     organization = result.scalars().first()
     if organization is None:
@@ -803,6 +811,142 @@ async def revoke_staff_scope(
     await db_session.commit()
 
 
+class _SyllabusPackagePermission(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    fingerprint: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+    rights_reference: Annotated[str, StringConstraints(min_length=1, max_length=500)]
+    allowed_uses: Annotated[
+        list[SyllabusPackageUse],
+        Field(min_length=1, max_length=5),
+    ]
+
+    @model_validator(mode="after")
+    def check_scope(self):
+        if (self.rights_reference != self.rights_reference.strip() or not self.rights_reference
+                or len(set(self.allowed_uses)) != len(self.allowed_uses)):
+            raise ValueError("Use an exact rights reference and distinct permission values.")
+        return self
+
+
+class _ExplorationApproval(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    supervision: Literal["independent"]
+    curriculum_uuid: Annotated[str, StringConstraints(min_length=1, max_length=64)]
+    source_version_uuids: Annotated[
+        list[Annotated[str, StringConstraints(min_length=1, max_length=80)]], Field(min_length=1, max_length=100),
+    ]
+    max_requests_per_day: Annotated[int, Field(ge=1, le=1000)]
+    provider: Annotated[str, StringConstraints(min_length=1, max_length=32)]
+    model: Annotated[str, StringConstraints(min_length=1, max_length=120)]
+    base_url: Annotated[str, StringConstraints(min_length=1, max_length=300)] | None = None
+    embedding_space: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+
+    @model_validator(mode="after")
+    def distinct_sources(self):
+        if len(set(self.source_version_uuids)) != len(self.source_version_uuids):
+            raise ValueError("Exploration source versions must be distinct.")
+        return self
+
+
+def syllabus_exploration_approval(body: StudyPolicyBody) -> _ExplorationApproval | None:
+    rules = {}
+    for area in ("materials", "supervision", "usage_limits", "review"):
+        value = body.specified_value(area)
+        if isinstance(value, dict) and "syllabus_exploration" in value:
+            rules[area] = value["syllabus_exploration"]
+    if not rules:
+        return None
+    materials, review = rules.get("materials"), rules.get("review")
+    if (
+        not isinstance(materials, dict)
+        or set(materials) != {"curriculum_uuid", "source_version_uuids"}
+        or not isinstance(review, dict)
+        or not set(review).issubset({"provider", "model", "base_url", "embedding_space"})
+    ):
+        raise ValueError("Incomplete syllabus exploration policy.")
+    return _ExplorationApproval.model_validate({
+        **materials, **review, "supervision": rules.get("supervision"),
+        "max_requests_per_day": rules.get("usage_limits"),
+    })
+
+
+async def _validate_exploration_binding(
+    db: AsyncSession, org_id: int, approval: _ExplorationApproval,
+) -> None:
+    from src.services.studytomy.syllabus_library import syllabus_source_scope
+
+    curriculum = (await db.execute(select(StudyCurriculumRevision).where(
+        StudyCurriculumRevision.org_id == org_id, StudyCurriculumRevision.uuid == approval.curriculum_uuid,
+        StudyCurriculumRevision.status.in_(("draft", "published")),
+    ))).scalar_one_or_none()
+    if curriculum is None:
+        raise HTTPException(422, "The syllabus exploration curriculum is unavailable in this organization.")
+    scope = syllabus_source_scope(curriculum)
+    if scope is None:
+        raise HTTPException(422, "Syllabus exploration needs curriculum jurisdiction, edition and cohort metadata.")
+    versions = approval.source_version_uuids
+    matched = (await db.execute(select(StudySyllabusSourceVersion.version_uuid).where(
+        StudySyllabusSourceVersion.org_id == org_id,
+        StudySyllabusSourceVersion.version_uuid.in_(versions),
+        StudySyllabusSourceVersion.review_status.in_(("pending_review", "approved")),
+        *scope,
+    ))).scalars().all()
+    if set(matched) != set(versions):
+        raise HTTPException(422, "Every syllabus exploration source version must be available and match the selected curriculum.")
+
+
+async def _validate_syllabus_policy_review(
+    db_session: AsyncSession, organization: Organization, key: StudyPolicyKey, body: StudyPolicyBody,
+) -> None:
+    if key == StudyPolicyKey.D_16:
+        approvals = body.specified_value("review_approvals")
+        if not isinstance(approvals, dict) or "syllabus_packages" not in approvals:
+            return
+        entries = approvals["syllabus_packages"]
+        try:
+            if not isinstance(entries, list):
+                raise ValueError("Syllabus permissions must be listed.")
+            pairs = [(entry.fingerprint, entry.rights_reference)
+                     for entry in map(_SyllabusPackagePermission.model_validate, entries)]
+            if len(set(pairs)) != len(pairs):
+                raise ValueError("Each fingerprint and rights reference pair must be unique.")
+        except (ValidationError, ValueError) as error:
+            raise HTTPException(422, "Syllabus package permissions need valid fingerprints, rights references and distinct supported uses.") from error
+    elif key == StudyPolicyKey.D_10:
+        try:
+            exploration = syllabus_exploration_approval(body)
+        except ValueError as error:
+            raise HTTPException(422, "Syllabus exploration needs complete exact exploration settings and distinct source versions.") from error
+        if exploration is not None:
+            await _validate_exploration_binding(db_session, organization.id, exploration)
+        materials = body.specified_value("materials")
+        guidance = materials.get("adaptive_guidance") if isinstance(materials, dict) else None
+        if not isinstance(guidance, dict) or "syllabus_source_version_uuids" not in guidance:
+            return
+        from src.services.studytomy.adaptive_guidance import GuidanceProviderMaterials
+
+        try:
+            rules = GuidanceProviderMaterials.model_validate(guidance)
+        except ValidationError as error:
+            raise HTTPException(422, "Guidance materials need exact syllabus source version identifiers.") from error
+        versions = rules.syllabus_source_version_uuids
+        if not versions:
+            return
+        if not rules.allow_topic_depth or len(set(versions)) != len(versions):
+            raise HTTPException(422, "Syllabus guidance requires topic depth and distinct source versions.")
+        found = (await db_session.execute(
+            select(StudySyllabusSourceVersion.version_uuid).where(
+                StudySyllabusSourceVersion.org_id == organization.id,
+                StudySyllabusSourceVersion.version_uuid.in_(versions),
+                StudySyllabusSourceVersion.package_fingerprint.is_not(None),
+            )
+        )).scalars().all()
+        if set(found) != set(versions):
+            raise HTTPException(422, "One or more guidance source versions are unavailable in this organization.")
+
+
 async def propose_policy_version(
     db_session: AsyncSession,
     organization: Organization,
@@ -1075,6 +1219,7 @@ async def approve_policy_version(
         request.responsibility,
         now,
     )
+    await _validate_syllabus_policy_review(db_session, organization, policy_key, body)
 
     existing_approval_result = await db_session.execute(
         select(StudyPolicyApproval.responsibility).where(
@@ -1124,10 +1269,12 @@ async def approve_policy_version(
 
     if will_complete_approval:
         if previous is not None:
-            previous.status = StudyPolicyStatus.SUPERSEDED.value
-            previous.superseded_at = now
-            previous.supersession_evidence_reference = request.evidence_reference.strip()
-            if previous.effective_to is None or _as_utc(previous.effective_to) > _as_utc(policy.effective_from):
+            replacement_start = _as_utc(policy.effective_from)
+            if replacement_start <= now:
+                previous.status = StudyPolicyStatus.SUPERSEDED.value
+                previous.superseded_at = now
+                previous.supersession_evidence_reference = request.evidence_reference.strip()
+            if previous.effective_to is None or _as_utc(previous.effective_to) > replacement_start:
                 previous.effective_to = policy.effective_from
         policy.status = StudyPolicyStatus.APPROVED.value
         policy.approved_by_user_id = actor_user_id
@@ -1280,36 +1427,46 @@ async def supersede_policy_version(
     return await get_policy_version_read(db_session, organization, policy)
 
 
-async def list_policy_versions(
+async def active_policy_responsibilities(
     db_session: AsyncSession,
     organization: Organization,
     actor_user_id: int,
+) -> list[StudyOwnerFunction]:
+    now = datetime.now(timezone.utc)
+    owners = (await db_session.execute(
+        select(StudyOwnerAssignment).where(
+            StudyOwnerAssignment.org_id == organization.id,
+            StudyOwnerAssignment.user_id == actor_user_id,
+            StudyOwnerAssignment.scope_kind == "organization",
+            StudyOwnerAssignment.scope_uuid == organization.org_uuid,
+            StudyOwnerAssignment.status == StudyOwnerStatus.ACTIVE.value,
+        )
+    )).scalars().all()
+    active = {
+        owner.responsibility for owner in owners
+        if _as_utc(owner.effective_from) <= now
+        and (owner.effective_to is None or _as_utc(owner.effective_to) > now)
+    }
+    known = set().union(*POLICY_REQUIRED_RESPONSIBILITIES.values())
+    return sorted(role for role in known if role.value in active)
+
+
+async def list_policy_versions(
+    db_session: AsyncSession,
+    organization: Organization,
+    *,
     include_all: bool,
+    responsibilities: list[StudyOwnerFunction],
     limit: int = 25,
 ) -> list[StudyPolicyVersionRead]:
     statement = select(StudyPolicyVersion).where(
         StudyPolicyVersion.org_id == organization.id
     )
     if not include_all:
-        now = datetime.now(timezone.utc)
-        owner_result = await db_session.execute(
-            select(StudyOwnerAssignment).where(
-                StudyOwnerAssignment.org_id == organization.id,
-                StudyOwnerAssignment.user_id == actor_user_id,
-                StudyOwnerAssignment.scope_uuid == organization.org_uuid,
-                StudyOwnerAssignment.status == StudyOwnerStatus.ACTIVE.value,
-            )
-        )
-        responsibilities = {
-            assignment.responsibility
-            for assignment in owner_result.scalars().all()
-            if _as_utc(assignment.effective_from) <= now
-            and (assignment.effective_to is None or _as_utc(assignment.effective_to) > now)
-        }
         permitted_keys = [
             policy_key.value
             for policy_key, required in POLICY_REQUIRED_RESPONSIBILITIES.items()
-            if any(responsibility.value in responsibilities for responsibility in required)
+            if required.intersection(responsibilities)
         ]
         if not permitted_keys:
             raise HTTPException(

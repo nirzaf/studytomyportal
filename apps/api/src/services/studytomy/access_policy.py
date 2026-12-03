@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from src.db.courses.assignments import AssignmentUserSubmission
 from src.db.courses.courses import Course
 from src.db.organizations import Organization
 from src.db.studytomy.access import StudyCourseAccessGrant
@@ -35,6 +36,7 @@ from src.db.trail_runs import StatusEnum, TrailRun
 from src.db.user_organizations import UserOrganization
 from src.db.users import PublicUser
 from src.services.studytomy.adaptive_access import _is_learning_eligible
+from src.services.studytomy.assessment_rubrics import LearnerRubricRead, recorded_rubric_mark, rubrics_for_release
 from src.services.studytomy.business_events import append_business_event
 from src.services.studytomy.consents import has_current_consent_scope
 from src.services.studytomy.entitlements import (
@@ -42,12 +44,26 @@ from src.services.studytomy.entitlements import (
     resolve_active_course_grants,
 )
 from src.services.studytomy.errors import studytomy_http_error
+from src.services.studytomy.exam_attempt_timing import (
+    ExamWindow,
+    exam_attempt_window,
+    record_exam_attempt_start,
+    timed_exam_duration,
+)
 from src.services.studytomy.idempotency import canonical_request_hash
 from src.services.studytomy.learners import _current_policies
+from src.services.studytomy.managed_assessments import (
+    RetainedAssignment,
+    managed_quiz_questions,
+    retained_assignment,
+    scheduled_assignment_activities,
+    standalone_assessment,
+    validate_managed_quiz_submission,
+)
 from src.services.studytomy.policies import lock_organization
 from src.services.studytomy.prerequisites import (
     approved_pass_delivery_activities,
-    course_completion_text_activities,
+    course_completion_requirements,
     managed_assessed_pass_status,
     ungated_by_assessed_pass,
 )
@@ -56,6 +72,12 @@ from src.services.studytomy.releases import (
     _NATIVE_ACTIVITY_MEDIA,
     _RELEASE_MEDIA_TYPES,
     _ready_caption_codes,
+)
+from src.services.studytomy.syllabus_library import (
+    LearnerSyllabusCitation,
+    learner_release_syllabus_citations,
+    read_learner_release_syllabus_page,
+    read_learner_release_syllabus_pdf,
 )
 from src.services.utils.upload_content import open_content_stream
 
@@ -86,6 +108,7 @@ class ManagedTextLesson(ManagedReleaseOverview):
     activity_uuid: str
     paragraphs: list[str]
     completion: ManagedCompletionReceipt | None = Field(default=None, exclude_if=lambda value: value is None)
+    syllabus_citations: list[LearnerSyllabusCitation] = Field(default_factory=list, exclude_if=lambda citations: not citations)
 
 
 class ManagedLinkedAssignmentSummary(BaseModel):
@@ -116,12 +139,24 @@ class ManagedAssignmentTaskSummary(BaseModel):
     teacher_feedback: str | None = None
     contents: dict[str, Any] = Field(default_factory=dict)
     submitted_answer: dict[str, Any] | None = None
+    rubric: LearnerRubricRead | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
+class ManagedExamTiming(BaseModel):
+    duration_minutes: int
+    server_now: datetime
+    startable: bool
+    started_at: datetime | None = None
+    expires_at: datetime | None = None
 
 
 class ManagedLinkedAssignment(ManagedReleaseOverview):
     activity_uuid: str
     assignment_uuid: str
     submission_uuid: str | None = None
+    result_uuid: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    grade_corrected_by_review: bool = Field(default=False, exclude_if=lambda value: not value)
+    grade_before_review: int | None = Field(default=None, exclude_if=lambda value: value is None)
     title: str
     description: str
     due_date: str | None = None
@@ -137,6 +172,7 @@ class ManagedLinkedAssignment(ManagedReleaseOverview):
     allow_retries: bool = False
     max_retries: int = 0
     release_conflict_uuid: str | None = None
+    exam_timing: ManagedExamTiming | None = Field(default=None, exclude_if=lambda value: value is None)
     tasks: list[ManagedAssignmentTaskSummary] = Field(default_factory=list)
     accepted_file_formats: list[str] = Field(
         default_factory=lambda: ["PDF", "ZIP", "PNG", "JPG", "DOCX", "XLSX", "PPTX"]
@@ -218,6 +254,7 @@ class ManagedLessonSummary(BaseModel):
     format: Literal["text", "pdf", "video", "virtual_lab", "unsupported"]
     media_type: str | None
     available: bool
+    completion: ManagedCompletionReceipt | None = Field(default=None, exclude_if=lambda value: value is None)
     caption_codes: list[str] = Field(default_factory=list, exclude_if=lambda codes: not codes)
     linked_assignment_activity_uuid: str | None = Field(default=None, exclude_if=lambda value: value is None)
     unavailable_reason: Literal[
@@ -235,9 +272,31 @@ class ManagedLessonSummary(BaseModel):
     ] | None
 
 
+class ManagedAssessmentResultSummary(BaseModel):
+    score_points: int
+    maximum_points: int
+    corrected_by_review: bool = Field(default=False, exclude_if=lambda value: not value)
+
+
+class ManagedAssessmentSummary(BaseModel):
+    activity_uuid: str
+    title: str
+    availability: Literal["ready", "in_progress", "closed", "unavailable"] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+    deadline: datetime | None = Field(default=None, exclude_if=lambda value: value is None)
+    deadline_kind: Literal["scheduled", "adjusted", "attempt", "adjusted_attempt"] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+    duration_minutes: int | None = Field(default=None, exclude_if=lambda value: value is None)
+    submission_status: Literal["submitted", "graded"] | None = Field(default=None, exclude_if=lambda value: value is None)
+    published_result: ManagedAssessmentResultSummary | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
 class ManagedLessonIndex(BaseModel):
     requires_first_use: bool
     lessons: list[ManagedLessonSummary]
+    assessments: list[ManagedAssessmentSummary] = Field(default_factory=list, exclude_if=lambda rows: not rows)
 
 
 class ManagedAccessHistory(ManagedReleaseOverview):
@@ -453,9 +512,14 @@ async def list_my_managed_releases(
 ) -> ManagedReleaseCatalog:
     now = datetime.now(UTC)
     profile, _, _ = await _authorized_learner(db, org, actor, now)
+    query = _available_learner_releases(org.id, profile.id, now)
+    return await _page_release_catalog(db, query, after, limit)
+
+
+def _available_learner_releases(org_id: int, profile_id: int, now: datetime) -> Select:
     grant = StudyCourseAccessGrant
     available = select(grant.id).where(
-        grant.org_id == org.id, grant.learner_profile_id == profile.id,
+        grant.org_id == org_id, grant.learner_profile_id == profile_id,
         grant.course_uuid == StudyCourseRelease.course_uuid, grant.release_id == StudyCourseRelease.id,
         grant.revoked_at.is_(None), grant.created_at <= now,
         or_(
@@ -463,8 +527,7 @@ async def list_my_managed_releases(
             and_(grant.start_basis == "after_first_access", grant.starts_at.is_(None), grant.ends_at.is_(None)),
         ),
     ).exists()
-    query = _reviewed_releases(org.id).where(available)
-    return await _page_release_catalog(db, query, after, limit)
+    return _reviewed_releases(org_id).where(available)
 
 
 async def _page_release_catalog(
@@ -546,10 +609,13 @@ async def read_managed_access_history(
         (grant.starts_at > now, 2),
         else_=3,
     )
+    scheduled_start = case((priority == 2, grant.starts_at))
     row = (await db.execute(select(grant, priority).where(
         grant.org_id == org.id, grant.learner_profile_id == profile_id,
         grant.course_uuid == course_uuid, grant.release_id == release.id, grant.created_at <= now,
-    ).order_by(priority, grant.ends_at.desc().nulls_last(), grant.id.desc()).limit(1))).one_or_none()
+    ).order_by(
+        priority, scheduled_start.asc().nulls_last(), grant.ends_at.desc().nulls_last(), grant.id.desc(),
+    ).limit(1))).one_or_none()
     course = release.snapshot.get("course")
     name = course.get("name") if isinstance(course, dict) else None
     if row is None or not isinstance(name, str) or not name.strip():
@@ -1120,6 +1186,19 @@ async def read_managed_activity_media(
         if not grants:
             raise _unavailable()
         await _retain_allocation_delivery(db, org, actor, grants, now)
+        _, required_media = _completion_requirements(current_progression, course_uuid)
+        if caption_code is None and activity_uuid in required_media:
+            key = _media_completion_access_key(current_release, profile_id, activity_uuid, current_policy.id)
+            if not await db.scalar(select(StudyBusinessEvent.id).where(
+                StudyBusinessEvent.org_id == org_id, StudyBusinessEvent.dedupe_key == key,
+            )):
+                await append_business_event(
+                    db, org_id=org_id, actor_user_id=actor.id, actor_capacity="learner",
+                    action="studytomy.activity.media_prepared", reason_code="VERIFIED_RELEASE_MEDIA",
+                    resource_kind="release_activity", resource_uuid=activity_uuid, operation_uuid=release_uuid,
+                    policy_refs=[progression_id, policy_id], dedupe_key=key,
+                    after_state={"source_snapshot_digest": current_release.snapshot_sha256},
+                )
     except BaseException:
         if not staged.closed:
             staged.close()
@@ -1178,23 +1257,66 @@ async def read_managed_text_lesson(
     lesson, release, policy, profile_id = await _authorized_text_lesson(
         db, org, actor, course_uuid, release_uuid, activity_uuid, start_first_use=start_first_use,
     )
-    if activity_uuid in _required_text_completions(policy, course_uuid):
-        prefix = f"studytomy:completion:{org.id}:{profile_id}:{release.uuid}"
-        keys = set((await db.execute(select(StudyBusinessEvent.dedupe_key).where(
-            StudyBusinessEvent.org_id == org.id,
-            StudyBusinessEvent.actor_user_id == actor.id,
-            StudyBusinessEvent.dedupe_key.in_((prefix, f"{prefix}:{activity_uuid}")),
-        ))).scalars())
-        lesson.completion = ManagedCompletionReceipt(
-            activity_uuid=activity_uuid, activity_completed=f"{prefix}:{activity_uuid}" in keys,
-            course_completed=prefix in keys,
-        )
+    lesson.syllabus_citations = await learner_release_syllabus_citations(db, org, release.snapshot, activity_uuid)
+    required_text, _ = _completion_requirements(policy, course_uuid)
+    if activity_uuid in required_text:
+        completion = await _read_completion_statuses(db, release, profile_id, actor.id, {activity_uuid})
+        lesson.completion = completion[activity_uuid]
     return lesson
+
+
+async def _authorized_syllabus_lesson_release(
+    db: AsyncSession, org: Organization, actor: PublicUser, course_uuid: str,
+    release_uuid: str, activity_uuid: str,
+) -> StudyCourseRelease:
+    org = await lock_organization(db, org.id)
+    now = datetime.now(UTC)
+    authority = await resolve_managed_release_authority(db, org, actor, course_uuid, release_uuid, now=now)
+    release, progression = authority.release, authority.progression_policy
+    assessed_pass_verified, _ = await _assessed_pass_delivery(
+        db, release, progression, actor.id, activity_uuid, lock_result=True,
+    )
+    activity = next((row for row in release.snapshot.get("activities", [])
+                     if isinstance(row, dict) and row.get("activity_uuid") == activity_uuid), None)
+    if activity is None:
+        raise _unavailable()
+    if activity.get("activity_sub_type") in _NATIVE_ACTIVITY_MEDIA:
+        policy = (await _current_policies(db, org, (StudyPolicyKey.D_15,), now))[0]
+        _project_authorized_media(
+            release, progression, policy, activity_uuid, None, assessed_pass_verified=assessed_pass_verified,
+        )
+    else:
+        _project_text_lesson(release, progression, activity_uuid, assessed_pass_verified=assessed_pass_verified)
+    return release
+
+
+async def list_managed_lesson_syllabus_citations(
+    db: AsyncSession, org: Organization, actor: PublicUser, course_uuid: str,
+    release_uuid: str, activity_uuid: str,
+) -> list[LearnerSyllabusCitation]:
+    release = await _authorized_syllabus_lesson_release(db, org, actor, course_uuid, release_uuid, activity_uuid)
+    return await learner_release_syllabus_citations(db, org, release.snapshot, activity_uuid)
+
+
+async def read_managed_lesson_syllabus_page(
+    db: AsyncSession, org: Organization, actor: PublicUser, course_uuid: str,
+    release_uuid: str, activity_uuid: str, mapping_uuid: str,
+) -> bytes:
+    release = await _authorized_syllabus_lesson_release(db, org, actor, course_uuid, release_uuid, activity_uuid)
+    return await read_learner_release_syllabus_page(db, org, release.snapshot, activity_uuid, mapping_uuid)
+
+
+async def read_managed_lesson_syllabus_pdf(
+    db: AsyncSession, org: Organization, actor: PublicUser, course_uuid: str,
+    release_uuid: str, activity_uuid: str, mapping_uuid: str,
+) -> tuple[bytes, str]:
+    release = await _authorized_syllabus_lesson_release(db, org, actor, course_uuid, release_uuid, activity_uuid)
+    return await read_learner_release_syllabus_pdf(db, org, release.snapshot, activity_uuid, mapping_uuid)
 
 
 async def _authorized_text_lesson(
     db: AsyncSession, org: Organization, actor: PublicUser, course_uuid: str,
-    release_uuid: str, activity_uuid: str, *, start_first_use: bool = False, record_delivery: bool = True,
+    release_uuid: str, activity_uuid: str, *, start_first_use: bool = False,
 ) -> tuple[ManagedTextLesson, StudyCourseRelease, StudyPolicyVersion, int]:
     org = await lock_organization(db, org.id)
     release, policy, profile_id = await _authorized_release(
@@ -1211,32 +1333,68 @@ async def _authorized_text_lesson(
     )
     if not grants:
         raise _unavailable()
-    if record_delivery:
-        await _retain_allocation_delivery(db, org, actor, grants, now)
+    await _retain_allocation_delivery(db, org, actor, grants, now)
     return result, release, policy, profile_id
 
 
-def _required_text_completions(policy: StudyPolicyVersion, course_uuid: str) -> set[str]:
+def _completion_requirements(policy: StudyPolicyVersion, course_uuid: str) -> tuple[set[str], set[str]]:
     body, blockers = inspect_study_policy_body(StudyPolicyKey.D_09, policy.body)
     if body is None or any(blockers.values()):
-        return set()
+        return set(), set()
     try:
-        return course_completion_text_activities(body, course_uuid)
+        return course_completion_requirements(body, course_uuid)
     except ValueError:
-        return set()
+        return set(), set()
 
 
-async def acknowledge_managed_text_completion(
+def _media_completion_access_key(release: StudyCourseRelease, profile_id: int, activity_uuid: str, policy_id: int) -> str:
+    return f"studytomy:media_prepared:{release.org_id}:{profile_id}:{release.uuid}:{activity_uuid}:{policy_id}"
+
+
+async def _read_completion_statuses(
+    db: AsyncSession, release: StudyCourseRelease, profile_id: int, user_id: int, activities: set[str],
+) -> dict[str, ManagedCompletionReceipt]:
+    if not activities:
+        return {}
+    prefix = f"studytomy:completion:{release.org_id}:{profile_id}:{release.uuid}"
+    keys = set((await db.execute(select(StudyBusinessEvent.dedupe_key).where(
+        StudyBusinessEvent.org_id == release.org_id, StudyBusinessEvent.actor_user_id == user_id,
+        StudyBusinessEvent.dedupe_key.in_({prefix} | {f"{prefix}:{activity}" for activity in activities}),
+    ))).scalars())
+    return {activity: ManagedCompletionReceipt(
+        activity_uuid=activity, activity_completed=f"{prefix}:{activity}" in keys, course_completed=prefix in keys,
+    ) for activity in activities}
+
+
+async def acknowledge_managed_lesson_completion(
     db: AsyncSession, org: Organization, actor: PublicUser, course_uuid: str,
     release_uuid: str, activity_uuid: str,
 ) -> ManagedCompletionReceipt:
-    """Record explicit learner acknowledgement against one approved text-course release."""
-    _, release, policy, profile_id = await _authorized_text_lesson(
-        db, org, actor, course_uuid, release_uuid, activity_uuid, record_delivery=False,
-    )
-    required = _required_text_completions(policy, course_uuid)
+    """Record an acknowledgement after rechecking the reviewed lesson and current access."""
+    org = await lock_organization(db, org.id)
+    release, policy, profile_id = await _authorized_release(db, org, actor, course_uuid, release_uuid)
+    text, media = _completion_requirements(policy, course_uuid)
+    required = text | media
     if activity_uuid not in required:
         raise _unavailable()
+    assessed_pass_verified, _ = await _assessed_pass_delivery(db, release, policy, actor.id, activity_uuid, lock_result=True)
+    if activity_uuid in text:
+        _project_text_lesson(release, policy, activity_uuid, assessed_pass_verified=assessed_pass_verified)
+    else:
+        delivery = (await _current_policies(db, org, (StudyPolicyKey.D_15,), datetime.now(UTC)))[0]
+        _project_authorized_media(
+            release, policy, delivery, activity_uuid, None, assessed_pass_verified=assessed_pass_verified,
+        )
+        prepared = await db.scalar(select(StudyBusinessEvent).where(
+            StudyBusinessEvent.org_id == org.id, StudyBusinessEvent.actor_user_id == actor.id,
+            StudyBusinessEvent.action == "studytomy.activity.media_prepared",
+            StudyBusinessEvent.dedupe_key == _media_completion_access_key(release, profile_id, activity_uuid, delivery.id),
+        ))
+        if (
+            prepared is None or prepared.policy_refs != [policy.id, delivery.id]
+            or prepared.after_state != {"source_snapshot_digest": release.snapshot_sha256}
+        ):
+            raise _unavailable()
     # Authorization locks the organization, so concurrent acknowledgements
     # cannot lose the transition that satisfies the final requirement.
     prefix = f"studytomy:completion:{org.id}:{profile_id}:{release.uuid}"
@@ -1335,6 +1493,30 @@ def _managed_media_availability(
     return True, None
 
 
+async def _current_assessment_policy(db: AsyncSession, org: Organization, release: StudyCourseRelease) -> bool:
+    try:
+        (assessment,) = await _current_policies(db, org, (StudyPolicyKey.D_08,), datetime.now(UTC))
+    except HTTPException as error:
+        if error.status_code != 409:
+            raise
+        return False
+    return assessment.id == release.assessment_policy_id
+
+
+async def _available_standalone_assessment(
+    db: AsyncSession, release: StudyCourseRelease, policy: StudyPolicyVersion,
+    actor: PublicUser, activity_uuid: str, *, lock_result: bool = False,
+) -> RetainedAssignment | None:
+    target = standalone_assessment(release.snapshot, activity_uuid)
+    if target is None:
+        return None
+    body, _ = inspect_study_policy_body(StudyPolicyKey.D_09, policy.body)
+    if body and ungated_by_assessed_pass(body, release.course_uuid, activity_uuid):
+        return target
+    verified, _ = await _assessed_pass_delivery(db, release, policy, actor.id, activity_uuid, lock_result=lock_result)
+    return target if verified else None
+
+
 async def list_managed_text_lessons(
     db: AsyncSession, org: Organization, actor: PublicUser, course_uuid: str, release_uuid: str,
 ) -> ManagedLessonIndex:
@@ -1363,7 +1545,7 @@ async def list_managed_text_lessons(
         if isinstance(row, dict) and type(row.get("id")) is int and row["id"] in positions
         and isinstance(row.get("activity_uuid"), str)
     ]
-    schedule_body, _ = inspect_study_policy_body(StudyPolicyKey.D_09, policy.body)
+    schedule_body, blockers = inspect_study_policy_body(StudyPolicyKey.D_09, policy.body)
     schedule = schedule_body.specified_value("release_schedule") if schedule_body else None
     text_schedule = (
         schedule.get("ungated_text_activities") if isinstance(schedule, dict) else None
@@ -1386,6 +1568,14 @@ async def list_managed_text_lessons(
     authorized_labs = set(lab_ids) if isinstance(lab_ids, list) and all(
         isinstance(value, str) for value in lab_ids
     ) else set()
+    scheduled_assessments: set[str] = set()
+    if schedule_body and not any(blockers.values()) and policy.id == release.progression_policy_id:
+        try:
+            scheduled_assessments = scheduled_assignment_activities(schedule_body, course_uuid)
+        except ValueError:
+            pass
+        if scheduled_assessments and not await _current_assessment_policy(db, org, release):
+            scheduled_assessments.clear()
 
     media_policy: StudyPolicyVersion | None = None
     try:
@@ -1399,6 +1589,9 @@ async def list_managed_text_lessons(
             raise
 
     lessons: list[ManagedLessonSummary] = []
+    assessments: list[ManagedAssessmentSummary] = []
+    required_text, required_media = _completion_requirements(policy, course_uuid)
+    completions = await _read_completion_statuses(db, release, profile_id, actor.id, required_text | required_media)
     seen_activity_uuids: set[str] = set()
     for row in sorted(rows, key=lambda item: positions[item["id"]]):
         activity_uuid = row["activity_uuid"]
@@ -1410,12 +1603,23 @@ async def list_managed_text_lessons(
             or row.get("lock_type") not in ("public", "authenticated")
         ):
             continue
-        # Assignment titles and answer-key activities are never part of the
-        # lesson/media catalog, even if a malformed schedule includes them.
+        # Only the explicit assessment schedule can add a standalone assessment.
         if (
             row.get("activity_type") == "TYPE_ASSIGNMENT"
             or row.get("activity_sub_type") == "SUBTYPE_ASSIGNMENT_ANY"
         ):
+            if activity_uuid in scheduled_assessments:
+                target = await _available_standalone_assessment(db, release, policy, actor, activity_uuid)
+                if target:
+                    try:
+                        assessment = await _managed_assessment_summary(db, org, actor, release, target)
+                    except HTTPException as error:
+                        if error.status_code != 409:
+                            raise
+                        assessment = ManagedAssessmentSummary(
+                            activity_uuid=activity_uuid, title=target[1]["title"], availability="unavailable",
+                        )
+                    assessments.append(assessment)
             continue
         is_text = activity_uuid in authorized_text
         is_media = activity_uuid in authorized_media
@@ -1502,6 +1706,7 @@ async def list_managed_text_lessons(
                 format="text",
                 media_type=None,
                 available=True,
+                completion=completions.get(activity_uuid) if activity_uuid in required_text else None,
                 unavailable_reason=None,
             ))
             continue
@@ -1550,11 +1755,14 @@ async def list_managed_text_lessons(
             format=media_format,
             media_type=media_type,
             available=available,
+            completion=completions.get(activity_uuid) if available and activity_uuid in required_media else None,
             caption_codes=caption_codes if available else [],
             unavailable_reason=unavailable_reason,
         ))
     return ManagedLessonIndex(
-        requires_first_use=all(grant.starts_at is None for grant in grants), lessons=lessons,
+        requires_first_use=all(grant.starts_at is None for grant in grants),
+        lessons=lessons,
+        assessments=assessments,
     )
 
 
@@ -1726,6 +1934,8 @@ async def _resolve_managed_assignment_target(
     course_uuid: str,
     release_uuid: str,
     activity_uuid: str,
+    *,
+    start_first_use: bool = False,
 ) -> tuple[
     StudyCourseRelease,
     StudyPolicyVersion,
@@ -1736,18 +1946,6 @@ async def _resolve_managed_assignment_target(
     release, policy, profile_id = await _authorized_release(
         db, org, actor, course_uuid, release_uuid, require_active_grant=False,
     )
-    grants = await resolve_active_course_grants(
-        db,
-        org_id=org.id,
-        learner_profile_id=profile_id,
-        course_uuid=course_uuid,
-        release_id=release.id,
-        now=datetime.now(UTC),
-        include_unstarted=False,
-    )
-    if not grants:
-        raise _unavailable()
-
     snapshot = release.snapshot
     if snapshot.get("schema") != "course_content_evidence_v4":
         raise _unavailable()
@@ -1761,17 +1959,18 @@ async def _resolve_managed_assignment_target(
         if isinstance(schedule, dict) and isinstance(schedule.get("ungated_lab_activities"), dict)
         else None
     )
-    asg_ids = (
-        schedule.get("ungated_assignment_activities", {}).get(course_uuid)
-        if isinstance(schedule, dict) and isinstance(schedule.get("ungated_assignment_activities"), dict)
-        else None
-    )
-    authorized_asg_uuids: set[str] = (
-        set(asg_ids)
-        if isinstance(asg_ids, list) and all(isinstance(v, str) for v in asg_ids)
-        else set()
-    )
-    if isinstance(lab_ids, list):
+    try:
+        is_standalone = activity_uuid in scheduled_assignment_activities(body, course_uuid)
+    except ValueError as error:
+        raise _unavailable() from error
+    target = None
+    if is_standalone:
+        if not await _current_assessment_policy(db, org, release):
+            raise _unavailable()
+        target = await _available_standalone_assessment(
+            db, release, policy, actor, activity_uuid, lock_result=start_first_use,
+        )
+    elif not start_first_use and isinstance(lab_ids, list):
         for lab_act_uuid in lab_ids:
             if not isinstance(lab_act_uuid, str):
                 continue
@@ -1779,43 +1978,28 @@ async def _resolve_managed_assignment_target(
                 projected_lab = _project_virtual_lab_activity(release, policy, lab_act_uuid)
             except HTTPException:
                 continue
-            if projected_lab.linked_assignment is not None:
-                authorized_asg_uuids.add(projected_lab.linked_assignment.activity_uuid)
-
-    if activity_uuid not in authorized_asg_uuids:
+            linked = projected_lab.linked_assignment
+            if linked and linked.activity_uuid == activity_uuid:
+                target = retained_assignment(snapshot, activity_uuid)
+                break
+    if target is None:
         raise _unavailable()
 
-    act_row = next(
-        (
-            row
-            for row in snapshot.get("activities", [])
-            if isinstance(row, dict)
-            and row.get("activity_uuid") == activity_uuid
-            and row.get("activity_sub_type") == "SUBTYPE_ASSIGNMENT_ANY"
-            and row.get("published") is True
-        ),
-        None,
+    now = datetime.now(UTC)
+    grants = await resolve_active_course_grants(
+        db, org_id=org.id, learner_profile_id=profile_id, course_uuid=course_uuid,
+        release_id=release.id, now=now,
     )
-    if act_row is None:
+    if not grants and start_first_use:
+        grants = await resolve_active_course_grants(
+            db, org_id=org.id, learner_profile_id=profile_id, course_uuid=course_uuid,
+            release_id=release.id, now=now, claim_first_use=True,
+        )
+    if not grants:
         raise _unavailable()
-    asg_row = next(
-        (
-            row
-            for row in snapshot.get("assignments", [])
-            if isinstance(row, dict) and row.get("activity_id") == act_row.get("id")
-        ),
-        None,
-    )
-    if asg_row is None:
-        raise _unavailable()
-
-    retained_tasks = [
-        row
-        for row in snapshot.get("assignment_tasks", [])
-        if isinstance(row, dict) and row.get("assignment_id") == asg_row.get("id")
-    ]
-    retained_tasks.sort(key=lambda r: (r.get("order") is None, r.get("order") or 0, r.get("id") or 0))
-    return release, policy, act_row, asg_row, retained_tasks
+    if start_first_use:
+        await _retain_allocation_delivery(db, org, actor, grants, now)
+    return release, policy, *target
 
 
 async def _managed_assignment_deadline_state(
@@ -1824,6 +2008,8 @@ async def _managed_assignment_deadline_state(
     assignment_id: int,
     asg_row: dict[str, Any],
     learner_id: int,
+    *,
+    allow_extension: bool = True,
 ) -> tuple[bool, str | None]:
     from src.db.courses.assignments import Assignment
     from src.services.courses.activities.assignments import _assignment_deadline, _is_assignment_past_due
@@ -1831,19 +2017,28 @@ async def _managed_assignment_deadline_state(
 
     eff_stub = SimpleNamespace(id=assignment_id, org_id=org_id, due_date=asg_row.get("due_date"))
     base_due = _assignment_deadline(eff_stub)
-    live_asg = await db.get(Assignment, assignment_id)
+    live_asg = await db.get(Assignment, assignment_id) if allow_extension else None
     extension = (
         await assessment_deadline_extension(db, live_asg, learner_id)
         if live_asg is not None
         else None
     )
-    if extension is not None:
-        past_due = datetime.now(UTC) > extension
-        effective_due = extension.isoformat() if base_due is None or extension > (
-            base_due.replace(tzinfo=UTC) if base_due.tzinfo is None else base_due.astimezone(UTC)
-        ) else str(asg_row.get("due_date"))
-        return past_due, effective_due
+    if extension is not None and (base_due is None or extension > base_due.astimezone(UTC)):
+        return datetime.now(UTC) > extension, extension.isoformat()
     return _is_assignment_past_due(eff_stub), (str(asg_row["due_date"]) if asg_row.get("due_date") else None)
+
+
+async def _managed_exam_expiry(
+    db: AsyncSession, org: Organization, release: StudyCourseRelease, submission: AssignmentUserSubmission,
+    window: ExamWindow, due_date: str | None, now: datetime,
+) -> datetime:
+    from src.services.courses.activities.assignments import _assignment_deadline
+    from src.services.studytomy.assessment_reviews import exam_deadline_adjustment
+
+    deadline = _assignment_deadline(SimpleNamespace(due_date=due_date))
+    expiry = min(window.effective_to, deadline.astimezone(UTC)) if deadline else window.effective_to
+    adjustment = await exam_deadline_adjustment(db, org, release, submission, now)
+    return max(expiry, adjustment) if adjustment is not None else expiry
 
 
 _SAFE_MANAGED_TASK_CONTENT_KEYS = frozenset({
@@ -1869,15 +2064,100 @@ def _sanitize_managed_task_contents(
 
     if not isinstance(raw_contents, dict):
         return {}
+    if task_type == "QUIZ":
+        return {"questions": managed_quiz_questions(raw_contents, show_answers=keep_answer_keys)}
     stripped = _strip_answer_key(raw_contents, keep_answer_keys=keep_answer_keys)
     if not isinstance(stripped, dict):
         return {}
     allowed_keys = set(_SAFE_MANAGED_TASK_CONTENT_KEYS)
-    if task_type in ("QUIZ", "FORM"):
+    if task_type == "FORM":
         allowed_keys.add("questions")
     if keep_answer_keys:
         allowed_keys.update({"correct_value", "correct_answers"})
     return {k: v for k, v in stripped.items() if k in allowed_keys}
+
+
+async def _managed_submission_context(
+    db: AsyncSession, actor: PublicUser, release: StudyCourseRelease, assignment_id: int,
+) -> tuple[AssignmentUserSubmission | None, str | None, StudyBusinessEvent | None]:
+    from src.db.courses.assignments import Assignment, AssignmentUserSubmission
+    from src.services.studytomy.grading import submission_contract_event
+
+    attempt = await db.scalar(select(AssignmentUserSubmission).where(
+        AssignmentUserSubmission.assignment_id == assignment_id,
+        AssignmentUserSubmission.user_id == actor.id,
+    ))
+    contract = None
+    if attempt is not None:
+        assignment = await db.get(Assignment, assignment_id)
+        contract = await submission_contract_event(db, assignment, attempt) if assignment else None
+        if contract is not None and isinstance(contract.after_state, dict):
+            bound = contract.after_state.get("assessment_release_uuid")
+            if isinstance(bound, str) and bound != release.uuid:
+                return None, bound, None
+    return attempt, None, contract
+
+
+async def _managed_assessment_summary(
+    db: AsyncSession, org: Organization, actor: PublicUser, release: StudyCourseRelease,
+    target: RetainedAssignment,
+) -> ManagedAssessmentSummary:
+    from src.db.courses.assignments import AssignmentUserSubmissionStatus
+    from src.services.courses.activities.assignments import _assignment_deadline
+    from src.services.studytomy.grading import APPEAL_CORRECTION_REASON, latest_assessment_result_for_round
+
+    activity, assignment, _ = target
+    summary = ManagedAssessmentSummary(
+        activity_uuid=activity["activity_uuid"], title=assignment["title"],
+        duration_minutes=timed_exam_duration(activity),
+    )
+    attempt, release_conflict, contract = await _managed_submission_context(db, actor, release, assignment["id"])
+    if attempt is not None and attempt.submission_status in (
+        AssignmentUserSubmissionStatus.SUBMITTED, AssignmentUserSubmissionStatus.GRADED,
+    ):
+        summary.submission_status = (
+            "graded" if attempt.submission_status == AssignmentUserSubmissionStatus.GRADED else "submitted"
+        )
+        if (summary.submission_status == "graded" and contract is not None
+                and isinstance(contract.after_state, dict) and contract.resource_uuid
+                and contract.after_state.get("assessment_release_uuid") == release.uuid):
+            result = await latest_assessment_result_for_round(db, org.id, contract.resource_uuid)
+            if (result is not None and isinstance(result.after_state, dict)
+                    and result.after_state.get("grading_contract_event_uuid") == contract.event_uuid):
+                score = result.after_state.get("score_points")
+                maximum = result.after_state.get("maximum_points")
+                if type(score) is int and type(maximum) is int and 0 <= score <= maximum and maximum > 0:
+                    summary.published_result = ManagedAssessmentResultSummary(
+                        score_points=score, maximum_points=maximum,
+                        corrected_by_review=result.reason == APPEAL_CORRECTION_REASON,
+                    )
+        return summary
+    if release_conflict or (attempt is not None and attempt.submission_status not in (
+        AssignmentUserSubmissionStatus.PENDING, AssignmentUserSubmissionStatus.NOT_SUBMITTED,
+    )):
+        summary.availability = "unavailable"
+        return summary
+    past_due, effective_due = await _managed_assignment_deadline_state(
+        db, org.id, assignment["id"], assignment, actor.id, allow_extension=attempt is not None,
+    )
+    deadline = _assignment_deadline(SimpleNamespace(due_date=effective_due))
+    if deadline is not None:
+        summary.deadline = deadline.astimezone(UTC)
+        summary.deadline_kind = "scheduled" if effective_due == assignment.get("due_date") else "adjusted"
+    started = attempt is not None
+    if summary.duration_minutes is not None:
+        window = await exam_attempt_window(db, release, attempt) if attempt is not None else None
+        started = window is not None
+        if window is not None:
+            now = datetime.now(UTC)
+            summary.deadline = await _managed_exam_expiry(
+                db, org, release, attempt, window, effective_due, now,
+            )
+            original_expiry = min(window.effective_to, deadline) if deadline is not None else window.effective_to
+            summary.deadline_kind = "adjusted_attempt" if summary.deadline > original_expiry else "attempt"
+            past_due = now >= summary.deadline
+    summary.availability = "closed" if past_due else ("in_progress" if started else "ready")
+    return summary
 
 
 async def _project_managed_linked_assignment(
@@ -1889,33 +2169,16 @@ async def _project_managed_linked_assignment(
     asg_row: dict[str, Any],
     retained_tasks: list[dict[str, Any]],
 ) -> ManagedLinkedAssignment:
-    from src.db.courses.assignments import Assignment, AssignmentTaskSubmission, AssignmentUserSubmission
+    from src.db.courses.assignments import Assignment, AssignmentTaskSubmission
     from src.services.studytomy.assessment_reviews import resolve_assessment_retry_grant
-    from src.services.studytomy.grading import latest_assessment_result, submission_contract_event
-
-    user_sub = (
-        await db.execute(
-            select(AssignmentUserSubmission).where(
-                AssignmentUserSubmission.assignment_id == asg_row["id"],
-                AssignmentUserSubmission.user_id == actor.id,
-            )
-        )
-    ).scalar_one_or_none()
-    live_asg = await db.get(Assignment, asg_row["id"])
-    bound_release_uuid: str | None = None
-    if user_sub is not None and live_asg is not None:
-        contract = await submission_contract_event(db, live_asg, user_sub)
-        if contract is not None and isinstance(contract.after_state, dict):
-            raw_bound = contract.after_state.get("assessment_release_uuid")
-            if isinstance(raw_bound, str):
-                bound_release_uuid = raw_bound
-
-    release_conflict_uuid = (
-        bound_release_uuid
-        if bound_release_uuid is not None and bound_release_uuid != release.uuid
-        else None
+    from src.services.studytomy.grading import (
+        APPEAL_CORRECTION_REASON, assessment_score_before_correction, latest_assessment_result,
     )
-    visible_user_sub = None if release_conflict_uuid is not None else user_sub
+
+    visible_user_sub, release_conflict_uuid, _ = await _managed_submission_context(
+        db, actor, release, asg_row["id"],
+    )
+    live_asg = await db.get(Assignment, asg_row["id"])
 
     task_sub_by_id: dict[int, AssignmentTaskSubmission] = {}
     if release_conflict_uuid is None:
@@ -1941,21 +2204,47 @@ async def _project_managed_linked_assignment(
     max_grade = sum(int(row.get("max_grade_value") or 0) for row in retained_tasks)
 
     verified_score = visible_user_sub.grade if is_graded else None
+    result_uuid = None
+    grade_corrected_by_review = False
+    grade_before_review = None
+    rubric_mark_cutoff = None
     if is_graded and live_asg is not None and visible_user_sub is not None:
         recorded_result = await latest_assessment_result(db, live_asg, visible_user_sub)
         if recorded_result is not None and isinstance(recorded_result.after_state, dict):
             score_val = recorded_result.after_state.get("score_points")
             if isinstance(score_val, int):
                 verified_score = score_val
+                result_uuid = recorded_result.event_uuid
+                grade_corrected_by_review = recorded_result.reason == APPEAL_CORRECTION_REASON
+                if grade_corrected_by_review:
+                    grade_before_review = await assessment_score_before_correction(db, recorded_result)
+            rubric_mark_cutoff = recorded_result.after_state.get("rubric_mark_cutoff")
 
-    past_due, effective_due = await _managed_assignment_deadline_state(
-        db, org.id, asg_row["id"], asg_row, actor.id
+    scheduled_past_due, effective_due = await _managed_assignment_deadline_state(
+        db, org.id, asg_row["id"], asg_row, actor.id, allow_extension=visible_user_sub is not None,
     )
     editable_status = status_value in (None, "PENDING", "NOT_SUBMITTED")
+    exam_timing = None
+    exam_open = True
+    past_due = scheduled_past_due
+    if (duration := timed_exam_duration(act_row)) is not None:
+        now = datetime.now(UTC)
+        window = await exam_attempt_window(db, release, visible_user_sub) if visible_user_sub is not None else None
+        expires = await _managed_exam_expiry(db, org, release, visible_user_sub, window, effective_due, now) if window else None
+        if expires is not None:
+            effective_due = expires.isoformat()
+            past_due = now >= expires
+        exam_open = window is not None
+        exam_timing = ManagedExamTiming(
+            duration_minutes=duration, server_now=now, expires_at=expires,
+            started_at=window.effective_from if window else None,
+            startable=release_conflict_uuid is None and window is None and editable_status and not past_due,
+        )
     can_submit = (
         release_conflict_uuid is None
         and editable_status
         and not past_due
+        and exam_open
         and bool(retained_tasks)
     )
 
@@ -1972,17 +2261,37 @@ async def _project_managed_linked_assignment(
             grant = await resolve_assessment_retry_grant(db, live_asg, visible_user_sub)
             if grant is not None:
                 can_retry = True
-            elif allow_retries and not past_due:
+            elif allow_retries and not scheduled_past_due:
                 current_attempt = int(visible_user_sub.attempt_number or 1)
                 can_retry = (max_retries == 0) or (current_attempt < max_retries)
 
     task_summaries: list[ManagedAssignmentTaskSummary] = []
-    for task_row in retained_tasks:
+    rubrics = await rubrics_for_release(db, release) if exam_open and asg_row.get("auto_grading") is False else {}
+    for task_row in retained_tasks if exam_open else []:
         t_sub = task_sub_by_id.get(task_row.get("id"))
         t_type = str(task_row.get("assignment_type") or "FILE_SUBMISSION")
         sanitized_contents = _sanitize_managed_task_contents(
             task_row.get("contents"), t_type, show_keys
         )
+        rubric = rubrics.get(task_row["assignment_task_uuid"])
+        rubric_view = None
+        student_grade = t_sub.grade if is_graded and t_sub is not None else None
+        teacher_feedback = (t_sub.task_submission_grade_feedback or None) if is_graded and t_sub is not None else None
+        if rubric is not None:
+            scores = None
+            if visible_user_sub is not None and t_sub is not None and type(rubric_mark_cutoff) is int:
+                target = (db, org.id, visible_user_sub, rubric, t_sub.assignment_task_submission_uuid)
+                latest_mark = await recorded_rubric_mark(*target)
+                if latest_mark and latest_mark[0] <= rubric_mark_cutoff:
+                    scores = latest_mark[1]
+                else:
+                    retained_mark = await recorded_rubric_mark(*target, through_event_id=rubric_mark_cutoff)
+                    scores = retained_mark[1] if retained_mark else None
+                    teacher_feedback = None
+            else:
+                teacher_feedback = None
+            student_grade = sum(scores.values()) if scores is not None else None
+            rubric_view = LearnerRubricRead(criteria=rubric.criteria, scores=scores)
         task_summaries.append(
             ManagedAssignmentTaskSummary(
                 assignment_task_uuid=str(task_row["assignment_task_uuid"]),
@@ -1990,14 +2299,11 @@ async def _project_managed_linked_assignment(
                 description=str(task_row.get("description") or ""),
                 assignment_type=t_type,
                 max_grade_value=task_row.get("max_grade_value"),
-                student_grade=t_sub.grade if (is_graded and t_sub is not None) else None,
-                teacher_feedback=(
-                    t_sub.task_submission_grade_feedback
-                    if (is_graded and t_sub is not None and t_sub.task_submission_grade_feedback)
-                    else None
-                ),
+                student_grade=student_grade,
+                teacher_feedback=teacher_feedback,
                 contents=sanitized_contents,
                 submitted_answer=dict(t_sub.task_submission) if (t_sub is not None and isinstance(t_sub.task_submission, dict)) else None,
+                rubric=rubric_view,
             )
         )
 
@@ -2008,6 +2314,9 @@ async def _project_managed_linked_assignment(
         activity_uuid=str(act_row["activity_uuid"]),
         assignment_uuid=str(asg_row["assignment_uuid"]),
         submission_uuid=visible_user_sub.assignmentusersubmission_uuid if visible_user_sub is not None else None,
+        result_uuid=result_uuid,
+        grade_corrected_by_review=grade_corrected_by_review,
+        grade_before_review=grade_before_review,
         title=str(asg_row.get("title") or act_row.get("name") or "Practical Assignment"),
         description=str(asg_row.get("description") or ""),
         due_date=effective_due,
@@ -2023,6 +2332,7 @@ async def _project_managed_linked_assignment(
         allow_retries=allow_retries,
         max_retries=max_retries,
         release_conflict_uuid=release_conflict_uuid,
+        exam_timing=exam_timing,
         tasks=task_summaries,
     )
 
@@ -2034,10 +2344,14 @@ async def read_managed_linked_assignment(
     course_uuid: str,
     release_uuid: str,
     activity_uuid: str,
+    *,
+    start_first_use: bool = False,
 ) -> ManagedLinkedAssignment:
-    """Authorize and project a retained assignment linked to an approved managed lab (T-08)."""
+    """Authorize and project a standalone or lab-linked assignment from the exact release."""
+    if start_first_use:
+        org = await lock_organization(db, org.id)
     release, _, act_row, asg_row, retained_tasks = await _resolve_managed_assignment_target(
-        db, org, actor, course_uuid, release_uuid, activity_uuid
+        db, org, actor, course_uuid, release_uuid, activity_uuid, start_first_use=start_first_use,
     )
     return await _project_managed_linked_assignment(
         db, org, actor, release, act_row, asg_row, retained_tasks
@@ -2049,7 +2363,10 @@ async def _ensure_managed_round_writable(
     org: Organization,
     actor: PublicUser,
     release: StudyCourseRelease,
+    act_row: dict[str, Any],
     asg_row: dict[str, Any],
+    *,
+    starting_exam: bool = False,
 ) -> tuple[Any, Any, Any]:
     from src.db.courses.activities import Activity
     from src.db.courses.assignments import Assignment, AssignmentUserSubmissionStatus
@@ -2092,10 +2409,50 @@ async def _ensure_managed_round_writable(
             status_code=409,
             detail="This assignment has already been handed in. Use retry to attempt it again.",
         )
-    past_due, _ = await _managed_assignment_deadline_state(db, org.id, assignment.id, asg_row, actor.id)
-    if past_due:
+    past_due, effective_due = await _managed_assignment_deadline_state(db, org.id, assignment.id, asg_row, actor.id)
+    if timed_exam_duration(act_row) is not None and not starting_exam:
+        window = await exam_attempt_window(db, release, attempt)
+        if window is None:
+            raise studytomy_http_error(409, "MANAGED_EXAM_START_REQUIRED", "Start the timed exam before saving or submitting answers.")
+        now = datetime.now(UTC)
+        expires = await _managed_exam_expiry(db, org, release, attempt, window, effective_due, now)
+        if now >= expires:
+            if past_due and expires < window.effective_to:
+                raise HTTPException(status_code=403, detail="Assignment deadline has passed")
+            raise studytomy_http_error(403, "MANAGED_EXAM_TIME_EXPIRED", "The exam time has ended. Your saved answers are still available.")
+    elif past_due:
         raise HTTPException(status_code=403, detail="Assignment deadline has passed")
     return course, assignment, attempt
+
+
+async def start_managed_exam(
+    db: AsyncSession, org: Organization, actor: PublicUser, course_uuid: str, release_uuid: str, activity_uuid: str,
+) -> ManagedLinkedAssignment:
+    from src.services.studytomy.grading import record_grading_contract, submission_contract_event
+
+    org = await lock_organization(db, org.id)
+    release, _, act_row, asg_row, tasks = await _resolve_managed_assignment_target(
+        db, org, actor, course_uuid, release_uuid, activity_uuid,
+    )
+    projection = await _project_managed_linked_assignment(db, org, actor, release, act_row, asg_row, tasks)
+    timing = projection.exam_timing
+    if timing is None:
+        raise _unavailable()
+    if timing.started_at is not None:
+        return projection
+    if not timing.startable:
+        raise studytomy_http_error(409, "MANAGED_EXAM_START_UNAVAILABLE", "This exam has no available attempt to start.")
+    _, assignment, attempt = await _ensure_managed_round_writable(
+        db, org, actor, release, act_row, asg_row, starting_exam=True,
+    )
+    await record_grading_contract(db, assignment, attempt, actor, issued=True, release=release)
+    contract = await submission_contract_event(db, assignment, attempt)
+    release_binding = (contract.after_state if contract is not None else None) or {}
+    if (release_binding.get("assessment_release_uuid") != release.uuid
+            or release_binding.get("assessment_release_sha256") != release.snapshot_sha256):
+        raise studytomy_http_error(409, "MANAGED_ASSESSMENT_RELEASE_CONFLICT", "The existing attempt belongs to another assessment version.")
+    await record_exam_attempt_start(db, release, attempt, datetime.now(UTC), timing.duration_minutes)
+    return await _project_managed_linked_assignment(db, org, actor, release, act_row, asg_row, tasks)
 
 
 def _validate_managed_task_payload(
@@ -2103,7 +2460,7 @@ def _validate_managed_task_payload(
     task_submission: dict[str, Any],
     actor_id: int,
 ) -> dict[str, Any]:
-    from src.db.courses.assignments import AssignmentTaskTypeEnum
+    from src.db.courses.assignments import AssignmentTaskTypeEnum, _check_task_submission_size
     from src.security.submission_file_access import submission_file_owner, submission_files_belong_to
     from src.services.courses.activities.assignments import _check_number_answer
 
@@ -2124,6 +2481,18 @@ def _validate_managed_task_payload(
         if not _check_number_answer(text, 0, float("inf")):
             raise HTTPException(status_code=422, detail="Enter a valid finite numeric value.")
         return {"answer": text}
+
+    if task_type == AssignmentTaskTypeEnum.SHORT_ANSWER.value:
+        answer = task_submission.get("answer")
+        if set(task_submission) != {"answer"} or not isinstance(answer, str) or not answer.strip():
+            raise HTTPException(422, "Enter a short answer before saving.")
+        try:
+            return _check_task_submission_size({"answer": answer.strip()})
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from error
+
+    if task_type == AssignmentTaskTypeEnum.QUIZ.value:
+        return validate_managed_quiz_submission(task_row.get("contents"), task_submission)
 
     if task_type == AssignmentTaskTypeEnum.FILE_SUBMISSION.value:
         if set(task_submission.keys()) - {"fileUUID"}:
@@ -2192,7 +2561,7 @@ async def upload_managed_assignment_task_file(
     if replay is not None and isinstance(replay.response_projection, dict):
         return ManagedTaskFileUploadReceipt.model_validate(replay.response_projection)
 
-    await _ensure_managed_round_writable(db, org, actor, release, asg_row)
+    await _ensure_managed_round_writable(db, org, actor, release, act_row, asg_row)
     if not sub_file or not sub_file.filename:
         raise HTTPException(status_code=422, detail="A submission file is required.")
 
@@ -2263,7 +2632,7 @@ async def save_managed_assignment_task_draft(
     if replay is not None and isinstance(replay.response_projection, dict):
         return ManagedLinkedAssignment.model_validate(replay.response_projection)
 
-    _, assignment, attempt = await _ensure_managed_round_writable(db, org, actor, release, asg_row)
+    _, assignment, attempt = await _ensure_managed_round_writable(db, org, actor, release, act_row, asg_row)
     live_task = await db.get(AssignmentTask, task_row["id"])
     if live_task is None or live_task.assignment_id != assignment.id:
         raise _unavailable()
@@ -2376,7 +2745,7 @@ async def submit_managed_linked_assignment(
     if replay is not None and isinstance(replay.response_projection, dict):
         return ManagedLinkedAssignment.model_validate(replay.response_projection)
 
-    course, assignment, attempt = await _ensure_managed_round_writable(db, org, actor, release, asg_row)
+    course, assignment, attempt = await _ensure_managed_round_writable(db, org, actor, release, act_row, asg_row)
 
     task_ids = [int(row["id"]) for row in retained_tasks if row.get("id") is not None]
     task_subs = (

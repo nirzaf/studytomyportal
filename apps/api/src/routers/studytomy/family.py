@@ -16,12 +16,14 @@ from src.db.studytomy.family import (
     StudyRelationshipDecisionCreate,
     StudyRelationshipRead,
     StudyRelationshipRequestCreate,
+    StudyRelationshipRequestOptions,
     StudyRelationshipRestrictionCreate,
     StudyRelationshipReviewRead,
     StudyRelationshipWithdrawalCreate,
     StudySharingGrantCreate,
     StudySharingGrantRead,
     StudySharingGrantWithdrawal,
+    StudySharingOptions,
 )
 from src.db.users import PublicUser
 from src.routers.studytomy.private_route import PRIVATE_HEADERS, PrivateStudyTomyRoute
@@ -32,6 +34,7 @@ from src.services.studytomy.authority import (
     get_relationship_for_review,
     list_family_review_queue,
     list_my_relationship_requests,
+    read_my_relationship_request_options,
     restrict_relationship_authority,
     withdraw_my_relationship_request,
 )
@@ -44,6 +47,7 @@ from src.services.studytomy.learners import (
 from src.services.studytomy.sharing import (
     create_my_sharing_grant,
     list_my_sharing_grants,
+    read_my_sharing_options,
     withdraw_my_sharing_grant,
 )
 
@@ -181,6 +185,16 @@ async def api_create_relationship_request(
     )
 
 
+@router.get("/orgs/{org_uuid}/my-relationships/request-options")
+async def api_my_relationship_request_options(
+    org_uuid: str,
+    current_user: PublicUser = Depends(get_authenticated_non_api_token_user),
+    db_session: AsyncSession = Depends(get_db_session),
+) -> StudyRelationshipRequestOptions:
+    organization = await _organization(org_uuid, db_session)
+    return await read_my_relationship_request_options(db_session, organization, current_user)
+
+
 @router.get(
     "/orgs/{org_uuid}/my-relationships",
     response_model=list[StudyRelationshipRead],
@@ -308,6 +322,16 @@ async def api_restrict_relationship_authority(
         request,
         idempotency_key,
     )
+
+
+@router.get("/orgs/{org_uuid}/my-sharing-grants/options")
+async def api_my_sharing_options(
+    org_uuid: str,
+    current_user: PublicUser = Depends(get_authenticated_non_api_token_user),
+    db_session: AsyncSession = Depends(get_db_session),
+) -> StudySharingOptions:
+    organization = await _organization(org_uuid, db_session)
+    return await read_my_sharing_options(db_session, organization, current_user)
 
 
 @router.get(

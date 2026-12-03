@@ -33,6 +33,7 @@ import AudioBlock from './Extensions/Audio/AudioBlock'
 import { Eye, History, AlertTriangle, RefreshCw, Loader2, LayoutTemplate, UserRoundSearch } from 'lucide-react'
 import EditorActionMenu from './Toolbar/EditorActionMenu'
 import GroundedLessonSources from '@components/Studytomy/GroundedLessonSources'
+import { EditorSyllabusSources } from '@components/Studytomy/ActivitySyllabusSources'
 import MathEquationBlock from './Extensions/MathEquation/MathEquationBlock'
 import PDFBlock from './Extensions/PDF/PDFBlock'
 import H5PBlock from './Extensions/H5P/H5PBlock'
@@ -540,6 +541,10 @@ function Editor(props: EditorProps) {
               </div>
             </div>
             <div className="activity-editor-users-section space-x-2">
+              {props.org?.org_uuid && sourceToken && (
+                <EditorSyllabusSources orgUuid={props.org.org_uuid} activityUuid={props.activity.activity_uuid}
+                  version={props.localVersion} token={sourceToken} />
+              )}
               {props.course.grounded_sources_available && sourceToken && !hasUnsavedChanges && (
                 <GroundedLessonSources
                   orgUuid={props.course.org_uuid}

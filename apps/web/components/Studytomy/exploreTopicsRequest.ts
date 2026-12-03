@@ -22,3 +22,14 @@ export function buildExploreTopicsPayload(
     source_version_uuids: context ? [...context.sourceVersionUuids] : [],
   }
 }
+
+export function buildSourceExplanationPayload(
+  request: ReturnType<typeof buildExploreTopicsPayload>, versionUuid: string, includeVisuals: boolean,
+) {
+  return {
+    ...request,
+    source_version_uuids: [versionUuid],
+    sources_only: false,
+    include_visuals: includeVisuals,
+  }
+}

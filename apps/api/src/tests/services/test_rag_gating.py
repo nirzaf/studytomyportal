@@ -35,7 +35,12 @@ class TestBlockReason:
 
 
 class TestOrgsUsingAi:
-    async def test_filters_orgs(self, db, org, other_org, ai_on):
+    async def test_instance_switch_disables_indexing(self, db, org, ai_on, monkeypatch):
+        monkeypatch.setenv("LEARNHOUSE_IS_AI_ENABLED", "false")
+        assert await orgs_using_ai([org.id], db) == set()
+
+    async def test_filters_orgs(self, db, org, other_org, ai_on, monkeypatch):
+        monkeypatch.setenv("LEARNHOUSE_IS_AI_ENABLED", "true")
         db.add(OrganizationConfig(
             org_id=other_org.id,
             config={"config_version": "2.0", "admin_toggles": {"ai": {"copilot_enabled": False}}},

@@ -59,6 +59,25 @@ const baseAssignment = {
 }
 
 describe('ManagedLinkedAssignmentPanel helpers and rendering', () => {
+  test('shows the exact grade before review beside the corrected result', () => {
+    const html = renderToStaticMarkup(createElement(ManagedLinkedAssignmentPanel, {
+      orgUuid: 'org_1',
+      token: 'tok_1',
+      assignment: {
+        ...baseAssignment,
+        submission_status: 'GRADED',
+        grade: 8,
+        grade_corrected_by_review: true,
+        grade_before_review: 9,
+        can_submit: false,
+      },
+      onAssignmentUpdated: () => {},
+    }))
+    expect(html).toContain('Grade before review')
+    expect(html).toContain('9 / 10')
+    expect(html).toContain('8 / 10')
+  })
+
   test('extracts saved numeric drafts and rejects raw CSV filenames', () => {
     expect(savedNumberDraftValue(baseAssignment.tasks[0])).toBe('2.5')
     expect(savedNumberDraftValue(baseAssignment.tasks[1])).toBe('')

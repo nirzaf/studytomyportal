@@ -28,6 +28,8 @@ from src.core import migrations
 from src.core.migrations import SchemaMigrationError, ensure_schema, head_revisions
 from src.db.organizations import Organization
 from src.db.studytomy.governance import StudyBusinessEvent
+from src.db.studytomy.syllabus import StudySyllabusChunk, StudySyllabusSource, StudySyllabusSourceVersion
+from src.db.users import User
 
 
 def _test_database_url():
@@ -84,7 +86,7 @@ def test_empty_schema_bootstrap_serializes_and_installs_integrity_guards():
             reports = list(workers.map(lambda _: ensure_schema(database_url), range(2)))
 
         expected_heads = head_revisions()
-        assert expected_heads == ["2d6a1b7c9e40"]
+        assert expected_heads == ["d4c8a7f1926b"]
         assert all(report.after == expected_heads for report in reports)
         assert {report.state for report in reports} == {"empty", "stamped"}
 
@@ -139,6 +141,17 @@ def test_empty_schema_bootstrap_serializes_and_installs_integrity_guards():
                 )).scalar_one_or_none()
                 assert extension_version, "The isolated PostgreSQL database must have pgvector installed."
 
+            with engine.begin() as connection:
+                index_name = "ix_st_tutor_turn_content_expiry"
+                assert inspect(connection).has_index("st_tutor_turn", index_name)
+                assert "next_steps" in {column["name"] for column in inspect(connection).get_columns("st_progress_report")}
+                command.downgrade(migrations.alembic_config(connection), "e58c91b74daa")
+                assert not inspect(connection).has_index("st_tutor_turn", index_name)
+                assert "next_steps" not in {column["name"] for column in inspect(connection).get_columns("st_progress_report")}
+                command.upgrade(migrations.alembic_config(connection), "head")
+                assert inspect(connection).has_index("st_tutor_turn", index_name)
+                assert "next_steps" in {column["name"] for column in inspect(connection).get_columns("st_progress_report")}
+
             token = uuid4().hex
             with Session(engine) as session:
                 organization = Organization(
@@ -187,17 +200,13 @@ def test_interrupted_upgrade_rolls_back_ddl_and_preserves_revision():
     with _isolated_database() as (database_url, database):
         initial = ensure_schema(database_url)
         assert initial.after == head_revisions()
-        current_head = initial.after[0]
-        immediate_parent = migrations.ScriptDirectory.from_config(
-            migrations.alembic_config()
-        ).get_revision(current_head).down_revision
-        assert immediate_parent == "f04d9c6a31b8"
+        before_retention = "f04d9c6a31b8"
 
         engine = create_engine(database_url)
         try:
             with engine.begin() as connection:
-                command.downgrade(migrations.alembic_config(connection), immediate_parent)
-                assert migrations.current_revisions(connection) == [immediate_parent]
+                command.downgrade(migrations.alembic_config(connection), before_retention)
+                assert migrations.current_revisions(connection) == [before_retention]
         finally:
             engine.dispose()
 
@@ -214,7 +223,7 @@ def test_interrupted_upgrade_rolls_back_ddl_and_preserves_revision():
         engine = create_engine(database_url)
         try:
             with engine.connect() as connection:
-                assert migrations.current_revisions(connection) == [immediate_parent]
+                assert migrations.current_revisions(connection) == [before_retention]
                 probe = connection.execute(
                     text("SELECT to_regclass(:qualified_name)"),
                     {"qualified_name": "aud19_interrupted_migration_probe"},
@@ -233,9 +242,7 @@ def test_supported_prior_revision_upgrades_through_application_bootstrap():
         current_head = head_revisions()[0]
         assert initial.after == [current_head]
 
-        head = migrations.ScriptDirectory.from_config(migrations.alembic_config()).get_revision(current_head)
-        immediate_parent = head.down_revision
-        assert immediate_parent == "f04d9c6a31b8"
+        before_retention = "f04d9c6a31b8"
 
         token = uuid4().hex
         engine = create_engine(database_url)
@@ -261,8 +268,8 @@ def test_supported_prior_revision_upgrades_through_application_bootstrap():
                 event_uuid = event.event_uuid
 
             with engine.begin() as connection:
-                command.downgrade(migrations.alembic_config(connection), immediate_parent)
-                assert migrations.current_revisions(connection) == [immediate_parent]
+                command.downgrade(migrations.alembic_config(connection), before_retention)
+                assert migrations.current_revisions(connection) == [before_retention]
                 for table in ("st_learning_surface", "st_learning_action"):
                     columns = {column["name"] for column in inspect(connection).get_columns(table)}
                     assert not {"retention_policy_id", "retention_category", "retention_expires_at"} & columns
@@ -272,7 +279,7 @@ def test_supported_prior_revision_upgrades_through_application_bootstrap():
                 ).scalar_one() == 1
 
             upgraded = ensure_schema(database_url)
-            assert upgraded.before == [immediate_parent]
+            assert upgraded.before == [before_retention]
             assert upgraded.after == [current_head]
             with engine.connect() as connection:
                 for table in ("st_learning_surface", "st_learning_action"):
@@ -287,7 +294,7 @@ def test_supported_prior_revision_upgrades_through_application_bootstrap():
             # the current retention migration round trip above.
             historical_parent = migrations.ScriptDirectory.from_config(
                 migrations.alembic_config()
-            ).get_revision(immediate_parent).down_revision
+            ).get_revision(before_retention).down_revision
             assert historical_parent == "e3c4b1d928af"
             with engine.begin() as connection:
                 command.downgrade(migrations.alembic_config(connection), historical_parent)
@@ -361,6 +368,68 @@ def test_lossy_downgrade_of_dependent_and_provenance_revision_is_refused():
                     text("SELECT count(*) FROM st_curriculum_revision WHERE programme_metadata IS NOT NULL")
                 ).scalar_one()
                 assert kept == 1
+        finally:
+            engine.dispose()
+
+
+@pytest.mark.studytomy_postgres
+def test_syllabus_package_upgrade_preserves_legacy_vectors_and_refuses_lossy_downgrade():
+    with _isolated_database() as (database_url, _database):
+        ensure_schema(database_url)
+        token = uuid4().hex
+        engine = create_engine(database_url)
+        try:
+            with Session(engine, expire_on_commit=False) as session:
+                org = Organization(name="Synthetic syllabus migration", slug=token, org_uuid=token, email=f"{token}@example.invalid")
+                user = User(username=f"author_{token}", email=f"{token}@example.invalid", first_name="Synthetic", last_name="Author")
+                session.add_all([org, user])
+                session.flush()
+                source = StudySyllabusSource(org_id=org.id, title="Synthetic", created_by_user_id=user.id)
+                session.add(source)
+                session.flush()
+                fields = dict(
+                    org_id=org.id, source_id=source.id, title="Synthetic", jurisdiction="Sri Lanka", grade="Grade 8",
+                    subject="Mathematics", language="en", syllabus_edition="Synthetic", effective_cohort="Synthetic",
+                    publisher="Synthetic", source_type="textbook", source_revision="1", original_filename="original.pdf",
+                    storage_reference="test/original.pdf", content_sha256="a" * 64, size_bytes=70, page_count=1,
+                    ingestion_status="ready", uploaded_by_user_id=user.id, extracted_pages=[{"page": 1, "text": "Synthetic"}],
+                )
+                legacy = StudySyllabusSourceVersion(**fields)
+                session.add(legacy)
+                session.flush()
+                session.add(StudySyllabusChunk(
+                    org_id=org.id, source_version_id=legacy.id, page_number=1, chunk_index=0,
+                    chunk_text="Synthetic", text_sha256="b" * 64, embedding_space="c" * 64,
+                    embedding=[1.0] + [0.0] * 767,
+                ))
+                session.commit()
+
+            prior = "2d6a1b7c9e40"
+            with engine.begin() as connection:
+                command.downgrade(migrations.alembic_config(connection), prior)
+                vector = connection.execute(text(
+                    "SELECT vector_send(embedding) FROM st_syllabus_chunk WHERE source_version_id=:id"
+                ), {"id": legacy.id}).scalar_one()
+            assert ensure_schema(database_url).after == head_revisions()
+
+            # A new immutable package can retain the same original PDF as a legacy source.
+            with Session(engine, expire_on_commit=False) as session:
+                package = StudySyllabusSourceVersion(
+                    **fields, version_number=2, package_fingerprint="d" * 64, package_metadata={"manifest": "synthetic"},
+                )
+                session.add(package)
+                session.commit()
+            with pytest.raises(RuntimeError, match="Retained syllabus packages require this schema"):
+                with engine.begin() as connection:
+                    command.downgrade(migrations.alembic_config(connection), prior)
+            with engine.connect() as connection:
+                assert migrations.current_revisions(connection) == head_revisions()
+                assert connection.execute(text(
+                    "SELECT package_fingerprint FROM st_syllabus_source_version WHERE id=:id"
+                ), {"id": package.id}).scalar_one() == "d" * 64
+                assert connection.execute(text(
+                    "SELECT vector_send(embedding) FROM st_syllabus_chunk WHERE source_version_id=:id"
+                ), {"id": legacy.id}).scalar_one() == vector
         finally:
             engine.dispose()
 

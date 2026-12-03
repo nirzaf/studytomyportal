@@ -13,6 +13,7 @@ from src.services.studytomy.syllabus_library import (
     SyllabusSourceUpload,
     SyllabusSourceReview,
     _GeneratedAnswer,
+    _activity_syllabus_page_image,
     _classify_source_coverage,
     _claim_is_supported,
     _claim_answers_question,
@@ -36,6 +37,27 @@ from src.services.studytomy.syllabus_library import (
     _validate_generated_claims,
 )
 from src.tests.services.rag_helpers import make_pdf
+
+
+def test_activity_syllabus_image_uses_original_from_the_page_with_the_quote():
+    quote = "A triangle has three straight sides."
+    revision = SimpleNamespace(uuid="curriculum_fixture")
+    version = SimpleNamespace(
+        package_fingerprint="fixture",
+        extracted_pages=[
+            {"page": 1, "text": "An introduction to polygons.", "status": "native_text", "figure_ids": ["page-1"]},
+            {"page": 2, "text": quote, "status": "reviewed_text", "figure_ids": ["crop", "page-2"]},
+        ],
+        package_metadata={"figures": [
+            {"id": "page-1", "kind": "page_evidence"},
+            {"id": "crop", "kind": "diagram"},
+            {"id": "page-2", "kind": "page_evidence"},
+        ]},
+    )
+    image = _activity_syllabus_page_image(1, 2, quote, version, revision)
+    assert image.model_dump() == {"page": 2, "figure_id": "page-2", "curriculum_uuid": revision.uuid}
+    version.extracted_pages[1]["status"] = "restricted"
+    assert _activity_syllabus_page_image(1, 2, quote, version, revision) is None
 
 
 _PDF_COVER = "Synthetic Grade 12 Chemistry reference"

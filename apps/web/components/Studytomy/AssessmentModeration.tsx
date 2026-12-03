@@ -1,8 +1,9 @@
 'use client'
 
 import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@components/ui/button'
-import { AdaptiveRequestError, adaptiveRequest } from '@services/studytomy/adaptive'
+import { AdaptiveRequestError, adaptiveRequest, type AssessmentAppealReason } from '@services/studytomy/adaptive'
 
 type Evidence = {
   round_uuid: string
@@ -13,6 +14,7 @@ type Evidence = {
   appeal: {
     appeal_uuid: string; status: string; decision_uuid: string | null
     appealed_result_uuid: string; result_uuid: string
+    reason?: AssessmentAppealReason
   } | null
 }
 
@@ -27,9 +29,24 @@ type Props = {
   onDecision: () => void
 }
 
+const deadlineValidationMessages = new Set([
+  'The adjusted deadline must be in the future.',
+  'The adjustment must extend a scheduled deadline.',
+  'The retry deadline must be in the future.',
+])
+const reviewPolicyBlockers = new Set([
+  'POLICY_SCOPE_AMBIGUOUS',
+  'POLICY_NOT_APPROVED',
+  'POLICY_BODY_INVALID',
+  'POLICY_BODY_INCOMPLETE',
+  'POLICY_APPROVAL_EVIDENCE_MISSING',
+  'POLICY_APPROVER_NO_LONGER_ACTIVE',
+])
+
 export default function AssessmentModeration({
   orgUuid, token, courseUuid, assignmentUuid, submissionUuid, attempt, openAttempt, onDecision,
 }: Props) {
+  const { t } = useTranslation()
   const [evidence, setEvidence] = useState<Evidence>()
   const [message, setMessage] = useState<{ text: string; error?: boolean }>()
   const [busy, setBusy] = useState(false)
@@ -50,18 +67,19 @@ export default function AssessmentModeration({
     active.current = controller
     setBusy(true)
     setMessage(undefined)
-    setEvidence(undefined)
+    const deadlineAction = decision?.action === 'retry-grants' || decision?.action === 'deadline-adjustments'
+    if (!deadlineAction) setEvidence(undefined)
     const request = adaptiveRequest(orgUuid, token)
     let recorded = false
     try {
-      if (decision?.action === 'retry-grants' || decision?.action === 'deadline-adjustments') {
+      if (deadlineAction) {
         const receipt = await request<{ adjustment_uuid: string; expires_at: string }>(
           `${base}/${decision.action}?expected_attempt_number=${attempt}`,
           'POST', decision.body, undefined, controller.signal,
         )
         if (controller.signal.aborted) return
+        recorded = true
         onDecision()
-        setEvidence(evidence)
         setMessage({ text: `Recorded until ${new Date(receipt.expires_at).toLocaleString()}. Receipt ${receipt.adjustment_uuid}` })
         return
       }
@@ -77,6 +95,10 @@ export default function AssessmentModeration({
         if (controller.signal.aborted) return
         recorded = true
         onDecision()
+        if (decision.action === 'correct') {
+          setMessage({ text: 'Score correction recorded.' })
+          return
+        }
       }
       const current = await request<Evidence>(base + '/review-evidence' + query, 'GET', undefined, undefined, controller.signal)
       if (!controller.signal.aborted) {
@@ -85,6 +107,25 @@ export default function AssessmentModeration({
       }
     } catch (error) {
       if (controller.signal.aborted) return
+      if (deadlineAction && !recorded) {
+        const status = error instanceof AdaptiveRequestError ? error.status : undefined
+        if (status === 422) {
+          const text = error instanceof AdaptiveRequestError && deadlineValidationMessages.has(error.message)
+            ? error.message : 'Check the deadline and any required reason, then try again.'
+          setMessage({ error: true, text })
+          return
+        }
+        if (status === undefined || status >= 500 || status === 408 || status === 429) {
+          setMessage({ error: true, text: 'Could not confirm the deadline decision. Retry with the same details.' })
+          return
+        }
+        setEvidence(undefined)
+      }
+      if (!recorded && error instanceof AdaptiveRequestError &&
+        error.status === 409 && error.code && reviewPolicyBlockers.has(error.code)) {
+        setMessage({ error: true, text: `${error.message} Contact the responsible policy owner.` })
+        return
+      }
       setMessage({ error: true, text: recorded
         ? 'Decision recorded. Reload the review to see the current result.'
         : error instanceof AdaptiveRequestError && error.status === 409
@@ -141,6 +182,9 @@ export default function AssessmentModeration({
     {evidence && <p className="break-all text-sm">Assessment round reference {evidence.round_uuid}</p>}
     {evidence && !appeal && <p className="text-sm">No appeal for this attempt.</p>}
     {appeal && <p className="text-sm">Appeal status · {appeal.status.replaceAll('_', ' ')}</p>}
+    {appeal?.reason && <p className="text-sm">
+      {t('assignments.appeal.recorded_reason', { reason: t(`assignments.appeal.reasons.${appeal.reason}`) })}
+    </p>}
     {undecided && evidence && appeal.appealed_result_uuid !== evidence.result_uuid &&
       <p role="status" className="text-sm">The appealed result has been superseded.</p>}
     {undecided && evidence && appeal.appealed_result_uuid === evidence.result_uuid && <>

@@ -1,9 +1,27 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import AssessmentAppeal from '@components/Studytomy/AssessmentAppeal'
 import { Button } from '@components/ui/button'
+import type { RubricCriterion } from '@services/studytomy/contentReview'
 import { getAPIUrl } from '@services/config/config'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
+
+type QuizResponse = { questionUUID: string; optionUUID: string; answer: boolean }
+type QuizQuestion = {
+  questionUUID: string
+  questionText: string
+  response_type: 'single' | 'multiple'
+  options: { optionUUID: string; text: string; assigned_right_answer?: boolean }[]
+}
+
+type ExamTiming = {
+  duration_minutes: number
+  server_now: string
+  startable: boolean
+  started_at: string | null
+  expires_at: string | null
+}
 
 export type LinkedAssignmentTask = {
   assignment_task_uuid: string
@@ -11,6 +29,7 @@ export type LinkedAssignmentTask = {
   description: string
   assignment_type: string
   max_grade_value: number | null
+  rubric?: { criteria: RubricCriterion[]; scores: Record<string, number> | null }
   student_grade: number | null
   teacher_feedback: string | null
   contents?: {
@@ -22,11 +41,14 @@ export type LinkedAssignmentTask = {
     tolerance?: number
     hint?: string
     correct_value?: number | string
+    correct_answers?: string[]
+    questions?: QuizQuestion[]
     [key: string]: unknown
   }
   submitted_answer?: {
     answer?: string | number
     fileUUID?: string
+    submissions?: QuizResponse[]
     [key: string]: unknown
   } | null
 }
@@ -38,6 +60,9 @@ export type LinkedAssignment = {
   activity_uuid: string
   assignment_uuid: string
   submission_uuid?: string | null
+  result_uuid?: string
+  grade_corrected_by_review?: boolean
+  grade_before_review?: number
   title: string
   description: string
   due_date: string | null
@@ -53,6 +78,7 @@ export type LinkedAssignment = {
   allow_retries?: boolean
   max_retries?: number
   release_conflict_uuid?: string | null
+  exam_timing?: ExamTiming
   tasks: LinkedAssignmentTask[]
   accepted_file_formats: string[]
   manual_review_note: string
@@ -103,33 +129,83 @@ function formatSubmissionStatus(status: string | null): string {
   }
 }
 
+function useRemainingExamSeconds(timing: ExamTiming | undefined, running: boolean): number | undefined {
+  const serverTime = timing?.server_now
+  const expires = timing?.expires_at
+  const [sample, setSample] = useState<{ serverTime: string; expires: string; seconds: number }>()
+  useEffect(() => {
+    if (!running || !serverTime || !expires) return
+    const initial = Date.parse(expires) - Date.parse(serverTime)
+    const received = performance.now()
+    const timer = window.setInterval(() => {
+      const seconds = Math.max(0, Math.ceil((initial - (performance.now() - received)) / 1000))
+      setSample({ serverTime, expires, seconds })
+      if (seconds === 0) window.clearInterval(timer)
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [running, serverTime, expires])
+  if (!running || !serverTime || !expires) return undefined
+  return sample?.serverTime === serverTime && sample.expires === expires
+    ? sample.seconds
+    : Math.max(0, Math.ceil((Date.parse(expires) - Date.parse(serverTime)) / 1000))
+}
+
 export function ManagedLinkedAssignmentPanel({
   orgUuid,
   token,
   assignment,
+  standalone = false,
   onAssignmentUpdated,
 }: {
   orgUuid: string
   token: string
   assignment: LinkedAssignment
+  standalone?: boolean
   onAssignmentUpdated: (_next: LinkedAssignment) => void
 }) {
-  const [numberDrafts, setNumberDrafts] = useState<Record<string, string>>({})
+  const [textDrafts, setTextDrafts] = useState<Record<string, string>>({})
+  const [quizDrafts, setQuizDrafts] = useState<Record<string, QuizResponse[]>>({})
   const [busyTaskUuid, setBusyTaskUuid] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [retrying, setRetrying] = useState(false)
+  const [checkingExam, setCheckingExam] = useState(false)
   const [downloadingTaskUuid, setDownloadingTaskUuid] = useState<string | null>(null)
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const basePath = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/learning/courses/${encodeURIComponent(assignment.course_uuid)}/releases/${encodeURIComponent(assignment.release_uuid)}/assignments/${encodeURIComponent(assignment.activity_uuid)}`
 
+  const draftOpen = assignment.submission_status === null ||
+    assignment.submission_status === 'PENDING' || assignment.submission_status === 'NOT_SUBMITTED'
+  const exam = assignment.exam_timing
+  const remaining = useRemainingExamSeconds(exam, draftOpen)
+  const expired = remaining === 0
   const isEditable =
     !assignment.release_conflict_uuid &&
     !assignment.past_due &&
-    (assignment.submission_status === null ||
-      assignment.submission_status === 'PENDING' ||
-      assignment.submission_status === 'NOT_SUBMITTED')
+    draftOpen &&
+    (!exam || Boolean(exam.started_at && !expired))
+
+  async function updateExamWindow(start: boolean) {
+    if (!exam || (start && !exam.startable) || checkingExam) return
+    setErrorMessage(null)
+    setStatusMessage(null)
+    setCheckingExam(true)
+    const fallback = start ? 'The exam could not be started.' : 'The exam deadline could not be refreshed.'
+    try {
+      const request = RequestBodyWithAuthHeader(start ? 'POST' : 'GET', null, null, token)
+      const response = await secureFetch(start ? `${basePath}/start` : basePath, { ...request, cache: 'no-store' })
+      if (!response.ok) throw new Error(await readErrorMessage(response, fallback))
+      const updated = await response.json() as LinkedAssignment
+      onAssignmentUpdated(updated)
+      if (start) setStatusMessage('Exam started.')
+      else if (updated.can_submit) setStatusMessage('The reviewed deadline is available. You can continue the exam.')
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : fallback)
+    } finally {
+      setCheckingExam(false)
+    }
+  }
 
   async function saveDraftPayload(
     taskUuid: string,
@@ -154,24 +230,59 @@ export function ManagedLinkedAssignmentPanel({
     return updated
   }
 
-  async function handleSaveNumberTask(task: LinkedAssignmentTask) {
+  function textResponse(task: LinkedAssignmentTask) {
+    return textDrafts[task.assignment_task_uuid] ?? savedNumberDraftValue(task)
+  }
+
+  function quizResponses(task: LinkedAssignmentTask) {
+    return quizDrafts[task.assignment_task_uuid] ?? task.submitted_answer?.submissions ?? []
+  }
+
+  function selectQuizOption(task: LinkedAssignmentTask, question: QuizQuestion, optionUuid: string, checked: boolean) {
+    setQuizDrafts(previous => {
+      const uuid = task.assignment_task_uuid
+      const responses = previous[uuid] ?? task.submitted_answer?.submissions ?? []
+      const retained = responses.filter(response => response.questionUUID !== question.questionUUID
+        || (question.response_type === 'multiple' && response.optionUUID !== optionUuid))
+      return {
+        ...previous,
+        [uuid]: checked ? [...retained, { questionUUID: question.questionUUID, optionUUID: optionUuid, answer: true }]
+          : retained,
+      }
+    })
+  }
+
+  function draftPayload(task: LinkedAssignmentTask): Record<string, unknown> {
+    if (task.assignment_type === 'QUIZ') return { submissions: quizResponses(task) }
+    const answer = textResponse(task).trim()
+    if (!answer) {
+      throw new Error(task.assignment_type === 'NUMBER_ANSWER'
+        ? 'Enter a numeric answer before saving.' : 'Enter a short answer before saving.')
+    }
+    return { answer }
+  }
+
+  async function handleSaveAnswer(task: LinkedAssignmentTask) {
     setErrorMessage(null)
     setStatusMessage(null)
-    const raw = (numberDrafts[task.assignment_task_uuid] ?? savedNumberDraftValue(task)).trim()
-    if (!raw) {
-      setErrorMessage('Enter a numeric answer before saving.')
-      return
-    }
     setBusyTaskUuid(task.assignment_task_uuid)
     try {
-      await saveDraftPayload(task.assignment_task_uuid, { answer: raw }, true)
-      setNumberDrafts(prev => {
-        const next = { ...prev }
-        delete next[task.assignment_task_uuid]
-        return next
-      })
+      await saveDraftPayload(task.assignment_task_uuid, draftPayload(task))
+      if (task.assignment_type === 'QUIZ') {
+        setQuizDrafts(previous => {
+          const next = { ...previous }
+          delete next[task.assignment_task_uuid]
+          return next
+        })
+      } else {
+        setTextDrafts(previous => {
+          const next = { ...previous }
+          delete next[task.assignment_task_uuid]
+          return next
+        })
+      }
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : 'Could not save numeric answer.')
+      setErrorMessage(err instanceof Error ? err.message : 'Could not save the answer.')
     } finally {
       setBusyTaskUuid(null)
     }
@@ -222,14 +333,9 @@ export function ManagedLinkedAssignmentPanel({
     setStatusMessage(null)
     setSubmitting(true)
     try {
-      // Save any pending numeric drafts before invoking final hand-in.
       for (const task of assignment.tasks) {
-        if (task.assignment_type === 'NUMBER_ANSWER') {
-          const val = (numberDrafts[task.assignment_task_uuid] ?? savedNumberDraftValue(task)).trim()
-          const currentStr = savedNumberDraftValue(task).trim()
-          if (val && val !== currentStr) {
-            await saveDraftPayload(task.assignment_task_uuid, { answer: val }, false)
-          }
+        if (Object.hasOwn(textDrafts, task.assignment_task_uuid) || Object.hasOwn(quizDrafts, task.assignment_task_uuid)) {
+          await saveDraftPayload(task.assignment_task_uuid, draftPayload(task), false)
         }
       }
 
@@ -244,7 +350,8 @@ export function ManagedLinkedAssignmentPanel({
         throw new Error(await readErrorMessage(response, 'Assignment submission failed.'))
       }
       const updated = await response.json() as LinkedAssignment
-      setNumberDrafts({})
+      setTextDrafts({})
+      setQuizDrafts({})
       onAssignmentUpdated(updated)
       setStatusMessage(
         updated.submission_status === 'GRADED'
@@ -272,7 +379,8 @@ export function ManagedLinkedAssignmentPanel({
         throw new Error(await readErrorMessage(response, 'Could not start a new attempt.'))
       }
       const updated = await response.json() as LinkedAssignment
-      setNumberDrafts({})
+      setTextDrafts({})
+      setQuizDrafts({})
       onAssignmentUpdated(updated)
       setStatusMessage(`Attempt ${updated.attempt_number ?? ''} started.`.trim())
     } catch (err) {
@@ -317,6 +425,8 @@ export function ManagedLinkedAssignmentPanel({
   const maxScoreTotal = assignment.max_grade ?? assignment.tasks.reduce(
     (sum, t) => sum + (t.max_grade_value ?? 0), 0
   )
+  const fileTasks = assignment.tasks.some(task => task.assignment_type === 'FILE_SUBMISSION')
+  const saving = busyTaskUuid !== null || submitting || retrying
 
   return (
     <div className="space-y-4">
@@ -329,10 +439,28 @@ export function ManagedLinkedAssignmentPanel({
           {assignment.attempt_number ? ` · Attempt ${assignment.attempt_number}` : ''}
           {assignment.due_date ? ` · Due ${assignment.due_date}` : ''}
         </p>
-        {assignment.past_due && isEditable === false && (assignment.submission_status === null || assignment.submission_status === 'PENDING' || assignment.submission_status === 'NOT_SUBMITTED') && (
-          <p role="alert" className="text-destructive font-medium">
-            The submission deadline has passed.
+        {exam?.startable && <div className="space-y-2">
+          <p>You have up to {exam.duration_minutes} {exam.duration_minutes === 1 ? 'minute' : 'minutes'}. Starting opens the questions. The timer keeps running if you leave this page, and the course deadline still applies.</p>
+          <Button type="button" className="min-h-11" disabled={checkingExam} onClick={() => void updateExamWindow(true)}>
+            {checkingExam ? 'Starting exam…' : 'Start timed exam'}
+          </Button>
+        </div>}
+        {remaining !== undefined && remaining > 0 && (
+          <p role="timer" aria-label="Time remaining">
+            <strong>Time remaining</strong>{' '}
+            {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}
           </p>
+        )}
+        {draftOpen && (assignment.past_due || expired) && (
+          <p role="alert" className="text-destructive font-medium">
+            {expired ? 'The exam time has ended. You can still view your saved answers.' : 'The submission deadline has passed.'}
+          </p>
+        )}
+        {draftOpen && exam?.started_at && (assignment.past_due || expired) && (
+          <Button type="button" variant="outline" className="min-h-11" disabled={checkingExam}
+            onClick={() => void updateExamWindow(false)}>
+            {checkingExam ? 'Checking deadline…' : 'Refresh deadline'}
+          </Button>
         )}
         {assignment.release_conflict_uuid && (
           <p role="alert" className="rounded border border-destructive/50 bg-destructive/10 p-3 text-destructive">
@@ -345,16 +473,29 @@ export function ManagedLinkedAssignmentPanel({
             {maxScoreTotal > 0 ? ` / ${maxScoreTotal}` : ''}
           </p>
         )}
+        {assignment.grade_corrected_by_review && (
+          <>
+            {assignment.grade_before_review != null && (
+              <p><strong>Grade before review</strong> {assignment.grade_before_review}
+                {maxScoreTotal > 0 ? ` / ${maxScoreTotal}` : ''}
+              </p>
+            )}
+            <p className="text-muted-foreground">
+              The assessment review adjusted the final grade. Task marks show the original teacher assessment.
+            </p>
+          </>
+        )}
         {assignment.overall_feedback && (
           <p className="rounded bg-muted p-3">
             <strong>Teacher feedback:</strong> {assignment.overall_feedback}
           </p>
         )}
-        <p className="text-muted-foreground">
-          <strong>Accepted practical upload formats:</strong> {assignment.accepted_file_formats.join(', ')} (max 50 MiB).
-          Package exported CSV files inside a ZIP archive or include measurements in a PDF report.
-        </p>
-        <p className="text-xs text-muted-foreground">{assignment.manual_review_note}</p>
+        {fileTasks && <p className="text-muted-foreground">
+          <strong>{standalone ? 'Accepted upload formats:' : 'Accepted practical upload formats:'}</strong>{' '}
+          {assignment.accepted_file_formats.join(', ')} (max 50 MiB).
+          {!standalone && ' Package exported CSV files inside a ZIP archive or include measurements in a PDF report.'}
+        </p>}
+        {fileTasks && !standalone && <p className="text-xs text-muted-foreground">{assignment.manual_review_note}</p>}
       </div>
 
       {statusMessage && (
@@ -368,6 +509,26 @@ export function ManagedLinkedAssignmentPanel({
         </p>
       )}
 
+      {assignment.submission_status === 'GRADED' && assignment.submission_uuid && assignment.result_uuid && (
+        <AssessmentAppeal
+          key={assignment.result_uuid}
+          orgUuid={orgUuid}
+          courseUuid={assignment.course_uuid}
+          assignmentUuid={assignment.assignment_uuid}
+          submissionUuid={assignment.submission_uuid}
+          resultUuid={assignment.result_uuid}
+          accessToken={token}
+          onRefreshGrade={async () => {
+            const request = RequestBodyWithAuthHeader('GET', null, null, token)
+            const response = await secureFetch(basePath, { ...request, cache: 'no-store' })
+            if (!response.ok) return false
+            const updated = await response.json() as LinkedAssignment
+            onAssignmentUpdated(updated)
+            return updated.submission_status === 'GRADED' && Boolean(updated.result_uuid)
+          }}
+        />
+      )}
+
       <ol className="space-y-3">
         {assignment.tasks.map((task, idx) => {
           const taskBusy = busyTaskUuid === task.assignment_task_uuid
@@ -376,6 +537,15 @@ export function ManagedLinkedAssignmentPanel({
             : null
           const promptText = task.contents?.question || task.contents?.prompt || task.contents?.instructions
           const unitLabel = task.contents?.unit || task.contents?.units
+          const isText = task.assignment_type === 'NUMBER_ANSWER' || task.assignment_type === 'SHORT_ANSWER'
+          const isQuiz = task.assignment_type === 'QUIZ'
+          const inputId = `task-answer-${task.assignment_task_uuid}`
+          const saveAnswer = isEditable && (
+            <Button type="button" variant="outline" className="min-h-11"
+              disabled={saving} onClick={() => void handleSaveAnswer(task)}>
+              {taskBusy ? 'Saving…' : 'Save draft'}
+            </Button>
+          )
 
           return (
             <li key={task.assignment_task_uuid} className="rounded-lg border p-4 space-y-3 text-sm">
@@ -396,45 +566,87 @@ export function ManagedLinkedAssignmentPanel({
                   </p>
                 )}
               </div>
+              {task.rubric && <div className="space-y-1 rounded border p-3">
+                <h4 className="font-medium">Marking criteria</h4>
+                <dl className="space-y-1">
+                  {task.rubric.criteria.map(criterion => <div key={criterion.key} className="flex justify-between gap-2">
+                    <dt>{criterion.label}</dt>
+                    <dd>{task.rubric?.scores
+                      ? `${task.rubric.scores[criterion.key]} / ${criterion.maximum_points}`
+                      : `${criterion.maximum_points} points`}</dd>
+                  </div>)}
+                </dl>
+              </div>}
 
               {task.assignment_type === 'NUMBER_ANSWER' && (
                 <div className="space-y-2">
                   <label
-                    htmlFor={`task-num-${task.assignment_task_uuid}`}
+                    htmlFor={inputId}
                     className="block text-xs font-medium text-muted-foreground"
                   >
                     Numeric answer{typeof unitLabel === 'string' && unitLabel ? ` (${unitLabel})` : ''}
                   </label>
                   <div className="flex flex-wrap items-center gap-2">
                     <input
-                      id={`task-num-${task.assignment_task_uuid}`}
+                      id={inputId}
                       type="text"
                       inputMode="decimal"
-                      disabled={!isEditable || submitting || taskBusy}
-                      value={numberDrafts[task.assignment_task_uuid] ?? savedNumberDraftValue(task)}
+                      disabled={!isEditable || saving}
+                      value={textResponse(task)}
                       onChange={e =>
-                        setNumberDrafts(prev => ({
+                        setTextDrafts(prev => ({
                           ...prev,
                           [task.assignment_task_uuid]: e.target.value,
                         }))
                       }
-                      placeholder="Enter numeric value (SI units)"
+                      placeholder="Enter numeric value"
                       className="min-h-11 rounded-md border bg-background px-3 py-2 text-sm"
                     />
-                    {isEditable && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="min-h-11"
-                        disabled={taskBusy || submitting}
-                        onClick={() => void handleSaveNumberTask(task)}
-                      >
-                        {taskBusy ? 'Saving…' : 'Save draft'}
-                      </Button>
-                    )}
+                    {saveAnswer}
                   </div>
                 </div>
               )}
+
+              {task.assignment_type === 'SHORT_ANSWER' && (
+                <div className="space-y-2">
+                  <label htmlFor={inputId} className="block text-xs font-medium text-muted-foreground">Short answer</label>
+                  <textarea id={inputId} rows={3} value={textResponse(task)} disabled={!isEditable || saving}
+                    onChange={event => setTextDrafts(previous => ({ ...previous, [task.assignment_task_uuid]: event.target.value }))}
+                    className="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                  {saveAnswer}
+                  {Boolean(task.contents?.correct_answers?.length) &&
+                    <p>Accepted answers {task.contents?.correct_answers?.join(', ')}</p>}
+                </div>
+              )}
+
+              {isQuiz && (
+                <div className="space-y-3">
+                  {task.contents?.questions?.map(question => {
+                    const multiple = question.response_type === 'multiple'
+                    return (
+                      <fieldset key={question.questionUUID} disabled={!isEditable || saving} className="min-w-0 space-y-1">
+                        <legend className="font-medium">{question.questionText}</legend>
+                        <p className="text-xs text-muted-foreground">{multiple ? 'Select all that apply.' : 'Select one option.'}</p>
+                        {question.options.map(option => (
+                          <label key={option.optionUUID} className="flex min-h-11 items-center gap-2 rounded border px-3">
+                            <input
+                              type={multiple ? 'checkbox' : 'radio'}
+                              name={`${task.assignment_task_uuid}-${question.questionUUID}`}
+                              checked={quizResponses(task).some(response => response.questionUUID === question.questionUUID
+                                && response.optionUUID === option.optionUUID && response.answer)}
+                              onChange={event => selectQuizOption(task, question, option.optionUUID, event.target.checked)}
+                            />
+                            <span>{option.text}{option.assigned_right_answer === true && ' (correct)'}</span>
+                          </label>
+                        ))}
+                      </fieldset>
+                    )
+                  })}
+                  {saveAnswer}
+                </div>
+              )}
+
+              {isText && task.contents?.correct_value !== undefined && <p>Expected value {task.contents.correct_value}</p>}
 
               {task.assignment_type === 'FILE_SUBMISSION' && (
                 <div className="space-y-2">
@@ -461,13 +673,14 @@ export function ManagedLinkedAssignmentPanel({
                         htmlFor={`task-file-${task.assignment_task_uuid}`}
                         className="block text-xs font-medium text-muted-foreground"
                       >
-                        Upload PDF report or ZIP archive containing exported CSV files
+                        {standalone ? 'Upload your work' : 'Upload PDF report or ZIP archive containing exported CSV files'}
                       </label>
                       <input
                         id={`task-file-${task.assignment_task_uuid}`}
                         type="file"
-                        accept=".pdf,.zip,application/pdf,application/zip"
-                        disabled={taskBusy || submitting}
+                        accept={standalone ? assignment.accepted_file_formats.map(format => `.${format.toLowerCase()}`).join(',')
+                          : '.pdf,.zip,application/pdf,application/zip'}
+                        disabled={saving}
                         onChange={e => {
                           const chosen = e.target.files?.[0] ?? null
                           void handleFileSelected(task.assignment_task_uuid, chosen)

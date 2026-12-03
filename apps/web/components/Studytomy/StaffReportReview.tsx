@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@components/ui/button'
 import { Input } from '@components/ui/input'
 import { Textarea } from '@components/ui/textarea'
-import { AdaptiveRequestError, type AdaptiveRequest, type Definition } from '@services/studytomy/adaptive'
+import { AdaptiveRequestError, type AdaptiveRequest, type Definition, type ReportNextStep } from '@services/studytomy/adaptive'
 
 type ReportReview = {
   course_uuid: string
@@ -15,6 +15,7 @@ type ReportReview = {
     version: number
     status: 'draft' | 'approved' | 'published' | 'withdrawn'
     commentary: string | null
+    next_steps?: ReportNextStep[]
     approved_at: string | null
     digest: string
     period_from: string
@@ -30,7 +31,33 @@ type ReportReview = {
     }
   }
   review_requests: { report_version: number; reason: string; count: number }[]
+  previous_published_version?: number
+  lesson_options?: ReportLessonOption[]
+  intervention_suggestions?: ReportInterventionSuggestion[]
+  study_action_acknowledgements?: string[]
 }
+
+type ReportInterventionSuggestion = {
+  concept_uuid: string
+  reason: 'independent_error' | 'independence_unverified'
+}
+
+const interventionCopy = {
+  independent_error: {
+    explanation: 'An independent response was incorrect in this period.',
+    action: 'Review the error with a worked example, then solve a similar question independently.',
+  },
+  independence_unverified: {
+    explanation: 'This period has responses without verified independent evidence.',
+    action: 'Try a similar question independently, then explain your method.',
+  },
+}
+
+type ReportLessonOption = NonNullable<ReportNextStep['target']> & {
+  concept_uuid: string; title: string; released_at: string
+}
+
+const targetKey = (target: ReportNextStep['target']) => target ? `${target.release_uuid}/${target.activity_uuid}` : ''
 
 const states = {
   current: 'Current evidence', stale: 'Stale draft or approval',
@@ -145,7 +172,9 @@ export default function StaffReportReview({ client, courseUuid, curricula }: {
   return <details className="rounded-lg border bg-card p-4 sm:p-6">
     <summary className="flex min-h-11 cursor-pointer items-center font-semibold">{t('adaptive.staffReport.title', 'Progress report review')}</summary>
     <StaffReportDirectory
+      key={courseUuid}
       client={client}
+      courseUuid={courseUuid}
       curricula={curricula.filter(row => row.status === 'published' || row.status === 'retired')}
       disabled={busy}
       open={uuid => { void run(uuid) }}
@@ -162,6 +191,11 @@ export default function StaffReportReview({ client, courseUuid, curricula }: {
     {error && <p role="alert" className="text-destructive">{error}</p>}
     {report && review && <div key={report.version} className="space-y-4 border-t pt-4 text-sm">
       <h4 className="font-semibold">{t('adaptive.staffReport.version', 'Version {{version}}', { version: report.version })} · {t(`adaptive.staffReport.state.${review.review_state}`, states[review.review_state])}</h4>
+      {review.previous_published_version != null && <p>
+        {t('adaptive.staffReport.previousPublishedVersion', 'Previous published version: {{version}}', {
+          version: review.previous_published_version,
+        })}
+      </p>}
       <p>{t('adaptive.staffReport.cutoff', 'Evidence cutoff: {{cutoff}} (UTC)', { cutoff: new Date(report.period_to).toISOString() })}</p>
       <p>{report.approved_at ? t('adaptive.staffReport.approved', 'Approved {{date}}', { date: new Date(report.approved_at).toISOString() }) : t('adaptive.staffReport.unapproved', 'Awaiting approval')}</p>
       <ReportEvidence summary={report.summary} />
@@ -174,24 +208,42 @@ export default function StaffReportReview({ client, courseUuid, curricula }: {
           })}
         </li>)}</ul>
       </section>}
-      {review.review_state === 'current' && ['draft', 'approved'].includes(report.status) && <form className="space-y-2" onSubmit={event => {
-        event.preventDefault()
-        const commentary = String(new FormData(event.currentTarget).get('commentary') ?? '').trim()
-        void run(report.uuid, { method: 'PUT', suffix: '', body: { expected_version: report.version, commentary: commentary || null } })
-      }}>
-        <label className="grid gap-1">{t('adaptive.staffReport.commentary', 'Reviewer commentary')}
-          <Textarea name="commentary" maxLength={600} defaultValue={report.commentary ?? ''} disabled={busy} />
-        </label>
-        <Button type="submit" variant="outline" disabled={busy} className="min-h-11">{t('adaptive.staffReport.save', 'Save commentary')}</Button>
-        {report.status === 'draft' && <Button type="button" className="ms-2 min-h-11" disabled={busy} onClick={event => {
-          const form = event.currentTarget.form
-          if (!form || String(new FormData(form).get('commentary') ?? '').trim() !== (report.commentary ?? '')) {
-            setError(t('adaptive.staffReport.unsaved', 'Save your commentary before approving this version.'))
-            return
-          }
-          void run(report.uuid, { method: 'POST', suffix: '/approve', body: { expected_version: report.version, expected_digest: report.digest } })
-        }}>{t('adaptive.staffReport.approve', 'Approve reviewed version')}</Button>}
-      </form>}
+      {review.review_state === 'current' && report.status === 'draft' ? (
+        <ReportEditor report={report} busy={busy} lessonOptions={review.lesson_options ?? []}
+          suggestions={review.intervention_suggestions ?? []}
+          save={(commentary, next_steps) => void run(report.uuid, {
+            method: 'PUT', suffix: '', body: { expected_version: report.version, commentary, next_steps },
+          })}
+          approve={() => void run(report.uuid, {
+            method: 'POST', suffix: '/approve', body: { expected_version: report.version, expected_digest: report.digest },
+          })}
+          showError={setError} />
+      ) : !!report.next_steps?.length && <section className="space-y-1">
+        <h5 className="font-semibold">Private learning next steps</h5>
+        {review.study_action_acknowledgements && (
+          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void run(report.uuid)}>
+            {t('adaptive.staffReport.refreshActionProgress', 'Refresh action progress')}
+          </Button>
+        )}
+        <ul className="list-disc break-words ps-5">{report.next_steps.map(step => (
+          <li key={step.concept_uuid}>
+            <strong>{report.summary.concepts.find(concept => concept.concept_uuid === step.concept_uuid)?.title}</strong> {step.action}
+            {review.study_action_acknowledgements && <p>
+              {review.study_action_acknowledgements.includes(step.concept_uuid)
+                ? t('adaptive.staffReport.actionAcknowledged', 'Learner marked done')
+                : t('adaptive.staffReport.actionAwaitingAcknowledgement', 'Awaiting learner acknowledgement')}
+            </p>}
+            {step.target && <p className="text-muted-foreground">{(review.lesson_options ?? []).find(
+              option => option.concept_uuid === step.concept_uuid && targetKey(option) === targetKey(step.target),
+            )?.title ?? 'Selected lesson is unavailable.'}</p>}
+          </li>
+        ))}</ul>
+      </section>}
+      {review.review_state === 'current' && report.status === 'approved' && (
+        <Button type="button" variant="outline" disabled={busy} onClick={() => void run(report.uuid, {
+          method: 'PUT', suffix: '', body: { expected_version: report.version, commentary: report.commentary },
+        })}>Return to draft</Button>
+      )}
       {review.review_state === 'current' && report.status === 'approved' && <RecipientRelease
         key={report.uuid + '/' + report.version} client={client} report={report} busy={busy}
         publish={grants => {
@@ -354,6 +406,123 @@ function DeliveryReconciliationPanel({ client }: { client: AdaptiveRequest }) {
 }
 
 
+function ReportEditor({ report, busy, save, approve, showError, lessonOptions, suggestions }: {
+  report: ReportReview['report']; busy: boolean; lessonOptions: ReportLessonOption[]
+  suggestions: ReportInterventionSuggestion[]
+  save: (_commentary: string | null, _steps: ReportNextStep[]) => void
+  approve: () => void
+  showError: (_message: string) => void
+}) {
+  const { t } = useTranslation()
+  const savedSteps = report.next_steps ?? []
+  const [rows, setRows] = useState(() => savedSteps.map((step, id) => ({ id, ...step })))
+  const nextRow = useRef(savedSteps.length)
+  const concepts = report.summary.concepts
+  const maxSteps = Math.min(5, concepts.length)
+  const availableSuggestions = suggestions.flatMap(suggestion => {
+    const concept = concepts.find(item => item.concept_uuid === suggestion.concept_uuid)
+    return concept && !rows.some(row => row.concept_uuid === suggestion.concept_uuid)
+      ? [{ ...suggestion, title: concept.title }] : []
+  })
+  const nextSteps = () => rows.map(({ concept_uuid, action, target }) => ({ concept_uuid, action: action.trim(), target }))
+
+  function addStep(concept_uuid = '', action = '') {
+    const id = nextRow.current++
+    setRows(values => [...values, { id, concept_uuid, action }])
+  }
+
+  function edit(id: number, change: Partial<ReportNextStep>) {
+    setRows(values => values.map(row => row.id === id ? { ...row, ...change } : row))
+  }
+
+  function commentary(form: HTMLFormElement) {
+    return String(new FormData(form).get('commentary') ?? '').trim() || null
+  }
+
+  return <form className="space-y-3" onSubmit={event => {
+    event.preventDefault()
+    if (rows.some(row => !row.action.trim())) {
+      showError('Enter an action for every next step.')
+      return
+    }
+    save(commentary(event.currentTarget), nextSteps())
+  }}>
+    <label className="grid gap-1">{t('adaptive.staffReport.commentary', 'Reviewer commentary')}
+      <Textarea name="commentary" maxLength={600} defaultValue={report.commentary ?? ''} disabled={busy} />
+    </label>
+    <fieldset className="space-y-2" disabled={busy}>
+      <legend className="font-semibold">Private learning next steps</legend>
+      <p className="text-muted-foreground">The learner can read these after publication.</p>
+      {!!availableSuggestions.length && <section aria-label="Suggested learning actions" className="space-y-2">
+        <h5 className="font-medium">Suggested learning actions</h5>
+        <ul className="space-y-2">
+          {availableSuggestions.map(suggestion => {
+            const { explanation, action } = interventionCopy[suggestion.reason]
+            return <li key={suggestion.concept_uuid} className="space-y-1 rounded-md bg-muted p-3">
+              <p className="font-medium"><bdi>{suggestion.title}</bdi></p>
+              <p className="text-muted-foreground">{explanation}</p>
+              <p>{action}</p>
+              <Button type="button" variant="outline" disabled={rows.length >= maxSteps}
+                aria-label={`Add suggested action for ${suggestion.title}`}
+                onClick={() => addStep(suggestion.concept_uuid, action)}>Add suggested action</Button>
+            </li>
+          })}
+        </ul>
+      </section>}
+      {rows.map(row => {
+        const options = lessonOptions.filter(option => option.concept_uuid === row.concept_uuid)
+        return <div key={row.id} className="space-y-2 rounded-md border p-3">
+        <label className="grid gap-1">Concept
+          <select required className="min-h-11 rounded-md border bg-background px-2"
+            value={row.concept_uuid} onChange={event => edit(row.id, { concept_uuid: event.target.value, target: undefined })}>
+            <option value="" disabled>Choose a concept</option>
+            {concepts.map(concept => <option key={concept.concept_uuid} value={concept.concept_uuid}
+              disabled={rows.some(other => other.id !== row.id && other.concept_uuid === concept.concept_uuid)}>
+              {concept.title}
+            </option>)}
+          </select>
+        </label>
+        <label className="grid gap-1">Learning action
+          <Input required maxLength={300} value={row.action} onChange={event => edit(row.id, { action: event.target.value })} />
+        </label>
+        {(options.length > 0 || row.target) && <label className="grid gap-1">Linked lesson
+          <select className="min-h-11 rounded-md border bg-background px-2" value={targetKey(row.target)}
+            onChange={event => {
+              const option = options.find(item => targetKey(item) === event.target.value)
+              edit(row.id, { target: option ? { release_uuid: option.release_uuid, activity_uuid: option.activity_uuid } : undefined })
+            }}>
+            <option value="">Choose automatically</option>
+            {row.target && !options.some(item => targetKey(item) === targetKey(row.target))
+              && <option value={targetKey(row.target)} disabled>Selected lesson is unavailable</option>}
+            {options.map(option => <option key={targetKey(option)} value={targetKey(option)}>
+              {option.title} · {option.released_at.slice(0, 10)}
+            </option>)}
+          </select>
+        </label>}
+        <Button type="button" variant="outline" onClick={() => setRows(values => values.filter(value => value.id !== row.id))}>
+          Remove next step
+        </Button>
+      </div>})}
+      <Button type="button" variant="outline" disabled={rows.length >= maxSteps}
+        onClick={() => addStep()}>Add next step</Button>
+    </fieldset>
+    <div className="flex flex-wrap gap-2">
+      <Button type="submit" variant="outline" disabled={busy} className="min-h-11">{t('adaptive.staffReport.saveDraft', 'Save report draft')}</Button>
+      <Button type="button" className="min-h-11" disabled={busy} onClick={event => {
+        const form = event.currentTarget.form
+        const proposed = nextSteps()
+        if (!form || commentary(form) !== report.commentary || proposed.length !== savedSteps.length ||
+          proposed.some((step, index) => step.concept_uuid !== savedSteps[index].concept_uuid || step.action !== savedSteps[index].action
+            || targetKey(step.target) !== targetKey(savedSteps[index].target))) {
+          showError('Save your commentary and next steps before approving this version.')
+          return
+        }
+        approve()
+      }}>{t('adaptive.staffReport.approve', 'Approve reviewed version')}</Button>
+    </div>
+  </form>
+}
+
 type ReportSummary = ReportReview['report']['summary']
 type RecipientPreview = {
   uuid: string; version: number; learner_name: string; course_title: string; curriculum_title: string
@@ -379,7 +548,10 @@ function ReportEvidence({ summary }: { summary: ReportSummary }) {
   </>
 }
 
-type RecipientOptions = { items: { grant_uuid: string; first_name: string }[]; next_offset: number | null }
+type RecipientOptions = {
+  items: { grant_uuid: string; first_name: string; included_in_previous_publication?: boolean }[]
+  next_offset: number | null
+}
 
 function RecipientRelease({ client, report, busy, publish }: {
   client: AdaptiveRequest; report: ReportReview['report']; busy: boolean; publish: (_grants: string[]) => void
@@ -483,6 +655,8 @@ function RecipientRelease({ client, report, busy, publish }: {
           <option value="" disabled>{t('adaptive.choose', 'Choose an option')}</option>
           {options.items.map(item => <option key={item.grant_uuid} value={item.grant_uuid}>
             {item.first_name} · {item.grant_uuid}
+            {item.included_in_previous_publication &&
+              ` · ${t('adaptive.staffReport.previousRecipient', 'Included in previous publication')}`}
           </option>)}
         </select>
       </label>
@@ -514,17 +688,19 @@ function RecipientRelease({ client, report, busy, publish }: {
 
 
 type ReportDirectoryPage = {
-  items: { uuid: string; version: number; status: ReportReview['report']['status']; period_from: string; period_to: string }[]
+  items: { uuid: string; version: number; status: ReportReview['report']['status']; period_from: string; period_to: string; review_request_count?: number }[]
   next_cursor: string | null
 }
 type ReportScope = { learner: string; revision: string }
+type ReportLearnerPage = { items: { learner_uuid: string; first_name: string }[]; next_offset: number | null }
 
-function StaffReportDirectory({ client, curricula, disabled, open }: {
-  client: AdaptiveRequest; curricula: Definition[]; disabled: boolean; open: (_uuid: string) => void
+function StaffReportDirectory({ client, courseUuid, curricula, disabled, open }: {
+  client: AdaptiveRequest; courseUuid: string; curricula: Definition[]; disabled: boolean; open: (_uuid: string) => void
 }) {
   const { t } = useTranslation()
   const [scope, setScope] = useState<ReportScope>({ learner: '', revision: '' })
   const [result, setResult] = useState<{ client: AdaptiveRequest; learner: string; revision: string; page: ReportDirectoryPage }>()
+  const [assigned, setAssigned] = useState<{ client: AdaptiveRequest; course: string; revision: string; page: ReportLearnerPage }>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const active = useRef<AbortController | null>(null)
@@ -532,6 +708,8 @@ function StaffReportDirectory({ client, curricula, disabled, open }: {
   const revision = curricula.find(row => row.uuid === scope.revision)?.uuid ?? curricula[0]?.uuid
   const learner = scope.learner.trim()
   const page = result?.client === client && result.learner === learner && result.revision === revision ? result.page : undefined
+  const learnerPage = assigned?.client === client && assigned.course === courseUuid && assigned.revision === revision
+    ? assigned.page : undefined
   const path = `staff/learners/${encodeURIComponent(learner)}/reports`
 
   useEffect(() => {
@@ -540,6 +718,7 @@ function StaffReportDirectory({ client, curricula, disabled, open }: {
       active.current = null
       operation.current = null
       setResult(undefined)
+      setAssigned(undefined)
       setScope({ learner: '', revision: '' })
       setBusy(false)
       setError('')
@@ -554,16 +733,23 @@ function StaffReportDirectory({ client, curricula, disabled, open }: {
       window.removeEventListener('pagehide', clear)
       document.removeEventListener('visibilitychange', hide)
     }
-  }, [client])
+  }, [client, courseUuid])
 
-  async function request(action: 'list' | 'create', value?: string | FormData) {
-    if (!learner || !revision || disabled || active.current) return
+  async function request(action: 'list' | 'create' | 'learners', value?: string | FormData) {
+    if (!revision || disabled || active.current || (action !== 'learners' && !learner)) return
     setError('')
     const controller = new AbortController()
     active.current = controller
     setBusy(true)
     try {
-      if (action === 'create' && value instanceof FormData) {
+      if (action === 'learners') {
+        const params = new URLSearchParams({ curriculum_revision_uuid: revision, offset: typeof value === 'string' ? value : '0' })
+        const next = await client<ReportLearnerPage>(
+          `staff/courses/${encodeURIComponent(courseUuid)}/report-learners?${params}`, 'GET',
+          undefined, undefined, controller.signal,
+        )
+        if (!controller.signal.aborted) setAssigned({ client, course: courseUuid, revision, page: next })
+      } else if (action === 'create' && value instanceof FormData) {
         const from = String(value.get('period_from') ?? '')
         const to = String(value.get('period_to') ?? '')
         if (!from || !to || from >= to) {
@@ -588,9 +774,12 @@ function StaffReportDirectory({ client, curricula, disabled, open }: {
       }
     } catch (failure) {
       if (controller.signal.aborted) return
-      setResult(undefined)
+      setAssigned(undefined)
+      if (action !== 'learners') setResult(undefined)
       setError(failure instanceof AdaptiveRequestError && failure.status === 409
-        ? failure.message : t('adaptive.staffReport.directoryError', 'Reports are unavailable for this learner and curriculum.'))
+        ? failure.message : action === 'learners'
+          ? t('adaptive.staffReport.learnersError', 'Assigned learners are unavailable for this curriculum.')
+          : t('adaptive.staffReport.directoryError', 'Reports are unavailable for this learner and curriculum.'))
     } finally {
       if (active.current === controller) {
         active.current = null
@@ -609,7 +798,7 @@ function StaffReportDirectory({ client, curricula, disabled, open }: {
       </label>
       <label className="grid gap-1 text-sm font-medium">{t('adaptive.staffReport.curriculum', 'Curriculum revision')}
         <select className="min-h-11 rounded-md border bg-background px-3" value={revision} disabled={locked}
-          onChange={event => { setScope({ ...scope, revision: event.target.value }); setResult(undefined); setError('') }}>
+          onChange={event => { setScope({ ...scope, revision: event.target.value }); setResult(undefined); setAssigned(undefined); setError('') }}>
           {curricula.map(row => (
             <option key={row.uuid} value={row.uuid}>
               {row.label} ({row.status === 'retired'
@@ -622,7 +811,30 @@ function StaffReportDirectory({ client, curricula, disabled, open }: {
       <Button type="submit" variant="outline" className="min-h-11 justify-self-start" disabled={locked || !learner}>
         {t('adaptive.staffReport.find', 'Find reports')}
       </Button>
+      <Button type="button" variant="outline" className="min-h-11 justify-self-start" disabled={locked}
+        onClick={() => { void request('learners') }}>
+        {t('adaptive.staffReport.findLearners', 'Find assigned learners')}
+      </Button>
     </form>
+    {learnerPage && <section aria-label={t('adaptive.staffReport.assignedLearners', 'Assigned learners')} className="space-y-2">
+      {learnerPage.items.length ? <ul className="space-y-1">
+        {learnerPage.items.map(item => <li key={item.learner_uuid}>
+          <Button type="button" variant="outline" disabled={locked} className="min-h-11 max-w-full whitespace-normal"
+            onClick={() => {
+              setScope({ learner: item.learner_uuid, revision: revision ?? '' })
+              setAssigned(undefined)
+              setResult(undefined)
+              setError('')
+            }}>
+            {item.first_name || t('adaptive.staffReport.unnamedLearner', 'Learner')} · {item.learner_uuid.slice(-8)}
+          </Button>
+        </li>)}
+      </ul> : <p>{t('adaptive.staffReport.learnersEmpty', 'No eligible assigned learners on this page.')}</p>}
+      {learnerPage.next_offset !== null && <Button type="button" variant="outline" disabled={locked} className="min-h-11"
+        onClick={() => { void request('learners', String(learnerPage.next_offset)) }}>
+        {t('adaptive.staffReport.learnersMore', 'Next assigned learners')}
+      </Button>}
+    </section>}
     {busy && <p role="status">{t('adaptive.staffReport.loading', 'Checking report…')}</p>}
     {error && <p role="alert" className="text-destructive">{error}</p>}
     {page && <div className="space-y-3">
@@ -632,6 +844,11 @@ function StaffReportDirectory({ client, curricula, disabled, open }: {
             from: item.period_from.slice(0, 10), to: item.period_to.slice(0, 10),
             version: item.version, status: t(`adaptive.status.${item.status}`, item.status),
           })}
+          {Boolean(item.review_request_count) && <span className="text-muted-foreground">
+            {t('adaptive.staffReport.currentRequestCount', 'Review requests for this version: {{count}}', {
+              count: item.review_request_count,
+            })}
+          </span>}
         </Button>
       </li>)}</ul> : <p>{t('adaptive.staffReport.empty', 'There are no reports for this learner and curriculum.')}</p>}
       {page.next_cursor && <Button type="button" variant="outline" className="min-h-11" disabled={locked}

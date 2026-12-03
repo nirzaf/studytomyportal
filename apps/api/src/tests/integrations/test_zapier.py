@@ -336,6 +336,14 @@ class TestZapierUsergroups:
 
 
 class TestZapierSubscriptions:
+    @pytest.fixture(autouse=True)
+    def _resolve_subscription_host(self):
+        with patch(
+            "src.services.webhooks.webhooks.socket.getaddrinfo",
+            return_value=[(object(), object(), object(), "", ("93.184.216.34", 443))],
+        ):
+            yield
+
     async def test_create_subscription_persists_zapier_webhook(self, db, token_user, request_obj):
         payload = ZapierSubscriptionCreate(
             target_url="https://hooks.zapier.com/hooks/catch/123/abc",

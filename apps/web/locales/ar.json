@@ -2311,6 +2311,14 @@
       "label": "مراجعة التقييم",
       "loading": "جارٍ التحقق من حالة المراجعة…",
       "description": "يمكنك طلب مراجعة هذه النتيجة.",
+      "reason_label": "سبب المراجعة (اختياري)",
+      "reason_placeholder": "اختر سببًا",
+      "recorded_reason": "سبب المراجعة · {{reason}}",
+      "reasons": {
+        "marking": "التصحيح أو الدرجات الممنوحة",
+        "submitted_response": "الإجابة المقدّمة",
+        "assessment_conditions": "ظروف التقييم"
+      },
       "request": "طلب مراجعة",
       "sending": "جارٍ إرسال الطلب…",
       "refresh": "تحديث حالة المراجعة",

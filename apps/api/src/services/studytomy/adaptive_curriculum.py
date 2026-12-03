@@ -1,11 +1,11 @@
 """Scoped creation and editing of draft curriculum definitions."""
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from graphlib import CycleError, TopologicalSorter
 from typing import Annotated, Literal
 
 from fastapi import HTTPException, Request
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError, model_validator
 from sqlalchemy import delete, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -38,6 +38,7 @@ Reference = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)
 ]
 Version = Annotated[int, Field(strict=True, ge=1, le=2_147_483_646)]
+EffectiveDate = Annotated[str, StringConstraints(pattern=r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")]
 _CREATE_OPERATION = "studytomy.adaptive.curriculum.created"
 
 
@@ -60,6 +61,30 @@ class ProgrammeMetadata(BaseModel):
     source_language: Annotated[
         str, StringConstraints(pattern=r"^[A-Za-z0-9-]{1,32}$")
     ] | None = None
+    effective_from: EffectiveDate | None = Field(default=None, exclude_if=lambda value: value is None)
+    effective_until: EffectiveDate | None = Field(default=None, exclude_if=lambda value: value is None)
+
+    @model_validator(mode="after")
+    def check_effective_dates(self):
+        _effective_dates(self.model_dump())
+        return self
+
+
+def _effective_dates(metadata: dict | None) -> tuple[date | None, date | None]:
+    values = metadata or {}
+    if not isinstance(values, dict):
+        raise ValueError("Programme metadata must be an object.")
+    start = date.fromisoformat(values["effective_from"]) if values.get("effective_from") is not None else None
+    end = date.fromisoformat(values["effective_until"]) if values.get("effective_until") is not None else None
+    if start is not None and end is not None and end < start:
+        raise ValueError("The last effective date must be on or after the first effective date.")
+    return start, end
+
+
+def curriculum_is_effective_on(metadata: dict | None, on_date: date) -> bool:
+    """Interpret approved programme dates inclusively for a new course release."""
+    start, end = _effective_dates(metadata)
+    return (start is None or start <= on_date) and (end is None or on_date <= end)
 
 
 class CurriculumFields(BaseModel):

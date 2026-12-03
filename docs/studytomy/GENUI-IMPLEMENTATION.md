@@ -6,7 +6,9 @@ For generated visuals during a topic recheck, follow the [topic learning loop](T
 
 The current service resolves reviewed examples and approved modes from server-side records. Recovery and actions recheck the saved mode. Scored visuals follow the server-issued item, and exploration stays interactive. Learning surface records remain separate from grades and mastery. See the [current implementation summary](IMPLEMENTATION-STATUS.md) for approval and verification gates.
 
-`LessonTutorAction` currently contributes only the `ask_question`, `explain_visual`, `deepen_topic` and `evaluate_answer` enum values to the learning-surface schema. A source search finds no production caller; there is no new four-action tutor request/response workflow to advertise. This vocabulary does not authorize a provider call or replace the existing policy-gated practice path.
+On 2 December 2026, signed Chromium used reviewed visual practice from the native lesson with the real FastAPI and PostgreSQL services. The run covered keyboard exploration, answer replay after a lost response, a distinct recheck, provider failure and consent withdrawal. It used synthetic approvals and a loopback provider stub. [Current practice acceptance](LOCAL-VERIFICATION.md#reviewed-visual-practice-acceptance-2-december-2026)
+
+`deepen_topic` is available through durable lesson guidance when the current D-10 `materials.adaptive_guidance` decision specifies both `scope: release_bound` and `allow_topic_depth: true`, the approved provider is available, and the learner has applicable consent and access to the reviewed lesson. The tutor displays a quotation verified against the retained lesson excerpt. It reuses the existing turn allowance, retry and consent checks. The other named tutor actions `ask_question`, `explain_visual` and `evaluate_answer` remain schema vocabulary.
 
 ## GENUI-01 — Checkout reconciliation
 

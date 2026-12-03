@@ -3,7 +3,7 @@
 Indexing only pays off where the copilot can read the index, so the pipeline
 and the periodic backfill skip orgs with AI or the copilot switched off. When
 an org turns them back on, the backfill finds its content unindexed and
-catches up.
+catches up. Indexing also requires AI to be enabled for the instance.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ from typing import Iterable, Optional
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from config.config import get_learnhouse_config
 from src.db.organization_config import OrganizationConfig
 
 
@@ -38,7 +39,7 @@ def ai_block_reason(config: Optional[dict], org_id: int) -> Optional[str]:
 async def orgs_using_ai(org_ids: Iterable[int], db: AsyncSession) -> set[int]:
     """The subset of ``org_ids`` whose content is worth indexing."""
     org_ids = set(org_ids)
-    if not org_ids:
+    if not org_ids or not get_learnhouse_config().ai_config.is_ai_enabled:
         return set()
     configs = dict((await db.execute(
         select(OrganizationConfig.org_id, OrganizationConfig.config).where(

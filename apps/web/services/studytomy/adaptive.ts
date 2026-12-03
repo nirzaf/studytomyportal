@@ -1,6 +1,9 @@
 import { getAPIUrl } from '@services/config/config'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
+export const assessmentAppealReasons = ['marking', 'submitted_response', 'assessment_conditions'] as const
+export type AssessmentAppealReason = typeof assessmentAppealReasons[number]
+
 export type DefinitionKind = 'curriculum' | 'item' | 'diagnostic'
 export type Definition = {
   uuid: string
@@ -16,6 +19,9 @@ export type Definition = {
 export type AdaptiveConfiguration = {
   can_author: boolean
   can_review: boolean
+  can_view_topic_timeline: boolean
+  can_view_staff_mastery: boolean
+  can_review_reports: boolean
   curricula: Definition[]
   concepts: { uuid: string; title: string; curriculum_uuid: string }[]
   items: Definition[]
@@ -32,6 +38,7 @@ export type Mapping = {
 
 type ConceptDraft = { code: string; title: string; objective: string; sequence: number }
 type Prerequisite = { concept_code: string; prerequisite_code: string }
+type MappingReference = Pick<Mapping, 'course_uuid' | 'activity_uuid' | 'usage'> & { concept_uuid: string }
 
 export type CurriculumReview = {
   curriculum: {
@@ -44,6 +51,11 @@ export type CurriculumReview = {
   prerequisites: Prerequisite[]
   mappings: (Mapping & { concept_uuid: string; archived: boolean })[]
   content_digest: string
+  mapping_validation?: {
+    active_concepts: number
+    concepts_with_current_mappings: number
+    stale_mappings: MappingReference[]
+  } | null
 }
 
 export type Question = {
@@ -54,6 +66,12 @@ export type Question = {
 }
 
 export type AttemptPurpose = 'diagnostic' | 'practice'
+export type ReportNextStep = {
+  concept_uuid: string
+  action: string
+  target?: { release_uuid: string; activity_uuid: string }
+}
+export type ManagedLessonTarget = { course_uuid: string; release_uuid: string; activity_uuid: string }
 export type AdaptiveReleaseScope = { course_uuid: string; course_release_uuid: string }
 export type IssuedQuestion = {
   uuid: string

@@ -65,6 +65,7 @@ from src.security.studytomy_access import (
 )
 from src.services.orgs.orgs import delete_org
 from src.services.orgs.users import remove_user_from_org
+from src.services.studytomy.learners import _active_policy
 from src.services.studytomy.policies import (
     approve_policy_version,
     create_owner_assignment,
@@ -788,6 +789,108 @@ async def test_draft_offer_history_blocks_cleanup(db, org, admin_user, regular_u
 
 class TestGovernanceLifecycleAndDestructiveGuards:
     """Verifies TASK-002 policy/owner lifecycle, overlap rejection, and deletion guards."""
+
+    async def test_policy_workspace_requires_admin_or_current_named_owner(self, db, org, admin_user, regular_user):
+        for key in (StudyPolicyKey.D_10, StudyPolicyKey.D_19):
+            await propose_policy_version(db, org, admin_user.id, StudyPolicyProposal(
+                policy_key=key, body=_synthetic_policy_body(key),
+                evidence_reference="Synthetic workspace review", effective_from=datetime.now(UTC),
+            ))
+        app = FastAPI()
+        app.include_router(governance_router)
+        actor = regular_user
+        app.dependency_overrides[get_db_session] = lambda: db
+        app.dependency_overrides[get_authenticated_non_api_token_user] = lambda: actor
+        base = f"/orgs/{org.org_uuid}"
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            assert (await client.get(base + "/policy-workspace")).status_code == 403
+            assert "policy-decisions" not in (await client.get(base + "/me/staff-workspaces")).json()
+            await _seed_active_owner(db, org, regular_user.id, admin_user.id, StudyOwnerFunction.SAFEGUARDING)
+            scoped = await client.get(base + "/policy-workspace")
+            assert scoped.status_code == 200
+            assert scoped.headers["cache-control"] == "private, no-store"
+            assert scoped.json()["responsibilities"] == ["safeguarding"]
+            assert scoped.json()["can_propose"] is False
+            assert [row["policy_key"] for row in scoped.json()["policies"]] == ["D-10"]
+            assert (await client.get(base + "/policies")).json() == scoped.json()["policies"]
+            assert "policy-decisions" in (await client.get(base + "/me/staff-workspaces")).json()
+            actor = admin_user
+            all_policies = (await client.get(base + "/policy-workspace")).json()
+            assert all_policies["can_propose"] is True and all_policies["responsibilities"] == []
+            assert {row["policy_key"] for row in all_policies["policies"]} == {"D-10", "D-19"}
+
+    @pytest.mark.parametrize(("key", "values", "expected"), (
+        (StudyPolicyKey.D_10, {"supervision": {"syllabus_exploration": "independent"}},
+         "complete exact exploration settings"),
+        (StudyPolicyKey.D_10, {
+            "supervision": {"syllabus_exploration": "independent"},
+            "materials": {"syllabus_exploration": {
+                "curriculum_uuid": "missing-curriculum", "source_version_uuids": ["missing-source"],
+            }},
+            "usage_limits": {"syllabus_exploration": 3},
+            "review": {"syllabus_exploration": {
+                "provider": "google", "model": "fixture-model", "embedding_space": "a" * 64,
+            }},
+        }, "exploration curriculum is unavailable"),
+        (StudyPolicyKey.D_10, {"materials": {"adaptive_guidance": {
+            "scope": "release_bound", "allow_topic_depth": True,
+            "syllabus_source_version_uuids": ["syllabus_version_00000000-0000-0000-0000-000000000001"],
+        }}}, "unavailable in this organization"),
+        (StudyPolicyKey.D_16, {"review_approvals": {"syllabus_packages": [
+            {"fingerprint": "a" * 64, "rights_reference": "Fixture rights", "allowed_uses": ["external_model", "typo"]},
+        ]}}, "distinct supported uses"),
+        (StudyPolicyKey.D_16, {"review_approvals": {"syllabus_packages": [
+            {"fingerprint": "a" * 64, "rights_reference": "Fixture rights", "allowed_uses": ["retrieval"]},
+            {"fingerprint": "a" * 64, "rights_reference": "Fixture rights", "allowed_uses": ["external_model"]},
+        ]}}, "distinct supported uses"),
+    ))
+    async def test_syllabus_policy_rejects_unresolvable_or_ambiguous_approval(
+        self, db, org, admin_user, regular_user, key, values, expected,
+    ):
+        await _seed_active_owner(db, org, regular_user.id, admin_user.id, StudyOwnerFunction.EDUCATION)
+        draft = await propose_policy_version(db, org, admin_user.id, StudyPolicyProposal(
+            policy_key=key, body=_synthetic_policy_body(key, values),
+            evidence_reference="Fixture policy draft", effective_from=datetime.now(UTC),
+        ))
+        with pytest.raises(HTTPException) as denied:
+            await approve_policy_version(db, org, regular_user.id, draft.policy_uuid, StudyPolicyApprovalRequest(
+                responsibility=StudyOwnerFunction.EDUCATION,
+                evidence_reference="Fixture approval", rationale="Check the exact syllabus scope.",
+            ))
+        assert denied.value.status_code == 422 and expected in denied.value.detail
+        assert (await db.execute(select(StudyPolicyApproval))).scalars().all() == []
+        policy = (await db.execute(select(StudyPolicyVersion).where(
+            StudyPolicyVersion.policy_uuid == draft.policy_uuid,
+        ))).scalar_one()
+        assert policy.status == StudyPolicyStatus.DRAFT.value
+
+    async def test_scheduled_syllabus_policy_replacement_keeps_existing_authority_until_cutover(
+        self, db, org, admin_user, regular_user,
+    ):
+        now = datetime.now(UTC)
+        cutover = now + timedelta(days=1)
+        key = StudyPolicyKey.D_16
+        await _seed_active_owner(db, org, regular_user.id, admin_user.id, StudyOwnerFunction.EDUCATION)
+        approval = StudyPolicyApprovalRequest(
+            responsibility=StudyOwnerFunction.EDUCATION,
+            evidence_reference="Fixture approval", rationale="Verified synthetic package permission.",
+        )
+
+        async def approve(fingerprint, starts, previous=None):
+            draft = await propose_policy_version(db, org, admin_user.id, StudyPolicyProposal(
+                policy_key=key, evidence_reference="Fixture policy draft", effective_from=starts,
+                supersedes_policy_uuid=previous, body=_synthetic_policy_body(key, {
+                    "review_approvals": {"syllabus_packages": [{
+                        "fingerprint": fingerprint, "rights_reference": "Fixture rights", "allowed_uses": ["retrieval"],
+                    }]},
+                }),
+            ))
+            return await approve_policy_version(db, org, regular_user.id, draft.policy_uuid, approval)
+
+        old = await approve("a" * 64, now - timedelta(minutes=5))
+        replacement = await approve("b" * 64, cutover, old.policy_uuid)
+        assert (await _active_policy(db, org, key, cutover - timedelta(seconds=1))).policy_uuid == old.policy_uuid
+        assert (await _active_policy(db, org, key, cutover)).policy_uuid == replacement.policy_uuid
 
     def test_policy_decision_values_require_explicit_evidence(self):
         with pytest.raises(ValidationError):

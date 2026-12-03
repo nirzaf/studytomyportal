@@ -40,7 +40,7 @@ Course authoring, approved releases, grounded PDF drafts, diagnostics, managed g
 
 The managed PDF lesson screen now exposes the reviewed fractions topic check. The server binds each check to current learner authority, the exact released UUID and learner grant, curriculum and reviewed PDF hash. Before publication, reviewers bind the D-16 topic check to the course review candidate’s immutable `release_snapshot_sha256`, not a future release UUID. Release must use the same currently approved D-16 rights version; a changed snapshot or superseded rights approval fails closed. The initial check and recheck use distinct reviewed examples. A wrong recheck leaves the topic needing review. The staff timeline shows the reviewed prompt, result, assistance, explanation and PDF page, and any reviewed visual. It does not expose stored learner responses or infer a misconception from a wrong answer. Topic-check results do not award independent mastery.
 
-Local API tests covered transitions, authorization branches, and PostgreSQL journal persistence, replay and revocation with an injected binding. TypeScript and the focused frontend regression tests passed. The real signed-in author → publish → learner → staff journey remains open. The local live provisioning script does not yet supply a complete reviewed fractions PDF release with the required policies and synthetic author, independent reviewer, learner and scoped staff identities. Optional reviewed audio, video and image sources and additional reviewed interactive components remain follow-up work.
+The local signed-in journey passed on 2 December 2026 with a synthetic PDF, an independent reviewer and five browser identities. A scoped administrator can open the Adaptive learning tab directly to the timeline. The server checks course moderation, course update rights and authority for a managed PDF before showing the lookup. Opening a learner timeline requires the current learner scope and all release, policy and consent checks. [Local verification](LOCAL-VERIFICATION.md)
 
 ### Signed-in acceptance scenario
 
@@ -56,15 +56,14 @@ bun run test features/studytomy/tests/21-managed-pdf-topic-check-live.spec.ts --
 
 The scenario opens the already published PDF, types a wrong answer, reloads to recover the unsent browser draft, verifies that recovery sent no submission, then submits the answer. It replays the submission, reloads, and answers the distinct recheck. It checks the timeline through both authorized staff views and verifies that the two unrelated identities cannot read it. The scenario starts after publication, so separately record the author and independent reviewer actions used to provision the fixture.
 
-Local verification discovered the scenario and passed E2E TypeScript checking. Playwright stopped in global setup because no test-only admin password was configured. The guarded PostgreSQL topic-check suite passed 14 tests, including the persistence fixture with an injected binding and the managed PDF author-attribution regression.
-
 The test-only `scripts/local_pdf_topic_check_e2e_evidence.py` helper builds
 the D-16 review payload for the fixture from an exact course candidate
 snapshot, the current candidate digest, the curriculum binding and the
 retained PDF. The helper rejects a stale snapshot, replaced PDF, ambiguous
-activity or missing physical page. It performs no writes. The remaining
-fixture setup still needs to create, approve and release the records through
-the guarded workflow and establish the signed-in browser roles.
+activity or missing physical page. Use it to prepare the evidence, then record
+the synthetic approvals and release through the application. The 2 December
+verification used a private fixture launcher to prepare the roles, browser
+states, and a single first-use access grant in the disposable database.
 
 ### Recovering an unsubmitted topic-check answer
 

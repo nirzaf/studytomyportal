@@ -75,7 +75,7 @@ function run(host: Host, snippet: string) {
   for (const [name, body] of Object.entries(host.tools)) stub(name, body)
 
   const res = spawnSync(BASH!, ['-c', `source "${SCRIPT}"; ${snippet}`], {
-    env: { PATH: bin, HOME: tmp, LEARNHOUSE_INSTALL_SOURCE_ONLY: '1', TERM: 'dumb' },
+    env: { PATH: bin, HOME: tmp, TMPDIR: tmp, LEARNHOUSE_INSTALL_SOURCE_ONLY: '1', TERM: 'dumb' },
     encoding: 'utf-8',
     input: '',
     timeout: 30_000,

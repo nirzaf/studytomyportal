@@ -85,7 +85,7 @@ async def _learner_identity(db, org, user_role, *, control_mode="independent"):
 
 def _patch_current_sharing_policy(monkeypatch):
     async def current_context(*_args, **_kwargs):
-        return CURRENT_POLICY_IDS
+        return CURRENT_POLICY_IDS, set(APPROVED_SCOPE_CODES)
 
     async def current_policies(*_args, **_kwargs):
         return [SimpleNamespace(id=policy_id, body={}) for policy_id in CURRENT_POLICY_IDS]

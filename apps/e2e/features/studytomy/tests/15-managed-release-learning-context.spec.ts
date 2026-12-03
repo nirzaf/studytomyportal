@@ -69,7 +69,7 @@ test('managed tutor and recommendations retain the exact released lesson context
     expect(params.get('course_uuid')).toBe(courseUuid)
     expect(params.get('course_release_uuid')).toBe(releaseUuid)
     return route.fulfill({ json: {
-      mode: 'guided', reason: null, actions: ['explain'], practice_attempt_uuid: null,
+      mode: 'guided', reason: null, actions: ['explain', 'deepen_topic'], practice_attempt_uuid: null,
     } })
   })
   const tutorUuid = `tutor_${randomUUID()}`
@@ -82,6 +82,19 @@ test('managed tutor and recommendations retain the exact released lesson context
     })
     return route.fulfill({ status: 201, json: {
       uuid: tutorUuid, activity_uuid: sourceUuid, version: 1, closed_at: null,
+    } })
+  })
+  await page.route(`${adaptive}tutor-sessions/${tutorUuid}/turns`, route => {
+    const request = route.request().postDataJSON()
+    expect(request).toEqual({
+      operation_uuid: expect.any(String), expected_version: 1, action: 'deepen_topic',
+    })
+    return route.fulfill({ json: {
+      operation_uuid: request.operation_uuid, state: 'completed', session_version: 2,
+      result: {
+        message: 'Compare the measurement and its unit.', source_quote: 'Read the released measurement notes.',
+        check_prompt: null, fallback_used: false, context_limited: false, hint_level: null,
+      },
     } })
   })
 
@@ -112,4 +125,9 @@ test('managed tutor and recommendations retain the exact released lesson context
     course_uuid: courseUuid,
     course_release_uuid: releaseUuid,
   })
+  const tutor = page.getByRole('region', { name: 'Guided lesson help', exact: true })
+  await tutor.getByRole('button', { name: 'Explore this topic further', exact: true }).click()
+  await expect(tutor.getByText('Compare the measurement and its unit.', { exact: true })).toBeVisible()
+  await expect(tutor.getByText('From this reviewed lesson', { exact: true })).toBeVisible()
+  await expect(tutor.locator('blockquote')).toHaveText('Read the released measurement notes.')
 })

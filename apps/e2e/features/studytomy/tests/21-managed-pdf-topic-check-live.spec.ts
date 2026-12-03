@@ -57,7 +57,7 @@ test('resumes a PDF topic recheck and limits staff history to authorized identit
   const blockedHosts: string[] = []
   await blockNonLoopbackRequests(page.context(), blockedHosts)
   const root = new URL(API_URL)
-  const path = root.pathname.replace(/\/$/, '') + '/studytomy/orgs/' + encodeURIComponent(data.orgUuid)
+  const path = root.pathname.replace(/\/$/, '') + '/studytomy/adaptive/orgs/' + encodeURIComponent(data.orgUuid)
   const topicPath = path + '/me/topic-check'
   const scope = new URLSearchParams({
     course_uuid: data.courseUuid, course_release_uuid: data.releaseUuid, activity_uuid: data.activityUuid,
@@ -149,6 +149,7 @@ test('resumes a PDF topic recheck and limits staff history to authorized identit
         await staff.keyboard.press('Escape')
         await expect(welcome).toBeHidden()
       }
+      await expect(heading).toBeVisible()
       const timeline = heading.locator('..')
       await timeline.getByLabel('Learner reference').fill(data.learnerUuid)
       await timeline.getByLabel('Release reference').fill(data.releaseUuid)
