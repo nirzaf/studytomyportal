@@ -8,7 +8,7 @@ Both reviewed upstream branches declare AGPL-3.0. Feature and edition compatibil
 
 ## Integrated workflow evidence
 
-The current application checkpoint is `24f18fe16`. The integration branch also contains verification and test updates. Evidence below comes from disposable PostgreSQL 19 and Redis instances, synthetic sessions and local builds.
+The completed full-suite application checkpoint is `24f18fe16`. The current application revision `32ec591ee` adds the targeted syllabus retrieval changes described below. Evidence below comes from disposable PostgreSQL 19 and Redis instances, synthetic sessions and local builds.
 
 The full API suite on this exact application revision passed 11,009 tests with 30 skips and 209 warnings in 16 minutes 58 seconds. The current production build, all ten bundle budgets, and all 863 web tests also passed.
 
@@ -741,3 +741,7 @@ On the same 12-question interleaved synthetic fixture, using the preceding scien
 ### Learner citation and source revocation
 
 Chromium on application revision `32ec591ee` found the exact approved page-one PDFs for synthetic fraction addition and optical refraction paraphrases. Both PDFs rendered in the learner view. An unrelated question returned the insufficient-evidence state with zero citations. On the mounted API, pending sources were absent from learner search and direct PDF delivery. Author self-approval was denied. After independent review, the PDFs became visible. Revocation removed both versions from search and denied both original PDF URLs again. This run used synthetic sources and the local indexing model, with no AI-generation consent. The full API suite for this exact application revision was queued behind the in-flight science revision run.
+
+### Hosted lesson playback on the current build
+
+Chromium verified the native hosted player with three separate synthetic eight-second activities on `32ec591ee`, using the normal private activity and streaming endpoints. WebVTT filtering sought to the three-second cue, and the player recovered the saved position and 1.5× playback rate after reload. The healthy HLS activity decoded its playlist and segment. When the playlist for a second HLS activity was missing, the player used the original progressive file and retained transcript seeking. This verifies hosted delivery of prepared media and captions. HyperFrames rendering, narration and external video providers remain separate from the verified playback workflow.
