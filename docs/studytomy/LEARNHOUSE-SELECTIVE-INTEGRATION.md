@@ -377,7 +377,7 @@ The retry endpoint reads the source version and releases its request transaction
 
 The disposable PostgreSQL 19 and pgvector 0.8.7 run measured one checked-out connection during the private PDF read before this change and zero after it. It measured zero during the provider call. Tests used synthetic approved decisions and committed a staff-scope revocation in a separate database transaction during storage, successful embedding and failed embedding. The storage revocation prevented any provider call. All three revocations left persisted status, attempts and vectors unchanged. All 53 syllabus unit and PostgreSQL integration tests passed on Alembic `2d6a1b7c9e40`. The repository-wide PostgreSQL-marked run on the same Alembic revision passed 107 tests and skipped 10 on a separate fresh database. Focused lint and diff checks passed. The measurements describe this local pool and do not establish production throughput.
 
-No database schema, dependency, service or runtime configuration changed. Revert this commit to recover the prior retry path. The upload path still performs its private write under the organization lock. Moving that write requires safe cleanup for a concurrent duplicate, permission revocation and an uncertain database commit.
+No database schema, dependency, service or runtime configuration changed. Revert this commit to recover the prior retry path. The subsequent upload adaptation below covers private writes, duplicate cleanup, permission revocation and an uncertain database commit.
 
 
 ## UP-02 syllabus upload storage lifecycle
@@ -393,3 +393,5 @@ On disposable PostgreSQL 19 with pgvector 0.8.7, the upload held zero connection
 The upload route regression commits a synthetic PDF version on PostgreSQL, simulates a lost acknowledgment and retries the same request. The retry returns the existing version with its private PDF intact. The simultaneous duplicate case also runs through the upload route. Both cases passed.
 
 Activity creation applies the same chart and expandable-section validation as activity updates, after course authorization and before persistence or indexing. Targeted regression tests rejected malformed chart and disclosure blocks with HTTP 422 and verified that neither activity rows nor indexing jobs were created. The activity and HTML importer selection passed all 164 tests. The existing lesson JSON structure and API response contracts are used by both routes.
+
+The PostgreSQL-marked regression on upload implementation revision `7640a39c1` passed 110 tests with 10 skips on a fresh PostgreSQL 19 and pgvector 0.8.7 database. The later API route recovery selection passed both cases on that disposable database. The activity router, ownership, metadata, orphan recovery and indexing selection passed 86 tests with one skip and two existing mock warnings.
