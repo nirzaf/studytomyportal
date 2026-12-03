@@ -15,6 +15,8 @@ from httpx import ASGITransport, AsyncClient
 
 from src.core.events.database import get_db_session
 from src.routers.auth import router as auth_router
+from src.security.auth import JWT_REFRESH_COOKIE_NAME, create_access_token, create_refresh_token
+from src.security.session_context import AUTH_METHOD_API_TOKEN, session_claims
 
 
 @pytest.fixture
@@ -133,3 +135,21 @@ async def test_logout_skips_revocation_when_user_no_longer_exists(client):
 
     assert response.status_code == 200
     unset.assert_called_once()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("credential", ["bearer", "refresh"])
+async def test_api_token_session_cannot_revoke_account_sessions(client, admin_user, credential):
+    claims = {"sub": admin_user.email, **session_claims(AUTH_METHOD_API_TOKEN, 1)}
+    headers = {}
+    if credential == "bearer":
+        headers["Authorization"] = f"Bearer {create_access_token(claims)}"
+    else:
+        headers["Cookie"] = f"{JWT_REFRESH_COOKIE_NAME}={create_refresh_token(claims)}"
+
+    with patch("src.routers.auth.advance_session_generation", new_callable=AsyncMock) as revoke:
+        response = await client.delete("/api/v1/auth/logout", headers=headers)
+
+    assert response.status_code == 403
+    assert response.headers.get("set-cookie") is None
+    revoke.assert_not_awaited()
