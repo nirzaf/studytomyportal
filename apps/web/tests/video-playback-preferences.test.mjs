@@ -54,7 +54,9 @@ test('hosted player restores and saves media state, then isolates the next learn
   const { createRoot } = await import('react-dom/client')
   const wrapper = ({ children }) => React.createElement('div', null, children)
   mock.module('@videojs/react/video', () => ({
-    Video: React.forwardRef((props, ref) => React.createElement('video', { ...props, ref })),
+    Video: React.forwardRef(function MockVideo(props, ref) {
+      return React.createElement('video', { ...props, ref })
+    }),
     VideoPlayer: wrapper, VideoSkin: wrapper, usePlayer: (select) => select({ paused: true }),
   }))
   mock.module('@videojs/react/i18n', () => ({ I18nProvider: wrapper }))

@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test } from 'bun:test'
 import { getSchema } from '@tiptap/core'
 import { DOMParser, DOMSerializer } from '@tiptap/pm/model'
@@ -26,7 +27,7 @@ test('upstream lesson tab panels and metadata survive clipboard HTML', async () 
 
 test('lesson layout controls use the editor translations', async () => {
   for (const lang of ['en', 'ar']) {
-    const { editor } = await Bun.file(new URL(`../locales/${lang}.json`, import.meta.url)).json()
+    const { editor } = JSON.parse(await readFile(new URL(`../locales/${lang}.json`, import.meta.url), 'utf8'))
     for (const key of ['label', 'description', 'untitled', 'title', 'add', 'remove']) {
       expect(editor.lesson_tabs[key]).toBeString()
     }
