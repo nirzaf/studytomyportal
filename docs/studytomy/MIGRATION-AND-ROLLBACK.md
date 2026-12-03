@@ -183,3 +183,9 @@ the same synthetic organization, user, published course and completed trail,
 and had the course-release digest constraint after upgrade. The complete
 migration PostgreSQL module passed five tests. This exercise used no production
 snapshot or business records.
+
+### Restoring a previously published generated video
+
+A 4 December 2026 rehearsal used the disposable browser scenario that published an equivalent-fractions video and recorded learner completion. A custom-format PostgreSQL dump restored into a fresh `template0` database. The extension version, Alembic head and row fingerprints matched across 62 checked tables. Four release objects were copied into an independent private content tree and verified against the release manifest.
+
+A fresh API process read the restored database and content tree. The synthetic learner signed in again and retrieved the MP4, WebVTT and PNG with matching SHA-256 hashes and private cache headers. The original lesson and course completion indicators were present. The API denied the unauthenticated poster request. This rehearsal used filesystem storage and a disposable cluster. External object-store and production recovery still require their own acceptance runs.
