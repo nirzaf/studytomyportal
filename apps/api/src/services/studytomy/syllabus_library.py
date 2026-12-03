@@ -1648,9 +1648,7 @@ async def _retrieve(
 
     search_config = literal_column("'simple'::regconfig")
     query_terms = _query_terms(normalized_search)
-    literal_topic = tuple(
-        token for token in _search_tokens(search_text) if token not in _QUERY_STOPWORDS and len(token) > 1
-    )
+    literal_topic = _literal_topic_tokens(search_text)
     corpus_size, term_frequencies = await _topic_term_frequencies(
         db, base, query_terms, search_config,
     )
@@ -1665,7 +1663,10 @@ async def _retrieve(
     lexical_rows = (await db.execute(
         select(StudySyllabusChunk, StudySyllabusSourceVersion, StudySyllabusSource)
         .where(*base, or_(lexical, exact))
-        .order_by((func.ts_rank_cd(tsvector, tsquery) + case((exact, 1.0), else_=0.0)).desc())
+        .order_by(
+            (func.ts_rank_cd(tsvector, tsquery) + case((exact, 1.0), else_=0.0)).desc(),
+            StudySyllabusChunk.id,
+        )
         .limit(32)
     )).all()
     ranked: dict[tuple[int, int, int], tuple[float, tuple]] = {}
@@ -1760,9 +1761,25 @@ async def _retrieve(
                 key = (row[0].id, row[1].id, row[0].page_number)
                 prior = ranked.get(key, (0.0, row))[0]
                 ranked[key] = (prior + 1 / (60 + rank), row)
-    ordered = sorted(ranked.values(), key=lambda item: item[0], reverse=True)[:_MAX_RESULTS]
-    return [{"chunk": chunk, "version": version, "source": source}
-            for _, (chunk, version, source) in ordered]
+    primary = []
+    additional = []
+    pages = set()
+    seen_excerpts = set()
+    for _, (chunk, version, source) in sorted(ranked.values(), key=lambda item: item[0], reverse=True):
+        page = (version.id, chunk.page_number)
+        excerpt = (*page, _normalize_evidence(chunk.chunk_text))
+        if excerpt in seen_excerpts:
+            continue
+        seen_excerpts.add(excerpt)
+        row = {"chunk": chunk, "version": version, "source": source}
+        if page in pages:
+            additional.append(row)
+        else:
+            primary.append(row)
+            pages.add(page)
+            if len(primary) == _MAX_RESULTS:
+                break
+    return (primary + additional)[:_MAX_RESULTS]
 
 
 async def _coverage_for_sources(
@@ -1950,6 +1967,10 @@ def _search_tokens(text: str) -> list[str]:
     return [_canonical_search_term(term) for term in re.findall(r"[^\W_]+", text, flags=re.UNICODE)]
 
 
+def _literal_topic_tokens(text: str) -> tuple[str, ...]:
+    return tuple(token for token in _search_tokens(text) if len(token) > 1 and token not in _QUERY_STOPWORDS)
+
+
 def _lexical_match_score(
     query_terms: set[str],
     identifiers: list[str],
@@ -1973,7 +1994,7 @@ def _lexical_match_score(
     # A literal topic match remains relevant even when a narrow source scope
     # makes the topic common. Never apply this rescue to just part of a query.
     if 1 <= len(literal_topic) <= 8 and set(literal_topic) <= matched:
-        chunk_tokens = _search_tokens(chunk_text)
+        chunk_tokens = _literal_topic_tokens(chunk_text)
         width = len(literal_topic)
         if any(
             tuple(chunk_tokens[start:start + width]) == literal_topic

@@ -212,7 +212,13 @@ async def test_topic_retrieval_evaluation_covers_paraphrases_scopes_codes_and_no
             db.add(curriculum)
             await db.flush()
 
+            triangle_pages = [
+                {"page": 1, "text": "Introduction to plane figures."},
+                {"page": 2, "text": "The area of a triangle equals half its base times its perpendicular height."},
+                {"page": 3, "text": "To find the area of a triangle, measure its altitude at right angles to the base."},
+            ]
             documents = [
+                ("triangle", triangle_pages[1]["text"], "Grade 8", "Mathematics", "textbook"),
                 ("plants", "How plants use chlorophyll and light in photosynthesis to produce food.", "Grade 7", "Science", "resource_book"),
                 ("float", "Objects float when buoyancy supports their weight; density compared with water matters.", "Grade 8", "Science", "resource_book"),
                 ("metals", "Metals conduct electricity because electrons move through the material.", "Grade 10", "Physics", "textbook"),
@@ -240,7 +246,7 @@ async def test_topic_retrieval_evaluation_covers_paraphrases_scopes_codes_and_no
                     version_uuid=f"syllabus_version_{uuid4()}",
                     version_number=1,
                     title=source.title,
-                    extracted_pages=[{"page": 1, "text": content}],
+                    extracted_pages=triangle_pages if key == "triangle" else [{"page": 1, "text": content}],
                     jurisdiction="Sri Lanka",
                     grade=grade,
                     subject=subject,
@@ -256,7 +262,7 @@ async def test_topic_retrieval_evaluation_covers_paraphrases_scopes_codes_and_no
                     storage_reference=f"synthetic/{key}.pdf",
                     content_sha256=digest,
                     size_bytes=100,
-                    page_count=1,
+                    page_count=3 if key == "triangle" else 1,
                     ingestion_status="ready",
                     review_status="approved",
                     uploaded_by_user_id=postgres_test_rows.user_id,
@@ -272,7 +278,7 @@ async def test_topic_retrieval_evaluation_covers_paraphrases_scopes_codes_and_no
                 db.add(StudySyllabusChunk(
                     org_id=org.id,
                     source_version_id=version.id,
-                    page_number=1,
+                    page_number=2 if key == "triangle" else 1,
                     chunk_index=0,
                     chunk_text=content,
                     text_sha256=sha256(content.encode()).hexdigest(),
@@ -280,6 +286,22 @@ async def test_topic_retrieval_evaluation_covers_paraphrases_scopes_codes_and_no
                     embedding=[0.0] * 768,
                     created_at=now,
                 ))
+            await db.flush()
+            for index in range(1, 9):
+                # Simulate repeated spans from overlapping ingestion windows.
+                passage = triangle_pages[1]["text"]
+                duplicate = passage.upper() if index % 2 else passage
+                db.add(StudySyllabusChunk(
+                    org_id=org.id, source_version_id=versions["triangle"].id, page_number=2,
+                    chunk_index=index, chunk_text=duplicate, text_sha256=sha256(duplicate.encode()).hexdigest(),
+                    embedding_space="e" * 64, embedding=[0.0] * 768, created_at=now,
+                ))
+            distinct = triangle_pages[2]["text"]
+            db.add(StudySyllabusChunk(
+                org_id=org.id, source_version_id=versions["triangle"].id, page_number=3,
+                chunk_index=0, chunk_text=distinct, text_sha256=sha256(distinct.encode()).hexdigest(),
+                embedding_space="e" * 64, embedding=[0.0] * 768, created_at=now,
+            ))
             await db.flush()
             concept = StudyConcept(
                 org_id=org.id,
@@ -383,6 +405,20 @@ async def test_topic_retrieval_evaluation_covers_paraphrases_scopes_codes_and_no
             query_embedding.assert_not_awaited()
             record_property("synthetic_query_embedding_calls", query_embedding.await_count)
             assert precision_at_3 >= 0.6
+
+            monkeypatch.setattr(library, "require_org_membership", AsyncMock())
+            mathematics = await library.explore_topic(
+                db, org, PublicUser.model_validate(await db.get(User, postgres_test_rows.user_id)),
+                ExploreTopicRequest(query="area of a triangle", subject="Mathematics", sources_only=True),
+            )
+            assert mathematics.status == "sources_found"
+            assert len(mathematics.sources) == 2
+            assert {citation.page for citation in mathematics.sources} == {2, 3}
+            query_embedding.assert_not_awaited()
+            for citation in mathematics.sources:
+                assert citation.version_uuid == versions["triangle"].version_uuid
+                assert citation.excerpt.casefold() in triangle_pages[citation.page - 1]["text"].casefold()
+                assert citation.pdf_url.endswith(f"/{citation.version_uuid}/pdf#page={citation.page}")
 
             unsupported = await _retrieve(
                 db,
