@@ -28,6 +28,7 @@ from src.services.studytomy.syllabus_library import (
     _normalize_topic_query,
     _query_terms,
     _topic_alias_terms,
+    _topic_alias_phrases,
     _query_identifiers,
     _query_matches_concept,
     _query_phrases,
@@ -197,6 +198,29 @@ def test_natural_language_lexical_search_keeps_topic_aliases_codes_and_phrases()
 def test_science_aliases_require_concept_specific_context(question, expected):
     assert _topic_alias_terms(question) == expected
     assert expected <= set(_topic_search_terms(_normalize_topic_query(question)))
+
+
+@pytest.mark.parametrize(("query", "phrase", "correct", "unrelated"), [
+    (
+        "How can I add fractions with unlike denominators?",
+        ("common", "denominator"),
+        "Use a common denominator before adding fractions.",
+        "The denominator is printed below the line.",
+    ),
+    (
+        "How can I rewrite fractions and retain the same amount?",
+        ("equivalent", "fraction"),
+        "Equivalent fractions represent the same part of a whole.",
+        "Fractions and equivalent decimals appear in the table.",
+    ),
+])
+def test_fraction_aliases_accept_the_full_topic_phrase(query, phrase, correct, unrelated):
+    aliases = _topic_alias_phrases(query)
+    assert aliases == (phrase,)
+    terms = _query_terms(_normalize_topic_query(query))
+    frequencies = {term: 5 for term in terms}
+    assert _lexical_match_score(terms, [], correct, frequencies, 5, alias_phrases=aliases) == 1.0
+    assert _lexical_match_score(terms, [], unrelated, frequencies, 5, alias_phrases=aliases) is None
 
 
 def test_keyword_retrieval_rejects_passages_that_match_only_one_part_of_a_question():

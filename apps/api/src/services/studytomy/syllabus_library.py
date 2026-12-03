@@ -88,7 +88,16 @@ _TOPIC_ALIASES = (
     (re.compile(
         r"(?=.*\bisolated\b)(?=.*\b(?:collide|collision)\b)(?=.*\b(?:unchanged|conserved|same)\b)", re.I,
     ), "momentum"),
+    (re.compile(
+        r"(?=.*\bfractions?\b)(?=.*\b(?:add|combine|sum)\b)"
+        r"(?=.*\b(?:bottom numbers?|denominators?)\b)(?=.*\b(?:different|differ|unlike)\b)", re.I,
+    ), "common denominator"),
+    (re.compile(
+        r"(?=.*\bfractions?\b)(?=.*\b(?:change|multiply|divide|rewrite)\b)"
+        r"(?=.*\b(?:keep|retain|preserve|same)\b)(?=.*\b(?:value|amount|part)\b)", re.I,
+    ), "equivalent fraction"),
 )
+_EXACT_TOPIC_ALIAS_PHRASES = frozenset({"common denominator", "equivalent fraction"})
 _NUMBER_WORDS = frozenset(
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
     "seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand "
@@ -2082,6 +2091,7 @@ async def _retrieve(
     normalized_search = _normalize_topic_query(search_text)
     terms = _topic_search_terms(normalized_search)
     distinctive_alias_terms = _topic_alias_terms(search_text)
+    alias_phrases = _topic_alias_phrases(search_text)
     if not terms:
         return []
     from src.services.studytomy.adaptive_curriculum import curriculum_is_effective_on
@@ -2187,7 +2197,7 @@ async def _retrieve(
         relevance = _lexical_match_score(
             query_terms, identifiers, row[0].chunk_text,
             term_frequencies, corpus_size, literal_topic=literal_topic,
-            distinctive_alias_terms=distinctive_alias_terms,
+            distinctive_alias_terms=distinctive_alias_terms, alias_phrases=alias_phrases,
         )
         if relevance is None:
             continue
@@ -2242,7 +2252,7 @@ async def _retrieve(
         if _lexical_match_score(
             query_terms, identifiers, concept_text,
             term_frequencies, corpus_size,
-            distinctive_alias_terms=distinctive_alias_terms,
+            distinctive_alias_terms=distinctive_alias_terms, alias_phrases=alias_phrases,
         ) is None:
             continue
         candidate_row = (row[0], row[1], row[2])
@@ -2397,6 +2407,14 @@ def _topic_alias_terms(text: str) -> set[str]:
     }
 
 
+def _topic_alias_phrases(text: str) -> tuple[tuple[str, ...], ...]:
+    return tuple(
+        tuple(expansion.split())
+        for pattern, expansion in _TOPIC_ALIASES
+        if expansion in _EXACT_TOPIC_ALIAS_PHRASES and pattern.search(text)
+    )
+
+
 def _topic_search_terms(text: str) -> list[str]:
     """Build safe simple-config tsquery lexemes, including exact code/formula tokens."""
     terms: set[str] = set()
@@ -2484,6 +2502,12 @@ def _literal_topic_tokens(text: str) -> tuple[str, ...]:
     return tuple(token for token in _search_tokens(text) if len(token) > 1 and token not in _QUERY_STOPWORDS)
 
 
+def _contains_topic_phrase(text: str, phrase: tuple[str, ...]) -> bool:
+    tokens = _literal_topic_tokens(text)
+    width = len(phrase)
+    return any(tokens[start:start + width] == phrase for start in range(len(tokens) - width + 1))
+
+
 def _lexical_match_score(
     query_terms: set[str],
     identifiers: list[str],
@@ -2493,6 +2517,7 @@ def _lexical_match_score(
     *,
     literal_topic: tuple[str, ...] = (),
     distinctive_alias_terms: set[str] | None = None,
+    alias_phrases: tuple[tuple[str, ...], ...] = (),
 ) -> float | None:
     normalized_chunk = _normalize_evidence(chunk_text)
     if any(_normalize_evidence(identifier) in normalized_chunk for identifier in identifiers):
@@ -2506,13 +2531,9 @@ def _lexical_match_score(
         return 1.0
     # A literal topic match remains relevant even when a narrow source scope
     # makes the topic common. Never apply this rescue to just part of a query.
-    if 1 <= len(literal_topic) <= 8 and set(literal_topic) <= matched:
-        chunk_tokens = _literal_topic_tokens(chunk_text)
-        width = len(literal_topic)
-        if any(
-            tuple(chunk_tokens[start:start + width]) == literal_topic
-            for start in range(len(chunk_tokens) - width + 1)
-        ):
+    phrases = (*alias_phrases, literal_topic)
+    for phrase in phrases:
+        if 1 <= len(phrase) <= 8 and set(phrase) <= matched and _contains_topic_phrase(chunk_text, phrase):
             return 1.0
     if term_frequencies is None:
         return 1.0 if len(matched) >= min(2, len(query_terms)) else None
@@ -2629,10 +2650,11 @@ def _claim_answers_question(statement: str, question: str) -> bool:
             return True
         # A curated paraphrase alias names a distinctive concept (for example,
         # photosynthesis for "How do plants make food?"). One such term is enough.
-        return any(
+        return any(_contains_topic_phrase(statement, phrase) for phrase in _topic_alias_phrases(question)) or any(
             pattern.search(question)
             and bool(_query_terms(expansion).intersection(statement_terms))
             for pattern, expansion in _TOPIC_ALIASES
+            if expansion not in _EXACT_TOPIC_ALIAS_PHRASES
         )
     identifiers = _query_identifiers(question)
     normalized_statement = _normalize_evidence(statement)
