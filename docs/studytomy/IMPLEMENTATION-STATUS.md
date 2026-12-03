@@ -391,3 +391,7 @@ My learning reloads a standalone timed assessment through its exact release-scop
 ### Manual deadline refresh
 
 The signed-in browser kept the saved answer read-only after a simulated 503, resumed the same assessment after a simulated reviewed extension, and cleared the answer when a later manual refresh returned 404. The previous build retained the answer after that denial. The five focused browser cases, four PostgreSQL timing and grading cases, 818 web tests, scoped lint, type checking and production build passed.
+
+### Live timed exam restoration and grading
+
+A synthetic learner started a one-minute timed exam in Chromium, saved a numeric draft and reached the real server deadline. The learner's attempt to extend the deadline was denied. A separately signed, scoped moderator extended attempt 1 through the real API. The learner refreshed the deadline in My learning and the API returned the original submission reference, attempt number, start time and saved answer. The learner edited and completed that attempt through the normal UI. Objective grading returned 20/20 for the same submission. The fixture seeded a synthetic reviewed release and policy records into disposable PostgreSQL 19. Browser and API requests used the ordinary loopback application, with real deadline timing and no intercepted responses.
