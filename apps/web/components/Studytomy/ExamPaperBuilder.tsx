@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Button } from '@components/ui/button'
 import { downloadBlob } from '@services/courses/transfer'
-import type { AdaptiveRequest } from '@services/studytomy/adaptive'
+import { AdaptiveRequestError, type AdaptiveRequest } from '@services/studytomy/adaptive'
 import type { ExamPaperPreview } from '@services/studytomy/contentReview'
 import { printableExamCopy, type PrintCopy } from '@services/studytomy/printExamPaper'
 
@@ -109,8 +109,24 @@ export default function ExamPaperBuilder({ client, courseUuid, curriculumUuid }:
 
   function load() {
     return run(async signal => {
-      const result = await client<BuilderOptions>(path, 'GET', undefined, undefined, signal)
-      if (!signal.aborted) setOptions(result)
+      setPaper(undefined)
+      try {
+        const result = await client<BuilderOptions>(path, 'GET', undefined, undefined, signal)
+        if (signal.aborted) return
+        setOptions(result)
+        setAssignment(current => result.drafts.some(row => row.assignment_uuid === current) ? current : '')
+        setBlueprint(current => result.blueprints.some(row =>
+          row.curriculum_uuid === curriculumUuid && row.key === current
+        ) ? current : '')
+      } catch (failure) {
+        if (!signal.aborted && failure instanceof AdaptiveRequestError && [401, 403, 404].includes(failure.status)) {
+          setOptions(undefined)
+          setAssignment('')
+          setBlueprint('')
+          setReceipt(undefined)
+        }
+        throw failure
+      }
     })
   }
 
@@ -153,6 +169,7 @@ export default function ExamPaperBuilder({ client, courseUuid, curriculumUuid }:
       <summary className="cursor-pointer font-semibold">Exam papers</summary>
       {busy && <p role="status" className="text-sm">Working on the exam paper…</p>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {options && <Button onClick={() => void load()} variant="outline" disabled={busy}>Refresh options</Button>}
       {!options && error && <Button onClick={() => void load()} variant="outline" disabled={busy}>Reload options</Button>}
       {receipt && <div role="status" className="space-y-2 text-sm">
         <p>Paper saved to draft. {receipt.question_count} questions · {receipt.total_marks} marks.</p>
