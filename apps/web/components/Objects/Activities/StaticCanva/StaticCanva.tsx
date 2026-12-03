@@ -97,7 +97,9 @@ function nodeViewMapping(extensions: AnyExtension[]) {
       const Tag = inline ? 'span' : 'div'
       return (
         <Tag className={`react-renderer node-${name}`}>
-          <ReactNodeViewContentProvider content={children}>
+          <ReactNodeViewContentProvider content={name === 'tabs'
+            ? <div data-node-view-content-react="">{children}</div>
+            : children}>
             {React.createElement(component, {
               node,
               extension,

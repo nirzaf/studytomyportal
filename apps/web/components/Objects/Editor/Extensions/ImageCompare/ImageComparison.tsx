@@ -1,7 +1,7 @@
 'use client'
 
+import { lhNodeView } from '@components/Objects/Editor/core/nodeView'
 import { Node, mergeAttributes } from '@tiptap/core'
-import { ReactNodeViewRenderer } from '@tiptap/react'
 import dynamic from 'next/dynamic'
 import type { GalleryOptions } from '../Gallery/LessonGallery'
 import { comparisonSide, comparisonStart, readComparisonSide } from './compareData'
@@ -39,5 +39,5 @@ export const ImageComparison = Node.create<GalleryOptions>({
       return side.label || side.alt
     }).filter(Boolean).join(' · ')],
   ],
-  addNodeView: () => ReactNodeViewRenderer(ComparisonView),
+  addNodeView: () => lhNodeView(ComparisonView),
 })

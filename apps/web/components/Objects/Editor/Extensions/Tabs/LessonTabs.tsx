@@ -1,7 +1,8 @@
 'use client'
 
+import { lhNodeView } from '@components/Objects/Editor/core/nodeView'
 import { Node, mergeAttributes } from '@tiptap/core'
-import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from '@tiptap/react'
+import { NodeViewContent, NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { lessonTabIndex, REVEAL_LESSON_TAB } from './lessonTabNavigation'
@@ -130,7 +131,7 @@ export const LessonTabs = Node.create<{ authoring: boolean }>({
   addAttributes: () => ({ blockId: textAttribute('block-id'), variant: textAttribute('variant', 20, 'line') }),
   parseHTML: () => [{ tag: 'div[data-type="tabs"]' }],
   renderHTML: ({ HTMLAttributes }) => ['div', mergeAttributes(HTMLAttributes, { 'data-type': 'tabs' }), 0],
-  addNodeView: () => ReactNodeViewRenderer(TabsView),
+  addNodeView: () => lhNodeView(TabsView),
 })
 
 export const LessonTab = Node.create<{ authoring: boolean }>({
@@ -149,5 +150,5 @@ export const LessonTab = Node.create<{ authoring: boolean }>({
     ['h3', readTitle(node.attrs.title) || 'Lesson tab'],
     ['div', { 'data-tab-body': '' }, 0],
   ],
-  addNodeView: () => ReactNodeViewRenderer(TabView),
+  addNodeView: () => lhNodeView(TabView),
 })

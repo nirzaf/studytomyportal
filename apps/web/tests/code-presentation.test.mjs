@@ -3,6 +3,8 @@ import { Window } from 'happy-dom'
 import { getSchema } from '@tiptap/core'
 import { DOMParser, DOMSerializer } from '@tiptap/pm/model'
 import StarterKit from '@tiptap/starter-kit'
+import * as Y from 'yjs'
+import { prosemirrorJSONToYDoc, yDocToProsemirrorJSON } from 'y-prosemirror'
 import { codeLineMarkers, highlightSpec, highlightedCodeLines } from '../components/Objects/Editor/Extensions/CodePresentation/codeLines'
 import english from '../locales/en.json'
 import arabic from '../locales/ar.json'
@@ -62,4 +64,49 @@ test('code markers preserve UTF-16 line offsets and syntax tokens at newlines', 
   })
   expect(lines.map(tokens => tokens.map(token => token.text).join('')).join('\n')).toBe(code)
   expect(lines[2][0].classes).toEqual(['hljs-string'])
+})
+
+test('concurrent Yjs updates merge code text and presentation attributes without adding decorations', () => {
+  const schema = getSchema([StarterKit.configure({ codeBlock: false }), CodePresentation])
+  const source = {
+    type: 'doc',
+    content: [{
+      type: 'codeBlock', attrs: { language: 'python', filename: 'measure.py', wrap: true },
+      content: [{ type: 'text', text: 'radius = 4\nprint(radius)' }],
+    }],
+  }
+  const author = prosemirrorJSONToYDoc(schema, source)
+  const collaborator = new Y.Doc()
+  try {
+    Y.applyUpdate(collaborator, Y.encodeStateAsUpdate(author))
+    const authorBlock = author.getXmlFragment('prosemirror').get(0)
+    const collaboratorBlock = collaborator.getXmlFragment('prosemirror').get(0)
+    author.transact(() => {
+      authorBlock.setAttribute('showLineNumbers', true)
+      authorBlock.setAttribute('highlightLines', '2')
+    })
+    collaborator.transact(() => {
+      const code = collaboratorBlock.get(0)
+      code.insert(code.length, '\nprint(radius * 2)')
+      collaboratorBlock.setAttribute('filename', 'reviewed.py')
+    })
+
+    const fromAuthor = Y.encodeStateAsUpdate(author, Y.encodeStateVector(collaborator))
+    const fromCollaborator = Y.encodeStateAsUpdate(collaborator, Y.encodeStateVector(author))
+    Y.applyUpdate(collaborator, fromAuthor)
+    Y.applyUpdate(author, fromCollaborator)
+
+    const projected = yDocToProsemirrorJSON(author)
+    expect(yDocToProsemirrorJSON(collaborator)).toEqual(projected)
+    const roundTrip = schema.nodeFromJSON(projected)
+    roundTrip.check()
+    expect(roundTrip.firstChild.attrs).toEqual({
+      language: 'python', filename: 'reviewed.py', wrap: true, showLineNumbers: true, highlightLines: '2',
+    })
+    expect(roundTrip.firstChild.textContent).toBe('radius = 4\nprint(radius)\nprint(radius * 2)')
+    expect(roundTrip.firstChild.childCount).toBe(1)
+  } finally {
+    author.destroy()
+    collaborator.destroy()
+  }
 })

@@ -552,3 +552,11 @@ Teachers can show logical line numbers and mark lines using comma-separated numb
 All 851 web tests, 238 focused API tests and 48 collaboration service tests passed. The production build, TypeScript and all ten route bundle budgets passed. The API run through the previous integration checkpoint passed 10,801 tests with 150 skips and 209 warnings. It started before the code presentation improvements, which have separate focused coverage.
 
 Chromium verified authoring, saving and reloading the numbered code block and highlighted second line. The mobile learner rendered both markers, preserved the original Python source and showed no authoring controls. Editor bundle size was 1064.30 KiB gzip against its 1137 KiB budget. Live collaborative editing of these settings remains unverified.
+
+### UP-08 mixed lesson embeds and collaboration format
+
+An embedded mixed-content lesson reproduced a TipTap static-renderer failure on the expandable section's HTML fallback. Expandable sections, tabs, galleries and before-and-after comparisons now register their existing learner components through the shared static-renderer adapter. Static tab content uses the same panel structure as the course reader. This preserves the schema used for authoring and HTML transfer.
+
+A two-replica Yjs regression merged a collaborator's code and file-name edits with the author's line-number and highlight edits. Both replicas reconstructed identical TipTap JSON with the merged source text and no presentation widgets in the document. This verifies the representation and merge behavior. The current Hocuspocus server still serves boards, and live collaborative activity editing remains open.
+
+Chromium verified the same saved lesson in the course reader and a real anonymous embed backed by the API. The embed rendered the numbered and highlighted code with verbatim source text, opened a disclosure, switched tabs and displayed the chart caption. The fixture contained an empty gallery. Hosted gallery and comparison images were not re-exercised in this embed run. All 852 web tests, the production build, TypeScript and ten bundle checks passed. Scoped lint reported one existing console warning and zero errors.

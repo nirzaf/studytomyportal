@@ -1,7 +1,7 @@
 'use client'
 
+import { lhNodeView } from '@components/Objects/Editor/core/nodeView'
 import { Node, mergeAttributes } from '@tiptap/core'
-import { ReactNodeViewRenderer } from '@tiptap/react'
 import dynamic from 'next/dynamic'
 import { galleryImages, GALLERY_LAYOUTS, readGalleryImages } from './galleryData'
 
@@ -52,5 +52,5 @@ export const LessonGallery = Node.create<GalleryOptions>({
     mergeAttributes(HTMLAttributes, { 'data-type': 'gallery' }),
     ['figcaption', galleryImages(node.attrs.images).map(({ caption, alt }) => caption || alt).filter(Boolean).join(' · ')],
   ],
-  addNodeView: () => ReactNodeViewRenderer(GalleryView),
+  addNodeView: () => lhNodeView(GalleryView),
 })

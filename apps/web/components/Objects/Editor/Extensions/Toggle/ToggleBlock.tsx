@@ -1,7 +1,8 @@
 'use client'
 
+import { lhNodeView } from '@components/Objects/Editor/core/nodeView'
 import { Node, mergeAttributes } from '@tiptap/core'
-import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from '@tiptap/react'
+import { NodeViewContent, NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
 import { useTranslation } from 'react-i18next'
 
 function styleAttribute(name: string, allowed: string[]) {
@@ -93,6 +94,6 @@ export default Node.create<{ authoring: boolean }>({
   },
 
   addNodeView() {
-    return ReactNodeViewRenderer(ToggleView)
+    return lhNodeView(ToggleView)
   },
 })
