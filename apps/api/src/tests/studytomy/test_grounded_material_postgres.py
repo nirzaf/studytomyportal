@@ -164,7 +164,9 @@ async def test_upload_retains_one_private_source_version(postgres_session_factor
         assert (await client.post(template, json={**numbers, "denominator": 9})).status_code == 422
         assert (await client.post(template, json={**numbers, "numerator": 3})).status_code == 422
         assert (await client.post(template, json={**numbers, "numerator": "<img>"})).status_code == 422
-        media = await client.post(template, json=numbers)
+        stale = await client.post(template, json={**numbers, "expected_current_version": lesson.current_version + 1})
+        assert stale.status_code == 409
+        media = await client.post(template, json={**numbers, "expected_current_version": lesson.current_version})
         assert media.status_code == 200, media.text
         assert media.headers["cache-control"] == "private, no-store"
         assert media.headers["content-type"] == "application/zip"

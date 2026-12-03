@@ -9674,7 +9674,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/EquivalentFractionsParameters"
+                "$ref": "#/components/schemas/EquivalentFractionsDownload"
               }
             }
           }
@@ -58597,6 +58597,11 @@
             "type": "boolean",
             "title": "Grounded Sources Available",
             "default": false
+          },
+          "media_templates_available": {
+            "type": "boolean",
+            "title": "Media Templates Available",
+            "default": false
           }
         },
         "type": "object",
@@ -58985,7 +58990,7 @@
         ],
         "title": "EditorVariableVariant"
       },
-      "EquivalentFractionsParameters": {
+      "EquivalentFractionsDownload": {
         "properties": {
           "numerator": {
             "type": "integer",
@@ -59004,6 +59009,18 @@
             "maximum": 6,
             "minimum": 2,
             "title": "Scale"
+          },
+          "expected_current_version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Current Version"
           }
         },
         "additionalProperties": false,
@@ -59013,7 +59030,7 @@
           "denominator",
           "scale"
         ],
-        "title": "EquivalentFractionsParameters"
+        "title": "EquivalentFractionsDownload"
       },
       "EvidenceCandidate": {
         "properties": {

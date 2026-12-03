@@ -1,6 +1,7 @@
 """Bounded HyperFrames projects made from repository-owned templates."""
 
 import json
+import os
 from io import BytesIO
 from pathlib import Path
 from string import Template
@@ -11,6 +12,10 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 _FRACTIONS_HTML = Template(Path(__file__).with_name("equivalent_fractions.html").read_text(encoding="utf-8"))
 _MAX_PARTS = 24
+
+
+def media_templates_enabled() -> bool:
+    return os.getenv("LEARNHOUSE_STUDYTOMY_MEDIA_TEMPLATES_ENABLED") == "true"
 
 
 class EquivalentFractionsParameters(BaseModel):

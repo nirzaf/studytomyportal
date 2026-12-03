@@ -17076,6 +17076,11 @@ export interface components {
              * @default false
              */
             grounded_sources_available?: boolean;
+            /**
+             * Media Templates Available
+             * @default false
+             */
+            media_templates_available?: boolean;
         };
         /** EditorBootstrapResponse */
         EditorBootstrapResponse: {
@@ -17221,14 +17226,16 @@ export interface components {
             /** Value */
             value: string;
         };
-        /** EquivalentFractionsParameters */
-        EquivalentFractionsParameters: {
+        /** EquivalentFractionsDownload */
+        EquivalentFractionsDownload: {
             /** Numerator */
             numerator: number;
             /** Denominator */
             denominator: number;
             /** Scale */
             scale: number;
+            /** Expected Current Version */
+            expected_current_version?: number | null;
         };
         /** EvidenceCandidate */
         EvidenceCandidate: {
@@ -31336,7 +31343,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["EquivalentFractionsParameters"];
+                "application/json": components["schemas"]["EquivalentFractionsDownload"];
             };
         };
         responses: {
