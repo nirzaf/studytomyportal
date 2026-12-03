@@ -367,6 +367,7 @@ async def render_for_reader(
     activity_uuid: str = "",
     is_editor: Optional[bool] = None,
     context: Optional[RenderContext] = None,
+    expand_variables: bool = True,
 ) -> Any:
     """``content`` as ``current_user`` should receive it. Course editors get
     the raw document: they edit and merge it, and preview through
@@ -386,7 +387,10 @@ async def render_for_reader(
     )
     if context is not None:
         ctx = replace(ctx, activity_name=activity_name, activity_uuid=activity_uuid)
-    ctx = await with_references(ctx, course.org_id, content, db_session)
+    if expand_variables:
+        ctx = await with_references(ctx, course.org_id, content, db_session)
+    else:
+        ctx = replace(ctx, expand_variables=False)
     rendered, _ = render_document(content, ctx)
     return rendered
 

@@ -78,6 +78,7 @@ class RenderContext:
     # The org's custom variables the document refers to:
     # key -> {"default": str, "variants": [{"rules": ..., "value": str}]}.
     custom_variables: dict[str, Any] = field(default_factory=dict)
+    expand_variables: bool = True
 
     @property
     def progress_percent(self) -> int:
@@ -450,7 +451,9 @@ def _teaser(message: Any, ctx: RenderContext | None) -> dict | None:
     one ("Unlocks after your first week"). Only the message, never the content."""
     if ctx is None or not isinstance(message, str) or not message.strip():
         return None
-    text = interpolate_text(message.strip()[:MAX_TEASER_LENGTH], ctx)
+    text = message.strip()[:MAX_TEASER_LENGTH]
+    if ctx.expand_variables:
+        text = interpolate_text(text, ctx)
     if not text:
         return None
     return {
@@ -497,7 +500,7 @@ def _render_children(children: list, ctx: RenderContext | None, stats: RenderSta
             attrs = child.get("attrs") or {}
             text = resolve_variable(
                 attrs.get("path"), ctx, fallback=attrs.get("fallback"), fmt=attrs.get("format")
-            ) if ctx is not None else ""
+            ) if ctx is not None and ctx.expand_variables else ""
             if text:
                 text_node: dict = {"type": "text", "text": text}
                 if child.get("marks"):
@@ -505,7 +508,7 @@ def _render_children(children: list, ctx: RenderContext | None, stats: RenderSta
                 out.append(text_node)
             continue
 
-        if node_type == "text" and isinstance(child.get("text"), str) and ctx is not None:
+        if node_type == "text" and isinstance(child.get("text"), str) and ctx is not None and ctx.expand_variables:
             text = interpolate_text(child["text"], ctx)
             if text:
                 out.append({**child, "text": text})

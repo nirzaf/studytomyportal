@@ -21,6 +21,7 @@ from src.services.ai.base import (
     get_chat_session_history,
     save_message_to_history,
 )
+from src.services.ai.lesson_context import LESSON_TUTOR_INSTRUCTIONS, build_lesson_context
 from src.services.ai.llm import model_for_tier
 from src.services.ai.llm.errors import ai_error_message, is_quota_error
 from src.services.ai.rag.access import can_read_activity
@@ -34,10 +35,6 @@ from src.services.ai.schemas.ai import (
     ActivityAIChatSessionResponse,
     SendActivityAIChatMessage,
     StartActivityAIChatSession,
-)
-from src.services.courses.activities.utils import (
-    serialize_activity_text_to_ai_comprehensible_text,
-    structure_activity_content_by_type,
 )
 
 logger = logging.getLogger(__name__)
@@ -229,24 +226,15 @@ async def ai_start_activity_chat_session(
     from src.services.security.rate_limiting import enforce_ai_rate_limit
     enforce_ai_rate_limit(resolve_acting_user_id(current_user), org.id)
 
-    # Reserve credit atomically before the AI call; refund below on failure.
-    await reserve_ai_credit(org.id, db_session)
-
     # Get Activity Content Blocks, as this reader sees them: the model must
     # not quote a conditional block the learner can't see.
     content = await render_for_reader(
         request, activity.content, course=course, current_user=current_user,
         db_session=db_session, activity_name=activity.name, activity_uuid=activity.activity_uuid,
+        expand_variables=False,
     )
 
-    # Serialize Activity Content Blocks to a text comprehensible by the AI
-    structured = structure_activity_content_by_type(content)
-
-    isEmpty = structured == []
-
-    ai_friendly_text = serialize_activity_text_to_ai_comprehensible_text(
-        structured, course, activity, isActivityEmpty=isEmpty
-    )
+    ai_friendly_text = build_lesson_context(content, course, activity)
 
     # Get Activity Organization
     statement = select(Organization).where(Organization.id == course.org_id)
@@ -266,15 +254,9 @@ async def ai_start_activity_chat_session(
 
     chat_session = get_chat_session_history()
 
-    message = "You are a helpful Education Assistant, and you are helping a student with the associated Course. "
-    message += "Use the course content provided to answer questions about the course material."
-    message += "For context, this is the Course name: "
-    message += course.name
-    message += " and this is the Lecture name: "
-    message += activity.name
-    message += "."
-    message += "Use your knowledge to help the student if the context is not enough."
+    message = LESSON_TUTOR_INSTRUCTIONS
 
+    await reserve_ai_credit(org.id, db_session)
     try:
         response = await ask_ai(
             chat_session_object.message,
@@ -394,21 +376,15 @@ async def ai_send_activity_chat_message(
     from src.services.security.rate_limiting import enforce_ai_rate_limit
     enforce_ai_rate_limit(resolve_acting_user_id(current_user), course.org_id)
 
-    # Reserve credit atomically before the AI call; refund below on failure.
-    await reserve_ai_credit(course.org_id, db_session)
-
     # Get Activity Content Blocks, as this reader sees them: the model must
     # not quote a conditional block the learner can't see.
     content = await render_for_reader(
         request, activity.content, course=course, current_user=current_user,
         db_session=db_session, activity_name=activity.name, activity_uuid=activity.activity_uuid,
+        expand_variables=False,
     )
 
-    # Serialize Activity Content Blocks to a text comprehensible by the AI
-    structured = structure_activity_content_by_type(content)
-    ai_friendly_text = serialize_activity_text_to_ai_comprehensible_text(
-        structured, course, activity
-    )
+    ai_friendly_text = build_lesson_context(content, course, activity)
 
     # Get Activity Organization
     statement = select(Organization).where(Organization.id == course.org_id)
@@ -428,15 +404,9 @@ async def ai_send_activity_chat_message(
 
     chat_session = get_chat_session_history(chat_session_object.aichat_uuid)
 
-    message = "You are a helpful Education Assistant, and you are helping a student with the associated Course. "
-    message += "Use the course content provided to answer questions about the course material."
-    message += "For context, this is the Course name: "
-    message += course.name
-    message += " and this is the Lecture name: "
-    message += activity.name
-    message += "."
-    message += "Use your knowledge to help the student if the context is not enough."
+    message = LESSON_TUTOR_INSTRUCTIONS
 
+    await reserve_ai_credit(course.org_id, db_session)
     try:
         response = await ask_ai(
             chat_session_object.message,
@@ -560,14 +530,10 @@ async def _get_activity_and_course_info(
     content = await render_for_reader(
         request, activity.content, course=course, current_user=current_user,
         db_session=db_session, activity_name=activity.name, activity_uuid=activity.activity_uuid,
+        expand_variables=False,
     )
 
-    # Serialize Activity Content Blocks to a text comprehensible by the AI
-    structured = structure_activity_content_by_type(content)
-    isEmpty = structured == []
-    ai_friendly_text = serialize_activity_text_to_ai_comprehensible_text(
-        structured, course, activity, isActivityEmpty=isEmpty
-    )
+    ai_friendly_text = build_lesson_context(content, course, activity)
 
     # Get Organization Config
     statement = select(OrganizationConfig).where(
@@ -610,14 +576,7 @@ async def ai_start_activity_chat_session_stream(
     try:
         chat_session = get_chat_session_history()
 
-        message = "You are a helpful Education Assistant, and you are helping a student with the associated Course. "
-        message += "Use the course content provided to answer questions about the course material."
-        message += "For context, this is the Course name: "
-        message += course.name
-        message += " and this is the Lecture name: "
-        message += activity.name
-        message += "."
-        message += "Use your knowledge to help the student if the context is not enough."
+        message = LESSON_TUTOR_INSTRUCTIONS
     except Exception:
         refund_ai_credit(org.id)
         raise
@@ -660,14 +619,7 @@ async def ai_send_activity_chat_message_stream(
     try:
         chat_session = get_chat_session_history(chat_session_object.aichat_uuid)
 
-        message = "You are a helpful Education Assistant, and you are helping a student with the associated Course. "
-        message += "Use the course content provided to answer questions about the course material."
-        message += "For context, this is the Course name: "
-        message += course.name
-        message += " and this is the Lecture name: "
-        message += activity.name
-        message += "."
-        message += "Use your knowledge to help the student if the context is not enough."
+        message = LESSON_TUTOR_INSTRUCTIONS
     except Exception:
         refund_ai_credit(org.id)
         raise
