@@ -1,4 +1,5 @@
 'use client'
+import { roleLabel } from '@/lib/role-label'
 import React from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
@@ -131,7 +132,7 @@ export default function RecentMembers() {
                 {role && (
                   <span className="flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 shrink-0">
                     <ShieldCheck size={10} />
-                    {role.name}
+                    {roleLabel(role, t)}
                   </span>
                 )}
               </div>
