@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Studytomy · Equivalent fractions</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #111e30; color: #f4f8ff; font: 22px system-ui, sans-serif; }
+  main { position: relative; width: 640px; height: 360px; padding: 36px 42px; }
+  h1 { font-size: 34px; margin: 6px 0 18px; }
+  small { color: #89ead3; }
+  .bar { display: flex; width: 340px; height: 42px; margin-bottom: 14px; border: 2px solid #b9dcf2; }
+  .bar span { flex: 1; border-right: 1px solid #b9dcf2; }
+  .bar span:last-child { border-right: 0; }
+  .filled { background: #62d6b8; }
+  .row { display: flex; gap: 16px; align-items: baseline; }
+  .clip { position: absolute; top: 176px; left: 42px; }
+  .caption { position: absolute; bottom: 32px; top: auto; font-size: 20px; }
+</style>
+</head>
+<body>
+<main id="root" data-composition-id="equivalent-fractions" data-no-timeline data-start="0" data-duration="6" data-width="640" data-height="360">
+  <small>Studytomy · Mathematics</small>
+  <h1>Equivalent fractions</h1>
+  <div class="row">
+    <div class="bar" aria-hidden="true"><span class="filled"></span><span></span></div>
+    <b>½</b>
+  </div>
+  <div id="four-parts" class="row clip" data-start="2" data-duration="4" data-track-index="1">
+    <div class="bar" aria-hidden="true"><span class="filled"></span><span class="filled"></span><span></span><span></span></div>
+    <b>²⁄₄</b>
+  </div>
+  <p id="explanation" class="clip caption" data-start="3" data-duration="3" data-track-index="2">Two quarters cover the same amount as one half.</p>
+</main>
+</body>
+</html>
