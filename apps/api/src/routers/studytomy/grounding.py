@@ -3,7 +3,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Request, Response, UploadFile
 from pydantic import Field, ValidationError
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -27,6 +27,11 @@ from src.services.studytomy.media_templates import (
     media_templates_enabled,
 )
 
+from src.services.studytomy.media_templates.attachment import (
+    FractionVideoAttachment,
+    RenderedVideoDraft,
+    attach_fraction_video,
+)
 from src.services.studytomy.media_templates.render import render_fraction_project
 
 router = APIRouter(route_class=PrivateStudytomyRoute)
@@ -91,6 +96,25 @@ async def download_equivalent_fractions_project(
             "X-Content-Type-Options": "nosniff",
         },
     )
+
+
+@router.post(
+    _LESSON + "/media-templates/equivalent-fractions/attach",
+    status_code=201,
+    summary="Create a hosted video draft in the same chapter from a rendered template",
+)
+async def attach_equivalent_fractions_video(
+    org_uuid: str, course_uuid: str, lesson_uuid: str, request: Request, response: Response,
+    command: FractionVideoAttachment,
+    actor: Annotated[PublicUser, Depends(get_authenticated_non_api_token_user)],
+    db: Annotated[AsyncSession, Depends(get_db_session)],
+    key: Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=255)],
+) -> RenderedVideoDraft:
+    if not media_templates_enabled():
+        raise HTTPException(404, "Educational media templates are unavailable.")
+    result = await attach_fraction_video(db, request, actor, org_uuid, course_uuid, lesson_uuid, command, key)
+    response.headers.update(PRIVATE_HEADERS)
+    return result
 
 
 @router.get(_LESSON + "/draft-sources")

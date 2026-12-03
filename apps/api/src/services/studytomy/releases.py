@@ -58,6 +58,7 @@ _RELEASE_MEDIA_TYPES = {
     ".webm": "video/webm",
 }
 _MAX_RELEASE_CAPTION_BYTES = 2 * 1024 * 1024
+_MAX_RELEASE_POSTER_BYTES = 2 * 1024 * 1024
 _TEXT_RELEASE_NODES = {
     "doc",
     "paragraph",
@@ -381,6 +382,10 @@ async def capture_native_release_media(
             delivery_media_types[source_reference] = media_type
             if activity["activity_sub_type"] == "SUBTYPE_VIDEO_HOSTED":
                 video_directory = f"{root}/activities/{activity['activity_uuid']}/video"
+                poster = _release_poster_filename(activity)
+                if poster:
+                    references.add((video_directory, poster))
+                    delivery_media_types[f"{video_directory}/{poster}"] = "image/png"
                 for code in _ready_caption_codes(activity):
                     path = _release_caption_path(activity, code)
                     if path is None:
@@ -435,12 +440,29 @@ async def capture_native_release_media(
                     or not any(end > start for start, end, _ in parse_vtt_cues(track))
                 ):
                     raise _release_media_unsupported()
+        elif media_type == "image/png":
+            with BytesIO() as buffer:
+                item = await _read_release_media(
+                    org_uuid, reference, destination=buffer, size_limit=_MAX_RELEASE_POSTER_BYTES,
+                )
+                if item["size_bytes"] > _MAX_RELEASE_POSTER_BYTES or not buffer.getvalue().startswith(
+                    bytes.fromhex("89504e470d0a1a0a"),
+                ):
+                    raise _release_media_unsupported()
         else:
             item = await _read_release_media(org_uuid, reference)
         if media_type is not None:
             item["media_type"] = media_type
         manifest[reference] = item
     return manifest
+
+
+def _release_poster_filename(activity: dict) -> str | None:
+    metadata = activity.get("extra_metadata")
+    rendered = metadata.get("studytomy_rendered_media") if isinstance(metadata, dict) else None
+    if isinstance(rendered, dict) and rendered.get("poster_filename") == "equivalent-fractions-thumb.png":
+        return "equivalent-fractions-thumb.png"
+    return None
 
 
 def _release_caption_path(activity: dict, code: str) -> str | None:

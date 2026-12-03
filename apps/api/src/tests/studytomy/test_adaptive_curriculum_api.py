@@ -1388,6 +1388,37 @@ async def _characterize_managed_course_diagnostic_conflict(
     assert initial_sequence.status_code == 200, initial_sequence.text
     assert initial_sequence.headers["Cache-Control"] == "private, no-store"
     assert initial_sequence.json() == {"status": "awaiting_diagnostic", "steps": []}
+    action_concept = concept_uuids[0]
+    reviewed_step = {"concept_uuid": action_concept, "action": "Review the worked example."}
+    report = SimpleNamespace(
+        org_id=org.id, id=123, uuid=f"report_{uuid4()}", version=3,
+        next_steps=[reviewed_step], policy_version_ids=consent_policy_ids,
+    )
+    action_path = f"{sequence_path}/actions/{action_concept}/completion"
+    acknowledgement = managed_scope | {"report_uuid": report.uuid, "report_version": report.version}
+    with patch(
+        "src.services.studytomy.adaptive_reports._current_reviewed_study_report",
+        new=AsyncMock(return_value=(report, course)),
+    ):
+        stale = await client.post(
+            action_path, json=acknowledgement | {"report_version": 2}, headers=learner_headers,
+        )
+        assert stale.status_code == 404
+        first = await client.post(action_path, json=acknowledgement, headers=learner_headers)
+        retry = await client.post(action_path, json=acknowledgement, headers=learner_headers)
+        assert first.status_code == retry.status_code == 200, (first.text, retry.text)
+        assert first.json() == retry.json() == {
+            "report_uuid": report.uuid, "report_version": 3, "concept_uuid": action_concept, "acknowledged": True,
+        }
+    events = (await db.execute(select(StudyBusinessEvent).where(
+        StudyBusinessEvent.org_id == org.id,
+        StudyBusinessEvent.resource_uuid == report.uuid,
+    ))).scalars().all()
+    assert len(events) == 1
+    assert events[0].actor_user_id == learner.id
+    assert events[0].action == "studytomy.report.study_action_acknowledged"
+    assert events[0].after_state == {"version": 3}
+
     attempt_options = await client.get(
         f"{base}/me/attempts/options",
         params={"source_activity_uuid": lesson.activity_uuid, **managed_scope},
@@ -4992,10 +5023,15 @@ async def _exercise_learner_attempt(
     )
     review_path = f"{base}/staff/reports/{report['uuid']}"
     next_step = {"concept_uuid": concept.uuid, "action": "Compare two worked measurements and explain the units."}
+    first_step = {
+        "concept_uuid": report["summary"]["concepts"][1]["concept_uuid"],
+        "action": "Review the prerequisite before comparing the measurements.",
+    }
+    ordered_steps = [first_step, next_step]
     comment = {
         "expected_version": 1,
         "commentary": "Review the measurements next lesson.",
-        "next_steps": [next_step],
+        "next_steps": ordered_steps,
     }
     assert (
         await client.put(review_path, json=comment, headers=headers)
@@ -5011,7 +5047,7 @@ async def _exercise_learner_attempt(
     assert edited.status_code == 200, edited.text
     assert edited.json()["version"] == 2 and edited.json()["status"] == "draft"
     assert edited.json()["summary"] == report["summary"]
-    assert edited.json()["next_steps"] == [next_step]
+    assert edited.json()["next_steps"] == ordered_steps
     assert edited.json()["digest"] != report["digest"]
     invalid = {"expected_version": 2, "expected_digest": report["digest"]}
     assert (
@@ -5033,7 +5069,7 @@ async def _exercise_learner_attempt(
     assert approval.status_code == 200, approval.text
     assert approval.json()["version"] == 3 and approval.json()["status"] == "approved"
     assert approval.json()["digest"] == edited.json()["digest"]
-    assert approval.json()["next_steps"] == [next_step]
+    assert approval.json()["next_steps"] == ordered_steps
     assert approval.json()["approved_at"]
     revised = await client.put(
         review_path,
@@ -5043,7 +5079,7 @@ async def _exercise_learner_attempt(
     assert revised.status_code == 200, revised.text
     assert revised.json()["status"] == "draft" and revised.json()["approved_at"] is None
     assert revised.json()["version"] == 4 and revised.json()["commentary"] is None
-    assert revised.json()["next_steps"] == [next_step]
+    assert revised.json()["next_steps"] == ordered_steps
     assert (
         await client.post(
             f"{review_path}/approve", json=accept_report, headers=unrelated
@@ -5292,7 +5328,7 @@ async def _exercise_learner_attempt(
         if reader == reader_headers:
             assert view.json() == preview.json() | {"version": 6}
         else:
-            assert view.json()["next_steps"] == [next_step]
+            assert view.json()["next_steps"] == ordered_steps
         assert "sources" not in view.json() and "37.42" not in view.text
         assert view.json()["summary"]["reviewed_release_completions"] == 1
         assert completion_event.event_uuid not in view.text and completion_release.uuid not in view.text

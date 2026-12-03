@@ -137,3 +137,24 @@ describe('ManagedLinkedAssignmentPanel helpers and rendering', () => {
     expect(html).not.toContain('Submit assignment')
   })
 })
+
+test('shows retained results while a new attempt is still in progress', () => {
+  const html = renderToStaticMarkup(createElement(ManagedLinkedAssignmentPanel, {
+    orgUuid: 'org_1',
+    token: 'tok_1',
+    assignment: {
+      ...baseAssignment,
+      submission_status: 'PENDING',
+      attempt_number: 3,
+      previous_results: [
+        { attempt_number: 2, score_points: 8, maximum_points: 10, corrected_by_review: true },
+        { attempt_number: 1, score_points: 4, maximum_points: 10, corrected_by_review: false },
+      ],
+    },
+    onAssignmentUpdated: () => {},
+  }))
+  expect(html).toContain('Previous attempt results')
+  expect(html).toContain('Attempt 2 · 8 / 10 · Adjusted after review')
+  expect(html).toContain('Attempt 1 · 4 / 10')
+  expect(html).not.toContain('<strong>Grade:</strong>')
+})

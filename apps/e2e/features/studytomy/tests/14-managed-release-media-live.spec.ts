@@ -4,6 +4,7 @@ import { API_URL, BASE_URL } from '../../../core/instance'
 const learnerState = process.env.E2E_MANAGED_MEDIA_LEARNER_STATE
 const releaseName = process.env.E2E_MANAGED_MEDIA_RELEASE_NAME
 const captionCode = process.env.E2E_MANAGED_MEDIA_CAPTION_CODE
+const expectPoster = process.env.E2E_MANAGED_MEDIA_EXPECT_POSTER === 'true'
 const expiredPdf = process.env.E2E_MANAGED_MEDIA_EXPIRED_PDF_ACTIVITY
 const expiredVideo = process.env.E2E_MANAGED_MEDIA_EXPIRED_VIDEO_ACTIVITY
 
@@ -32,7 +33,14 @@ test('activates and opens a reviewed PDF through the real managed release API', 
   await course.click()
   const index = await indexResponse
   expect(index.status()).toBe(200)
-  expect(await index.json()).toMatchObject({ requires_first_use: true })
+  const lessonIndex = await index.json()
+  expect(lessonIndex).toMatchObject({ requires_first_use: true })
+  if (expectPoster) {
+    expect(captionCode).toBeTruthy()
+    expect(lessonIndex.lessons).toContainEqual(expect.objectContaining({
+      name: 'Reviewed video', format: 'video', available: true, has_poster: true,
+    }))
+  }
 
   await expect(page.getByText('Opening a lesson starts your access period.')).toBeVisible()
   await expect(page.getByRole('button', { name: /Reviewed lesson Text/ })).toBeEnabled()
@@ -80,7 +88,18 @@ test('activates and opens a reviewed PDF through the real managed release API', 
       isLearningResponse(response.url()) &&
       new URL(response.url()).pathname.endsWith(`/media/captions/${encodeURIComponent(captionCode)}`),
     )
+    const posterResponse = expectPoster ? page.waitForResponse(response =>
+      isLearningResponse(response.url()) &&
+      new URL(response.url()).pathname.endsWith('/media/poster'),
+    ) : null
     await videoLesson.click()
+    if (posterResponse) {
+      const poster = await posterResponse
+      expect(poster.status()).toBe(200)
+      expect(poster.headers()['content-type']).toBe('image/png')
+      expect(poster.headers()['cache-control']).toBe('private, no-store')
+      expect((await poster.body()).subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
+    }
     const captions = await trackResponse
     expect(captions.status()).toBe(200)
     expect(captions.headers()['content-type']).toContain('text/vtt')
@@ -92,6 +111,14 @@ test('activates and opens a reviewed PDF through the real managed release API', 
       Array.from(video.textTracks).some(track => track.mode === 'showing' && Boolean(track.cues?.length)),
     )).toBe(true)
     await expect.poll(() => player.evaluate((video: HTMLVideoElement) => video.readyState)).toBeGreaterThan(0)
+    await page.getByRole('button', { name: 'Transcript', exact: true }).click()
+    const search = page.getByRole('searchbox', { name: 'Search transcript' })
+    await expect(search).toBeVisible()
+    await search.fill('synthetic-unmatched-transcript-line')
+    await expect(page.getByText('No matching transcript lines.')).toBeVisible()
+    await search.clear()
+    const transcript = search.locator('xpath=../..')
+    await expect(transcript.getByRole('listitem').first().getByRole('button')).toBeEnabled()
     await player.evaluate(async (video: HTMLVideoElement) => {
       video.muted = true
       await video.play()
@@ -120,6 +147,7 @@ test('denies saved managed media URLs after clearing the learner session', async
     format: string
     available: boolean
     caption_codes?: string[]
+    has_poster?: boolean
   }[]
   const pdf = page.getByRole('button', { name: 'Reviewed PDF PDF', exact: true })
   await expect(pdf).toBeEnabled()
@@ -136,6 +164,10 @@ test('denies saved managed media URLs after clearing the learner session', async
     const root = index.url().replace(/\/lessons$/, '')
     const videoUrl = `${root}/activities/${encodeURIComponent(video!.activity_uuid)}/media`
     protectedUrls.push(videoUrl, `${videoUrl}/captions/${encodeURIComponent(captionCode)}`)
+    if (expectPoster) {
+      expect(video?.has_poster).toBe(true)
+      protectedUrls.push(`${videoUrl}/poster`)
+    }
   }
 
   for (const url of protectedUrls) {

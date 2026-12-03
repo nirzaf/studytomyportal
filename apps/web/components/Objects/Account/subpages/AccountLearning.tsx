@@ -15,6 +15,8 @@ import type { LessonRecommendation } from '@components/Objects/Activities/Adapti
 import { LessonTutorContent, useLessonTutor } from '@components/Objects/Activities/AI/LessonTutorPanel'
 import DocumentPdfActivity from '@components/Objects/Activities/DocumentPdf/DocumentPdf'
 import LearnHousePlayer from '@components/Objects/Activities/Video/LearnHousePlayer'
+import { playbackPreferenceKey } from '@components/Objects/Activities/Video/playbackPreferences'
+import VideoTranscript, { type TranscriptTrack } from '@components/Objects/Activities/Video/VideoTranscript'
 import {
   type LinkedAssignment,
   ManagedLinkedAssignmentPanel,
@@ -34,6 +36,7 @@ type Lesson = {
   media_type: string | null
   available: boolean
   caption_codes?: string[]
+  has_poster?: boolean
   linked_assignment_activity_uuid?: string | null
   unavailable_reason: string | null
   completion?: Completion
@@ -859,6 +862,9 @@ function LearningView({
       content = <>
         <Button variant="outline" className="min-h-11" onClick={() => act(() => showLessons(view.release))}>Back to lessons</Button>
         <ManagedReleaseMedia
+          key={mediaUrl}
+          learnerUuid={learnerUuid}
+          orgUuid={orgUuid}
           release={view.release}
           lesson={view.lesson}
           mediaUrl={mediaUrl}
@@ -1067,7 +1073,7 @@ function ReleaseStudySequence({ orgUuid, token, release, lessons, onOpen }: {
     <h2 id={heading} className="font-semibold">{t('adaptiveProgress.studySequence', 'Study sequence')}</h2>
     {reviewed.length > 0 && <div className="space-y-2 rounded-md bg-blue-50/70 p-3">
       <h3 className="text-sm font-semibold">{t('adaptiveProgress.educatorNextSteps', 'Educator next steps')}</h3>
-      <ul className="space-y-3">
+      <ol className="list-decimal space-y-3 ps-5">
         {reviewed.map(step => {
           const lesson = step.lesson && lessons.find(item => item.available && item.activity_uuid === step.lesson?.activity_uuid)
           return <li key={step.concept_uuid} className="space-y-1 text-sm">
@@ -1078,19 +1084,22 @@ function ReleaseStudySequence({ orgUuid, token, release, lessons, onOpen }: {
               {t('adaptiveProgress.openStudyStep', 'Open {{name}}', { name: lesson.name })}
             </Button>}
             {step.acknowledged ? <p role="status">{t('adaptiveProgress.studyActionDone', 'Action marked done')}</p>
-              : step.can_acknowledge && <Button type="button" variant="outline" size="sm" className="ms-2"
+              : step.can_acknowledge ? <Button type="button" variant="outline" size="sm" className="ms-2"
                 disabled={actionRequest?.status === 'saving'}
                 onClick={() => void acknowledge(step)}>
                 {actionRequest?.status === 'saving' && actionRequest.concept === step.concept_uuid
                   ? t('adaptiveProgress.savingStudyAction', 'Saving action…')
                   : t('adaptiveProgress.acknowledgeStudyAction', 'Mark action done')}
-              </Button>}
+              </Button>
+              : <p className="text-muted-foreground">
+                {t('adaptiveProgress.studyActionLessonUnavailable', 'The linked lesson is currently unavailable.')}
+              </p>}
             {actionRequest?.status === 'failed' && actionRequest.concept === step.concept_uuid && (
               <p role="alert">{t('adaptiveProgress.studyActionSaveError', 'The action could not be saved. Try again.')}</p>
             )}
           </li>
         })}
-      </ul>
+      </ol>
     </div>}
     {result.failed ? <>
       <p role="status">{t('adaptiveProgress.sequenceUnavailable', 'Your study sequence could not be loaded.')}</p>
@@ -1212,11 +1221,15 @@ function LessonCompletion({ receipt, request, onComplete, media }: {
 }
 
 function ManagedReleaseMedia({
+  learnerUuid,
+  orgUuid,
   release,
   lesson,
   mediaUrl,
   refreshSession,
 }: {
+  learnerUuid?: string
+  orgUuid: string
   release: Release
   lesson: Lesson
   mediaUrl: string
@@ -1225,8 +1238,17 @@ function ManagedReleaseMedia({
   const [retry, setRetry] = useState(0)
   const [failed, setFailed] = useState(false)
 
+  const [video, setVideo] = useState<HTMLVideoElement | null>(null)
+  const [tracks, setTracks] = useState<TranscriptTrack[] | null>(null)
+  const preferenceKey = playbackPreferenceKey({
+    learnerUuid, orgUuid, courseUuid: release.course_uuid,
+    releaseUuid: release.release_uuid, activityUuid: lesson.activity_uuid,
+  })
+
   async function retryMedia() {
     setFailed(false)
+    setTracks(null)
+    setVideo(null)
     await refreshSession?.(true).catch(() => {})
     setRetry(value => value + 1)
   }
@@ -1257,6 +1279,10 @@ function ManagedReleaseMedia({
           src={mediaUrl}
           title={lesson.name}
           crossOrigin="use-credentials"
+          playbackPreferenceKey={preferenceKey}
+          onVideoElement={setVideo}
+          onTranscriptTracks={setTracks}
+          poster={lesson.has_poster ? `${mediaUrl}/poster` : undefined}
           captions={lesson.caption_codes?.map(code => ({
             code, label: code, url: `${mediaUrl}/captions/${encodeURIComponent(code)}`,
           }))}
@@ -1264,6 +1290,7 @@ function ManagedReleaseMedia({
           onMediaError={() => setFailed(true)}
         />
       </div>}
+      {!failed && !!lesson.caption_codes?.length && <VideoTranscript key={retry} tracks={tracks} video={video} />}
       {failed && <div className="space-y-2" role="alert">
         <p>Video could not be loaded. Your access may have expired or the connection may have changed.</p>
         <Button type="button" variant="outline" className="min-h-11" onClick={() => void retryMedia()}>

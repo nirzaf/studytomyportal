@@ -3,6 +3,7 @@ import {
   getActivityHlsMasterUrl,
   getActivityHlsThumbnailsUrl,
   getActivityCaptionUrl,
+  getActivityMediaDirectory,
 } from '@services/media/media'
 
 /**
@@ -92,6 +93,22 @@ export interface ThumbnailArgs {
   orgUuid: string
   courseUuid: string
   activityUuid: string
+}
+
+export interface RenderedVideoMeta {
+  extra_metadata?: {
+    studytomy_rendered_media?: { poster_filename?: unknown } | null
+  } | null
+}
+
+export function resolveRenderedVideoPoster(
+  activity: RenderedVideoMeta,
+  ids: ThumbnailArgs
+): string | undefined {
+  const poster = activity.extra_metadata?.studytomy_rendered_media?.poster_filename
+  if (poster !== 'equivalent-fractions-thumb.png') return undefined
+  if (!ids.orgUuid || !ids.courseUuid || !ids.activityUuid) return undefined
+  return getActivityMediaDirectory(ids.orgUuid, ids.courseUuid, ids.activityUuid, poster, 'video')
 }
 
 /**

@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from src.db.courses.courses import Course
 from src.db.organizations import Organization
 from src.db.paths import Path
 from src.db.studytomy.education import StudyCourseRelease
@@ -45,6 +46,58 @@ class _PathApproval(BaseModel):
 
 
 _PATHS = TypeAdapter(Annotated[list[_PathApproval], Field(max_length=20)])
+
+
+def _approved_paths(body: StudyPolicyBody) -> list[_PathApproval]:
+    schedule = body.specified_value("release_schedule")
+    if not isinstance(schedule, dict) or "managed_learning_paths" not in schedule:
+        return []
+    paths = _PATHS.validate_python(schedule["managed_learning_paths"])
+    if len({path.path_uuid for path in paths}) != len(paths):
+        raise ValueError("Each path requires one approved course order.")
+    return paths
+
+
+def _matches_shell(path: _PathApproval, shell: Path) -> bool:
+    return (shell.name, shell.sequential, shell.electives_required) == (
+        path.title, path.sequential, path.electives_required,
+    )
+
+
+async def _private_path_shells(
+    db: AsyncSession, org_id: int, paths: list[_PathApproval],
+) -> dict[str, Path]:
+    return {row.path_uuid: row for row in (await db.exec(select(Path).where(
+        Path.org_id == org_id, Path.public.is_(False), Path.published.is_(False),
+        Path.path_uuid.in_({path.path_uuid for path in paths}),
+    ))).all()}
+
+
+async def validate_managed_path_approval(db: AsyncSession, org_id: int, body: StudyPolicyBody) -> None:
+    try:
+        paths = _approved_paths(body)
+    except ValueError as error:
+        raise studytomy_http_error(
+            422, "MANAGED_PATH_CONFIGURATION_INVALID",
+            "Learning paths need unique course entries and a valid completion goal.",
+        ) from error
+    if not paths:
+        return
+    shells = await _private_path_shells(db, org_id, paths)
+    if any(path.path_uuid not in shells or not _matches_shell(path, shells[path.path_uuid]) for path in paths):
+        raise studytomy_http_error(
+            422, "MANAGED_PATH_DRAFT_MISMATCH",
+            "Review the saved private path draft, including its title and progression rules.",
+        )
+    course_ids = {slot.course_uuid for path in paths for slot in path.courses}
+    courses = (await db.exec(select(Course.course_uuid).where(
+        Course.org_id == org_id, Course.studytomy_managed.is_(True), Course.course_uuid.in_(course_ids),
+    ))).all()
+    if set(courses) != course_ids:
+        raise studytomy_http_error(
+            422, "MANAGED_PATH_COURSE_UNAVAILABLE",
+            "Every course must be a managed course in this organization.",
+        )
 
 
 class ManagedPathSlot(BaseModel):
@@ -93,25 +146,16 @@ async def list_my_managed_paths(
 ) -> list[ManagedPathRead]:
     now = datetime.now(UTC)
     profile, progression, _ = await _authorized_learner(db, org, actor, now)
-    schedule = StudyPolicyBody.model_validate(progression.body).specified_value("release_schedule")
-    if not isinstance(schedule, dict) or "managed_learning_paths" not in schedule:
-        return []
     try:
-        approved = _PATHS.validate_python(schedule["managed_learning_paths"])
-        if len({path.path_uuid for path in approved}) != len(approved):
-            raise ValueError("Each path requires one approved course order.")
+        approved = _approved_paths(StudyPolicyBody.model_validate(progression.body))
     except ValueError as error:
         raise studytomy_http_error(409, "MANAGED_PATH_CONFIGURATION_INVALID", "Learning path settings need review.") from error
     if not approved:
         return []
-    shells = {row.path_uuid: row for row in (await db.exec(select(Path).where(
-        Path.org_id == org.id, Path.public.is_(False), Path.published.is_(False),
-        Path.path_uuid.in_({path.path_uuid for path in approved}),
-    ))).all()}
+    shells = await _private_path_shells(db, org.id, approved)
     paths = [
         path for path in approved
-        if (shell := shells.get(path.path_uuid)) is not None
-        and (shell.name, shell.sequential, shell.electives_required) == (path.title, path.sequential, path.electives_required)
+        if (shell := shells.get(path.path_uuid)) is not None and _matches_shell(path, shell)
     ]
     if not paths:
         return []

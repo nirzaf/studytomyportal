@@ -202,7 +202,16 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
         caption_source_reference = video_source_reference.rsplit("/", 1)[0] + "/captions/en.vtt"
         caption_storage_reference = f"studytomy/releases/{token}/caption.bin"
         caption_bytes = b"WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nCaption\n"
+        poster_source_reference = video_source_reference.rsplit("/", 1)[0] + "/equivalent-fractions-thumb.png"
+        poster_storage_reference = f"studytomy/releases/{token}/poster.bin"
+        poster_bytes = bytes.fromhex("89504e470d0a1a0a")
         release_media_manifest = {
+            poster_source_reference: {
+                "sha256": hashlib.sha256(poster_bytes).hexdigest(),
+                "size_bytes": len(poster_bytes),
+                "media_type": "image/png",
+                "storage_reference": poster_storage_reference,
+            },
             media_source_reference: {
                 "sha256": hashlib.sha256(release_media_bytes).hexdigest(),
                 "size_bytes": len(release_media_bytes),
@@ -253,7 +262,9 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
                     "id": 4, "activity_uuid": video_activity_uuid, "published": True,
                     "activity_type": "TYPE_VIDEO", "activity_sub_type": "SUBTYPE_VIDEO_HOSTED",
                     "name": "Reviewed video", "lock_type": "public", "content": {"filename": "video.mp4"},
-                    "extra_metadata": {"captions": {"enabled": True, "status": "ready", "languages": [
+                    "extra_metadata": {
+                        "studytomy_rendered_media": {"poster_filename": "equivalent-fractions-thumb.png"},
+                        "captions": {"enabled": True, "status": "ready", "languages": [
                         {"code": "en", "label": "English", "status": "ready"},
                     ]}},
                 },
@@ -449,7 +460,8 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
             decisions[StudyPolicyKey.D_15] = {
                 "supported_formats": {
                     "max_bytes": 128 * 1024 if correction_scenario == "stream_revocation" else 1024,
-                    "media_types": ["application/pdf", "video/mp4", "text/vtt"],
+                    "media_types": ["application/pdf", "video/mp4", "text/vtt"]
+                    + (["image/png"] if correction_scenario == "media_delivery" else []),
                 },
             }
         if price_minor > 0:
@@ -1126,6 +1138,7 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
                             "media_type": "video/mp4",
                             "available": True,
                             "caption_codes": ["en"],
+                            **({"has_poster": True} if correction_scenario == "media_delivery" else {}),
                             **({"completion": {"activity_uuid": video_activity_uuid, "activity_completed": False,
                                                "course_completed": False}}
                                if correction_scenario == "media_delivery" else {}),
@@ -1154,6 +1167,7 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
                 retained_pdf.parent.mkdir(parents=True)
                 retained_pdf.write_bytes(release_media_bytes)
                 (content_root / "orgs" / org.org_uuid / caption_storage_reference).write_bytes(caption_bytes)
+                (content_root / "orgs" / org.org_uuid / poster_storage_reference).write_bytes(poster_bytes)
                 (content_root / "orgs" / org.org_uuid / video_storage_reference).write_bytes(release_video_bytes)
                 config = SimpleNamespace(hosting_config=SimpleNamespace(
                     content_delivery=SimpleNamespace(type="filesystem"),
@@ -1191,6 +1205,8 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
                 )).status_code == 404
                 video_path = media_path.replace(media_activity_uuid, video_activity_uuid)
                 caption_path = f"{video_path}/captions/en"
+                poster_path = f"{video_path}/poster"
+                assert (await client.get(poster_path, headers=headers)).status_code == 404
                 assert (await client.get(caption_path, headers=headers)).status_code == 404
                 assert storage_reads == []
                 pdf_completion = f"{overview_path}/lessons/{media_activity_uuid}/completion"
@@ -1244,6 +1260,15 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
                     assert len(delivered) == 1
 
                 caption = await client.get(caption_path, headers=headers)
+                poster = await client.get(poster_path, headers=headers)
+                if correction_scenario == "media_delivery":
+                    assert poster.status_code == 200, poster.text
+                    assert poster.content == poster_bytes
+                    assert poster.headers["content-type"] == "image/png"
+                    assert poster.headers["cache-control"] == "private, no-store"
+                else:
+                    assert poster.status_code == 404
+                assert (await client.get(poster_path, headers=finance_headers)).status_code == 404
                 if correction_scenario == "media_delivery":
                     assert (await client.post(video_completion, headers=headers)).status_code == 404
                 video = await client.get(video_path, headers={**headers, "Range": "bytes=1-4"})

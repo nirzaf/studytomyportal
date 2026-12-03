@@ -1893,6 +1893,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/studytomy/orgs/{org_uuid}/learning/courses/{course_uuid}/releases/{release_uuid}/activities/{activity_uuid}/media/poster": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Managed Activity Poster */
+        get: operations["get_managed_activity_poster_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__activities__activity_uuid__media_poster_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/studytomy/orgs/{org_uuid}/collections/{customer_ref}/manual-attempts/{attempt_reference}": {
         parameters: {
             query?: never;
@@ -2331,6 +2348,23 @@ export interface paths {
         put?: never;
         /** Download or render an equivalent-fractions animation project for a private draft */
         post: operations["download_equivalent_fractions_project_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__lessons__lesson_uuid__media_templates_equivalent_fractions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studytomy/orgs/{org_uuid}/courses/{course_uuid}/lessons/{lesson_uuid}/media-templates/equivalent-fractions/attach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a hosted video draft in the same chapter from a rendered template */
+        post: operations["attach_equivalent_fractions_video_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__lessons__lesson_uuid__media_templates_equivalent_fractions_attach_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -17938,6 +17972,24 @@ export interface components {
             /** Selected */
             selected: number;
         };
+        /** FractionVideoAttachment */
+        FractionVideoAttachment: {
+            /** Numerator */
+            numerator: number;
+            /** Denominator */
+            denominator: number;
+            /** Scale */
+            scale: number;
+            /** Expected Current Version */
+            expected_current_version: number;
+            /** Title */
+            title: string;
+            /**
+             * Narrate
+             * @default false
+             */
+            narrate?: boolean;
+        };
         /** FullCourseRead */
         FullCourseRead: {
             /** Name */
@@ -19139,6 +19191,17 @@ export interface components {
             } | null;
             rubric?: components["schemas"]["LearnerRubricRead"] | null;
         };
+        /** ManagedAttemptResult */
+        ManagedAttemptResult: {
+            /** Attempt Number */
+            attempt_number: number;
+            /** Score Points */
+            score_points: number;
+            /** Maximum Points */
+            maximum_points: number;
+            /** Corrected By Review */
+            corrected_by_review: boolean;
+        };
         /** ManagedCertificateChange */
         ManagedCertificateChange: {
             /**
@@ -19289,6 +19352,11 @@ export interface components {
             /** Available */
             available: boolean;
             completion?: components["schemas"]["ManagedCompletionReceipt"] | null;
+            /**
+             * Has Poster
+             * @default false
+             */
+            has_poster?: boolean;
             /** Caption Codes */
             caption_codes?: string[];
             /** Linked Assignment Activity Uuid */
@@ -19340,6 +19408,8 @@ export interface components {
             overall_feedback?: string | null;
             /** Attempt Number */
             attempt_number?: number | null;
+            /** Previous Results */
+            previous_results?: components["schemas"]["ManagedAttemptResult"][];
             /**
              * Past Due
              * @default false
@@ -22133,6 +22203,13 @@ export interface components {
             message_uuid?: string | null;
             /** Tz */
             tz?: string | null;
+        };
+        /** RenderedVideoDraft */
+        RenderedVideoDraft: {
+            /** Activity Uuid */
+            activity_uuid: string;
+            /** Title */
+            title: string;
         };
         /** ReportApproval */
         ReportApproval: {
@@ -30401,6 +30478,38 @@ export interface operations {
             };
         };
     };
+    get_managed_activity_poster_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__activities__activity_uuid__media_poster_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_uuid: string;
+                course_uuid: string;
+                release_uuid: string;
+                activity_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_manual_attempt_api_v1_studytomy_orgs__org_uuid__collections__customer_ref__manual_attempts__attempt_reference__get: {
         parameters: {
             query?: never;
@@ -31367,6 +31476,45 @@ export interface operations {
                 };
                 content: {
                     "application/zip": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    attach_equivalent_fractions_video_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__lessons__lesson_uuid__media_templates_equivalent_fractions_attach_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                org_uuid: string;
+                course_uuid: string;
+                lesson_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FractionVideoAttachment"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RenderedVideoDraft"];
                 };
             };
             /** @description Validation Error */

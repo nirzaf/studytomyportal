@@ -24,6 +24,16 @@ test('shared browser playback state belongs to the learner, activity and file', 
   expect(playbackPreferenceKey({ ...scope, learnerUuid: '' })).toBeNull()
 })
 
+test('managed video playback belongs to one learner and one immutable release', () => {
+  const { filename, ...identity } = scope
+  const key = playbackPreferenceKey({ ...identity, releaseUuid: 'release_first' })
+  expect(key).not.toBe(playbackPreferenceKey({ ...identity, filename: 'release_first' }))
+  expect(key).not.toBe(playbackPreferenceKey({ ...identity, releaseUuid: 'release_second' }))
+  expect(key).not.toBe(playbackPreferenceKey({ ...identity, learnerUuid: 'user_two', releaseUuid: 'release_first' }))
+  expect(playbackPreferenceKey({ ...identity, filename })).toBe(playbackPreferenceKey(scope))
+  expect(playbackPreferenceKey({ ...identity, releaseUuid: '' })).toBeNull()
+})
+
 test('citation and fallback positions take precedence while stale resumes are clamped to trim', () => {
   const options = { startTime: 20, endTime: 100, duration: 120, savedPosition: 43 }
   expect(resolvePlaybackStart(options)).toBe(43)

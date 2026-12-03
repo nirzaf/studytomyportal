@@ -99,9 +99,10 @@ def ready_caption_path(captions: Any, filename: Any, language: str) -> str | Non
 
 
 def invalidate_replaced_video_captions(metadata: Any) -> dict | None:
-    """Keep the author's caption preferences while withholding old tracks."""
+    """Keep caption preferences and discard tracks and provenance tied to the previous file."""
     if not isinstance(metadata, dict):
         return metadata
+    metadata = {key: value for key, value in metadata.items() if key != "studytomy_rendered_media"}
     captions = metadata.get("captions")
     if not isinstance(captions, dict):
         return metadata

@@ -103,6 +103,32 @@ def test_learner_benchmark_uses_first_five_authorized_citations_without_generati
     assert report["cases"][0]["returned_pages"] == 5
 
 
+def test_learner_benchmark_rejects_out_of_scope_results_even_after_rank_five():
+    version = "syllabus_version_11111111-1111-1111-1111-111111111111"
+    other = "syllabus_version_22222222-2222-2222-2222-222222222222"
+    case = _case("scope", "conceptual", [{"version_uuid": version, "pdf_page": 1}]) | {
+        "selected_curriculum_uuid": "curriculum_synthetic", "source_version_uuid": version,
+    }
+
+    def search(_request):
+        return httpx.Response(200, json={
+            "status": "sources_found", "selected_curriculum_uuid": "curriculum_synthetic", "answer_blocks": [],
+            "sources": [
+                {"version_uuid": version, "page": number} for number in range(1, 6)
+            ] + [{"version_uuid": other, "page": 1}],
+        })
+
+    with httpx.Client(base_url="http://127.0.0.1:1234", transport=httpx.MockTransport(search)) as client:
+        with pytest.raises(ValueError, match="returned an out-of-scope source version"):
+            evaluate_package_retrieval(client, "org_synthetic", _benchmark(case), as_learner=True)
+        with pytest.raises(ValueError, match="labels evidence outside its requested source version"):
+            evaluate_package_retrieval(
+                client, "org_synthetic",
+                _benchmark(case | {"relevant": [{"version_uuid": other, "pdf_page": 1}]}),
+                as_learner=True,
+            )
+
+
 def test_generated_benchmark_collects_citation_evidence_and_counts_unavailability_separately():
     version = "syllabus_version_11111111-1111-1111-1111-111111111111"
     scope = {"selected_curriculum_uuid": "curriculum_synthetic", "source_version_uuid": version}
@@ -153,5 +179,17 @@ def test_generated_benchmark_collects_citation_evidence_and_counts_unavailabilit
     assert score["expected_empty_cases_with_answer"] == 0
     assert score["answerable_cases_abstained"] == 0
     assert score["unavailable_cases"] == 1
+    assert score["by_category"]["visual"]["correct_and_supported_rate"] == 1.0
+    assert score["by_category"]["visual"]["claim_support_rate"] == 1.0
+    negative_score = score["by_category"]["missing_or_wrong_scope"]
+    assert negative_score["expected_empty_cases"] == 1
+    assert negative_score["unavailable_cases"] == 1
+    assert negative_score["claim_support_rate"] is None
+    assert text not in json.dumps(score)
+    previous_review_digest = score["review_sha256"]
     review["cases"][0]["claims"][0]["educator_support"] = "unsupported"
-    assert score_answer_review(json.dumps(review).encode())["correct_and_supported_rate"] == 0
+    reviewed_again = score_answer_review(json.dumps(review).encode())
+    assert reviewed_again["correct_and_supported_rate"] == 0
+    assert reviewed_again["by_category"]["visual"]["claim_support_rate"] == 0
+    assert reviewed_again["benchmark_sha256"] == score["benchmark_sha256"]
+    assert reviewed_again["review_sha256"] != previous_review_digest

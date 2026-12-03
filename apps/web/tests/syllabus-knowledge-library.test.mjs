@@ -168,3 +168,59 @@ test('source search submits trimmed text, pages through matches, and clears the 
     await dom.happyDOM.close()
   }
 })
+
+test('educator can request a retained crop separately from the original page', async () => {
+  const dom = new Window({ url: 'http://localhost/' })
+  const globals = { window: dom, document: dom.document, HTMLFormElement: dom.HTMLFormElement, IS_REACT_ACT_ENVIRONMENT: true }
+  const previous = Object.fromEntries(Object.keys(globals).map(key => [key, globalThis[key]]))
+  Object.assign(globalThis, globals)
+  const { createRoot } = await import('react-dom/client')
+  const container = dom.document.body.appendChild(dom.document.createElement('div'))
+  const root = createRoot(container)
+  const source = {
+    source_uuid: 'source_fixture', version_uuid: 'version_fixture', title: 'Synthetic mathematics',
+    version_number: 1, jurisdiction: 'Sri Lanka', grade: 'Grade 8', subject: 'Mathematics',
+    source_type: 'textbook', publisher: 'Synthetic publisher', language: 'en',
+    syllabus_edition: 'Fixture', effective_cohort: 'Fixture', rights_status: 'unverified',
+    page_count: 1, ingestion_status: 'ready', review_status: 'pending_review',
+    content_sha256: 'a'.repeat(64), package_fingerprint: 'b'.repeat(64),
+  }
+  const requests = []
+  const fetch = spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+    if (url.endsWith('/syllabus-library/access')) return Response.json({ can_view: true })
+    if (url.includes('/syllabus-sources?')) return Response.json({ sources: [source], next_offset: null })
+    if (url.includes('/review-pages?')) return Response.json({
+      version_uuid: source.version_uuid, package_fingerprint: source.package_fingerprint,
+      total_pages: 1, pages_needing_review: 0, unresolved_issues: 0, next_offset: null,
+      pages: [{
+        page: 1, status: 'native_text', text: 'Review the triangle.', issues: [],
+        original_figure_id: 'page-0001', figure_ids: ['page-0001', 'triangle-0001'],
+      }],
+    })
+    if (url.includes('/figures/')) {
+      requests.push({ url, auth: new Headers(init.headers).get('Authorization') })
+      return new Response('fixture image', { headers: { 'Content-Type': 'image/jpeg' } })
+    }
+    return Response.json([])
+  })
+  const button = label => [...container.querySelectorAll('button')].find(item => item.textContent.trim() === label)
+  try {
+    await act(async () => root.render(createElement(SessionContext.Provider, { value: session },
+      createElement(OrgContext.Provider, { value: orgContext }, createElement(SyllabusLibraryManager)),
+    )))
+    await act(async () => button('Inspect pages').click())
+    expect(container.textContent).toContain('1 retained figure')
+    expect(requests).toHaveLength(0)
+    container.querySelector('details').open = true
+    await act(async () => button('Inspect figure 1').click())
+    expect(requests).toHaveLength(1)
+    expect(requests[0].url).toEndWith('/syllabus-sources/version_fixture/figures/triangle-0001')
+    expect(requests[0].auth).toBe('Bearer synthetic-session-token')
+    expect(container.querySelector('img[alt="Figure 1 from PDF page 1"]')).toBeTruthy()
+  } finally {
+    await act(async () => root.unmount())
+    fetch.mockRestore()
+    Object.assign(globalThis, previous)
+    await dom.happyDOM.close()
+  }
+})

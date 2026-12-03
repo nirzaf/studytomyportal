@@ -1220,6 +1220,10 @@ async def approve_policy_version(
         now,
     )
     await _validate_syllabus_policy_review(db_session, organization, policy_key, body)
+    if policy_key == StudyPolicyKey.D_09:
+        from src.services.studytomy.learning_paths import validate_managed_path_approval
+
+        await validate_managed_path_approval(db_session, organization.id, body)
 
     existing_approval_result = await db_session.execute(
         select(StudyPolicyApproval.responsibility).where(

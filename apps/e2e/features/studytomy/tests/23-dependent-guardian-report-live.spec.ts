@@ -107,6 +107,7 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
   const observation = 'Independent responses: 1 correct, 1 incorrect'
   const commentary = 'Synthetic teacher note for the review workspace.'
   const nextStep = 'Draw two equivalent fractions and compare their shaded areas.'
+  const prerequisiteStep = 'Review how to divide a whole into equal parts.'
 
   async function open(role: Role) {
     const context = await session(browser, role, blockedHosts)
@@ -202,6 +203,11 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
       ]) },
     })
 
+    const prerequisite = report.summary.concepts.find(
+      (item: { concept_uuid: string }) => item.concept_uuid !== data.conceptUuid,
+    )
+    expect(prerequisite?.concept_uuid).toBeTruthy()
+
     const reporter = await open('reporter')
     const reporterPage = await reporter.newPage()
     const configResponse = reporterPage.waitForResponse(response =>
@@ -263,6 +269,11 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
     const target = await lessonSelect.getByRole('option').filter({ hasText: data.practiceLesson }).getAttribute('value')
     expect(target).toBeTruthy()
     await lessonSelect.selectOption(target!)
+    await panel.getByRole('button', { name: 'Add next step', exact: true }).click()
+    await panel.getByRole('combobox', { name: /^Concept\b/ }).nth(1).selectOption(prerequisite.concept_uuid)
+    await action.nth(1).fill(prerequisiteStep)
+    await panel.getByRole('button', { name: 'Move step 2 earlier' }).click()
+    await expect(action.first()).toHaveValue(prerequisiteStep)
     await panel.getByRole('button', { name: 'Approve reviewed version' }).click()
     await expect(panel.getByRole('alert')).toHaveText('Save your commentary and next steps before approving this version.')
     await panel.getByRole('button', { name: 'Save report draft' }).click()
@@ -297,7 +308,7 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
     expect(release.status()).toBe(200)
     const receipt = await release.json()
     expect(receipt).toMatchObject({ status: 'published', recipient_count: 1 })
-    await expect(panel.getByText('Awaiting learner acknowledgement', { exact: true })).toBeVisible()
+    await expect(panel.getByText('Awaiting learner acknowledgement', { exact: true })).toHaveCount(2)
     const actionPath = `${adaptive}/me/study-sequence/actions/${data.conceptUuid}/completion`
     const actionCommand = {
       course_uuid: data.courseUuid, course_release_uuid: data.releaseUuid,
@@ -316,11 +327,13 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
     await learnerPage.goto('/account/learning')
     await learnerPage.getByRole('button', { name: data.courseName, exact: true }).click()
     const reviewed = sequence.getByRole('heading', { name: 'Educator next steps' }).locator('..')
-    await expect(reviewed.getByText(nextStep, { exact: true })).toBeVisible()
+    await expect(reviewed.getByRole('listitem').first().getByText(prerequisiteStep, { exact: true })).toBeVisible()
+    const appliedStep = reviewed.getByRole('listitem').nth(1)
+    await expect(appliedStep.getByText(nextStep, { exact: true })).toBeVisible()
     await reviewed.getByRole('button', { name: `Open ${data.practiceLesson}` }).click()
     await expect(learnerPage.getByRole('heading', { name: data.practiceLesson, exact: true })).toBeVisible()
     await learnerPage.getByRole('button', { name: 'Back to lessons' }).click()
-    const actionButton = reviewed.getByRole('button', { name: 'Mark action done' })
+    const actionButton = appliedStep.getByRole('button', { name: 'Mark action done' })
     await expect(actionButton).toBeEnabled()
     const dispatched = learnerPage.waitForRequest(request => request.url() === actionPath && request.method() === 'POST')
     const acknowledged = learnerPage.waitForResponse(response => response.url() === actionPath
@@ -364,6 +377,7 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
     await expect(guardianPage.getByText(observation)).toBeVisible()
     await expect(guardianPage.getByText(commentary)).toHaveCount(0)
     await expect(guardianPage.getByText(nextStep, { exact: true })).toHaveCount(0)
+    await expect(guardianPage.getByText(prerequisiteStep, { exact: true })).toHaveCount(0)
     await expect(guardianPage.getByText('Learner marked done', { exact: true })).toHaveCount(0)
     await expect(guardianPage.getByRole('link', { name: /Open reviewed lesson/ })).toHaveCount(0)
     await learnerPage.goto('/account/reports')

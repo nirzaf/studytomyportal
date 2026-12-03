@@ -69,10 +69,12 @@ from src.services.studytomy.prerequisites import (
 )
 from src.services.studytomy.releases import (
     _MAX_RELEASE_CAPTION_BYTES,
+    _MAX_RELEASE_POSTER_BYTES,
     _NATIVE_ACTIVITY_MEDIA,
     _RELEASE_MEDIA_TYPES,
     _ready_caption_codes,
     _release_caption_path,
+    _release_poster_filename,
 )
 from src.services.studytomy.syllabus_library import (
     LearnerSyllabusCitation,
@@ -89,6 +91,7 @@ _RELEASE_MEDIA_FILENAME = {
     "video/mp4": "lesson.mp4",
     "video/webm": "lesson.webm",
     "text/vtt": "captions.vtt",
+    "image/png": "poster.png",
 }
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
@@ -151,6 +154,13 @@ class ManagedExamTiming(BaseModel):
     expires_at: datetime | None = None
 
 
+class ManagedAttemptResult(BaseModel):
+    attempt_number: int
+    score_points: int
+    maximum_points: int
+    corrected_by_review: bool
+
+
 class ManagedLinkedAssignment(ManagedReleaseOverview):
     activity_uuid: str
     assignment_uuid: str
@@ -167,6 +177,7 @@ class ManagedLinkedAssignment(ManagedReleaseOverview):
     max_grade: int = 0
     overall_feedback: str | None = None
     attempt_number: int | None = None
+    previous_results: list[ManagedAttemptResult] = Field(default_factory=list, exclude_if=lambda rows: not rows)
     past_due: bool = False
     can_submit: bool = False
     can_retry: bool = False
@@ -256,6 +267,7 @@ class ManagedLessonSummary(BaseModel):
     media_type: str | None
     available: bool
     completion: ManagedCompletionReceipt | None = Field(default=None, exclude_if=lambda value: value is None)
+    has_poster: bool = Field(default=False, exclude_if=lambda available: not available)
     caption_codes: list[str] = Field(default_factory=list, exclude_if=lambda codes: not codes)
     linked_assignment_activity_uuid: str | None = Field(default=None, exclude_if=lambda value: value is None)
     unavailable_reason: Literal[
@@ -779,6 +791,7 @@ def _project_media_activity(
     activity_uuid: str,
     *,
     caption_code: str | None = None,
+    poster: bool = False,
     assessed_pass_verified: bool = False,
 ) -> tuple[str, dict, str]:
     snapshot = release.snapshot
@@ -884,6 +897,12 @@ def _project_media_activity(
             raise _unavailable()
         source_reference = f"courses/{release.course_uuid}/activities/{activity_uuid}/video/{caption_path}"
         media_type = "text/vtt"
+    elif poster:
+        filename = _release_poster_filename(activity)
+        if subtype != "SUBTYPE_VIDEO_HOSTED" or not filename:
+            raise _unavailable()
+        source_reference = f"courses/{release.course_uuid}/activities/{activity_uuid}/video/{filename}"
+        media_type = "image/png"
     media = release.media_manifest.get(source_reference)
     if (
         not isinstance(media, dict)
@@ -892,6 +911,7 @@ def _project_media_activity(
         or type(media.get("size_bytes")) is not int
         or media["size_bytes"] < 1
         or (caption_code is not None and media["size_bytes"] > _MAX_RELEASE_CAPTION_BYTES)
+        or (poster and media["size_bytes"] > _MAX_RELEASE_POSTER_BYTES)
     ):
         raise _unavailable()
     storage_reference = media.get("storage_reference")
@@ -1003,6 +1023,27 @@ def _approved_caption_codes(
     return approved
 
 
+def _approved_video_poster(
+    release: StudyCourseRelease,
+    progression: StudyPolicyVersion,
+    policy: StudyPolicyVersion | None,
+    activity_uuid: str,
+    *,
+    assessed_pass_verified: bool,
+) -> tuple[str, dict, str] | None:
+    try:
+        projection = _project_media_activity(
+            release, progression, activity_uuid, poster=True, assessed_pass_verified=assessed_pass_verified,
+        )
+    except HTTPException as error:
+        if error.status_code != 404:
+            raise
+        return None
+    _, media, media_type = projection
+    available, _ = _managed_media_availability(policy, media_type, media["size_bytes"])
+    return projection if available else None
+
+
 def _project_authorized_media(
     release: StudyCourseRelease,
     progression: StudyPolicyVersion,
@@ -1010,6 +1051,7 @@ def _project_authorized_media(
     activity_uuid: str,
     caption_code: str | None,
     *,
+    poster: bool = False,
     assessed_pass_verified: bool = False,
 ) -> tuple[str, dict, str]:
     source, media, media_type = _project_media_activity(
@@ -1022,6 +1064,13 @@ def _project_authorized_media(
         if media_type.startswith("video/") else []
     )
     _validate_media_delivery_policy(policy, media_type, media["size_bytes"], has_captions=bool(codes))
+    if poster:
+        approved_poster = _approved_video_poster(
+            release, progression, policy, activity_uuid, assessed_pass_verified=assessed_pass_verified,
+        )
+        if approved_poster is None:
+            raise _unavailable()
+        return approved_poster
     if caption_code is None:
         return source, media, media_type
     if caption_code not in codes:
@@ -1088,6 +1137,7 @@ async def read_managed_activity_media(
     range_header: str | None = None,
     start_first_use: bool = False,
     caption_code: str | None = None,
+    poster: bool = False,
 ) -> ManagedActivityMedia:
     bind = db.bind
     stream_engine = bind.engine if isinstance(bind, AsyncConnection) else bind
@@ -1111,7 +1161,7 @@ async def read_managed_activity_media(
         course_uuid=course_uuid,
         release_id=release.id,
         now=datetime.now(UTC),
-        include_unstarted=caption_code is None,
+        include_unstarted=caption_code is None and not poster,
     )
     if not candidates:
         raise _unavailable()
@@ -1122,7 +1172,7 @@ async def read_managed_activity_media(
         db, release, progression, actor.id, activity_uuid, lock_result=True,
     )
     source_reference, media, media_type = _project_authorized_media(
-        release, progression, policy, activity_uuid, caption_code,
+        release, progression, policy, activity_uuid, caption_code, poster=poster,
         assessed_pass_verified=assessed_pass_verified,
     )
     start, end, status_code = _parse_media_range(range_header, media["size_bytes"])
@@ -1166,7 +1216,7 @@ async def read_managed_activity_media(
             db, current_release, current_progression, actor.id, activity_uuid, lock_result=True,
         )
         current_source_reference, current_media, current_media_type = _project_authorized_media(
-            current_release, current_progression, current_policy, activity_uuid, caption_code,
+            current_release, current_progression, current_policy, activity_uuid, caption_code, poster=poster,
             assessed_pass_verified=current_pass_verified,
         )
         if (
@@ -1184,13 +1234,13 @@ async def read_managed_activity_media(
             course_uuid=course_uuid,
             release_id=release_id,
             now=now,
-            claim_first_use=start_first_use and caption_code is None,
+            claim_first_use=start_first_use and caption_code is None and not poster,
         )
         if not grants:
             raise _unavailable()
         await _retain_allocation_delivery(db, org, actor, grants, now)
         _, required_media = _completion_requirements(current_progression, course_uuid)
-        if caption_code is None and activity_uuid in required_media:
+        if caption_code is None and not poster and activity_uuid in required_media:
             key = _media_completion_access_key(current_release, profile_id, activity_uuid, current_policy.id)
             if not await db.scalar(select(StudyBusinessEvent.id).where(
                 StudyBusinessEvent.org_id == org_id, StudyBusinessEvent.dedupe_key == key,
@@ -1234,7 +1284,7 @@ async def read_managed_activity_media(
             )
             current_source, current_media, current_type = _project_authorized_media(
                 authority.release, authority.progression_policy, current_policy,
-                activity_uuid, caption_code, assessed_pass_verified=pass_verified,
+                activity_uuid, caption_code, poster=poster, assessed_pass_verified=pass_verified,
             )
             if (current_source, current_media, current_type) != (
                 source_reference, media_snapshot, media_type,
@@ -1761,6 +1811,9 @@ async def list_managed_text_lessons(
             available=available,
             completion=completions.get(activity_uuid) if available and activity_uuid in required_media else None,
             caption_codes=caption_codes if available else [],
+            has_poster=available and media_format == "video" and _approved_video_poster(
+                release, policy, media_policy, activity_uuid, assessed_pass_verified=assessed_pass_verified,
+            ) is not None,
             unavailable_reason=unavailable_reason,
         ))
     goals = []
@@ -2184,7 +2237,11 @@ async def _project_managed_linked_assignment(
     from src.db.courses.assignments import Assignment, AssignmentTaskSubmission
     from src.services.studytomy.assessment_reviews import resolve_assessment_retry_grant
     from src.services.studytomy.grading import (
-        APPEAL_CORRECTION_REASON, assessment_score_before_correction, latest_assessment_result,
+        APPEAL_CORRECTION_REASON,
+        approved_assessment_archive_retention,
+        assessment_score_before_correction,
+        latest_assessment_result,
+        recent_managed_attempt_results,
     )
 
     visible_user_sub, release_conflict_uuid, _ = await _managed_submission_context(
@@ -2276,6 +2333,13 @@ async def _project_managed_linked_assignment(
             elif allow_retries and not scheduled_past_due:
                 current_attempt = int(visible_user_sub.attempt_number or 1)
                 can_retry = (max_retries == 0) or (current_attempt < max_retries)
+    if can_retry:
+        try:
+            await approved_assessment_archive_retention(db, org)
+        except HTTPException as error:
+            if error.status_code != 409:
+                raise
+            can_retry = False
 
     task_summaries: list[ManagedAssignmentTaskSummary] = []
     rubrics = await rubrics_for_release(db, release) if exam_open and asg_row.get("auto_grading") is False else {}
@@ -2338,6 +2402,10 @@ async def _project_managed_linked_assignment(
         max_grade=max_grade,
         overall_feedback=visible_user_sub.overall_feedback if is_graded else None,
         attempt_number=visible_user_sub.attempt_number if visible_user_sub is not None else None,
+        previous_results=[
+            ManagedAttemptResult.model_validate(result)
+            for result in await recent_managed_attempt_results(db, visible_user_sub, release)
+        ] if visible_user_sub is not None else [],
         past_due=past_due,
         can_submit=can_submit,
         can_retry=can_retry,

@@ -1040,3 +1040,17 @@ The first browser script waited for a second page-review request by checking a b
 An independently reviewed synthetic managed lesson exposed a permitted page from a separate reviewed syllabus package. After guardian consent, the learner requested a further explanation. The deterministic provider fixture supplied the exact quote from physical PDF page 201. Chromium opened that image beside the quote through the authenticated course release, lesson and mapping route. A fresh browser restored the same response and image action without charging another turn. After the reviewer revoked the mapping, the page route returned HTTP 404 and the retained response was withheld. A separate authority check denied session recovery after consent withdrawal.
 
 The first browser login failed while the development login route was compiling. The successful retry warmed the route before starting the browser. Verification used an isolated synthetic PostgreSQL 19 database, local source assets and provider fixtures.
+
+## Managed learning path approval and progression (4 December 2026)
+
+The API at `cc87861b0` and the production web build passed a synthetic PostgreSQL and Chromium journey. A scoped education owner attempted to approve a D-09 draft with a path title that differed from its saved private draft. The request returned `MANAGED_PATH_DRAFT_MISMATCH`. The owner then approved the matching configuration, and a distinct educator published its required and elective courses. The learner completed the required course, unlocked the elective, and completed the path. The resulting progress matched both retained course completion records. An unverified family requester could not read the learner path.
+
+## Managed assessment attempt history (4 December 2026)
+
+The current release reads up to ten prior rounds from immutable assessment result and contract records. Each result must match the learner, organization, retained release identifier and snapshot digest. The view shows score and maximum, with an indicator for corrections, while a new draft remains ungraded. It does not project archived learner responses or audit records.
+
+A disposable PostgreSQL regression exercised concurrent hand-in, grading, a fresh retry and the historical score. It matched the prior final grade and suppressed history when the release digest differed. The test uses synthetic instructor permission stubs for the grading commands. Frontend rendering, production web build and SDK schema generation check passed.
+
+A subsequent Chromium rehearsal used the actual teacher grading and independent moderator routes. The learner saw the corrected 6/8 result, started an authorized retry, then reopened the assignment to find a blank second draft and the retained corrected score for attempt one. The configured synthetic D-13 archive retention period was required. The regression also verified that a graded assessment without an approved archive period keeps its score visible and withholds the retry action.
+
+The corrected full API run on the earlier `48c7d2bcb` checkpoint finished with 11,042 passed, 31 skipped and 209 warnings. The default approved laboratory origin was used. Changes after that checkpoint have separate focused and browser evidence.

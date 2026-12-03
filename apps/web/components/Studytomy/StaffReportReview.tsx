@@ -435,6 +435,18 @@ function ReportEditor({ report, busy, save, approve, showError, lessonOptions, s
     setRows(values => values.map(row => row.id === id ? { ...row, ...change } : row))
   }
 
+  function moveStep(id: number, direction: -1 | 1) {
+    setRows(values => {
+      const index = values.findIndex(row => row.id === id)
+      const destination = index + direction
+      if (index < 0 || destination < 0 || destination >= values.length) return values
+      const ordered = [...values]
+      ordered[index] = values[destination]
+      ordered[destination] = values[index]
+      return ordered
+    })
+  }
+
   function commentary(form: HTMLFormElement) {
     return String(new FormData(form).get('commentary') ?? '').trim() || null
   }
@@ -469,7 +481,7 @@ function ReportEditor({ report, busy, save, approve, showError, lessonOptions, s
           })}
         </ul>
       </section>}
-      {rows.map(row => {
+      {rows.map((row, index) => {
         const options = lessonOptions.filter(option => option.concept_uuid === row.concept_uuid)
         return <div key={row.id} className="space-y-2 rounded-md border p-3">
         <label className="grid gap-1">Concept
@@ -499,9 +511,21 @@ function ReportEditor({ report, busy, save, approve, showError, lessonOptions, s
             </option>)}
           </select>
         </label>}
-        <Button type="button" variant="outline" onClick={() => setRows(values => values.filter(value => value.id !== row.id))}>
-          Remove next step
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" disabled={index === 0}
+            aria-label={t('adaptive.staffReport.moveStepEarlierAt', 'Move step {{step}} earlier', { step: index + 1 })}
+            onClick={() => moveStep(row.id, -1)}>
+            {t('adaptive.staffReport.moveStepEarlier', 'Move earlier')}
+          </Button>
+          <Button type="button" variant="outline" disabled={index === rows.length - 1}
+            aria-label={t('adaptive.staffReport.moveStepLaterAt', 'Move step {{step}} later', { step: index + 1 })}
+            onClick={() => moveStep(row.id, 1)}>
+            {t('adaptive.staffReport.moveStepLater', 'Move later')}
+          </Button>
+          <Button type="button" variant="outline" onClick={() => setRows(values => values.filter(value => value.id !== row.id))}>
+            Remove next step
+          </Button>
+        </div>
       </div>})}
       <Button type="button" variant="outline" disabled={rows.length >= maxSteps}
         onClick={() => addStep()}>Add next step</Button>

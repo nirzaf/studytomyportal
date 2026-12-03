@@ -274,6 +274,7 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
   const lastPlaybackWrite = useRef(0)
   const [loadedCaptions, setLoadedCaptions] = useState<LoadedCaption[]>([])
 
+  const waitingForCaptions = Boolean(onCaptionsUnavailable && !loadedCaptions.length)
   const playingHls = isHls && !fellBack
   const canFallBack = isHls && !!fallbackSrc && !fellBack
 
@@ -432,7 +433,7 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
       window.removeEventListener('pagehide', flush)
       flush()
     }
-  }, [playbackPreferenceKey, persistPlayback, playingHls])
+  }, [playbackPreferenceKey, persistPlayback, playingHls, waitingForCaptions])
 
   const initializePlayback = React.useCallback((el: HTMLVideoElement) => {
     if (metaLoadedRef.current) return
@@ -543,7 +544,7 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
   useEffect(() => {
     onVideoElement?.(mediaRef.current)
     return () => onVideoElement?.(null)
-  }, [onVideoElement, playingHls])
+  }, [onVideoElement, playingHls, waitingForCaptions])
 
   useEffect(() => {
     const video = mediaRef.current
@@ -557,7 +558,7 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
     return () => el.remove()
   }, [thumbnailsVttUrl, playingHls])
 
-  if (onCaptionsUnavailable && !loadedCaptions.length) {
+  if (waitingForCaptions) {
     return <p role="status" className="p-4 text-white">Loading captions…</p>
   }
 

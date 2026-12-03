@@ -1123,12 +1123,33 @@ async def test_managed_submission_negative_boundaries_and_retries(db, org, admin
             _mock_request(teacher.id), learner.id, assignment.assignment_uuid, teacher, db,
         )
 
+    retention_policy = seeded["policies"][StudyPolicyKey.D_13]
+    approved_body = retention_policy.body
+    retention_policy.body = deepcopy(approved_body)
+    retention_policy.body["decision_items"]["retention"]["value"].pop("managed_assessment_archive_days")
+    await db.commit()
+    blocked_retry = await read_managed_linked_assignment(
+        db, org, learner, course.course_uuid, release.uuid, asg_act.activity_uuid,
+    )
+    assert not blocked_retry.can_retry and blocked_retry.grade is not None
+    with pytest.raises(HTTPException, match="archive retention period is not approved"):
+        await retry_managed_linked_assignment(db, org, learner, course.course_uuid, release.uuid, asg_act.activity_uuid)
+    retention_policy.body = approved_body
+    await db.commit()
+
     retried = await retry_managed_linked_assignment(
         db, org, learner, course.course_uuid, release.uuid, asg_act.activity_uuid
     )
     assert retried.submission_status == "PENDING"
     assert retried.attempt_number == 2
     assert retried.tasks[0].submitted_answer is None
+    (historical,) = retried.previous_results
+    assert historical.attempt_number == 1
+    assert historical.score_points >= 6 and historical.maximum_points == retried.max_grade
+    reloaded = await read_managed_linked_assignment(
+        db, org, learner, course.course_uuid, release.uuid, asg_act.activity_uuid,
+    )
+    assert reloaded.previous_results == retried.previous_results
     archives = (await db.execute(select(StudyAssessmentResponseArchive))).scalars().all()
     assert len(archives) == 1
 
@@ -1223,7 +1244,9 @@ async def test_postgres_concurrent_managed_submissions(postgres_session_factory)
             UserOrganization(user_id=regular_user.id, org_id=org.id, role_id=role.id, creation_date="2026-01-01", update_date="2026-01-01"),
         ])
         await db.flush()
-        seeded = await _seed_pilot_environment(db, org, admin_user, regular_user, tag=tag)
+        seeded = await _seed_pilot_environment(
+            db, org, admin_user, regular_user, tag=tag, allow_retries=True, max_retries=2,
+        )
         course_uuid = seeded["course"].course_uuid
         release_uuid = seeded["release"].uuid
         asg_activity_uuid = seeded["asg_act"].activity_uuid
@@ -1274,4 +1297,46 @@ async def test_postgres_concurrent_managed_submissions(postgres_session_factory)
         ).scalars().all()
         assert len(rows) == 1
         assert rows[0].submission_status == AssignmentUserSubmissionStatus.SUBMITTED
+
+        from src.services.studytomy.grading import recent_managed_attempt_results
+
+        teacher = _to_public_user(admin_user)
+        assignment = await verify_db.get(Assignment, assignment_id)
+        file_result = (await verify_db.execute(
+            select(AssignmentTaskSubmission).join(AssignmentTask).where(
+                AssignmentTask.assignment_task_uuid == task_file_uuid,
+                AssignmentTaskSubmission.user_id == learner.id,
+            )
+        )).scalar_one()
+        with patch("src.services.courses.activities.assignments.authorize_assignment_access", new_callable=AsyncMock), \
+             patch("src.services.courses.activities.assignments.check_resource_access", new_callable=AsyncMock), \
+             patch("src.services.courses.activities.assignments._is_assignment_instructor", new_callable=AsyncMock, return_value=True), \
+             patch("src.services.courses.activities.assignments.authorization_verify_based_on_roles", new_callable=AsyncMock, return_value=True):
+            await handle_assignment_task_submission(
+                _mock_request(teacher.id), task_file_uuid,
+                AssignmentTaskSubmissionUpdate(
+                    assignment_task_submission_uuid=file_result.assignment_task_submission_uuid,
+                    grade=6,
+                    manually_graded=True,
+                ),
+                teacher, verify_db,
+            )
+            await grade_assignment_submission(
+                _mock_request(teacher.id), learner.id, assignment.assignment_uuid, teacher, verify_db,
+            )
+
+        active_org = await verify_db.get(Organization, org.id)
+        graded = await read_managed_linked_assignment(
+            verify_db, active_org, learner, course_uuid, release_uuid, asg_activity_uuid,
+        )
+        retried = await retry_managed_linked_assignment(
+            verify_db, active_org, learner, course_uuid, release_uuid, asg_activity_uuid,
+        )
+        (history,) = retried.previous_results
+        assert history.attempt_number == 1
+        assert history.score_points == graded.grade and history.maximum_points == graded.max_grade
+        assert retried.grade is None and retried.attempt_number == 2
+        release = await verify_db.scalar(select(StudyCourseRelease).where(StudyCourseRelease.uuid == release_uuid))
+        wrong_release = release.model_copy(update={"snapshot_sha256": "f" * 64})
+        assert await recent_managed_attempt_results(verify_db, rows[0], wrong_release) == []
 
