@@ -454,13 +454,16 @@ def _release_caption_path(activity: dict, code: str) -> str | None:
 def _ready_caption_codes(activity: dict) -> list[str]:
     metadata = activity.get("extra_metadata")
     captions = metadata.get("captions") if isinstance(metadata, dict) else None
-    if (
-        not isinstance(captions, dict)
-        or captions.get("enabled") is not True
-        or captions.get("status") not in ("ready", "partial")
-    ):
+    if not isinstance(captions, dict) or captions.get("enabled") is not True:
         return []
     languages = captions.get("languages")
+    if captions.get("status") not in ("ready", "partial"):
+        # Authored tracks have independent storage and readiness. A background
+        # generation failure must only withhold that job's own tracks.
+        languages = [
+            track for track in languages
+            if isinstance(track, dict) and track.get("source") == "upload"
+        ] if isinstance(languages, list) else []
     if not isinstance(languages, list) or len(languages) > MAX_CAPTION_LANGUAGES:
         raise _release_media_unsupported()
     codes = []

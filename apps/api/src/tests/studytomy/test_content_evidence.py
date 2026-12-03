@@ -376,8 +376,9 @@ async def test_course_snapshot_freezes_reviewed_dates_and_keeps_future_revision_
     assert binding["effective_until"] == valid.effective_until
 
 
+@pytest.mark.parametrize("uploaded", [False, True], ids=["legacy-caption", "teacher-upload"])
 async def test_private_course_evidence_is_scoped_replayable_and_revision_bound(
-    db, org, course, chapter, activity, admin_user, regular_user, monkeypatch, tmp_path,
+    db, org, course, chapter, activity, admin_user, regular_user, monkeypatch, tmp_path, uploaded,
 ):
     await _grant_role_capabilities(db, org.id, admin_user.id, content_release_review=True)
     app = FastAPI()
@@ -488,11 +489,18 @@ async def test_private_course_evidence_is_scoped_replayable_and_revision_bound(
         activity.activity_type = ActivityTypeEnum.TYPE_VIDEO
         activity.activity_sub_type = ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED
         activity.content = {"filename": "lesson.mp4"}
-        activity.extra_metadata = {"captions": {"enabled": True, "status": "ready", "languages": [
-            {"code": "en", "label": "English", "status": "ready"},
-        ]}}
+        track = {"code": "en", "label": "English", "status": "ready"}
+        track_path = "captions/en.vtt"
+        if uploaded:
+            generation = "a" * 32
+            track.update(source="upload", storage_generation=generation, storage_filename="lesson.mp4")
+            track_path = f"captions/{generation}/en.vtt"
+        activity.extra_metadata = {"captions": {
+            "enabled": True, "status": "failed" if uploaded else "ready",
+            "languages": [track, *([{"code": "fr", "status": "failed"}] if uploaded else [])],
+        }}
         video_ref = f"courses/{course_uuid}/activities/{activity.activity_uuid}/video/lesson.mp4"
-        caption_ref = video_ref.rsplit("/", 1)[0] + "/captions/en.vtt"
+        caption_ref = f"{video_ref.rsplit('/', 1)[0]}/{track_path}"
         video = content_root / "orgs" / org_uuid / video_ref
         captions = content_root / "orgs" / org_uuid / caption_ref
         video_bytes = b"synthetic video"
