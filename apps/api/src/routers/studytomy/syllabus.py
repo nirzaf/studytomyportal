@@ -120,16 +120,9 @@ async def api_upload_syllabus_source(
     receipt = await upload_syllabus_source(
         db, org, actor, file, _form_metadata(metadata), release_read_transactions=True,
     )
-    try:
-        await db.commit()
-    except Exception:
-        await db.rollback()
-        if not receipt.duplicate:
-            from src.services.courses.transfer.storage_utils import delete_storage_file
-            import asyncio
-
-            await asyncio.to_thread(delete_storage_file, f"content/orgs/{org.org_uuid}/studytomy/syllabus-library/{receipt.source_uuid}/{receipt.version_uuid}.pdf")
-        raise
+    # A commit error can mean the server committed but the client lost its
+    # acknowledgment. Preserve the private blob so a committed version stays readable.
+    await db.commit()
     response.headers.update(PRIVATE_HEADERS)
     return receipt
 

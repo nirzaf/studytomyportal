@@ -1065,13 +1065,14 @@ async def test_uploaded_syllabus_requires_review_and_revocation_removes_learner_
 
 
 @pytest.mark.studytomy_postgres
-@pytest.mark.parametrize("access_revoked", [False, True])
+@pytest.mark.parametrize("failure_stage", [None, "before_storage", "after_storage", "storage_failure"])
 async def test_upload_releases_connection_and_rechecks_authorization(
-    postgres_session_factory, postgres_test_rows, monkeypatch, access_revoked,
+    postgres_session_factory, postgres_test_rows, monkeypatch, failure_stage,
 ):
     pool = postgres_session_factory.kw["bind"].pool
     original_extract = library._extract_pdf
     writes = []
+    deleted = []
 
     def extract(file):
         assert pool.checkedout() == 0
@@ -1084,7 +1085,8 @@ async def test_upload_releases_connection_and_rechecks_authorization(
     async def authorize(db, org, actor):
         # Check out a connection, as production authorization does.
         await db.execute(select(Organization.id).where(Organization.id == org.id))
-        if access_revoked and permission.await_count == 3:
+        revocation_check = {"before_storage": 3, "after_storage": 4}.get(failure_stage)
+        if permission.await_count == revocation_check:
             raise HTTPException(403, "Synthetic revoked upload authority")
 
     permission = AsyncMock(side_effect=authorize)
@@ -1093,8 +1095,16 @@ async def test_upload_releases_connection_and_rechecks_authorization(
     monkeypatch.setattr(library, "generate_embeddings", embeddings)
     monkeypatch.setattr(library, "embedding_provenance", lambda: ("e" * 64, {"dimensions": 768}))
     def write_file(reference, data):
+        assert pool.checkedout() == 0
         writes.append(reference)
+        return failure_stage != "storage_failure"
+
+    def delete_file(reference):
+        assert pool.checkedout() == 0
+        deleted.append(reference)
         return True
+
+    monkeypatch.setattr(library, "delete_storage_file", delete_file)
 
     monkeypatch.setattr(library, "write_file_content", write_file)
 
@@ -1113,14 +1123,79 @@ async def test_upload_releases_connection_and_rechecks_authorization(
             ),
             release_read_transactions=True,
         )
-        if access_revoked:
+        if failure_stage:
             with pytest.raises(HTTPException) as failure:
                 await operation
-            assert failure.value.status_code == 403
-            assert writes == []
+            assert failure.value.status_code == (503 if failure_stage == "storage_failure" else 403)
+            assert len(writes) == (0 if failure_stage == "before_storage" else 1)
+            assert deleted == writes
         else:
             result = await operation
             assert result.ingestion_status == "ready" and result.review_status == "pending_review"
             assert len(writes) == 1
-        assert permission.await_count == 3
+            assert deleted == []
+        assert permission.await_count == (4 if failure_stage in (None, "after_storage") else 3)
         await db.rollback()
+
+
+@pytest.mark.studytomy_postgres
+async def test_simultaneous_uploads_remove_only_the_duplicate_blob(
+    postgres_session_factory, postgres_test_rows, monkeypatch,
+):
+    from threading import Barrier
+
+    storage_barrier = Barrier(2, timeout=10)
+    stored = set()
+    removed = []
+    def write_file(reference, _data):
+        storage_barrier.wait()
+        stored.add(reference)
+        return True
+
+    def delete_file(reference):
+        removed.append(reference)
+        return True
+
+    monkeypatch.setattr(library, "require_source_manager", AsyncMock())
+    audit = AsyncMock()
+    monkeypatch.setattr(library, "append_business_event", audit)
+    monkeypatch.setattr(library, "write_file_content", write_file)
+    monkeypatch.setattr(library, "delete_storage_file", delete_file)
+    monkeypatch.setattr(library, "_embedding_batch", AsyncMock(return_value=("e" * 64, [[1.0] + [0.0] * 767])))
+    org_id = postgres_test_rows.org_id
+    pdf = make_pdf(["A synthetic simultaneous upload."])
+    command = library.SyllabusSourceUpload(
+        title="Synthetic source", jurisdiction="Sri Lanka", grade="Grade 12",
+        subject="Chemistry", language="en", syllabus_edition="2017",
+        effective_cohort="2026", publisher="Synthetic fixture", source_type="syllabus",
+        source_revision="parallel-upload-test",
+    )
+
+    async def upload():
+        async with postgres_session_factory() as db:
+            org = await db.get(Organization, org_id)
+            actor = PublicUser.model_validate(await db.get(User, postgres_test_rows.user_id), from_attributes=True)
+            receipt = await library.upload_syllabus_source(
+                db, org, actor, UploadFile(BytesIO(pdf), filename="synthetic.pdf"), command,
+                release_read_transactions=True,
+            )
+            await db.commit()
+            return receipt
+
+    try:
+        first, second = await asyncio.gather(upload(), upload())
+        audit.assert_awaited_once()
+        assert first.version_uuid == second.version_uuid
+        assert sorted([first.duplicate, second.duplicate]) == [False, True]
+        async with postgres_session_factory() as db:
+            winner = (await db.execute(select(StudySyllabusSourceVersion).where(
+                StudySyllabusSourceVersion.org_id == org_id,
+            ))).scalar_one()
+            assert len(stored) == 2
+            assert len(removed) == 1
+            assert stored.difference(removed) == {winner.storage_reference}
+    finally:
+        async with postgres_session_factory() as db, db.begin():
+            await db.execute(delete(StudySyllabusChunk).where(StudySyllabusChunk.org_id == org_id))
+            await db.execute(delete(StudySyllabusSourceVersion).where(StudySyllabusSourceVersion.org_id == org_id))
+            await db.execute(delete(StudySyllabusSource).where(StudySyllabusSource.org_id == org_id))

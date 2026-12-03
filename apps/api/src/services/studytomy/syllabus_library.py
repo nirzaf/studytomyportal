@@ -591,6 +591,16 @@ async def _end_syllabus_read(db: AsyncSession, operation: str) -> None:
     await db.commit()
 
 
+async def _write_syllabus_pdf(reference: str, data: bytes) -> bool:
+    worker = asyncio.create_task(asyncio.to_thread(write_file_content, reference, data))
+    try:
+        return await asyncio.shield(worker)
+    except asyncio.CancelledError:
+        # The synchronous write can outlive cancellation. Let it settle before cleanup.
+        await asyncio.gather(worker, return_exceptions=True)
+        raise
+
+
 async def upload_syllabus_source(
     db: AsyncSession,
     org: Organization,
@@ -624,14 +634,16 @@ async def upload_syllabus_source(
     embedding_space = ""
     vectors: list[list[float]] = []
     reuse = None
-    if chunks and command.source_uuid:
+    source_id = None
+    if command.source_uuid:
         source_id = (await db.execute(select(StudySyllabusSource.id).where(
             StudySyllabusSource.org_id == org.id,
             StudySyllabusSource.source_uuid == command.source_uuid,
         ))).scalar_one_or_none()
         if source_id is None:
             raise HTTPException(404, "Syllabus source not found in this organization.")
-        reuse = await _reusable_syllabus_vectors(db, org_id=org.id, source_id=source_id, chunks=chunks)
+        if chunks:
+            reuse = await _reusable_syllabus_vectors(db, org_id=org.id, source_id=source_id, chunks=chunks)
     if chunks:
         if release_read_transactions:
             await _end_syllabus_read(db, "Syllabus upload")
@@ -640,46 +652,60 @@ async def upload_syllabus_source(
         except Exception:
             error_code, error_message = "embedding_failed", _INDEX_FAILURE
 
-    await lock_organization(db, org.id)
-    if release_read_transactions:
-        await require_source_manager(db, org, actor)
-    # Recheck under the organization lock so parallel identical uploads resolve
-    # to one immutable version and do not race the per-org digest constraint.
-    existing = (await db.execute(
-        select(StudySyllabusSource, StudySyllabusSourceVersion)
-        .join(StudySyllabusSourceVersion, StudySyllabusSourceVersion.source_id == StudySyllabusSource.id)
-        .where(StudySyllabusSourceVersion.org_id == org.id, StudySyllabusSourceVersion.content_sha256 == digest)
-    )).one_or_none()
-    if existing is not None:
-        return _read_version(*existing, duplicate=True)
-
-    source = None
-    if command.source_uuid:
-        source = (await db.execute(select(StudySyllabusSource).where(
-            StudySyllabusSource.org_id == org.id,
-            StudySyllabusSource.source_uuid == command.source_uuid,
-        ).with_for_update())).scalar_one_or_none()
-        if source is None:
-            raise HTTPException(404, "Syllabus source not found in this organization.")
-    else:
-        source = StudySyllabusSource(org_id=org.id, title=command.title, created_by_user_id=actor.id)
-        db.add(source)
-        await db.flush()
-
-    next_version = (await db.execute(
-        select(func.coalesce(func.max(StudySyllabusSourceVersion.version_number), 0) + 1)
-        .where(StudySyllabusSourceVersion.source_id == source.id)
-    )).scalar_one()
+    source_uuid = command.source_uuid or f"syllabus_{uuid4()}"
     version_uuid = f"syllabus_version_{uuid4()}"
     storage_reference = (
         f"content/orgs/{org.org_uuid}/studytomy/syllabus-library/"
-        f"{source.source_uuid}/{version_uuid}.pdf"
+        f"{source_uuid}/{version_uuid}.pdf"
     )
-    stored = await asyncio.to_thread(write_file_content, storage_reference, data)
-    if not stored:
-        raise HTTPException(503, "The private document store could not save this PDF.")
-
+    storage_attempted = False
+    retained = False
     try:
+        if release_read_transactions:
+            await require_source_manager(db, org, actor)
+            await _end_syllabus_read(db, "Syllabus upload")
+            storage_attempted = True
+            if not await _write_syllabus_pdf(storage_reference, data):
+                raise HTTPException(503, "The private document store could not save this PDF.")
+
+        await lock_organization(db, org.id)
+        if release_read_transactions:
+            await require_source_manager(db, org, actor)
+        # Recheck under the organization lock so parallel identical uploads resolve
+        # to one immutable version and do not race the per-org digest constraint.
+        existing = (await db.execute(
+            select(StudySyllabusSource, StudySyllabusSourceVersion)
+            .join(StudySyllabusSourceVersion, StudySyllabusSourceVersion.source_id == StudySyllabusSource.id)
+            .where(StudySyllabusSourceVersion.org_id == org.id, StudySyllabusSourceVersion.content_sha256 == digest)
+        )).one_or_none()
+        if existing is not None:
+            return _read_version(*existing, duplicate=True)
+
+        source = None
+        if command.source_uuid:
+            source = (await db.execute(select(StudySyllabusSource).where(
+                StudySyllabusSource.org_id == org.id,
+                StudySyllabusSource.source_uuid == command.source_uuid,
+            ).with_for_update())).scalar_one_or_none()
+            if source is None:
+                raise HTTPException(404, "Syllabus source not found in this organization.")
+        else:
+            source = StudySyllabusSource(
+                org_id=org.id, source_uuid=source_uuid, title=command.title, created_by_user_id=actor.id,
+            )
+            db.add(source)
+            await db.flush()
+
+        next_version = (await db.execute(
+            select(func.coalesce(func.max(StudySyllabusSourceVersion.version_number), 0) + 1)
+            .where(StudySyllabusSourceVersion.source_id == source.id)
+        )).scalar_one()
+
+        if not release_read_transactions:
+            storage_attempted = True
+            if not await _write_syllabus_pdf(storage_reference, data):
+                raise HTTPException(503, "The private document store could not save this PDF.")
+
         now = datetime.now(UTC)
         version = StudySyllabusSourceVersion(
             org_id=org.id,
@@ -742,10 +768,18 @@ async def upload_syllabus_source(
             after_state={"evidence_sha256": digest, "status": version.ingestion_status},
         )
         await db.flush()
-        return _read_version(source, version)
-    except Exception:
-        await asyncio.to_thread(delete_storage_file, storage_reference)
-        raise
+        receipt = _read_version(source, version)
+        retained = True
+        return receipt
+    finally:
+        if storage_attempted and not retained:
+            if release_read_transactions:
+                await db.rollback()
+            try:
+                if not await asyncio.to_thread(delete_storage_file, storage_reference):
+                    logger.warning("Could not remove an unused syllabus upload")
+            except Exception:
+                logger.warning("Could not remove an unused syllabus upload")
 
 
 async def read_source_pages(

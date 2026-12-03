@@ -609,3 +609,34 @@ async def test_embedding_batch_reuses_current_space_and_deduplicates_new_text(mo
     space, result = await library._embedding_batch(chunks, reuse=("space", {"unchanged": existing}))
     provider.assert_awaited_once_with(["new"])
     assert space == "space" and result == [existing, new, new]
+
+
+async def test_cancelled_pdf_write_settles_before_storage_cleanup(monkeypatch):
+    import asyncio
+    from threading import Event
+
+    from src.services.studytomy import syllabus_library as library
+
+    loop = asyncio.get_running_loop()
+    started = asyncio.Event()
+    finish = Event()
+    written = Event()
+
+    def write_file(_reference, _data):
+        loop.call_soon_threadsafe(started.set)
+        assert finish.wait(timeout=5)
+        written.set()
+        return True
+
+    monkeypatch.setattr(library, "write_file_content", write_file)
+    task = asyncio.create_task(library._write_syllabus_pdf("private-test.pdf", b"synthetic"))
+    try:
+        await asyncio.wait_for(started.wait(), timeout=5)
+        task.cancel()
+        await asyncio.sleep(0)
+        assert not task.done()
+    finally:
+        finish.set()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+    assert written.is_set()
