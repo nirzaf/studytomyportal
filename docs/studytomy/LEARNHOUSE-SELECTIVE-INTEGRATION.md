@@ -495,3 +495,7 @@ The full API run started during assignment refinement before the request-cache b
 ### Assignment quiz browser acceptance
 
 Chromium exercised the production build from `816da7779` at a 390 × 844 viewport with a synthetic instructor who owned the course. The fixture used a saved legacy quiz with zero options. After dismissing the normal onboarding dialog, Enter and Space activated Add Answer, the control disabled at five options, and the real task-save request returned HTTP 200. Reloading the assignment restored all five answer texts and the one marked correct answer from PostgreSQL. The instructor remained denied access to organisation user and invitation listings. The browser harness used loopback services and a disposable PostgreSQL database.
+
+### Assignment draft history browser acceptance
+
+Chromium verified the current-course assignment history and task insertion on the `816da7779` production build with an authenticated synthetic instructor. The instructor owned two courses and had saved generation records in both. The History tab sent the current course UUID to the real FastAPI history endpoint, which returned only that course's draft from PostgreSQL. Opening the draft left the assignment unchanged. The instructor explicitly added the reviewed task, the real create-task request returned HTTP 200, and the task survived reload alongside the original task. The browser used loopback services and seeded results, so the run made no external model request.
