@@ -129,7 +129,8 @@ test.describe('Managed Virtual Lab Live E2E (non-mocked PG/FastAPI/Next.js/Stati
     const assessmentUrl = `${API_URL}/studytomy/orgs/${sc.orgUuid}/learning/courses/${sc.courseUuid}/releases/${sc.releaseUuid}/assignments/${sc.assessmentActivityUuid}`
     const assessments = page.getByRole('region', { name: 'Assessments' })
     await expect(assessments.getByRole('button', { name: `Open ${sc.assessmentTitle}` })).toBeVisible()
-    await expect(assessments.getByRole('button')).toHaveCount(1)
+    await expect(assessments.getByRole('list').getByRole('button')).toHaveCount(1)
+    await expect(assessments.getByRole('button', { name: 'Refresh assessment status', exact: true })).toBeVisible()
     const earlyRead = await page.request.get(assessmentUrl, {
       headers: { Authorization: `Bearer ${learnerToken}` },
     })
