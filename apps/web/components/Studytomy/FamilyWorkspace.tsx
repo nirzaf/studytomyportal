@@ -41,6 +41,7 @@ const STATUS_LABELS: Record<StudyFamilyReviewQueueItem['status'], string> = {
   pending: 'Pending review',
   accepted: 'Current authority',
   denied: 'Declined',
+  withdrawn: 'Withdrawn',
   restricted: 'Restricted',
   disputed: 'Disputed',
   revoked: 'Revoked',

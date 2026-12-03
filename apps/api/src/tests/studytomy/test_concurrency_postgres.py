@@ -12,7 +12,7 @@ from textwrap import dedent
 
 import pytest
 from fastapi import HTTPException
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.exc import DBAPIError
 
 from src.db.studytomy.commerce import StudyOffer, StudyOfferVersion
@@ -36,6 +36,7 @@ from src.services.studytomy.outbox import (
     enqueue_delivery,
     release_delivery_lease,
 )
+from src.services.studytomy.policies import lock_organization
 from src.services.studytomy.worker import (
     DeliveryAuthorization,
     ProviderOutcomeUnknown,
@@ -371,6 +372,29 @@ async def test_only_one_request_can_take_over_an_expired_idempotency_lease(
     assert len(successes) == 1
     assert len(conflicts) == 1
     assert conflicts[0].status_code == 409
+
+
+@pytest.mark.studytomy_postgres
+async def test_governance_lock_serializes_writers_without_blocking_org_references(postgres_test_rows):
+    rows = postgres_test_rows
+    async with rows.session_factory() as governance, rows.session_factory() as practice:
+        await lock_organization(governance, rows.org_id)
+        await practice.execute(text("SET LOCAL lock_timeout = '1s'"))
+        assert await claim_idempotency(
+            practice,
+            org_id=rows.org_id,
+            actor_user_id=rows.user_id,
+            operation="start_lesson_learning_surface",
+            idempotency_key="practice-lock-check",
+            request_payload={"mode": "practice"},
+        ) is None
+        await practice.rollback()
+
+        await practice.execute(text("SET LOCAL lock_timeout = '1s'"))
+        with pytest.raises(DBAPIError) as serialized:
+            await lock_organization(practice, rows.org_id)
+        assert serialized.value.orig.sqlstate == "55P03"
+        await practice.rollback()
 
 
 @pytest.mark.studytomy_postgres

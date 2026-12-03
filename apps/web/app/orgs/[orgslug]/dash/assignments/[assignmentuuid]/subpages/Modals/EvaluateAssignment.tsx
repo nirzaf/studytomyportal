@@ -1,6 +1,7 @@
 import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope';
 import AssessmentIntegrityReview from '@components/Studytomy/AssessmentIntegrityReview';
 import AssessmentModeration from '@components/Studytomy/AssessmentModeration';
+import AssessmentRubrics from '@components/Studytomy/AssessmentRubrics';
 import { useAssignments } from '@components/Contexts/Assignments/AssignmentContext';
 import { BookOpenCheck, Check, ClipboardCheck, Download, Info, MessageSquare, RotateCcw, UserCheck, X } from 'lucide-react';
 import Link from 'next/link';
@@ -174,6 +175,10 @@ function EvaluateAssignment({
 
     async function gradeAssignment() {
         const res = await putFinalGrade(user_id, assignmentUuid, access_token, feedback ?? null);
+        if (res.data?.finalized === false) {
+            toast.error(res.data.message || t('common.something_went_wrong'))
+            return
+        }
         if (res.success) {
             setGradePreview(res.data);
             toast.success(res.data.message)
@@ -195,8 +200,8 @@ function EvaluateAssignment({
 
     async function finalizeAndComplete() {
         const gradeRes = await putFinalGrade(user_id, assignmentUuid, access_token, feedback ?? null);
-        if (!gradeRes.success) {
-            toast.error(gradeRes.data?.detail || t('common.something_went_wrong'))
+        if (!gradeRes.success || gradeRes.data?.finalized === false) {
+            toast.error(gradeRes.data?.detail || gradeRes.data?.message || t('common.something_went_wrong'))
             return
         }
         setGradePreview(gradeRes.data);
@@ -313,9 +318,18 @@ function EvaluateAssignment({
                             void queryClient.invalidateQueries({ queryKey: queryKeys.assignments.submission(id) })
                             void queryClient.invalidateQueries({ queryKey: queryKeys.assignments.allSubmissions(id) })
                             void queryClient.invalidateQueries({ queryKey: queryKeys.assignments.analytics(id) })
+                            void refreshGradePreview()
                         }}
                         openAttempt={['PENDING', 'NOT_SUBMITTED'].includes(submission.submission_status)}
                     />
+                    {!isUngraded && <AssessmentRubrics
+                        orgUuid={org.org_uuid}
+                        token={access_token}
+                        courseUuid={assignments.course_object.course_uuid}
+                        assignmentUuid={assignmentUuid}
+                        submissionUuid={submission.assignmentusersubmission_uuid}
+                        onMarked={() => { void refreshGradePreview() }}
+                    />}
                     </React.Fragment>
                 )}
 

@@ -9,6 +9,7 @@ from pydantic import ValidationError
 
 from src.services.ai.learning_practice import PracticePermission, ReviewedFractionExample, ReviewedTopicCheck, _PracticeReview
 from src.services.courses.activities.activities import keep_server_owned_metadata
+from src.services.studytomy import adaptive_configuration as configuration
 from src.services.studytomy import topic_check as check
 
 RELEASE_UUID = f"course_release_{uuid4()}"
@@ -211,6 +212,60 @@ async def test_durable_episode_resume_replay_and_revocation(postgres_test_rows, 
             await db.execute(delete(StudyLearningAction).where(StudyLearningAction.surface_uuid.in_(own_surfaces)))
             await db.execute(delete(StudyLearningSurface).where(StudyLearningSurface.org_id == rows.org_id))
             await db.execute(delete(StudyPolicyVersion).where(StudyPolicyVersion.id == policy_id))
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "managed, enabled, scoped, can_update, pdf_available, allowed",
+    [
+        (True, True, True, True, True, True),
+        (True, True, True, True, False, False),
+        (True, True, False, True, True, False),
+        (True, True, True, False, True, False),
+        (True, False, True, True, True, False),
+        (False, True, True, True, True, False),
+    ],
+)
+async def test_staff_moderation_scopes_mastery_and_the_managed_topic_timeline(
+    monkeypatch, managed, enabled, scoped, can_update, pdf_available, allowed,
+):
+    course = SimpleNamespace(id=3, course_uuid="course_exact", studytomy_managed=managed)
+    can_view_mastery = enabled and scoped and can_update
+    queries = [SimpleNamespace(scalar_one_or_none=lambda: course)]
+    if can_view_mastery:
+        if managed:
+            queries.append(SimpleNamespace(scalar_one_or_none=lambda: 19 if pdf_available else None))
+        queries.append(SimpleNamespace(scalars=lambda: SimpleNamespace(all=lambda: [])))
+    db = SimpleNamespace(execute=AsyncMock(side_effect=queries))
+    org, actor = SimpleNamespace(id=1), SimpleNamespace(id=2, user_uuid="user_staff")
+    denied = AsyncMock(side_effect=HTTPException(404))
+    monkeypatch.setattr(configuration, "authorize_adaptive_course_editor", denied)
+    monkeypatch.setattr(configuration, "authorize_studytomy_staff_action", denied)
+    permission = AsyncMock(side_effect=lambda _db, _actor, _org, capability, **_scope: SimpleNamespace(
+        allowed=scoped and capability == configuration.StudytomyCapabilityName.ASSESSMENT_MODERATION,
+    ))
+    monkeypatch.setattr(configuration, "adaptive_enabled", AsyncMock(return_value=enabled))
+    monkeypatch.setattr(configuration, "evaluate_studytomy_staff_access", permission)
+    monkeypatch.setattr(configuration, "check_resource_access", AsyncMock(
+        return_value=SimpleNamespace(allowed=can_update),
+    ))
+    monkeypatch.setattr(configuration, "verify_org_admin", AsyncMock())
+
+    if not can_view_mastery:
+        with pytest.raises(HTTPException) as unavailable:
+            await configuration.get_adaptive_configuration(None, db, org, actor, "course_exact")
+        assert unavailable.value.status_code == 404
+        return
+
+    result = await configuration.get_adaptive_configuration(None, db, org, actor, "course_exact")
+    assert result.can_view_topic_timeline is allowed
+    assert result.can_view_staff_mastery and not result.can_author and not result.can_review
+    assert not (result.curricula or result.concepts or result.items or result.diagnostics or result.activities)
+    permission.assert_any_await(
+        db, actor, org, configuration.StudytomyCapabilityName.ASSESSMENT_MODERATION,
+        target_scope_kind="course", target_resource_uuid="course_exact",
+    )
+    assert db.execute.await_count == len(queries)
 
 
 @pytest.mark.asyncio

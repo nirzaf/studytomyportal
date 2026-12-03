@@ -921,6 +921,30 @@ async def _validate_syllabus_policy_review(
             raise HTTPException(422, "Syllabus exploration needs complete exact exploration settings and distinct source versions.") from error
         if exploration is not None:
             await _validate_exploration_binding(db_session, organization.id, exploration)
+        materials = body.specified_value("materials")
+        guidance = materials.get("adaptive_guidance") if isinstance(materials, dict) else None
+        if not isinstance(guidance, dict) or "syllabus_source_version_uuids" not in guidance:
+            return
+        from src.services.studytomy.adaptive_guidance import GuidanceProviderMaterials
+
+        try:
+            rules = GuidanceProviderMaterials.model_validate(guidance)
+        except ValidationError as error:
+            raise HTTPException(422, "Guidance materials need exact syllabus source version identifiers.") from error
+        versions = rules.syllabus_source_version_uuids
+        if not versions:
+            return
+        if not rules.allow_topic_depth or len(set(versions)) != len(versions):
+            raise HTTPException(422, "Syllabus guidance requires topic depth and distinct source versions.")
+        found = (await db_session.execute(
+            select(StudySyllabusSourceVersion.version_uuid).where(
+                StudySyllabusSourceVersion.org_id == organization.id,
+                StudySyllabusSourceVersion.version_uuid.in_(versions),
+                StudySyllabusSourceVersion.package_fingerprint.is_not(None),
+            )
+        )).scalars().all()
+        if set(found) != set(versions):
+            raise HTTPException(422, "One or more guidance source versions are unavailable in this organization.")
 
 
 async def propose_policy_version(
@@ -1403,36 +1427,46 @@ async def supersede_policy_version(
     return await get_policy_version_read(db_session, organization, policy)
 
 
-async def list_policy_versions(
+async def active_policy_responsibilities(
     db_session: AsyncSession,
     organization: Organization,
     actor_user_id: int,
+) -> list[StudyOwnerFunction]:
+    now = datetime.now(timezone.utc)
+    owners = (await db_session.execute(
+        select(StudyOwnerAssignment).where(
+            StudyOwnerAssignment.org_id == organization.id,
+            StudyOwnerAssignment.user_id == actor_user_id,
+            StudyOwnerAssignment.scope_kind == "organization",
+            StudyOwnerAssignment.scope_uuid == organization.org_uuid,
+            StudyOwnerAssignment.status == StudyOwnerStatus.ACTIVE.value,
+        )
+    )).scalars().all()
+    active = {
+        owner.responsibility for owner in owners
+        if _as_utc(owner.effective_from) <= now
+        and (owner.effective_to is None or _as_utc(owner.effective_to) > now)
+    }
+    known = set().union(*POLICY_REQUIRED_RESPONSIBILITIES.values())
+    return sorted(role for role in known if role.value in active)
+
+
+async def list_policy_versions(
+    db_session: AsyncSession,
+    organization: Organization,
+    *,
     include_all: bool,
+    responsibilities: list[StudyOwnerFunction],
     limit: int = 25,
 ) -> list[StudyPolicyVersionRead]:
     statement = select(StudyPolicyVersion).where(
         StudyPolicyVersion.org_id == organization.id
     )
     if not include_all:
-        now = datetime.now(timezone.utc)
-        owner_result = await db_session.execute(
-            select(StudyOwnerAssignment).where(
-                StudyOwnerAssignment.org_id == organization.id,
-                StudyOwnerAssignment.user_id == actor_user_id,
-                StudyOwnerAssignment.scope_uuid == organization.org_uuid,
-                StudyOwnerAssignment.status == StudyOwnerStatus.ACTIVE.value,
-            )
-        )
-        responsibilities = {
-            assignment.responsibility
-            for assignment in owner_result.scalars().all()
-            if _as_utc(assignment.effective_from) <= now
-            and (assignment.effective_to is None or _as_utc(assignment.effective_to) > now)
-        }
         permitted_keys = [
             policy_key.value
             for policy_key, required in POLICY_REQUIRED_RESPONSIBILITIES.items()
-            if any(responsibility.value in responsibilities for responsibility in required)
+            if required.intersection(responsibilities)
         ]
         if not permitted_keys:
             raise HTTPException(

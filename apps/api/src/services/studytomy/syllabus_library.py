@@ -683,6 +683,7 @@ async def _plain_pdf_source(db: AsyncSession, org_id: int, source_uuid: str, *, 
 async def list_source_versions(
     db: AsyncSession, org: Organization, actor: PublicUser, *,
     limit: int = 100, offset: int = 0, flagged_packages_only: bool = False, pending_packages_only: bool = False,
+    search: str = "",
 ) -> SyllabusSourceList:
     await require_source_manager(db, org, actor, mode="view")
     page_size = min(max(limit, 1), 100)
@@ -693,6 +694,14 @@ async def list_source_versions(
         .join(version, version.source_id == StudySyllabusSource.id)
         .where(StudySyllabusSource.org_id == org.id, version.org_id == org.id)
     )
+    if term := search.strip():
+        pattern = _literal_like_pattern(term)
+        query = query.where(or_(
+            version.title.ilike(pattern, escape="\\"),
+            version.subject.ilike(pattern, escape="\\"),
+            version.grade.ilike(pattern, escape="\\"),
+            version.original_filename.ilike(pattern, escape="\\"),
+        ))
     if pending_packages_only or flagged_packages_only:
         query = query.where(
             version.package_fingerprint.is_not(None),
@@ -1039,7 +1048,6 @@ async def retry_syllabus_index(
         embedding_space == current_space for _page, _index, _digest, embedding_space, _vector in old_chunks
     ):
         raise HTTPException(409, "This source already has a complete index for the current embedding model.")
-
     reuse = await _reusable_syllabus_vectors(
         db, org_id=org.id, source_id=source_id, current_version_id=version_id, chunks=chunks,
     )

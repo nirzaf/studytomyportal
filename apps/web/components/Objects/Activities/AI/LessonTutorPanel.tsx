@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import useSWR from 'swr'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { Button } from '@components/ui/button'
+import SyllabusFigurePreview from '@components/Studytomy/SyllabusFigurePreview'
 import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope'
 import { AdaptiveRequestError, adaptiveRequest, type AdaptiveRequest } from '@services/studytomy/adaptive'
 
@@ -15,8 +16,8 @@ type Options = {
   reason: 'assessment_in_progress' | 'guidance_unavailable' | null
   practice_attempt_uuid: string | null
   remaining_turns?: number | null
-  resume_session_uuid?: string
   assistance_status?: 'available' | 'reviewed_only' | 'unavailable' | 'exhausted' | null
+  resume_session_uuid?: string
 }
 type Session = { uuid: string; activity_uuid: string; version: number; closed_at: string | null }
 type Operation = { operation_uuid: string; expected_version: number; action: Action }
@@ -25,6 +26,7 @@ const feedbackIssues = ['inaccurate', 'unclear', 'unsafe'] as const
 type FeedbackIssue = typeof feedbackIssues[number]
 type FeedbackReceipt = { turn_uuid: string; issue_code: FeedbackIssue; received_at: string }
 type ReleaseScope = { course_uuid: string; course_release_uuid: string }
+type SyllabusEvidence = { endpoint: string; token: string }
 
 type Turn = {
   operation_uuid: string
@@ -37,9 +39,11 @@ type Turn = {
     context_limited: boolean
     hint_level: number | null
     source_quote?: string
-    syllabus_citation?: { title: string; page_start: number; page_end: number }
+    syllabus_citation?: { title: string; page_start: number; page_end: number; mapping_uuid?: string; original_page?: number }
   } | null
 }
+
+type Resume = { session: Session; latest_turn: Turn | null }
 
 export function useLessonTutor(
   orgUuid: string | undefined,
@@ -98,9 +102,10 @@ function loadStored(key: string, activityUuid: string): Stored | undefined {
   }
 }
 
-export function LessonTutorContent({ tutor, activityUuid }: {
+export function LessonTutorContent({ tutor, activityUuid, syllabusEvidence }: {
   tutor: ReturnType<typeof useLessonTutor>
   activityUuid: string
+  syllabusEvidence?: SyllabusEvidence
 }) {
   const { t } = useTranslation()
   const { options, client, key, error, release, refreshOptions } = tutor
@@ -113,22 +118,23 @@ export function LessonTutorContent({ tutor, activityUuid }: {
     </p>
   }
   const sessionKey = `lesson-tutor:${key}:${options.practice_attempt_uuid ?? ''}`
-  return <GuidedLesson key={sessionKey} {...{ client, activityUuid, options, sessionKey, release, refreshOptions }} />
+  return <GuidedLesson key={sessionKey} {...{ client, activityUuid, options, sessionKey, release, refreshOptions, syllabusEvidence }} />
 }
 
-function GuidedLesson({ client, activityUuid, options, sessionKey, release, refreshOptions }: {
+function GuidedLesson({ client, activityUuid, options, sessionKey, release, refreshOptions, syllabusEvidence }: {
   client: AdaptiveRequest; activityUuid: string; options: Options; sessionKey: string
   release?: ReleaseScope
+  syllabusEvidence?: SyllabusEvidence
   refreshOptions: () => Promise<Options | undefined>
 }) {
   const { t } = useTranslation()
   const heading = useId()
   const [stored, setStored] = useState(() => loadStored(sessionKey, activityUuid))
   const [turn, setTurn] = useState<Turn>()
+  const [loadedSession, setLoadedSession] = useState<string>()
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
   const [missing, setMissing] = useState(false)
-  const [dismissedResumeUuid, setDismissedResumeUuid] = useState<string>()
   const active = useRef<AbortController | null>(null)
 
   useEffect(() => () => {
@@ -145,6 +151,7 @@ function GuidedLesson({ client, activityUuid, options, sessionKey, release, refr
   }
 
   function accept(receipt: Turn, snapshot: Stored) {
+    setLoadedSession(snapshot.session.uuid)
     setTurn(receipt)
     setStatus('')
     if (receipt.state === 'running') return
@@ -167,6 +174,12 @@ function GuidedLesson({ client, activityUuid, options, sessionKey, release, refr
         save()
         setTurn(undefined)
         setStatus(t('ai.guided.assessment', 'Finish the assessment before opening guidance.'))
+      } else if (recoverable && stored && error instanceof AdaptiveRequestError
+        && (error.code === 'STALE_VERSION' || error.code === 'GUIDANCE_TURN_RUNNING')) {
+        save({ session: stored.session })
+        setLoadedSession(undefined)
+        setTurn(undefined)
+        setStatus(t('ai.guided.updated', 'The session changed. Resume guidance to load the latest response.'))
       } else if (recoverable && error instanceof AdaptiveRequestError && error.status === 404) {
         setMissing(true)
         setStatus(t('ai.guided.missing', 'No turn receipt was found. Retry the same request or end guidance.'))
@@ -195,7 +208,33 @@ function GuidedLesson({ client, activityUuid, options, sessionKey, release, refr
       }, undefined, signal)
       if (!signal.aborted) {
         setTurn(undefined)
+        setLoadedSession(session.uuid)
         save({ session })
+      }
+    }, false)
+  }
+
+  async function resume(sessionUuid: string) {
+    await execute(async signal => {
+      try {
+        const saved = await client<Resume>(`me/tutor-sessions/${encodeURIComponent(sessionUuid)}/resume`,
+          'GET', undefined, undefined, signal)
+        if (!signal.aborted && saved.session.uuid === sessionUuid && saved.session.activity_uuid === activityUuid) {
+          save({ session: saved.session })
+          setLoadedSession(sessionUuid)
+          setTurn(saved.latest_turn ?? undefined)
+        }
+      } catch (error) {
+        if (signal.aborted) return
+        if (error instanceof AdaptiveRequestError && (error.status === 404 || error.code === 'STALE_VERSION')) {
+          save()
+          setLoadedSession(undefined)
+          setTurn(undefined)
+          setStatus(t('ai.guided.sessionExpired', 'The saved guidance session is no longer available.'))
+          void refreshOptions().catch(() => undefined)
+          return
+        }
+        throw error
       }
     }, false)
   }
@@ -233,32 +272,6 @@ function GuidedLesson({ client, activityUuid, options, sessionKey, release, refr
     }, true)
   }
 
-  const resumableSessionUuid = stored?.operation ? undefined
-    : stored?.session.uuid ?? options.resume_session_uuid
-  const canResume = Boolean(resumableSessionUuid && resumableSessionUuid !== dismissedResumeUuid && (!stored || (!turn && stored.session.version > 1)
-    || turn?.state === 'running'))
-
-  async function resume() {
-    if (!resumableSessionUuid) return
-    await execute(async signal => {
-      const receipt = await client<{ session: Session; latest_turn: Turn | null }>(
-        `me/tutor-sessions/${encodeURIComponent(resumableSessionUuid)}/resume`, 'GET', undefined, undefined, signal,
-      ).catch(error => {
-        if (!signal.aborted && error instanceof AdaptiveRequestError && error.status === 404) {
-          setDismissedResumeUuid(resumableSessionUuid)
-          save()
-        }
-        throw error
-      })
-      if (signal.aborted) return
-      if (receipt.session.uuid !== resumableSessionUuid || receipt.session.activity_uuid !== activityUuid) {
-        throw new Error('Mismatched guidance session')
-      }
-      save({ session: receipt.session })
-      setTurn(receipt.latest_turn ?? undefined)
-    }, false)
-  }
-
   async function close() {
     if (!stored) return
     const snapshot = stored.session
@@ -267,9 +280,10 @@ function GuidedLesson({ client, activityUuid, options, sessionKey, release, refr
         { expected_version: snapshot.version }, undefined, signal)
       if (!signal.aborted) {
         save()
+        setLoadedSession(undefined)
         setTurn(undefined)
-        setDismissedResumeUuid(snapshot.uuid)
         setStatus(t('ai.guided.ended', 'Guidance ended.'))
+        void refreshOptions().catch(() => undefined)
       }
     }, false)
   }
@@ -278,7 +292,7 @@ function GuidedLesson({ client, activityUuid, options, sessionKey, release, refr
     explain: t('ai.guided.explain', 'Explain this concept'),
     hint: t('ai.guided.hint', 'Get a reviewed hint'),
     check_understanding: t('ai.guided.check', 'Check my understanding'),
-    deepen_topic: t('ai.guided.deepen', 'Explain in more depth'),
+    deepen_topic: t('ai.guided.deepenTopic', 'Explore this topic further'),
   }
   function sendFeedback(operationUuid: string, issue: FeedbackIssue, signal: AbortSignal) {
     if (!stored) return Promise.reject(new Error("Missing tutor session"))
@@ -289,10 +303,13 @@ function GuidedLesson({ client, activityUuid, options, sessionKey, release, refr
   }
 
   const result = turn?.result
+  const resumeSession = stored?.session.uuid ?? options.resume_session_uuid
+  const shouldResume = resumeSession && !stored?.operation
+    && (loadedSession !== resumeSession || turn?.state === 'running')
   const feedback = busy ? t('ai.guided.working', 'Working on your request…') : status ||
     (turn?.state === 'running' ? t('ai.guided.running', 'Your request is still processing.') :
       turn?.state === 'reconciliation_required' ? t('ai.guided.reconciliation', 'This request could not be confirmed. You can continue with the lesson.') :
-      turn?.state === 'completed' && !result ? t('ai.guided.expired', 'This response has expired.') :
+      turn?.state === 'completed' && !result ? t('ai.guided.responseUnavailable', 'This response is no longer available.') :
       turn?.state === 'cancelled' || turn?.state === 'failed' ? t('ai.guided.unavailable', 'Lesson guidance is unavailable.') : '')
   return <section aria-labelledby={heading} className="min-h-0 flex-1 space-y-3 overflow-y-auto [overflow-wrap:anywhere]">
     <h2 id={heading} className="text-base font-semibold">{t('ai.guided.title', 'Guided lesson help')}</h2>
@@ -312,13 +329,13 @@ function GuidedLesson({ client, activityUuid, options, sessionKey, release, refr
       )}</p>}
     </div>
     <div className="flex flex-wrap gap-2">
-      {!stored && !canResume && options.actions.length > 0 && <Button className="min-h-11" disabled={busy} onClick={() => void start()}>
+      {!stored && !resumeSession && options.actions.length > 0 && <Button className="min-h-11" disabled={busy} onClick={() => void start()}>
         {t('ai.guided.start', 'Start guidance')}
       </Button>}
-      {canResume && <Button className="min-h-11" disabled={busy} onClick={() => void resume()}>
-        {t('ai.guided.resume', 'Resume guidance')}
+      {shouldResume && <Button className="min-h-11" disabled={busy} onClick={() => void resume(resumeSession)}>
+        {turn?.state === 'running' ? t('ai.guided.recover', 'Check request status') : t('ai.guided.resume', 'Resume guidance')}
       </Button>}
-      {stored && !stored.operation && turn?.state !== 'running' && options.actions.map(action =>
+      {stored && !stored.operation && !shouldResume && options.actions.map(action =>
         <Button key={action} className="min-h-11 whitespace-normal" disabled={busy} onClick={() => void submit(action)}>
           {labels[action]}
         </Button>)}
@@ -340,15 +357,22 @@ function GuidedLesson({ client, activityUuid, options, sessionKey, release, refr
       {result.hint_level !== null && <p>{t('ai.guided.assisted', 'Hint {{level}} · Supported practice', { level: result.hint_level })}</p>}
       {result.context_limited && <p>{t('ai.guided.limited', 'This response used a limited lesson excerpt.')}</p>}
       <p className="whitespace-pre-wrap"><bdi>{result.message}</bdi></p>
+      {result.source_quote && <figure className="space-y-1 border-s-2 border-current ps-3">
+        <figcaption className="font-semibold">{result.syllabus_citation
+          ? `${result.syllabus_citation.title} · PDF ${result.syllabus_citation.page_start === result.syllabus_citation.page_end
+            ? `page ${result.syllabus_citation.page_start}`
+            : `pages ${result.syllabus_citation.page_start}–${result.syllabus_citation.page_end}`}`
+          : t('ai.guided.sourceExcerpt', 'From this reviewed lesson')}</figcaption>
+        <blockquote className="whitespace-pre-wrap"><bdi>{result.source_quote}</bdi></blockquote>
+        {release && syllabusEvidence && result.syllabus_citation?.mapping_uuid
+          && result.syllabus_citation.original_page != null && <SyllabusFigurePreview
+            key={turn.operation_uuid}
+            endpoint={`${syllabusEvidence.endpoint}/${encodeURIComponent(result.syllabus_citation.mapping_uuid)}/page`}
+            token={syllabusEvidence.token}
+            label={t('ai.guided.inspectSyllabusPage', 'Inspect cited PDF page {{page}}', { page: result.syllabus_citation.original_page })}
+            alt={t('ai.guided.originalSyllabusPage', 'Original rendering of PDF page {{page}}', { page: result.syllabus_citation.original_page })} />}
+      </figure>}
       {result.check_prompt && <p><bdi>{result.check_prompt}</bdi></p>}
-      {result.source_quote && <blockquote className="border-s-2 ps-2"><bdi>{result.source_quote}</bdi></blockquote>}
-      {result.syllabus_citation && <p className="text-muted-foreground">
-        <bdi>{result.syllabus_citation.title}</bdi> · {result.syllabus_citation.page_start === result.syllabus_citation.page_end
-          ? t('contentReview.syllabusPage', 'PDF page {{page}}', { page: result.syllabus_citation.page_start })
-          : t('contentReview.syllabusPages', 'PDF pages {{start}}–{{end}}', {
-              start: result.syllabus_citation.page_start, end: result.syllabus_citation.page_end,
-            })}
-      </p>}
       {stored && turn.state === 'completed' && (
         <TurnFeedback key={turn.operation_uuid} operationUuid={turn.operation_uuid}
           send={sendFeedback} execute={execute} busy={busy} />

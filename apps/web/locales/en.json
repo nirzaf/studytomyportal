@@ -2191,6 +2191,14 @@
       "label": "Assessment review",
       "loading": "Checking review status…",
       "description": "You can ask for a review of this result.",
+      "reason_label": "Review reason (optional)",
+      "reason_placeholder": "Choose a reason",
+      "recorded_reason": "Review reason · {{reason}}",
+      "reasons": {
+        "marking": "Marking or awarded points",
+        "submitted_response": "Submitted response",
+        "assessment_conditions": "Assessment conditions"
+      },
       "request": "Request a review",
       "sending": "Sending request…",
       "refresh": "Refresh review status",
@@ -2577,7 +2585,7 @@
       "cancelled": "Request cancelled. Reload practice to check what was saved.",
       "access_lost": "Practice is no longer available for this lesson.",
       "allowance": "A new visual is unavailable right now. You can continue reading the lesson.",
-      "unavailable": "This visual isn't available. Try text help instead.",
+      "unavailable": "This visual is unavailable. You can continue reading the lesson.",
       "invalid_answer": "Enter a whole number or fraction with a positive denominator, using numbers up to 10,000.",
       "practice_updated": "Practice changed in another request. The latest version is shown.",
       "explore": "Explore",

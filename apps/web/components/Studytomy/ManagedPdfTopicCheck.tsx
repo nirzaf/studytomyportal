@@ -40,7 +40,7 @@ type Timeline = {
 function isUnavailable(error: unknown) {
   const details = error as { status?: number; code?: string } | null
   return [401, 403, 404, 410].includes(details?.status ?? 0)
-    || (details?.status === 409 && ['POLICY_NOT_APPROVED', 'ADAPTIVE_DISABLED'].includes(details.code ?? ''))
+    || (details?.status === 409 && ['POLICY_NOT_APPROVED', 'ADAPTIVE_DISABLED', 'ASSESSMENT_IN_PROGRESS'].includes(details.code ?? ''))
 }
 type Submission = Scope & { binding_id: string; expected_revision: number; operation_uuid: string; answer: string }
 
@@ -63,6 +63,7 @@ export default function ManagedPdfTopicCheck({ orgUuid, token, learnerUuid, cour
   }), [courseUuid, releaseUuid, activityUuid])
   const [check, setCheck] = useState<Check | null>(null)
   const [answer, setAnswer] = useState('')
+  const [loadFailed, setLoadFailed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const pending = useRef<Submission | null>(null)
@@ -104,6 +105,7 @@ export default function ManagedPdfTopicCheck({ orgUuid, token, learnerUuid, cour
       currentRequest.current = null
       setBusy(false)
       setFailed(false)
+      setLoadFailed(false)
       setCheck(null)
       setAnswer('')
       draft.current = undefined
@@ -118,8 +120,11 @@ export default function ManagedPdfTopicCheck({ orgUuid, token, learnerUuid, cour
           const result = await client<Check>(`me/topic-check?${new URLSearchParams(scope)}`, 'GET', undefined, undefined, controller.signal)
           if (!controller.signal.aborted) await reconcile(result, controller, true)
         } catch (error) {
-          if (!controller.signal.aborted && isUnavailable(error)) {
+          if (controller.signal.aborted) return
+          if (isUnavailable(error)) {
             await reconcile(null, controller, false)
+          } else {
+            setLoadFailed(true)
           }
         }
       })().finally(() => { if (currentRequest.current === controller) currentRequest.current = null })
@@ -199,7 +204,14 @@ export default function ManagedPdfTopicCheck({ orgUuid, token, learnerUuid, cour
     }
   }
 
-  if (!check) return null
+  if (!check) {
+    if (!loadFailed) return null
+    return <section aria-labelledby={label} className="space-y-3 rounded-lg border p-4">
+      <h2 id={label} className="font-semibold">Check your understanding</h2>
+      <p role="alert">Could not load the topic check.</p>
+      <Button type="button" onClick={() => refreshDraft.current?.()}>Try again</Button>
+    </section>
+  }
   return <section aria-labelledby={label} className="space-y-3 rounded-lg border p-4">
     <h2 id={label} className="font-semibold">{check.phase === 'recheck' ? 'Try a different fractions question' : 'Check your understanding'}</h2>
     {check.reteaching && <div className="space-y-2" aria-live="polite">

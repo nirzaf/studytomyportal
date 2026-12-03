@@ -33,6 +33,7 @@ export interface DashboardMenuItem {
 }
 
 export const STUDYTOMY_STAFF_WORKSPACES = [
+  { id: 'policy-decisions', href: '/studytomy/policy-decisions', icon: Files, labelKey: 'dashboard.studytomy.policyDecisions', label: 'Policy decisions' },
   { id: 'families', href: '/dash/studytomy/families', icon: Users, labelKey: 'dashboard.studytomy.families', label: 'Family services' },
   { id: 'cases', href: '/studytomy/cases', icon: ShieldWarning, labelKey: 'dashboard.studytomy.cases', label: 'Safeguarding cases' },
   { id: 'finance', href: '/studytomy/finance', icon: CurrencyCircleDollar, labelKey: 'dashboard.studytomy.finance', label: 'Finance reviews' },

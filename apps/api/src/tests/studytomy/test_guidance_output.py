@@ -32,16 +32,18 @@ _GENERATE = "src.services.studytomy.adaptive_teaching.generate"
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize(("index", "quote", "accepted"), [
-    (0, "A fraction expresses selected equal parts.", True),
-    (2, "A fraction expresses selected equal parts.", False),
-    (0, "This invented quote has no source.", False),
+@pytest.mark.parametrize(("index", "quote", "accepted", "original_page"), [
+    (0, "A fraction expresses selected equal parts.", True, 7),
+    (0, "A fraction expresses selected equal parts.", True, None),
+    (2, "A fraction expresses selected equal parts.", False, 7),
+    (0, "This invented quote has no source.", False, 7),
 ])
-async def test_deeper_guidance_validates_syllabus_quote_and_retained_authority(index, quote, accepted):
+async def test_deeper_guidance_validates_syllabus_quote_and_retained_authority(index, quote, accepted, original_page):
     citation = LearnerSyllabusCitation(
         mapping_uuid="syllabus_map_fixture", title="Reviewed fractions", publisher="Fixture publisher",
         syllabus_edition="2026", concept_title="Equal parts", page_start=7, page_end=7,
         evidence_kind="supplementary", evidence_quote="A fraction expresses selected equal parts.",
+        original_page=original_page,
     )
     context = replace(_CONTEXT, deepening_allowed=True, syllabus_citations=(citation,))
     with patch(_GENERATE, new=AsyncMock(return_value={
@@ -54,7 +56,10 @@ async def test_deeper_guidance_validates_syllabus_quote_and_retained_authority(i
     if not accepted:
         assert result.syllabus_citation is None and result.source_quote is None
         return
-    assert result.syllabus_citation.model_dump() == {"title": citation.title, "page_start": 7, "page_end": 7}
+    assert result.syllabus_citation.model_dump() == {
+        "title": citation.title, "page_start": 7, "page_end": 7,
+        **({"mapping_uuid": citation.mapping_uuid, "original_page": original_page} if original_page is not None else {}),
+    }
     turn = SimpleNamespace(
         operation_uuid="00000000-0000-0000-0000-000000000000",
         requested_version=1, state="completed", result_expires_at=datetime.now(UTC) + timedelta(hours=1),
@@ -188,6 +193,22 @@ async def test_invalid_provider_output_uses_only_reviewed_fallback(forgery):
         )
     assert result.fallback_used and result.teaching_action == "explain"
     assert result.message == _CONTEXT.objective and result.check_prompt is None
+
+
+@pytest.mark.asyncio
+async def test_topic_depth_requires_action_approval_and_exact_reviewed_evidence():
+    with patch(_GENERATE, new=AsyncMock()) as provider:
+        denied = await generate_teaching(_CONTEXT, action="deepen_topic", model_name="synthetic")
+    assert denied.teaching_action == "return_to_lesson"
+    provider.assert_not_awaited()
+    allowed = replace(_CONTEXT, deepening_allowed=True)
+    for quote, trusted in ((allowed.lesson_prose, True), ("A quarter represents one of two equal parts.", False)):
+        with patch(_GENERATE, new=AsyncMock(return_value=_VALID | {
+            "teaching_action": "explain", "check_prompt": None, "source_quote": quote,
+        })):
+            result = await generate_teaching(allowed, action="deepen_topic", model_name="synthetic")
+        assert result.fallback_used is not trusted
+        assert result.source_quote == (quote if trusted else None)
 
 
 @pytest.mark.asyncio

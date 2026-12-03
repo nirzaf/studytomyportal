@@ -42,24 +42,27 @@ from src.services.studytomy.access_policy import (
     ManagedTaskFileUploadReceipt,
     ManagedTextLesson,
     ManagedVirtualLabLesson,
-    acknowledge_managed_text_completion,
-    list_managed_lesson_syllabus_citations,
+    acknowledge_managed_lesson_completion,
     list_managed_text_lessons,
+    list_managed_lesson_syllabus_citations,
     list_my_managed_access_history,
     list_my_managed_releases,
     read_managed_access_history,
     read_managed_activity_media,
-    read_managed_lesson_syllabus_page,
     read_managed_linked_assignment,
     read_managed_release_overview,
     read_managed_submission_file_download,
     read_managed_text_lesson,
+    read_managed_lesson_syllabus_page,
+    read_managed_lesson_syllabus_pdf,
     read_managed_virtual_lab,
     retry_managed_linked_assignment,
     save_managed_assignment_task_draft,
+    start_managed_exam,
     submit_managed_linked_assignment,
     upload_managed_assignment_task_file,
 )
+from src.services.studytomy.learning_paths import ManagedPathRead, list_my_managed_paths
 from src.services.studytomy.syllabus_library import LearnerSyllabusCitation
 from src.services.utils.upload_content import open_content_stream
 from src.services.studytomy.allocations import (
@@ -73,12 +76,18 @@ from src.services.studytomy.awards import ManagedCertificatePage, list_my_manage
 from src.services.studytomy.collections import (
     FinanceReviewPage,
     ManualBankEvidence,
+    ManualCollectionStatus,
     ManualRemedyResolution,
+    PendingAllocationPage,
+    PendingCollectionPage,
     allocate_approved_free_order,
     allocate_confirmed_order,
     attest_manual_bank_evidence,
     confirm_manual_collection,
     list_manual_collection_reviews,
+    list_pending_manual_allocations,
+    list_pending_manual_collections,
+    read_manual_collection_status,
     record_manual_collection_attempt,
     resolve_manual_collection_remedy,
 )
@@ -324,6 +333,28 @@ async def get_manual_reviews(
     return result
 
 
+@router.get("/collections/pending-collections")
+async def get_pending_manual_collections(
+    org_uuid: str, response: Response, actor: Purchaser, db: Session,
+    after: UUID | None = None, limit: Annotated[int, Query(ge=1, le=50)] = 25,
+) -> PendingCollectionPage:
+    org = await _member_org(org_uuid, actor, db)
+    result = await list_pending_manual_collections(db, org, actor, after=after, limit=limit)
+    response.headers["Cache-Control"] = "private, no-store"
+    return result
+
+
+@router.get("/collections/pending-allocations")
+async def get_pending_manual_allocations(
+    org_uuid: str, response: Response, actor: Purchaser, db: Session,
+    after: UUID | None = None, limit: Annotated[int, Query(ge=1, le=50)] = 25,
+) -> PendingAllocationPage:
+    org = await _member_org(org_uuid, actor, db)
+    page = await list_pending_manual_allocations(db, org, actor, after=after, limit=limit)
+    response.headers["Cache-Control"] = "private, no-store"
+    return page
+
+
 @router.get("/learning/access-history")
 async def get_my_managed_access_history(
     org_uuid: str, response: Response, actor: Purchaser, db: Session,
@@ -346,6 +377,16 @@ async def get_my_managed_releases(
     catalog = await list_my_managed_releases(db, org, actor, after=after, limit=limit)
     response.headers["Cache-Control"] = "private, no-store"
     return catalog
+
+
+@router.get("/learning/paths")
+async def get_my_managed_paths(
+    org_uuid: str, response: Response, actor: Purchaser, db: Session,
+) -> list[ManagedPathRead]:
+    org = await _member_org(org_uuid, actor, db)
+    paths = await list_my_managed_paths(db, org, actor)
+    response.headers["Cache-Control"] = "private, no-store"
+    return paths
 
 
 @router.get("/learning/courses/{course_uuid}/releases/{release_uuid}")
@@ -440,13 +481,28 @@ async def get_managed_lesson_syllabus_page(
     })
 
 
+@router.get("/learning/courses/{course_uuid}/releases/{release_uuid}/lessons/{activity_uuid}/syllabus-citations/{mapping_uuid}/pdf")
+async def get_managed_lesson_syllabus_pdf(
+    org_uuid: str, course_uuid: str, release_uuid: str, activity_uuid: str, mapping_uuid: str,
+    actor: Purchaser, db: Session,
+) -> Response:
+    org = await _member_org(org_uuid, actor, db)
+    content, filename = await read_managed_lesson_syllabus_pdf(db, org, actor, course_uuid, release_uuid, activity_uuid, mapping_uuid)
+    return Response(content, media_type="application/pdf", headers={
+        "Cache-Control": "private, no-store",
+        "Content-Disposition": f'inline; filename="{filename}"',
+        "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "sandbox",
+    })
+
+
 @router.post("/learning/courses/{course_uuid}/releases/{release_uuid}/lessons/{activity_uuid}/completion")
-async def complete_managed_text_lesson(
+async def complete_managed_lesson(
     org_uuid: str, course_uuid: str, release_uuid: str, activity_uuid: str,
     response: Response, actor: Purchaser, db: Session,
 ) -> ManagedCompletionReceipt:
     org = await _member_org(org_uuid, actor, db)
-    receipt = await acknowledge_managed_text_completion(
+    receipt = await acknowledge_managed_lesson_completion(
         db, org, actor, course_uuid, release_uuid, activity_uuid,
     )
     await db.commit()
@@ -494,6 +550,32 @@ async def get_managed_linked_assignment(
     assignment = await read_managed_linked_assignment(
         db, org, actor, course_uuid, release_uuid, activity_uuid,
     )
+    response.headers["Cache-Control"] = "private, no-store"
+    return assignment
+
+
+@router.post("/learning/courses/{course_uuid}/releases/{release_uuid}/assignments/{activity_uuid}/open")
+async def open_managed_scheduled_assignment(
+    org_uuid: str, course_uuid: str, release_uuid: str, activity_uuid: str,
+    response: Response, actor: Purchaser, db: Session,
+) -> ManagedLinkedAssignment:
+    org = await _member_org(org_uuid, actor, db)
+    assignment = await read_managed_linked_assignment(
+        db, org, actor, course_uuid, release_uuid, activity_uuid, start_first_use=True,
+    )
+    await db.commit()
+    response.headers["Cache-Control"] = "private, no-store"
+    return assignment
+
+
+@router.post("/learning/courses/{course_uuid}/releases/{release_uuid}/assignments/{activity_uuid}/start")
+async def start_managed_timed_exam(
+    org_uuid: str, course_uuid: str, release_uuid: str, activity_uuid: str,
+    response: Response, actor: Purchaser, db: Session,
+) -> ManagedLinkedAssignment:
+    org = await _member_org(org_uuid, actor, db)
+    assignment = await start_managed_exam(db, org, actor, course_uuid, release_uuid, activity_uuid)
+    await db.commit()
     response.headers["Cache-Control"] = "private, no-store"
     return assignment
 
@@ -743,6 +825,19 @@ async def get_managed_activity_caption(
         org_uuid, course_uuid, release_uuid, activity_uuid, request, actor, db,
         start_first_use=False, caption_code=caption_code,
     )
+
+
+@router.get(_COLLECTION_PATH)
+async def get_manual_attempt(
+    org_uuid: str, customer_ref: UUID, attempt_reference: UUID,
+    response: Response, actor: Purchaser, db: Session,
+) -> ManualCollectionStatus:
+    org = await _member_org(org_uuid, actor, db)
+    result = await read_manual_collection_status(
+        db, org, actor, customer_ref=customer_ref, attempt_reference=attempt_reference,
+    )
+    response.headers["Cache-Control"] = "private, no-store"
+    return result
 
 
 @router.put(_COLLECTION_PATH)

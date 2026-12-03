@@ -1,4 +1,4 @@
-from asyncio import Event, gather, wait_for
+from asyncio import CancelledError, Event, gather, wait_for
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 import json
@@ -11,6 +11,7 @@ from fastapi import FastAPI, HTTPException, Request
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete, select, update
 from sqlalchemy.exc import DBAPIError, IntegrityError
+from sqlalchemy.ext.asyncio import async_sessionmaker
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.core.events.database import get_db_session
@@ -26,6 +27,7 @@ from src.db.courses.assignments import (
 )
 from src.db.courses.chapter_activities import ChapterActivity
 from src.db.courses.chapters import Chapter
+from src.db.courses.course_chapters import CourseChapter
 from src.db.courses.courses import Course
 from src.db.organization_config import OrganizationConfig
 from src.db.organizations import Organization
@@ -68,6 +70,7 @@ from src.db.studytomy.governance import (
     StudyPolicyKey,
     StudyPolicyStatus,
     StudyPolicyVersion,
+    StudyStaffScope,
 )
 from src.db.studytomy.operations import StudyOutboxPurpose, StudyOutboxRecord
 from src.db.studytomy.orders import StudyOrder, StudyOrderAcceptance, StudyOrderLine
@@ -82,18 +85,21 @@ from src.security.studytomy_access import StudytomyCapabilityName
 from src.services.ai.tools.base import make_synthetic_request
 from src.services.auth.session import mint_session_tokens
 from src.services.courses.activities.assignments import retry_assignment_submission
+from src.services.studytomy import learning_practice_retention
 from src.services.studytomy.adaptive_attempt_access import (
     require_diagnostic_access,
     require_mapped_release_source,
     require_mapped_source,
 )
 from src.services.studytomy.adaptive_guidance import load_guidance_context
+from src.services.studytomy.adaptive_progress import _observed_errors
 from src.services.studytomy.adaptive_reports import _authorize_report_release
 from src.services.studytomy.adaptive_retention import (
     ensure_adaptive_course_deletable,
     ensure_adaptive_user_deletable,
 )
 from src.services.studytomy.adaptive_teaching import TeachingResult, apply_reviewed_hint
+from src.services.studytomy.adaptive_turns import expire_tutor_content_batch
 from src.services.studytomy.assignment_adapter import (
     journal_native_assignment_grade,
     native_round_uuid,
@@ -367,6 +373,9 @@ async def _exercise_authoring(
         assert empty_preview.json()["concepts"] == []
         assert empty_preview.json()["prerequisites"] == []
         assert empty_preview.json()["mappings"] == []
+        assert empty_preview.json()["mapping_validation"] == {
+            "active_concepts": 0, "concepts_with_current_mappings": 0, "stale_mappings": [],
+        }
         metadata = {
             field: body[field]
             for field in (
@@ -670,13 +679,40 @@ async def _exercise_authoring(
         db.add(scope)
         await db.commit()
         assert (await client.post(path, json=body, headers=direct)).status_code == 404
-        # The earlier report exercise granted a separate report scope.
-        response = await client.get(configuration, headers=direct)
-        assert response.status_code == 200
-        catalog = response.json()
-        assert not catalog["can_author"] and not catalog["can_review"]
-        assert catalog["concepts"] == catalog["items"] == catalog["diagnostics"] == catalog["activities"] == []
-        assert all(row["status"] in ("published", "retired") for row in catalog["curricula"])
+        report_only = await client.get(configuration, headers=direct)
+        assert report_only.status_code == 200
+        assert report_only.json()["can_author"] is False
+        assert report_only.json()["can_review_reports"] is True
+        report_scope = (
+            await db.execute(
+                select(StudyStaffScope).where(
+                    StudyStaffScope.org_id == org.id,
+                    StudyStaffScope.assignment_id == owner.id,
+                    StudyStaffScope.capability == StudytomyCapabilityName.PROGRESS_REPORT_REVIEW.value,
+                    StudyStaffScope.scope_kind == "course",
+                    StudyStaffScope.scope_uuid == owned.course_uuid,
+                )
+            )
+        ).scalar_one()
+        report_scope.status = "revoked"
+        db.add(report_scope)
+        await db.commit()
+        moderation_only = await client.get(configuration, headers=direct)
+        assert moderation_only.status_code == 200
+        assert moderation_only.json()["can_view_staff_mastery"] is True
+        assert moderation_only.json()["can_review_reports"] is False
+        moderation_scope = await db.scalar(select(StudyStaffScope).where(
+            StudyStaffScope.org_id == org.id,
+            StudyStaffScope.assignment_id == owner.id,
+            StudyStaffScope.capability == StudytomyCapabilityName.ASSESSMENT_MODERATION.value,
+            StudyStaffScope.scope_kind == "course",
+            StudyStaffScope.scope_uuid == owned.course_uuid,
+            StudyStaffScope.status == "active",
+        ))
+        assert moderation_scope is not None
+        moderation_scope.status = "revoked"
+        await db.commit()
+        assert (await client.get(configuration, headers=direct)).status_code == 404
 
 
 async def _characterize_managed_course_diagnostic_conflict(
@@ -1016,6 +1052,10 @@ async def _characterize_managed_course_diagnostic_conflict(
             .limit(1)
         )
     ).scalar_one()
+    db.add(CourseChapter(
+        org_id=org.id, course_id=course.id, chapter_id=chapter.id,
+        order=0, creation_date="", update_date="",
+    ))
     db.add(
         ChapterActivity(
             org_id=org.id,
@@ -1341,6 +1381,13 @@ async def _characterize_managed_course_diagnostic_conflict(
         "course_uuid": course.course_uuid,
         "course_release_uuid": release.uuid,
     }
+    sequence_path = f"{base}/me/study-sequence"
+    initial_sequence = await client.get(
+        sequence_path, params=managed_scope, headers=learner_headers,
+    )
+    assert initial_sequence.status_code == 200, initial_sequence.text
+    assert initial_sequence.headers["Cache-Control"] == "private, no-store"
+    assert initial_sequence.json() == {"status": "awaiting_diagnostic", "steps": []}
     attempt_options = await client.get(
         f"{base}/me/attempts/options",
         params={"source_activity_uuid": lesson.activity_uuid, **managed_scope},
@@ -1540,6 +1587,27 @@ async def _characterize_managed_course_diagnostic_conflict(
         and row.get("course_release_uuid") == release.uuid
         for row in recommendations.json()
     ), recommendations.json()
+    study_sequence = await client.get(
+        sequence_path, params=managed_scope, headers=learner_headers,
+    )
+    assert study_sequence.status_code == 200, study_sequence.text
+    sequence = study_sequence.json()
+    assert sequence["status"] == "ready"
+    assert [(step["lesson"]["activity_uuid"], step["reason"]) for step in sequence["steps"]] == [
+        (next_lesson.activity_uuid, "prerequisite_gap"),
+        (practice_lesson.activity_uuid, "more_evidence_needed"),
+    ]
+    assert "19.25" not in study_sequence.text and "private_answer" not in study_sequence.text
+    assert (
+        await client.get(sequence_path, params=managed_scope, headers=_headers(staff, org, "password"))
+    ).status_code == 404
+    assert (
+        await client.get(
+            sequence_path,
+            params=managed_scope | {"course_release_uuid": f"course_release_{uuid4()}"},
+            headers=learner_headers,
+        )
+    ).status_code == 404
 
     practice_body = {
         "source_activity_uuid": practice_lesson.activity_uuid,
@@ -1633,6 +1701,17 @@ async def _characterize_managed_course_diagnostic_conflict(
     assert stored_tutor.uuid == tutor_row.uuid
     assert tutor_context.lesson_title == frozen_activity["name"]
     assert "Synthetic released lesson." in tutor_context.lesson_prose
+
+    assert "deepen_topic" not in tutor_options.json()["actions"]
+    deeper = {"operation_uuid": str(uuid4()), "expected_version": 1, "action": "deepen_topic"}
+    denied_depth = await client.post(
+        f"{base}/me/tutor-sessions/{tutor_row.uuid}/turns", json=deeper, headers=learner_headers,
+    )
+    assert denied_depth.status_code == 409
+    assert denied_depth.json()["detail"]["code"] == "POLICY_NOT_APPROVED"
+    assert await db.scalar(select(StudyTutorTurn.id).where(
+        StudyTutorTurn.operation_uuid == deeper["operation_uuid"],
+    )) is None
 
     with pytest.raises(HTTPException) as native_draft_denied:
         await require_mapped_source(
@@ -1802,6 +1881,11 @@ async def _characterize_managed_course_diagnostic_conflict(
     assert [row.id for row in remaining.authorization.grants] == [overlapping.id]
     overlapping.revoked_at = now
     await db.flush()
+    revoked_sequence = await client.get(
+        sequence_path, params=managed_scope, headers=learner_headers,
+    )
+    assert revoked_sequence.status_code == 404
+    assert revoked_sequence.headers["Cache-Control"] == "private, no-store"
     with pytest.raises(HTTPException) as revoked:
         await require_mapped_release_source(
             db,
@@ -1958,6 +2042,7 @@ async def _exercise_native_items(
         | {
             "expected_source_digest": next_preview.json()["source_digest"],
             "revision": 2,
+            "error_codes": {"incorrect": "review_required"},
         },
         headers=second_key,
     )
@@ -2094,6 +2179,9 @@ async def _exercise_publication(
         practice_lesson.activity_uuid,
         native_activity.activity_uuid,
     }
+    assert snapshot["mapping_validation"] == {
+        "active_concepts": 2, "concepts_with_current_mappings": 2, "stale_mappings": [],
+    }
     owning_course = snapshot["curriculum"]["owner_course_uuid"]
     catalogue_path = f"{base}/courses/{owning_course}/reviewed-curricula"
     assert (await client.get(catalogue_path, headers=author_headers)).json() == {
@@ -2156,12 +2244,14 @@ async def _exercise_publication(
         creation_date=datetime.now(UTC).isoformat(),
         update_date=datetime.now(UTC).isoformat(),
     )
+    reviewer_rights = USER_RIGHTS.model_dump()
+    reviewer_rights["studytomy"]["content_release_review"] = True
     reviewer_role = Role(
         name=f"GenUI reviewer {uuid4()}",
         org_id=org.id,
         role_type=RoleTypeEnum.TYPE_ORGANIZATION,
         role_uuid=f"role_{uuid4()}",
-        rights=USER_RIGHTS.model_dump(),
+        rights=reviewer_rights,
     )
     db.add_all([reviewer_user, reviewer_role])
     await db.flush()
@@ -2427,6 +2517,20 @@ async def _exercise_publication(
     savepoint = await db.begin_nested()
     lesson.name = "Edited lesson content"
     await db.flush()
+    stale_preview = await client.get(f"{detail_path}/review", headers=reviewer_headers)
+    assert stale_preview.status_code == 200, stale_preview.text
+    stale_snapshot = stale_preview.json()
+    assert stale_snapshot["content_digest"] == snapshot["content_digest"]
+    assert stale_snapshot["mapping_validation"] == {
+        "active_concepts": 2,
+        "concepts_with_current_mappings": 2,
+        "stale_mappings": [{
+            "concept_uuid": native_item["concept_uuid"],
+            "course_uuid": owning_course,
+            "activity_uuid": lesson.activity_uuid,
+            "usage": "teach",
+        }],
+    }
     stale_source = await client.post(
         f"{endpoint}/publish", json=publication, headers=reviewer_headers
     )
@@ -3074,7 +3178,7 @@ async def _exercise_practice(
     answer = {
         "item_uuid": view["current_item"]["uuid"],
         "expected_version": view["version"],
-        "response": {"kind": "number", "value": "19.25"},
+        "response": {"kind": "number", "value": "10.00"},
         "declared_external_help": False,
     }
     answer_key = learner | {"Idempotency-Key": "fixture-practice-answer"}
@@ -3102,8 +3206,21 @@ async def _exercise_practice(
             )
         )
     ).scalar_one()
-    assert observation.outcome == "correct" and not observation.eligible
+    assert observation.outcome == "incorrect" and not observation.eligible
     assert observation.independence == "assisted"
+    assert observation.misconception_code == "review_required"
+    assert "review_required" not in response.text and "review_required" not in summary.text
+    patterns = await _observed_errors(
+        db, org.id, profile.id, observation.curriculum_revision_id, [concept_uuid],
+        observation.evidence_sequence,
+    )
+    assert [entry.model_dump() for entry in patterns[concept_uuid]] == [
+        {"code": "review_required", "independent_count": 0, "assisted_count": 1, "unknown_count": 0},
+    ]
+    assert await _observed_errors(
+        db, org.id, profile.id, observation.curriculum_revision_id, [concept_uuid],
+        observation.evidence_sequence - 1,
+    ) == {}
 
     next_round = await client.post(
         path, json=body, headers=learner | {"Idempotency-Key": "fixture-practice-next"}
@@ -3526,7 +3643,7 @@ async def _exercise_live_genui(
             StudyPolicyVersion.status == StudyPolicyStatus.APPROVED.value,
         ))).scalar_one()
         invalid_body = json.loads(json.dumps(current_d16.body))
-        invalid_body["decision_items"]["review_approvals"]["value"].pop("lesson_visual_practice_reviews")
+        (practice_review,) = invalid_body["decision_items"]["review_approvals"]["value"].pop("lesson_visual_practice_reviews")
         education_owner = (await db.execute(select(StudyOwnerAssignment).where(
             StudyOwnerAssignment.org_id == org.id,
             StudyOwnerAssignment.user_id == privacy_owner_user_id,
@@ -3571,6 +3688,24 @@ async def _exercise_live_genui(
         assert missing_approval.json()["detail"]["code"] == "POLICY_NOT_APPROVED"
         provider.assert_not_awaited()
         reserve_credit.assert_not_awaited()
+        await savepoint.rollback()
+
+        named_owner = (await db.execute(
+            select(StudyOwnerAssignment)
+            .join(User, User.id == StudyOwnerAssignment.user_id)
+            .where(StudyOwnerAssignment.org_id == org.id, User.user_uuid == practice_review["reviewer_user_uuid"])
+        )).scalar_one()
+        savepoint = await db.begin_nested()
+        db.add(StudyStaffScope(
+            org_id=org.id, assignment_id=named_owner.id, capability="content_release_review",
+            scope_kind="course", scope_uuid=practice_review["course_uuid"], is_exclusion=True,
+            evidence_reference="synthetic practice reviewer conflict", created_by_user_id=privacy_owner_user_id,
+        ))
+        await db.flush()
+        excluded = await client.get(availability_path, headers=headers)
+        assert excluded.status_code == 409, excluded.text
+        assert excluded.json()["detail"]["code"] == "POLICY_NOT_APPROVED"
+        provider.assert_not_awaited()
         await savepoint.rollback()
 
         # Consent withdrawal and an organization AI disable are rechecked on each
@@ -4051,10 +4186,18 @@ async def _exercise_learner_attempt(
     assert first.json()["result"]["fallback_used"]
     updated_options = await client.get(tutor_options, params=tutor_params, headers=headers)
     assert updated_options.json()["remaining_turns"] == 9
+    assert updated_options.json().get("resume_session_uuid") == tutor.json()["uuid"]
     assert "Synthetic learner message" not in first.text
     result_path = f"{turns}/{requested['operation_uuid']}"
     assert (await client.get(result_path, headers=headers)).json() == first.json()
     assert (await client.get(result_path, headers=unrelated)).status_code == 404
+    resume_path = turns.removesuffix("/turns") + "/resume"
+    resumed = await client.get(resume_path, headers=headers)
+    assert resumed.status_code == 200, resumed.text
+    assert resumed.headers["Cache-Control"] == "private, no-store"
+    assert resumed.json()["session"]["version"] == 2
+    assert resumed.json()["latest_turn"] == first.json()
+    assert (await client.get(resume_path, headers=unrelated)).status_code == 404
     feedback_path = turns.removesuffix("/turns") + "/feedback"
     feedback_body = {
         "turn_uuid": requested["operation_uuid"],
@@ -4274,11 +4417,68 @@ async def _exercise_learner_attempt(
         )
     ).scalar_one()
     assert late_row.result is None and late_row.state == "reconciliation_required"
+    expiry_check_at = datetime.now(UTC)
     await db.execute(
         update(StudyTutorTurn)
         .where(StudyTutorTurn.operation_uuid == requested["operation_uuid"])
-        .values(result_expires_at=datetime.now(UTC) - timedelta(seconds=1))
+        .values(result_expires_at=expiry_check_at - timedelta(seconds=2))
     )
+    synthetic_turns = [
+        StudyTutorTurn(
+            org_id=org.id,
+            session_id=stored.id,
+            operation_uuid=str(uuid4()),
+            action="explain",
+            request_digest="a" * 64,
+            requested_version=1,
+            state="completed",
+            result=None,
+            result_expires_at=deadline,
+            feedback_issue="unclear",
+            feedback_note="Synthetic test note",
+            feedback_at=expiry_check_at,
+        )
+        for deadline in (
+            expiry_check_at - timedelta(seconds=1),
+            expiry_check_at + timedelta(hours=1),
+        )
+    ]
+    db.add_all(synthetic_turns)
+    await db.commit()
+
+    # The worker executes before the learner or staff next opens guidance.
+    assert await expire_tutor_content_batch(db, expiry_check_at, limit=1) == 1
+    await db.commit()
+    assert (await db.execute(
+        select(StudyTutorTurn.result, StudyTutorTurn.feedback_note, StudyTutorTurn.feedback_issue)
+        .where(StudyTutorTurn.operation_uuid == requested["operation_uuid"])
+    )).one() == (None, None, "unclear")
+    assert await db.scalar(select(StudyTutorTurn.feedback_note).where(
+        StudyTutorTurn.id == synthetic_turns[0].id,
+    )) == "Synthetic test note"
+    if concurrent_posts is None:
+        assert await expire_tutor_content_batch(db, expiry_check_at, limit=1) == 1
+        await db.commit()
+    else:
+        # Execute the actual scheduled pass on a separate PostgreSQL connection.
+        sleep = AsyncMock(side_effect=[None, CancelledError])
+        scope = SimpleNamespace(sleep=sleep, CancelledError=CancelledError)
+        factory = async_sessionmaker(db.bind, class_=AsyncSession)
+        with (
+            patch.object(learning_practice_retention, "asyncio", scope),
+            patch("src.core.events.database._async_session_factory", factory),
+            pytest.raises(CancelledError),
+        ):
+            await learning_practice_retention._retention_scheduler_loop()
+        assert sleep.await_count == 2
+    assert await expire_tutor_content_batch(db, expiry_check_at, limit=1) == 0
+    assert (await db.execute(
+        select(StudyTutorTurn.feedback_note).where(
+            StudyTutorTurn.id.in_([turn.id for turn in synthetic_turns]),
+        ).order_by(StudyTutorTurn.result_expires_at)
+    )).scalars().all() == [None, "Synthetic test note"]
+    for synthetic_turn in synthetic_turns:
+        await db.delete(synthetic_turn)
     await db.commit()
     assert (
         await client.post(feedback_path, json=feedback_body, headers=headers)
@@ -4308,6 +4508,9 @@ async def _exercise_learner_attempt(
         closed = next(result for result in closes if result.status_code == 200)
     assert closed.status_code == 200, closed.text
     assert closed.json()["closed_at"] and closed.json()["version"] == 3
+    assert (await client.get(resume_path, headers=headers)).status_code == 404
+    closed_options = await client.get(tutor_options, params=tutor_params, headers=headers)
+    assert closed_options.json().get("resume_session_uuid") is None
     with pytest.raises(HTTPException) as closed_context:
         await load_guidance_context(
             empty_request, db, org, public_learner, tutor.json()["uuid"]
@@ -4788,9 +4991,11 @@ async def _exercise_learner_attempt(
         outside.json()["summary"]["concepts"][0]["missing_independent_evidence"] is True
     )
     review_path = f"{base}/staff/reports/{report['uuid']}"
+    next_step = {"concept_uuid": concept.uuid, "action": "Compare two worked measurements and explain the units."}
     comment = {
         "expected_version": 1,
         "commentary": "Review the measurements next lesson.",
+        "next_steps": [next_step],
     }
     assert (
         await client.put(review_path, json=comment, headers=headers)
@@ -4798,10 +5003,15 @@ async def _exercise_learner_attempt(
     assert (
         await client.put(review_path, json=comment | {"summary": {}}, headers=unrelated)
     ).status_code == 422
+    for invalid_steps in ([next_step, next_step], [next_step | {"concept_uuid": f"concept_{uuid4()}"}]):
+        invalid_step = await client.put(review_path, json=comment | {"next_steps": invalid_steps}, headers=unrelated)
+        assert invalid_step.status_code == 422
+        assert invalid_step.json()["detail"]["code"] == "REPORT_NEXT_STEP_CONCEPT_INVALID"
     edited = await client.put(review_path, json=comment, headers=unrelated)
     assert edited.status_code == 200, edited.text
     assert edited.json()["version"] == 2 and edited.json()["status"] == "draft"
     assert edited.json()["summary"] == report["summary"]
+    assert edited.json()["next_steps"] == [next_step]
     assert edited.json()["digest"] != report["digest"]
     invalid = {"expected_version": 2, "expected_digest": report["digest"]}
     assert (
@@ -4823,15 +5033,17 @@ async def _exercise_learner_attempt(
     assert approval.status_code == 200, approval.text
     assert approval.json()["version"] == 3 and approval.json()["status"] == "approved"
     assert approval.json()["digest"] == edited.json()["digest"]
+    assert approval.json()["next_steps"] == [next_step]
     assert approval.json()["approved_at"]
     revised = await client.put(
         review_path,
-        json=comment | {"expected_version": 3, "commentary": None},
+        json={"expected_version": 3, "commentary": None},
         headers=unrelated,
     )
     assert revised.status_code == 200, revised.text
     assert revised.json()["status"] == "draft" and revised.json()["approved_at"] is None
     assert revised.json()["version"] == 4 and revised.json()["commentary"] is None
+    assert revised.json()["next_steps"] == [next_step]
     assert (
         await client.post(
             f"{review_path}/approve", json=accept_report, headers=unrelated
@@ -4964,9 +5176,24 @@ async def _exercise_learner_attempt(
         "policy_version_ids": [policies[key] for key in ("D-01", "D-03", "D-12")],
         "valid_from": end - timedelta(days=2),
     }
-    valid_grant = StudySharingGrant(**grant_values, valid_to=end + timedelta(days=2))
+    sharing_path = f"/api/v1/studytomy/orgs/{org.org_uuid}/my-sharing-grants"
+    sharing_options = await client.get(f"{sharing_path}/options", headers=headers)
+    assert sharing_options.status_code == 200, sharing_options.text
+    assert sharing_options.headers["cache-control"] == "private, no-store"
+    assert sharing_options.json() == {"scope_codes": ["adaptive_report_summary", "adaptive_report_email"]}
+    assert (await client.get(f"{sharing_path}/options", headers=reader_headers)).status_code == 404
+    assert (await client.get(f"{sharing_path}/options")).status_code == 401
+    grant_receipt = await client.post(sharing_path, json={
+        "recipient_user_uuid": recipient_user.user_uuid,
+        "scope_codes": sharing_options.json()["scope_codes"],
+        "valid_to": (end + timedelta(days=2)).isoformat(),
+    }, headers=headers | {"Idempotency-Key": f"create-grant-{uuid4()}"})
+    assert grant_receipt.status_code == 201, grant_receipt.text
+    valid_grant = (await db.execute(select(StudySharingGrant).where(
+        StudySharingGrant.org_id == org.id, StudySharingGrant.grant_uuid == grant_receipt.json()["grant_uuid"],
+    ))).scalar_one()
     expired_grant = StudySharingGrant(**grant_values, valid_to=end - timedelta(days=1))
-    db.add_all([valid_grant, expired_grant])
+    db.add(expired_grant)
     await db.commit()
     publish_path = f"{review_path}/publish"
     recipients_path = f"{review_path}/recipients"
@@ -5000,6 +5227,7 @@ async def _exercise_learner_attempt(
     assert preview.status_code == 200, preview.text
     assert preview.headers["Cache-Control"] == "private, no-store"
     assert preview.json()["commentary"] is None
+    assert "next_steps" not in preview.json()
     assert (
         await client.post(preview_path, json=selection, headers=headers)
     ).status_code == 404
@@ -5063,6 +5291,8 @@ async def _exercise_learner_attempt(
         assert view.json()["can_request_review"] is (reader != unrelated)
         if reader == reader_headers:
             assert view.json() == preview.json() | {"version": 6}
+        else:
+            assert view.json()["next_steps"] == [next_step]
         assert "sources" not in view.json() and "37.42" not in view.text
         assert view.json()["summary"]["reviewed_release_completions"] == 1
         assert completion_event.event_uuid not in view.text and completion_release.uuid not in view.text
@@ -5298,6 +5528,13 @@ async def _exercise_learner_attempt(
     assert received.headers["Cache-Control"] == "private, no-store"
     assert received.json()["status"] == "received"
     assert received.json()["report_version"] == 6
+    reopened = await client.get(read_path, headers=reader_headers)
+    assert reopened.status_code == 200
+    assert reopened.json()["requested_review_reasons"] == ["evidence_error"]
+    subject_before_review = await client.get(read_path, headers=headers)
+    assert subject_before_review.status_code == 200
+    assert "requested_review_reasons" not in subject_before_review.json()
+    assert "replaces_published_version" not in subject_before_review.json()
     subject_request = await client.post(
         review_request_path, json=challenge, headers=headers
     )
@@ -5318,6 +5555,14 @@ async def _exercise_learner_attempt(
         received.json()["uuid"],
         subject_request.json()["uuid"],
     }
+    active_queue = await client.get(
+        report_path, params={"curriculum_revision_uuid": curriculum.uuid, "limit": 1}, headers=unrelated,
+    )
+    assert active_queue.status_code == 200
+    active_item = active_queue.json()["items"][0]
+    assert (active_item["uuid"], active_item["version"], active_item["review_request_count"]) == (
+        report["uuid"], 6, 2,
+    )
     if concurrent_posts is not None:
         targets = (
             (StudyProgressReport, published_row.id, {"commentary": "Changed"}),
@@ -5488,6 +5733,12 @@ async def _exercise_learner_attempt(
     assert corrected.json()["status"] == "draft"
     assert corrected.json()["digest"] != published_row.digest
     assert corrected.json()["commentary"] is None
+    assert "next_steps" not in corrected.json()
+    replacement_review = await client.get(review_path, headers=unrelated)
+    assert replacement_review.status_code == 200
+    assert replacement_review.json()["report"]["version"] == 8
+    assert replacement_review.json()["previous_published_version"] == 6
+    assert (await client.get(review_path, headers=reader_headers)).status_code == 404
     # Exercise both retention guards directly; the course API reports the earlier
     # frozen-release guard, while account deletion reports the adaptive guard.
     for guard, args in (
@@ -5522,10 +5773,24 @@ async def _exercise_learner_attempt(
             headers=unrelated,
         )
         assert replacement_approval.status_code == 200, replacement_approval.text
+        revoked_options = await client.get(
+            recipients_path, params={"expected_version": 9}, headers=unrelated,
+        )
+        assert revoked_options.status_code == 200
+        assert revoked_options.json()["items"] == []
         race_grant = StudySharingGrant(**grant_values, valid_to=end + timedelta(days=3))
         db.add(race_grant)
         await db.commit()
         race_grant_uuid = race_grant.grant_uuid
+        replacement_options = await client.get(
+            recipients_path, params={"expected_version": 9}, headers=unrelated,
+        )
+        assert replacement_options.status_code == 200
+        assert replacement_options.json()["items"] == [{
+            "grant_uuid": race_grant_uuid,
+            "first_name": recipient_user.first_name,
+            "included_in_previous_publication": True,
+        }]
         publication_locked, revocation_started = Event(), Event()
 
         async def hold_publication_lock(*args, **kwargs):
@@ -5573,6 +5838,15 @@ async def _exercise_learner_attempt(
         assert publish_result.status_code == 200, publish_result.text
         assert publish_result.json()["recipient_count"] == 1
         assert publish_result.json()["version"] == 10
+        replacement_detail = await client.get(read_path, headers=headers)
+        assert replacement_detail.status_code == 200, replacement_detail.text
+        assert replacement_detail.json()["version"] == 10
+        assert replacement_detail.json()["replaces_published_version"] == 6
+        assert "requested_review_reasons" not in replacement_detail.json()
+        replacement_index = await client.get(list_path, headers=headers)
+        assert replacement_index.status_code == 200
+        assert [(item["version"], item["replaces_published_version"]) for item in replacement_index.json()["items"]
+                if item["uuid"] == report["uuid"]] == [(10, 6)]
         suppressed = await client.post(notify_path, headers=unrelated)
         assert suppressed.status_code == 200, suppressed.text
         assert suppressed.json()["deliveries"] == [

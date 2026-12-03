@@ -1009,3 +1009,34 @@ This verification began on `main` at `b7e57929eba1230577fe23767aac162fefccf80d` 
 The supplied virtual-laboratory research is recorded in [VIRTUAL-LAB-REPOSITORY-RESEARCH.md](VIRTUAL-LAB-REPOSITORY-RESEARCH.md), linked from the [Studytomy documentation index](README.md) and root [AGENTS.md](../../AGENTS.md). It is a candidate inventory only: repository-level OSS status does not clear third-party code, assets, datasets, or educational content. Each candidate still requires immutable-revision license and provenance checks plus scientific, syllabus, educator, rights, privacy, safety, and safeguarding review. No new laboratory source was copied or integrated.
 
 **Still open:** F01 remains partial because a process crash between reservation and refund confirmation has no durable reconciliation record. The broad API 401/403 discrepancy remains to be root-caused. Full real signed-in multi-role acceptance remains unrun because this continuation did not establish an isolated application stack with verified source identity and pre-provisioned synthetic reviewer/learner data. F08/F09 and other policy-dependent activation remain gated by their named decisions. The successful mocked, unit, and service-level checks are not substitutes for those gates.
+
+## Strict syllabus catalog audit (3 December 2026)
+
+Ran the read-only `audit-catalog` command from `e90104d4e` against the complete National Syllabus input directory, its retained sealed packages and the private loopback authoring catalog. The command used the pinned local tokenizer, filesystem verification and the prior checkpoint vector digest.
+
+| Evidence | Verified count |
+|---|---:|
+| Original PDFs with matching sealed packages and stored source versions | 77 |
+| Physical pages | 7,902 |
+| Stored pgvector chunks with matching positions and text | 12,892 |
+| Private files with matching byte counts and SHA-256 hashes | 14,999 |
+| OCR pages | 501 |
+| Pages marked for review | 64 |
+
+The ordered stored-vector digest matched the prior checkpoint. This run inspected the current catalog and storage without writing, embedding or performing a new restore. All 77 versions remain pending review, with rights unverified. The owner-only metadata evidence lists edition, applicable cohort, publisher and exam-board fields for review across all 77 packages, with grade also missing in eight. These review inputs and the 64 flagged pages require educator verification before learner access.
+
+## Syllabus review search browser acceptance (3 December 2026)
+
+Ran the web and API source from `75d928fe3` on loopback with a disposable PostgreSQL 19 database and pgvector 0.8.7. A synthetic educator used the normal login and staged a one-page PDF with a flagged OCR issue. Staging used a deterministic embedding fixture. Chromium called the real source library API and loaded assets through the authenticated routes.
+
+- An unmatched title showed the empty result. Switching to flagged packages and submitting a mixed-case search with surrounding spaces returned the staged source. The response included `Cache-Control: private, no-store`.
+- The educator opened the result's review panel, saw that **Needs review only** was already selected, and inspected and closed the original page image. The page review and image requests both returned HTTP 200.
+- A signed-in learner received HTTP 403 from the source search route. Page review returned HTTP 403 for the learner and HTTP 401 without sign-in.
+
+The first browser script waited for a second page-review request by checking a box that the flagged queue had already selected. The corrected run observed the initial request and passed. Rights, independent approval, and learner visibility for the National Syllabus corpus were outside this synthetic search check.
+
+## Opening the cited syllabus page from guided help (3 December 2026)
+
+An independently reviewed synthetic managed lesson exposed a permitted page from a separate reviewed syllabus package. After guardian consent, the learner requested a further explanation. The deterministic provider fixture supplied the exact quote from physical PDF page 201. Chromium opened that image beside the quote through the authenticated course release, lesson and mapping route. A fresh browser restored the same response and image action without charging another turn. After the reviewer revoked the mapping, the page route returned HTTP 404 and the retained response was withheld. A separate authority check denied session recovery after consent withdrawal.
+
+The first browser login failed while the development login route was compiling. The successful retry warmed the route before starting the browser. Verification used an isolated synthetic PostgreSQL 19 database, local source assets and provider fixtures.

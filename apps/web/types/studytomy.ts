@@ -197,6 +197,12 @@ export interface StudyPolicyVersionRead {
   required_responsibilities: StudyOwnerFunction[]
 }
 
+export interface StudyPolicyWorkspace {
+  can_propose: boolean
+  responsibilities: StudyOwnerFunction[]
+  policies: StudyPolicyVersionRead[]
+}
+
 export interface StudyOwnerAssignmentRead {
   owner_uuid: string
   user_uuid: string
@@ -271,6 +277,7 @@ export type StudyRelationshipStatus =
   | 'pending'
   | 'accepted'
   | 'denied'
+  | 'withdrawn'
   | 'restricted'
   | 'disputed'
   | 'revoked'

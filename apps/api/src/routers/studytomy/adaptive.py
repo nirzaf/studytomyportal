@@ -47,6 +47,8 @@ from src.services.studytomy.assessment_reviews import (
     request_assessment_appeal,
 )
 from src.services.studytomy.assessment_archive_retention import ArchiveRemovalReceipt, remove_assessment_archive
+from src.services.studytomy.assessment_rubrics import RubricTaskRead, read_rubric_tasks
+from src.services.studytomy.curriculum_coverage import CurriculumCoverageRead, read_curriculum_coverage
 from src.services.studytomy.awards import (
     ManagedCertificateChange,
     ManagedCertificateChangeReceipt,
@@ -159,9 +161,24 @@ from src.services.studytomy.adaptive_progress import (
     MasteryPage,
     NoRecommendation,
     Recommendation,
+    StaffMasteryPage,
     read_learner_mastery,
     read_learner_recommendations,
     read_staff_mastery,
+)
+from src.services.studytomy.adaptive_study_sequence import (
+    ReleaseStudySequence,
+    read_release_study_sequence,
+)
+from src.services.studytomy.exam_papers import (
+    AssembleExamPaper,
+    ExamBuilderOptions,
+    ExamDraftSelection,
+    ExamPaperPreview,
+    ExamPaperReceipt,
+    assemble_exam_paper,
+    exam_builder_options,
+    preview_exam_paper,
 )
 from src.services.studytomy.adaptive_reports import (
     MyReportsPage,
@@ -171,6 +188,7 @@ from src.services.studytomy.adaptive_reports import (
     ReportDraftCreate,
     ReportDraftRead,
     ReportEdit,
+    ReportLearnerPage,
     ReportPublish,
     ReportPublishReceipt,
     ReportRecipientPage,
@@ -178,11 +196,15 @@ from src.services.studytomy.adaptive_reports import (
     ReportReviewRequest,
     ReportReviewRequestReceipt,
     ReportWithdrawalReceipt,
+    ReviewedStudyActionCompletion,
+    ReviewedStudyActionReceipt,
     StaffReportList,
     StaffReportReview,
     change_published_report,
+    complete_reviewed_study_action,
     create_report_draft,
     list_my_reports,
+    list_report_learners,
     list_report_recipients,
     list_staff_reports,
     preview_report_recipient,
@@ -410,6 +432,17 @@ async def api_assessment_deadline_adjustment(
     )
 
 
+@router.get("/orgs/{org_uuid}/courses/{course_uuid}/assignments/{assignment_uuid}/submissions/{submission_uuid}/rubrics")
+async def api_read_rubric_tasks(
+    request: Request,
+    org: AdaptiveOrg, actor: AdaptiveActor, db: AdaptiveDB,
+    course_uuid: Annotated[str, Path(min_length=1, max_length=255)],
+    assignment_uuid: Annotated[str, Path(min_length=1, max_length=255)],
+    submission_uuid: Annotated[str, Path(min_length=1, max_length=255)],
+) -> list[RubricTaskRead]:
+    return await read_rubric_tasks(request, db, org, actor, course_uuid, assignment_uuid, submission_uuid)
+
+
 @router.get("/orgs/{org_uuid}/courses/{course_uuid}/assignments/{assignment_uuid}/submissions/{submission_uuid}/review-evidence")
 async def api_assessment_review_evidence(
     org: AdaptiveOrg,
@@ -594,6 +627,31 @@ async def api_adaptive_configuration(
     return await get_adaptive_configuration(request, db, org, actor, course_uuid)
 
 
+@router.get("/orgs/{org_uuid}/courses/{course_uuid}/exam-papers")
+async def api_exam_builder_options(
+    request: Request, org: AdaptiveOrg, actor: AdaptiveActor, db: AdaptiveDB,
+    course_uuid: Annotated[str, Path(min_length=1, max_length=255)],
+) -> ExamBuilderOptions:
+    return await exam_builder_options(request, db, org, actor, course_uuid)
+
+
+@router.post("/orgs/{org_uuid}/courses/{course_uuid}/exam-papers/preview")
+async def api_preview_exam_paper(
+    request: Request, org: AdaptiveOrg, actor: AdaptiveActor, db: AdaptiveDB,
+    course_uuid: Annotated[str, Path(min_length=1, max_length=255)], body: ExamDraftSelection,
+) -> ExamPaperPreview:
+    return await preview_exam_paper(request, db, org, actor, course_uuid, body)
+
+
+@router.post("/orgs/{org_uuid}/courses/{course_uuid}/exam-papers", status_code=201)
+async def api_assemble_exam_paper(
+    request: Request, org: AdaptiveOrg, actor: AdaptiveActor, db: AdaptiveDB,
+    course_uuid: Annotated[str, Path(min_length=1, max_length=255)], body: AssembleExamPaper,
+    idempotency_key: Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=255)],
+) -> ExamPaperReceipt:
+    return await assemble_exam_paper(request, db, org, actor, course_uuid, body, idempotency_key)
+
+
 AttemptUUID = Annotated[str, Path(pattern=r"^attempt_[0-9a-f-]{36}$")]
 AttemptIdempotencyKey = Annotated[
     str, Header(alias="Idempotency-Key", min_length=1, max_length=255)
@@ -763,6 +821,22 @@ async def api_read_learner_mastery(
 ) -> MasteryPage:
     return await read_learner_mastery(
         request, db, org, actor, curriculum_revision_uuid, offset, limit
+    )
+
+
+@router.get("/orgs/{org_uuid}/staff/courses/{course_uuid}/report-learners")
+async def api_list_report_learners(
+    request: Request,
+    org: AdaptiveOrg,
+    actor: AdaptiveActor,
+    db: AdaptiveDB,
+    course_uuid: Annotated[str, Path(min_length=1, max_length=255)],
+    curriculum_revision_uuid: Annotated[str, Query(pattern=r"^curriculum_[0-9a-f-]{36}$")],
+    offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
+    limit: Annotated[int, Query(ge=1, le=20)] = 20,
+) -> ReportLearnerPage:
+    return await list_report_learners(
+        request, db, org, actor, course_uuid, curriculum_revision_uuid, offset, limit,
     )
 
 
@@ -1079,7 +1153,7 @@ async def api_read_staff_mastery(
     ],
     offset: Annotated[int, Query(ge=0, le=100)] = 0,
     limit: Annotated[int, Query(ge=1, le=20)] = 20,
-) -> MasteryPage:
+) -> StaffMasteryPage:
     return await read_staff_mastery(
         request, db, org, actor, learner_uuid, curriculum_revision_uuid, offset, limit
     )
@@ -1133,6 +1207,31 @@ async def api_read_learner_recommendations(
         course_uuid=course_uuid,
         course_release_uuid=course_release_uuid,
     )
+
+
+@router.get("/orgs/{org_uuid}/me/study-sequence")
+async def api_read_release_study_sequence(
+    request: Request,
+    org: AdaptiveOrg,
+    actor: AdaptiveActor,
+    db: AdaptiveDB,
+    course_uuid: Annotated[str, Query(min_length=1, max_length=255)],
+    course_release_uuid: Annotated[
+        str, Query(pattern=r"^course_release_[0-9a-f-]{36}$")
+    ],
+) -> ReleaseStudySequence:
+    return await read_release_study_sequence(request, db, org, actor, course_uuid, course_release_uuid)
+
+
+@router.post("/orgs/{org_uuid}/me/study-sequence/actions/{concept_uuid}/completion")
+async def api_complete_reviewed_study_action(
+    org: AdaptiveOrg,
+    actor: AdaptiveActor,
+    db: AdaptiveDB,
+    concept_uuid: Annotated[str, Path(pattern=r"^concept_[0-9a-f-]{36}$")],
+    body: ReviewedStudyActionCompletion,
+) -> ReviewedStudyActionReceipt:
+    return await complete_reviewed_study_action(db, org, actor, concept_uuid, body)
 
 
 @router.get("/orgs/{org_uuid}/me/attempts/options")
@@ -1333,6 +1432,17 @@ async def api_replace_concept_mappings(
     db: AdaptiveDB,
 ) -> ConceptMappingRead:
     return await replace_concept_mappings(request, db, org, actor, concept_uuid, body)
+
+
+@router.get("/orgs/{org_uuid}/curriculum-revisions/{revision_uuid}/coverage")
+async def api_curriculum_coverage(
+    request: Request,
+    org: AdaptiveOrg,
+    actor: AdaptiveActor,
+    db: AdaptiveDB,
+    revision_uuid: Annotated[str, Path(min_length=1, max_length=64)],
+) -> CurriculumCoverageRead:
+    return await read_curriculum_coverage(request, db, org, actor, revision_uuid)
 
 
 @router.get(

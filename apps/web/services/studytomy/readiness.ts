@@ -10,6 +10,7 @@ import type {
   StudyPolicyBody,
   StudyPolicyKey,
   StudyPolicyVersionRead,
+  StudyPolicyWorkspace,
   StudyStaffScopeCreate,
   StudyStaffScopeRead,
 } from '@/types/studytomy'
@@ -21,6 +22,7 @@ async function governanceRequest<T>(
   method = 'GET',
   body?: unknown,
   idempotent = false,
+  signal?: AbortSignal,
 ): Promise<T> {
   const headers = new Headers({ Authorization: `Bearer ${accessToken}` })
   if (body !== undefined) headers.set('Content-Type', 'application/json')
@@ -33,6 +35,7 @@ async function governanceRequest<T>(
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: 'no-store',
       credentials: 'include',
+      signal,
     },
   )
   if (!response.ok) {
@@ -63,13 +66,13 @@ export async function getCourseOfferReadiness(
   return body as StudyCourseReadiness
 }
 
-export const listStudyPolicies = (org: string, token: string) =>
-  governanceRequest<StudyPolicyVersionRead[]>(org, token, 'policies?limit=100')
+export const getPolicyWorkspace = (org: string, token: string, signal?: AbortSignal) =>
+  governanceRequest<StudyPolicyWorkspace>(org, token, 'policy-workspace', 'GET', undefined, false, signal)
 
 export const proposeStudyPolicy = (
   org: string,
   token: string,
-  proposal: { policy_key: StudyPolicyKey; body: StudyPolicyBody; evidence_reference: string; effective_from: string; effective_to?: string | null },
+  proposal: { policy_key: StudyPolicyKey; body: StudyPolicyBody; evidence_reference: string; effective_from: string; effective_to?: string | null; supersedes_policy_uuid?: string },
 ) => governanceRequest<StudyPolicyVersionRead>(org, token, 'policies', 'POST', proposal, true)
 
 export const approveStudyPolicy = (
@@ -103,6 +106,21 @@ export const grantServiceOwnerScope = (
 ) => governanceRequest<StudyStaffScopeRead>(
   org, token, `service-owners/${encodeURIComponent(ownerUuid)}/scopes`, 'POST', scope, true,
 )
+
+export type CollectionAssignmentPage = {
+  orders: { customer_ref: string; total_minor: number; currency: string }[]
+  next_cursor: string | null
+}
+
+export function listCollectionAssignmentCandidates(
+  org: string, token: string, course: string, owner: string, after?: string, signal?: AbortSignal,
+) {
+  const query = new URLSearchParams({ owner_uuid: owner, ...(after ? { after } : {}) })
+  return governanceRequest<CollectionAssignmentPage>(
+    org, token, `courses/${encodeURIComponent(course)}/collection-assignment-candidates?${query}`,
+    'GET', undefined, false, signal,
+  )
+}
 
 export const revokeServiceOwnerScope = (
   org: string,

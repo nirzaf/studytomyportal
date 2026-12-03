@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import ConsentSettings from '@components/Studytomy/ConsentSettings'
 import GuardianConsentPanel from '@components/Studytomy/GuardianConsentPanel'
+import GuardianRequests from '@components/Studytomy/GuardianRequests'
+import LearnerSharing from '@components/Studytomy/LearnerSharing'
 import RecordRequest from '@components/Studytomy/RecordRequest'
 import { getMyConsentEventsForSelf, getMyPrivacyStatus } from '@services/studytomy/privacy'
 import type { StudyConsentEventRead, StudyPrivacyStatus } from '@/types/studytomy'
@@ -145,6 +147,15 @@ const PrivacySettings = ({ orgUuid }: { orgUuid: string }) => {
 
       {accessToken && orgUuid && (
         <GuardianConsentPanel accessToken={accessToken} orgUuid={orgUuid} />
+      )}
+
+      {session?.status === 'authenticated' && accessToken && orgUuid && (
+        <GuardianRequests key={JSON.stringify(['guardian-requests', orgUuid, accessToken])} org={orgUuid} token={accessToken} />
+      )}
+
+      {session?.status === 'authenticated' && accessToken && orgUuid && (
+        <LearnerSharing key={JSON.stringify(['learner-sharing', orgUuid, accessToken])} orgUuid={orgUuid} token={accessToken}
+          ownReference={session?.data?.user?.user_uuid} protectedProfile={hasProtectedProfile} />
       )}
 
       {status?.learner_profile_protected && (

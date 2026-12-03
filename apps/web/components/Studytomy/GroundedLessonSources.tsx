@@ -33,7 +33,7 @@ export default function GroundedLessonSources({ orgUuid, courseUuid, activityUui
         <DialogDescription>{quiz ? 'Manage assignment PDFs and review citations for quiz drafts.' : 'Manage PDF sources for this lesson and check saved citations before review.'}</DialogDescription>
         {open && (
           <>
-            <DraftMaterials key={`${route}:${version}`} route={route} token={token} version={version} quiz={quiz}
+            <DraftMaterials key={quiz ? `${route}:${version}` : route} route={route} token={token} version={version} quiz={quiz}
               onSourceRevoked={() => setCitationRevision((value) => value + 1)} />
             {!quiz && <section className="space-y-2 border-t pt-4" aria-label="Saved citations">
               <h3 className="text-sm font-medium">Saved citations</h3>

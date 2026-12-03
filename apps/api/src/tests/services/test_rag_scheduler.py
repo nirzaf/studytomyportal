@@ -36,7 +36,8 @@ def _no_task():
 
 
 @pytest.fixture
-def session(db):
+def session(db, monkeypatch):
+    monkeypatch.setenv("LEARNHOUSE_IS_AI_ENABLED", "true")
     with patch.object(pipeline, "_session", new=lambda: same_session(db)), \
          patch.object(pipeline, "generate_embeddings", new=AsyncMock(side_effect=_fake_embeddings)), \
          patch("src.core.events.database._async_session_factory", new=lambda: same_session(db)):

@@ -86,7 +86,7 @@ def test_empty_schema_bootstrap_serializes_and_installs_integrity_guards():
             reports = list(workers.map(lambda _: ensure_schema(database_url), range(2)))
 
         expected_heads = head_revisions()
-        assert expected_heads == ["e58c91b74daa"]
+        assert expected_heads == ["d4c8a7f1926b"]
         assert all(report.after == expected_heads for report in reports)
         assert {report.state for report in reports} == {"empty", "stamped"}
 
@@ -140,6 +140,17 @@ def test_empty_schema_bootstrap_serializes_and_installs_integrity_guards():
                     "SELECT extversion FROM pg_extension WHERE extname = 'vector'"
                 )).scalar_one_or_none()
                 assert extension_version, "The isolated PostgreSQL database must have pgvector installed."
+
+            with engine.begin() as connection:
+                index_name = "ix_st_tutor_turn_content_expiry"
+                assert inspect(connection).has_index("st_tutor_turn", index_name)
+                assert "next_steps" in {column["name"] for column in inspect(connection).get_columns("st_progress_report")}
+                command.downgrade(migrations.alembic_config(connection), "e58c91b74daa")
+                assert not inspect(connection).has_index("st_tutor_turn", index_name)
+                assert "next_steps" not in {column["name"] for column in inspect(connection).get_columns("st_progress_report")}
+                command.upgrade(migrations.alembic_config(connection), "head")
+                assert inspect(connection).has_index("st_tutor_turn", index_name)
+                assert "next_steps" in {column["name"] for column in inspect(connection).get_columns("st_progress_report")}
 
             token = uuid4().hex
             with Session(engine) as session:

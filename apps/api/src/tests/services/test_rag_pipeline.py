@@ -36,7 +36,8 @@ def embed():
 
 
 @pytest.fixture
-def session(db):
+def session(db, monkeypatch):
+    monkeypatch.setenv("LEARNHOUSE_IS_AI_ENABLED", "true")
     with patch.object(pipeline, "_session", new=lambda: same_session(db)):
         yield db
 

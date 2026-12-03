@@ -45,14 +45,18 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
     let created = false
     let publishAttempts = 0
     await page.route(`${api}/courses/${course_uuid}/configuration`, route => route.fulfill({ json: {
-      can_author: false, can_review: true, concepts: [], items: [], diagnostics: [], activities: [],
+      can_author: false, can_review: true, can_review_reports: true,
+      concepts: [], items: [], diagnostics: [], activities: [],
       curricula: [{ uuid: revision, curriculum_uuid: revision, label: 'Synthetic curriculum',
         status: 'published', version: 1, content_digest: digest }],
     } }))
     await page.route(`${api}/staff/learners/${learner}/reports*`, route => {
       if (route.request().method() === 'GET') {
         expect(new URL(route.request().url()).searchParams.get('curriculum_revision_uuid')).toBe(revision)
-        return route.fulfill({ json: { items: created ? [report] : [], next_cursor: null } })
+        return route.fulfill({ json: {
+          items: created ? [{ ...report, ...(report.status === 'published' ? { review_request_count: 1 } : {}) }] : [],
+          next_cursor: null,
+        } })
       }
       expect(route.request().postDataJSON()).toEqual({
         operation_uuid: expect.any(String), curriculum_revision_uuid: revision,
@@ -63,26 +67,34 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
     })
     await page.route(staff, route => {
       if (route.request().method() === 'PUT') {
-        expect(route.request().postDataJSON()).toEqual({ expected_version: 1, commentary: 'Staff-only note' })
+        const commentary = report.version === 6 ? 'Reviewed replacement' : 'Staff-only note'
+        expect(route.request().postDataJSON()).toEqual({ expected_version: report.version, commentary, next_steps: [] })
         report.version++
-        report.commentary = 'Staff-only note'
+        report.commentary = commentary
         return route.fulfill({ json: report })
       }
       return route.fulfill({ json: {
         course_uuid, report, review_state: report.status === 'withdrawn' ? 'withdrawn' : 'current',
-        review_requests: report.status === 'withdrawn' ? [{ report_version: 4, reason: 'evidence_error', count: 1 }] : [],
+        review_requests: report.version >= 5 ? [{ report_version: 4, reason: 'evidence_error', count: 1 }] : [],
+        ...(report.version >= 5 ? { previous_published_version: 4 } : {}),
       } })
     })
     await page.route(`${staff}/approve`, route => {
-      expect(route.request().postDataJSON()).toEqual({ expected_version: 2, expected_digest: digest })
+      expect(route.request().postDataJSON()).toEqual({ expected_version: report.version, expected_digest: digest })
       report.version++
       report.status = 'approved'
       report.approved_at = utcEnd
       return route.fulfill({ json: report })
     })
     await page.route(`${staff}/recipients?*`, route => {
-      expect(new URL(route.request().url()).searchParams.get('expected_version')).toBe('3')
-      return route.fulfill({ json: { items: [{ grant_uuid: grant, first_name: 'Synthetic recipient' }], next_offset: null } })
+      expect(new URL(route.request().url()).searchParams.get('expected_version')).toBe(String(report.version))
+      return route.fulfill({ json: {
+        items: [{
+          grant_uuid: grant, first_name: 'Synthetic recipient',
+          ...(report.version === 8 ? { included_in_previous_publication: true } : {}),
+        }],
+        next_offset: null,
+      } })
     })
     await page.route(`${staff}/recipient-preview`, route => {
       expect(route.request().postDataJSON()).toEqual({ expected_version: 3, recipient_grant_uuid: grant })
@@ -114,53 +126,80 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
       report.status = 'withdrawn'
       return route.fulfill({ json: { uuid: report.uuid, version: 5, status: 'withdrawn', notices_suppressed: 0 } })
     })
+    await page.route(`${staff}/supersede`, route => {
+      expect(route.request().postDataJSON()).toEqual({ expected_version: 5, reason: 'evidence_corrected' })
+      report.version++
+      report.status = 'draft'
+      report.approved_at = null
+      report.commentary = ''
+      return route.fulfill({ json: report })
+    })
 
     const routePath = `/dash/courses/course/${course_uuid.replace(/^course_/, '')}/adaptive`
     await page.goto(new URL(routePath, BASE_URL).href, { waitUntil: 'domcontentloaded', timeout: 90_000 })
     const openPanel = page.getByText('Progress report review', { exact: true })
     await expect(openPanel).toBeVisible({ timeout: 60_000 })
     await openPanel.click()
-    await expect(page.getByLabel('Learner reference')).toBeVisible()
-    await page.getByLabel('Learner reference').fill(learner)
-    await page.getByRole('button', { name: 'Find reports' }).click()
-    await expect(page.getByText('There are no reports for this learner and curriculum.')).toBeVisible()
-    await page.getByLabel('Start date (UTC)').fill('2026-01-01')
-    await page.getByLabel('End date, excluded (UTC)').fill('2026-01-31')
-    await page.getByRole('button', { name: 'Create report draft' }).click()
-    await expect(page.getByRole('heading', { name: 'Version 1 · Current evidence' })).toBeVisible()
-    await page.getByLabel('Reviewer commentary').fill('Staff-only note')
-    await page.getByRole('button', { name: 'Save commentary' }).click()
-    await expect(page.getByRole('heading', { name: 'Version 2 · Current evidence' })).toBeVisible()
-    await page.getByRole('button', { name: 'Approve reviewed version' }).click()
-    await expect(page.getByRole('heading', { name: 'Version 3 · Current evidence' })).toBeVisible()
+    const panel = openPanel.locator('..')
+    await expect(panel.getByLabel('Learner reference')).toBeVisible()
+    await panel.getByLabel('Learner reference').fill(learner)
+    await panel.getByRole('button', { name: 'Find reports' }).click()
+    await expect(panel.getByText('There are no reports for this learner and curriculum.')).toBeVisible()
+    await panel.getByLabel('Start date (UTC)').fill('2026-01-01')
+    await panel.getByLabel('End date, excluded (UTC)').fill('2026-01-31')
+    await panel.getByRole('button', { name: 'Create report draft' }).click()
+    await expect(panel.getByRole('heading', { name: 'Version 1 · Current evidence' })).toBeVisible()
+    await panel.getByLabel('Reviewer commentary').fill('Staff-only note')
+    await panel.getByRole('button', { name: 'Save report draft' }).click()
+    await expect(panel.getByRole('heading', { name: 'Version 2 · Current evidence' })).toBeVisible()
+    await panel.getByRole('button', { name: 'Approve reviewed version' }).click()
+    await expect(panel.getByRole('heading', { name: 'Version 3 · Current evidence' })).toBeVisible()
 
     async function previewAndPublish() {
-      await page.getByRole('button', { name: 'Find authorized recipients' }).click()
-      const recipient = page.getByRole('combobox', { name: 'Recipient', exact: true })
+      await panel.getByRole('button', { name: 'Find authorized recipients' }).click()
+      const recipient = panel.getByRole('combobox', { name: /^Recipient\b/ })
       await expect(recipient).toBeVisible()
       await recipient.selectOption(grant)
       await expect(recipient).toHaveValue(grant)
-      await page.getByRole('button', { name: 'Preview recipient' }).click()
-      const preview = page.getByRole('heading', { name: 'Recipient view' }).locator('..')
+      await panel.getByRole('button', { name: 'Preview recipient' }).click()
+      const preview = panel.getByRole('heading', { name: 'Recipient view' }).locator('..')
       await expect(preview.getByText('Synthetic learner')).toBeVisible()
       await expect(preview.getByText('Staff-only note')).toHaveCount(0)
-      await page.getByRole('button', { name: 'Publish to selected recipients (1)' }).click()
+      await panel.getByRole('button', { name: 'Publish to selected recipients (1)' }).click()
     }
     await previewAndPublish()
-    await expect(page.getByText('Reload the approved report.', { exact: false })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Publish to selected recipients (1)' })).toHaveCount(0)
-    await page.getByRole('button', { name: 'Find reports' }).click()
-    const entry = page.getByRole('button', { name: /Version 3.*approved/i })
+    await expect(panel.getByText('Reload the approved report.', { exact: false })).toBeVisible()
+    await expect(panel.getByRole('button', { name: 'Publish to selected recipients (1)' })).toHaveCount(0)
+    await panel.getByRole('button', { name: 'Find reports' }).click()
+    const entry = panel.getByRole('button', { name: /Version 3.*approved/i })
     await expect(entry).toBeVisible()
     await entry.click()
-    await expect(page.getByRole('heading', { name: 'Version 3 · Current evidence' })).toBeVisible()
+    await expect(panel.getByRole('heading', { name: 'Version 3 · Current evidence' })).toBeVisible()
     await previewAndPublish()
-    await expect(page.getByRole('heading', { name: 'Version 4 · Current evidence' })).toBeVisible()
-    await page.getByRole('button', { name: 'Request report email notices' }).click()
-    await expect(page.getByRole('status').filter({ hasText: 'Email notice status — queued 1' })).toBeVisible()
-    await page.getByLabel('Reason for change').selectOption('report_error')
-    await page.getByRole('button', { name: 'Withdraw report' }).click()
-    await expect(page.getByRole('heading', { name: 'Version 5 · Withdrawn' })).toBeVisible()
-    await expect(page.getByText('Version 4 · Incorrect learning evidence · 1')).toBeVisible()
+    await expect(panel.getByRole('heading', { name: 'Version 4 · Current evidence' })).toBeVisible()
+    await panel.getByRole('button', { name: 'Find reports' }).click()
+    const publishedEntry = panel.getByRole('button', { name: /Version 4.*Review requests for this version: 1/i })
+    await expect(publishedEntry).toBeVisible()
+    await publishedEntry.click()
+    await panel.getByRole('button', { name: 'Request report email notices' }).click()
+    await expect(panel.getByRole('status').filter({ hasText: /Queued.*not yet accepted by provider 1/ })).toBeVisible()
+    await panel.getByLabel('Reason for change').selectOption('report_error')
+    await panel.getByRole('button', { name: 'Withdraw report' }).click()
+    await expect(panel.getByRole('heading', { name: 'Version 5 · Withdrawn' })).toBeVisible()
+    await expect(panel.getByText('Version 4 · Incorrect learning evidence · 1')).toBeVisible()
+    await panel.getByLabel('Reason for change').selectOption('evidence_corrected')
+    await panel.getByRole('button', { name: 'Create replacement draft' }).click()
+    await expect(panel.getByRole('heading', { name: 'Version 6 · Current evidence' })).toBeVisible()
+    await expect(panel.getByText('Previous published version: 4', { exact: true })).toBeVisible()
+    await panel.getByLabel('Reviewer commentary').fill('Reviewed replacement')
+    await panel.getByRole('button', { name: 'Save report draft' }).click()
+    await expect(panel.getByRole('heading', { name: 'Version 7 · Current evidence' })).toBeVisible()
+    await panel.getByRole('button', { name: 'Approve reviewed version' }).click()
+    await expect(panel.getByRole('heading', { name: 'Version 8 · Current evidence' })).toBeVisible()
+    await panel.getByRole('button', { name: 'Find authorized recipients' }).click()
+    const replacementRecipient = panel.getByRole('combobox', { name: /^Recipient\b/ })
+    await expect(replacementRecipient.getByRole('option', { name: /Included in previous publication/ })).toHaveCount(1)
+    await expect(replacementRecipient).toHaveValue('')
+    await expect(panel.getByRole('button', { name: 'Preview recipient' })).toBeDisabled()
   })
 }

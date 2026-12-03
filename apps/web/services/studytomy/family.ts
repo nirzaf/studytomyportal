@@ -20,6 +20,17 @@ async function parseResponse<T>(response: Response, fallback: string): Promise<T
   return body as T
 }
 
+export function guardianRequestClient(org: string, token: string) {
+  const base = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(org)}`
+  return async function request<T>(path: string, signal: AbortSignal, body?: object, key?: string): Promise<T> {
+    const options = RequestBodyWithAuthHeader(body ? 'POST' : 'GET', body ?? null, null, token)
+    const headers = new Headers(options.headers)
+    if (key) headers.set('Idempotency-Key', key)
+    const response = await secureFetch(base + path, { ...options, headers, signal })
+    return parseResponse(response, 'Unable to complete the guardian request.')
+  }
+}
+
 export async function getFamilyReviewQueue(
   orgUuid: string,
   accessToken: string

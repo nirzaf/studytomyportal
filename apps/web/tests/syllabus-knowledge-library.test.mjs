@@ -1,6 +1,7 @@
-import { expect, mock, test } from 'bun:test'
+import { expect, mock, spyOn, test } from 'bun:test'
+import { Window } from 'happy-dom'
 import { readFileSync } from 'node:fs'
-import { createElement } from 'react'
+import { act, createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 mock.module('@sentry/nextjs', () => ({
@@ -117,4 +118,53 @@ test('Explore Topics drops stale results and follow-up scope when learning filte
   expect(source).toContain('topicRequest.current?.abort()')
   expect(source).toContain('key={citation.reference}')
   expect(source).toContain('This approved PDF is no longer available. Search again to refresh the source list.')
+})
+
+test('source search submits trimmed text, pages through matches, and clears the query', async () => {
+  const dom = new Window({ url: 'http://localhost/' })
+  const globals = { window: dom, document: dom.document, HTMLFormElement: dom.HTMLFormElement,
+    IS_REACT_ACT_ENVIRONMENT: true }
+  const previous = Object.fromEntries(Object.keys(globals).map(key => [key, globalThis[key]]))
+  Object.assign(globalThis, globals)
+  const { createRoot } = await import('react-dom/client')
+  const container = dom.document.createElement('div')
+  dom.document.body.appendChild(container)
+  const root = createRoot(container)
+  const queries = []
+  const fetch = spyOn(globalThis, 'fetch').mockImplementation(async url => {
+    if (url.endsWith('/syllabus-library/access')) return Response.json({ can_view: true })
+    const [, query] = url.split('/syllabus-sources?')
+    if (query) {
+      const params = new URLSearchParams(query)
+      if (params.has('search')) queries.push(Object.fromEntries(params))
+      const next_offset = params.has('search') && params.get('offset') === '0' ? 20 : null
+      return Response.json({ sources: [], next_offset })
+    }
+    return Response.json([])
+  })
+  const button = label => [...container.querySelectorAll('button')].find(item => item.textContent.trim() === label)
+  try {
+    await act(async () => root.render(createElement(SessionContext.Provider, { value: session },
+      createElement(OrgContext.Provider, { value: orgContext }, createElement(SyllabusLibraryManager)),
+    )))
+    const input = container.querySelector('input[type=search]')
+    const setValue = Object.getOwnPropertyDescriptor(dom.HTMLInputElement.prototype, 'value').set
+    await act(async () => {
+      setValue.call(input, '  Grade 8  ')
+      input.dispatchEvent(new dom.Event('input', { bubbles: true }))
+    })
+    await act(async () => button('Search').click())
+    expect(queries).toEqual([{ limit: '20', offset: '0', search: 'Grade 8' }])
+    await act(async () => button('More source versions').click())
+    expect(queries.at(-1)).toEqual({ limit: '20', offset: '20', search: 'Grade 8' })
+    expect(container.textContent).toContain('No source versions match “Grade 8”.')
+    await act(async () => button('Clear search').click())
+    expect(input.value).toBe('')
+    expect(container.textContent).toContain('No PDF sources uploaded yet.')
+  } finally {
+    await act(async () => root.unmount())
+    fetch.mockRestore()
+    Object.assign(globalThis, previous)
+    await dom.happyDOM.close()
+  }
 })

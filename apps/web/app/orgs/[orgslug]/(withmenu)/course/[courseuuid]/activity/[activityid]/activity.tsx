@@ -71,6 +71,7 @@ import { isAssignmentPastDue } from '@/lib/assignments/deadline'
 const AIActivityAsk = lazy(() => import('@components/Objects/Activities/AI/AIActivityAsk'))
 const LessonKnowledgeCheck = lazy(() => import('@components/Objects/Activities/AI/AIActivityAsk').then(mod => ({ default: mod.LessonKnowledgeCheck })))
 const AdaptiveAttemptPanel = lazy(() => import('@components/Objects/Activities/AdaptiveAttemptPanel'))
+const ActivityPracticePanel = lazy(() => import('@components/Objects/Activities/AI/ActivityPracticePanel'))
 const AISidePanelContentWrapper = lazy(() => import('@components/Objects/Activities/AI/AIActivityAsk').then(mod => ({ default: mod.AISidePanelContentWrapper })))
 const AISidePanelInline = lazy(() => import('@components/Objects/Activities/AI/AIActivityAsk').then(mod => ({ default: mod.AISidePanelInline })))
 const AIChatBotProvider = lazy(() => import('@components/Contexts/AI/AIChatBotContext'))
@@ -269,6 +270,9 @@ function ActivityClient(props: ActivityClientProps) {
 
   const { data: course, isLoading: courseLoading, error: courseError } = useCourseMeta(courseuuid)
   const { data: activity, isLoading: activityLoading } = useActivity(activityid)
+  const visualPractice = activity?.activity_type === 'TYPE_DYNAMIC' &&
+    activity.activity_sub_type === 'SUBTYPE_DYNAMIC_PAGE'
+    ? <ActivityPracticePanel activityUuid={activity.activity_uuid} /> : null
   const session = useLHSession() as any;
   const pathname = usePathname()
   const access_token = session?.data?.tokens?.access_token;
@@ -837,6 +841,7 @@ function ActivityClient(props: ActivityClientProps) {
                                 {activityContent}
                                 <ActivitySyllabusSources activityUuid={activity.activity_uuid} />
                                 <Suspense fallback={null}>
+                                  {visualPractice}
                                   <AdaptiveAttemptPanel orgUuid={org?.org_uuid} orgSlug={orgslug} activityUuid={activity.activity_uuid} />
                                 </Suspense>
                               </div>
@@ -1210,6 +1215,7 @@ function ActivityClient(props: ActivityClientProps) {
                                   </div>
                                 )}
                                 <Suspense fallback={null}>
+                                  {visualPractice}
                                   <AdaptiveAttemptPanel orgUuid={org?.org_uuid} orgSlug={orgslug} activityUuid={activity.activity_uuid} />
                                 </Suspense>
                               </div>

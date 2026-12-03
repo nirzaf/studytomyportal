@@ -9,7 +9,7 @@ from httpx import TransportError
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
 from pydantic_ai.exceptions import ModelAPIError
 from redis.exceptions import RedisError
-from sqlalchemy import func, select, update
+from sqlalchemy import func, or_, select, update
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from config.config import get_learnhouse_config
@@ -238,11 +238,38 @@ async def _maintain_turns(
         update(StudyTutorTurn)
         .where(
             *rows,
-            StudyTutorTurn.result.is_not(None),
-            StudyTutorTurn.result_expires_at <= now,
+            *_expired_content(now),
         )
         .values(result=None, feedback_note=None)
     )
+
+
+def _expired_content(now: datetime):
+    return (
+        StudyTutorTurn.result_expires_at <= now,
+        or_(StudyTutorTurn.result.is_not(None), StudyTutorTurn.feedback_note.is_not(None)),
+    )
+
+
+async def expire_tutor_content_batch(
+    db: AsyncSession, now: datetime, *, limit: int
+) -> int:
+    """Erase expired text by its recorded deadline, including dormant sessions."""
+    candidates = (
+        select(StudyTutorTurn.id)
+        .where(*_expired_content(now))
+        .order_by(StudyTutorTurn.result_expires_at, StudyTutorTurn.id)
+        .limit(limit)
+        .with_for_update(skip_locked=True)
+    )
+    result = await db.execute(
+        update(StudyTutorTurn)
+        .where(StudyTutorTurn.id.in_(candidates))
+        .values(result=None, feedback_note=None)
+        .returning(StudyTutorTurn.id)
+        .execution_options(synchronize_session=False)
+    )
+    return len(result.scalars().all())
 
 
 async def _find_turn(

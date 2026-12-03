@@ -21,13 +21,45 @@ export type CourseReviewCandidate = {
   current_review?: CourseReviewReceipt | null
   grounding_review_required?: boolean
   media_review_blocked?: boolean
+  exam_review_blocked?: boolean
+  exam_papers?: ExamPaperPreview[]
+  rubric_binding?: { tasks: { task_uuid: string; title: string; criteria: RubricCriterion[] }[] }
   syllabus_citations?: {
     mapping_uuid: string
-    concept_title: string
     title: string
+    publisher: string
+    syllabus_edition: string
+    concept_title: string
     page_start: number
     page_end: number
+    evidence_kind: 'official' | 'supplementary'
     evidence_quote: string
+  }[]
+}
+
+export type RubricCriterion = { key: string; label: string; maximum_points: number }
+
+export type ExamPaperPreview = {
+  title: string
+  curriculum_uuid: string
+  due_at: string
+  duration_minutes?: number
+  total_marks: number
+  digest: string
+  sections: {
+    title: string
+    questions: {
+      title: string
+      prompt: string
+      concept: string
+      kind: 'QUIZ' | 'NUMBER_ANSWER' | 'SHORT_ANSWER'
+      marks: number
+      choices: string[]
+      key: string[]
+      response_type?: 'single' | 'multiple'
+      unit?: string
+      tolerance?: number
+    }[]
   }[]
 }
 

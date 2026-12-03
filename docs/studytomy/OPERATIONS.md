@@ -1,4 +1,6 @@
-# Studytomy report delivery recovery
+# Studytomy operations
+
+## Report delivery recovery
 
 The report scheduler is off by default. Enable `LEARNHOUSE_STUDYTOMY_REPORT_DELIVERY_ENABLED=true` only in the isolated test API for a synthetic rehearsal. Live operation requires named owners, approved disclosure policies, and service targets under TASK-069. No availability, response, or recovery target has been approved in this record.
 
@@ -21,3 +23,9 @@ The disposable PostgreSQL recovery test at `64cc4e5015dccde985ebe2a139efc944d9c2
 The internal TASK-065 projection groups supported confirmed movements by organization and currency. Use the half-open period from the start timestamp up to, but excluding, the end timestamp. Collections and refunds use retained settlement dates. Chargebacks and reversals use their effective dates, including when they fall in a later period than the collection. Cash amounts are in minor units. Collections lacking manual settlement evidence are outside the projection, and tax and revenue figures are unavailable. An empty result means no supported confirmed movements in that scope.
 
 The paid checkout regression on disposable PostgreSQL covers duplicate requests, a complete refund, a later chargeback reversal at the exact period boundary, and an empty ledger in a separate organization. The projection is read through the staff endpoints `GET /orgs/{org_uuid}/pilot/cash-report-offers` and `GET /orgs/{org_uuid}/pilot/offers/{offer_uuid}/versions/{offer_version_uuid}/confirmed-cash` (half-open `start`/`end`; responses are `private, no-store`), and the service layer requires the `FINANCIAL_RECONCILIATION` Studytomy capability in that organization. Finance authorization, approved reporting scope, and production acceptance are required before showing pilot figures.
+
+## Lesson tutor retention
+
+The learning retention worker runs hourly while the API is running. It clears response text and optional feedback notes from tutor turns that have reached their recorded D-13 deadline. Authorized reads hide expired content immediately, before the next worker pass. Operation receipts retain turn status, and the database retains feedback issue codes.
+
+Each pass handles up to 20 PostgreSQL batches of 500 turns, starting with the earliest deadline and skipping rows locked by concurrent work. The next pass can process skipped or remaining rows. A batch-limit warning indicates possible backlog. A failed-pass warning contains the error class. Migration `b71f09c4e236` builds a partial index using ordinary PostgreSQL index creation, which can block writes while the index builds. Downgrading to `e58c91b74daa` removes the index. Backup expiration follows the separate backup policy.

@@ -196,10 +196,10 @@ test('live learner search is backed by approved source records and revocation ta
     expect(unsupportedResult.status).toBe('insufficient_evidence')
     expect(unsupportedResult.sources).toEqual([])
 
-    const pdf = await apiRequest('GET', `${root}/syllabus-sources/${versionUuid}/pdf`, learnerToken)
-    expect(pdf.status).toBe(200)
-    expect(pdf.headers.get('content-type')).toContain('application/pdf')
-    const pdfContent = Buffer.from(await pdf.arrayBuffer())
+    const pdfResponse = await apiRequest('GET', `${root}/syllabus-sources/${versionUuid}/pdf`, learnerToken)
+    expect(pdfResponse.status).toBe(200)
+    expect(pdfResponse.headers.get('content-type')).toContain('application/pdf')
+    const pdfContent = Buffer.from(await pdfResponse.arrayBuffer())
     expect(pdfContent.byteLength).toBeGreaterThan(100)
     expect(pdfContent.toString('ascii')).toContain(suffix)
 
@@ -248,11 +248,10 @@ test('live learner search is backed by approved source records and revocation ta
       source_version_uuids: [],
     })
 
-    const popupPromise = page.waitForEvent('popup')
     await page.getByRole('button', { name: 'Open PDF · p. 1' }).click()
-    const pdfPage = await popupPromise
-    await expect.poll(() => pdfPage.url()).toContain('#page=1')
-    await pdfPage.close()
+    const pdf = page.getByRole('dialog', { name: title })
+    await expect(pdf.getByRole('img', { name: 'Rendered PDF page 1' })).toBeVisible()
+    await pdf.getByRole('button', { name: /^close(?: dialog)?$/i }).click()
 
     await page.getByLabel('Topic or question').fill('How does zorbium transfer energy?')
     await page.getByRole('button', { name: 'Explore topic' }).click()

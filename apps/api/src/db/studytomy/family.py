@@ -552,6 +552,10 @@ class StudyLearnerProfileRead(BaseModel):
     updated_at: datetime
 
 
+class StudyRelationshipRequestOptions(BaseModel):
+    scope_codes: list[str]
+
+
 class StudyRelationshipRequestCreate(BaseModel):
     """A learner/adult scope request; the authenticated adult is the subject."""
 
@@ -690,6 +694,10 @@ class StudyRelationshipRestrictionCreate(BaseModel):
         if re.fullmatch(r"[A-Z][A-Z0-9_]{2,63}", normalized) is None:
             raise ValueError("reason_code must be a stable non-PII code")
         return normalized
+
+
+class StudySharingOptions(BaseModel):
+    scope_codes: list[str]
 
 
 class StudySharingGrantCreate(BaseModel):

@@ -402,6 +402,42 @@ denial, unconfirmed-attempt denial, assigned finance allocation and
 replay, then read the exact release as the learner following consent.
 All nine focused tests passed.
 
+In the course's **General** settings, open **Governance and private offer
+drafts**, load the governance records and select an active commercial
+service owner. **Assign a collection** lists the course's accepted paid
+orders without a confirmed collection or an active finance grant. Select the
+order and record the assignment evidence. The action uses the existing
+audited exact-scope grant. The chosen owner needs finance reconciliation
+permission to work the order.
+
+In **Collection reviews**, choose **Assigned collections** to find accepted
+paid orders awaiting reconciliation. Choose **Start payment** to fill in the
+order and generate an attempt reference, or **Resume attempt** to use the
+retained reference. If several attempts are open, the queue prefers one
+with bank evidence. Orders with confirmed payments or open exceptions leave
+this queue and can be handled in the relevant finance queue.
+
+Use **Manual payment** to enter a specific order and attempt directly. Keep
+both references with the reconciliation record. **Load attempt** checks the
+current stage for that exact pair. The collection assignment and active
+manual finance policy govern the queue, lookup and write actions.
+
+For a new attempt, select **Record attempt**, then enter the verified bank
+record's references, digest, settled amount in minor units, currency and UTC
+settlement time. The confirmation screen shows the order amount and the
+retained amount, currency, time and digest. Select **Confirm payment** after
+checking the retained record. An ambiguous save returns staff to **Load
+attempt** so they can recover the recorded stage before trying another action.
+A confirmed payment leads to **Pending allocations**. A collection exception
+leads to its separate review queue.
+
+In **Collection reviews**, choose **Pending allocations** to find assigned
+orders with confirmed manual collection awaiting first issuance. This queue
+uses the existing finance assignment and policy checks and omits purchaser and
+learner identifiers. Open an order and choose **Issue course access**. The
+allocation action checks current order terms, release and learner authority
+again. After it records the grants, the order leaves the queue.
+
 Assigned finance staff can record evidence of an externally resolved
 manual remedy. D-07 must list the outcome in
 `withdrawal_remedies.manual_collection_outcomes`, and D-19 must enable
@@ -429,6 +465,13 @@ No learner IDs, academic data or bank evidence are returned. The signed
 PostgreSQL fixture verified before-collection and confirmed states and
 404 for another account. Nine focused tests passed. Versioned receipt
 documents, credit confirmations and purchase-management UI remain open.
+
+When current D-12 also approves `allocation_fulfilment_status` under
+`information_uses.purchase_receipt`, the receipt shows whether the order's
+course allocations are awaiting fulfilment, partially allocated, allocated, or
+ended. The check uses grants tied to the exact order line and accepted course
+release. Allocation status is separate from payment, and lesson opening still
+requires the learner's own current access, consent and release checks.
 
 The purchaser's private purchase list now returns accepted-order summary
 references in reverse acceptance order with an actor-bound cursor.

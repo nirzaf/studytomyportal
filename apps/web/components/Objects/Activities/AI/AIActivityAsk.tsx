@@ -16,7 +16,6 @@ import UserAvatar from '@components/Objects/UserAvatar'
 import { useTranslation } from 'react-i18next'
 import AIMarkdownRenderer from './AIMarkdownRenderer'
 import AIFollowUpSuggestions from './AIFollowUpSuggestions'
-import ActivityPracticePanel from './ActivityPracticePanel'
 import { LessonTutorContent, useLessonTutor } from './LessonTutorPanel'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 
@@ -324,7 +323,6 @@ function ActivityChatMessageBox(props: ActivityChatMessageBoxProps) {
                     scrollbarColor: 'rgba(255,255,255,0.1) transparent'
                   }}
               >
-                <ActivityPracticePanel activityUuid={props.activity.activity_uuid} />
                 {aiChatBotState.messages.length > 0 && !aiChatBotState.error.isError ? (
                 <>
                   <AnimatePresence mode="popLayout">
@@ -837,7 +835,6 @@ function AISidePanelInline(props: AISidePanelProps) {
                 scrollbarColor: 'rgba(255,255,255,0.1) transparent'
               }}
           >
-            <ActivityPracticePanel activityUuid={props.activity.activity_uuid} />
             {aiChatBotState.messages.length > 0 && !aiChatBotState.error.isError ? (
             <>
               <AnimatePresence mode="popLayout">

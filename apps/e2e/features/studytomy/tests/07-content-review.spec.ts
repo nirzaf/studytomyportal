@@ -33,6 +33,7 @@ test('staff attaches evidence and reviews the current course candidate', async (
   let accessibility = `ev_${randomUUID()}`
   let attached = false
   let groundingReviewRequired = false
+  let verifications = 0
   let decisions = 0
   const reviewUuid = `course_review_${randomUUID()}`
   const releaseUuid = `course_release_${randomUUID()}`
@@ -43,7 +44,7 @@ test('staff attaches evidence and reviews the current course candidate', async (
   await page.route(`${api}/content-review-candidate`, route => route.fulfill({ json: {
     revision_sha256: revision,
     grounding_review_required: groundingReviewRequired,
-    current_review: decisions === 3 ? { uuid: reviewUuid, revision_sha256: revision, decision: 'approved' } : null,
+    current_review: decisions === 2 ? { uuid: reviewUuid, revision_sha256: revision, decision: 'approved' } : null,
     evidence: [
       attachment(rights, 'content_rights'),
       ...(attached ? [attachment(accessibility, 'content_accessibility')] : []),
@@ -61,6 +62,27 @@ test('staff attaches evidence and reviews the current course candidate', async (
     attached = true
     return route.fulfill({ status: 201, json: attachment(accessibility, 'content_accessibility') })
   })
+  await page.route(`${api}/content-review-candidate/verify-evidence`, route => {
+    const request = route.request()
+    expect(request.method()).toBe('POST')
+    expect(request.postDataJSON()).toEqual({
+      revision_sha256: revision,
+      rights_evidence_uuid: rights,
+      accessibility_evidence_uuid: accessibility,
+    })
+    verifications += 1
+    if (verifications === 1) {
+      revision = 'b'.repeat(64)
+      rights = `ev_${randomUUID()}`
+      accessibility = `ev_${randomUUID()}`
+      groundingReviewRequired = true
+      return route.fulfill({ status: 409, json: { detail: { code: 'STALE_VERSION' } } })
+    }
+    return route.fulfill({ json: [
+      attachment(rights, 'content_rights'),
+      attachment(accessibility, 'content_accessibility'),
+    ] })
+  })
   await page.route(`${api}/content-review-decisions`, route => {
     expect(route.request().headers()['idempotency-key']).toBeTruthy()
     expect(route.request().postDataJSON()).toEqual({
@@ -73,13 +95,6 @@ test('staff attaches evidence and reviews the current course candidate', async (
     })
     decisions += 1
     if (decisions === 1) {
-      revision = 'b'.repeat(64)
-      rights = `ev_${randomUUID()}`
-      accessibility = `ev_${randomUUID()}`
-      groundingReviewRequired = true
-      return route.fulfill({ status: 409, json: { detail: { code: 'STALE_VERSION' } } })
-    }
-    if (decisions === 2) {
       return route.fulfill({ status: 409, json: { detail: { code: 'RELEASE_MEDIA_UNSUPPORTED' } } })
     }
     return route.fulfill({ status: 201, json: {
@@ -141,6 +156,7 @@ test('staff attaches evidence and reviews the current course candidate', async (
   const error = panel.getByRole('alert')
   await expect(error).toContainText('The candidate changed')
   await expect(error).toBeFocused()
+  expect(decisions).toBe(0)
   await panel.getByRole('button', { name: 'Reload candidate' }).click()
   await expect(panel.getByText(revision)).toBeVisible()
   await expect(accessibilitySelect).toHaveValue('')
@@ -158,7 +174,8 @@ test('staff attaches evidence and reviews the current course candidate', async (
   await expect(approve).toBeEnabled()
   await approve.click()
   await expect(panel.getByRole('status')).toHaveText('Review decision recorded.')
-  expect(decisions).toBe(3)
+  expect(verifications).toBe(3)
+  expect(decisions).toBe(2)
   await panel.getByRole('button', { name: 'Record reviewed release' }).click()
   await expect(panel.getByRole('status')).toHaveText('Reviewed release recorded.')
   await expect(panel.getByText(`Release reference ${releaseUuid}`)).toBeVisible()

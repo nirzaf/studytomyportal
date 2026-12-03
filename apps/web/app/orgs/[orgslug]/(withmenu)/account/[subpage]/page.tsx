@@ -83,6 +83,13 @@ const AccountSubPage = async (props: MetadataProps) => {
   const query = await props.searchParams
   const selected = params.subpage === 'reports' ? query.report : undefined
   const order = params.subpage === 'purchases' ? query.order : undefined
+  const { course, release, lesson } = query
+  const learningTarget = params.subpage === 'learning'
+    && typeof course === 'string' && /^course_[0-9a-f-]{36}$/.test(course)
+    && typeof release === 'string' && /^course_release_[0-9a-f-]{36}$/.test(release)
+    && typeof lesson === 'string' && /^[A-Za-z0-9_-]{1,89}$/.test(lesson)
+    ? { course_uuid: course, release_uuid: release, activity_uuid: lesson }
+    : undefined
 
   return (
     <AccountClient
@@ -92,6 +99,7 @@ const AccountSubPage = async (props: MetadataProps) => {
       subpage={params.subpage}
       reportUuid={typeof selected === "string" ? selected : undefined}
       orderRef={typeof order === 'string' ? order : undefined}
+      learningTarget={learningTarget}
     />
   )
 }

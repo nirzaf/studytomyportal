@@ -27,6 +27,8 @@ from src.security.studytomy_access import (
 )
 from src.services.courses.transfer.storage_utils import delete_storage_file
 from src.services.studytomy.business_events import append_business_event
+from src.services.studytomy.exam_papers import ExamPaperPreview, review_exam_papers
+from src.services.studytomy.assessment_rubrics import CourseRubricBinding
 from src.services.studytomy.errors import STALE_VERSION, studytomy_http_error
 from src.services.studytomy.evidence_files import (
     _SUPPORTED_MEDIA,
@@ -42,12 +44,12 @@ from src.services.studytomy.idempotency import (
 )
 from src.services.studytomy.learners import _current_policies
 from src.services.studytomy.policies import lock_organization, lock_users
-from src.services.studytomy.syllabus_library import ReleaseSyllabusCitation
 from src.services.studytomy.releases import (
     course_candidate_snapshot,
     grounded_source_review_required,
     validate_release_media_coverage,
 )
+from src.services.studytomy.syllabus_library import ReleaseSyllabusCitation
 from src.services.utils.upload_content import upload_content
 
 ContentEvidencePurpose = Literal["content_rights", "content_accessibility"]
@@ -91,9 +93,10 @@ class ContentReviewCandidate(BaseModel):
     current_review: CourseReviewReceipt | None = None
     grounding_review_required: bool = False
     media_review_blocked: bool = False
-    syllabus_citations: list[ReleaseSyllabusCitation] = Field(
-        default_factory=list, exclude_if=lambda citations: not citations,
-    )
+    exam_papers: list[ExamPaperPreview] = Field(default_factory=list, exclude_if=lambda papers: not papers)
+    exam_review_blocked: bool = Field(default=False, exclude_if=lambda blocked: not blocked)
+    rubric_binding: CourseRubricBinding | None = Field(default=None, exclude_if=lambda binding: binding is None)
+    syllabus_citations: list[ReleaseSyllabusCitation] = Field(default_factory=list, exclude_if=lambda citations: not citations)
 
 
 class ContentReviewEvidenceSelection(BaseModel):
@@ -134,6 +137,14 @@ async def get_course_content_candidate(
 ) -> ContentReviewCandidate:
     course, policies = await _course_scope(db, organization, actor, course_uuid)
     snapshot = await course_candidate_snapshot(db, course)
+    exam_review_blocked = False
+    exam_papers = []
+    try:
+        exam_papers = await review_exam_papers(db, organization, snapshot)
+    except HTTPException as error:
+        if error.status_code != 409:
+            raise
+        exam_review_blocked = True
     media_review_blocked = False
     try:
         validate_release_media_coverage(snapshot)
@@ -169,6 +180,9 @@ async def get_course_content_candidate(
         revision_sha256=revision,
         grounding_review_required=grounded_source_review_required(snapshot),
         media_review_blocked=media_review_blocked,
+        exam_papers=exam_papers,
+        exam_review_blocked=exam_review_blocked,
+        rubric_binding=snapshot.get("rubric_binding"),
         syllabus_citations=snapshot.get("syllabus_citations", []),
         evidence=[_projection(row) for row in page if row.policy_version_ids == policy_ids],
         next_before_id=page[-1].id if len(rows) > page_size else None,

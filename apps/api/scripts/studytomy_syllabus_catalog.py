@@ -11,6 +11,7 @@ from sqlalchemy.engine import URL, make_url
 from sqlalchemy.exc import ArgumentError
 
 from src.services.ai.llm.embeddings import DEFAULT_EMBEDDING_DIMENSIONS, embedding_provenance
+from src.services.studytomy.syllabus_library import _indexable_chunks
 from src.services.studytomy.syllabus_packages import ORIGINAL
 
 
@@ -85,11 +86,11 @@ def audit_catalog(
                 FROM st_syllabus_source_version v JOIN organization o ON o.id = v.org_id
                 WHERE o.org_uuid = :org_uuid AND v.package_fingerprint = ANY(:fingerprints)
             """), params).mappings()
-            seen = set()
+            remaining_chunks = {}
             for version in versions:
                 fingerprint = version["package_fingerprint"]
                 receipt = expected[fingerprint]
-                if (fingerprint in seen or version["ingestion_status"] != "ready"
+                if (fingerprint in remaining_chunks or version["ingestion_status"] != "ready"
                         or version["content_sha256"] != receipt["source_sha256"]
                         or version["page_count"] != receipt["pages"]
                         or page_digest(version["extracted_pages"]) != receipt["extracted_pages_sha256"]):
@@ -98,10 +99,15 @@ def audit_catalog(
                     verified_private_files += _audit_private_files(
                         content_root, org_uuid, version["storage_reference"], receipt,
                     )
-                seen.add(fingerprint)
+                remaining_chunks[fingerprint] = {
+                    (page, index): sha256(content.encode()).hexdigest()
+                    for page, index, content in _indexable_chunks(version["extracted_pages"])
+                }
+                if not remaining_chunks[fingerprint]:
+                    raise ValueError(f"No indexable chunks in the verified package {receipt['package']}.")
                 review[version["review_status"]] += 1
                 rights[version["rights_status"]] += 1
-            if missing := expected.keys() - seen:
+            if missing := expected.keys() - remaining_chunks.keys():
                 raise ValueError(f"{len(missing)} verified package(s) are missing from the selected organisation.")
             with connection.execution_options(yield_per=256).execute(text("""
                 SELECT v.package_fingerprint, c.page_number, c.chunk_index, c.chunk_text, c.text_sha256,
@@ -114,7 +120,7 @@ def audit_catalog(
             """), params) as chunks:
                 for fingerprint, page, index, content, digest, stored_space, dims, norm, binary in chunks:
                     receipt = expected[fingerprint]
-                    if (not 1 <= page <= receipt["pages"] or page in receipt["excluded_pages"]
+                    if (page in receipt["excluded_pages"] or remaining_chunks[fingerprint].pop((page, index), None) != digest
                             or sha256(content.encode()).hexdigest() != digest or stored_space != space
                             or dims != DEFAULT_EMBEDDING_DIMENSIONS or not isfinite(norm) or norm <= 0):
                         raise ValueError(f"Invalid chunk or embedding in {receipt['package']} at physical page {page}.")
@@ -123,13 +129,14 @@ def audit_catalog(
                     vectors.update(binary)
     finally:
         engine.dispose()
-    if seen != counts.keys():
-        raise ValueError("One or more verified packages have no stored vectors.")
+    for fingerprint, chunks in remaining_chunks.items():
+        if chunks:
+            raise ValueError(f"Missing stored chunks in {expected[fingerprint]['package']}: {len(chunks)}.")
     actual_digest = vectors.hexdigest()
     if expected_digest is not None and actual_digest != expected_digest:
         raise ValueError("The stored vector digest differs from the checkpoint.")
     return {
-        "documents": len(seen), "physical_pages": sum(row["pages"] for row in receipts),
+        "documents": len(remaining_chunks), "physical_pages": sum(row["pages"] for row in receipts),
         "ocr_pages": sum(row["ocr_pages"] for row in receipts),
         "pages_for_review": sum(row["pages_for_review"] for row in receipts),
         "chunks": counts.total(), "vector_dimensions": DEFAULT_EMBEDDING_DIMENSIONS, "embedding_space": space,

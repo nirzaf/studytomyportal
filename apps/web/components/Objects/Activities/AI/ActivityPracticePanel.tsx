@@ -235,12 +235,13 @@ function PracticePanel({ activityUuid, accessToken }: { activityUuid: string; ac
 
   if (!available) {
     return notice === 'access_lost'
-      ? <p role="status" className="text-sm text-white">{t('ai.learning_surface.access_lost')}</p>
+      ? <p role="status" className="text-sm text-muted-foreground">{t('ai.learning_surface.access_lost')}</p>
       : null
   }
 
   return (
-    <section aria-label={t('ai.learning_surface.lesson_practice')} className="space-y-3 pb-2">
+    <section aria-label={t('ai.learning_surface.lesson_practice')} className="my-4 space-y-3 rounded-xl bg-slate-900 p-4">
+      <h2 className="text-base font-semibold text-white">{t('ai.learning_surface.lesson_practice')}</h2>
       <div className="flex flex-wrap gap-2">
         {allowExplore && <button type="button" className={button} disabled={pending} onClick={() => { void start('explore') }}>
           {t('ai.learning_surface.show_visually')}

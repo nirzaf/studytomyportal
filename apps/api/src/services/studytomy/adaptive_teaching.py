@@ -90,6 +90,8 @@ class TeachingSyllabusCitation(BaseModel):
     title: str
     page_start: int
     page_end: int
+    mapping_uuid: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    original_page: int | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class TeachingResult(BaseModel):
@@ -212,7 +214,11 @@ async def generate_teaching(
                     raise ValueError("The syllabus excerpt index is unavailable.")
                 selected = syllabus[result.syllabus_index]
                 source = selected.evidence_quote
-                citation = TeachingSyllabusCitation.model_validate(selected, from_attributes=True)
+                citation = TeachingSyllabusCitation(
+                    title=selected.title, page_start=selected.page_start, page_end=selected.page_end,
+                    mapping_uuid=selected.mapping_uuid if selected.original_page is not None else None,
+                    original_page=selected.original_page,
+                )
             if len(quote.strip()) < 16 or quote not in source:
                 raise ValueError("The cited quotation is absent from the indicated excerpt.")
     except UnexpectedModelBehavior, ValidationError, ValueError:

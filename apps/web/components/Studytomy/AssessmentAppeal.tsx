@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AdaptiveRequestError, adaptiveRequest } from '@services/studytomy/adaptive'
+import { AdaptiveRequestError, adaptiveRequest, assessmentAppealReasons, type AssessmentAppealReason } from '@services/studytomy/adaptive'
 
 type Receipt = {
   appealed_result_uuid: string
   result_uuid: string
   status: 'received' | 'reopened' | 'result_confirmed' | 'result_corrected'
+  reason?: AssessmentAppealReason
 }
 
 type Props = {
@@ -20,6 +21,14 @@ type Props = {
   onRefreshGrade: () => Promise<boolean>
 }
 
+function isPolicyBlock(error: unknown) {
+  return error instanceof AdaptiveRequestError && error.status === 409 && error.code?.startsWith('POLICY_')
+}
+
+function isAccessDenial(error: unknown) {
+  return error instanceof AdaptiveRequestError && [401, 403, 404].includes(error.status)
+}
+
 export default function AssessmentAppeal({
   orgUuid, courseUuid, assignmentUuid, submissionUuid, resultUuid, accessToken, onRefreshGrade,
 }: Props) {
@@ -29,8 +38,10 @@ export default function AssessmentAppeal({
   const [loading, setLoading] = useState(true)
   const [available, setAvailable] = useState(false)
   const [sending, setSending] = useState(false)
-  const [error, setError] = useState(false)
+  const [error, setError] = useState<'policy' | 'request' | 'stale' | null>(null)
+  const [gradeRefreshFailed, setGradeRefreshFailed] = useState(false)
   const [refresh, setRefresh] = useState(0)
+  const [reason, setReason] = useState<AssessmentAppealReason | ''>('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -44,7 +55,7 @@ export default function AssessmentAppeal({
       if (controller.signal.aborted) return
       setReceipt(null)
       setAvailable(false)
-      setError(!(failure instanceof AdaptiveRequestError && [403, 404, 409].includes(failure.status)))
+      setError(isPolicyBlock(failure) ? 'policy' : isAccessDenial(failure) ? null : 'request')
     }).finally(() => {
       if (!controller.signal.aborted) setLoading(false)
     })
@@ -53,14 +64,27 @@ export default function AssessmentAppeal({
 
   async function requestReview() {
     setSending(true)
-    setError(false)
+    setError(null)
+    setGradeRefreshFailed(false)
     try {
       const response = await adaptiveRequest(orgUuid, accessToken)<Receipt>(
-        path, 'POST', { result_uuid: resultUuid },
+        path, 'POST', { result_uuid: resultUuid, ...(reason && { reason }) },
       )
       setReceipt(response)
-    } catch {
-      setError(true)
+    } catch (failure) {
+      if (isAccessDenial(failure)) {
+        setReceipt(null)
+        setAvailable(false)
+      } else if (isPolicyBlock(failure)) {
+        setAvailable(false)
+        setError('policy')
+      } else if (failure instanceof AdaptiveRequestError &&
+        failure.status === 409 && failure.code === 'APPEAL_RESULT_CHANGED') {
+        setAvailable(false)
+        setError('stale')
+      } else {
+        setError('request')
+      }
     } finally {
       setSending(false)
     }
@@ -78,20 +102,42 @@ export default function AssessmentAppeal({
         {!loading && receipt && t(`assignments.appeal.${receipt.status}`)}
         {!loading && available && !receipt && t('assignments.appeal.description')}
       </div>
-      {error && <p role="alert" className="text-sm text-rose-700">{t('assignments.appeal.error')}</p>}
+      {!loading && receipt?.reason && <p className="text-sm text-gray-700">
+        {t('assignments.appeal.recorded_reason', { reason: t(`assignments.appeal.reasons.${receipt.reason}`) })}
+      </p>}
+      {(error || gradeRefreshFailed) && <p role="alert" className="text-sm text-rose-700">{gradeRefreshFailed
+        ? t('assignments.appeal.grade_refresh_failed', 'The updated grade could not be loaded. Try loading it again.')
+        : error === 'policy'
+        ? t('assignments.appeal.policy_unavailable', 'Review requests are currently unavailable. Contact course support.')
+        : error === 'stale'
+          ? t('assignments.appeal.result_changed', 'Your assessment result changed. Load the updated grade before requesting a review.')
+          : t('assignments.appeal.error')}</p>}
       {!loading && available && (!receipt || receipt.appealed_result_uuid !== resultUuid) && (
-        <button type="button" disabled={sending} onClick={requestReview} className={buttonClass}>
-          {t(sending ? 'assignments.appeal.sending' : 'assignments.appeal.request')}
-        </button>
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="grid gap-1 text-sm font-medium text-gray-900">
+            {t('assignments.appeal.reason_label')}
+            <select name="reason" value={reason} disabled={sending} className={buttonClass}
+              onChange={event => setReason(event.target.value as AssessmentAppealReason | '')}>
+              <option value="">{t('assignments.appeal.reason_placeholder')}</option>
+              {assessmentAppealReasons.map(value => <option key={value} value={value}>
+                {t(`assignments.appeal.reasons.${value}`)}
+              </option>)}
+            </select>
+          </label>
+          <button type="button" disabled={sending} onClick={requestReview} className={buttonClass}>
+            {t(sending ? 'assignments.appeal.sending' : 'assignments.appeal.request')}
+          </button>
+        </div>
       )}
-      {!loading && newerGrade && (
+      {!loading && (newerGrade || error === 'stale') && (
         <button type="button" disabled={sending} className={buttonClass} onClick={async () => {
           setSending(true)
-          setError(false)
+          setGradeRefreshFailed(false)
+          if (error !== 'stale') setError(null)
           try {
-            if (!await onRefreshGrade()) setError(true)
+            if (!await onRefreshGrade()) setGradeRefreshFailed(true)
           } catch {
-            setError(true)
+            setGradeRefreshFailed(true)
           } finally {
             setSending(false)
           }
@@ -99,10 +145,11 @@ export default function AssessmentAppeal({
           {t('assignments.appeal.refresh_grade')}
         </button>
       )}
-      {!loading && (receipt || !available) && (
-        <button type="button" className={buttonClass} onClick={() => {
+      {!loading && error !== 'stale' && (receipt || !available) && (
+        <button type="button" disabled={sending} className={buttonClass} onClick={() => {
           setLoading(true)
-          setError(false)
+          setError(null)
+          setGradeRefreshFailed(false)
           setRefresh((value) => value + 1)
         }}>
           {t('assignments.appeal.refresh')}

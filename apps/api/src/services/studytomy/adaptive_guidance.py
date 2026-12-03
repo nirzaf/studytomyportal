@@ -176,7 +176,6 @@ async def read_tutor_options(
     return options
 
 
-
 class TutorClose(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -215,8 +214,6 @@ class GuidanceProviderMaterials(BaseModel):
     syllabus_source_version_uuids: Annotated[
         list[Annotated[str, Field(pattern=r"^syllabus_version_[0-9a-f-]{36}$")]], Field(max_length=30),
     ] = Field(default_factory=list)
-
-
 
 
 @dataclass(frozen=True, slots=True)

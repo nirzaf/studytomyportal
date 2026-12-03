@@ -83,6 +83,7 @@ class StudyProgressReport(CurriculumRecord, table=True):
     status: str = Field(default="draft", max_length=16)
     version: int = 1
     commentary: str | None = Field(default=None, max_length=600)
+    next_steps: list[dict[str, str]] | None = Field(default=None, sa_type=JSON(none_as_null=True))
     reviewer_user_id: int | None = None
     approved_at: datetime | None = Field(default=None, sa_type=DateTime(timezone=True))
     change_reason: str | None = Field(default=None, max_length=32)

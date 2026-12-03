@@ -86,6 +86,12 @@ try {
     step = 'independent reviewer login'
     const page = await signedInContext(input.account)
     step = 'review candidate'
+    let decisionRequests = 0
+    page.on('request', request => {
+      if (request.method() === 'POST' && new URL(request.url()).pathname.endsWith('/content-review-decisions')) {
+        decisionRequests += 1
+      }
+    })
     page.on('response', response => {
       if (new URL(response.url()).pathname.endsWith('/content-review-candidate')) {
         candidateStatus = String(response.status())
@@ -124,11 +130,15 @@ try {
     await saveDraft(teacher, false)
 
     step = 'reject stale review'
-    const [stale] = await Promise.all([responseFor(page, 'POST', '/content-review-decisions'), approve.click()])
+    const [stale] = await Promise.all([
+      responseFor(page, 'POST', '/content-review-candidate/verify-evidence'),
+      approve.click(),
+    ])
     if (stale.status() !== 409 || (await stale.json()).detail?.code !== 'STALE_VERSION') {
       throw new Error('The stale candidate was not rejected')
     }
     await expect(panel.getByRole('alert')).toContainText('The candidate changed')
+    if (decisionRequests !== 0) throw new Error('Stale evidence reached the review decision endpoint')
     await expect(publish).toHaveCount(0)
 
     step = 'reload and attach current evidence'
@@ -161,7 +171,7 @@ try {
     const decided = responseFor(page, 'POST', '/content-review-decisions')
     await panel.getByRole('button', { name: 'Record approval' }).click()
     const decision = await decided
-    if (decision.status() !== 201) throw new Error('Review rejected')
+    if (decision.status() !== 201 || decisionRequests !== 1) throw new Error('Expected one successful review decision')
     const review = await decision.json()
     step = 'reviewed release'
     const reviewPath = `/content-review-decisions/${review.uuid}`

@@ -11,6 +11,7 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     Index,
     UniqueConstraint,
+    text,
 )
 from sqlmodel import Field
 
@@ -106,6 +107,13 @@ class StudyTutorTurn(CurriculumRecord, table=True):
             name="ck_st_tutor_turn_feedback",
         ),
         Index("ix_st_tutor_turn_session_created", "session_id", "created_at"),
+        Index(
+            "ix_st_tutor_turn_content_expiry",
+            "result_expires_at",
+            "id",
+            postgresql_where=text("result IS NOT NULL OR feedback_note IS NOT NULL"),
+            sqlite_where=text("result IS NOT NULL OR feedback_note IS NOT NULL"),
+        ),
         CheckConstraint(
             "state IN ('running', 'completed', 'failed', 'reconciliation_required', 'cancelled') "
             "AND action IN ('explain', 'hint', 'check_understanding', 'deepen_topic') "

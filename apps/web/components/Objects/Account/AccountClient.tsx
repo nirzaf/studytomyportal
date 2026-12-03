@@ -14,6 +14,7 @@ import AccountLearning from '@components/Objects/Account/subpages/AccountLearnin
 import AccountProfile from '@components/Objects/Account/subpages/AccountProfile'
 import AccountReports from '@components/Objects/Account/subpages/AccountReports'
 import AccountSecurity from '@components/Objects/Account/subpages/AccountSecurity'
+import type { ManagedLessonTarget } from '@services/studytomy/adaptive'
 import StudytomyPurchases from '@components/Objects/Account/subpages/StudytomyPurchases'
 import PrivacySettings from '@components/Studytomy/PrivacySettings'
 import AccountPurchases from '@ee/components/Payments/AccountPurchases'
@@ -27,6 +28,7 @@ interface AccountClientProps {
   subpage: string
   reportUuid?: string
   orderRef?: string
+  learningTarget?: ManagedLessonTarget
 }
 
 const getSubpageTitle = (subpage: string, t: (_key: string) => string): string => {
@@ -43,7 +45,7 @@ const getSubpageTitle = (subpage: string, t: (_key: string) => string): string =
   return titles[subpage] || t('account.title')
 }
 
-const AccountClient = ({ orgslug, org_id, org_uuid, subpage, reportUuid, orderRef }: AccountClientProps) => {
+const AccountClient = ({ orgslug, org_id, org_uuid, subpage, reportUuid, orderRef, learningTarget }: AccountClientProps) => {
   const session = useLHSession() as any
   const user = session?.data?.user
   const { t } = useTranslation()
@@ -79,7 +81,7 @@ const AccountClient = ({ orgslug, org_id, org_uuid, subpage, reportUuid, orderRe
       case 'reports':
         return <AccountReports orgUuid={org_uuid} orgSlug={orgslug} selected={reportUuid} />
       case 'learning':
-        return <AccountLearning orgUuid={org_uuid} />
+        return <AccountLearning orgUuid={org_uuid} initialLesson={learningTarget} />
       case 'privacy':
         return <PrivacySettings orgUuid={org_uuid} />
       default:

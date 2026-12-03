@@ -5,15 +5,18 @@ from __future__ import annotations
 import asyncio
 import io
 import zipfile
+from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from fastapi import HTTPException, Request, UploadFile
+from fastapi import FastAPI, HTTPException, Request, UploadFile
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import select
 from starlette.datastructures import Headers
 
+from src.core.events.database import get_db_session
 from src.db.courses.activities import Activity, ActivityTypeEnum
 from src.db.courses.assignments import (
     Assignment,
@@ -40,12 +43,16 @@ from src.db.studytomy.family import (
 )
 from src.db.studytomy.governance import (
     StudyOwnerFunction,
+    StudyPolicyBody,
     StudyPolicyKey,
 )
 from src.db.studytomy.operations import StudyEvidenceFile
 from src.db.studytomy.privacy import StudyConsentEvent
-from src.db.users import PublicUser, User
+from src.db.users import User
+from src.router import v1_router
 from src.routers.studytomy.commerce import ManagedTaskDraftRequest
+from src.security.studytomy_access import StudytomyCapabilityName
+from src.services.auth.session import mint_session_tokens
 from src.services.courses.activities.assignments import (
     AssignmentTaskSubmissionUpdate,
     delete_assignment_task,
@@ -55,15 +62,16 @@ from src.services.courses.activities.assignments import (
     read_assignment_submissions,
 )
 from src.services.studytomy.access_policy import (
+    list_managed_text_lessons,
     read_managed_linked_assignment,
     read_managed_submission_file_download,
-    read_managed_virtual_lab,
     retry_managed_linked_assignment,
     save_managed_assignment_task_draft,
     submit_managed_linked_assignment,
     upload_managed_assignment_task_file,
 )
 from src.services.studytomy.idempotency import canonical_request_hash
+from src.services.studytomy.managed_assessments import validate_release_assignment_schedule
 from src.services.studytomy.releases import (
     course_candidate_snapshot,
     validate_release_media_coverage,
@@ -72,6 +80,7 @@ from src.services.studytomy.virtual_labs import (
     validate_governed_virtual_lab_content,
 )
 from src.tests.studytomy.test_current_head_audit_remediations import _seed_policies_with_approvals
+from src.tests.studytomy.test_studytomy_access import _grant_role_capabilities, _seed_staff_scope
 from src.tests.studytomy.test_virtual_lab_and_platform_audit import (
     _to_public_user,
     _valid_lab_content,
@@ -109,6 +118,9 @@ async def _seed_pilot_environment(
     allow_retries: bool = False,
     max_retries: int = 0,
     tag: str = "pilot",
+    standalone_assessment: bool = False,
+    duration_minutes: int | None = None,
+    use_rubric: bool = False,
 ):
     now = datetime.now(timezone.utc)
     course = Course(
@@ -154,6 +166,7 @@ async def _seed_pilot_environment(
         activity_sub_type="SUBTYPE_ASSIGNMENT_ANY",
         content={},
         details={},
+        extra_metadata={"studytomy_exam_paper": {"duration_minutes": duration_minutes}} if duration_minutes else None,
         published=True,
         current_version=1,
         creation_date="2026-01-01",
@@ -198,6 +211,8 @@ async def _seed_pilot_environment(
         creation_date="2026-01-01",
         update_date="2026-01-01",
     )
+    if standalone_assessment:
+        assignment.auto_grading = not use_rubric
     db.add(assignment)
     await db.flush()
 
@@ -237,8 +252,43 @@ async def _seed_pilot_environment(
     )
     db.add(task_num)
     db.add(task_file)
+    task_quiz = None
+    if standalone_assessment:
+        task_file.assignment_type = AssignmentTaskTypeEnum.SHORT_ANSWER
+        task_file.title = "Name the conserved quantity"
+        task_file.description = ""
+        task_file.contents = {"prompt": "Name the conserved quantity.", "correct_answers": ["momentum"]}
+        task_quiz = AssignmentTask(
+            org_id=org.id, course_id=course.id, chapter_id=chapter.id, activity_id=asg_act.id,
+            assignment_id=assignment.id, assignment_task_uuid=f"task_{tag}_quiz",
+            title="Choose a quantity", description="", hint="", max_grade_value=10, order=2,
+            assignment_type=AssignmentTaskTypeEnum.QUIZ, contents={"questions": [{
+                "questionUUID": "vector_quantity",
+                "questionText": "Which quantity is a vector?",
+                "options": [
+                    {"optionUUID": "mass", "text": "Mass", "assigned_right_answer": False},
+                    {"optionUUID": "velocity", "text": "Velocity", "assigned_right_answer": True,
+                     "private_grading_note": "reviewer-only note"},
+                ],
+            }]},
+            creation_date="2026-01-01", update_date="2026-01-01",
+        )
+        db.add(task_quiz)
     await db.flush()
 
+    delivery = (
+        {"ungated_assignment_activities": {course.course_uuid: [asg_act.activity_uuid]}}
+        if standalone_assessment else
+        {"ungated_lab_activities": {course.course_uuid: [lab_act.activity_uuid]}}
+    )
+    assessment = {"pass_marks": {"passing_score": 50}, "assistance": {"adaptive_guidance": {"enabled": True}}}
+    if use_rubric:
+        assessment["marking_method"] = {"rubrics_by_course": {course.course_uuid: [{
+            "task_uuid": task_file.assignment_task_uuid, "criteria": [
+                {"key": "concept", "label": "Correct concept", "maximum_points": 3},
+                {"key": "reasoning", "label": "Reasoning", "maximum_points": 5},
+            ],
+        }]}}
     policies, owners = await _seed_policies_with_approvals(
         db,
         org,
@@ -247,12 +297,13 @@ async def _seed_pilot_environment(
             StudyPolicyKey.D_01: {"markets": ["LK"], "learner_age_limits": {"grades": "6-13"}, "independent_participation": {"verified": True}},
             StudyPolicyKey.D_02: {"subjects": ["Physics"], "learner_levels": ["Grade 12"], "languages": ["en"], "curriculum_claims": {"adaptive_curriculum_keys": ["LK-PHY-G12"]}},
             StudyPolicyKey.D_03: {"guardian_authority": {"verification": "human"}, "adult_transition": {"review": "human"}},
+            **({StudyPolicyKey.D_04: {}} if duration_minutes or use_rubric else {}),
             StudyPolicyKey.D_05: {"prices": {"currency": "LKR"}, "access_periods": {"term_days": 90}, "learner_allocation": {"single_named_learner": True}},
-            StudyPolicyKey.D_08: {"assessment": {"passing_score": 50}, "assistance": {"adaptive_guidance": {"enabled": True}}},
+            StudyPolicyKey.D_08: assessment,
             StudyPolicyKey.D_09: {
                 "release_schedule": {
                     "mode": "frozen",
-                    "ungated_lab_activities": {course.course_uuid: [lab_act.activity_uuid]},
+                    **delivery,
                 },
                 "completion_prerequisites": {"required": False},
                 "mastery_gate": {"separate": True},
@@ -371,18 +422,346 @@ async def _seed_pilot_environment(
     db.add(consent)
     grant = StudyCourseAccessGrant(
         org_id=org.id, learner_profile_id=profile.id, course_uuid=course.course_uuid,
-        release_id=release.id, source_kind="order_line", source_uuid="ord_pilot_1",
-        start_basis="fixed_period", starts_at=now - timedelta(hours=1),
-        ends_at=now + timedelta(days=30), created_at=now - timedelta(hours=1),
+        release_id=release.id, source_kind="free" if standalone_assessment else "order_line",
+        source_uuid="synthetic-assessment" if standalone_assessment else "ord_pilot_1",
+        start_basis="after_first_access" if standalone_assessment else "fixed_period",
+        starts_at=None if standalone_assessment else now - timedelta(hours=1),
+        ends_at=None if standalone_assessment else now + timedelta(days=30),
+        duration_days=30 if standalone_assessment else None, created_at=now - timedelta(hours=1),
     )
     db.add(grant)
     await db.commit()
     return {
         "course": course, "release": release, "lab_act": lab_act, "asg_act": asg_act,
         "assignment": assignment, "task_num": task_num, "task_file": task_file,
+        "task_quiz": task_quiz,
         "profile": profile, "grant": grant, "consent": consent, "policies": policies,
         "edu_owner": edu_owner,
     }
+
+
+@pytest.mark.asyncio
+async def test_scheduled_assessment_opens_and_grades_from_retained_tasks(db, org, admin_user, regular_user):
+    seeded = await _seed_pilot_environment(db, org, admin_user, regular_user, standalone_assessment=True)
+    learner = _to_public_user(regular_user)
+    course, release, activity = seeded["course"], seeded["release"], seeded["asg_act"]
+    scope = (db, org, learner, course.course_uuid, release.uuid)
+    assignment_scope = (*scope, activity.activity_uuid)
+
+    index = await list_managed_text_lessons(*scope)
+    assert index.requires_first_use and index.lessons == []
+    assert index.model_dump().get("assessments", []) == [{
+        "activity_uuid": activity.activity_uuid,
+        "title": seeded["assignment"].title,
+        "availability": "ready",
+        "deadline": datetime(2100, 1, 1).astimezone(timezone.utc),
+        "deadline_kind": "scheduled",
+    }]
+    assert seeded["grant"].starts_at is None
+    with pytest.raises(HTTPException) as pending:
+        await read_managed_linked_assignment(*assignment_scope)
+    assert pending.value.status_code == 404
+    with pytest.raises(HTTPException) as unlisted:
+        await read_managed_linked_assignment(*scope, seeded["lab_act"].activity_uuid, start_first_use=True)
+    assert unlisted.value.status_code == 404
+    assert seeded["grant"].starts_at is None
+
+    opened = await read_managed_linked_assignment(*assignment_scope, start_first_use=True)
+    assert opened.submission_uuid is None and opened.can_submit
+    started = seeded["grant"].starts_at
+    assert started is not None
+    await read_managed_linked_assignment(*assignment_scope, start_first_use=True)
+    assert seeded["grant"].starts_at.replace(tzinfo=timezone.utc) == started
+    assert (await list_managed_text_lessons(*scope)).requires_first_use is False
+    for private in ("assigned_right_answer", "correct_value", "correct_answers", "reviewer-only note"):
+        assert private not in opened.model_dump_json()
+    assert opened.tasks[2].contents["questions"][0]["response_type"] == "single"
+
+    progression = StudyPolicyBody.model_validate(seeded["policies"][StudyPolicyKey.D_09].body)
+    validate_release_assignment_schedule(progression, release.snapshot)
+    invalid_snapshot = deepcopy(release.snapshot)
+    next(row for row in invalid_snapshot["activities"] if row["id"] == activity.id)["lock_type"] = "restricted"
+    with pytest.raises(HTTPException) as restricted:
+        validate_release_assignment_schedule(progression, invalid_snapshot)
+    assert restricted.value.detail["code"] == "RELEASE_ASSIGNMENT_SCHEDULE_INVALID"
+
+    quiz_uuid = seeded["task_quiz"].assignment_task_uuid
+    answer = {"questionUUID": "vector_quantity", "optionUUID": "velocity", "answer": True}
+    for bad in (
+        [answer, answer],
+        [answer, {**answer, "optionUUID": "mass"}],
+        [{**answer, "optionUUID": "invented"}],
+        [{**answer, "answer": "true"}],
+        [{**answer, "answer": False}],
+    ):
+        with pytest.raises(HTTPException) as invalid:
+            await save_managed_assignment_task_draft(*assignment_scope, quiz_uuid, {"submissions": bad})
+        assert invalid.value.status_code == 422
+
+    for label, response in (
+        ("task_num", {"answer": "2.5"}),
+        ("task_file", {"answer": "Momentum"}),
+        ("task_quiz", {"submissions": [answer]}),
+    ):
+        saved = await save_managed_assignment_task_draft(
+            *assignment_scope, seeded[label].assignment_task_uuid, response, idempotency_key=label,
+        )
+        assert saved.submission_status == "PENDING"
+    assert (await list_managed_text_lessons(*scope)).assessments[0].availability == "in_progress"
+    changed_quiz = deepcopy(seeded["task_quiz"].contents)
+    for option in changed_quiz["questions"][0]["options"]:
+        option["assigned_right_answer"] = not option["assigned_right_answer"]
+    seeded["task_quiz"].contents = changed_quiz
+    await db.flush()
+    assert (await read_managed_linked_assignment(*assignment_scope)).tasks[2].submitted_answer == {
+        "submissions": [answer],
+    }
+    submitted = await submit_managed_linked_assignment(*assignment_scope, idempotency_key="submit-assessment")
+    assert submitted.submission_status == "GRADED" and submitted.grade == submitted.max_grade == 20
+    assert submitted.tasks[2].student_grade == 10
+    assert "assigned_right_answer" not in submitted.model_dump_json()
+    graded = (await list_managed_text_lessons(*scope)).assessments[0]
+    assert graded.submission_status == "graded" and graded.deadline is None and graded.availability is None
+    assert graded.model_dump()["published_result"] == {"score_points": 20, "maximum_points": 20}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("course_deadline_first", [False, True])
+async def test_timed_exam_requires_an_explicit_start_and_preserves_its_expiry(
+    db, org, admin_user, regular_user, monkeypatch, course_deadline_first,
+):
+    from src.services.courses.activities import assignments as native_assignments
+    from src.services.studytomy import access_policy
+
+    cutoff = datetime.now(timezone.utc) + timedelta(minutes=10)
+    seeded = await _seed_pilot_environment(db, org, admin_user, regular_user, standalone_assessment=True,
+                                           duration_minutes=30, due_date=cutoff.isoformat() if course_deadline_first else "")
+    release, activity = seeded["release"], seeded["asg_act"]
+    scope = (db, org, _to_public_user(regular_user), seeded["course"].course_uuid, release.uuid, activity.activity_uuid)
+
+    index = await list_managed_text_lessons(*scope[:-1])
+    before_start = index.assessments[0]
+    assert index.requires_first_use and seeded["grant"].starts_at is None
+    assert before_start.duration_minutes == 30 and before_start.submission_status is None
+    assert before_start.availability == "ready"
+    assert before_start.deadline == (cutoff if course_deadline_first else None)
+    assert before_start.deadline_kind == ("scheduled" if course_deadline_first else None)
+
+    opened = await read_managed_linked_assignment(*scope, start_first_use=True)
+    assert opened.tasks == [] and opened.submission_uuid is None and not opened.can_submit
+    assert opened.exam_timing is not None and opened.exam_timing.startable
+    task_uuid = seeded["task_num"].assignment_task_uuid
+    with pytest.raises(HTTPException) as premature:
+        await save_managed_assignment_task_draft(*scope, task_uuid, {"answer": "2.5"})
+    assert premature.value.detail["code"] == "MANAGED_EXAM_START_REQUIRED"
+
+    started = await access_policy.start_managed_exam(*scope)
+    assert started.tasks and started.submission_uuid and started.can_submit
+    assert started.exam_timing.started_at is not None
+    expected_expiry = cutoff if course_deadline_first else started.exam_timing.started_at + timedelta(minutes=30)
+    assert started.exam_timing.expires_at == expected_expiry
+    in_progress = (await list_managed_text_lessons(*scope[:-1])).assessments[0]
+    assert in_progress.deadline == expected_expiry and in_progress.deadline_kind == "attempt"
+    assert in_progress.availability == "in_progress"
+    replayed = await access_policy.start_managed_exam(*scope)
+    assert replayed.submission_uuid == started.submission_uuid
+    assert replayed.exam_timing.expires_at == started.exam_timing.expires_at
+    await save_managed_assignment_task_draft(*scope, task_uuid, {"answer": "2.5"})
+
+    class ExpiredClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return (started.exam_timing.expires_at + timedelta(seconds=1)).astimezone(tz)
+
+    monkeypatch.setattr(access_policy, "datetime", ExpiredClock)
+    monkeypatch.setattr(native_assignments, "datetime", ExpiredClock)
+    expired = await read_managed_linked_assignment(*scope)
+    assert expired.past_due and not expired.can_submit and not expired.exam_timing.startable
+    assert (await list_managed_text_lessons(*scope[:-1])).assessments[0].availability == "closed"
+    assert (await access_policy.start_managed_exam(*scope)).exam_timing.expires_at == started.exam_timing.expires_at
+    assert next(task.submitted_answer for task in expired.tasks if task.assignment_task_uuid == task_uuid) == {"answer": "2.5"}
+    for update in (
+        save_managed_assignment_task_draft(*scope, task_uuid, {"answer": "9"}),
+        submit_managed_linked_assignment(*scope),
+    ):
+        with pytest.raises(HTTPException) as late:
+            await update
+        assert late.value.status_code == 403
+        if course_deadline_first:
+            assert late.value.detail == "Assignment deadline has passed"
+        else:
+            assert late.value.detail["code"] == "MANAGED_EXAM_TIME_EXPIRED"
+
+
+@pytest.mark.asyncio
+async def test_scoped_moderator_restores_an_expired_exam_without_starting_a_new_round(db, org, admin_user, regular_user, monkeypatch):
+    from src.services.studytomy import access_policy
+
+    seed = await _seed_pilot_environment(db, org, admin_user, regular_user, standalone_assessment=True,
+                                         duration_minutes=30, due_date="")
+    course, release, activity = seed["course"], seed["release"], seed["asg_act"]
+    await _grant_role_capabilities(db, org.id, admin_user.id, assessment_moderation=True)
+    for kind, resource in (("course", course.course_uuid), ("learner", seed["profile"].learner_uuid)):
+        await _seed_staff_scope(db, org.id, seed["edu_owner"].id, StudytomyCapabilityName.ASSESSMENT_MODERATION,
+                                kind, resource, admin_user.id)
+
+    app = FastAPI()
+    app.include_router(v1_router)
+    app.dependency_overrides[get_db_session] = lambda: db
+    base = f"/api/v1/studytomy/orgs/{org.org_uuid}/learning/courses/{course.course_uuid}/releases/{release.uuid}/assignments/{activity.activity_uuid}"
+    learner = {"Authorization": f"Bearer {mint_session_tokens(regular_user.email, amr='password', org_id=org.id).access_token}"}
+    moderator = {"Authorization": f"Bearer {mint_session_tokens(admin_user.email, amr='password', org_id=org.id).access_token}"}
+    draft = f"{base}/tasks/{seed['task_num'].assignment_task_uuid}/draft"
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://exam-recovery") as client:
+        assert (await client.post(f"{base}/open", headers=learner)).status_code == 200
+        started = (await client.post(f"{base}/start", headers=learner)).json()
+        old_expiry = datetime.fromisoformat(started["exam_timing"]["expires_at"])
+        assert (await client.put(draft, headers=learner, json={"task_submission": {"answer": "2.5"}})).status_code == 200
+
+        class ExpiredClock(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return (old_expiry + timedelta(seconds=1)).astimezone(tz)
+
+        monkeypatch.setattr(access_policy, "datetime", ExpiredClock)
+        assert (await client.get(base, headers=learner)).json()["past_due"]
+        assert (await client.put(draft, headers=learner, json={"task_submission": {"answer": "9"}})).status_code == 403
+        moderation = (f"/api/v1/studytomy/adaptive/orgs/{org.org_uuid}/courses/{course.course_uuid}/assignments/"
+                      f"{seed['assignment'].assignment_uuid}/submissions/{started['submission_uuid']}/deadline-adjustments")
+        new_expiry = old_expiry + timedelta(minutes=10)
+        body = {"expires_at": new_expiry.isoformat(), "reason": "SERVICE_INTERRUPTION"}
+        assert (await client.post(moderation, headers=learner, json=body)).status_code in (403, 404)
+        wrong_round = await client.post(f"{moderation}?expected_attempt_number=2", headers=moderator, json=body)
+        assert wrong_round.status_code == 409
+        approved = await client.post(f"{moderation}?expected_attempt_number=1", headers=moderator, json=body)
+        assert approved.status_code == 200, approved.text
+        replayed = await client.post(moderation, headers=moderator, json=body)
+        assert replayed.json() == approved.json()
+
+        resumed = (await client.get(base, headers=learner)).json()
+        assert resumed["submission_uuid"] == started["submission_uuid"]
+        assert resumed["exam_timing"]["started_at"] == started["exam_timing"]["started_at"]
+        assert datetime.fromisoformat(resumed["exam_timing"]["expires_at"]) == new_expiry
+        listed = await client.get(f"{base.split('/assignments/', 1)[0]}/lessons", headers=learner)
+        assert listed.status_code == 200, listed.text
+        timing = listed.json()["assessments"][0]
+        assert timing["deadline_kind"] == "adjusted_attempt"
+        assert timing["availability"] == "in_progress"
+        assert datetime.fromisoformat(timing["deadline"]) == new_expiry
+        assert "tasks" not in timing
+        assert resumed["can_submit"] and resumed["tasks"][0]["submitted_answer"] == {"answer": "2.5"}
+        saved = await client.put(draft, headers=learner, json={"task_submission": {"answer": "2.51"}})
+        assert saved.status_code == 200, saved.text
+        assert saved.json()["attempt_number"] == 1
+
+
+@pytest.mark.asyncio
+async def test_managed_rubric_requires_exact_scores_and_shares_the_final_breakdown(db, org, admin_user, regular_user):
+    from src.services.studytomy.assessment_rubrics import validate_release_rubrics
+
+    seed = await _seed_pilot_environment(db, org, admin_user, regular_user, standalone_assessment=True, use_rubric=True)
+    course, release, activity, assignment = seed["course"], seed["release"], seed["asg_act"], seed["assignment"]
+    assessment = StudyPolicyBody.model_validate(seed["policies"][StudyPolicyKey.D_08].body)
+    validate_release_rubrics(assessment, release.snapshot)
+    mismatched = deepcopy(release.snapshot)
+    next(task for task in mismatched["assignment_tasks"] if task["id"] == seed["task_file"].id)["max_grade_value"] = 9
+    with pytest.raises(HTTPException) as rejected:
+        validate_release_rubrics(assessment, mismatched)
+    assert rejected.value.detail["code"] == "RELEASE_RUBRIC_INVALID"
+
+    app = FastAPI()
+    app.include_router(v1_router)
+    app.dependency_overrides[get_db_session] = lambda: db
+    base = f"/api/v1/studytomy/orgs/{org.org_uuid}/learning/courses/{course.course_uuid}/releases/{release.uuid}/assignments/{activity.activity_uuid}"
+    native = f"/api/v1/assignments/{assignment.assignment_uuid}"
+    learner = {"Authorization": f"Bearer {mint_session_tokens(regular_user.email, amr='password', org_id=org.id).access_token}"}
+    teacher = {"Authorization": f"Bearer {mint_session_tokens(admin_user.email, amr='password', org_id=org.id).access_token}"}
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://rubric") as client:
+        opened = await client.post(f"{base}/open", headers=learner)
+        assert opened.status_code == 200, opened.text
+        assert opened.json()["tasks"][1]["rubric"]["scores"] is None
+        assert [row["maximum_points"] for row in opened.json()["tasks"][1]["rubric"]["criteria"]] == [3, 5]
+
+        for label, payload in (
+            ("task_num", {"answer": "2.5"}),
+            ("task_file", {"answer": "Momentum"}),
+            ("task_quiz", {"submissions": [{"questionUUID": "vector_quantity", "optionUUID": "velocity", "answer": True}]}),
+        ):
+            drafted = await client.put(f"{base}/tasks/{seed[label].assignment_task_uuid}/draft",
+                                       headers=learner, json={"task_submission": payload})
+            assert drafted.status_code == 200, drafted.text
+        handed_in = await client.post(f"{base}/submit", headers=learner)
+        assert handed_in.status_code == 200 and handed_in.json()["submission_status"] == "SUBMITTED"
+        submission_uuid = handed_in.json()["submission_uuid"]
+        listed = await client.get(f"{native}/submissions", headers=teacher)
+        assert listed.status_code == 200, listed.text
+        assert [row.get("assignmentusersubmission_uuid") for row in listed.json()] == [submission_uuid]
+        view = (f"/api/v1/studytomy/adaptive/orgs/{org.org_uuid}/courses/{course.course_uuid}/assignments/"
+                f"{assignment.assignment_uuid}/submissions/{submission_uuid}/rubrics")
+        plan = await client.get(view, headers=teacher)
+        assert plan.status_code == 200, plan.text
+        assert (await client.get(view, headers=learner)).status_code in (403, 404)
+        (rubric_task,) = plan.json()
+        mark_url = f"{native}/tasks/{rubric_task['task_uuid']}/submissions"
+        target = {"assignment_task_submission_uuid": rubric_task["submission_uuid"], "manually_graded": True}
+        assert (await client.put(mark_url, headers=teacher, json={**target, "grade": 7})).status_code == 422
+        incomplete = await client.put(mark_url, headers=teacher, json={**target, "rubric_scores": {"concept": 3}})
+        assert incomplete.status_code == 422
+
+        for label, points in (("task_num", 2), ("task_quiz", 10)):
+            task = seed[label]
+            task_sub = (await db.execute(select(AssignmentTaskSubmission).where(
+                AssignmentTaskSubmission.assignment_task_id == task.id, AssignmentTaskSubmission.user_id == regular_user.id,
+            ))).scalar_one()
+            response = await client.put(f"{native}/tasks/{task.assignment_task_uuid}/submissions", headers=teacher, json={
+                "assignment_task_submission_uuid": task_sub.assignment_task_submission_uuid, "manually_graded": True, "grade": points,
+            })
+            assert response.status_code == 200, response.text
+        final_grade_url = f"{native}/submissions/{regular_user.id}/grade"
+        pending = await client.post(final_grade_url, headers=teacher)
+        assert pending.status_code == 200 and pending.json().get("finalized") is False
+        assert (await client.get(base, headers=learner)).json()["grade"] is None
+        scores = {"concept": 3, "reasoning": 4}
+        graded = await client.put(mark_url, headers=teacher, json={
+            **target, "rubric_scores": scores, "task_submission_grade_feedback": "First reviewed feedback.",
+        })
+        assert graded.status_code == 200 and graded.json()["grade"] == 7
+        assert (await client.get(view, headers=teacher)).json()[0]["scores"] == scores
+        assert (await client.get(base, headers=learner)).json()["tasks"][1]["rubric"]["scores"] is None
+
+        final = await client.post(final_grade_url, headers=teacher)
+        assert final.status_code == 200, final.text
+        result = (await client.get(base, headers=learner)).json()
+        assert result["grade"] == 19 and result["submission_status"] == "GRADED"
+        assert result["tasks"][1]["rubric"]["scores"] == scores
+        assert result["tasks"][1]["teacher_feedback"] == "First reviewed feedback."
+        original_result_uuid = result["result_uuid"]
+
+        revised_scores = {"concept": 2, "reasoning": 5}
+        revision = {**target, "rubric_scores": revised_scores, "task_submission_grade_feedback": "Revised reviewed feedback."}
+        for _ in range(2):
+            graded = await client.put(mark_url, headers=teacher, json=revision)
+            assert graded.status_code == 200 and graded.json()["grade"] == 7
+        assert (await client.get(view, headers=teacher)).json()[0]["scores"] == revised_scores
+        while_pending = (await client.get(base, headers=learner)).json()["tasks"][1]
+        assert while_pending["rubric"]["scores"] == scores
+        assert while_pending["student_grade"] == 7 and while_pending["teacher_feedback"] is None
+
+        revised = await client.post(final_grade_url, headers=teacher)
+        assert revised.status_code == 200, revised.text
+        result = (await client.get(base, headers=learner)).json()
+        assert result["grade"] == 19 and result["tasks"][1]["rubric"]["scores"] == revised_scores
+        assert result["tasks"][1]["teacher_feedback"] == "Revised reviewed feedback."
+        assert result["result_uuid"] != original_result_uuid
+
+        appeals = f"{view.rsplit('/', 1)[0]}/appeals"
+        assert (await client.post(appeals, headers=learner, json={"result_uuid": original_result_uuid})).status_code == 409
+        request = {"result_uuid": result["result_uuid"]}
+        assert (await client.post(appeals, headers=teacher, json=request)).status_code == 404
+        receipt = await client.post(appeals, headers=learner, json=request)
+        assert receipt.status_code == 200 and receipt.json()["status"] == "received"
+        replay = await client.post(appeals, headers=learner, json=request)
+        assert replay.json()["appeal_uuid"] == receipt.json()["appeal_uuid"]
 
 
 @pytest.mark.asyncio

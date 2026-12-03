@@ -13,7 +13,8 @@ test('readiness workspace exposes real governance and private-draft workflows wi
 
   expect(markup).toContain('Course offer readiness')
   expect(markup).toContain('Governance and private offer drafts')
-  expect(markup).toContain('Save policy draft')
+  expect(markup).toContain('Open policy decisions')
+  expect(markup).toContain('/studytomy/policy-decisions')
   expect(markup).toContain('Assign service owner')
   expect(markup).toContain('Staff scopes and financial delegation')
   expect(markup).toContain('Staff scopes and financial delegation')

@@ -4,10 +4,12 @@ from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 import pytest
 from fastapi import FastAPI, HTTPException
 from httpx import ASGITransport, AsyncClient
+from pydantic import ValidationError
 from sqlalchemy import delete, insert, select, text, update
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
@@ -29,6 +31,7 @@ from src.db.resource_authors import (
     ResourceAuthorshipStatusEnum,
 )
 from src.db.studytomy.access import StudyCourseAccessGrant
+from src.db.studytomy.adaptive import StudyConcept, StudyConceptActivity, StudyCurriculumRevision
 from src.db.studytomy.commerce import StudyOfferTerms
 from src.db.studytomy.education import StudyCourseRelease, StudyCourseReview
 from src.db.studytomy.family import StudyLearnerProfile
@@ -42,6 +45,7 @@ from src.db.studytomy.governance import (
     StudyPolicyVersion,
 )
 from src.db.studytomy.operations import StudyEvidenceFile
+from src.db.studytomy.syllabus import StudySyllabusConceptMapping, StudySyllabusSource, StudySyllabusSourceVersion
 from src.db.users import PublicUser, User
 from src.routers import local_content
 from src.routers.studytomy.files import router
@@ -50,6 +54,7 @@ from src.security.auth import get_current_user
 from src.security.studytomy_access import StudytomyCapabilityName
 from src.services.courses.transfer import storage_utils
 from src.services.studytomy import content_evidence, offers, publication, releases
+from src.services.studytomy.adaptive_curriculum import ProgrammeMetadata, curriculum_activity_digest
 from src.services.studytomy.adaptive_retention import (
     ensure_adaptive_course_deletable,
     ensure_adaptive_org_deletable,
@@ -71,6 +76,11 @@ from src.services.studytomy.releases import (
     load_release_policy_binding,
     retain_reviewed_release_media,
     validate_release_media_coverage,
+)
+from src.services.studytomy.syllabus_library import (
+    guidance_release_syllabus_citations,
+    learner_release_syllabus_citations,
+    read_learner_release_syllabus_page,
 )
 from src.services.utils import upload_content
 from src.tests.studytomy.test_studytomy_access import (
@@ -300,6 +310,23 @@ async def test_release_policy_binding_requires_current_approved_retention(
         assert pinned.policy_id == policies[key].id
         assert pinned.version == policies[key].version
         assert pinned.body_sha256 == canonical_request_hash(policies[key].body)
+    now = datetime.now(UTC)
+    school_day = now.astimezone(ZoneInfo("Asia/Colombo")).date()
+    for offsets in ((1, 30), (-30, -1)):
+        with pytest.raises(HTTPException) as outside_dates:
+            await load_release_policy_binding(db, org, now, candidate_snapshot={
+                "course": {"course_uuid": "course_synthetic"}, "curriculum_binding": {
+                    "effective_from": (school_day + timedelta(days=offsets[0])).isoformat(),
+                    "effective_until": (school_day + timedelta(days=offsets[1])).isoformat(),
+                },
+            })
+        assert outside_dates.value.detail["code"] == "CURRICULUM_NOT_EFFECTIVE"
+    on_dates = await load_release_policy_binding(db, org, now, candidate_snapshot={
+        "course": {"course_uuid": "course_synthetic"}, "curriculum_binding": {
+            "effective_from": school_day.isoformat(), "effective_until": school_day.isoformat(),
+        },
+    })
+    assert on_dates.versions == binding.versions
     progression = policies[StudyPolicyKey.D_09]
     progression.body = _synthetic_policy_body(StudyPolicyKey.D_09, {
         "completion_prerequisites": {"assessed_pass_by_course": {"course_synthetic": [{
@@ -316,6 +343,37 @@ async def test_release_policy_binding_requires_current_approved_retention(
             "assignments": [], "chapter_order": [[1, 1]], "activity_order": [[1, 1, 1]],
         })
     assert bad_rule.value.detail["code"] == "RELEASE_ASSESSED_PASS_INVALID"
+
+
+async def test_course_snapshot_freezes_reviewed_dates_and_keeps_future_revision_reviewable(db, org, admin_user):
+    course = Course(
+        org_id=org.id, course_uuid=f"course_{uuid4()}", name="Future cohort", studytomy_managed=True,
+        public=False, published=False, open_to_contributors=False,
+    )
+    db.add(course)
+    school_day = datetime.now(ZoneInfo("Asia/Colombo")).date()
+    metadata = {
+        "authority": "Synthetic authority", "syllabus_edition": "Fixture edition", "effective_cohort": "Fixture cohort",
+        "effective_from": (school_day + timedelta(days=1)).isoformat(),
+        "effective_until": (school_day + timedelta(days=30)).isoformat(),
+    }
+    with pytest.raises(ValidationError):
+        ProgrammeMetadata.model_validate({**metadata, "effective_until": school_day.isoformat()})
+    with pytest.raises(ValidationError):
+        ProgrammeMetadata.model_validate({**metadata, "effective_from": "2099-02-30"})
+    valid = ProgrammeMetadata.model_validate(metadata)
+    revision = StudyCurriculumRevision(
+        org_id=org.id, owner_course_uuid=course.course_uuid, curriculum_key="future-cohort",
+        subject="Mathematics", level="Grade 7", language="en", status="published",
+        source_reference="TEST-SOURCE", rights_reference="TEST-RIGHTS", content_digest="a" * 64,
+        programme_metadata=valid.model_dump(mode="json"), reviewer_id=admin_user.id, approved_at=datetime.now(UTC),
+    )
+    db.add(revision)
+    await db.commit()
+    binding = (await course_candidate_snapshot(db, course))["curriculum_binding"]
+    assert binding["curriculum_revision_uuid"] == revision.uuid
+    assert binding["effective_from"] == valid.effective_from
+    assert binding["effective_until"] == valid.effective_until
 
 
 async def test_private_course_evidence_is_scoped_replayable_and_revision_bound(
@@ -340,6 +398,9 @@ async def test_private_course_evidence_is_scoped_replayable_and_revision_bound(
     app.dependency_overrides[get_current_user] = lambda: admin_user
     org_uuid, course_uuid, actor_id = org.org_uuid, course.course_uuid, admin_user.id
     assigner_id = regular_user.id
+    package_fingerprint = "f" * 64
+    quote = "A triangle has three straight sides."
+    rights_reference = "Synthetic package retrieval permission"
     base = f"/orgs/{org_uuid}/courses/{course_uuid}"
     candidate = f"{base}/content-review-candidate"
     managed_draft = f"{base}/managed-draft"
@@ -383,6 +444,9 @@ async def test_private_course_evidence_is_scoped_replayable_and_revision_bound(
                 StudyPolicyKey.D_15: {"supported_formats": {
                     "max_bytes": 4096, "media_types": ["application/pdf", "video/mp4", "text/vtt"],
                 }},
+                StudyPolicyKey.D_16: {"review_approvals": {"syllabus_packages": [{
+                    "fingerprint": package_fingerprint, "rights_reference": rights_reference, "allowed_uses": ["retrieval"],
+                }]}},
             }.get(key)
             policy = await _seed_approved_policy(db, org, assigner_id, key, specified=synthetic)
             policy_ids[key] = policy.id
@@ -443,11 +507,58 @@ async def test_private_course_evidence_is_scoped_replayable_and_revision_bound(
             assert designated.headers["cache-control"] == "private, no-store"
         await db.refresh(course)
         assert course.studytomy_managed is True
+        await db.refresh(activity)
+        programme = {"authority": "Synthetic board", "syllabus_edition": "fixture", "effective_cohort": "fixture"}
+        curriculum = StudyCurriculumRevision(
+            org_id=org.id, owner_course_uuid=course_uuid, curriculum_key="release-evidence",
+            subject="Mathematics", level="Grade 8", jurisdiction="Sri Lanka", language="en",
+            source_reference="Synthetic source", rights_reference=rights_reference, programme_metadata=programme,
+        )
+        source = StudySyllabusSource(org_id=org.id, title="Synthetic geometry", created_by_user_id=assigner_id)
+        db.add_all([curriculum, source])
+        await db.flush()
+        concept = StudyConcept(org_id=org.id, curriculum_revision_id=curriculum.id, code="triangle",
+                               title="Triangle sides", objective="Identify the sides of a triangle.")
+        source_version = StudySyllabusSourceVersion(
+            org_id=org.id, source_id=source.id, title=source.title, jurisdiction="Sri Lanka", grade="Grade 8",
+            subject="Mathematics", language="en", syllabus_edition="fixture", effective_cohort="fixture",
+            publisher="Synthetic publisher", source_type="textbook", source_revision="1",
+            rights_status="verified_permitted", rights_reference=rights_reference, original_filename="geometry.pdf",
+            storage_reference="geometry.pdf", content_sha256="a" * 64, package_fingerprint=package_fingerprint,
+            package_metadata={"manifest": {**programme, "exam_board": programme["authority"], "jurisdiction": "Sri Lanka",
+                                           "subject": "Mathematics", "language": "en"}, "figures": []},
+            extracted_pages=[{"page": 1, "text": quote, "status": "native_text", "figure_ids": []}],
+            size_bytes=100, page_count=1, ingestion_status="ready", review_status="approved",
+            uploaded_by_user_id=assigner_id, reviewed_by_user_id=actor_id, approved_at=datetime.now(UTC),
+        )
+        db.add_all([concept, source_version])
+        await db.flush()
+        db.add(StudyConceptActivity(
+            org_id=org.id, curriculum_revision_id=curriculum.id, concept_id=concept.id, course_id=course.id,
+            course_uuid=course_uuid, activity_id=activity.id, activity_uuid=activity.activity_uuid,
+            activity_version=activity.current_version, activity_digest=curriculum_activity_digest(activity), usage="teach",
+        ))
+        mapping = StudySyllabusConceptMapping(
+            org_id=org.id, source_version_id=source_version.id, curriculum_revision_id=curriculum.id, concept_id=concept.id,
+            page_start=1, page_end=1, evidence_kind="supplementary", evidence_quote=quote,
+            created_by_user_id=assigner_id, reviewed_by_user_id=actor_id, approved_at=datetime.now(UTC), status="approved",
+        )
+        db.add(mapping)
+        await db.flush()
+        curriculum.status = "published"
+        curriculum.reviewer_id = actor_id
+        curriculum.approved_at = datetime.now(UTC)
+        curriculum.content_digest = "b" * 64
+        await db.commit()
+        mapping_uuid = mapping.mapping_uuid
         result = await client.get(candidate)
         assert result.status_code == 200
         assert result.headers["cache-control"] == "private, no-store"
         revision = result.json()["revision_sha256"]
         assert result.json()["evidence"] == []
+        citation, = result.json()["syllabus_citations"]
+        assert citation["mapping_uuid"] == mapping_uuid and citation["evidence_quote"] == quote
+        assert citation["package_fingerprint"] == package_fingerprint
         payload = {"purpose": "content_rights", "revision_sha256": revision}
         headers = {"Idempotency-Key": "content-fixture-request"}
         evidence = {"file": ("rights.pdf", PDF, "application/pdf")}
@@ -473,6 +584,7 @@ async def test_private_course_evidence_is_scoped_replayable_and_revision_bound(
             "current_review": None,
             "grounding_review_required": False,
             "media_review_blocked": False,
+            "syllabus_citations": [citation],
         }
 
         replay = await client.post(files, data=payload, files=evidence, headers=headers)
@@ -581,6 +693,18 @@ async def test_private_course_evidence_is_scoped_replayable_and_revision_bound(
         assert released.status_code == 201, released.text
         assert released.json()["revision_sha256"] == revision
         assert (await client.post(release_path)).json() == released.json()
+        retained = (await db.execute(select(StudyCourseRelease))).scalar_one()
+        assert retained.snapshot["syllabus_citations"] == [citation]
+        await db.refresh(org)
+        retained_snapshot = retained.snapshot
+        activity_uuid = citation["activity_uuids"][0]
+        learner_citation, = await learner_release_syllabus_citations(db, org, retained_snapshot, activity_uuid)
+        assert learner_citation.evidence_quote == quote
+        assert "source_sha256" not in learner_citation.model_dump()
+        assert await learner_release_syllabus_citations(db, org, retained_snapshot, "activity_other") == []
+        assert await guidance_release_syllabus_citations(
+            db, org, retained_snapshot, activity_uuid, citation["concept_uuid"], [citation["source_version_uuid"]],
+        ) == ()
         from src.services.studytomy.readiness import evaluate_course_offer_readiness
 
         thumbnail.write_bytes(PDF)
@@ -624,6 +748,23 @@ async def test_private_course_evidence_is_scoped_replayable_and_revision_bound(
             link.order = original_order
             await db.commit()
             assert await current_revision() == revision
+
+        await db.refresh(mapping)
+        mapping.status = "revoked"
+        mapping.revoked_at = datetime.now(UTC)
+        mapping.revoked_by_user_id = actor_id
+        await db.commit()
+        after_revocation = (await client.get(candidate)).json()
+        assert "syllabus_citations" not in after_revocation
+        assert after_revocation["revision_sha256"] != revision and after_revocation["current_review"] is None
+        rejected_release = await client.post(preflight_path)
+        assert rejected_release.status_code == 409
+        assert rejected_release.json()["detail"]["code"] == "CURRENT_COURSE_REVIEW_REQUIRED"
+        await db.refresh(org)
+        assert await learner_release_syllabus_citations(db, org, retained_snapshot, activity_uuid) == []
+        with pytest.raises(HTTPException) as withdrawn_image:
+            await read_learner_release_syllabus_page(db, org, retained_snapshot, activity_uuid, mapping_uuid)
+        assert withdrawn_image.value.status_code == 404
 
         await db.refresh(activity)
         await db.refresh(chapter)
@@ -778,16 +919,16 @@ async def test_private_course_evidence_is_scoped_replayable_and_revision_bound(
     duplicate_course = bound.model_copy(update={"resources": bound.resources * 2})
     assert "OFFER_COURSE_RESOURCE_DUPLICATE" in duplicate_course.completion_blockers()
     checks = (
-        (ensure_adaptive_course_deletable, (decision.org_id, course_uuid)),
-        (ensure_adaptive_org_deletable, (decision.org_id,)),
-        (ensure_adaptive_user_deletable, (assigner_id,)),
-        (ensure_adaptive_user_deletable, (actor_id,)),
+        (ensure_adaptive_course_deletable, (decision.org_id, course_uuid), "COURSE_REVIEW_RETENTION_REQUIRED"),
+        (ensure_adaptive_org_deletable, (decision.org_id,), "ADAPTIVE_RETENTION_REVIEW_REQUIRED"),
+        (ensure_adaptive_user_deletable, (assigner_id,), "COURSE_REVIEW_RETENTION_REQUIRED"),
+        (ensure_adaptive_user_deletable, (actor_id,), "ADAPTIVE_RETENTION_REVIEW_REQUIRED"),
     )
-    for check, args in checks:
+    for check, args, expected_code in checks:
         with pytest.raises(HTTPException) as protected:
             await check(db, *args)
         assert protected.value.status_code == 409
-        assert protected.value.detail["code"] == "COURSE_REVIEW_RETENTION_REQUIRED"
+        assert protected.value.detail["code"] == expected_code
 
 
 async def _seed_postgres_release_sources(

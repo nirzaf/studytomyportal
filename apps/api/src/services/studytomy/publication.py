@@ -184,6 +184,7 @@ async def _checked_course_release(
         )
     binding = await load_release_policy_binding(
         db, org, datetime.now(UTC), candidate_snapshot=snapshot,
+        reviewer_user_id=review.reviewer_user_id,
     )
     rights = await db.get(StudyEvidenceFile, review.rights_evidence_id)
     accessibility = await db.get(StudyEvidenceFile, review.accessibility_evidence_id)
@@ -407,6 +408,9 @@ async def record_course_review(
 
     snapshot = await course_candidate_snapshot(db, course)
     if command.decision == "approved":
+        from src.services.studytomy.exam_papers import review_exam_papers
+
+        await review_exam_papers(db, org, snapshot, reviewer_user_id=actor.id)
         _require_current_grounded_evidence(snapshot)
         validate_release_media_coverage(snapshot)
     rights, accessibility = await _resolve_course_review_evidence(

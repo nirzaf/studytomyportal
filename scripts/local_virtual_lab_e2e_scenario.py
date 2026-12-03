@@ -1,11 +1,12 @@
 """Prepare the managed Momentum Lab live E2E using synthetic local accounts only.
 
-All product records after the native account seed are created through the
-loopback HTTP API. Policy approvals and learner eligibility are test fixtures,
-not real educator, safeguarding, commercial, or curriculum decisions.
+Exercise the authoring, eligibility, consent, and checkout denial through the
+loopback HTTP API. Seed one first-use grant in the disposable database for the
+learner journey. All approvals are scoped to the synthetic fixture.
 """
 
 import argparse
+import asyncio
 import base64
 import copy
 import json
@@ -19,14 +20,23 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 import httpx
+from sqlalchemy.engine import URL
+from sqlalchemy.ext.asyncio import create_async_engine
+from sqlmodel import select
+from sqlmodel.ext.asyncio.session import AsyncSession
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "apps/api"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from local_demo_seed import validate_target
+from local_demo_seed import validate_target  # noqa: E402
+from src.db.organizations import Organization  # noqa: E402
+from src.db.studytomy.access import StudyCourseAccessGrant  # noqa: E402
+from src.db.studytomy.education import StudyCourseRelease  # noqa: E402
+from src.db.studytomy.family import StudyLearnerProfile  # noqa: E402
 from src.db.studytomy.governance import (  # noqa: E402
     POLICY_REQUIRED_DECISION_AREAS,
+    StudyOwnerFunction,
     StudyPolicyKey,
 )
 from src.services.studytomy.policies import POLICY_REQUIRED_RESPONSIBILITIES  # noqa: E402
@@ -34,6 +44,8 @@ from src.tests.services.rag_helpers import make_pdf  # noqa: E402
 
 
 API_PREFIX = "/api/v1"
+
+
 def current_pilot_build(lab_origin: str) -> dict:
     manifest = json.loads((ROOT / "apps/labs/momentum-pilot/manifest.json").read_text())
     keys = ("lab_id", "experiment_id", "build_version", "build_sha256", "versioned_entry_path", "artifact_sha256")
@@ -127,6 +139,38 @@ def run_browser_phase(web_origin: str, phase: str, account: dict, **scenario) ->
         )
         raise RuntimeError(message)
     return json.loads(result.stdout)
+
+
+async def seed_lab_access(
+    db_url: URL, *, org_uuid: str, learner_user_id: int, learner_uuid: str, course_uuid: str, release_uuid: str,
+) -> None:
+    engine = create_async_engine(db_url.set(drivername="postgresql+asyncpg"), hide_parameters=True)
+    try:
+        async with AsyncSession(engine) as session:
+            org_id = (await session.exec(select(Organization.id).where(
+                Organization.org_uuid == org_uuid,
+                Organization.name == "Synthetic local demo",
+            ))).one()
+            profile_id = (await session.exec(select(StudyLearnerProfile.id).where(
+                StudyLearnerProfile.org_id == org_id,
+                StudyLearnerProfile.user_id == learner_user_id,
+                StudyLearnerProfile.learner_uuid == learner_uuid,
+                StudyLearnerProfile.status == "active",
+                StudyLearnerProfile.control_mode == "independent",
+            ))).one()
+            release_id = (await session.exec(select(StudyCourseRelease.id).where(
+                StudyCourseRelease.org_id == org_id,
+                StudyCourseRelease.course_uuid == course_uuid,
+                StudyCourseRelease.uuid == release_uuid,
+            ))).one()
+            session.add(StudyCourseAccessGrant(
+                org_id=org_id, learner_profile_id=profile_id, course_uuid=course_uuid, release_id=release_id,
+                source_kind="free", source_uuid=f"synthetic-local-lab:{release_uuid}",
+                start_basis="after_first_access", duration_days=30,
+            ))
+            await session.commit()
+    finally:
+        await engine.dispose()
 
 
 def main() -> None:
@@ -256,12 +300,21 @@ def main() -> None:
         ):
             raise ValueError("Fresh synthetic organization required; existing governance records are preserved")
 
+        auth_policy = call(
+            "admin", "put", f"{API_PREFIX}/auth/mfa/org-policy/{org['id']}",
+            json={"allowed_auth_methods": ["password"]},
+        )
+        if auth_policy.get("allowed_auth_methods") != ["password"]:
+            raise RuntimeError("The synthetic organization must use password sign-in for its loopback browser tests")
+
         # Give only the distinct reviewer the exact synthetic staff capabilities used below.
         rights = copy.deepcopy(ids["reviewer_role"]["rights"])
         rights["studytomy"]["learner_eligibility_review"] = True
         rights["studytomy"]["offer_publication"] = True
         rights["studytomy"]["content_release_review"] = True
+        rights["studytomy"]["assessment_moderation"] = True
         rights["studytomy"]["learner_dossier_read"] = True
+        rights["studytomy"]["privacy_retention_review"] = True
         role = post(
             "admin",
             f"{API_PREFIX}/roles/org/{fixture['org_id']}",
@@ -310,7 +363,7 @@ def main() -> None:
         responsibilities = {
             responsibility
             for key in (
-                StudyPolicyKey.D_01, StudyPolicyKey.D_02, StudyPolicyKey.D_03,
+                StudyPolicyKey.D_01, StudyPolicyKey.D_02, StudyPolicyKey.D_03, StudyPolicyKey.D_04,
                 StudyPolicyKey.D_05, StudyPolicyKey.D_07, StudyPolicyKey.D_08, StudyPolicyKey.D_11,
                 StudyPolicyKey.D_09, StudyPolicyKey.D_10, StudyPolicyKey.D_12,
                 StudyPolicyKey.D_13, StudyPolicyKey.D_15, StudyPolicyKey.D_16,
@@ -318,6 +371,7 @@ def main() -> None:
             )
             for responsibility in POLICY_REQUIRED_RESPONSIBILITIES[key]
         }
+        responsibilities.add(StudyOwnerFunction.PRIVACY)
         owners = {}
         for responsibility in sorted(responsibilities, key=lambda item: item.value):
             owners[responsibility.value] = post(
@@ -334,9 +388,9 @@ def main() -> None:
             )
 
         scope(owners["education"]["owner_uuid"], "content_release_review", "course", ids["course_uuid"])
+        scope(owners["education"]["owner_uuid"], "assessment_moderation", "course", ids["course_uuid"])
         scope(owners["family_services"]["owner_uuid"], "learner_eligibility_review", "function", "learner_intake")
 
-        now = datetime.now(UTC)
         policy_specs = {
             "D-01": {
                 "markets": ["LK"],
@@ -354,8 +408,9 @@ def main() -> None:
                 "guardian_authority": {"verification": "human decision required"},
                 "adult_transition": {"review": "human decision required"},
             },
+            "D-04": {},
             "D-08": {
-                "pass_marks": {"fixture": "server verified numeric task; file task educator marked"},
+                "pass_marks": {"fixture": "80% of the synthetic practical total"},
                 "marking_method": {"fixture": "mixed synthetic assessment"},
                 "assistance": {"ai_assistance": "disabled"},
                 "attempts": {"max_attempts": 1},
@@ -397,11 +452,6 @@ def main() -> None:
                 "supported_formats": {"max_bytes": 10_000_000, "media_types": ["application/pdf"]},
                 "service_recovery": {"fallback": "draft"},
             },
-            "D-16": {
-                "content_rights": {"fixture": "synthetic evidence only; no legal clearance claimed"},
-                "review_approvals": {"independent_reviewer": "synthetic account"},
-                "certificate_presentation": {"none": True},
-            },
         }
         policies = {key: policy(key, value) for key, value in policy_specs.items()}
 
@@ -416,12 +466,44 @@ def main() -> None:
             },
         )
         ids["chapter_id"] = chapter["id"]
+        completion_lesson = post(
+            "teacher",
+            f"{API_PREFIX}/activities/",
+            params={"coursechapter_id": chapter["id"], "org_id": fixture["org_id"]},
+            json={
+                "name": "Interpret the momentum comparison",
+                "activity_type": "TYPE_DYNAMIC",
+                "activity_sub_type": "SUBTYPE_DYNAMIC_PAGE",
+                "chapter_id": chapter["id"],
+                "content": {"type": "doc", "content": [{
+                    "type": "paragraph",
+                    "content": [{
+                        "type": "text",
+                        "text": "Compare the total signed momentum before and after the collision.",
+                    }],
+                }]},
+                "published": True,
+            },
+        )
         asg_activity = post(
             "teacher",
             f"{API_PREFIX}/activities/",
             params={"coursechapter_id": chapter["id"], "org_id": fixture["org_id"]},
             json={
                 "name": "Synthetic practical assignment",
+                "activity_type": "TYPE_ASSIGNMENT",
+                "activity_sub_type": "SUBTYPE_ASSIGNMENT_ANY",
+                "chapter_id": chapter["id"],
+                "content": {},
+                "published": True,
+            },
+        )
+        assessment_activity = post(
+            "teacher",
+            f"{API_PREFIX}/activities/",
+            params={"coursechapter_id": chapter["id"], "org_id": fixture["org_id"]},
+            json={
+                "name": "Synthetic Momentum Concepts Assessment",
                 "activity_type": "TYPE_ASSIGNMENT",
                 "activity_sub_type": "SUBTYPE_ASSIGNMENT_ANY",
                 "chapter_id": chapter["id"],
@@ -486,30 +568,14 @@ def main() -> None:
                 "ungated_lab_activities": {
                     ids["course_uuid"]: [ids["lab_activity_uuid"], ids["expired_lab_activity_uuid"]]
                 },
+                "ungated_text_activities": {ids["course_uuid"]: [completion_lesson["activity_uuid"]]},
+                "ungated_assignment_activities": {ids["course_uuid"]: [assessment_activity["activity_uuid"]]},
             },
-            "completion_prerequisites": {"required": False},
+            "completion_prerequisites": {
+                "course_completion_text_activities": {ids["course_uuid"]: [completion_lesson["activity_uuid"]]},
+            },
             "mastery_gate": {"separate": True},
         })
-        call("reviewer", "put", f"{ids['org_path']}/courses/{ids['course_uuid']}/managed-draft", expected=204)
-
-        authored = run_browser_phase(
-            web_origin, "author", accounts["teacher"],
-            courseUuid=ids["course_uuid"], activityUuid=ids["lab_activity_uuid"],
-            buildVersion=pilot_build["build_version"], labHost=urlsplit(lab_origin).netloc,
-        )
-        descriptor = authored["content"]["virtual_lab"]
-        if any(descriptor.get(key) != value for key, value in pilot_build.items()):
-            raise RuntimeError("Browser saved an unexpected momentum lab descriptor")
-        # Linked assessment data is fixture setup. The descriptor itself is saved in the browser.
-        call("teacher", "put", f"{API_PREFIX}/activities/{ids['lab_activity_uuid']}", json={
-            "content": {"virtual_lab": {
-                **descriptor,
-                "linked_assignment_activity_uuid": asg_activity["activity_uuid"],
-                "submission_formats_note": "Synthetic report: export and include the SI CSV in PDF or ZIP.",
-            }},
-            "expected_current_version": authored["current_version"],
-        })
-
         def assignment(activity: dict, title: str, due_date: str) -> tuple[dict, list[dict]]:
             row = post(
                 "teacher",
@@ -525,6 +591,7 @@ def main() -> None:
                     "show_correct_answers": False,
                     "allow_retries": False,
                     "max_retries": 0,
+                    "pass_threshold_percentage": 80,
                     "ungraded": False,
                     "solution": None,
                     "solution_reveal": "NEVER",
@@ -538,6 +605,41 @@ def main() -> None:
 
         current_assignment, _ = assignment(asg_activity, "Synthetic Momentum Practical Assessment", "2099-12-31")
         expired_assignment, _ = assignment(expired_activity, "Synthetic Expired Deadline Check", "2000-01-01")
+        assessment, _ = assignment(assessment_activity, assessment_activity["name"], "2099-12-31")
+        for title, kind, points, contents in (
+            ("Choose the vector quantities", "QUIZ", 4, {"questions": [
+                {
+                    "questionUUID": "quantity-vector", "questionText": "Which quantity is a vector?",
+                    "response_type": "single",
+                    "options": [
+                        {"optionUUID": "energy", "text": "Energy", "assigned_right_answer": False},
+                        {"optionUUID": "velocity", "text": "Velocity", "assigned_right_answer": True},
+                    ],
+                },
+                {
+                    "questionUUID": "quantity-multiple", "questionText": "Which quantities have direction?",
+                    "response_type": "multiple",
+                    "options": [
+                        {"optionUUID": "momentum", "text": "Momentum", "assigned_right_answer": True},
+                        {"optionUUID": "acceleration", "text": "Acceleration", "assigned_right_answer": True},
+                        {"optionUUID": "mass", "text": "Mass", "assigned_right_answer": False},
+                    ],
+                },
+            ]}),
+            ("Name the conserved quantity", "SHORT_ANSWER", 3, {
+                "prompt": "Name the quantity conserved in an isolated collision.",
+                "correct_answers": ["momentum"], "match_mode": "case_insensitive",
+            }),
+            ("Calculate momentum", "NUMBER_ANSWER", 3, {
+                "prompt": "Find the momentum of a 2 kg body moving at 3 m/s.",
+                "unit": "kg m/s", "correct_value": 6, "tolerance": 0,
+            }),
+        ):
+            post(
+                "teacher", f"{API_PREFIX}/assignments/{assessment['assignment_uuid']}/tasks",
+                json={"title": title, "description": "", "hint": "", "assignment_type": kind,
+                      "max_grade_value": points, "contents": contents},
+            )
         task_num = post(
             "teacher",
             f"{API_PREFIX}/assignments/{current_assignment['assignment_uuid']}/tasks",
@@ -577,8 +679,39 @@ def main() -> None:
                 "contents": {"prompt": "Deadline guard", "unit": "m/s", "correct_value": 2.5, "tolerance": 0.05},
             },
         )
-        for assignment_row in (current_assignment, expired_assignment):
+        for assignment_row in (current_assignment, expired_assignment, assessment):
             call("teacher", "put", f"{API_PREFIX}/assignments/{assignment_row['assignment_uuid']}", json={"published": True})
+
+        award_name = "Synthetic Momentum Lab Completion"
+        policies["D-16"] = policy("D-16", {
+            "content_rights": {"fixture": "synthetic evidence only; no legal clearance claimed"},
+            "review_approvals": {"independent_reviewer": "synthetic account"},
+            "certificate_presentation": {"managed_certificates_by_course": {ids["course_uuid"]: {
+                "award_name": award_name,
+                "issuer_name": "Synthetic local demo",
+                "verification": "private",
+                "issuance": "reviewed",
+                "required_assessment_uuids": [current_assignment["assignment_uuid"]],
+            }}},
+        })
+        call("reviewer", "put", f"{ids['org_path']}/courses/{ids['course_uuid']}/managed-draft", expected=204)
+        authored = run_browser_phase(
+            web_origin, "author", accounts["teacher"],
+            courseUuid=ids["course_uuid"], activityUuid=ids["lab_activity_uuid"],
+            buildVersion=pilot_build["build_version"], labHost=urlsplit(lab_origin).netloc,
+        )
+        descriptor = authored["content"]["virtual_lab"]
+        if any(descriptor.get(key) != value for key, value in pilot_build.items()):
+            raise RuntimeError("Browser saved an unexpected momentum lab descriptor")
+        # Linked assessment data is fixture setup. The descriptor itself is saved in the browser.
+        call("teacher", "put", f"{API_PREFIX}/activities/{ids['lab_activity_uuid']}", json={
+            "content": {"virtual_lab": {
+                **descriptor,
+                "linked_assignment_activity_uuid": asg_activity["activity_uuid"],
+                "submission_formats_note": "Synthetic report: export and include the SI CSV in PDF or ZIP.",
+            }},
+            "expected_current_version": authored["current_version"],
+        })
 
         # The course review is separate from authoring and carries synthetic evidence receipts.
         cp = f"{ids['org_path']}/courses/{ids['course_uuid']}"
@@ -631,7 +764,7 @@ def main() -> None:
         ids["release_uuid"] = release["uuid"]
         ids["review_uuid"] = review["uuid"]
 
-        # Open the exact reviewed lab course to a synthetic independent adult learner via supported APIs.
+        # Activate a synthetic independent adult learner through the supported intake routes.
         p = ids["org_path"]
         # Create learner profile through intake; the target identity is the seeded synthetic learner.
         profile = post(
@@ -644,11 +777,26 @@ def main() -> None:
         ids["learner_uuid"] = learner_uuid
         scope(owners["family_services"]["owner_uuid"], "learner_eligibility_review", "learner", learner_uuid)
         scope(owners["education"]["owner_uuid"], "learner_dossier_read", "learner", learner_uuid)
+        scope(owners["education"]["owner_uuid"], "assessment_moderation", "learner", learner_uuid)
+        scope(owners["privacy"]["owner_uuid"], "privacy_retention_review", "learner", learner_uuid)
+        eligibility_evidence = post(
+            "reviewer",
+            f"{p}/learners/{learner_uuid}/evidence-files",
+            expected=201,
+            files={"file": (
+                "synthetic-eligibility.pdf",
+                make_pdf([
+                    "Synthetic adult learner cleared for local learning, independent participation, and a zero-price test order.",
+                ]),
+                "application/pdf",
+            )},
+        )
+        eligibility_reference = eligibility_evidence["evidence_uuid"]
         learning = post(
             "reviewer",
             f"{p}/learners/{learner_uuid}/eligibility-decisions",
             expected=201,
-            json={"eligibility_kind": "learning", "outcome": "eligible", "evidence_reference": "SYNTHETIC/learning"},
+            json={"eligibility_kind": "learning", "outcome": "eligible", "evidence_reference": eligibility_reference},
         )
         independent = post(
             "reviewer",
@@ -657,7 +805,7 @@ def main() -> None:
             json={
                 "eligibility_kind": "independent_participation",
                 "outcome": "eligible",
-                "evidence_reference": "SYNTHETIC/independent-participation",
+                "evidence_reference": eligibility_reference,
             },
         )
         profile = call("reviewer", "get", f"{p}/learners/{learner_uuid}")
@@ -669,7 +817,7 @@ def main() -> None:
         if activated["status"] != "active" or activated["control_mode"] != "independent":
             raise RuntimeError("Synthetic learner activation did not reach active independent status")
 
-        # Draft an explicit zero-price synthetic offer; current D-05/D-17/D-18 decisions open one exact version.
+        # Bind a zero-price synthetic offer to the release and exercise the sale readiness gate.
         offer_uuid = str(uuid4())
         access = {"clock": "after_first_access", "duration_days": 30, "starts_at": None, "ends_at": None}
         price = {
@@ -740,7 +888,7 @@ def main() -> None:
             "reviewer",
             f"{p}/learners/{learner_uuid}/eligibility-decisions",
             expected=201,
-            json={"eligibility_kind": "purchase", "outcome": "eligible", "evidence_reference": "SYNTHETIC/purchase"},
+            json={"eligibility_kind": "purchase", "outcome": "eligible", "evidence_reference": eligibility_reference},
         )
 
         notice = call("learner", "get", f"{p}/learners/me/consent-notices/learning_terms")
@@ -755,10 +903,15 @@ def main() -> None:
                 "scope_codes": ["course_release"],
             },
         )
+        readiness = call("admin", "get", f"{cp}/readiness")
+        blockers = sorted({item["code"] for item in readiness["blockers"]})
+        if readiness["ready_to_sell"] or blockers != [
+            "PILOT_ACCEPTANCE_EVIDENCE_MISSING", "SUPPORT_CAPACITY_EVIDENCE_MISSING",
+        ]:
+            raise RuntimeError(f"Unexpected synthetic offer readiness blockers: {blockers}")
         offer_list = call("learner", "get", f"{p}/checkout/offers")
-        selected = next((item for item in offer_list if item["offer_uuid"] == offer_uuid), None)
-        if selected is None or selected["offer_version_uuid"] != offer_version:
-            raise RuntimeError("The exact approved synthetic offer version is not visible to checkout")
+        if any(item["offer_uuid"] == offer_uuid for item in offer_list):
+            raise RuntimeError("Checkout listed the synthetic offer before readiness was satisfied")
         selection = {
             "offer_uuid": offer_uuid,
             "offer_version_uuid": offer_version,
@@ -771,7 +924,15 @@ def main() -> None:
             "acknowledged_overlap": False,
         }
         draft = post("learner", f"{p}/checkout/orders", expected=201, json=confirmation)
-        call("learner", "post", f"{p}/checkout/orders/{draft['customer_ref']}/accept", json=confirmation)
+        denial = call(
+            "learner", "post", f"{p}/checkout/orders/{draft['customer_ref']}/accept", expected=409, json=confirmation,
+        )
+        if denial["detail"]["code"] != "OFFER_SALES_PAUSED":
+            raise RuntimeError("Checkout did not exercise the expected offer readiness denial")
+        asyncio.run(seed_lab_access(
+            db_url, org_uuid=ids["org_uuid"], learner_user_id=ids["learner"]["id"], learner_uuid=learner_uuid,
+            course_uuid=ids["course_uuid"], release_uuid=ids["release_uuid"],
+        ))
 
         # Stranger is an ordinary synthetic User account in the same organization, with no managed grant.
         stranger_password = secrets.token_urlsafe(24) + "Aa1!"
@@ -799,9 +960,14 @@ def main() -> None:
             "releaseUuid": ids["release_uuid"],
             "mismatchedReleaseUuid": mismatched_release_uuid,
             "releaseName": ids["release_name"],
+            "learnerUuid": learner_uuid,
+            "completionLesson": completion_lesson["name"],
+            "awardName": award_name,
             "labActivityUuid": ids["lab_activity_uuid"],
             "asgActivityUuid": ids["asg_activity_uuid"],
             "assignmentUuid": current_assignment["assignment_uuid"],
+            "assessmentActivityUuid": assessment_activity["activity_uuid"],
+            "assessmentTitle": assessment["title"],
             "taskNumUuid": task_num["assignment_task_uuid"],
             "taskFileUuid": task_file["assignment_task_uuid"],
             "expiredReleaseUuid": ids["release_uuid"],
@@ -814,6 +980,8 @@ def main() -> None:
             "stranger": {"email": stranger_email, "password": stranger_password},
             "learnerStorageState": "",
             "consentEventUuid": consent["event_uuid"],
+            "checkoutDenialCode": denial["detail"]["code"],
+            "learnerAccessSource": "synthetic_database_fixture",
             "authoringReceipts": {
                 "managedDraftStatus": 204,
                 "browserAuthoredVersion": authored["current_version"],
@@ -837,7 +1005,8 @@ def main() -> None:
         fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "w", encoding="utf-8") as stream:
             json.dump(state, stream, indent=2)
-        print("PASS synthetic local scenario: separate author/reviewer, governed release, activated learner, consent and exact free-order grant")
+        print("PASS synthetic local scenario: separate author/reviewer, governed release, learner activation and consent")
+        print("PASS exact offer checkout paused by readiness; one synthetic first-use lab grant seeded")
         print("PASS fixture approvals are explicitly synthetic; educator, safeguarding, legal rights and curriculum sign-off remain pending")
         print(f"Scenario manifest saved privately for database {db_url.database}; passwords were not printed.")
     finally:
