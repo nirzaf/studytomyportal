@@ -1,5 +1,5 @@
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, call
 
 import pytest
 from fastapi import HTTPException
@@ -20,7 +20,12 @@ async def test_report_only_configuration_uses_course_scope_without_authoring_dat
     monkeypatch.setattr(adaptive_configuration, "authorize_adaptive_course_editor", no_authoring)
     monkeypatch.setattr(adaptive_configuration, "authorize_studytomy_staff_action", no_authoring)
     monkeypatch.setattr(adaptive_configuration, "adaptive_enabled", AsyncMock(return_value=True), raising=False)
-    evaluate = AsyncMock(return_value=SimpleNamespace(allowed=scoped))
+    async def evaluate_scope(db, actor, org, capability, **scope):
+        return SimpleNamespace(
+            allowed=scoped and capability == StudytomyCapabilityName.PROGRESS_REPORT_REVIEW,
+        )
+
+    evaluate = AsyncMock(side_effect=evaluate_scope)
     monkeypatch.setattr(adaptive_configuration, "evaluate_studytomy_staff_access", evaluate, raising=False)
     native = AsyncMock(return_value=SimpleNamespace(allowed=native_allowed))
     monkeypatch.setattr(adaptive_configuration, "check_resource_access", native, raising=False)
@@ -43,10 +48,20 @@ async def test_report_only_configuration_uses_course_scope_without_authoring_dat
         return
 
     result = await adaptive_configuration.get_adaptive_configuration(request, db, org, actor, course.course_uuid)
-    evaluate.assert_awaited_once_with(
-        db, actor, org, StudytomyCapabilityName.PROGRESS_REPORT_REVIEW,
-        target_scope_kind="course", target_resource_uuid=course.course_uuid,
-    )
+    assert evaluate.await_args_list == [
+        call(
+            db, actor, org, capability,
+            target_scope_kind="course", target_resource_uuid=course.course_uuid,
+        )
+        for capability in (
+            StudytomyCapabilityName.ASSESSMENT_MODERATION,
+            StudytomyCapabilityName.PROGRESS_REPORT_REVIEW,
+        )
+    ]
+    native.assert_awaited_once()
+    assert result.can_review_reports is True
+    assert result.can_view_staff_mastery is False
+    assert result.can_view_topic_timeline is False
     assert result.can_author is False and result.can_review is False
     assert [choice.uuid for choice in result.curricula] == [revision.uuid]
     assert result.concepts == result.items == result.diagnostics == result.activities == []
