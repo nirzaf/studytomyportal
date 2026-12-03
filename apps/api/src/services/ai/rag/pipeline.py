@@ -15,6 +15,7 @@ import hashlib
 import json
 import logging
 from datetime import datetime
+from math import isfinite
 
 from sqlmodel import select
 
@@ -126,9 +127,19 @@ async def _store(extraction: Extraction, db) -> int:
     # previous rows searchable.
     if chunks and provenance["dimensions"] != DEFAULT_EMBEDDING_DIMENSIONS:
         raise ValueError("The embedding dimensions do not match the course vector index.")
-    vectors = await generate_embeddings([text for text, _, _ in chunks]) if chunks else []
-    if len(vectors) != len(chunks) or any(len(vector) != DEFAULT_EMBEDDING_DIMENSIONS for vector in vectors):
+    texts = list(dict.fromkeys(text for text, _, _ in chunks))
+    vectors = await store.reusable_embeddings(
+        ref, db, org_id=extraction.org_id, course_id=extraction.course_id, texts=texts,
+        embedding_space=embedding_space, provenance=provenance,
+    ) if texts else {}
+    missing = [text for text in texts if text not in vectors]
+    generated = await generate_embeddings(missing) if missing else []
+    if len(generated) != len(missing) or any(
+        len(vector) != DEFAULT_EMBEDDING_DIMENSIONS or not all(isfinite(value) for value in vector)
+        for vector in generated
+    ):
         raise ValueError("The embedding provider returned an incompatible batch.")
+    vectors.update(zip(missing, generated, strict=True))
     now = str(datetime.now())
     rows = [
         CourseEmbedding(
@@ -147,11 +158,11 @@ async def _store(extraction: Extraction, db) -> int:
             activity_name=extraction.activity_name,
             chapter_name=segment.chapter_name or extraction.chapter_name,
             course_name=extraction.course_name,
-            embedding=vector,
+            embedding=vectors[text],
             creation_date=now,
             update_date=now,
         )
-        for (text, index, segment), vector in zip(chunks, vectors)
+        for text, index, segment in chunks
     ]
     await store.replace(ref, rows, db)
     logger.info("RAG: indexed %s chunks for %s", len(rows), ref.key)

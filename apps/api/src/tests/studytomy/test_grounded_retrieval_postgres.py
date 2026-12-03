@@ -18,8 +18,9 @@ from src.db.courses.activities import (
 from src.db.courses.courses import Course
 from src.db.organizations import Organization
 from src.db.users import AnonymousUser, PublicUser
-from src.services.ai.rag import query_service
+from src.services.ai.rag import query_service, store
 from src.services.ai.rag.access import CourseGrant, RagAccessScope
+from src.services.ai.rag.types import ContentRef
 from src.services.ai.tools.base import make_synthetic_request
 
 # Hand-authored vectors isolate ranking behavior from provider quality and cost.
@@ -70,6 +71,45 @@ _SELECT = {
         LIMIT 2
     """,
 }
+
+
+@pytest.mark.studytomy_postgres
+async def test_reusable_embeddings_require_exact_source_scope_and_provenance(postgres_session_factory):
+    tag = uuid4().hex
+    async with postgres_session_factory() as db:
+        org = Organization(name="Synthetic vector reuse", slug=tag, org_uuid=f"org_{tag}",
+                           email=f"{tag}@example.invalid")
+        db.add(org)
+        await db.flush()
+        courses = [
+            Course(org_id=org.id, course_uuid=f"course_{uuid4()}", name="Synthetic course",
+                   public=False, open_to_contributors=False)
+            for _ in range(2)
+        ]
+        db.add_all(courses)
+        await db.flush()
+        provenance = {"provider": "fixture", "model": "fixture", "dimensions": 768}
+        vector = [1.0] + [0.0] * 767
+        db.add_all([
+            CourseEmbedding(
+                org_id=org.id, course_id=target.id, chunk_text=label, embedding=vector,
+                provenance=metadata, embedding_space=space,
+            )
+            for target, label, space, metadata in [
+                (courses[0], "current", "a" * 64, provenance),
+                (courses[0], "incompatible model", "b" * 64, provenance),
+                (courses[0], "missing provenance", "a" * 64, None),
+                (courses[1], "other course", "a" * 64, provenance),
+            ]
+        ])
+        await db.flush()
+        kwargs = {
+            "course_id": courses[0].id, "texts": ["current", "incompatible model", "missing provenance", "other course"],
+            "embedding_space": "a" * 64, "provenance": provenance,
+        }
+        ref = ContentRef.course(courses[0].id)
+        assert await store.reusable_embeddings(ref, db, org_id=org.id, **kwargs) == {"current": vector}
+        assert await store.reusable_embeddings(ref, db, org_id=-1, **kwargs) == {}
 
 
 @pytest.mark.studytomy_postgres

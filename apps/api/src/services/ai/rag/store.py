@@ -7,6 +7,8 @@ course's rows that have no activity (course and chapter text).
 from __future__ import annotations
 
 from datetime import datetime
+from itertools import batched
+from math import isfinite
 from typing import Optional
 
 from sqlalchemy import delete, update
@@ -32,6 +34,35 @@ async def current_hash(ref: ContentRef, db: AsyncSession, *, embedding_space: st
         return None
     content_hash, stored_space = rows[0]
     return content_hash if embedding_space is None or stored_space == embedding_space else None
+
+
+async def reusable_embeddings(
+    ref: ContentRef,
+    db: AsyncSession,
+    *,
+    org_id: int,
+    course_id: int,
+    texts: list[str],
+    embedding_space: str,
+    provenance: dict,
+) -> dict[str, list[float]]:
+    """Read compatible vectors belonging to the exact source being replaced."""
+    row = CourseEmbedding
+    reusable: dict[str, list[float]] = {}
+    scoped = select(row.chunk_text, row.embedding, row.provenance).where(
+        *_owned_by(ref),
+        row.org_id == org_id,
+        row.course_id == course_id,
+        row.embedding_space == embedding_space,
+    ).order_by(row.id)
+    # Keep each lookup within a bounded number of bind parameters.
+    for batch in batched(texts, 500):
+        result = await db.execute(scoped.where(row.chunk_text.in_(batch)))
+        for chunk, vector, recorded in result:
+            if (chunk not in reusable and recorded == provenance and vector is not None
+                    and len(vector) == provenance["dimensions"] and all(isfinite(value) for value in vector)):
+                reusable[chunk] = [float(value) for value in vector]
+    return reusable
 
 
 async def replace(ref: ContentRef, rows: list[CourseEmbedding], db: AsyncSession) -> None:

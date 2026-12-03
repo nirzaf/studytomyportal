@@ -81,7 +81,7 @@ class TestRun:
         session.add(activity)
         await session.commit()
         await pipeline.run(ContentRef.activity(11))
-        assert embed.await_count == 1
+        embed.assert_awaited_once_with(["Activity: New name"])
 
         # Nothing changed at all: no embedding call, rows untouched.
         embed.reset_mock()
@@ -89,6 +89,22 @@ class TestRun:
         await pipeline.run(ContentRef.activity(11))
         embed.assert_not_awaited()
         assert [r.id for r in await _rows(session, activity_id=11)] == before
+
+    async def test_repeated_text_only_embeds_once_per_batch(self, session, embed, org, course, chapter):
+        await _page_activity(session, org, course, chapter, 52, "Repeated definition", name="Repeated definition")
+        with patch.object(pipeline, "_chunks", wraps=lambda extraction: [
+            (segment.text, index, segment)
+            for segment in extraction.segments
+            for index in range(2)
+        ]):
+            assert await pipeline.run(ContentRef.activity(52)) == 4
+
+        embed.assert_awaited_once_with(["Activity: Repeated definition", "Repeated definition"])
+        rows = await _rows(session, activity_id=52)
+        assert [(row.chunk_text, row.chunk_index) for row in rows] == [
+            ("Activity: Repeated definition", 0), ("Activity: Repeated definition", 1),
+            ("Repeated definition", 0), ("Repeated definition", 1),
+        ]
 
     async def test_hash_match_still_refreshes_copied_names(self, session, embed, org, course, chapter):
         await _page_activity(session, org, course, chapter, 12, "Text")
