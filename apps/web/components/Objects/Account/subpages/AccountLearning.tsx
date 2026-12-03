@@ -34,6 +34,7 @@ type Lesson = {
   media_type: string | null
   available: boolean
   caption_codes?: string[]
+  has_poster?: boolean
   linked_assignment_activity_uuid?: string | null
   unavailable_reason: string | null
   completion?: Completion
@@ -1257,6 +1258,7 @@ function ManagedReleaseMedia({
           src={mediaUrl}
           title={lesson.name}
           crossOrigin="use-credentials"
+          poster={lesson.has_poster ? `${mediaUrl}/poster` : undefined}
           captions={lesson.caption_codes?.map(code => ({
             code, label: code, url: `${mediaUrl}/captions/${encodeURIComponent(code)}`,
           }))}

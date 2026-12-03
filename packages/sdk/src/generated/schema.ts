@@ -1893,6 +1893,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/studytomy/orgs/{org_uuid}/learning/courses/{course_uuid}/releases/{release_uuid}/activities/{activity_uuid}/media/poster": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Managed Activity Poster */
+        get: operations["get_managed_activity_poster_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__activities__activity_uuid__media_poster_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/studytomy/orgs/{org_uuid}/collections/{customer_ref}/manual-attempts/{attempt_reference}": {
         parameters: {
             query?: never;
@@ -19324,6 +19341,11 @@ export interface components {
             /** Available */
             available: boolean;
             completion?: components["schemas"]["ManagedCompletionReceipt"] | null;
+            /**
+             * Has Poster
+             * @default false
+             */
+            has_poster?: boolean;
             /** Caption Codes */
             caption_codes?: string[];
             /** Linked Assignment Activity Uuid */
@@ -30420,6 +30442,38 @@ export interface operations {
                 release_uuid: string;
                 activity_uuid: string;
                 caption_code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_managed_activity_poster_api_v1_studytomy_orgs__org_uuid__learning_courses__course_uuid__releases__release_uuid__activities__activity_uuid__media_poster_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_uuid: string;
+                course_uuid: string;
+                release_uuid: string;
+                activity_uuid: string;
             };
             cookie?: never;
         };
