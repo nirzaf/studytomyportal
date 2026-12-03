@@ -34,11 +34,17 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
     const digest = 'a'.repeat(64)
     const utcStart = '2026-01-01T00:00:00Z'
     const utcEnd = '2026-01-31T00:00:00Z'
+    const concepts = [
+      { concept_uuid: randomUUID(), title: 'Equal parts', missing_independent_evidence: true, supported_practice: 0, unknown: 0, pending: 0 },
+      { concept_uuid: randomUUID(), title: 'Equivalent fractions', missing_independent_evidence: true, supported_practice: 0, unknown: 0, pending: 0 },
+    ]
+    const initialSteps = concepts.map(concept => ({ concept_uuid: concept.concept_uuid, action: `Review ${concept.title}` }))
     const report = {
       uuid: `report_${randomUUID()}`, version: 1, status: 'draft',
       digest, commentary: '', approved_at: null as string | null,
       period_from: utcStart, period_to: utcEnd, evidence_watermark: 1,
-      summary: { native_completions: 1, concepts: [] },
+      summary: { native_completions: 1, concepts },
+      next_steps: initialSteps,
     }
     const api = '**/studytomy/adaptive/orgs/*'
     const staff = `${api}/staff/reports/${report.uuid}`
@@ -68,9 +74,10 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
     await page.route(staff, route => {
       if (route.request().method() === 'PUT') {
         const commentary = report.version === 6 ? 'Reviewed replacement' : 'Staff-only note'
-        expect(route.request().postDataJSON()).toEqual({ expected_version: report.version, commentary, next_steps: [] })
+        expect(route.request().postDataJSON()).toEqual({ expected_version: report.version, commentary, next_steps: [...initialSteps].reverse() })
         report.version++
         report.commentary = commentary
+        report.next_steps = [...initialSteps].reverse()
         return route.fulfill({ json: report })
       }
       return route.fulfill({ json: {
@@ -149,6 +156,11 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
     await panel.getByLabel('End date, excluded (UTC)').fill('2026-01-31')
     await panel.getByRole('button', { name: 'Create report draft' }).click()
     await expect(panel.getByRole('heading', { name: 'Version 1 · Current evidence' })).toBeVisible()
+    await expect(panel.getByRole('button', { name: 'Move step 1 earlier' })).toBeDisabled()
+    await panel.getByRole('button', { name: 'Move step 2 earlier' }).click()
+    await expect(panel.getByLabel('Learning action').first()).toHaveValue('Review Equivalent fractions')
+    await panel.getByRole('button', { name: 'Approve reviewed version' }).click()
+    await expect(panel.getByText('Save your commentary and next steps before approving this version.')).toBeVisible()
     await panel.getByLabel('Reviewer commentary').fill('Staff-only note')
     await panel.getByRole('button', { name: 'Save report draft' }).click()
     await expect(panel.getByRole('heading', { name: 'Version 2 · Current evidence' })).toBeVisible()

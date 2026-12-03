@@ -1068,7 +1068,7 @@ function ReleaseStudySequence({ orgUuid, token, release, lessons, onOpen }: {
     <h2 id={heading} className="font-semibold">{t('adaptiveProgress.studySequence', 'Study sequence')}</h2>
     {reviewed.length > 0 && <div className="space-y-2 rounded-md bg-blue-50/70 p-3">
       <h3 className="text-sm font-semibold">{t('adaptiveProgress.educatorNextSteps', 'Educator next steps')}</h3>
-      <ul className="space-y-3">
+      <ol className="list-decimal space-y-3 ps-5">
         {reviewed.map(step => {
           const lesson = step.lesson && lessons.find(item => item.available && item.activity_uuid === step.lesson?.activity_uuid)
           return <li key={step.concept_uuid} className="space-y-1 text-sm">
@@ -1091,7 +1091,7 @@ function ReleaseStudySequence({ orgUuid, token, release, lessons, onOpen }: {
             )}
           </li>
         })}
-      </ul>
+      </ol>
     </div>}
     {result.failed ? <>
       <p role="status">{t('adaptiveProgress.sequenceUnavailable', 'Your study sequence could not be loaded.')}</p>
