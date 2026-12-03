@@ -317,17 +317,17 @@ async def _describe_activity_blocks(ctx: ToolContext, p: DescribeBlocksParams):
                 entry["fence_rules"] = rules
         return entry
     return {
-        "page": "A page is {type: doc, content: [blocks]}. Paths: [i] is a top-level block, [i, j] a child of it.",
+        "page": "{type: doc, content: [blocks]}. Paths: [i] for a block, [i,j] for its child.",
         "how": (
-            "Write Markdown (create_course or create_activities pages, write_activity_content, or "
-            "edit_activity_content insert {markdown}). The rich blocks below are Markdown fences, "
-            "so a whole page, images included, fits in one call; else insert {node}. "
+            "Use Markdown with create_course pages, create_activities pages, write_activity_content or "
+            "edit_activity_content insert {markdown}. Fences support rich blocks and images. "
+            "Otherwise insert {node}. "
             "Media, preview, h5p and widget need approval."
         ),
         "fences": FENCES,
         "blocks": [{"type": name, "use": e["use"], "add": e["add"]} for name, e in CATALOG.items()],
         "read_only": _READ_ONLY,
-        "detail": "Call again with type=<name> for shape, fence rules and an example.",
+        "detail": "Use type=<name> for shape, fence rules and an example.",
     }
 
 
