@@ -297,6 +297,7 @@ class ManagedAssessmentSummary(BaseModel):
 class ManagedLessonIndex(BaseModel):
     requires_first_use: bool
     lessons: list[ManagedLessonSummary]
+    learning_goals: list[str] = Field(default_factory=list, exclude_if=lambda rows: not rows)
     assessments: list[ManagedAssessmentSummary] = Field(default_factory=list, exclude_if=lambda rows: not rows)
 
 
@@ -1521,6 +1522,7 @@ async def _available_standalone_assessment(
 
 async def list_managed_text_lessons(
     db: AsyncSession, org: Organization, actor: PublicUser, course_uuid: str, release_uuid: str,
+    *, include_learning_goals: bool = False,
 ) -> ManagedLessonIndex:
     release, policy, profile_id = await _authorized_release(
         db, org, actor, course_uuid, release_uuid, require_active_grant=False,
@@ -1761,10 +1763,18 @@ async def list_managed_text_lessons(
             caption_codes=caption_codes if available else [],
             unavailable_reason=unavailable_reason,
         ))
+    goals = []
+    if include_learning_goals:
+        from src.services.studytomy.adaptive_attempt_access import read_release_learning_goals
+
+        goals = await read_release_learning_goals(
+            db, org, course_uuid, release, {lesson.activity_uuid for lesson in lessons if lesson.available},
+        )
     return ManagedLessonIndex(
         requires_first_use=all(grant.starts_at is None for grant in grants),
         lessons=lessons,
         assessments=assessments,
+        learning_goals=goals,
     )
 
 

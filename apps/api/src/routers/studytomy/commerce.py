@@ -426,7 +426,7 @@ async def get_managed_lesson_index(
     response: Response, actor: Purchaser, db: Session,
 ) -> ManagedLessonIndex:
     org = await _member_org(org_uuid, actor, db)
-    index = await list_managed_text_lessons(db, org, actor, course_uuid, release_uuid)
+    index = await list_managed_text_lessons(db, org, actor, course_uuid, release_uuid, include_learning_goals=True)
     response.headers["Cache-Control"] = "private, no-store"
     return index
 

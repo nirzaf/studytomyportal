@@ -20,6 +20,7 @@ from src.db.studytomy.adaptive import (
     StudyCurriculumRevision,
 )
 from src.db.studytomy.adaptive_diagnostics import StudyDiagnosticRevision
+from src.db.studytomy.education import StudyCourseRelease
 from src.db.studytomy.family import StudyLearnerProfile
 from src.db.studytomy.governance import StudyPolicyKey
 from src.db.studytomy.privacy import StudyConsentPurpose
@@ -426,6 +427,43 @@ async def resolve_release_curriculum_binding(
     if curriculum is None:
         raise _unavailable()
     return curriculum, activity_concepts
+
+
+async def read_release_learning_goals(
+    db: AsyncSession, org: Organization, course_uuid: str, release: StudyCourseRelease,
+    available_activity_uuids: set[str],
+) -> list[str]:
+    if not available_activity_uuids:
+        return []
+    try:
+        bound = await resolve_release_curriculum_binding(db, org, course_uuid, release)
+    except HTTPException as error:
+        if error.status_code != 404:
+            raise
+        return []
+    if bound is None:
+        return []
+    curriculum, activity_concepts = bound
+    concepts = set()
+    for activity_uuid in available_activity_uuids:
+        entry = activity_concepts.get(activity_uuid)
+        raw = entry.get("concept_uuids") if isinstance(entry, dict) else None
+        if isinstance(raw, list):
+            concepts.update(value for value in raw if isinstance(value, str) and value)
+    if not concepts:
+        return []
+    rows = await db.execute(
+        select(StudyConcept.objective)
+        .where(
+            StudyConcept.org_id == org.id,
+            StudyConcept.curriculum_revision_id == curriculum.id,
+            StudyConcept.uuid.in_(concepts),
+            StudyConcept.archived.is_(False),
+        )
+        .order_by(StudyConcept.sequence, StudyConcept.id)
+        .limit(8)
+    )
+    return list(dict.fromkeys(objective.strip() for objective in rows.scalars() if objective.strip()))
 
 
 async def resolve_managed_release_lesson_source(

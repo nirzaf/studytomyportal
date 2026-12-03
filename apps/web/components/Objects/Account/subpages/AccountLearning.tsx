@@ -50,6 +50,7 @@ type ManagedPath = {
   completed: boolean
 }
 type Index = {
+  learning_goals?: string[]
   lessons: Lesson[]
   assessments?: {
     activity_uuid: string
@@ -226,7 +227,7 @@ function LearningView({
   token: string
   refreshSession?: (_force?: boolean) => Promise<void>
 }) {
-  const { i18n } = useTranslation()
+  const { i18n, t } = useTranslation()
   const [view, setView] = useState<View>({ kind: 'loading' })
   const adaptiveLesson = view.kind === 'lesson' || (view.kind === 'media' && view.lesson.format === 'pdf')
   const lessonCourse = adaptiveLesson ? view.release.course_uuid : undefined
@@ -696,11 +697,18 @@ function LearningView({
     }
     case 'lessons': {
       title = view.release.name
-      const { assessments, lessons, requires_first_use: firstUse } = view.index
+      const { assessments, lessons, learning_goals: goals, requires_first_use: firstUse } = view.index
+      const firstLesson = firstUse ? lessons.find(lesson => lesson.available) : undefined
       content = <>
         <Button variant="outline" className="min-h-11" onClick={() => act(() => view.fromPath ? showPaths() : showCatalog())}>
           {view.fromPath ? 'Back to learning paths' : 'Back to my learning'}
         </Button>
+        {!!goals?.length && <section aria-labelledby="released-learning-goals" className="space-y-2">
+          <h2 id="released-learning-goals" className="font-semibold">{t('adaptiveProgress.learningGoals', 'Learning goals')}</h2>
+          <ul className="list-disc space-y-1 ps-6">
+            {goals.map(goal => <li key={goal}>{goal}</li>)}
+          </ul>
+        </section>}
         {firstUse && <p>{assessments?.length
           ? 'Opening a lesson or assessment starts your access period.'
           : 'Opening a lesson starts your access period.'}</p>}
@@ -733,6 +741,9 @@ function LearningView({
                           : 'Unsupported'}
                 </span>
               </Button>
+              {firstLesson?.activity_uuid === lesson.activity_uuid && (
+                <p className="px-3 text-sm text-muted-foreground">{t('adaptiveProgress.firstLesson', 'First available lesson')}</p>
+              )}
               {lesson.completion && <p id={`completion-${lesson.activity_uuid}`} className="px-3 text-sm text-muted-foreground">
                 {lesson.completion.activity_completed ? 'Completed' : 'Completion pending'}
               </p>}

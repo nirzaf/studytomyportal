@@ -131,6 +131,10 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
     const learnerPage = await learner.newPage()
     await learnerPage.goto('/account/learning')
     await learnerPage.getByRole('button', { name: data.courseName, exact: true }).click()
+    const goals = learnerPage.getByRole('region', { name: 'Learning goals' })
+    await expect(goals.getByText('Express a fraction as a decimal.', { exact: true })).toBeVisible()
+    await expect(goals.getByText('Distinguish numerator and denominator.', { exact: true })).toBeVisible()
+    await expect(learnerPage.getByText('First available lesson', { exact: true })).toBeVisible()
     await learnerPage.getByRole('button', { name: `Open ${data.pdfName} PDF` }).click()
     const diagnostic = learnerPage.getByRole('region', { name: 'Lesson diagnostic' })
     async function startDiagnostic() {
@@ -479,6 +483,7 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
     expect(await deniedFollowUp.text()).not.toContain('study_action_acknowledgements')
     await learnerPage.goto(linkedTarget.href)
     await expect(learnerPage.getByText('Learning is unavailable for this account.')).toBeVisible()
+    await expect(goals).toHaveCount(0)
     expect(blockedHosts).toEqual([])
   } finally {
     await Promise.all(contexts.map(context => context.close()))

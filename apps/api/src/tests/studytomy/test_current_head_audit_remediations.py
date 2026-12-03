@@ -58,7 +58,6 @@ from src.services.studytomy import (
     adaptive_guidance,
     adaptive_objective_scoring,
     adaptive_progress,
-    adaptive_reports,
     adaptive_teaching,
     consents,
     publication,
@@ -1417,6 +1416,17 @@ async def test_t06_t07_immutable_release_curriculum_binding_survives_ab_publish_
     assert src_b.curriculum.id == curr_b.id
     assert src_b.concept_uuids == (concept_b.uuid,)
 
+    available = {lesson.activity_uuid}
+    assert await adaptive_attempt_access.read_release_learning_goals(
+        db, org, course.course_uuid, rel_a, available,
+    ) == [concept_a.objective]
+    assert await adaptive_attempt_access.read_release_learning_goals(
+        db, org, course.course_uuid, rel_b, available,
+    ) == [concept_b.objective]
+    assert await adaptive_attempt_access.read_release_learning_goals(
+        db, org, course.course_uuid, rel_a, {"unmapped_activity"},
+    ) == []
+
     resolved_curr_b, _ = await adaptive_progress._published_or_managed_curriculum(
         db, org, profile_b, curr_b.uuid, now
     )
@@ -1441,3 +1451,6 @@ async def test_t06_t07_immutable_release_curriculum_binding_survives_ab_publish_
             db, org, regular_user, course.course_uuid, rel_a.uuid, lesson.activity_uuid, now
         )
     assert tampered_exc.value.status_code == 404
+    assert await adaptive_attempt_access.read_release_learning_goals(
+        db, org, course.course_uuid, rel_a, available,
+    ) == []
