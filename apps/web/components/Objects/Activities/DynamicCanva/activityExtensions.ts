@@ -12,6 +12,7 @@ import AudioBlock from '@components/Objects/Editor/Extensions/Audio/AudioBlock'
 import MathEquationBlock from '@components/Objects/Editor/Extensions/MathEquation/MathEquationBlock'
 import InlineMath from '@components/Objects/Editor/Extensions/MathEquation/InlineMath'
 import Chart from '@components/Objects/Editor/Extensions/Chart/Chart'
+import { LessonGallery } from '@components/Objects/Editor/Extensions/Gallery/LessonGallery'
 import { LessonTab, LessonTabs } from '@components/Objects/Editor/Extensions/Tabs/LessonTabs'
 import ToggleBlock from '@components/Objects/Editor/Extensions/Toggle/ToggleBlock'
 import PDFBlock from '@components/Objects/Editor/Extensions/PDF/PDFBlock'
@@ -98,6 +99,7 @@ export function getActivityExtensions(props: ActivityExtensionOptions): Extensio
       activity: props.activity,
     }),
     Chart,
+    LessonGallery.configure({ activityUuid: props.activity?.activity_uuid, courseUuid: props.courseUuid, orgUuid: props.orgUuid }),
     ToggleBlock,
     LessonTabs,
     LessonTab,

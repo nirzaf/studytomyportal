@@ -36,6 +36,7 @@ import GroundedLessonSources from '@components/Studytomy/GroundedLessonSources'
 import MathEquationBlock from './Extensions/MathEquation/MathEquationBlock'
 import InlineMath from './Extensions/MathEquation/InlineMath'
 import Chart from './Extensions/Chart/Chart'
+import { LessonGallery } from './Extensions/Gallery/LessonGallery'
 import { LessonTab, LessonTabs } from './Extensions/Tabs/LessonTabs'
 import ToggleBlock from './Extensions/Toggle/ToggleBlock'
 import PDFBlock from './Extensions/PDF/PDFBlock'
@@ -212,6 +213,7 @@ function Editor(props: EditorProps) {
       VideoBlock.configure({ editable: true, activity: stableActivity, orgUuid: props.org?.org_uuid, courseUuid: props.course?.course_uuid }),
       AudioBlock.configure({ editable: true, activity: stableActivity }),
       Chart,
+      LessonGallery.configure({ authoring: true, activityUuid: stableActivity?.activity_uuid }),
       ToggleBlock.configure({ authoring: true }),
       LessonTabs.configure({ authoring: true }),
       LessonTab.configure({ authoring: true }),

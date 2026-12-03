@@ -12,11 +12,15 @@ Tests the data-shaping functions directly (no zip round-trip):
     inside ``_import_single_course``.
 """
 
+import json
+from base64 import b64decode
 from datetime import datetime
+from pathlib import Path
 
 import pytest
 from sqlmodel import select
 
+from src.db.courses.blocks import Block
 from src.db.courses.activities import (
     Activity,
     ActivitySubTypeEnum,
@@ -200,3 +204,46 @@ async def test_import_constructors_restore_extra_metadata(db, org, tmp_path):
     assert persisted_chapter.extra_metadata == CHAPTER_META
     assert persisted_activity.extra_metadata == ACTIVITY_META
     assert persisted_activity.content == ACTIVITY_CONTENT
+
+
+async def test_native_import_rebinds_gallery_images_to_the_new_activity(db, org, tmp_path):
+    course = await _seed(db, org)
+    chapter = (await db.execute(select(Chapter).where(Chapter.course_id == course.id))).scalars().one()
+    original_activity = "activity_gallery"
+    old_block = "block_gallery"
+    file = {"activity_uuid": original_activity, "file_id": "specimen", "file_format": "png"}
+    source = tmp_path / original_activity
+    block_dir = source / "blocks" / old_block
+    block_dir.mkdir(parents=True)
+    (block_dir / "block.json").write_text(json.dumps({"block_type": "BLOCK_IMAGE", "content": file}))
+    files = source / "files" / "dynamic" / "blocks" / "imageBlock" / old_block
+    files.mkdir(parents=True)
+    specimen = b64decode("iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAIAAAAUMWhjAAAAJElEQVR4nGPQiFpFU8QwasGoBaMWjFowasGoBaMWjFowNCwAAKLNhC6Xd6ZSAAAAAElFTkSuQmCC")
+    (files / "specimen.png").write_bytes(specimen)
+    gallery = {
+        "type": "gallery",
+        "attrs": {"layout": "grid", "columns": 2, "images": [{
+            "id": old_block, "alt": "Specimen", "caption": "Initial observation",
+            "blockObject": {"block_uuid": old_block, "content": file},
+        }]},
+    }
+    destination = tmp_path / "imported"
+    activity = await _import_activity(
+        activity_path=str(source),
+        activity_data={
+            "name": "Gallery", "activity_type": "TYPE_DYNAMIC", "activity_sub_type": "SUBTYPE_DYNAMIC_PAGE",
+            "content": {"type": "doc", "content": [gallery]}, "order": 2,
+        },
+        new_course=course, new_chapter=chapter, new_course_path=str(destination),
+        organization=org, db_session=db,
+    )
+    await db.refresh(activity)
+    copied_block = (await db.execute(select(Block).where(Block.activity_id == activity.id))).scalars().one()
+    image = activity.content["content"][0]["attrs"]["images"][0]
+    assert image["caption"] == "Initial observation"
+    assert image["id"] == image["blockObject"]["block_uuid"] == copied_block.block_uuid != old_block
+    assert image["blockObject"]["content"] == copied_block.content
+    assert copied_block.content["activity_uuid"] == activity.activity_uuid != original_activity
+    path = Path(destination, "activities", activity.activity_uuid, "dynamic", "blocks", "imageBlock",
+                copied_block.block_uuid, f'{copied_block.content["file_id"]}.png')
+    assert path.read_bytes() == specimen

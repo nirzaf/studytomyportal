@@ -5063,6 +5063,22 @@
     }
   },
   "editor": {
+    "lesson_gallery": {
+      "label": "Image gallery",
+      "description": "Group uploaded lesson images and add captions",
+      "add": "Add images",
+      "layout": "Layout",
+      "grid": "Grid",
+      "carousel": "Scrollable row",
+      "masonry": "Image columns",
+      "columns": "Columns",
+      "uploading": "Uploading images…",
+      "failed": "An image could not be uploaded. Try again.",
+      "empty": "Gallery images are unavailable.",
+      "alt": "Alternative text",
+      "caption": "Caption",
+      "remove": "Remove image"
+    },
     "lesson_tabs": {
       "label": "Lesson tabs",
       "description": "Group related lesson content into panels",

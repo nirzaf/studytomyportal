@@ -1,0 +1,35 @@
+.lesson-gallery-items {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(var(--lesson-gallery-display-columns, var(--lesson-gallery-columns)), minmax(0, 1fr));
+}
+
+.lesson-gallery-items[data-layout="masonry"] {
+  display: block;
+  column-count: var(--lesson-gallery-display-columns, var(--lesson-gallery-columns));
+  column-gap: 0.75rem;
+}
+
+.lesson-gallery-items[data-layout="masonry"] > .lesson-gallery-item {
+  break-inside: avoid;
+  margin-bottom: 0.75rem;
+}
+
+.lesson-gallery-items[data-layout="carousel"] {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+
+.lesson-gallery-items[data-layout="carousel"] > .lesson-gallery-item {
+  flex: 0 0 min(85%, 25rem);
+  scroll-snap-align: start;
+}
+
+@media (max-width: 640px) {
+  .lesson-gallery-items { --lesson-gallery-display-columns: 1; }
+}
+
+@media print {
+  .lesson-gallery-items[data-layout="carousel"] { display: grid; overflow: visible; }
+}

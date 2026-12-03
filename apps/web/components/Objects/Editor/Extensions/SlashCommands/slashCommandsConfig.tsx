@@ -323,6 +323,19 @@ export const slashCommands: SlashCommandItem[] = [
     },
   },
   {
+    id: 'gallery',
+    title: 'Image gallery',
+    description: 'Group uploaded lesson images and add captions',
+    titleKey: 'editor.lesson_gallery.label',
+    descriptionKey: 'editor.lesson_gallery.description',
+    icon: <ImagePlus size={18} />,
+    category: 'interactive',
+    keywords: ['gallery', 'images', 'illustrations'],
+    command: (editor) => {
+      editor.chain().focus().insertContent({ type: 'gallery' }).run()
+    },
+  },
+  {
     id: 'tabs',
     title: 'Lesson tabs',
     description: 'Group related lesson content into panels',

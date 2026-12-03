@@ -234,6 +234,20 @@ def _list_item(node, parts):
         parts.append("- " + " ".join(texts))
 
 
+def _gallery(node, parts):
+    images = _attrs(node).get("images")
+    if not isinstance(images, list):
+        return
+    for image in images[:40]:
+        if not isinstance(image, dict):
+            continue
+        alt = _str(image.get("alt"))[:500]
+        caption = _str(image.get("caption"))[:300]
+        _append(parts, alt)
+        if caption != alt:
+            _append(parts, caption)
+
+
 def _titled_container(node, parts):
     summary = _attrs(node).get("title" if node.get("type") == "tabItem" else "summary")
     if isinstance(summary, str):
@@ -356,6 +370,7 @@ _NODE_HANDLERS: dict[str, Callable[[dict, list[str]], None]] = {
     "orderedList": _list,
     "listItem": _list_item,
     "blockquote": _blockquote,
+    "gallery": _gallery,
     "toggleBlock": _titled_container,
     "tabItem": _titled_container,
     "codeBlock": _code_block,

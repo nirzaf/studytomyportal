@@ -30,6 +30,7 @@ from bs4 import BeautifulSoup, NavigableString, Tag
 from bs4.element import PreformattedString
 
 from ..activities.chart_data import chart_problem
+from ..activities.lesson_layout import GALLERY_LAYOUTS, MAX_GALLERY_IMAGES
 from .ir import Asset, MediaKind, RichText
 
 # Editor link mark only accepts these schemes (EditorConf.ts)
@@ -379,6 +380,10 @@ class HtmlConverter:
         return out
 
     def _block(self, node: Tag, name: str) -> list[dict]:
+        if name == "figure" and node.get("data-type") == "gallery":
+            gallery = self._gallery(node)
+            if gallery is not None:
+                return gallery
         if name == "figure" and node.has_attr("data-lesson-chart"):
             raw = node.get("data-lesson-chart")
             attrs = None
@@ -571,6 +576,53 @@ class HtmlConverter:
             {"_after": after} if after else {})}
 
     # ---------------------------------------------------------------- media
+
+    def _gallery(self, node: Tag) -> list[dict] | None:
+        children = [child for child in node.children if not isinstance(child, NavigableString) or child.strip()]
+        grid = children[0] if len(children) == 1 and isinstance(children[0], Tag) and children[0].name == "div" else node
+        items = [child for child in grid.children if not isinstance(child, NavigableString) or child.strip()]
+        if not 1 <= len(items) <= MAX_GALLERY_IMAGES or any(
+            not isinstance(item, Tag) or item.name != "figure" for item in items
+        ):
+            return None
+        # Only group canonical image-and-caption items. Leave other HTML to
+        # the ordinary importer so descriptions and alternate media survive.
+        if any(
+            [child.name if isinstance(child, Tag) else str(child) for child in item.children
+             if not isinstance(child, NavigableString) or child.strip()]
+            not in (["img"], ["img", "figcaption"])
+            or len(str(item.img.get("alt") or "")) > 500
+            or (item.figcaption and len(item.figcaption.get_text(" ", strip=True)) > 300)
+            for item in items
+        ):
+            return None
+        images = []
+        fallback = []
+        for index, item in enumerate(items, start=1):
+            img = item.find("img", recursive=False)
+            caption_node = item.find("figcaption", recursive=False)
+            alt = str(img.get("alt") or "")[:500]
+            caption = caption_node.get_text(" ", strip=True) if caption_node else ""
+            blocks = self._image(img)
+            fallback.extend(blocks)
+            if caption:
+                fallback.append(paragraph([text_node(caption)]))
+            attrs = blocks[0].get("attrs", {}) if len(blocks) == 1 and blocks[0]["type"] == "blockImage" else {}
+            if block := attrs.get("blockObject"):
+                images.append({"id": str(index), "alt": alt, "caption": caption[:300], "blockObject": block})
+            elif alt and not caption:
+                fallback.append(paragraph([text_node(alt)]))
+        if len(images) != len(items):
+            self.warn("Gallery imports with unavailable or external media were preserved as ordinary lesson content.")
+            return fallback
+        layout = node.get("data-layout")
+        columns = node.get("data-columns")
+        return [{"type": "gallery", "attrs": {
+            "blockId": str(node.get("data-block-id") or "")[:160],
+            "layout": layout if layout in GALLERY_LAYOUTS else "grid",
+            "columns": int(columns) if columns in ("2", "3", "4") else 3,
+            "images": images,
+        }}]
 
     def _media(self, node: Tag) -> list[dict]:
         name = node.name.lower()

@@ -45,7 +45,7 @@ ATOM_BLOCKS = {
 }
 BLOCK_TYPES = {
     "paragraph", "heading", "bulletList", "orderedList", "blockquote", "codeBlock", "table",
-    "callout", "flipcardGrid", "flipcard", "toggleBlock", "tabs", "tabItem", *ATOM_BLOCKS,
+    "callout", "flipcardGrid", "flipcard", "toggleBlock", "tabs", "tabItem", "gallery", *ATOM_BLOCKS,
 }
 ALLOWED_KEYS = {"type", "content", "attrs", "marks", "text"}
 
@@ -146,6 +146,10 @@ def _check_block(n, path: str):
             start = attrs.get("start", 1)
             if not isinstance(start, int) or start < 0:
                 _fail(p, f"bad start {start!r}")
+    elif t == "gallery":
+        assert content is None
+        from src.services.courses.activities.lesson_layout import document_layout_problem
+        assert document_layout_problem(n) is None
     elif t == "tabs":
         assert 2 <= len(content) <= 8 and all(child["type"] == "tabItem" for child in content)
         _check_blocks(content, p)
@@ -300,7 +304,7 @@ class FakeSink:
         self.calls.append((kind, asset.name, alt, width, alignment))
         if self.refuse:
             return None
-        bo = {"block_uuid": f"block_{len(self.calls)}", "content": {"file_id": f"f{len(self.calls)}"}}
+        bo = {"block_uuid": f"block_{len(self.calls)}", "content": {"file_id": f"f{len(self.calls)}", "file_format": asset.extension}}
         name = {MediaKind.IMAGE: "blockImage", MediaKind.VIDEO: "blockVideo", MediaKind.AUDIO: "blockAudio",
                 MediaKind.PDF: "blockPDF"}[kind]
         return {"type": name, "attrs": {"blockObject": bo, "alignment": alignment}}
@@ -1262,3 +1266,28 @@ def test_import_lesson_tabs_preserves_panel_content_and_grounding():
 
     invalid, *_ = conv(html.replace('data-type="tab-item" data-title="Result"', 'data-title="Result"'))
     assert "Describe the slope." in extract_text_from_prosemirror({"type": "doc", "content": invalid})
+
+
+def test_hosted_gallery_import_and_grounding_preserve_descriptions():
+    from src.services.ai.rag.sources.dynamic import extract_text_from_prosemirror
+    from src.services.courses.activities.lesson_layout import document_layout_problem
+
+    html = (
+        '<figure data-type="gallery" data-block-id="specimens" data-layout="masonry" data-columns="2"><div>'
+        '<figure><img src="img/a.png" alt="Observation"><figcaption>Measure the height.</figcaption></figure>'
+        '<figure><img src="img/a.png" alt="Result"><figcaption>Record the height.</figcaption></figure>'
+        '</div></figure>'
+    )
+    blocks, sink, _ = conv(html)
+    assert blocks[0]["type"] == "gallery"
+    assert blocks[0]["attrs"]["blockId"] == "specimens"
+    assert blocks[0]["attrs"]["layout"] == "masonry"
+    assert blocks[0]["attrs"]["columns"] == 2
+    assert len(sink.calls) == 2
+    doc = {"type": "doc", "content": blocks}
+    assert document_layout_problem(doc) is None
+    assert extract_text_from_prosemirror(doc) == "Observation\nMeasure the height.\nResult\nRecord the height."
+
+    fallback, _, warnings = conv(html.replace("img/a.png", "https://example.test/image.png", 1))
+    assert [node["type"] for node in fallback] == ["blockImage", "paragraph", "blockImage", "paragraph"]
+    assert any("ordinary lesson content" in warning for warning in warnings)

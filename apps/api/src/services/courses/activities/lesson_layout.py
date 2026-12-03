@@ -1,5 +1,51 @@
 """Validation for lesson layout blocks in persisted editor documents."""
 
+import re
+
+MAX_GALLERY_IMAGES = 40
+GALLERY_LAYOUTS = ("grid", "carousel", "masonry")
+_STORAGE_SEGMENT = re.compile(r"[a-zA-Z0-9_-]{1,160}")
+
+
+def _storage_segment(value) -> bool:
+    return isinstance(value, str) and _STORAGE_SEGMENT.fullmatch(value) is not None
+
+
+def _gallery_problem(attrs) -> str | None:
+    if not isinstance(attrs, dict):
+        return "An image gallery requires valid settings."
+    images = attrs.get("images", [])
+    if (
+        attrs.get("layout", "grid") not in GALLERY_LAYOUTS
+        or type(attrs.get("columns", 3)) is not int
+        or attrs.get("columns", 3) not in (2, 3, 4)
+        or not isinstance(images, list)
+        or len(images) > MAX_GALLERY_IMAGES
+    ):
+        return "An image gallery requires a supported layout and at most 40 images."
+    seen = set()
+    for image in images:
+        if not isinstance(image, dict):
+            return "An image gallery requires uploaded image references."
+        key = image.get("id")
+        block = image.get("blockObject")
+        file = block.get("content") if isinstance(block, dict) else None
+        if (
+            not isinstance(key, str) or not 1 <= len(key) <= 80 or key in seen
+            or not isinstance(file, dict)
+            or not _storage_segment(block.get("block_uuid"))
+            or not _storage_segment(file.get("file_id"))
+            or file.get("file_format") not in ("jpg", "jpeg", "png", "gif", "webp")
+        ):
+            return "An image gallery requires unique items and uploaded image references."
+        for field, limit in (("alt", 500), ("caption", 300)):
+            value = image.get(field, "")
+            if not isinstance(value, str) or len(value) > limit:
+                return "Image gallery descriptions exceed the supported length."
+        seen.add(key)
+    return None
+
+
 
 def document_layout_problem(document: dict) -> str | None:
     stack = [(document, None)]
@@ -8,6 +54,11 @@ def document_layout_problem(document: dict) -> str | None:
         if not isinstance(node, dict):
             continue
         content = node.get("content")
+        if node.get("type") == "gallery":
+            if content:
+                return "An image gallery stores images in its settings."
+            if problem := _gallery_problem(node.get("attrs", {})):
+                return problem
         if node.get("type") == "toggleBlock":
             attrs = node.get("attrs", {})
             if (

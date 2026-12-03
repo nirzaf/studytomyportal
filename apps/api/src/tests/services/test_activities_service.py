@@ -88,6 +88,7 @@ class TestCreateActivity:
 
     @pytest.mark.parametrize("block", [
         {"type": "chart", "attrs": {"title": "Incomplete chart"}},
+        {"type": "gallery", "attrs": {"images": [{"id": "foreign", "url": "https://example.test/image.png"}]}},
         {"type": "tabs", "content": [{"type": "tabItem", "content": [{"type": "paragraph"}]}]},
         {"type": "toggleBlock", "attrs": {"summary": "Empty worked example"}, "content": []},
     ])
