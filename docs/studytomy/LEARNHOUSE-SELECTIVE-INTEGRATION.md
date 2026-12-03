@@ -638,3 +638,7 @@ PR #1375 proposed an aliased TypeScript 7.0.2 checker, a separate type generatio
 PR #1377 was checked against the unified runtime. The combined image starts one standalone web server under PM2. The adaptive learning and content-review requests inspected use `cache: 'no-store'` and retain backend authorization. Cross-instance tag invalidation is deferred until a deployment topology and a shared-cache route warrant a two-instance expiry and revocation test. Redis configuration and frontend dependencies retain the verified local setup.
 
 The unified timed exam Chromium retry passed with the fixture's original local lab settings. An authorized moderator restored the original expired attempt. The learner resumed its saved answer in the browser, submitted the same attempt and received the expected synthetic objective grade of 20/20 through the standard API.
+
+### Unified syllabus staging verification
+
+The read-only audit exited successfully against the private authoring database and archive on the unified application revision `2af1eb763`. It verified 77 documents, 7,902 physical pages, 14,999 private files and 12,892 chunks with 768-dimensional vectors in one embedding space on pgvector 0.8.7. It recorded 501 OCR pages and 64 pages flagged for review. All 77 documents remained pending educator review with unverified content rights. This audit establishes archive and database coverage for the staged corpus. Learner retrieval from these documents still requires the applicable rights and review approvals.
