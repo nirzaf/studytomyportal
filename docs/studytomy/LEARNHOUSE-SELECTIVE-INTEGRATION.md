@@ -720,3 +720,14 @@ On the same application revision, the pinned momentum build passed artifact veri
 ### Independent learner sharing and withdrawal recovery
 
 Chromium exercised the privacy page on application revision `24f18fe16` with a synthetic independent learner and current recorded participation decision. The learner reviewed and saved a time-limited grant for a progress-report summary, then reloaded to confirm the saved choice. The browser harness forwarded the withdrawal to the real API, verified that PostgreSQL-backed processing acknowledged it, and dropped that response at the browser boundary. Retrying reused the same idempotency key and returned the same withdrawn receipt. The withdrawn state persisted after reload. The intended recipient had no report access in this fixture, where no report had been published to them. This run verifies the sharing preference and withdrawal workflow. The earlier guardian journey separately verified loss of access to an actual published report after authority revocation.
+
+### Local mathematics and science retrieval evaluation
+
+A disposable PostgreSQL 19 fixture used the pinned local MiniLM model and 768-dimensional vectors for seven synthetic sources spanning mathematics, optics, motion, plant biology and physical science. The evaluation used ten answerable questions with exact source-page labels, two expected-empty questions, and a pending source containing an exact match. Each mode ran twelve times per question with interleaved order. The paired baseline used the prior alias table. The result is a targeted engineering fixture. Its labels still need independent educator review and representative syllabus coverage for release acceptance.
+
+| Mode | Recall@5 before → after | Top citation accuracy before → after | Median retrieval before → after |
+|---|---:|---:|---:|
+| Lexical | 0.55 → 0.75 | 0.60 → 0.80 | 9.15 → 9.30 ms |
+| Hybrid with local embeddings | 0.55 → 0.75 | 0.60 → 0.80 | 15.80 → 16.30 ms |
+
+Revision `151de7ef6` recognizes refraction questions about objects appearing bent in water and conservation questions about isolated collisions. These scoped aliases recover the two corresponding science citations. Both expected-empty questions remained empty, and the pending source was excluded throughout. The hybrid mode added latency and returned the same measured relevance on this fixture. The distance threshold and retrieval policy remain as configured. Fraction paraphrases and complete triangle-page coverage remain open for testing on independent labels. All 64 focused syllabus tests passed, including additional positive and negative alias cases. The exact-revision full API suite was started separately.
