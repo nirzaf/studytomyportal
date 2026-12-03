@@ -8,6 +8,7 @@
     "dev": "next dev --turbopack",
     "dev-https": "next dev --experimental-https -p 443",
     "build": "next build",
+    "check:js-budget": "bun scripts/check-js-budget.mjs",
     "start": "next start",
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",

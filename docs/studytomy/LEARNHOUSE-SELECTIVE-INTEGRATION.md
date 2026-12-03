@@ -24,7 +24,7 @@ Both reviewed upstream branches declare AGPL-3.0. Feature and edition compatibil
 | UP-12 | [#1385](https://github.com/learnhouse/learnhouse/pull/1385) `bc0ff4a12764` | **Incompatible as a direct port**. The target lacks the native AI grader modules changed by the PR. Defer activation while assessment and privacy approval is outstanding. |
 | Public access | [#1358](https://github.com/learnhouse/learnhouse/pull/1358) `ec9ebed5ac6b` | **Partial**. The native reader and course retrieval already check chapter drip access. SEO, tools, MCP and alternate output paths still need parity checks before any port. |
 | Translation split | [#1374](https://github.com/learnhouse/learnhouse/pull/1374) `b10d1f2243f3` | **Unverified** with target’s English locale and dashboard configuration. Establish first-load cost and preserve missing-key behavior. |
-| Bundle checks | [#1376](https://github.com/learnhouse/learnhouse/pull/1376) `e72aba03ce05` | **Missing** independent first-load budget in the reviewed workflow. Reuse measured Studytomy route budgets before enabling CI enforcement. |
+| Bundle checks | [#1376](https://github.com/learnhouse/learnhouse/pull/1376) `e72aba03ce05` | **Implemented locally**. Web CI checks ten first-load route budgets generated from the Studytomy production baseline. Hosted execution remains unverified. |
 | Dashboard | [#1359](https://github.com/learnhouse/learnhouse/pull/1359) `a300eb2dd39c` | **Unverified** individual layouts. No regression tests in the upstream diff. Compare each adopted route with its native dashboard and managed workflows. |
 | Cache invalidation | [#1377](https://github.com/learnhouse/learnhouse/pull/1377) `2efb2da3efb6` | **Unverified** topology benefit. Upstream changes dependencies and cache handler configuration. Establish a multi-instance deployment requirement first. |
 | Type tooling | [#1375](https://github.com/learnhouse/learnhouse/pull/1375) `dbe8b6b7d866` | **Unverified** under the existing Next.js and lockfile. Evaluate separately from functional changes. |
@@ -246,3 +246,17 @@ All 96 focused caption, configuration, queue and RAG-source tests passed. A bloc
 Each caption job writes to a separate storage generation before publishing its pointer under an activity lock. Publication compares the job snapshot to the current video filename, activity scope and caption configuration. A superseded job refunds its reservation and attempts to remove its unpublished artifacts. The stable caption endpoint, chapter generation, retrieval and managed release manifests resolve the published generation. Legacy ready tracks retain their existing storage layout and stable endpoint. Replacing a video clears readiness and preserves caption preferences so authors can regenerate tracks for the new file.
 
 The replacement-race and serving tests cover a video changed during storage, stale pointer rejection and no storage reads for a stale track. The migrated PostgreSQL suite verified checkout and retained release behavior alongside legacy and versioned caption manifests. Previously published generations remain available to existing review evidence. An interrupted upload can leave an unreferenced artifact for retention cleanup.
+
+## Frontend bundle regression checks
+
+The existing web CI build now checks ten route budgets with `bun run check:js-budget`. The measurement sums unique root, layout, page and boundary JavaScript assets from the pinned Next.js manifest, compressed individually with gzip level 9. Missing manifests, route entries, assets or limits fail the check. Initial limits round up a 5% allowance above the current CI-configured production build. Budgets are estimates of hydration assets from manifests, without navigation, browser caching or lazy downloads.
+
+| Tracked surface | Original baseline, rounded KiB | Integration baseline, KiB | Budget, KiB |
+| --- | ---: | ---: | ---: |
+| Organisation home | 1,116 | 1,119.70 | 1,176 |
+| Learner activity | 1,156 | 1,159.63 | 1,218 |
+| Login | 653 | 654.37 | 688 |
+| Course dashboard | 926 | 928.04 | 975 |
+| Activity editor | 1,078 | 1,082.02 | 1,137 |
+
+The local CI-configured build and all ten checks passed, with four existing Turbopack tracing warnings. The full configured frontend suite passed 828 tests. Focused tests verified deduplication, missing assets and thresholds at byte precision. Local tests used the integration temporary directory after the system temporary filesystem returned a quota error.
