@@ -21,6 +21,14 @@ export type CourseReviewCandidate = {
   current_review?: CourseReviewReceipt | null
   grounding_review_required?: boolean
   media_review_blocked?: boolean
+  syllabus_citations?: {
+    mapping_uuid: string
+    concept_title: string
+    title: string
+    page_start: number
+    page_end: number
+    evidence_quote: string
+  }[]
 }
 
 type CourseReviewReceipt = {

@@ -42,6 +42,7 @@ from src.services.studytomy.idempotency import (
 )
 from src.services.studytomy.learners import _current_policies
 from src.services.studytomy.policies import lock_organization, lock_users
+from src.services.studytomy.syllabus_library import ReleaseSyllabusCitation
 from src.services.studytomy.releases import (
     course_candidate_snapshot,
     grounded_source_review_required,
@@ -90,6 +91,9 @@ class ContentReviewCandidate(BaseModel):
     current_review: CourseReviewReceipt | None = None
     grounding_review_required: bool = False
     media_review_blocked: bool = False
+    syllabus_citations: list[ReleaseSyllabusCitation] = Field(
+        default_factory=list, exclude_if=lambda citations: not citations,
+    )
 
 
 class ContentReviewEvidenceSelection(BaseModel):
@@ -165,6 +169,7 @@ async def get_course_content_candidate(
         revision_sha256=revision,
         grounding_review_required=grounded_source_review_required(snapshot),
         media_review_blocked=media_review_blocked,
+        syllabus_citations=snapshot.get("syllabus_citations", []),
         evidence=[_projection(row) for row in page if row.policy_version_ids == policy_ids],
         next_before_id=page[-1].id if len(rows) > page_size else None,
         current_review=(

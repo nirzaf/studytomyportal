@@ -220,6 +220,26 @@ export default function ContentReviewPanel({ client, initial }: {
       {candidate.media_review_blocked && <p role="status" className="text-sm text-gray-800">
         {t('contentReview.unsupportedMedia', 'This release cannot retain one or more lesson formats or media dependencies. Keep this version in draft and review the affected lessons.')}
       </p>}
+      {!!candidate.syllabus_citations?.length && (
+        <section aria-labelledby="release-syllabus-heading" className="space-y-2 rounded-md border border-gray-300 p-4">
+          <h3 id="release-syllabus-heading" className="font-semibold">
+            {t('contentReview.syllabusEvidence', 'Syllabus evidence in this release')}
+          </h3>
+          {candidate.syllabus_citations.map(citation => (
+            <details key={citation.mapping_uuid} className="text-sm">
+              <summary className="cursor-pointer">
+                {citation.concept_title} · {citation.page_start === citation.page_end
+                  ? t('contentReview.syllabusPage', 'PDF page {{page}}', { page: citation.page_start })
+                  : t('contentReview.syllabusPages', 'PDF pages {{start}}–{{end}}', {
+                      start: citation.page_start, end: citation.page_end,
+                    })}
+              </summary>
+              <p className="mt-2 font-medium">{citation.title}</p>
+              <blockquote className="mt-1 whitespace-pre-wrap">{citation.evidence_quote}</blockquote>
+            </details>
+          ))}
+        </section>
+      )}
       {candidate.current_review && <p className="text-sm font-medium text-gray-800">
         {candidate.current_review.decision === 'approved'
           ? t('contentReview.approvalRecorded', 'Approval recorded for this candidate.')

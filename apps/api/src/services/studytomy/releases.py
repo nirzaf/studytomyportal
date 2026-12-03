@@ -582,6 +582,7 @@ async def course_candidate_snapshot(
     }
     if course.studytomy_managed:
         from src.services.studytomy.grounding import course_grounding_evidence
+        from src.services.studytomy.syllabus_library import capture_release_syllabus_citations
 
         evidence = await course_grounding_evidence(db, course, activities, tasks)
         if evidence:
@@ -591,6 +592,9 @@ async def course_candidate_snapshot(
         )
         if curriculum_binding is not None:
             snapshot["curriculum_binding"] = curriculum_binding
+            citations = await capture_release_syllabus_citations(db, course.org_id, curriculum_binding)
+            if citations:
+                snapshot["syllabus_citations"] = [citation.model_dump(mode="json") for citation in citations]
     return snapshot
 
 
