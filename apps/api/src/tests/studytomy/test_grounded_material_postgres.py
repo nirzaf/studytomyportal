@@ -5,8 +5,10 @@ import json
 from dataclasses import replace
 from datetime import timedelta
 from hashlib import sha256
+from io import BytesIO
 from unittest.mock import AsyncMock, Mock
 from uuid import uuid4
+from zipfile import ZipFile
 
 import pytest
 from fastapi import FastAPI, HTTPException
@@ -148,6 +150,36 @@ async def test_upload_retains_one_private_source_version(postgres_session_factor
         actor = PublicUser.model_validate(teacher)
         blank = await client.post(path, files={"file": ("scan.pdf", make_pdf([""]), "application/pdf")})
         assert blank.status_code == 422 and "OCR" in blank.json()["detail"]
+        template = path.replace("/draft-sources", "/media-templates/equivalent-fractions")
+        numbers = {"numerator": 2, "denominator": 3, "scale": 3}
+        monkeypatch.delenv("LEARNHOUSE_STUDYTOMY_MEDIA_TEMPLATES_ENABLED", raising=False)
+        assert (await client.post(template, json=numbers)).status_code == 404
+        monkeypatch.setenv("LEARNHOUSE_STUDYTOMY_MEDIA_TEMPLATES_ENABLED", "true")
+        actor = PublicUser.model_validate(learner)
+        assert (await client.post(template, json=numbers)).status_code == 403
+        actor = PublicUser.model_validate(teacher)
+        assert (await client.post(template.replace(org.org_uuid, other_org.org_uuid), json=numbers)).status_code == 404
+        assert (await client.post(template.replace(lesson.activity_uuid, unrelated.activity_uuid), json=numbers)).status_code == 404
+        assert (await client.post(template, json={**numbers, "scale": 99})).status_code == 422
+        assert (await client.post(template, json={**numbers, "denominator": 9})).status_code == 422
+        assert (await client.post(template, json={**numbers, "numerator": 3})).status_code == 422
+        assert (await client.post(template, json={**numbers, "numerator": "<img>"})).status_code == 422
+        media = await client.post(template, json=numbers)
+        assert media.status_code == 200, media.text
+        assert media.headers["cache-control"] == "private, no-store"
+        assert media.headers["content-type"] == "application/zip"
+        with ZipFile(BytesIO(media.content)) as project:
+            assert set(project.namelist()) == {"index.html", "equivalent-fractions.vtt", "studytomy-media.json"}
+            visual = project.read("index.html")
+            assert b"2/3" in visual and b"6/9" in visual
+            assert visual.count(b'class="filled"') == 8
+            captions = project.read("equivalent-fractions.vtt")
+            assert b"6 of 9 equal parts" in captions
+            manifest = json.loads(project.read("studytomy-media.json"))
+            assert manifest["activity_uuid"] == lesson.activity_uuid
+            assert manifest["review_state"] == "teacher_review_required"
+            assert manifest["parameters"] == numbers
+
         unsupported = await client.post(path, files={"file": ("source.txt", b"source", "text/plain")})
         assert unsupported.status_code == 415
 
