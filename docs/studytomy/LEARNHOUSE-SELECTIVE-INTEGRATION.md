@@ -10,7 +10,7 @@ Both reviewed upstream branches declare AGPL-3.0. Feature and edition compatibil
 
 | Work item | Upstream PR and merge revision | Target classification and next verification |
 |---|---|---|
-| UP-01 | [#1381](https://github.com/learnhouse/learnhouse/pull/1381) `9c2045d95cf1` | **Missing** provider connection cache in the inspected LLM layer. Review provider lifetime, keys, loop isolation, first delta, credit errors and shutdown. |
+| UP-01 | [#1381](https://github.com/learnhouse/learnhouse/pull/1381) `9c2045d95cf1` | **Partial**. First-delta batching is verified locally. The native Redis pool already has bounded shared connections. Provider connection reuse still needs credential, loop and shutdown verification. |
 | UP-02 | [#1314](https://github.com/learnhouse/learnhouse/pull/1314) `6635f23e44d7` | **Partial**. Separate release-bound guidance already commits before external generation. Audit streamed routes, RAG and media independently before accepting upstream session boundaries. |
 | UP-03 | [#1394](https://github.com/learnhouse/learnhouse/pull/1394) `abc0298dcd5b` | **Implemented and verified locally** for native RAG, HLS and caption workers. Uses the existing Redis queues and claim rules. |
 | UP-04 | [#1371](https://github.com/learnhouse/learnhouse/pull/1371) `dcf582be6a1c` | **Implemented and verified locally** for native organization tokens. The target has no backoffice token service. Concurrent usage updates compare the observed timestamp before updating. |
@@ -65,3 +65,11 @@ The idle Redis poll interval increases from 2 to 4, 8, 16 and then 30 seconds. S
 | Total | 93 | 18 |
 
 Both windows used the same three consumers and an otherwise empty disposable loopback Redis. A separate producer process also enqueued a delayed RAG job in Redis with a compressed test clock. Pickup was 24.6 ms after its deadline with a 200 ms test cap. This checks cross-process behavior without reporting that timing as deployment latency. The 186-test queue selection included local wake-ups, the 30-second cap, RAG deadlines, failed workers and recovery paths. There are no configuration, schema or dependency changes. Revert the queue adaptation commit to restore fixed polling.
+
+## UP-01 streaming result
+
+The text stream sends the first delta directly. Subsequent deltas collect for at most 100 ms. Closing the consumer cancels a pending provider read before the owning stream context exits. Provider errors still propagate to the existing metering and refund paths.
+
+Ten synthetic Pydantic AI streams with the same scripted provider had a median first delta at 161.89 ms before and 5.64 ms after. Each run emitted two frames and preserved the exact response text. These are local synthetic timings. The 50-test selection covered stream closure, quota errors, AI service boundaries and Magic Blocks. There are no configuration, schema or dependency changes.
+
+The separate loopback OpenAI-compatible baseline accepted 20 TCP connections for 20 requests, with a 55.94 ms median warm request in this harness. Provider reuse remains open. It needs bounded, credential- and loop-scoped ownership with shutdown verification before adoption. Revert the streaming adaptation commit to restore SDK-default batching.
