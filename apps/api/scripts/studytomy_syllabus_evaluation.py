@@ -167,9 +167,8 @@ def score_answer_review(payload: bytes) -> dict:
 
 def _answer_review(case: BenchmarkCase, result: LearnerAnswerResult) -> tuple[dict, dict]:
     by_reference = {item.reference: item for item in result.sources}
-    if (len(by_reference) != len(result.sources)
-            or any(item.version_uuid != case.source_version_uuid for item in result.sources)):
-        raise ValueError(f"Benchmark case {case.id} returned invalid or out-of-scope source references.")
+    if len(by_reference) != len(result.sources):
+        raise ValueError(f"Benchmark case {case.id} returned duplicate source references.")
     if (result.status == "grounded_answer") != bool(result.answer_blocks):
         raise ValueError(f"Benchmark case {case.id} returned an inconsistent answer status.")
     labeled_claims = 0
@@ -246,6 +245,10 @@ def evaluate_package_retrieval(
         if as_learner:
             if not case.selected_curriculum_uuid or any(label.version_uuid is None for label in case.relevant):
                 raise ValueError(f"Learner case {case.id} requires a published curriculum and source version labels.")
+            if case.source_version_uuid is not None and any(
+                label.version_uuid != case.source_version_uuid for label in case.relevant
+            ):
+                raise ValueError(f"Learner case {case.id} labels evidence outside its requested source version.")
         elif case.selected_curriculum_uuid or any(label.fingerprint is None for label in case.relevant):
             raise ValueError(f"Staff case {case.id} requires package fingerprint labels without a curriculum field.")
         if collect_answers and (not case.source_version_uuid or (case.relevant and not case.answer_key)):
@@ -281,6 +284,12 @@ def evaluate_package_retrieval(
                     review_cases.append(review_case)
                 else:
                     result = LearnerSearchResult.model_validate_json(response.content)
+                    if (result.status == "sources_found") != bool(result.sources):
+                        raise ValueError(f"Benchmark case {case.id} returned an inconsistent retrieval status.")
+                if case.source_version_uuid is not None and any(
+                    item.version_uuid != case.source_version_uuid for item in result.sources
+                ):
+                    raise ValueError(f"Benchmark case {case.id} returned an out-of-scope source version.")
                 if result.selected_curriculum_uuid != case.selected_curriculum_uuid:
                     raise ValueError(f"Benchmark case {case.id} returned a different curriculum.")
                 citations = result.sources[:5]

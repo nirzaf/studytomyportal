@@ -103,6 +103,32 @@ def test_learner_benchmark_uses_first_five_authorized_citations_without_generati
     assert report["cases"][0]["returned_pages"] == 5
 
 
+def test_learner_benchmark_rejects_out_of_scope_results_even_after_rank_five():
+    version = "syllabus_version_11111111-1111-1111-1111-111111111111"
+    other = "syllabus_version_22222222-2222-2222-2222-222222222222"
+    case = _case("scope", "conceptual", [{"version_uuid": version, "pdf_page": 1}]) | {
+        "selected_curriculum_uuid": "curriculum_synthetic", "source_version_uuid": version,
+    }
+
+    def search(_request):
+        return httpx.Response(200, json={
+            "status": "sources_found", "selected_curriculum_uuid": "curriculum_synthetic", "answer_blocks": [],
+            "sources": [
+                {"version_uuid": version, "page": number} for number in range(1, 6)
+            ] + [{"version_uuid": other, "page": 1}],
+        })
+
+    with httpx.Client(base_url="http://127.0.0.1:1234", transport=httpx.MockTransport(search)) as client:
+        with pytest.raises(ValueError, match="returned an out-of-scope source version"):
+            evaluate_package_retrieval(client, "org_synthetic", _benchmark(case), as_learner=True)
+        with pytest.raises(ValueError, match="labels evidence outside its requested source version"):
+            evaluate_package_retrieval(
+                client, "org_synthetic",
+                _benchmark(case | {"relevant": [{"version_uuid": other, "pdf_page": 1}]}),
+                as_learner=True,
+            )
+
+
 def test_generated_benchmark_collects_citation_evidence_and_counts_unavailability_separately():
     version = "syllabus_version_11111111-1111-1111-1111-111111111111"
     scope = {"selected_curriculum_uuid": "curriculum_synthetic", "source_version_uuid": version}
