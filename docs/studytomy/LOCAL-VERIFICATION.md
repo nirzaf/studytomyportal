@@ -1009,3 +1009,18 @@ This verification began on `main` at `b7e57929eba1230577fe23767aac162fefccf80d` 
 The supplied virtual-laboratory research is recorded in [VIRTUAL-LAB-REPOSITORY-RESEARCH.md](VIRTUAL-LAB-REPOSITORY-RESEARCH.md), linked from the [Studytomy documentation index](README.md) and root [AGENTS.md](../../AGENTS.md). It is a candidate inventory only: repository-level OSS status does not clear third-party code, assets, datasets, or educational content. Each candidate still requires immutable-revision license and provenance checks plus scientific, syllabus, educator, rights, privacy, safety, and safeguarding review. No new laboratory source was copied or integrated.
 
 **Still open:** F01 remains partial because a process crash between reservation and refund confirmation has no durable reconciliation record. The broad API 401/403 discrepancy remains to be root-caused. Full real signed-in multi-role acceptance remains unrun because this continuation did not establish an isolated application stack with verified source identity and pre-provisioned synthetic reviewer/learner data. F08/F09 and other policy-dependent activation remain gated by their named decisions. The successful mocked, unit, and service-level checks are not substitutes for those gates.
+
+## Strict syllabus catalog audit (3 December 2026)
+
+Ran the read-only `audit-catalog` command from `e90104d4e` against the complete National Syllabus input directory, its retained sealed packages and the private loopback authoring catalog. The command used the pinned local tokenizer, filesystem verification and the prior checkpoint vector digest.
+
+| Evidence | Verified count |
+|---|---:|
+| Original PDFs with matching sealed packages and stored source versions | 77 |
+| Physical pages | 7,902 |
+| Stored pgvector chunks with matching positions and text | 12,892 |
+| Private files with matching byte counts and SHA-256 hashes | 14,999 |
+| OCR pages | 501 |
+| Pages marked for review | 64 |
+
+The ordered stored-vector digest matched the prior checkpoint. This run inspected the current catalog and storage without writing, embedding or performing a new restore. All 77 versions remain pending review, with rights unverified. The owner-only metadata evidence lists edition, applicable cohort, publisher and exam-board fields for review across all 77 packages, with grade also missing in eight. These review inputs and the 64 flagged pages require educator verification before learner access.
