@@ -11,12 +11,13 @@ from __future__ import annotations
 
 import json
 import logging
+from unicodedata import normalize
 from uuid import uuid4
 
 from src.services.ai.base import get_chat_session_history, save_message_to_history
 from src.services.ai.llm import generate, model_for_tier
 from src.services.ai.rag.content_extraction import extract_text_from_prosemirror
-from src.services.ai.schemas.quiz import GeneratedQuiz
+from src.services.ai.schemas.quiz import GeneratedQuiz, GenQuizAnswer
 
 logger = logging.getLogger(__name__)
 
@@ -51,34 +52,48 @@ def _build_prompt(prompt: str, num_questions: int, difficulty: str | None, conte
     return "\n".join(parts)
 
 
-def _to_block_quiz(generated: GeneratedQuiz) -> dict:
-    """Stamp the ids the editor `blockQuiz` node expects."""
+def _text_key(text: str) -> str:
+    # Preserve case and mathematical symbols, which can distinguish answers.
+    return " ".join(normalize("NFC", text).split())
+
+
+def _distinct_answers(answers: list[GenQuizAnswer]) -> list[GenQuizAnswer]:
+    distinct: dict[str, GenQuizAnswer] = {}
+    for answer in answers:
+        key = _text_key(answer.answer)
+        if not key:
+            continue
+        previous = distinct.setdefault(key, answer)
+        if previous.correct != answer.correct:
+            return []
+    return list(distinct.values())
+
+
+def _to_block_quiz(generated: GeneratedQuiz, limit: int = MAX_QUESTIONS) -> dict:
+    """Keep usable, distinct questions and stamp editor ids."""
     questions = []
-    for q in generated.questions:
-        answers = [
-            {
-                "answer_id": f"answer_{uuid4()}",
-                "answer": a.answer,
-                "correct": bool(a.correct),
-            }
-            for a in q.answers
-        ]
-        # The answer key wins over the declared mode: two correct answers make
-        # the question a select-all-that-apply no matter what the model called
-        # it, and a "single" label there would render radio semantics the
-        # learner cannot satisfy.
-        response_type = q.response_type
-        if sum(1 for a in answers if a["correct"]) >= 2:
-            response_type = "multiple"
-        questions.append(
-            {
-                "question_id": f"question_{uuid4()}",
-                "question": q.question,
-                "type": q.type,
-                "response_type": response_type,
-                "answers": answers,
-            }
-        )
+    seen: set[str] = set()
+    for question in generated.questions:
+        key = _text_key(question.question)
+        if not key or key in seen:
+            continue
+        answers = _distinct_answers(question.answers)
+        correct_count = sum(answer.correct for answer in answers)
+        if not 2 <= len(answers) <= 5 or correct_count == 0:
+            continue
+        seen.add(key)
+        questions.append({
+            "question_id": f"question_{uuid4()}",
+            "question": question.question.strip(),
+            "type": question.type,
+            "response_type": "multiple" if correct_count > 1 else "single",
+            "answers": [
+                {"answer_id": f"answer_{uuid4()}", "answer": answer.answer.strip(), "correct": answer.correct}
+                for answer in answers
+            ],
+        })
+        if len(questions) >= limit:
+            break
     return {"quizId": f"quiz_{uuid4()}", "questions": questions}
 
 
@@ -121,7 +136,9 @@ async def generate_quiz(
         output_type=GeneratedQuiz,
     )
 
-    block_quiz = _to_block_quiz(generated)
+    block_quiz = _to_block_quiz(generated, limit=num_questions)
+    if not block_quiz["questions"]:
+        return block_quiz, resolved_session_uuid
 
     # Record the exchange so a follow-up refine turn can amend the actual quiz
     # (persist the generated questions, not just a count).

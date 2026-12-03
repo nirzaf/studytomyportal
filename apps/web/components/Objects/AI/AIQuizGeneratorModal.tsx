@@ -78,6 +78,7 @@ const AIQuizGeneratorModal: React.FC<AIQuizGeneratorModalProps> = ({
   const [generating, setGenerating] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [quiz, setQuiz] = useState<BlockQuiz | null>(null)
+  const [requestedCount, setRequestedCount] = useState<number | null>(null)
   const [sessionUuid, setSessionUuid] = useState<string | undefined>(undefined)
 
   const [history, setHistory] = useState<QuizHistoryItem[]>([])
@@ -116,6 +117,7 @@ const AIQuizGeneratorModal: React.FC<AIQuizGeneratorModalProps> = ({
         return
       }
       setQuiz(res.data.quiz)
+      setRequestedCount(res.data.requested_question_count ?? numQuestions)
       setSessionUuid(res.data.session_uuid)
     } catch {
       setError(t('ai.quiz_generator.generation_failed'))
@@ -270,6 +272,14 @@ const AIQuizGeneratorModal: React.FC<AIQuizGeneratorModalProps> = ({
             {generating && <div className="w-full h-24 rounded-xl bg-neutral-100 animate-pulse" />}
             {quiz && (
               <div className="space-y-4">
+                {requestedCount !== null && quiz.questions.length < requestedCount && (
+                  <p role="status" className="text-sm text-amber-800">
+                    {t('ai.quiz_generator.partial_preview', {
+                      count: quiz.questions.length,
+                      requested: requestedCount,
+                    })}
+                  </p>
+                )}
                 {quiz.questions.map((q, qi) => (
                   <div key={q.question_id} className="bg-white rounded-lg p-4 nice-shadow">
                     <div className="flex items-center gap-2 mb-2">
@@ -350,6 +360,7 @@ const AIQuizGeneratorModal: React.FC<AIQuizGeneratorModalProps> = ({
                   <button
                     onClick={() => {
                       setQuiz(h.quiz)
+                      setRequestedCount(null)
                       setSessionUuid(h.session_uuid)
                       setTab('generate')
                     }}

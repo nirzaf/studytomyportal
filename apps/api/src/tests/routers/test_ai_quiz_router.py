@@ -81,6 +81,7 @@ async def test_happy_path_no_activity():
     assert resp.session_uuid == "s1"
     assert resp.quiz["quizId"] == "quiz_1"
     assert resp.ai_generation_uuid == "aigen_1"
+    assert (resp.generated_question_count, resp.requested_question_count) == (1, 5)
 
 
 async def test_happy_path_with_activity_grounding():

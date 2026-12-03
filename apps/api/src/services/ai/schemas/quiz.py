@@ -55,6 +55,8 @@ class GenerateQuizResponse(BaseModel):
     session_uuid: str
     # Ready-to-insert `blockQuiz` attrs: {"quizId", "questions": [...]}.
     quiz: dict
+    requested_question_count: int
+    generated_question_count: int
 
 
 class AIQuizHistoryItem(BaseModel):

@@ -1,0 +1,73 @@
+import { expect, mock, spyOn, test } from 'bun:test'
+import { Window } from 'happy-dom'
+import { createInstance } from 'i18next'
+import React, { act } from 'react'
+import { I18nextProvider } from 'react-i18next'
+import english from '../locales/en.json'
+
+mock.module('@sentry/nextjs', () => ({
+  isInitialized: () => false,
+  captureException: () => undefined,
+  lastEventId: () => undefined,
+  showReportDialog: () => undefined,
+}))
+
+test('editor quiz preview reports the count returned for the completed request', async () => {
+  const dom = new Window({ url: 'http://localhost/' })
+  const globals = {
+    window: dom, document: dom.document, IS_REACT_ACT_ENVIRONMENT: true,
+    HTMLElement: dom.HTMLElement, Element: dom.Element, Node: dom.Node, NodeFilter: dom.NodeFilter,
+    MutationObserver: dom.MutationObserver, CustomEvent: dom.CustomEvent,
+    getComputedStyle: dom.getComputedStyle.bind(dom),
+    requestAnimationFrame: dom.requestAnimationFrame.bind(dom),
+    cancelAnimationFrame: dom.cancelAnimationFrame.bind(dom),
+  }
+  const previous = Object.fromEntries(Object.keys(globals).map(key => [key, globalThis[key]]))
+  Object.assign(globalThis, globals)
+  const { createRoot } = await import('react-dom/client')
+  const { default: AIQuizGeneratorModal } = await import('../components/Objects/AI/AIQuizGeneratorModal')
+  const { OrgContext } = await import('../components/Contexts/OrgContext')
+  const { SessionContext } = await import('../components/Contexts/LHSessionContext')
+  const i18n = createInstance()
+  await i18n.init({ lng: 'en', resources: { en: { translation: english } } })
+  const container = dom.document.createElement('div')
+  dom.document.body.appendChild(container)
+  const root = createRoot(container)
+  const fetch = spyOn(globalThis, 'fetch').mockImplementation(async (_url, request) => {
+    expect(JSON.parse(request.body).num_questions).toBe(5)
+    return Response.json({
+      session_uuid: 'synthetic-session', requested_question_count: 5, generated_question_count: 1,
+      quiz: { quizId: 'quiz_fixture', questions: [{
+        question_id: 'question_fixture', question: 'Pick the numerator.', type: 'multiple_choice',
+        answers: [{ answer_id: 'answer_fixture', answer: 'Top number', correct: true }],
+      }] },
+    })
+  })
+  const render = () => root.render(React.createElement(I18nextProvider, { i18n },
+    React.createElement(OrgContext.Provider, { value: { org: { id: 5 } } },
+      React.createElement(SessionContext.Provider, { value: { data: { tokens: { access_token: 'synthetic-token' } } } },
+        React.createElement(AIQuizGeneratorModal, { isOpen: true, onInsert() {}, onClose() {} }),
+      ),
+    ),
+  ))
+  const setInput = (element, value) => {
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(element), 'value').set.call(element, value)
+    element.dispatchEvent(new dom.Event('input', { bubbles: true }))
+  }
+  try {
+    await act(async () => render())
+    const dialog = dom.document.querySelector('[role=dialog]')
+    await act(async () => setInput(dialog.querySelector('textarea'), 'Make a fractions quiz'))
+    const buttons = [...dialog.querySelectorAll('button')].filter(button => button.textContent.trim() === 'Generate')
+    await act(async () => buttons.at(-1).click())
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(dialog.querySelector('[role=status]').textContent).toContain('Generated 1 of 5 requested questions.')
+    await act(async () => setInput(dialog.querySelector('input[type=number]'), '7'))
+    expect(dialog.querySelector('[role=status]').textContent).toContain('Generated 1 of 5 requested questions.')
+  } finally {
+    await act(async () => root.unmount())
+    fetch.mockRestore()
+    Object.assign(globalThis, previous)
+    await dom.happyDOM.close()
+  }
+})

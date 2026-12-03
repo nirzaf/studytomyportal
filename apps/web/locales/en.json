@@ -2533,6 +2533,7 @@
       "generating": "Generating",
       "credits_note": "Generating a quiz uses AI credits.",
       "empty_preview": "Your generated quiz will appear here to review before inserting.",
+      "partial_preview": "Generated {{count}} of {{requested}} requested questions. Review this draft before inserting.",
       "single_answer": "Single answer",
       "multiple_answers": "Select all that apply",
       "marked_correct": "Marked correct",

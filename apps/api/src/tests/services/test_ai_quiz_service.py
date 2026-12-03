@@ -50,6 +50,32 @@ def test_to_block_quiz_promotes_a_mislabelled_single_with_two_correct_answers():
     assert quizsvc._to_block_quiz(generated)["questions"][0]["response_type"] == "multiple"
 
 
+def test_to_block_quiz_filters_unusable_questions_and_keeps_valid_keys():
+    def question(prompt, *options):
+        return GenQuizQuestion(
+            question=prompt, response_type="multiple",
+            answers=[GenQuizAnswer(answer=text, correct=correct) for text, correct in options],
+        )
+
+    generated = GeneratedQuiz(questions=[
+        question("  ", ("A", True), ("B", False)),
+        question("Conflicting key?", ("One", True), (" One ", False), ("Two", False)),
+        question("No correct option?", ("A", False), ("B", False)),
+        question("Match the unit?", (" ", False), ("m", True), ("M", False), ("m ", True)),
+        question(" Match  the unit? ", ("A", True), ("B", False)),
+        question("Extra question?", ("A", True), ("B", False)),
+    ])
+    result = quizsvc._to_block_quiz(generated, limit=1)["questions"]
+    assert [row["question"] for row in result] == ["Match the unit?"]
+    assert result[0]["response_type"] == "single"
+    assert [(answer["answer"], answer["correct"]) for answer in result[0]["answers"]] == [
+        ("m", True), ("M", False),
+    ]
+    assert [row["question"] for row in quizsvc._to_block_quiz(generated)["questions"]] == [
+        "Match the unit?", "Extra question?",
+    ]
+
+
 def test_build_prompt_includes_difficulty_and_context():
     p = quizsvc._build_prompt("photosynthesis", 3, "hard", "leaf content")
     assert "3 quiz question" in p and "hard" in p and "leaf content" in p
@@ -103,3 +129,20 @@ async def test_generate_quiz_save_failure_is_swallowed():
          patch.object(quizsvc, "save_message_to_history", side_effect=Exception("redis down")):
         block_quiz, _ = await quizsvc.generate_quiz(org_id=1, prompt="p", model_name="m")
     assert block_quiz["questions"]
+
+
+async def test_generate_quiz_does_not_record_an_unusable_refine_turn():
+    unusable = GeneratedQuiz(questions=[GenQuizQuestion(
+        question="No marked option?",
+        answers=[GenQuizAnswer(answer="One", correct=False), GenQuizAnswer(answer="Two", correct=False)],
+    )])
+    with (
+        patch.object(quizsvc, "get_chat_session_history", return_value={"aichat_uuid": "s1", "message_history": []}),
+        patch.object(quizsvc, "generate", new=AsyncMock(return_value=unusable)),
+        patch.object(quizsvc, "save_message_to_history") as save,
+    ):
+        quiz, session_uuid = await quizsvc.generate_quiz(org_id=1, prompt="p", model_name="m")
+
+    assert session_uuid == "s1"
+    assert quiz["questions"] == []
+    save.assert_not_called()

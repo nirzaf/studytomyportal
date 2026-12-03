@@ -28,7 +28,7 @@ from src.services.ai.generations import (
     record_generation,
 )
 from src.services.ai.llm import AINotConfiguredError, resolve_model_for_org
-from src.services.ai.quiz import generate_quiz
+from src.services.ai.quiz import MAX_QUESTIONS, generate_quiz
 from src.services.ai.schemas.quiz import (
     AIQuizHistoryItem,
     GenerateQuizRequest,
@@ -131,6 +131,7 @@ async def api_generate_quiz(
     await reserve_ai_credit(org.id, db_session, amount=QUIZ_CREDIT_COST)
 
     model_name = await resolve_model_for_org(org.id, db_session, purpose="planning")
+    requested_count = max(1, min(body.num_questions, MAX_QUESTIONS))
 
     try:
         block_quiz, session_uuid = await generate_quiz(
@@ -138,7 +139,7 @@ async def api_generate_quiz(
             prompt=body.prompt,
             model_name=model_name,
             activity_content=activity_content,
-            num_questions=body.num_questions,
+            num_questions=requested_count,
             difficulty=body.difficulty,
             session_uuid=body.session_uuid,
             user_id=acting_user_id,
@@ -176,6 +177,8 @@ async def api_generate_quiz(
         ai_generation_uuid=record.ai_generation_uuid,
         session_uuid=session_uuid,
         quiz=block_quiz,
+        requested_question_count=requested_count,
+        generated_question_count=len(block_quiz["questions"]),
     )
 
 
