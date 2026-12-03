@@ -41,7 +41,7 @@ function PdfPreview({ source, token, onAccessLost }: {
           cache: 'no-store', redirect: 'error', signal: controller.signal,
         })
         if (controller.signal.aborted) return
-        if ([403, 404, 409].includes(response.status)) return lostAccess()
+        if ([401, 403, 404, 409].includes(response.status)) return lostAccess()
         if (!response.ok || response.headers.get('content-type')?.split(';')[0] !== 'application/pdf') {
           throw new Error('PDF unavailable')
         }
@@ -64,6 +64,22 @@ function PdfPreview({ source, token, onAccessLost }: {
       if (url) URL.revokeObjectURL(url)
     }
   }, [endpoint, token, attempt])
+
+  useEffect(() => {
+    function recheckWhenVisible() {
+      if (document.visibilityState === 'visible') setAttempt(value => value + 1)
+    }
+    function recheckOnRestore(event: PageTransitionEvent) {
+      if (event.persisted) recheckWhenVisible()
+    }
+
+    document.addEventListener('visibilitychange', recheckWhenVisible)
+    window.addEventListener('pageshow', recheckOnRestore)
+    return () => {
+      document.removeEventListener('visibilitychange', recheckWhenVisible)
+      window.removeEventListener('pageshow', recheckOnRestore)
+    }
+  }, [])
 
   if (failed?.attempt === attempt && failed.token === token) return <div className="space-y-2">
     <p role="alert">The PDF could not be opened.</p>
