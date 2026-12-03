@@ -191,6 +191,19 @@ class _Inline:
     def _prepare(self) -> None:
         t = self.text
         n = len(t)
+        if not self.links or ("[" not in t and "<" not in t):
+            # Plain and code text never use the link lookup tables.
+            self.tick_close = {}
+            last_by_len = {}
+            for run in re.finditer(r"`+", t):
+                start, end = run.span()
+                length = end - start
+                previous = last_by_len.get(length)
+                if previous is not None:
+                    self.tick_close[previous] = start
+                last_by_len[length] = start
+            return
+
         # backtick runs: the closer of a run is the next run of the same length
         self.tick_close: dict[int, int] = {}
         last_by_len: dict[int, int] = {}
