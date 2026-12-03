@@ -90,6 +90,7 @@ import {
   createBeforeUnloadHandler,
   getEditorContentSnapshot,
   hasEditorContentChanged,
+  isAutomaticTrailingParagraph,
   shouldGuardNavigationClick,
 } from './unsavedChangesGuard'
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage'
@@ -349,10 +350,19 @@ function Editor(props: EditorProps) {
         props.onReady?.()
       }, 0)
     },
-    onUpdate: ({ editor }) => {
-      setHasUnsavedChanges(
-        hasEditorContentChanged(savedContentSnapshotRef.current, editor.getJSON())
-      )
+    onUpdate: ({ editor, transaction }) => {
+      const content = editor.getJSON()
+      if (!transaction.docChanged) {
+        const before = transaction.before.toJSON()
+        if (
+          isAutomaticTrailingParagraph(before, content, transaction.docChanged) &&
+          !hasEditorContentChanged(savedContentSnapshotRef.current, before)
+        ) {
+          markEditorContentSaved(content)
+          return
+        }
+      }
+      setHasUnsavedChanges(hasEditorContentChanged(savedContentSnapshotRef.current, content))
     },
   })
 
@@ -375,13 +385,15 @@ function Editor(props: EditorProps) {
   const handleSave = React.useCallback(async (forceOverwrite: boolean = false) => {
     if (!editor) return
 
+    const currentContent = editor.getJSON()
+    if (!forceOverwrite && !hasEditorContentChanged(savedContentSnapshotRef.current, currentContent)) return
+
     // If there's a known conflict and not force overwrite, show modal
     if (conflictInfo?.hasConflict && !forceOverwrite) {
       setShowConflictModal(true)
       return
     }
 
-    const currentContent = editor.getJSON()
     const result = await props.setContent(currentContent, forceOverwrite)
 
     // If save was successful, clear conflict info

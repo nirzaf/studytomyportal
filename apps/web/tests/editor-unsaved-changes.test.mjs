@@ -4,6 +4,7 @@ import {
   createBeforeUnloadHandler,
   getEditorContentSnapshot,
   hasEditorContentChanged,
+  isAutomaticTrailingParagraph,
   shouldGuardNavigationClick,
 } from "../components/Objects/Editor/unsavedChangesGuard.ts";
 
@@ -186,4 +187,17 @@ describe("getEditorContentSnapshot: H5P height", () => {
       })
     ).toBe(true);
   });
+});
+
+test("only an appended, empty paragraph on a non-edit transaction is automatic", () => {
+  const before = { type: "doc", content: [{ type: "horizontalRule" }] };
+  const after = { ...before, content: [...before.content, { type: "paragraph" }] };
+  expect(isAutomaticTrailingParagraph(before, after, false)).toBe(true);
+  expect(isAutomaticTrailingParagraph(before, after, true)).toBe(false);
+  expect(isAutomaticTrailingParagraph(before, { ...after, content: [
+    ...before.content, { type: "paragraph", attrs: { textAlign: "right" } },
+  ] }, false)).toBe(false);
+  expect(isAutomaticTrailingParagraph(before, { ...after, content: [
+    { type: "heading" }, { type: "paragraph" },
+  ] }, false)).toBe(false);
 });
