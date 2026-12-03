@@ -40,7 +40,7 @@ def _session():
     return _async_session_factory()
 
 
-async def _org_of(ref: ContentRef, db) -> int | None:
+async def _org_of(ref: ContentRef, db, *, lock_course: bool = False) -> int | None:
     statement = select(Course.org_id).where(Course.studytomy_managed.is_(False))
     if ref.kind == "activity":
         statement = statement.join(Activity, Activity.course_id == Course.id).where(
@@ -49,6 +49,10 @@ async def _org_of(ref: ContentRef, db) -> int | None:
         )
     else:
         statement = statement.where(Course.id == ref.id)
+    if lock_course:
+        # Course-level and child activity writers share this lock. Re-read the
+        # source after taking it so an older job cannot replace a newer index.
+        statement = statement.with_for_update(of=Course)
     return (await db.execute(statement)).scalar_one_or_none()
 
 
@@ -62,10 +66,31 @@ async def run(ref: ContentRef, *, transcribe: bool = True) -> int:
             logger.debug("RAG: skipped %s, org %s does not use AI search", ref.key, org_id)
             return 0
         extraction = await extract(ref, db)
-        if extraction is None:
-            # Deleted since it was queued; its rows went with it (FK cascade).
+        if extraction is None or extraction.org_id != org_id:
             return 0
-        count = await _store(extraction, db)
+        chunks = _chunks(extraction)
+        content_hash = _content_hash(chunks)
+        embedding_space, provenance = embedding_provenance()
+        provenance["extraction_chunking_revision"] = _EXTRACTION_AND_CHUNKING_REVISION
+        unchanged = bool(chunks) and await store.current_hash(ref, db, embedding_space=embedding_space) == content_hash
+        if unchanged:
+            await store.rename(
+                ref, db, course_id=extraction.course_id, course_name=extraction.course_name,
+                activity_name=extraction.activity_name, chapter_name=extraction.chapter_name,
+            )
+        else:
+            texts = list(dict.fromkeys(text for text, _, _ in chunks))
+            vectors = await store.reusable_embeddings(
+                ref, db, org_id=org_id, course_id=extraction.course_id, texts=texts,
+                embedding_space=embedding_space, provenance=provenance,
+            ) if texts else {}
+
+    if unchanged:
+        count = len(chunks)
+    else:
+        count = await _store(extraction, chunks, content_hash, embedding_space, provenance, vectors)
+        if count is None:
+            return 0
 
     if transcribe and extraction.pending_media:
         transcribed = False
@@ -105,33 +130,19 @@ def _hash(chunks) -> str:
     return hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode()).hexdigest()
 
 
-async def _store(extraction: Extraction, db) -> int:
+def _content_hash(chunks) -> str:
+    return hashlib.sha256(f"{_EXTRACTION_AND_CHUNKING_REVISION}:{_hash(chunks)}".encode()).hexdigest()
+
+
+async def _store(
+    extraction: Extraction, chunks: list, content_hash: str,
+    embedding_space: str, provenance: dict, vectors: dict[str, list[float]],
+) -> int | None:
     ref = extraction.ref
-    chunks = _chunks(extraction)
-    content_hash = _hash(chunks)
-    embedding_space, provenance = embedding_provenance()
-    provenance["extraction_chunking_revision"] = _EXTRACTION_AND_CHUNKING_REVISION
-    content_hash = hashlib.sha256(f"{_EXTRACTION_AND_CHUNKING_REVISION}:{content_hash}".encode()).hexdigest()
-
-    if chunks and await store.current_hash(ref, db, embedding_space=embedding_space) == content_hash:
-        await store.rename(
-            ref, db,
-            course_id=extraction.course_id,
-            course_name=extraction.course_name,
-            activity_name=extraction.activity_name,
-            chapter_name=extraction.chapter_name,
-        )
-        return len(chunks)
-
-    # Embed before touching the table, so a provider failure leaves the
-    # previous rows searchable.
+    # No session is held during generation. Failure leaves previous rows searchable.
     if chunks and provenance["dimensions"] != DEFAULT_EMBEDDING_DIMENSIONS:
         raise ValueError("The embedding dimensions do not match the course vector index.")
-    texts = list(dict.fromkeys(text for text, _, _ in chunks))
-    vectors = await store.reusable_embeddings(
-        ref, db, org_id=extraction.org_id, course_id=extraction.course_id, texts=texts,
-        embedding_space=embedding_space, provenance=provenance,
-    ) if texts else {}
+    texts = dict.fromkeys(text for text, _, _ in chunks)
     missing = [text for text in texts if text not in vectors]
     generated = await generate_embeddings(missing) if missing else []
     if len(generated) != len(missing) or any(
@@ -140,30 +151,42 @@ async def _store(extraction: Extraction, db) -> int:
     ):
         raise ValueError("The embedding provider returned an incompatible batch.")
     vectors.update(zip(missing, generated, strict=True))
-    now = str(datetime.now())
-    rows = [
-        CourseEmbedding(
-            org_id=extraction.org_id,
-            course_id=extraction.course_id,
-            activity_id=extraction.activity_id,
-            activity_uuid=extraction.activity_uuid,
-            block_uuid=segment.block_uuid,
-            source_type=segment.source_type.value,
-            chunk_text=text,
-            chunk_index=index,
-            locator=segment.locator,
-            content_hash=content_hash,
-            embedding_space=embedding_space,
-            provenance=provenance,
-            activity_name=extraction.activity_name,
-            chapter_name=segment.chapter_name or extraction.chapter_name,
-            course_name=extraction.course_name,
-            embedding=vectors[text],
-            creation_date=now,
-            update_date=now,
-        )
-        for text, index, segment in chunks
-    ]
-    await store.replace(ref, rows, db)
+    async with _session() as db:
+        if (await _org_of(ref, db, lock_course=True) != extraction.org_id
+                or not await orgs_using_ai([extraction.org_id], db)
+                or embedding_provenance()[0] != embedding_space):
+            return None
+        current = await extract(ref, db)
+        if (current is None or current.org_id != extraction.org_id
+                or current.course_id != extraction.course_id or current.activity_uuid != extraction.activity_uuid):
+            return None
+        current_chunks = _chunks(current)
+        if _content_hash(current_chunks) != content_hash:
+            return None
+        now = str(datetime.now())
+        rows = [
+            CourseEmbedding(
+                org_id=current.org_id,
+                course_id=current.course_id,
+                activity_id=current.activity_id,
+                activity_uuid=current.activity_uuid,
+                block_uuid=segment.block_uuid,
+                source_type=segment.source_type.value,
+                chunk_text=text,
+                chunk_index=index,
+                locator=segment.locator,
+                content_hash=content_hash,
+                embedding_space=embedding_space,
+                provenance=provenance,
+                activity_name=current.activity_name,
+                chapter_name=segment.chapter_name or current.chapter_name,
+                course_name=current.course_name,
+                embedding=vectors[text],
+                creation_date=now,
+                update_date=now,
+            )
+            for text, index, segment in current_chunks
+        ]
+        await store.replace(ref, rows, db)
     logger.info("RAG: indexed %s chunks for %s", len(rows), ref.key)
     return len(rows)

@@ -1,12 +1,13 @@
 """Offline PostgreSQL retrieval comparison over synthetic authorized materials."""
 
+import asyncio
 import json
 import statistics
 from unittest.mock import AsyncMock
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import select, text
 
 from src.db.course_embeddings import CourseEmbedding
 from src.db.courses.activities import (
@@ -18,7 +19,7 @@ from src.db.courses.activities import (
 from src.db.courses.courses import Course
 from src.db.organizations import Organization
 from src.db.users import AnonymousUser, PublicUser
-from src.services.ai.rag import query_service, store
+from src.services.ai.rag import pipeline, query_service, store
 from src.services.ai.rag.access import CourseGrant, RagAccessScope
 from src.services.ai.rag.types import ContentRef
 from src.services.ai.tools.base import make_synthetic_request
@@ -71,6 +72,59 @@ _SELECT = {
         LIMIT 2
     """,
 }
+
+
+@pytest.mark.studytomy_postgres
+async def test_slow_index_job_releases_connection_and_cannot_replace_newer_vectors(
+    postgres_session_factory, postgres_test_rows, monkeypatch,
+):
+    def content(value):
+        return {"type": "doc", "content": [{"type": "paragraph", "content": [{"type": "text", "text": value}]}]}
+
+    async with postgres_session_factory.begin() as db:
+        course = Course(org_id=postgres_test_rows.org_id, course_uuid=f"course_{uuid4()}", name="Synthetic course",
+                        public=False, open_to_contributors=False)
+        db.add(course)
+        await db.flush()
+        activity = Activity(
+            org_id=course.org_id, course_id=course.id, activity_uuid=f"activity_{uuid4()}", name="Synthetic lesson",
+            activity_type=ActivityTypeEnum.TYPE_DYNAMIC, activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE,
+            published=False, content=content("Older synthetic text"),
+        )
+        db.add(activity)
+        await db.flush()
+        ref = ContentRef.activity(activity.id)
+
+    monkeypatch.setattr(pipeline, "_session", postgres_session_factory)
+    monkeypatch.setattr(pipeline, "orgs_using_ai", AsyncMock(return_value=True))
+    entered = asyncio.Event()
+    release = asyncio.Event()
+
+    async def embed(texts):
+        assert postgres_session_factory.kw["bind"].pool.checkedout() == 0
+        if "Older synthetic text" in texts:
+            entered.set()
+            await release.wait()
+        return [[1.0] + [0.0] * 767 for _ in texts]
+
+    monkeypatch.setattr(pipeline, "generate_embeddings", embed)
+    older = asyncio.create_task(pipeline.run(ref, transcribe=False))
+    try:
+        await asyncio.wait_for(entered.wait(), 5)
+        async with postgres_session_factory.begin() as db:
+            activity = await db.get(Activity, ref.id)
+            activity.content = content("Newer synthetic text")
+        assert await pipeline.run(ref, transcribe=False) == 2
+        release.set()
+        assert await asyncio.wait_for(older, 5) == 0
+        async with postgres_session_factory() as db:
+            chunks = (await db.execute(
+                select(CourseEmbedding.chunk_text).where(CourseEmbedding.activity_id == ref.id)
+            )).scalars().all()
+            assert set(chunks) == {"Activity: Synthetic lesson", "Newer synthetic text"}
+    finally:
+        older.cancel()
+        await asyncio.gather(older, return_exceptions=True)
 
 
 @pytest.mark.studytomy_postgres

@@ -1,5 +1,6 @@
 """The indexing pipeline: ref -> segments -> chunks -> embeddings -> rows."""
 
+from contextlib import asynccontextmanager
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -161,6 +162,37 @@ class TestRun:
 
         assert [r.id for r in await _rows(session, activity_id=13)] == untouched
         assert "Second, edited" in [r.chunk_text for r in await _rows(session, activity_id=14)]
+
+    async def test_provider_wait_releases_session_and_discards_a_changed_source(
+        self, session, embed, org, course, chapter, monkeypatch,
+    ):
+        activity = await _page_activity(session, org, course, chapter, 53, "Last indexed lesson")
+        ref = ContentRef.activity(53)
+        await pipeline.run(ref)
+        previous = [row.chunk_text for row in await _rows(session, activity_id=53)]
+        activity.content = _page("Queued lesson edit")
+        await session.commit()
+        active_sessions = 0
+
+        @asynccontextmanager
+        async def tracked_session():
+            nonlocal active_sessions
+            active_sessions += 1
+            try:
+                yield session
+            finally:
+                active_sessions -= 1
+
+        async def provider(texts):
+            assert active_sessions == 0
+            activity.content = _page("Newer lesson edit")
+            await session.commit()
+            return await _fake_embeddings(texts)
+
+        monkeypatch.setattr(pipeline, "_session", tracked_session)
+        embed.side_effect = provider
+        assert await pipeline.run(ref) == 0
+        assert [row.chunk_text for row in await _rows(session, activity_id=53)] == previous
 
     async def test_embedding_failure_keeps_previous_rows(self, session, embed, org, course, chapter):
         activity = await _page_activity(session, org, course, chapter, 15, "Before")
