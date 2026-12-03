@@ -7,7 +7,16 @@ logic touches a vendor SDK. Embeddings are handled provider-agnostically in ``em
 
 from __future__ import annotations
 
+import asyncio
+from hashlib import sha256
 import logging
+import os
+from threading import Lock
+from typing import TYPE_CHECKING
+from weakref import WeakKeyDictionary
+
+if TYPE_CHECKING:
+    from pydantic_ai.providers.openai import OpenAIProvider
 
 from pydantic_ai.models import Model
 
@@ -24,6 +33,62 @@ _GOOGLE_ALIASES = {"google", "google-gla", "gemini"}
 # Providers that speak the OpenAI Chat Completions API (incl. local/compatible servers).
 # `openrouter` has its own branch (it auto-configures its base URL), so it's not listed here.
 _OPENAI_ALIASES = {"openai", "openai-compatible", "azure", "together"}
+
+
+_OPENAI_POOL_LIMIT = 16
+_OPENAI_POOLS: WeakKeyDictionary[asyncio.AbstractEventLoop, dict[bytes, OpenAIProvider]] = WeakKeyDictionary()
+_POOL_LOCK = Lock()
+_HTTP_ENV = {"http_proxy", "https_proxy", "all_proxy", "no_proxy", "ssl_cert_file", "ssl_cert_dir"}
+
+
+def start_openai_provider_pool() -> None:
+    """Enable connection reuse for the application's current event loop."""
+    loop = asyncio.get_running_loop()
+    with _POOL_LOCK:
+        _OPENAI_POOLS.setdefault(loop, {})
+
+
+async def close_openai_provider_pool() -> None:
+    """Release this loop's SDK connections after request and worker shutdown."""
+    loop = asyncio.get_running_loop()
+    with _POOL_LOCK:
+        pool = _OPENAI_POOLS.pop(loop, {})
+    closed = await asyncio.gather(*(provider.client.close() for provider in pool.values()), return_exceptions=True)
+    if any(isinstance(result, BaseException) for result in closed):
+        logger.warning("One or more AI provider connections could not be closed.")
+
+
+def openai_provider(provider_id: str, *, api_key: str, base_url: str | None) -> OpenAIProvider:
+    """Reuse the native SDK wrapper only for the same configured transport and credentials."""
+    from pydantic_ai.providers.openai import OpenAIProvider
+
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        return OpenAIProvider(api_key=api_key, base_url=base_url)
+    with _POOL_LOCK:
+        pool = _OPENAI_POOLS.get(loop)
+    if pool is None:
+        return OpenAIProvider(api_key=api_key, base_url=base_url)
+
+    # The SDK can also read base URL, organization, project and custom
+    # headers from its environment. Hash the effective inputs because they
+    # can include secrets that should not appear in a cache key.
+    environment = sorted(
+        (name, value) for name, value in os.environ.copy().items()
+        if name.startswith("OPENAI_") or name.lower() in _HTTP_ENV
+    )
+    key = sha256(repr((provider_id, api_key, base_url, environment)).encode()).digest()
+    existing = pool.get(key)
+    if existing is not None and not existing.client.is_closed():
+        return existing
+
+    provider = OpenAIProvider(api_key=api_key, base_url=base_url)
+    # Keep existing connections available to in-flight requests. Leave
+    # additional configurations uncached until this application loop ends.
+    if existing is not None or len(pool) < _OPENAI_POOL_LIMIT:
+        pool[key] = provider
+    return provider
 
 
 class AINotConfiguredError(Exception):
@@ -97,10 +162,8 @@ def build_model(model_name: str) -> Model:
 
     if provider_id in _OPENAI_ALIASES:
         from pydantic_ai.models.openai import OpenAIChatModel
-        from pydantic_ai.providers.openai import OpenAIProvider
-
         return OpenAIChatModel(
-            model_name, provider=OpenAIProvider(api_key=api_key, base_url=base_url)
+            model_name, provider=openai_provider(provider_id, api_key=api_key, base_url=base_url)
         )
 
     if provider_id == "anthropic":

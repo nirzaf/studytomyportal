@@ -10,7 +10,7 @@ Both reviewed upstream branches declare AGPL-3.0. Feature and edition compatibil
 
 | Work item | Upstream PR and merge revision | Target classification and next verification |
 |---|---|---|
-| UP-01 | [#1381](https://github.com/learnhouse/learnhouse/pull/1381) `9c2045d95cf1` | **Partial**. First-delta batching is verified locally. The native Redis pool already has bounded shared connections. Provider connection reuse still needs credential, loop and shutdown verification. |
+| UP-01 | [#1381](https://github.com/learnhouse/learnhouse/pull/1381) `9c2045d95cf1` | **Partial**. First-delta batching and native OpenAI-compatible connection reuse are verified locally. Redis already uses a bounded shared pool. Additional provider SDKs still need equivalent lifecycle verification. |
 | UP-02 | [#1314](https://github.com/learnhouse/learnhouse/pull/1314) `6635f23e44d7` | **Partial**. Separate release-bound guidance already commits before external generation. Audit streamed routes, RAG and media independently before accepting upstream session boundaries. |
 | UP-03 | [#1394](https://github.com/learnhouse/learnhouse/pull/1394) `abc0298dcd5b` | **Implemented and verified locally** for native RAG, HLS and caption workers. Uses the existing Redis queues and claim rules. |
 | UP-04 | [#1371](https://github.com/learnhouse/learnhouse/pull/1371) `dcf582be6a1c` | **Implemented and verified locally** for native organization tokens. The target has no backoffice token service. Concurrent usage updates compare the observed timestamp before updating. |
@@ -22,7 +22,7 @@ Both reviewed upstream branches declare AGPL-3.0. Feature and edition compatibil
 | UP-10 | [#1386](https://github.com/learnhouse/learnhouse/pull/1386) `371b1976b49e` | **Partial**. Managed guidance has separate consent and durable turn recovery. Inspect context extraction and cancellation against that route and legacy Ask AI independently. |
 | UP-11 | [#1352](https://github.com/learnhouse/learnhouse/pull/1352) `d17c99f7c72b` | **Partial**. Native player retains time across media replacement. Durable learner-scoped position, speed and searchable transcript need verification. External providers and the upstream settings migration need separate review. |
 | UP-12 | [#1385](https://github.com/learnhouse/learnhouse/pull/1385) `bc0ff4a12764` | **Incompatible as a direct port**. The target lacks the native AI grader modules changed by the PR. Defer activation while assessment and privacy approval is outstanding. |
-| Public access | [#1358](https://github.com/learnhouse/learnhouse/pull/1358) `ec9ebed5ac6b` | **Unverified** route parity. Upstream changes SEO, tools, MCP and rendering. Compare native and managed output and assess access impact before porting. |
+| Public access | [#1358](https://github.com/learnhouse/learnhouse/pull/1358) `ec9ebed5ac6b` | **Partial**. The native reader and course retrieval already check chapter drip access. SEO, tools, MCP and alternate output paths still need parity checks before any port. |
 | Translation split | [#1374](https://github.com/learnhouse/learnhouse/pull/1374) `b10d1f2243f3` | **Unverified** with target’s English locale and dashboard configuration. Establish first-load cost and preserve missing-key behavior. |
 | Bundle checks | [#1376](https://github.com/learnhouse/learnhouse/pull/1376) `e72aba03ce05` | **Missing** independent first-load budget in the reviewed workflow. Reuse measured Studytomy route budgets before enabling CI enforcement. |
 | Dashboard | [#1359](https://github.com/learnhouse/learnhouse/pull/1359) `a300eb2dd39c` | **Unverified** individual layouts. No regression tests in the upstream diff. Compare each adopted route with its native dashboard and managed workflows. |
@@ -72,10 +72,16 @@ The text stream sends the first delta directly. Subsequent deltas collect for at
 
 Ten synthetic Pydantic AI streams with the same scripted provider had a median first delta at 161.89 ms before and 5.64 ms after. Each run emitted two frames and preserved the exact response text. These are local synthetic timings. The 50-test selection covered stream closure, quota errors, AI service boundaries and Magic Blocks. There are no configuration, schema or dependency changes.
 
-The separate loopback OpenAI-compatible baseline accepted 20 TCP connections for 20 requests, with a 55.94 ms median warm request in this harness. Provider reuse remains open. It needs bounded, credential- and loop-scoped ownership with shutdown verification before adoption. Revert the streaming adaptation commit to restore SDK-default batching.
+The separate loopback OpenAI-compatible baseline accepted 20 TCP connections for 20 requests, with a 55.94 ms median warm request in this harness. The OpenAI-compatible result is recorded below. Other provider SDKs require their own credentials, timeout and shutdown verification. Revert the streaming adaptation commit to restore SDK-default batching.
 
 ## Cross-feature verification checkpoint
 
 - The PostgreSQL migration and application regression selection passed 99 tests on a fresh PostgreSQL 19 / pgvector 0.8.7 database at the end of UP-03 and UP-04.
 - The broad API run at that revision passed 10,715 tests with 21 skipped and one failure. Its drip tree fixture anchored an open window to November 2026, so the real clock correctly locked the chapter after 1 December. The test now anchors the input to the run date and checks the exact close time. Production drip code is untouched.
 - The follow-up drip and streaming selection passed 73 tests with one coroutine warning. The collaboration build and full API application lint also passed. The web and collaboration production source were unchanged by these increments.
+
+## UP-01 OpenAI-compatible connection reuse
+
+Native generation and embedding builders share a provider only for compatible OpenAI configuration on the same application event loop. The cache is limited to 16 entries per loop. Excess configurations use the existing uncached path, so they cannot evict connections in use. Configuration signatures include the explicit key and endpoint, SDK OpenAI environment settings, and proxy and certificate settings. The lifespan closes cached SDK connections after worker and MCP shutdown. Ollama and other native SDKs retain their current connection paths.
+
+With identical synthetic inputs, one loopback TCP connection served 20 requests after the change, versus 20 connections before. The warm request medians were 55.94 ms before and 47.47 ms after in the same local HTTP harness. This measures loopback latency and connection count, not a hosted model SLA. The 77-test focused suite covered generation, embeddings, credential rotation, organization and endpoint separation, event-loop boundaries, capacity, lifespan and streaming. There are no schema, configuration or dependency changes. Revert this adaptation commit to disable the native OpenAI-compatible pool.

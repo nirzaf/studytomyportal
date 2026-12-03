@@ -26,6 +26,7 @@ from src.services.ai.llm.provider import (
     AINotConfiguredError,
     _GOOGLE_ALIASES,
     _OPENAI_ALIASES,
+    openai_provider,
 )
 
 logger = logging.getLogger(__name__)
@@ -121,7 +122,6 @@ def build_embedding_model() -> EmbeddingModel:
 
     if prov in _OPENAI_ALIASES:
         from pydantic_ai.embeddings.openai import OpenAIEmbeddingModel
-        from pydantic_ai.providers.openai import OpenAIProvider
 
         if not api_key:
             raise AINotConfiguredError(
@@ -129,7 +129,7 @@ def build_embedding_model() -> EmbeddingModel:
             )
         return OpenAIEmbeddingModel(
             model_name,
-            provider=OpenAIProvider(api_key=api_key, base_url=base_url),
+            provider=openai_provider(prov, api_key=api_key, base_url=base_url),
             settings=settings,
         )
 
