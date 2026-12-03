@@ -2,6 +2,8 @@ import React from 'react'
 import YouTube from 'react-youtube'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
+import { useLHSession } from '@components/Contexts/LHSessionContext'
+import { playbackPreferenceKey } from './playbackPreferences'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getUriWithOrg } from '@services/config/config'
 import { getCourseThumbnailMediaDirectory } from '@services/media/media'
@@ -74,6 +76,7 @@ interface VideoActivityProps {
 
 function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
   const org = useOrg() as any
+  const session = useLHSession()
   const router = useRouter()
   const { t } = useTranslation()
   const [videoEl, setVideoEl] = React.useState<HTMLVideoElement | null>(null)
@@ -84,7 +87,13 @@ function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
   // The player reads its start time when it initializes on the client; no
   // markup depends on it, so reading the URL during render is hydration-safe.
   const linkedStart = typeof window !== 'undefined' ? positiveIntParam(window.location.search, 't') : null
-  const details = linkedStart ? { ...activity.details, startTime: linkedStart } : activity.details
+  const preferenceKey = playbackPreferenceKey({
+    learnerUuid: session?.status === 'authenticated' ? session.data?.user?.user_uuid : undefined,
+    orgUuid: resolvedOrgUuid,
+    courseUuid: course.course_uuid,
+    activityUuid: activity.activity_uuid,
+    filename: activity.content?.filename,
+  })
 
   // Org analytics: video_progress at 25/50/75/100%.
   const { report: reportProgress, complete: completeProgress } = useVideoProgress(
@@ -223,7 +232,7 @@ function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
                   })
                   return src ? (
                     <LearnHousePlayer
-                      key={src}
+                      key={JSON.stringify([src, preferenceKey, linkedStart])}
                       src={src}
                       title={activity.name}
                       ambient
@@ -231,7 +240,9 @@ function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
                       nextItem={nextItem}
                       isHls={isHls}
                       fallbackSrc={fallbackSrc}
-                      details={details}
+                      details={activity.details}
+                      linkedStart={linkedStart ?? undefined}
+                      playbackPreferenceKey={preferenceKey}
                       thumbnails={thumbnails}
                       captions={captions}
                       chapters={chapters}

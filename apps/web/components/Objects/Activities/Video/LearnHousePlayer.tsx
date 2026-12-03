@@ -14,6 +14,13 @@ import {
   type CaptionTrack,
   type VideoChapter,
 } from './videoSource'
+import {
+  readPlaybackPreferences,
+  resolvePlaybackStart,
+  resumablePosition,
+  savePlaybackPreferences,
+  videoPlaybackStorage,
+} from './playbackPreferences'
 import { useShowLearnHouseBranding } from '@components/Hooks/useLearnHouseBranding'
 
 interface VideoDetails {
@@ -52,6 +59,8 @@ interface LearnHousePlayerProps {
   /** Progressive MP4 URL to fall back to if the HLS source errors. */
   fallbackSrc?: string
   details?: VideoDetails
+  linkedStart?: number
+  playbackPreferenceKey?: string | null
   onReady?: () => void
   poster?: string
   /** Shown at the top of the player while the controls are visible. */
@@ -86,6 +95,7 @@ interface LoadedCaption {
 // An HLS master that loads but whose segments never arrive fires no error, so
 // a watchdog moves to the MP4 fallback if metadata hasn't loaded by then.
 const LOAD_WATCHDOG_MS = 15000
+const PLAYBACK_SAVE_INTERVAL_MS = 5000
 
 // Send the auth cookie only to our API playlist/key endpoints (RBAC); presigned
 // R2 segment requests must stay uncredentialed (R2 CORS).
@@ -238,6 +248,8 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
   isHls = false,
   fallbackSrc,
   details,
+  linkedStart,
+  playbackPreferenceKey = null,
   onReady,
   poster,
   title,
@@ -257,6 +269,8 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
   const resumeAtRef = useRef(0)
   const startAppliedRef = useRef(false)
   const metaLoadedRef = useRef(false)
+  const playedElementRef = useRef<HTMLVideoElement | null>(null)
+  const lastPlaybackWrite = useRef(0)
   const [loadedCaptions, setLoadedCaptions] = useState<LoadedCaption[]>([])
 
   const playingHls = isHls && !fellBack
@@ -267,6 +281,8 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
     resumeAtRef.current = 0
     startAppliedRef.current = false
     metaLoadedRef.current = false
+    playedElementRef.current = null
+    lastPlaybackWrite.current = 0
   }, [src, isHls, fallbackSrc])
 
   const fallBack = () => {
@@ -391,25 +407,66 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
     mediaRef.current?.setAttribute('controlsList', 'nodownload')
   }, [playingHls])
 
+  const startTime = details?.startTime
+  const endTime = details?.endTime
+  const persistPlayback = React.useCallback((video: HTMLVideoElement, finished = false) => {
+    if (!playbackPreferenceKey || playedElementRef.current !== video || video.readyState < 1) return
+    const position = finished || video.ended
+      ? null
+      : resumablePosition(video.currentTime, { startTime, endTime, duration: video.duration })
+    savePlaybackPreferences(videoPlaybackStorage(), playbackPreferenceKey, {
+      position, rate: video.playbackRate,
+    })
+    lastPlaybackWrite.current = performance.now()
+  }, [playbackPreferenceKey, startTime, endTime])
+
+  useEffect(() => {
+    const video = mediaRef.current
+    if (!playbackPreferenceKey || !video) return
+    const flush = () => persistPlayback(video)
+    window.addEventListener('pagehide', flush)
+    return () => {
+      window.removeEventListener('pagehide', flush)
+      flush()
+    }
+  }, [playbackPreferenceKey, persistPlayback, playingHls])
+
   const handleLoadedMetadata = (e: React.SyntheticEvent<HTMLVideoElement>) => {
     metaLoadedRef.current = true
     const el = e.currentTarget
-    if (resumeAtRef.current > 0) {
-      el.currentTime = resumeAtRef.current
+    const saved = playbackPreferenceKey ? readPlaybackPreferences(videoPlaybackStorage(), playbackPreferenceKey) : null
+    if (resumeAtRef.current > 0 || !startAppliedRef.current) {
+      const start = resolvePlaybackStart({
+        startTime, endTime, duration: el.duration, linkedStart, savedPosition: saved?.position,
+        fallbackPosition: resumeAtRef.current || undefined,
+      })
       resumeAtRef.current = 0
-    } else if (details?.startTime && !startAppliedRef.current) {
-      el.currentTime = details.startTime
+      if (start > 0) el.currentTime = start
     }
+    if (saved && el.playbackRate !== saved.rate) el.playbackRate = saved.rate
     startAppliedRef.current = true
     onReady?.()
   }
 
-  const endTime = details?.endTime
-  const handleTimeUpdate = endTime
-    ? (e: React.SyntheticEvent<HTMLVideoElement>) => {
-        if (e.currentTarget.currentTime >= endTime) e.currentTarget.pause()
-      }
-    : undefined
+  const handleTimeUpdate = (e: React.SyntheticEvent<HTMLVideoElement>) => {
+    const video = e.currentTarget
+    if (endTime && video.currentTime >= endTime) video.pause()
+    if (playbackPreferenceKey && !video.paused && performance.now() - lastPlaybackWrite.current >= PLAYBACK_SAVE_INTERVAL_MS) {
+      persistPlayback(video)
+    }
+  }
+
+  const handleRateChange = (e: React.SyntheticEvent<HTMLVideoElement>) => {
+    if (!playbackPreferenceKey || !metaLoadedRef.current) return
+    const video = e.currentTarget
+    if (playedElementRef.current === video) {
+      persistPlayback(video)
+    } else {
+      const storage = videoPlaybackStorage()
+      const saved = readPlaybackPreferences(storage, playbackPreferenceKey)
+      savePlaybackPreferences(storage, playbackPreferenceKey, { position: saved?.position ?? null, rate: video.playbackRate })
+    }
+  }
 
   const mediaProps = {
     ref: mediaRef,
@@ -420,6 +477,12 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
     muted: !!details?.muted,
     onLoadedMetadata: handleLoadedMetadata,
     onTimeUpdate: handleTimeUpdate,
+    onPlay: playbackPreferenceKey ? (e: React.SyntheticEvent<HTMLVideoElement>) => {
+      playedElementRef.current = e.currentTarget
+    } : undefined,
+    onPause: playbackPreferenceKey ? (e: React.SyntheticEvent<HTMLVideoElement>) => persistPlayback(e.currentTarget) : undefined,
+    onEnded: playbackPreferenceKey ? (e: React.SyntheticEvent<HTMLVideoElement>) => persistPlayback(e.currentTarget, true) : undefined,
+    onRateChange: playbackPreferenceKey ? handleRateChange : undefined,
     onError: canFallBack
       ? fallBack
       : onMediaError
