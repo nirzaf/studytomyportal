@@ -270,3 +270,9 @@ The CI-configured build passed, as did all ten bundle budgets and 829 frontend t
 ## Markdown fence timing follow-up
 
 At integration revision `2af79479d`, all 35 Markdown tests passed in isolation with their existing assertions. The previously failing fence input took 28.11 ms in the median of seven best-of-five local samples. An experimental parser guard for inline formulas increased that measurement to 36.07 ms and was discarded. The earlier parallel failure reported 350.53 ms for the full input. The isolated result does not establish the cause of that delay. The API test suite was started with four workers against this revision for a separate parallel verification.
+
+## Current API and hosted-video regression checkpoint
+
+At `444613047`, the API run with four workers passed 10,761 tests, skipped 23 and failed three. The caption success fixture had used a dynamic page without caption metadata. The editor block catalog exceeded its existing 5,000-character limit. The caption fixtures now exercise hosted video, and the catalog instructions were shortened without removing block entries. All 47 focused caption-router and editor-content tests passed after these changes. The Markdown fence timing assertion failed again under parallel execution at 418.23 ms. Another full pass after the fixes remains open.
+
+Chromium on a disposable database verified the native hosted player could fetch a ready WebVTT track, filter the transcript and seek to its three-second cue in an eight-second video. Media and captions returned HTTP 206 and 200 respectively. The browser also confirmed that playing and pausing stored position and playback speed. Restoring both values together after a reload timed out, so browser acceptance for resume remains open.
