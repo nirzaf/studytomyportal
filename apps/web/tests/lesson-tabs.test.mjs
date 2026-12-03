@@ -33,3 +33,29 @@ test('lesson layout controls use the editor translations', async () => {
     expect(editor.toggle.insert_title).toBeString()
   }
 })
+
+test('revealing a heading identifies its panel at every nesting level', async () => {
+  const { lessonTabIndex, revealLessonTabs, REVEAL_LESSON_TAB } = await import(
+    '../components/Objects/Editor/Extensions/Tabs/lessonTabNavigation'
+  )
+  const dom = new Window()
+  try {
+    const root = dom.document.createElement('div')
+    root.innerHTML = '<div id="outer"><div class="lesson-tabs-content"><div data-node-view-content-react><div>First</div><div><div id="inner"><div class="lesson-tabs-content"><div data-node-view-content-react><div><details><summary>More</summary><h3>Experiment</h3></details></div><div>Second</div></div></div></div></div></div></div></div>'
+    const groups = [...root.querySelectorAll('[id]')]
+    const heading = root.querySelector('h3')
+    const visited = []
+    for (const group of groups) {
+      group.addEventListener(REVEAL_LESSON_TAB, (event) => {
+        visited.push([group.id, lessonTabIndex(group, event.target)])
+        event.preventDefault()
+      })
+    }
+    expect(revealLessonTabs(heading)).toBe(true)
+    expect(visited).toEqual([['inner', 0], ['outer', 1]])
+    expect(root.querySelector('details').open).toBe(true)
+    expect(revealLessonTabs(root)).toBe(false)
+  } finally {
+    await dom.happyDOM.close()
+  }
+})

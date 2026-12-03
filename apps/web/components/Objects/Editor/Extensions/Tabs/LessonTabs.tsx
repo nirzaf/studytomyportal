@@ -2,8 +2,9 @@
 
 import { Node, mergeAttributes } from '@tiptap/core'
 import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from '@tiptap/react'
-import { useId, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { lessonTabIndex, REVEAL_LESSON_TAB } from './lessonTabNavigation'
 import './lesson-tabs.css'
 
 const MAX_TABS = 8
@@ -28,11 +29,28 @@ function textAttribute(name: string, limit = 160, fallback = '') {
 function TabsView({ node, editor, extension, getPos }: NodeViewProps) {
   const { t } = useTranslation()
   const groupId = useId()
+  const groupRef = useRef<HTMLDivElement>(null)
   const [selected, select] = useState(0)
   const active = Math.min(selected, node.childCount - 1)
   const authoring = extension.options.authoring && editor.isEditable
   const titles: string[] = []
   node.forEach((child) => titles.push(readTitle(child.attrs.title)))
+
+  useLayoutEffect(() => {
+    const group = groupRef.current
+    if (!group || authoring) return
+
+    const reveal = (event: Event) => {
+      if (!(event.target instanceof HTMLElement)) return
+      const index = lessonTabIndex(group, event.target)
+      if (index < 0 || index >= node.childCount) return
+      select(index)
+      event.preventDefault()
+    }
+
+    group.addEventListener(REVEAL_LESSON_TAB, reveal)
+    return () => group.removeEventListener(REVEAL_LESSON_TAB, reveal)
+  }, [authoring, node.childCount])
 
   const addTab = () => {
     const pos = getPos()
@@ -45,7 +63,7 @@ function TabsView({ node, editor, extension, getPos }: NodeViewProps) {
     })
   }
 
-  return <NodeViewWrapper className="lesson-tabs my-4 border-y border-slate-200" data-active={authoring ? undefined : active}>
+  return <NodeViewWrapper ref={groupRef} className="lesson-tabs my-4 border-y border-slate-200" data-active={authoring ? undefined : active}>
     {authoring ? (
       <div contentEditable={false} className="flex justify-end py-2">
         <button type="button" className="rounded border px-3 py-1 text-sm disabled:opacity-50"
