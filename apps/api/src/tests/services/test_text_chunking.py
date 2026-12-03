@@ -27,8 +27,9 @@ def test_short_text_is_preserved_as_one_chunk():
     "🧑🏽‍💻" * 1000,
     "<|endoftext|> should be ordinary user content. " * 300,
 ], ids=["english", "multilingual", "unbroken", "emoji", "special-token-text"])
-def test_zero_overlap_preserves_every_character_and_token_budget(text):
-    chunks = split_text(text, 64, 0)
+@pytest.mark.parametrize("native_boundaries", [False, True])
+def test_zero_overlap_preserves_every_character_and_token_budget(text, native_boundaries):
+    chunks = split_text(text, 64, 0, native_boundaries=native_boundaries)
     assert "".join(chunks) == text
     assert all(chunk and len(_tokens(chunk)) <= 64 for chunk in chunks)
     assert all("\ufffd" not in chunk for chunk in chunks)
@@ -91,3 +92,30 @@ def test_chunk_prefers_complete_sentences_and_paragraphs():
 def test_invalid_budgets_are_rejected(size, overlap):
     with pytest.raises(ValueError):
         split_text("lesson", size, overlap)
+
+
+def test_native_overlap_prefers_a_complete_sentence():
+    text = " ".join(f"Point {index:03} explains one idea about learning in detail." for index in range(60))
+    chunks = split_text(text, 64, 30, native_boundaries=True)
+    assert len(chunks) > 2
+    assert all(chunk.startswith("Point ") for chunk in chunks)
+    _assert_complete_overlap(text, chunks, 64, 30)
+    assert any(not chunk.startswith("Point ") for chunk in split_text(text, 64, 30))
+
+
+def test_native_heading_carries_its_following_text_without_inventing_source_text():
+    body = " ".join(f"Point {index} needs a receipt and a reason." for index in range(2))
+    text = f"# Refunds\n## Partial refunds\n{body}\n## Full refunds\n### Cards\nShort section."
+    chunks = split_text(text, 32, 0, native_boundaries=True)
+    assert "".join(chunks) == text
+    assert all(len(_tokens(chunk)) <= 32 for chunk in chunks)
+    assert split_text(text, 32, 0)[0].rstrip().endswith("## Full refunds")
+    assert not any(chunk.rstrip().endswith(("## Full refunds", "### Cards")) for chunk in chunks)
+    assert any("## Full refunds\n### Cards\nShort section." in chunk for chunk in chunks)
+
+
+def test_native_sentence_boundary_does_not_treat_a_decimal_point_as_a_sentence_end():
+    text = "Fraction properties remain meaningful when the result is 3.14159 " + "without rounding " * 20
+    assert split_text(text, 12, 0)[0].endswith("3.")
+    for chunk in split_text(text, 12, 0, native_boundaries=True)[:-1]:
+        assert not chunk.endswith("3.")

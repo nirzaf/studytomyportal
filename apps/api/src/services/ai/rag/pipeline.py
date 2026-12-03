@@ -118,7 +118,7 @@ def _chunks(extraction: Extraction) -> list[tuple[str, int, object]]:
         (chunk, index, segment)
         for segment in extraction.segments
         # Postgres text cannot hold NUL bytes, and PDF extraction can produce them.
-        for index, chunk in enumerate(chunk_text(segment.text.replace("\x00", "")))
+        for index, chunk in enumerate(chunk_text(segment.text.replace("\x00", ""), native_boundaries=True))
     ]
 
 

@@ -1,6 +1,6 @@
 """Sentence-aware, token-bounded chunks without downloadable language models."""
 
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 import re
 
 import tiktoken
@@ -9,7 +9,13 @@ import tiktoken
 _SENTENCE_END = re.compile(r'''[.!?。！？]+["'”’»)\]]*\s*|\n+''')
 
 
-def split_text(text: str, chunk_size: int, chunk_overlap: int) -> list[str]:
+_NATIVE_SENTENCE_END = re.compile(r"""[.!?]+["'”’»)\]]*(?=\s|$)\s*|[。！？]+["'”’»)\]]*\s*|\n+""")
+_HEADING_LINE = re.compile(r"#{1,6}[ \t]+\S[^\r\n]*")
+
+
+def split_text(
+    text: str, chunk_size: int, chunk_overlap: int, *, native_boundaries: bool = False,
+) -> list[str]:
     """Keep source characters intact while preferring sentence/paragraph ends.
 
     Token offsets are calculated once for the full document. Each window is
@@ -27,7 +33,8 @@ def split_text(text: str, chunk_size: int, chunk_overlap: int) -> list[str]:
     if decoded != text:
         raise ValueError("Text must contain valid Unicode characters")
     offsets.append(len(text))
-    boundaries = [match.end() for match in _SENTENCE_END.finditer(text)]
+    boundary_pattern = _NATIVE_SENTENCE_END if native_boundaries else _SENTENCE_END
+    boundaries = [match.end() for match in boundary_pattern.finditer(text)]
 
     chunks: list[str] = []
     start = previous_end = 0
@@ -38,6 +45,14 @@ def split_text(text: str, chunk_size: int, chunk_overlap: int) -> list[str]:
         boundary_index = bisect_right(boundaries, end) - 1
         if end < len(text) and boundary_index >= 0 and boundaries[boundary_index] > previous_end:
             end = boundaries[boundary_index]
+            # Leave trailing Markdown headings with the next section when
+            # doing so still allows the window to advance.
+            while native_boundaries and boundary_index > 0 and boundaries[boundary_index - 1] > previous_end:
+                preceding = boundaries[boundary_index - 1]
+                if not _HEADING_LINE.fullmatch(text[preceding:end].strip()):
+                    break
+                boundary_index -= 1
+                end = preceding
 
         chunk_tokens = tokenizer.encode_ordinary(text[start:end])
         while len(chunk_tokens) > chunk_size:
@@ -67,6 +82,10 @@ def split_text(text: str, chunk_size: int, chunk_overlap: int) -> list[str]:
             next_start = end - len(suffix_bytes.decode("utf-8", errors="ignore"))
             while len(tokenizer.encode_ordinary(text[next_start:end])) > chunk_overlap:
                 next_start += 1
+            if native_boundaries:
+                boundary = bisect_left(boundaries, next_start)
+                if boundary < len(boundaries) and boundaries[boundary] < end:
+                    next_start = boundaries[boundary]
         start = next_start if next_start > start else end
         previous_end = end
 

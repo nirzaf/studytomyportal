@@ -29,9 +29,9 @@ BATCH_DELAY_SECONDS = 0.5
 MAX_RETRIES = 3
 
 
-def chunk_text(text: str) -> list[str]:
+def chunk_text(text: str, *, native_boundaries: bool = False) -> list[str]:
     """Split source text into bounded chunks for new embedding ingestions."""
-    return split_text(text, CHUNK_SIZE, CHUNK_OVERLAP)
+    return split_text(text, CHUNK_SIZE, CHUNK_OVERLAP, native_boundaries=native_boundaries)
 
 
 async def generate_embeddings(texts: list[str]) -> list[list[float]]:

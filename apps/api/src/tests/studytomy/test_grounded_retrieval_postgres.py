@@ -189,7 +189,8 @@ async def test_runtime_rag_excludes_legacy_and_incompatible_vectors(postgres_ses
             CourseEmbedding(org_id=org.id, course_id=target.id, course_name=target.name,
                             chunk_text=label, embedding=vector, embedding_space=signature)
             for target, label, vector, signature in (
-                (course, "Compatible text", far, space), (course, "Unknown legacy", near, None),
+                (course, "Compatible text", far, space), (course, "Compatible text", far, space),
+                (course, "Unknown legacy", near, None),
                 (course, "Different model", near, "f" * 64), (managed, "Managed draft", near, space),
             )
         ])

@@ -149,7 +149,7 @@ async def search_course_content(
     ).bindparams(bindparam("course_ids", expanding=True), *extra_binds)
 
     rows = (await db_session.execute(sql, {**params, **activity_params})).fetchall()
-    readable_rows = (await filter_readable_chunks(rows, scope, db_session))[:top_k]
+    readable_rows = _pick_chunks(await filter_readable_chunks(rows, scope, db_session), top_k)
 
     # Keep approximate ranking as the default. Exact recovery is deliberately
     # opt-in and bounded because it materializes the complete authorized course.
@@ -178,15 +178,39 @@ async def search_course_content(
         exact_rows = (await db_session.execute(exact_sql, {
             **params,
             **activity_params,
-            "limit": top_k,
             "candidate_limit": _EXACT_COURSE_CHUNK_LIMIT + 1,
             "exact_limit": _EXACT_COURSE_CHUNK_LIMIT,
         })).fetchall()
-        exact_readable = await filter_readable_chunks(exact_rows, scope, db_session)
+        exact_readable = _pick_chunks(await filter_readable_chunks(exact_rows, scope, db_session), top_k)
         if len(exact_readable) > len(readable_rows):
-            return exact_readable[:top_k]
+            return exact_readable
 
     return readable_rows
+
+
+def _pick_chunks(rows: list, top_k: int) -> list:
+    """Use each slot for distinct evidence, after activity authorization."""
+    distinct = []
+    seen = set()
+    for row in rows:
+        locator = json.loads(row.locator) if isinstance(row.locator, str) else row.locator
+        revision = getattr(row, "content_hash", None)
+        activity = (row.course_id, row.activity_id, revision)
+        identity = (
+            activity, row.source_type, row.block_uuid, row.chapter_name,
+            json.dumps(locator or None, sort_keys=True), row.chunk_text,
+        )
+        if identity not in seen:
+            seen.add(identity)
+            summary = (row.source_type == SourceType.ACTIVITY.value and row.activity_id is not None and not locator)
+            distinct.append((row, activity, summary))
+    while True:
+        selected = distinct[:top_k]
+        covered = {activity for _, activity, summary in selected if not summary and activity[2] is not None}
+        redundant = {row.id for row, activity, summary in selected if summary and activity in covered}
+        if not redundant:
+            return [row for row, _, _ in selected]
+        distinct = [candidate for candidate in distinct if candidate[0].id not in redundant]
 
 
 def source_from_row(row) -> Source:
