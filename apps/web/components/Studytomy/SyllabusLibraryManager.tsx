@@ -909,23 +909,35 @@ function PackageReviewQueue({ version, base, token, onUsePage, initiallyNeedsRev
     {review && <>
       <p role="status">{review.pages_needing_review} of {review.total_pages} pages need review · {review.unresolved_issues} unresolved issues</p>
       {!review.pages.length && <p>No pages match this filter.</p>}
-      {review.pages.map(page => <article key={page.page} className="space-y-2 border-t pt-3">
-        <h5 className="font-medium">PDF page {page.page}{page.printed_page ? ` · Printed page ${page.printed_page}` : ''}</h5>
-        {page.status && <StatusPill value={page.status} />}
-        {page.disposition_reason && <p className="break-words text-slate-600">{page.disposition_reason}</p>}
-        {!!page.issues.length && <ul className="list-disc space-y-1 ps-5">{page.issues.map(issue => (
-          <li key={issue.code}>
-            <strong>{issue.code.replace(/[-_]/g, ' ')}</strong> · {issue.status}
-            {issue.detail && <p className="break-words">{issue.detail}</p>}
-          </li>
-        ))}</ul>}
-        <p className="max-h-60 overflow-y-auto whitespace-pre-wrap break-words">{page.text || 'No readable text on this page.'}</p>
-        <SyllabusFigurePreview
-          endpoint={`${base}/syllabus-sources/${encodeURIComponent(version.version_uuid)}/figures/${encodeURIComponent(page.original_figure_id)}`}
-          token={token} label="Inspect original page" alt={`Original rendering of PDF page ${page.page}`} />
-        {onUsePage && ['native_text', 'ocr_text', 'reviewed_text'].includes(page.status ?? '') &&
-          <Button type="button" size="sm" variant="outline" onClick={() => onUsePage(page.page)}>Use this page as evidence</Button>}
-      </article>)}
+      {review.pages.map(page => {
+        const figureIds = page.figure_ids?.filter(id => id !== page.original_figure_id) ?? []
+        return <article key={page.page} className="space-y-2 border-t pt-3">
+          <h5 className="font-medium">PDF page {page.page}{page.printed_page ? ` · Printed page ${page.printed_page}` : ''}</h5>
+          {page.status && <StatusPill value={page.status} />}
+          {page.disposition_reason && <p className="break-words text-slate-600">{page.disposition_reason}</p>}
+          {!!page.issues.length && <ul className="list-disc space-y-1 ps-5">{page.issues.map(issue => (
+            <li key={issue.code}>
+              <strong>{issue.code.replace(/[-_]/g, ' ')}</strong> · {issue.status}
+              {issue.detail && <p className="break-words">{issue.detail}</p>}
+            </li>
+          ))}</ul>}
+          <p className="max-h-60 overflow-y-auto whitespace-pre-wrap break-words">{page.text || 'No readable text on this page.'}</p>
+          <SyllabusFigurePreview
+            endpoint={`${base}/syllabus-sources/${encodeURIComponent(version.version_uuid)}/figures/${encodeURIComponent(page.original_figure_id)}`}
+            token={token} label="Inspect original page" alt={`Original rendering of PDF page ${page.page}`} />
+          {figureIds.length > 0 && <details className="rounded-md border px-3 py-2">
+            <summary className="cursor-pointer font-medium">
+              {figureIds.length === 1 ? '1 retained figure' : `${figureIds.length} retained figures`}
+            </summary>
+            {figureIds.map((id, index) => <SyllabusFigurePreview key={id}
+              endpoint={`${base}/syllabus-sources/${encodeURIComponent(version.version_uuid)}/figures/${encodeURIComponent(id)}`}
+              token={token} label={`Inspect figure ${index + 1}`}
+              alt={`Figure ${index + 1} from PDF page ${page.page}`} />)}
+          </details>}
+          {onUsePage && ['native_text', 'ocr_text', 'reviewed_text'].includes(page.status ?? '') &&
+            <Button type="button" size="sm" variant="outline" onClick={() => onUsePage(page.page)}>Use this page as evidence</Button>}
+        </article>
+      })}
       {(offset > 0 || review.next_offset !== null) && <div className="flex flex-wrap gap-2">
         <Button type="button" size="sm" variant="outline" disabled={offset === 0}
           onClick={() => openPage(Math.max(0, offset - pageSize))}>Previous pages</Button>
