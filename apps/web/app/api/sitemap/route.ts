@@ -5,9 +5,8 @@ import { getOrgPodcasts } from '@services/podcasts/podcasts'
 import { getCommunities } from '@services/communities/communities'
 import { NextRequest, NextResponse } from 'next/server'
 
-// Every fetch below is anonymous, so the output is public and the same for
-// every visitor of a host. Caching it keeps crawlers (and anyone looping on
-// ?type=activities, one API call per course) off the API.
+// Anonymous sitemaps share a cache per host. The activity sitemap opts out
+// because chapter locks and release windows can change independently.
 const SITEMAP_HEADERS = {
   'Content-Type': 'application/xml',
   'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
@@ -78,21 +77,19 @@ export async function GET(request: NextRequest) {
             null,
             { slim: true }
           )
-          if (meta?.chapters) {
-            for (const chapter of meta.chapters) {
-              if (chapter.activities) {
-                for (const activity of chapter.activities) {
-                  const activityId = (activity.activity_uuid || '').replace('activity_', '')
-                  if (activityId) {
-                    sitemapUrls.push({
-                      loc: `${baseUrl}course/${course.course_uuid.replace('course_', '')}/activity/${activityId}`,
-                      priority: 0.6,
-                      changefreq: 'weekly',
-                      lastmod: activity.update_date,
-                    })
-                  }
-                }
-              }
+          if (meta?.public !== true || meta.published !== true) continue
+          for (const chapter of meta.chapters ?? []) {
+            if (chapter.is_locked !== false) continue
+            for (const activity of chapter.activities ?? []) {
+              if (activity.published !== true || activity.is_locked !== false) continue
+              const activityId = (activity.activity_uuid || '').replace('activity_', '')
+              if (!activityId) continue
+              sitemapUrls.push({
+                loc: `${baseUrl}course/${course.course_uuid.replace('course_', '')}/activity/${activityId}`,
+                priority: 0.6,
+                changefreq: 'weekly',
+                lastmod: activity.update_date,
+              })
             }
           }
         } catch {
@@ -144,7 +141,9 @@ export async function GET(request: NextRequest) {
 
   const sitemap = generateSitemap(sitemapUrls)
   return new NextResponse(sitemap, {
-    headers: SITEMAP_HEADERS,
+    headers: sitemapType === 'activities'
+      ? { ...SITEMAP_HEADERS, 'Cache-Control': 'no-store' }
+      : SITEMAP_HEADERS,
   })
 }
 
