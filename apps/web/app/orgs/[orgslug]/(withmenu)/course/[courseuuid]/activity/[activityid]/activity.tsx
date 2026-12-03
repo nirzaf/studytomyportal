@@ -676,7 +676,7 @@ function ActivityClient(props: ActivityClientProps) {
             flush unsaved task answers before grading (avoids silent 0%). */}
         <AssignmentDirtyTasksProvider>
         <Suspense fallback={<LoadingFallback />}>
-          <AIChatBotProvider>
+          <AIChatBotProvider key={activity.activity_uuid}>
             <Suspense fallback={null}>
               <AISidePanelContentWrapper>
             {isFocusMode ? (

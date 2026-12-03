@@ -1,13 +1,29 @@
 'use client'
-import { AIMessage } from '@components/Objects/Activities/AI/AIActivityAsk'
-import React, { createContext, useContext, useReducer } from 'react'
+import type { AIMessage } from '@components/Objects/Activities/AI/AIActivityAsk'
+import React, { createContext, useContext, useEffect, useReducer, useRef } from 'react'
+import {
+  sendActivityAIChatMessageStream,
+  startActivityAIChatSessionStream,
+  type StreamCallbacks,
+} from '@services/ai/ai'
+
+type ActivityRequest = {
+  controller: AbortController
+  question: string
+  answer: string
+  sessionId?: string
+  complete: boolean
+}
+const ActivityRequestContext = createContext<React.RefObject<ActivityRequest | null> | null>(null)
+
 export const AIChatBotContext = createContext(null) as any
-export const AIChatBotDispatchContext = createContext(null) as any
+type ChatAction = { type: string; payload?: unknown }
+export const AIChatBotDispatchContext = createContext<React.Dispatch<ChatAction> | null>(null)
 
 export type AIChatBotStateTypes = {
   messages: AIMessage[]
   isModalOpen: boolean
-  aichat_uuid: string
+  aichat_uuid: string | null
   isWaitingForResponse: boolean
   chatInputValue: string
   error: AIError
@@ -42,10 +58,19 @@ function AIChatBotProvider({ children }: { children: React.ReactNode }) {
     isFullscreen: false,
     isSidePanelOpen: false,
   })
+  const requestRef = useRef<ActivityRequest | null>(null)
+  useEffect(() => () => {
+    const request = requestRef.current
+    requestRef.current = null
+    request?.controller.abort()
+  }, [])
+
   return (
     <AIChatBotContext.Provider value={aiChatBotState}>
       <AIChatBotDispatchContext.Provider value={dispatchAIChatBot}>
-        {children}
+        <ActivityRequestContext.Provider value={requestRef}>
+          {children}
+        </ActivityRequestContext.Provider>
       </AIChatBotDispatchContext.Provider>
     </AIChatBotContext.Provider>
   )
@@ -61,8 +86,109 @@ export function useAIChatBotDispatch() {
   return useContext(AIChatBotDispatchContext)
 }
 
+export function useActivityChat(activityUuid: string, accessToken?: string) {
+  const state = useAIChatBot() as AIChatBotStateTypes
+  const dispatch = useAIChatBotDispatch()
+  const requestRef = useContext(ActivityRequestContext)
+
+  function stopMessage() {
+    const request = requestRef?.current
+    if (!request || !dispatch) return
+    requestRef.current = null
+    request.controller.abort()
+    if (!request.complete) {
+      dispatch({ type: 'finishActivityTurn', payload: request })
+    }
+    dispatch({ type: 'setIsNotLoadingFollowUps' })
+  }
+
+  async function sendMessage(message: string) {
+    const question = message.trim()
+    if (!question || !accessToken || !dispatch || !requestRef || (requestRef.current && !requestRef.current.complete)) return
+    requestRef.current?.controller.abort()
+
+    const request: ActivityRequest = {
+      controller: new AbortController(), question, answer: '', complete: false,
+    }
+    requestRef.current = request
+    const isCurrent = () => requestRef.current === request
+    dispatch({ type: 'beginActivityTurn', payload: question })
+
+    const callbacks: StreamCallbacks = {
+      onStart: ({ aichat_uuid }) => {
+        if (isCurrent()) request.sessionId = aichat_uuid
+      },
+      onChunk: (chunk) => {
+        if (!isCurrent() || request.complete) return
+        request.answer += chunk
+        dispatch({ type: 'appendStreamingContent', payload: chunk })
+      },
+      onComplete: ({ aichat_uuid }) => {
+        if (!isCurrent() || request.complete) return
+        request.complete = true
+        request.sessionId = aichat_uuid
+        dispatch({ type: 'finishActivityTurn', payload: request })
+        if (request.answer) dispatch({ type: 'setIsLoadingFollowUps' })
+      },
+      onFollowUps: ({ follow_up_suggestions }) => {
+        if (isCurrent() && request.complete) {
+          dispatch({ type: 'setFollowUpSuggestions', payload: follow_up_suggestions || [] })
+        }
+      },
+      onError: (error_message) => {
+        if (!isCurrent() || request.complete) return
+        request.complete = true
+        dispatch({ type: 'finishActivityTurn', payload: { question, answer: '' } })
+        dispatch({ type: 'setError', payload: { isError: true, status: 500, error_message } })
+      },
+    }
+
+    try {
+      const { signal } = request.controller
+      if (state.aichat_uuid) {
+        await sendActivityAIChatMessageStream(question, state.aichat_uuid, activityUuid, accessToken, callbacks, signal)
+      } else {
+        await startActivityAIChatSessionStream(question, activityUuid, accessToken, callbacks, signal)
+      }
+    } finally {
+      if (isCurrent()) {
+        requestRef.current = null
+        dispatch({ type: 'setIsNotLoadingFollowUps' })
+      }
+    }
+  }
+
+  return { sendMessage, stopMessage }
+}
+
 function aiChatBotReducer(state: any, action: any) {
   switch (action.type) {
+    case 'beginActivityTurn':
+      return {
+        ...state,
+        messages: [...state.messages, { sender: 'user', message: action.payload, type: 'user' }],
+        error: { isError: false, status: 0, error_message: '' },
+        isWaitingForResponse: true,
+        isStreaming: true,
+        streamingContent: '',
+        chatInputValue: '',
+        followUpSuggestions: [],
+        isLoadingFollowUps: false,
+      }
+    case 'finishActivityTurn': {
+      const { question, answer, sessionId } = action.payload
+      return {
+        ...state,
+        messages: answer
+          ? [...state.messages, { sender: 'ai', message: answer, type: 'ai' }]
+          : state.messages.slice(0, -1),
+        aichat_uuid: answer && sessionId ? sessionId : state.aichat_uuid,
+        chatInputValue: answer ? state.chatInputValue : question,
+        isWaitingForResponse: false,
+        isStreaming: false,
+        streamingContent: '',
+      }
+    }
     case 'setMessages':
       return { ...state, messages: action.payload }
     case 'addMessage':
