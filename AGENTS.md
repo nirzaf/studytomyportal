@@ -2,6 +2,8 @@
 
 Documentation navigation: [task-oriented index](docs/studytomy/README.md). Read the relevant source and scoped guidance rather than every historical document.
 
+- **Frontend design system**: Follow [DESIGN.md](DESIGN.md) for the current visual language and component conventions. Keep it grounded in the shipped tokens and update it when an approved system change is made.
+
 - **Brand spelling**: Always write **Studytomy** for the brand and **Studytomy Portal** for the product. Use this capitalization in interfaces, documentation, messages, component names, and new filenames. Preserve established technical identifiers such as lowercase routes and uppercase environment variables where compatibility requires them.
 
 - **Scope**: Place this file at the root of the new Studytomy modernization fork based on LearnHouse Community Edition. It is not an instruction to rewrite or modify the legacy `nirzaf/studytomy-react` repository.

@@ -1,7 +1,7 @@
 'use client'
 import CreateCourseModal from '@components/Objects/Modals/Course/Create/CreateCourse'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
-import React, { useState, useMemo, useEffect } from 'react'
+import React, { useState, useMemo, useEffect, useId } from 'react'
 import { useSearchParams } from 'next/navigation'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
 import TypeOfContentTitle from '@components/Objects/StyledElements/Titles/TypeOfContentTitle'
@@ -31,6 +31,9 @@ interface CourseProps {
 function Courses(props: CourseProps) {
   const { t } = useTranslation()
   const orgslug = props.orgslug
+  const searchId = useId()
+  const usergroupId = useId()
+  const usergroupInfoId = useId()
   const searchParams = useSearchParams()
   const isCreatingCourse = searchParams.get('new') ? true : false
   const [newCourseModal, setNewCourseModal] = React.useState(isCreatingCourse)
@@ -230,57 +233,81 @@ function Courses(props: CourseProps) {
 
           {/* Search and Usergroup Filter */}
           {allCourses.length > 0 && (
-            <div className="flex items-center gap-3 mb-4 flex-wrap">
-              <div className="relative w-full sm:w-80">
-                <Search className="absolute start-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  aria-label={t('courses.search_courses')}
-                  placeholder={t('courses.search_courses')}
-                  className="w-full ps-10 pe-10 py-2.5 bg-white nice-shadow rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 border-0"
-                />
-                {searchQuery && (
-                  <button
-                    onClick={() => setSearchQuery('')}
-                    className="absolute end-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                )}
+            <div className="flex items-end gap-3 mb-4 flex-wrap">
+              <div className="w-full space-y-1 sm:w-80">
+                <label htmlFor={searchId} className="block text-sm font-medium text-foreground">
+                  {t('courses.search_label')}
+                </label>
+                <div className="relative">
+                  <Search aria-hidden="true" className="absolute start-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                  <input
+                    id={searchId}
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={t('courses.search_courses')}
+                    className="min-h-11 w-full rounded-lg border-0 bg-background py-2.5 ps-10 pe-12 text-base nice-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:text-sm"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      aria-label={t('courses.clear_search')}
+                      onClick={() => setSearchQuery('')}
+                      className="absolute end-1 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <X aria-hidden="true" className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* Usergroup Filter */}
               {usergroupsAvailable && usergroups.length > 0 && (
-                <div className="relative flex items-center gap-1.5">
-                  <div className="relative">
-                    <Users className="absolute start-2.5 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4 pointer-events-none" />
-                    <select
-                      value={selectedUsergroupId}
-                      onChange={(e) => handleUsergroupChange(e.target.value)}
-                      className="ps-8 pe-8 py-2.5 bg-white nice-shadow rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 border-0 appearance-none cursor-pointer min-w-[160px]"
-                    >
-                      <option value="">{t('courses.usergroup_filter.all_courses')}</option>
-                      {usergroups.map((ug: any) => (
-                        <option key={ug.id} value={String(ug.id)}>
-                          {ug.name}
-                        </option>
-                      ))}
-                    </select>
+                <div className="relative flex items-end gap-2">
+                  <div className="space-y-1">
+                    <label htmlFor={usergroupId} className="block text-sm font-medium text-foreground">
+                      {t('courses.usergroup_filter.filter_by_group')}
+                    </label>
+                    <div className="relative">
+                      <Users aria-hidden="true" className="absolute start-2.5 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4 pointer-events-none" />
+                      <select
+                        id={usergroupId}
+                        value={selectedUsergroupId}
+                        onChange={(e) => handleUsergroupChange(e.target.value)}
+                        className="min-h-11 min-w-[160px] cursor-pointer appearance-none rounded-lg border-0 bg-background py-2.5 ps-8 pe-8 text-base nice-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:text-sm"
+                      >
+                        <option value="">{t('courses.usergroup_filter.all_courses')}</option>
+                        {usergroups.map((ug: any) => (
+                          <option key={ug.id} value={String(ug.id)}>
+                            {ug.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
                   <button
-                    onClick={() => setShowUsergroupInfo(!showUsergroupInfo)}
-                    className="p-1.5 text-gray-400 hover:text-gray-600 transition-colors rounded-md hover:bg-gray-100"
+                    type="button"
+                    aria-label={t('courses.usergroup_filter.info_title')}
+                    aria-expanded={showUsergroupInfo}
+                    aria-controls={usergroupInfoId}
+                    aria-describedby={showUsergroupInfo ? usergroupInfoId : undefined}
+                    onClick={() => setShowUsergroupInfo((open) => !open)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Escape' && showUsergroupInfo) setShowUsergroupInfo(false)
+                    }}
+                    className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <Info className="w-3.5 h-3.5" />
+                    <Info aria-hidden="true" className="w-4 h-4" />
                   </button>
-                  {showUsergroupInfo && (
-                    <div className="absolute top-full start-0 mt-2 z-50 w-72 bg-white nice-shadow rounded-lg p-3 border border-gray-100">
-                      <p className="text-xs font-semibold text-gray-700 mb-1">{t('courses.usergroup_filter.info_title')}</p>
-                      <p className="text-xs text-gray-500 leading-relaxed">{t('courses.usergroup_filter.info_description')}</p>
-                    </div>
-                  )}
+                  <div
+                    id={usergroupInfoId}
+                    role="tooltip"
+                    hidden={!showUsergroupInfo}
+                    className="absolute top-full start-0 z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-background p-3 nice-shadow"
+                  >
+                    <p className="mb-1 text-xs font-semibold text-foreground">{t('courses.usergroup_filter.info_title')}</p>
+                    <p className="text-xs leading-relaxed text-muted-foreground">{t('courses.usergroup_filter.info_description')}</p>
+                  </div>
                 </div>
               )}
             </div>
@@ -319,11 +346,11 @@ function Courses(props: CourseProps) {
                     <LogIn className="w-8 h-8 text-gray-300" strokeWidth={1.5} />
                   )}
                 </div>
-                <h1 className="text-xl font-bold text-gray-600 mb-2">
+                <h2 className="text-xl font-bold text-gray-600 mb-2">
                   {isAuthenticated
                     ? t('courses.no_courses')
                     : t('courses.sign_in_to_see_courses', 'Log in to see your courses')}
-                </h1>
+                </h2>
                 <p className="text-md text-gray-400 mb-6 text-center max-w-xs">
                   {!isAuthenticated ? (
                     t(
