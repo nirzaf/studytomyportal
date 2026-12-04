@@ -50,7 +50,7 @@ function OrgNotFound() {
                 value={orgSlug}
                 onChange={(e) => setOrgSlug(e.target.value)}
                 placeholder={t('errors.org_not_found.placeholder')}
-                className="flex-1 bg-transparent outline-none text-gray-900 placeholder-gray-400"
+                className="min-w-0 flex-1 bg-transparent outline-none text-gray-900 placeholder-gray-400"
                 autoFocus
               />
               <span className="text-gray-400 text-sm">.{stripPort(getLEARNHOUSE_DOMAIN_VAL())}</span>
