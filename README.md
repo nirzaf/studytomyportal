@@ -4,7 +4,7 @@ Documentation navigation: [task-oriented index](docs/studytomy/README.md). Read 
 
 **AI-assisted learning, trusted tutoring, and measurable progress.**
 
-Studytomy Portal is an educator-led learning platform under active development, combining structured courses, tutoring, context-aware AI assistance, assessments, interactive learning, and evidence-based progress tracking. The intended learner offering is the Sri Lankan National School Syllabus (National Institute of Education / Ministry of Education, Grades 6–13, English instruction) for students and their parents/guardians; see the [Sri Lankan decision baseline](docs/studytomy/SRI-LANKA-DECISION-BASELINE.md). That scope is an engineering alignment only: the programme, market and cohort decisions behind it (`D-01`, `D-02`) remain unapproved.
+Studytomy Portal is an educator-led learning platform under active development, combining structured courses, tutoring, context-aware AI assistance, assessments, interactive learning, and evidence-based progress tracking. The intended learner offering is the Sri Lankan National School Syllabus (National Institute of Education / Ministry of Education, Grades 6–13, English instruction) for students and their parents/guardians. The initial subject scope is English, Maths and Science only; exact grades, official subject mappings, syllabus editions and cohorts remain open. See the [Sri Lankan decision baseline](docs/studytomy/SRI-LANKA-DECISION-BASELINE.md). The programme and market decisions (`D-01`, `D-02`) still require formal approval.
 
 **Studytomy Portal is a public open-source project published under the [GNU Affero General Public License v3.0](LICENSE).** The application is in local development. For setup, contributions, and private vulnerability reports, see [LOCAL-ONLY.md](LOCAL-ONLY.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [SECURITY.md](SECURITY.md).
 
@@ -852,7 +852,7 @@ Prioritize one reviewed PDF-backed topic through authoring, learner check, cited
 |---|---|---|
 | **0 — Foundation** | Pinned upstream fork, development/staging environments, PostgreSQL, roles, storage, AI configuration. | One authenticated course, lesson, assignment and feedback workflow is demonstrated. |
 | **1 — Branding and migration** | Studytomy design, public website integration, approved operational record mapping. | Public journeys work and staged data reconciliation passes. |
-| **2 — Learning pilot** | One approved National School Syllabus cohort/unit (subject to the open `D-02` pilot-slice decision), lesson-level AI, quizzes, supported grading and progress. | Educators sign off correctness, permissions, and representative learner workflows. |
+| **2 — Learning pilot** | One approved National School Syllabus cohort/unit within English, Maths or Science (subject to the remaining `D-02` grade, edition and cohort decisions), lesson-level AI, quizzes, supported grading and progress. | Educators sign off correctness, permissions, and representative learner workflows. |
 | **3 — Learning intelligence** | Diagnostics, versioned skill evidence, learning plans, guardian visibility and exam preparation. | Evaluators pass reference cases; educators can inspect evidence and override outcomes. |
 | **4 — Interactive science** | First validated lab experiment, measurements, saved evidence and scoring. | Subject-matter expert signs off scientific tests and student interaction acceptance. |
 | **5 — Business enhancement** | Approved marketing agent, regional demand research and selected operational integrations. | Research cites sources; campaign actions require documented human approval. |
@@ -862,7 +862,7 @@ Phases are proposed, not committed dates or completed implementation milestones.
 ## Decisions still required
 
 - Which launch model: human-tutor-supported, self-service AI, or both?
-- First pilot slice within the National School Syllabus: grades, subjects, syllabus edition and cohort size. `D-01`/`D-02` are unapproved, and the Grade 12 A/L Physics laboratory pilot does not settle this choice.
+- First pilot slice within the National School Syllabus: exact grades, official subject mappings, syllabus edition and cohort size. The initial subject set is English, Maths and Science; the remaining `D-02` details and `D-01` programme decision are open. The Grade 12 A/L Physics laboratory pilot does not expand the initial subject set.
 - Which legacy tutoring workflows must migrate before launch?
 - Public site: separate static frontend initially or consolidated Next.js routes?
 - Exact AI provider, allowed student data, age safeguards, cost controls, and permitted AI autonomy?

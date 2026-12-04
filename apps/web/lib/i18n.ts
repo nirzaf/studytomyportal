@@ -2,7 +2,9 @@
 
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import en from '../locales/en.json';
+// Public English strings are generated from reachable learner routes. The
+// server keeps the full dictionary; dashboard/editor strings load on demand.
+import enCore from '../locales/generated/en.core.json';
 import { loadDateLocale } from './format';
 
 const LOCALE_LOADERS: Record<string, () => Promise<{ default: any }>> = {
@@ -29,10 +31,50 @@ const LOCALE_LOADERS: Record<string, () => Promise<{ default: any }>> = {
   sk: () => import('../locales/sk.json'),
 };
 
+const enStrings: Record<string, unknown> =
+  typeof window === 'undefined' ? require('../locales/en.json') : enCore
+
 // Only bundle English; lazy-load all other locales on demand
 const resources = {
-  en: { common: en },
+  en: { common: enStrings },
 };
+
+type AdminStringsPromise = Promise<void> & { status?: 'fulfilled'; value?: undefined }
+
+function fulfilledAdminStringsPromise(): AdminStringsPromise {
+  const promise = Promise.resolve() as AdminStringsPromise
+  promise.status = 'fulfilled'
+  promise.value = undefined
+  return promise
+}
+
+let adminStringsPromise: AdminStringsPromise | null =
+  typeof window === 'undefined' ? fulfilledAdminStringsPromise() : null
+let adminStringsLoaded = typeof window === 'undefined'
+
+/** Load the English dashboard/editor strings before rendering those routes. */
+export function loadAdminStrings(): Promise<void> {
+  if (adminStringsPromise) return adminStringsPromise
+
+  const pending: AdminStringsPromise = import('../locales/generated/en.admin.json')
+    .then((module) => {
+      i18n.addResourceBundle('en', 'common', module.default as Record<string, unknown>, true, true)
+      adminStringsLoaded = true
+      pending.status = 'fulfilled'
+      pending.value = undefined
+    })
+    .catch((error) => {
+      console.warn('Failed to load admin strings', error)
+      adminStringsPromise = null
+    })
+
+  adminStringsPromise = pending
+  return pending
+}
+
+export function adminStringsReady(): boolean {
+  return adminStringsLoaded
+}
 
 async function loadLocale(lng: string) {
   const code = lng.split('-')[0]
@@ -58,8 +100,13 @@ i18n
     interpolation: {
       escapeValue: false, // react already safes from xss
     },
+    parseMissingKeyHandler: (key: string, defaultValue?: unknown) => {
+      if (!adminStringsLoaded) void loadAdminStrings()
+      return (defaultValue ?? key) as string
+    },
     react: {
       useSuspense: false,
+      bindI18nStore: 'added',
     }
   });
 

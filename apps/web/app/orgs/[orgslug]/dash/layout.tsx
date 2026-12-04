@@ -2,6 +2,7 @@ import { Metadata } from 'next'
 import React from 'react'
 import ClientAdminLayout from './ClientAdminLayout'
 import DashboardStrings from '@components/Dashboard/DashboardStrings'
+import AdminStrings from '@components/Contexts/AdminStrings'
 
 export const metadata: Metadata = {
   title: 'Dashboard',
@@ -20,12 +21,14 @@ async function DashboardLayout(
   } = props;
 
   return (
-    <DashboardStrings>
-      <ClientAdminLayout
-        params={params}>
-        {children}
-      </ClientAdminLayout>
-    </DashboardStrings>
+    <AdminStrings>
+      <DashboardStrings>
+        <ClientAdminLayout
+          params={params}>
+          {children}
+        </ClientAdminLayout>
+      </DashboardStrings>
+    </AdminStrings>
   )
 }
 

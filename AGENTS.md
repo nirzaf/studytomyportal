@@ -14,7 +14,7 @@ Documentation navigation: [task-oriented index](docs/studytomy/README.md). Read 
 
 Build Studytomy Portal (`lms.studytomy.com`, [`nirzaf/studytomyportal`](https://github.com/nirzaf/studytomyportal)), an educator-led, AI-assisted learning management system, by adopting and selectively extending the [LearnHouse](https://github.com/learnhouse/learnhouse) open-source Community Edition.
 
-The objective is to deliver a secure, maintainable Sri Lankan National School Syllabus learning experience (National Institute of Education / Ministry of Education, Grades 6–13, English instruction, for students and parents) on `lms.studytomy.com` while keeping the existing public website (`studytomy.com` / `www.studytomy.com`, [`nirzaf/studytomy-react`](https://github.com/nirzaf/studytomy-react)) as a completely separate, unchanged application. Reuse existing upstream features first; write custom code only for verified gaps.
+The objective is to deliver a secure, maintainable Sri Lankan National School Syllabus learning experience (National Institute of Education / Ministry of Education, Grades 6–13, English instruction, for students and parents) on `lms.studytomy.com` while keeping the existing public website (`studytomy.com` / `www.studytomy.com`, [`nirzaf/studytomy-react`](https://github.com/nirzaf/studytomy-react)) as a completely separate, unchanged application. The initial learner subject scope is **English, Maths and Science only**. This does not approve exact grades, grade-level subject mappings, syllabus editions or cohorts. Reuse existing upstream features first; write custom code only for verified gaps.
 
 Success is demonstrated through complete, authorized user journeys—not features inferred from filenames, marketing pages, or a roadmap:
 
