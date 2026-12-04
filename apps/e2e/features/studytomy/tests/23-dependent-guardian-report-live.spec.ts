@@ -102,6 +102,7 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
   const contexts: BrowserContext[] = []
   const scope = `${api.origin}${api.pathname.replace(/\/$/, '')}/studytomy`
   const family = `${scope}/orgs/${data.orgUuid}`
+  const guardianPathsUrl = `${family}/my-guardian-study-paths?offset=0&limit=20`
   const adaptive = `${scope}/adaptive/orgs/${data.orgUuid}`
   const start = new Date().toISOString()
   const observation = 'Independent responses: 1 correct, 1 incorrect'
@@ -301,6 +302,12 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
     })
     expect(unpublished.status()).toBe(200)
     expect(await unpublished.text()).not.toContain(nextStep)
+    const unpublishedGuardianPaths = await guardian.request.get(guardianPathsUrl, {
+      headers: await authorization(guardian), maxRedirects: 0,
+    })
+    expect(unpublishedGuardianPaths.status()).toBe(200)
+    expect(unpublishedGuardianPaths.headers()['cache-control']).toBe('private, no-store')
+    expect(await unpublishedGuardianPaths.json()).toEqual({ items: [], next_offset: null })
     const published = reporterPage.waitForResponse(response =>
       response.url() === `${adaptive}/staff/reports/${report.uuid}/publish` && response.request().method() === 'POST')
     await panel.getByRole('button', { name: 'Publish to selected recipients (1)' }).click()
@@ -309,6 +316,48 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
     const receipt = await release.json()
     expect(receipt).toMatchObject({ status: 'published', recipient_count: 1 })
     await expect(panel.getByText('Awaiting learner acknowledgement', { exact: true })).toHaveCount(2)
+
+    const guardianPathsResponse = await guardian.request.get(guardianPathsUrl, {
+      headers: await authorization(guardian), maxRedirects: 0,
+    })
+    expect(guardianPathsResponse.status()).toBe(200)
+    expect(guardianPathsResponse.headers()['cache-control']).toBe('private, no-store')
+    const guardianPaths = await guardianPathsResponse.json()
+    expect(guardianPaths).toMatchObject({
+      items: [{
+        report_uuid: report.uuid,
+        report_version: receipt.version,
+        learner_first_name: expect.any(String),
+        course_title: data.courseName,
+        steps: [
+          { concept_title: expect.any(String), action: prerequisiteStep },
+          { concept_title: expect.any(String), action: nextStep },
+        ],
+        email_status: 'not_available',
+        can_request_email: false,
+      }],
+      next_offset: null,
+    })
+    const guardianStudyPath = guardianPaths.items[0]
+    expect(Object.keys(guardianStudyPath).sort()).toEqual([
+      'can_request_email', 'course_title', 'email_status', 'learner_first_name',
+      'period_from', 'period_to', 'report_uuid', 'report_version', 'steps',
+    ])
+    expect(Object.keys(guardianStudyPath.steps[0]).sort()).toEqual(['action', 'concept_title'])
+    const serializedGuardianStudyPath = JSON.stringify(guardianStudyPath)
+    for (const privateValue of [
+      observation, commentary, data.learnerUuid, data.practiceLesson, data.prerequisiteLesson,
+    ]) {
+      expect(serializedGuardianStudyPath).not.toContain(privateValue)
+    }
+
+    await guardianPage.goto('/account/family')
+    await expect(guardianPage.getByRole('heading', { name: /Study steps for/ })).toBeVisible()
+    await expect(guardianPage.getByText(data.courseName, { exact: true })).toBeVisible()
+    await expect(guardianPage.getByText(prerequisiteStep, { exact: true })).toBeVisible()
+    await expect(guardianPage.getByText(nextStep, { exact: true })).toBeVisible()
+    await expect(guardianPage.getByRole('button', { name: 'Email me a sign-in link' })).toHaveCount(0)
+
     const actionPath = `${adaptive}/me/study-sequence/actions/${data.conceptUuid}/completion`
     const actionCommand = {
       course_uuid: data.courseUuid, course_release_uuid: data.releaseUuid,
@@ -470,6 +519,17 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
     )
     expect(access.status()).toBe(200)
     expect(await access.json()).toMatchObject({ status: 'revoked' })
+    const revokedGuardianPaths = await guardian.request.get(guardianPathsUrl, {
+      headers: await authorization(guardian), maxRedirects: 0,
+    })
+    expect(revokedGuardianPaths.status()).toBe(200)
+    expect(revokedGuardianPaths.headers()['cache-control']).toBe('private, no-store')
+    expect(await revokedGuardianPaths.json()).toEqual({ items: [], next_offset: null })
+    await guardianPage.goto('/account/family')
+    await expect(guardianPage.getByText('Family study steps appear here', { exact: false })).toBeVisible()
+    await expect(guardianPage.getByText(nextStep, { exact: true })).toHaveCount(0)
+    await expect(guardianPage.getByText(prerequisiteStep, { exact: true })).toHaveCount(0)
+    await expect(guardianPage.getByRole('button', { name: 'Email me a sign-in link' })).toHaveCount(0)
     await guardianPage.clock.fastForward(30_000)
     await expect(guardianPage.getByText('This report is unavailable.')).toBeVisible()
     await expect(guardianPage.getByText(observation)).toHaveCount(0)
