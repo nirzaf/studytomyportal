@@ -20,8 +20,13 @@ _PREVIOUS_TEMPLATES = (
 
 
 def upgrade() -> None:
+    existing_checks = {
+        constraint["name"]
+        for constraint in sa.inspect(op.get_bind()).get_check_constraints("st_outbox_record")
+    }
     with op.batch_alter_table("st_outbox_record") as batch:
-        batch.drop_constraint("ck_st_outbox_template", type_="check")
+        if "ck_st_outbox_template" in existing_checks:
+            batch.drop_constraint("ck_st_outbox_template", type_="check")
         batch.create_check_constraint(
             "ck_st_outbox_template", f"template_key IN ({_TEMPLATES})"
         )

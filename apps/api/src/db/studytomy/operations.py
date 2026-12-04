@@ -164,6 +164,11 @@ class StudyOutboxRecord(SQLModel, table=True):
         UniqueConstraint(
             "provider_idempotency_key", name="uq_st_outbox_provider_idempotency"
         ),
+        CheckConstraint(
+            "template_key IN ('required_notice_v1', 'receipt_v1', 'progress_report_v1', "
+            "'guardian_welcome_v1', 'optional_reminder_v1', 'marketing_v1')",
+            name="ck_st_outbox_template",
+        ),
     )
 
     id: Optional[int] = Field(default=None, primary_key=True)

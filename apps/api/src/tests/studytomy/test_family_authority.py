@@ -692,14 +692,14 @@ class TestRelationshipAuthority:
 
         affected_notice = StudyOutboxRecord(
             org_id=org.id, recipient_user_id=regular_user.id,
-            purpose="progress_report", template_key="progress_report_available",
+            purpose="progress_report", template_key="progress_report_v1",
             resource_kind="progress_report", resource_uuid="report_fixture",
             authority_reference_uuid=pending.relationship_uuid,
             dedupe_hash="a" * 64, request_hash="b" * 64,
         )
         unrelated_notice = StudyOutboxRecord(
             org_id=org.id, recipient_user_id=other_guardian.id,
-            purpose="progress_report", template_key="progress_report_available",
+            purpose="progress_report", template_key="progress_report_v1",
             resource_kind="progress_report", resource_uuid="report_fixture",
             authority_reference_uuid=other_pending.relationship_uuid,
             dedupe_hash="c" * 64, request_hash="d" * 64,

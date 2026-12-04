@@ -319,6 +319,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/studytomy/orgs/{org_uuid}/my-guardian-study-paths": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read educator-reviewed learning actions shared by an authorized guardian */
+        get: operations["api_my_guardian_study_paths_api_v1_studytomy_orgs__org_uuid__my_guardian_study_paths_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studytomy/orgs/{org_uuid}/my-guardian-study-paths/{report_uuid}/welcome-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Queue a generic sign-in link for an authorized family study path */
+        post: operations["api_request_guardian_study_path_email_api_v1_studytomy_orgs__org_uuid__my_guardian_study_paths__report_uuid__welcome_email_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/studytomy/orgs/{org_uuid}/my-relationships": {
         parameters: {
             query?: never;
@@ -23828,6 +23862,67 @@ export interface components {
             /** Evidence Reference */
             evidence_reference: string;
         };
+        /** StudyGuardianStudyPath */
+        StudyGuardianStudyPath: {
+            /** Report Uuid */
+            report_uuid: string;
+            /** Report Version */
+            report_version: number;
+            /** Learner First Name */
+            learner_first_name: string;
+            /** Course Title */
+            course_title: string;
+            /**
+             * Period From
+             * Format: date-time
+             */
+            period_from: string;
+            /**
+             * Period To
+             * Format: date-time
+             */
+            period_to: string;
+            /** Steps */
+            steps: components["schemas"]["StudyGuardianStudyPathStep"][];
+            /**
+             * Email Status
+             * @enum {string}
+             */
+            email_status: "not_available" | "not_requested" | "queued" | "provider_accepted" | "needs_review";
+            /** Can Request Email */
+            can_request_email: boolean;
+        };
+        /** StudyGuardianStudyPathPage */
+        StudyGuardianStudyPathPage: {
+            /** Items */
+            items: components["schemas"]["StudyGuardianStudyPath"][];
+            /** Next Offset */
+            next_offset: number | null;
+        };
+        /** StudyGuardianStudyPathStep */
+        StudyGuardianStudyPathStep: {
+            /** Concept Title */
+            concept_title: string;
+            /** Action */
+            action: string;
+        };
+        /** StudyGuardianWelcomeEmailCreate */
+        StudyGuardianWelcomeEmailCreate: {
+            /** Expected Version */
+            expected_version: number;
+        };
+        /** StudyGuardianWelcomeEmailRead */
+        StudyGuardianWelcomeEmailRead: {
+            /** Report Uuid */
+            report_uuid: string;
+            /** Report Version */
+            report_version: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "already_requested";
+        };
         /** StudyLearnerActivationCreate */
         StudyLearnerActivationCreate: {
             /** Expected Access Version */
@@ -26964,6 +27059,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StudyRelationshipRequestOptions"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_my_guardian_study_paths_api_v1_studytomy_orgs__org_uuid__my_guardian_study_paths_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                org_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyGuardianStudyPathPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_request_guardian_study_path_email_api_v1_studytomy_orgs__org_uuid__my_guardian_study_paths__report_uuid__welcome_email_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_uuid: string;
+                report_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudyGuardianWelcomeEmailCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyGuardianWelcomeEmailRead"];
                 };
             };
             /** @description Validation Error */

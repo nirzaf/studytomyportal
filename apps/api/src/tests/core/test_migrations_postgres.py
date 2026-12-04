@@ -129,6 +129,7 @@ def test_empty_schema_bootstrap_serializes_and_installs_integrity_guards():
                 assert {
                     "ck_st_course_release_digest",
                     "ck_st_evidence_file_sha256_length",
+                    "ck_st_outbox_template",
                 } <= constraints
 
                 retention_columns = {

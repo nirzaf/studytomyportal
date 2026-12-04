@@ -1383,6 +1383,133 @@
         }
       }
     },
+    "/api/v1/studytomy/orgs/{org_uuid}/my-guardian-study-paths": {
+      "get": {
+        "tags": [
+          "studytomy-family"
+        ],
+        "summary": "Read educator-reviewed learning actions shared by an authorized guardian",
+        "operationId": "api_my_guardian_study_paths_api_v1_studytomy_orgs__org_uuid__my_guardian_study_paths_get",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyGuardianStudyPathPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studytomy/orgs/{org_uuid}/my-guardian-study-paths/{report_uuid}/welcome-email": {
+      "post": {
+        "tags": [
+          "studytomy-family"
+        ],
+        "summary": "Queue a generic sign-in link for an authorized family study path",
+        "operationId": "api_request_guardian_study_path_email_api_v1_studytomy_orgs__org_uuid__my_guardian_study_paths__report_uuid__welcome_email_post",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "report_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Report Uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudyGuardianWelcomeEmailCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyGuardianWelcomeEmailRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/studytomy/orgs/{org_uuid}/my-relationships": {
       "get": {
         "tags": [
@@ -76345,6 +76472,163 @@
           "evidence_reference"
         ],
         "title": "StudyFinancialDelegationRead"
+      },
+      "StudyGuardianStudyPath": {
+        "properties": {
+          "report_uuid": {
+            "type": "string",
+            "title": "Report Uuid"
+          },
+          "report_version": {
+            "type": "integer",
+            "title": "Report Version"
+          },
+          "learner_first_name": {
+            "type": "string",
+            "title": "Learner First Name"
+          },
+          "course_title": {
+            "type": "string",
+            "title": "Course Title"
+          },
+          "period_from": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Period From"
+          },
+          "period_to": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Period To"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/StudyGuardianStudyPathStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "email_status": {
+            "type": "string",
+            "enum": [
+              "not_available",
+              "not_requested",
+              "queued",
+              "provider_accepted",
+              "needs_review"
+            ],
+            "title": "Email Status"
+          },
+          "can_request_email": {
+            "type": "boolean",
+            "title": "Can Request Email"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "report_uuid",
+          "report_version",
+          "learner_first_name",
+          "course_title",
+          "period_from",
+          "period_to",
+          "steps",
+          "email_status",
+          "can_request_email"
+        ],
+        "title": "StudyGuardianStudyPath"
+      },
+      "StudyGuardianStudyPathPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StudyGuardianStudyPath"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Offset"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "next_offset"
+        ],
+        "title": "StudyGuardianStudyPathPage"
+      },
+      "StudyGuardianStudyPathStep": {
+        "properties": {
+          "concept_title": {
+            "type": "string",
+            "title": "Concept Title"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "concept_title",
+          "action"
+        ],
+        "title": "StudyGuardianStudyPathStep"
+      },
+      "StudyGuardianWelcomeEmailCreate": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1,
+            "title": "Expected Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version"
+        ],
+        "title": "StudyGuardianWelcomeEmailCreate"
+      },
+      "StudyGuardianWelcomeEmailRead": {
+        "properties": {
+          "report_uuid": {
+            "type": "string",
+            "title": "Report Uuid"
+          },
+          "report_version": {
+            "type": "integer",
+            "title": "Report Version"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "already_requested"
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "report_uuid",
+          "report_version",
+          "status"
+        ],
+        "title": "StudyGuardianWelcomeEmailRead"
       },
       "StudyLearnerActivationCreate": {
         "properties": {
