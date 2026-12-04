@@ -285,18 +285,21 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
             org_id=org.id,
             owner_course_uuid=course.course_uuid,
             curriculum_key=f"checkout-{token}",
-            status="published",
+            status="draft",
             subject="Mathematics",
             level="Grade 8",
             language="en",
             jurisdiction="Sri Lanka",
             source_reference="TEST synthetic checkout curriculum",
             rights_reference="TEST synthetic curriculum permission",
-            reviewer_id=owner.id,
-            approved_at=datetime.now(UTC),
-            content_digest="a" * 64,
         )
         db.add(curriculum)
+        await db.flush()
+        curriculum.status = "published"
+        curriculum.version += 1
+        curriculum.reviewer_id = owner.id
+        curriculum.approved_at = datetime.now(UTC)
+        curriculum.content_digest = "a" * 64
         await db.flush()
         retained = {
             "schema": "course_content_evidence_v4",

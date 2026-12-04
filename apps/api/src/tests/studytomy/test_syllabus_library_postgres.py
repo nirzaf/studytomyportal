@@ -897,7 +897,7 @@ async def test_uploaded_syllabus_requires_review_and_revocation_removes_learner_
                 ExploreTopicRequest(
                     query="What does the passage say about protons?",
                     context_question=query.query,
-                    subject="Chemistry",
+                    subject="Science",
                     source_version_uuids=[version_uuid],
                 ),
             )
