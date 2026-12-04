@@ -969,8 +969,8 @@ async def test_uploaded_syllabus_requires_review_and_revocation_removes_learner_
             revised = await library.upload_syllabus_source(
                 db, org, uploader, UploadFile(BytesIO(revised_pdf), filename="revised-syllabus.pdf"),
                 library.SyllabusSourceUpload(
-                    source_uuid=uploaded.source_uuid, title="Synthetic Chemistry revised", jurisdiction="Sri Lanka",
-                    grade="Grade 12", subject="Chemistry", language="en", syllabus_edition="2017",
+                    source_uuid=uploaded.source_uuid, title="Synthetic Science revised", jurisdiction="Sri Lanka",
+                    grade="Grade 12", subject="Science", language="en", syllabus_edition="2017",
                     effective_cohort="2026", publisher="Synthetic fixture", source_type="syllabus",
                     source_revision="test-2",
                 ),
@@ -991,11 +991,11 @@ async def test_uploaded_syllabus_requires_review_and_revocation_removes_learner_
 
             curriculum = StudyCurriculumRevision(
                 org_id=org.id,
-                curriculum_key=f"synthetic-chemistry-{tag}",
+                curriculum_key=f"synthetic-science-{tag}",
                 revision=1,
                 version=1,
                 status="draft",
-                subject="Chemistry",
+                subject="Science",
                 level="Grade 12",
                 language="en",
                 jurisdiction="Sri Lanka",
@@ -1054,7 +1054,7 @@ async def test_uploaded_syllabus_requires_review_and_revocation_removes_learner_
                 learner,
                 ExploreTopicRequest(
                     query="boron isotopes",
-                    subject="Chemistry",
+                    subject="Science",
                     selected_curriculum_uuid=curriculum.uuid,
                 ),
             )
@@ -1074,7 +1074,7 @@ async def test_uploaded_syllabus_requires_review_and_revocation_removes_learner_
                 learner,
                 ExploreTopicRequest(
                     query="boron isotopes",
-                    subject="Chemistry",
+                    subject="Science",
                     selected_curriculum_uuid=curriculum.uuid,
                 ),
             )
