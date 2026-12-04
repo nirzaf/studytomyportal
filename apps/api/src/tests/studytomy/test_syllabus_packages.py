@@ -968,6 +968,9 @@ async def test_package_citations_and_images_require_exact_active_source_rights_a
     with ZipFile(draft) as archive:
         image = archive.read(package.figures[0].path)
     monkeypatch.setattr(library, "read_file_content", lambda path: image if path.endswith("pdf-0001.jpg") else None)
+    monkeypatch.setattr(
+        library, "_active_launch_subject_scope", AsyncMock(return_value=frozenset({"maths"}))
+    )
     stamp = datetime.now(UTC)
     evidence = "Synthetic rights record"
     program = {"authority": "Synthetic board", "syllabus_edition": "2026-test", "effective_cohort": "2026-test"}

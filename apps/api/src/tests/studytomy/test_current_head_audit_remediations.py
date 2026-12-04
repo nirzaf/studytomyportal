@@ -847,6 +847,12 @@ async def test_task05_private_managed_release_resolves_for_entitled_learner_and_
         org,
         admin_user.id,
         {
+            StudyPolicyKey.D_02: {
+                "subjects": ["Mathematics"],
+                "learner_levels": ["Grade 10 (G.C.E. O/L)"],
+                "languages": ["en"],
+                "curriculum_claims": {"adaptive_curriculum_keys": ["LK-NIE-G10-MATH"]},
+            },
             StudyPolicyKey.D_09: {
                 "release_schedule": {"mode": "frozen"},
                 "completion_prerequisites": {"required": False},
@@ -863,6 +869,24 @@ async def test_task05_private_managed_release_resolves_for_entitled_learner_and_
     )
     edu_owner = owners[StudyOwnerFunction.EDUCATION]
 
+    curriculum = StudyCurriculumRevision(
+        org_id=org.id,
+        owner_course_uuid=course.course_uuid,
+        curriculum_key="LK-NIE-G10-MATH",
+        subject="Mathematics",
+        level="Grade 10 (G.C.E. O/L)",
+        language="en",
+        source_reference="NIE-2015",
+        rights_reference="RIGHTS-LK-01",
+        status="published",
+        version=2,
+        content_digest="b" * 64,
+        reviewer_id=admin_user.id,
+        approved_at=now,
+    )
+    db.add(curriculum)
+    await db.flush()
+
     snapshot = {
         "course": {
             "id": course.id,
@@ -871,6 +895,12 @@ async def test_task05_private_managed_release_resolves_for_entitled_learner_and_
             "name": course.name,
         },
         "chapters": [],
+        "curriculum_binding": {
+            "curriculum_revision_id": curriculum.id,
+            "curriculum_revision_uuid": curriculum.uuid,
+            "content_digest": curriculum.content_digest,
+            "activity_concepts": {},
+        },
     }
     snapshot_sha = canonical_request_hash(snapshot)
 
@@ -907,24 +937,6 @@ async def test_task05_private_managed_release_resolves_for_entitled_learner_and_
         released_by_user_id=admin_user.id,
     )
     db.add(release)
-    await db.flush()
-
-    curriculum = StudyCurriculumRevision(
-        org_id=org.id,
-        owner_course_uuid=course.course_uuid,
-        curriculum_key="LK-NIE-G10-MATH",
-        subject="Mathematics",
-        level="Grade 10 (G.C.E. O/L)",
-        language="en",
-        source_reference="NIE-2015",
-        rights_reference="RIGHTS-LK-01",
-        status="published",
-        version=2,
-        content_digest="b" * 64,
-        reviewer_id=admin_user.id,
-        approved_at=now,
-    )
-    db.add(curriculum)
     await db.flush()
 
     sibling_a = StudyLearnerProfile(
@@ -1104,7 +1116,7 @@ async def test_t06_t07_immutable_release_curriculum_binding_survives_ab_publish_
         admin_user.id,
         {
             StudyPolicyKey.D_01: {"markets": ["LK"], "learner_age_limits": {"grades": "6-13"}, "independent_participation": {"verified": True}},
-            StudyPolicyKey.D_02: {"subjects": ["Physics"], "learner_levels": ["Grade 11"], "languages": ["en"], "curriculum_claims": {"adaptive_curriculum_keys": ["LK-PHY-G11"]}},
+            StudyPolicyKey.D_02: {"subjects": ["Science"], "learner_levels": ["Grade 11"], "languages": ["en"], "curriculum_claims": {"adaptive_curriculum_keys": ["LK-PHY-G11"]}},
             StudyPolicyKey.D_03: {"guardian_authority": {"verification": "human"}, "adult_transition": {"review": "human"}},
             StudyPolicyKey.D_05: {"prices": {"currency": "LKR"}, "access_periods": {"term_days": 90}, "learner_allocation": {"single_named_learner": True}},
             StudyPolicyKey.D_08: {"assessment": {"passing_score": 50}, "assistance": {"adaptive_guidance": {"enabled": True}}},
@@ -1125,7 +1137,7 @@ async def test_t06_t07_immutable_release_curriculum_binding_survives_ab_publish_
         owner_course_uuid=course.course_uuid,
         curriculum_key="LK-PHY-G11",
         revision=1,
-        subject="Physics",
+        subject="Science",
         level="Grade 11",
         language="en",
         source_reference="NIE-PHY-11",
@@ -1212,7 +1224,7 @@ async def test_t06_t07_immutable_release_curriculum_binding_survives_ab_publish_
         owner_course_uuid=course.course_uuid,
         curriculum_key="LK-PHY-G11",
         revision=2,
-        subject="Physics",
+        subject="Science",
         level="Grade 11",
         language="en",
         source_reference="NIE-PHY-11-B",

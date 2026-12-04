@@ -18,6 +18,7 @@ from src.db.courses.certifications import CertificateUser, Certifications
 from src.db.courses.courses import Course
 from src.db.organizations import Organization
 from src.db.roles import Role, RoleTypeEnum
+from src.db.studytomy.adaptive import StudyCurriculumRevision
 from src.db.studytomy.access import StudyCourseAccessGrant
 from src.db.studytomy.capacity import StudyCapacityHold
 from src.db.studytomy.collections import (
@@ -280,9 +281,31 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
         )
         db.add(course)
         await db.flush()
+        curriculum = StudyCurriculumRevision(
+            org_id=org.id,
+            owner_course_uuid=course.course_uuid,
+            curriculum_key=f"checkout-{token}",
+            status="published",
+            subject="Mathematics",
+            level="Grade 8",
+            language="en",
+            jurisdiction="Sri Lanka",
+            source_reference="TEST synthetic checkout curriculum",
+            rights_reference="TEST synthetic curriculum permission",
+            reviewer_id=owner.id,
+            approved_at=datetime.now(UTC),
+            content_digest="a" * 64,
+        )
+        db.add(curriculum)
+        await db.flush()
         retained = {
             "schema": "course_content_evidence_v4",
             "course": {"name": course.name, "course_uuid": course.course_uuid, "id": course.id, "org_id": org.id},
+            "curriculum_binding": {
+                "curriculum_revision_id": curriculum.id,
+                "curriculum_revision_uuid": curriculum.uuid,
+                "content_digest": curriculum.content_digest,
+            },
             "activities": retained_activities,
             "chapters": [{"id": 1, "lock_type": "public"}],
             "chapter_order": [[1, 1]],
@@ -374,7 +397,7 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
             row.effective_from = datetime.now(UTC)
         decisions = {
             StudyPolicyKey.D_01: {"independent_participation": {"fixture": True}},
-            StudyPolicyKey.D_02: {},
+            StudyPolicyKey.D_02: {"subjects": ["Mathematics"]},
             StudyPolicyKey.D_03: {"adult_transition": {"fixture": True}, "guardian_authority": {"fixture": True}},
             StudyPolicyKey.D_11: {},
             StudyPolicyKey.D_12: {

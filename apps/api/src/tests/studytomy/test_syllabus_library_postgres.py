@@ -708,7 +708,10 @@ async def test_uploaded_syllabus_requires_review_and_revocation_removes_learner_
     now = datetime.now(UTC)
     stamp = now.isoformat()
     tag = postgres_test_rows.token
-    query = ExploreTopicRequest(query="boron isotopes", subject="Chemistry")
+    query = ExploreTopicRequest(query="boron isotopes", subject="Science")
+    monkeypatch.setattr(
+        library, "_active_launch_subject_scope", AsyncMock(return_value=frozenset({"science"}))
+    )
     approval = library.SyllabusSourceReview(
         decision="approve",
         evidence="Independent synthetic education review",
@@ -813,8 +816,8 @@ async def test_uploaded_syllabus_requires_review_and_revocation_removes_learner_
             uploaded = await library.upload_syllabus_source(
                 db, org, uploader, UploadFile(BytesIO(pdf), filename="synthetic-syllabus.pdf"),
                 library.SyllabusSourceUpload(
-                    title="Synthetic Chemistry", jurisdiction="Sri Lanka", grade="Grade 12",
-                    subject="Chemistry", language="en", syllabus_edition="2017",
+                    title="Synthetic Science", jurisdiction="Sri Lanka", grade="Grade 12",
+                    subject="Science", language="en", syllabus_edition="2017",
                     effective_cohort="2026", publisher="Synthetic fixture", source_type="syllabus",
                     source_revision="test-1",
                 ),
@@ -1348,6 +1351,9 @@ async def test_topic_releases_read_connections_and_excludes_sources_revoked_duri
         return {"claims": [{"reference": 1, "text": passages[0], "quote": passages[0]}]}
 
     monkeypatch.setattr(library, "require_org_membership", AsyncMock())
+    monkeypatch.setattr(
+        library, "_active_launch_subject_scope", AsyncMock(return_value=frozenset({"maths"}))
+    )
     monkeypatch.setattr(library, "_current_ai_consent", AsyncMock(return_value=(True, None)))
     monkeypatch.setattr(library, "embedding_provenance", lambda: ("f" * 64, {}))
     monkeypatch.setattr(library, "embed_single_text", embed)
