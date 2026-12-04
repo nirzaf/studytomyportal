@@ -48,6 +48,19 @@ const turbopackRoot =
     ? commonAncestor(fs.realpathSync(__dirname), eeRealDir)
     : undefined
 
+// Generate the public/admin English split before Next traces route bundles.
+// On analyzer failure, keep every string in the public bundle for correctness.
+try {
+  const { splitEnLocale } = require('./scripts/split-en-locale')
+  splitEnLocale({ webDir: __dirname })
+} catch (err) {
+  console.warn('[i18n] English split failed; bundling all strings', err)
+  const out = path.join(__dirname, 'locales', 'generated')
+  fs.mkdirSync(out, { recursive: true })
+  fs.copyFileSync(path.join(__dirname, 'locales', 'en.json'), path.join(out, 'en.core.json'))
+  fs.writeFileSync(path.join(out, 'en.admin.json'), '{}')
+}
+
 /** @type {import('common.next').NextConfig} */
 const nextConfig = {
   // Required by PostHog's reverse-proxy rewrites below so the trailing-slash
