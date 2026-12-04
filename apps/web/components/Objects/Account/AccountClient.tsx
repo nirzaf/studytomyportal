@@ -13,6 +13,7 @@ import AccountGeneral from '@components/Objects/Account/subpages/AccountGeneral'
 import AccountLearning from '@components/Objects/Account/subpages/AccountLearning'
 import AccountProfile from '@components/Objects/Account/subpages/AccountProfile'
 import AccountReports from '@components/Objects/Account/subpages/AccountReports'
+import AccountFamilyLearning from '@components/Objects/Account/subpages/AccountFamilyLearning'
 import AccountSecurity from '@components/Objects/Account/subpages/AccountSecurity'
 import type { ManagedLessonTarget } from '@services/studytomy/adaptive'
 import StudytomyPurchases from '@components/Objects/Account/subpages/StudytomyPurchases'
@@ -41,6 +42,7 @@ const getSubpageTitle = (subpage: string, t: (_key: string) => string): string =
     'privacy': t('account.privacy'),
     'reports': t('account.reports'),
     'learning': t('account.learning'),
+    'family': t('account.family'),
   }
   return titles[subpage] || t('account.title')
 }
@@ -82,6 +84,8 @@ const AccountClient = ({ orgslug, org_id, org_uuid, subpage, reportUuid, orderRe
         return <AccountReports orgUuid={org_uuid} orgSlug={orgslug} selected={reportUuid} />
       case 'learning':
         return <AccountLearning orgUuid={org_uuid} initialLesson={learningTarget} />
+      case 'family':
+        return <AccountFamilyLearning orgUuid={org_uuid} />
       case 'privacy':
         return <PrivacySettings orgUuid={org_uuid} />
       default:

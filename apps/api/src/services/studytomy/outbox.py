@@ -76,6 +76,7 @@ async def enqueue_delivery(
     created_by_user_id: int | None = None,
     resource_version: int | None = None,
     authority_reference_uuid: str | None = None,
+    template: StudyOutboxTemplate | str | None = None,
     available_at: datetime | None = None,
 ) -> tuple[StudyOutboxRecord, bool]:
     """Add delivery intent to the caller's transaction, or return its replay.
@@ -131,12 +132,23 @@ async def enqueue_delivery(
         raise HTTPException(status_code=404, detail="Organization not found")
 
     dedupe_hash = _opaque_key_hash(dedupe_key, label="Delivery dedupe key")
-    template = _TEMPLATE_BY_PURPOSE[purpose]
+    selected_template = _TEMPLATE_BY_PURPOSE[purpose]
+    if template is not None:
+        try:
+            requested_template = StudyOutboxTemplate(template)
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail="Unsupported delivery template") from error
+        if not (
+            purpose == StudyOutboxPurpose.PROGRESS_REPORT
+            and requested_template == StudyOutboxTemplate.GUARDIAN_WELCOME
+        ):
+            raise HTTPException(status_code=422, detail="The delivery template is not allowed for this purpose")
+        selected_template = requested_template
     request_hash = _payload_hash(
         {
             "recipient_user_id": recipient_user_id,
             "purpose": purpose.value,
-            "template_key": template.value,
+            "template_key": selected_template.value,
             "resource_kind": resource_kind,
             "resource_uuid": resource_uuid,
             "resource_version": resource_version,
@@ -170,7 +182,7 @@ async def enqueue_delivery(
         org_id=org_id,
         recipient_user_id=recipient_user_id,
         purpose=purpose.value,
-        template_key=template.value,
+        template_key=selected_template.value,
         resource_kind=resource_kind,
         resource_uuid=resource_uuid,
         resource_version=resource_version,

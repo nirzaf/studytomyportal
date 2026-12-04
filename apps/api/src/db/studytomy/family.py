@@ -9,7 +9,7 @@ by the assigned reviewer.
 import re
 from datetime import datetime
 from enum import Enum
-from typing import Optional
+from typing import Literal, Optional
 from uuid import uuid4
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -554,6 +554,50 @@ class StudyLearnerProfileRead(BaseModel):
 
 class StudyRelationshipRequestOptions(BaseModel):
     scope_codes: list[str]
+
+
+class StudyGuardianStudyPathStep(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    concept_title: str
+    action: str
+
+
+class StudyGuardianStudyPath(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    report_uuid: str
+    report_version: int
+    learner_first_name: str
+    course_title: str
+    period_from: datetime
+    period_to: datetime
+    steps: list[StudyGuardianStudyPathStep]
+    email_status: Literal[
+        "not_available", "not_requested", "queued", "provider_accepted", "needs_review"
+    ]
+    can_request_email: bool
+
+
+class StudyGuardianStudyPathPage(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    items: list[StudyGuardianStudyPath]
+    next_offset: int | None
+
+
+class StudyGuardianWelcomeEmailCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    expected_version: int = PydanticField(ge=1)
+
+
+class StudyGuardianWelcomeEmailRead(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    report_uuid: str
+    report_version: int
+    status: Literal["queued", "already_requested"]
 
 
 class StudyRelationshipRequestCreate(BaseModel):

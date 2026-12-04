@@ -122,6 +122,7 @@ class StudyOutboxTemplate(str, Enum):
     REQUIRED_NOTICE = "required_notice_v1"
     RECEIPT = "receipt_v1"
     PROGRESS_REPORT = "progress_report_v1"
+    GUARDIAN_WELCOME = "guardian_welcome_v1"
     OPTIONAL_REMINDER = "optional_reminder_v1"
     MARKETING = "marketing_v1"
 
