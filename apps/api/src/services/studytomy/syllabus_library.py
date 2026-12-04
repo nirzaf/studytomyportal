@@ -27,6 +27,7 @@ from src.db.organizations import Organization
 from src.db.organization_config import OrganizationConfig
 from src.db.studytomy.adaptive import StudyConcept, StudyConceptActivity, StudyCurriculumRevision
 from src.db.studytomy.adaptive_evidence import StudyLearningAttempt
+from src.db.studytomy.education import StudyCourseRelease
 from src.db.studytomy.family import StudyLearnerProfile
 from src.db.studytomy.governance import StudyPolicyBody, StudyPolicyKey
 from src.db.studytomy.privacy import StudyConsentPurpose
@@ -70,6 +71,14 @@ _PDF_LIMIT = 4 * 1024 * 1024
 _MAX_RESULTS = 8
 _LEXICAL_CANDIDATE_LIMIT = 32
 _SEMANTIC_DISTANCE_THRESHOLD = 0.35
+_INITIAL_LAUNCH_SUBJECT_KEYS = frozenset({"english", "maths", "science"})
+_LAUNCH_SUBJECT_LABEL_KEYS = {
+    "english": "english",
+    "english language": "english",
+    "maths": "maths",
+    "mathematics": "maths",
+    "science": "science",
+}
 _OCR_GUIDANCE = "This PDF has no extractable text. Run OCR or upload a searchable PDF, then retry."
 _INDEX_FAILURE = "Indexing could not finish. Check the organization's embedding provider, then retry."
 _QUERY_STOPWORDS = frozenset({
@@ -1271,10 +1280,139 @@ async def revoke_syllabus_source(
     return _read_version(source, version)
 
 
+async def _active_launch_subject_scope(db: AsyncSession, org: Organization) -> frozenset[str]:
+    """Return the intersection of approved D-02 subjects and the launch set."""
+    policy = await _active_policy(db, org, StudyPolicyKey.D_02, datetime.now(UTC))
+    try:
+        body = StudyPolicyBody.model_validate(policy.body)
+    except ValidationError:
+        raise HTTPException(
+            409,
+            detail={
+                "code": "POLICY_SUBJECT_SCOPE_INVALID",
+                "message": "The active D-02 subject scope is invalid. Syllabus access is unavailable.",
+            },
+        ) from None
+    subjects = body.specified_value("subjects")
+    if (
+        not isinstance(subjects, list)
+        or not subjects
+        or any(not isinstance(subject, str) or not subject.strip() for subject in subjects)
+    ):
+        raise HTTPException(
+            409,
+            detail={
+                "code": "POLICY_SUBJECT_SCOPE_UNAVAILABLE",
+                "message": "The active D-02 decision must specify launch subjects before syllabus access is available.",
+            },
+        )
+    normalized = [
+        _LAUNCH_SUBJECT_LABEL_KEYS[_metadata_key(subject)]
+        for subject in subjects
+        if _metadata_key(subject) in _LAUNCH_SUBJECT_LABEL_KEYS
+    ]
+    if len(set(normalized)) != len(normalized):
+        raise HTTPException(
+            409,
+            detail={
+                "code": "POLICY_SUBJECT_SCOPE_INVALID",
+                "message": "The active D-02 subject scope contains duplicate launch subjects. Syllabus access is unavailable.",
+            },
+        )
+    launch_scope = frozenset(normalized) & _INITIAL_LAUNCH_SUBJECT_KEYS
+    if not launch_scope:
+        raise HTTPException(
+            409,
+            detail={
+                "code": "POLICY_SUBJECT_SCOPE_UNAVAILABLE",
+                "message": "The active D-02 decision does not approve any of the initial launch subjects: English, Maths or Science.",
+            },
+        )
+    return launch_scope
+
+
+def _launch_subject_query_labels(subject_scope: frozenset[str]) -> frozenset[str]:
+    return frozenset(
+        label for label, subject_key in _LAUNCH_SUBJECT_LABEL_KEYS.items()
+        if subject_key in subject_scope
+    )
+
+
+async def curriculum_subject_in_launch_scope(
+    db: AsyncSession,
+    org: Organization,
+    subject: str,
+) -> bool:
+    subject_scope = await _active_launch_subject_scope(db, org)
+    return _LAUNCH_SUBJECT_LABEL_KEYS.get(_metadata_key(subject)) in subject_scope
+
+
+def launch_subject_release_filter(org_id: int, subject_scope: frozenset[str]):
+    """Filter releases to those bound to an intact curriculum in launch scope."""
+    binding = StudyCourseRelease.snapshot["curriculum_binding"]
+    revision_id = binding["curriculum_revision_id"].as_integer()
+    revision_uuid = binding["curriculum_revision_uuid"].as_string()
+    content_digest = binding["content_digest"].as_string()
+    return select(StudyCurriculumRevision.id).where(
+        StudyCurriculumRevision.org_id == org_id,
+        StudyCurriculumRevision.id == revision_id,
+        StudyCurriculumRevision.uuid == revision_uuid,
+        StudyCurriculumRevision.owner_course_uuid == StudyCourseRelease.course_uuid,
+        StudyCurriculumRevision.content_digest == content_digest,
+        StudyCurriculumRevision.status.in_(("published", "retired")),
+        func.lower(func.trim(StudyCurriculumRevision.subject)).in_(
+            _launch_subject_query_labels(subject_scope)
+        ),
+    ).exists()
+
+
+async def release_curriculum_in_launch_scope(
+    db: AsyncSession,
+    org: Organization,
+    course_uuid: str,
+    snapshot: dict,
+) -> bool:
+    """Revalidate an immutable release's curriculum against current D-02 scope."""
+    subject_scope = await _active_launch_subject_scope(db, org)
+    binding = snapshot.get("curriculum_binding") if isinstance(snapshot, dict) else None
+    if not isinstance(binding, dict):
+        return False
+    revision_id = binding.get("curriculum_revision_id")
+    revision_uuid = binding.get("curriculum_revision_uuid")
+    content_digest = binding.get("content_digest")
+    if (
+        type(revision_id) is not int
+        or not isinstance(revision_uuid, str)
+        or not revision_uuid
+        or not isinstance(content_digest, str)
+        or re.fullmatch(r"[0-9a-f]{64}", content_digest) is None
+    ):
+        return False
+    revision = (
+        await db.execute(
+            select(StudyCurriculumRevision).where(
+                StudyCurriculumRevision.org_id == org.id,
+                StudyCurriculumRevision.id == revision_id,
+                StudyCurriculumRevision.uuid == revision_uuid,
+                StudyCurriculumRevision.owner_course_uuid == course_uuid,
+                StudyCurriculumRevision.content_digest == content_digest,
+                StudyCurriculumRevision.status.in_(("published", "retired")),
+            )
+        )
+    ).scalar_one_or_none()
+    return revision is not None and (
+        _LAUNCH_SUBJECT_LABEL_KEYS.get(_metadata_key(revision.subject)) in subject_scope
+    )
+
+
 async def list_published_curricula(db: AsyncSession, org: Organization) -> list[SyllabusCurriculumOption]:
+    subject_scope = await _active_launch_subject_scope(db, org)
     rows = (await db.execute(select(StudyCurriculumRevision).where(
         StudyCurriculumRevision.org_id == org.id,
         StudyCurriculumRevision.status == "published",
+        func.lower(func.trim(StudyCurriculumRevision.subject)).in_(
+            _launch_subject_query_labels(subject_scope)
+        ),
     ).order_by(
         StudyCurriculumRevision.subject,
         StudyCurriculumRevision.level,
@@ -2087,7 +2225,10 @@ async def _retrieve(
     *,
     semantic: bool,
     selected: StudyCurriculumRevision | None = None,
+    subject_scope: frozenset[str],
 ) -> list[dict]:
+    if not subject_scope:
+        return []
     search_text = " ".join(part for part in (command.context_question, command.query) if part)
     normalized_search = _normalize_topic_query(search_text)
     terms = _topic_search_terms(normalized_search)
@@ -2109,6 +2250,9 @@ async def _retrieve(
         StudySyllabusSourceVersion.ingestion_status == "ready",
         StudySyllabusSourceVersion.review_status == "approved",
         StudySyllabusSourceVersion.rights_status == "verified_permitted",
+        func.lower(func.trim(StudySyllabusSourceVersion.subject)).in_(
+            _launch_subject_query_labels(subject_scope)
+        ),
         _package_retrieval_filter(package_rights),
     ]
     if command.search_scope == "selected_syllabus":
@@ -2837,14 +2981,21 @@ async def explore_topic(
     db: AsyncSession, org: Organization, actor: PublicUser, command: ExploreTopicRequest
 ) -> ExploreTopicResponse:
     await require_org_membership(actor.id, org.id, db)
+    subject_scope = await _active_launch_subject_scope(db, org)
     selected = await _published_curriculum(db, org, command.selected_curriculum_uuid)
+    if selected is not None and (
+        _LAUNCH_SUBJECT_LABEL_KEYS.get(_metadata_key(selected.subject)) not in subject_scope
+    ):
+        raise HTTPException(404, "The selected published syllabus is outside the approved launch subject scope.")
     if command.search_scope != "all_approved" and selected is None:
         raise HTTPException(422, "Select a published syllabus context before choosing a narrower search scope.")
     # Practice uses the approved text itself and needs no provider calls.
     ai_allowed, ai_reason = (False, None) if command.sources_only else await _current_ai_consent(
         db, org, actor, command, consume_allowance=True
     )
-    source_rows = await _retrieve(db, org, command, semantic=ai_allowed, selected=selected)
+    source_rows = await _retrieve(
+        db, org, command, semantic=ai_allowed, selected=selected, subject_scope=subject_scope,
+    )
     if ai_allowed:
         await require_org_membership(actor.id, org.id, db)
         selected = await _published_curriculum(db, org, command.selected_curriculum_uuid)

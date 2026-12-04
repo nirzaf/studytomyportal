@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
 from io import BytesIO
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 from fastapi import HTTPException, UploadFile
@@ -176,6 +177,100 @@ def test_explore_query_is_bounded_and_requires_a_question():
     assert ExploreTopicRequest(query="atomic number", search_scope="all_approved").search_scope == "all_approved"
     with pytest.raises(ValidationError):
         ExploreTopicRequest(query="atomic number", search_scope="tenant_wide")
+
+
+@pytest.mark.asyncio
+async def test_active_launch_subject_scope_intersects_approved_d02_with_launch_subjects(monkeypatch):
+    from src.services.studytomy import syllabus_library as library
+
+    body = {
+        "decision_items": {
+            "subjects": {
+                "state": "specified",
+                "value": ["English", " Mathematics ", "Science", "Physics"],
+                "rationale": "Synthetic policy fixture.",
+                "evidence_reference": "TEST-D02-subjects",
+            },
+        },
+    }
+    monkeypatch.setattr(library, "_active_policy", AsyncMock(return_value=SimpleNamespace(body=body)))
+
+    scope = await library._active_launch_subject_scope(SimpleNamespace(), SimpleNamespace(id=1))
+
+    assert scope == frozenset({"english", "maths", "science"})
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("subject_decision", "expected_code"),
+    [
+        ({"state": "not_applicable", "rationale": "Pending scope.", "evidence_reference": "TEST"},
+         "POLICY_SUBJECT_SCOPE_UNAVAILABLE"),
+        ({"state": "specified", "value": ["Physics"], "rationale": "Outside launch scope.",
+          "evidence_reference": "TEST"}, "POLICY_SUBJECT_SCOPE_UNAVAILABLE"),
+        ({"state": "specified", "value": ["Maths", "Mathematics"], "rationale": "Duplicate alias.",
+          "evidence_reference": "TEST"}, "POLICY_SUBJECT_SCOPE_INVALID"),
+    ],
+)
+async def test_active_launch_subject_scope_fails_closed_on_missing_or_invalid_labels(
+    monkeypatch, subject_decision, expected_code,
+):
+    from src.services.studytomy import syllabus_library as library
+
+    monkeypatch.setattr(
+        library,
+        "_active_policy",
+        AsyncMock(return_value=SimpleNamespace(body={"decision_items": {"subjects": subject_decision}})),
+    )
+
+    with pytest.raises(HTTPException) as error:
+        await library._active_launch_subject_scope(SimpleNamespace(), SimpleNamespace(id=1))
+
+    assert error.value.status_code == 409
+    assert error.value.detail["code"] == expected_code
+
+
+@pytest.mark.asyncio
+async def test_release_curriculum_in_launch_scope_rechecks_frozen_revision_subject(monkeypatch):
+    from src.services.studytomy import syllabus_library as library
+
+    monkeypatch.setattr(
+        library,
+        "_active_launch_subject_scope",
+        AsyncMock(return_value=frozenset({"maths", "science"})),
+    )
+    revision = SimpleNamespace(subject="Mathematics")
+    execute = AsyncMock(return_value=SimpleNamespace(scalar_one_or_none=lambda: revision))
+    db = SimpleNamespace(execute=execute)
+    org = SimpleNamespace(id=7)
+    snapshot = {
+        "curriculum_binding": {
+            "curriculum_revision_id": 3,
+            "curriculum_revision_uuid": "revision-3",
+            "content_digest": "a" * 64,
+        },
+    }
+
+    assert await library.release_curriculum_in_launch_scope(db, org, "course-maths", snapshot)
+    revision.subject = "Physics"
+    assert not await library.release_curriculum_in_launch_scope(db, org, "course-maths", snapshot)
+
+
+def test_launch_subject_release_filter_compiles_for_postgres_and_sqlite():
+    from sqlalchemy.dialects import postgresql, sqlite
+    from sqlmodel import select
+
+    from src.db.studytomy.education import StudyCourseRelease
+    from src.services.studytomy.syllabus_library import launch_subject_release_filter
+
+    condition = launch_subject_release_filter(7, frozenset({"maths", "science"}))
+    statement = select(StudyCourseRelease.uuid).where(condition)
+
+    postgres_sql = str(statement.compile(dialect=postgresql.dialect()))
+    sqlite_sql = str(statement.compile(dialect=sqlite.dialect()))
+    assert "EXISTS" in postgres_sql.upper()
+    assert "st_curriculum_revision" in postgres_sql
+    assert "st_curriculum_revision" in sqlite_sql
 
 
 def test_natural_language_lexical_search_keeps_topic_aliases_codes_and_phrases():
@@ -587,9 +682,13 @@ async def test_sources_only_explore_search_keeps_membership_gate_and_skips_provi
     async def published_curriculum(db, org, revision):
         return None
 
-    async def retrieve(db, org, command, *, semantic, selected):
+    async def launch_subject_scope(db, org):
+        return frozenset({"english", "maths", "science"})
+
+    async def retrieve(db, org, command, *, semantic, selected, subject_scope):
         assert not semantic
         assert selected is None
+        assert subject_scope == frozenset({"english", "maths", "science"})
         checks.append(("retrieve", org.id, command.query))
         return []
 
@@ -597,6 +696,7 @@ async def test_sources_only_explore_search_keeps_membership_gate_and_skips_provi
         pytest.fail("Sources-only practice must not call AI services")
 
     monkeypatch.setattr(library, "require_org_membership", require_membership)
+    monkeypatch.setattr(library, "_active_launch_subject_scope", launch_subject_scope)
     monkeypatch.setattr(library, "_published_curriculum", published_curriculum)
     monkeypatch.setattr(library, "_retrieve", retrieve)
     monkeypatch.setattr(library, "_current_ai_consent", unexpected_ai_call)
@@ -609,6 +709,40 @@ async def test_sources_only_explore_search_keeps_membership_gate_and_skips_provi
     assert checks == [("membership", 12, 7), ("retrieve", 7, "photosynthesis")]
     assert response.status == "insufficient_evidence"
     assert response.sources == []
+
+
+@pytest.mark.asyncio
+async def test_explore_topic_rejects_selected_curriculum_outside_launch_scope(monkeypatch):
+    from src.services.studytomy import syllabus_library as library
+
+    monkeypatch.setattr(library, "require_org_membership", AsyncMock())
+    monkeypatch.setattr(
+        library,
+        "_active_launch_subject_scope",
+        AsyncMock(return_value=frozenset({"english", "maths", "science"})),
+    )
+    monkeypatch.setattr(
+        library,
+        "_published_curriculum",
+        AsyncMock(return_value=SimpleNamespace(uuid="history", subject="History")),
+    )
+    retrieve = AsyncMock(side_effect=AssertionError("retrieval must be blocked"))
+    monkeypatch.setattr(library, "_retrieve", retrieve)
+
+    with pytest.raises(HTTPException) as error:
+        await library.explore_topic(
+            SimpleNamespace(),
+            SimpleNamespace(id=7),
+            SimpleNamespace(id=12),
+            ExploreTopicRequest(
+                query="History dates",
+                search_scope="selected_syllabus",
+                selected_curriculum_uuid="history",
+            ),
+        )
+
+    assert error.value.status_code == 404
+    retrieve.assert_not_awaited()
 
 
 @pytest.mark.asyncio

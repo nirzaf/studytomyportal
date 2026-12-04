@@ -78,7 +78,10 @@ from src.services.studytomy.releases import (
 )
 from src.services.studytomy.syllabus_library import (
     LearnerSyllabusCitation,
+    _active_launch_subject_scope,
+    launch_subject_release_filter,
     learner_release_syllabus_citations,
+    release_curriculum_in_launch_scope,
     read_learner_release_syllabus_page,
     read_learner_release_syllabus_pdf,
 )
@@ -431,6 +434,8 @@ async def resolve_managed_release_authority(
         or release.progression_policy_id != progression.id
     ):
         raise _unavailable()
+    if not await release_curriculum_in_launch_scope(db, org, course_uuid, release.snapshot):
+        raise _unavailable()
 
     grants = tuple(
         await resolve_active_course_grants(
@@ -518,6 +523,8 @@ async def _authorized_release(
         raise _unavailable()
     if canonical_request_hash(release.snapshot) != release.snapshot_sha256:
         raise _unavailable()
+    if not await release_curriculum_in_launch_scope(db, org, course_uuid, release.snapshot):
+        raise _unavailable()
     return release, progression, profile.id
 
 
@@ -526,7 +533,8 @@ async def list_my_managed_releases(
 ) -> ManagedReleaseCatalog:
     now = datetime.now(UTC)
     profile, _, _ = await _authorized_learner(db, org, actor, now)
-    query = _available_learner_releases(org.id, profile.id, now)
+    subject_filter = await _learner_launch_subject_filter(db, org)
+    query = _available_learner_releases(org.id, profile.id, now).where(subject_filter)
     return await _page_release_catalog(db, query, after, limit)
 
 
@@ -542,6 +550,11 @@ def _available_learner_releases(org_id: int, profile_id: int, now: datetime) -> 
         ),
     ).exists()
     return _reviewed_releases(org_id).where(available)
+
+
+async def _learner_launch_subject_filter(db: AsyncSession, org: Organization):
+    subject_scope = await _active_launch_subject_scope(db, org)
+    return launch_subject_release_filter(org.id, subject_scope)
 
 
 async def _page_release_catalog(
@@ -601,7 +614,12 @@ async def list_my_managed_access_history(
         grant.course_uuid == StudyCourseRelease.course_uuid,
         grant.release_id == StudyCourseRelease.id, grant.created_at <= now,
     ).exists()
-    query = _reviewed_releases(org.id).where(StudyCourseRelease.retention_policy_id == retention.id, history)
+    subject_filter = await _learner_launch_subject_filter(db, org)
+    query = _reviewed_releases(org.id).where(
+        StudyCourseRelease.retention_policy_id == retention.id,
+        history,
+        subject_filter,
+    )
     return await _page_release_catalog(db, query, after, limit)
 
 

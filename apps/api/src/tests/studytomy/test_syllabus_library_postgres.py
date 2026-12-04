@@ -98,7 +98,7 @@ async def test_topic_retrieval_excludes_unapproved_and_cross_organization_pdfs(p
                     extracted_pages=[{"page": 1, "text": f"Approved isotope evidence for {suffix}."}],
                     jurisdiction="Sri Lanka",
                     grade="Grade 12",
-                    subject="Chemistry",
+                    subject="Science",
                     language="en",
                     syllabus_edition="2017",
                     effective_cohort="2026",
@@ -161,6 +161,7 @@ async def test_topic_retrieval_excludes_unapproved_and_cross_organization_pdfs(p
                 Organization(id=postgres_test_rows.org_id, name="Synthetic", slug="synthetic", org_uuid="synthetic", email="synthetic@example.invalid"),
                 ExploreTopicRequest(query="isotope evidence"),
                 semantic=False,
+                subject_scope=frozenset({"english", "maths", "science"}),
             )
             assert {row["version"].version_uuid for row in rows} == {
                 approved_version.version_uuid,
@@ -197,7 +198,7 @@ async def test_topic_retrieval_evaluation_covers_paraphrases_scopes_codes_and_no
                 revision=1,
                 version=1,
                 status="draft",
-                subject="Chemistry",
+                subject="Science",
                 level="Grade 12",
                 language="en",
                 jurisdiction="Sri Lanka",
@@ -221,11 +222,11 @@ async def test_topic_retrieval_evaluation_covers_paraphrases_scopes_codes_and_no
                 ("triangle", triangle_pages[1]["text"], "Grade 8", "Mathematics", "textbook"),
                 ("plants", "How plants use chlorophyll and light in photosynthesis to produce food.", "Grade 7", "Science", "resource_book"),
                 ("float", "Objects float when buoyancy supports their weight; density compared with water matters.", "Grade 8", "Science", "resource_book"),
-                ("metals", "Metals conduct electricity because electrons move through the material.", "Grade 10", "Physics", "textbook"),
-                ("electrolysis", "Electrolysis uses electrical energy to drive chemical changes.", "Grade 11", "Chemistry", "textbook"),
+                ("metals", "Metals conduct electricity because electrons move through the material.", "Grade 10", "Science", "textbook"),
+                ("electrolysis", "Electrolysis uses electrical energy to drive chemical changes.", "Grade 11", "Science", "textbook"),
                 ("refraction", "Light changes direction when it enters water; this bending is refraction.", "Grade 9", "Science", "resource_book"),
-                ("atomic", "The atomic number is the number of protons in an atom. CHEM-ISO: Define atomic number by proton count.", "Grade 12", "Chemistry", "syllabus"),
-                ("atomic_support", "Atomic number gives the proton count of an element.", "Grade 12", "Chemistry", "resource_book"),
+                ("atomic", "The atomic number is the number of protons in an atom. CHEM-ISO: Define atomic number by proton count.", "Grade 12", "Science", "syllabus"),
+                ("atomic_support", "Atomic number gives the proton count of an element.", "Grade 12", "Science", "resource_book"),
             ]
             versions = {}
             for key, content, grade, subject, source_type in documents:
@@ -383,6 +384,7 @@ async def test_topic_retrieval_evaluation_covers_paraphrases_scopes_codes_and_no
                     ExploreTopicRequest(query=question),
                     semantic=False,
                     selected=curriculum,
+                    subject_scope=frozenset({"english", "maths", "science"}),
                 )
                 latencies_ms.append((perf_counter() - started) * 1000)
                 retrieved = [row["version"].version_uuid for row in rows]
@@ -408,6 +410,11 @@ async def test_topic_retrieval_evaluation_covers_paraphrases_scopes_codes_and_no
             assert precision_at_3 >= 0.6
 
             monkeypatch.setattr(library, "require_org_membership", AsyncMock())
+            monkeypatch.setattr(
+                library,
+                "_active_launch_subject_scope",
+                AsyncMock(return_value=frozenset({"english", "maths", "science"})),
+            )
             mathematics = await library.explore_topic(
                 db, org, PublicUser.model_validate(await db.get(User, postgres_test_rows.user_id)),
                 ExploreTopicRequest(query="area of a triangle", subject="Mathematics", sources_only=True),
@@ -427,6 +434,7 @@ async def test_topic_retrieval_evaluation_covers_paraphrases_scopes_codes_and_no
                 ExploreTopicRequest(query="What happens to water in black holes?"),
                 semantic=False,
                 selected=curriculum,
+                subject_scope=frozenset({"english", "maths", "science"}),
             )
             assert unsupported == []
             record_property("synthetic_unsupported_query_retrieval_hits", len(unsupported))
@@ -437,6 +445,7 @@ async def test_topic_retrieval_evaluation_covers_paraphrases_scopes_codes_and_no
                 ExploreTopicRequest(query="How do plants make food?", search_scope="all_approved"),
                 semantic=False,
                 selected=curriculum,
+                subject_scope=frozenset({"english", "maths", "science"}),
             )
             assert versions["plants"].version_uuid in {row["version"].version_uuid for row in all_scope}
             subject_scope = await _retrieve(
@@ -445,6 +454,7 @@ async def test_topic_retrieval_evaluation_covers_paraphrases_scopes_codes_and_no
                 ExploreTopicRequest(query="Explain electrolysis.", search_scope="selected_subject"),
                 semantic=False,
                 selected=curriculum,
+                subject_scope=frozenset({"english", "maths", "science"}),
             )
             assert versions["electrolysis"].version_uuid in {row["version"].version_uuid for row in subject_scope}
             assert versions["plants"].version_uuid not in {row["version"].version_uuid for row in subject_scope}
@@ -454,6 +464,7 @@ async def test_topic_retrieval_evaluation_covers_paraphrases_scopes_codes_and_no
                 ExploreTopicRequest(query="atomic number", search_scope="selected_syllabus"),
                 semantic=False,
                 selected=curriculum,
+                subject_scope=frozenset({"english", "maths", "science"}),
             )
             assert {versions["atomic"].version_uuid, versions["atomic_support"].version_uuid} <= {
                 row["version"].version_uuid for row in syllabus_scope
@@ -697,7 +708,10 @@ async def test_uploaded_syllabus_requires_review_and_revocation_removes_learner_
     now = datetime.now(UTC)
     stamp = now.isoformat()
     tag = postgres_test_rows.token
-    query = ExploreTopicRequest(query="boron isotopes", subject="Chemistry")
+    query = ExploreTopicRequest(query="boron isotopes", subject="Science")
+    monkeypatch.setattr(
+        library, "_active_launch_subject_scope", AsyncMock(return_value=frozenset({"science"}))
+    )
     approval = library.SyllabusSourceReview(
         decision="approve",
         evidence="Independent synthetic education review",
@@ -802,8 +816,8 @@ async def test_uploaded_syllabus_requires_review_and_revocation_removes_learner_
             uploaded = await library.upload_syllabus_source(
                 db, org, uploader, UploadFile(BytesIO(pdf), filename="synthetic-syllabus.pdf"),
                 library.SyllabusSourceUpload(
-                    title="Synthetic Chemistry", jurisdiction="Sri Lanka", grade="Grade 12",
-                    subject="Chemistry", language="en", syllabus_edition="2017",
+                    title="Synthetic Science", jurisdiction="Sri Lanka", grade="Grade 12",
+                    subject="Science", language="en", syllabus_edition="2017",
                     effective_cohort="2026", publisher="Synthetic fixture", source_type="syllabus",
                     source_revision="test-1",
                 ),
@@ -883,7 +897,7 @@ async def test_uploaded_syllabus_requires_review_and_revocation_removes_learner_
                 ExploreTopicRequest(
                     query="What does the passage say about protons?",
                     context_question=query.query,
-                    subject="Chemistry",
+                    subject="Science",
                     source_version_uuids=[version_uuid],
                 ),
             )
@@ -955,8 +969,8 @@ async def test_uploaded_syllabus_requires_review_and_revocation_removes_learner_
             revised = await library.upload_syllabus_source(
                 db, org, uploader, UploadFile(BytesIO(revised_pdf), filename="revised-syllabus.pdf"),
                 library.SyllabusSourceUpload(
-                    source_uuid=uploaded.source_uuid, title="Synthetic Chemistry revised", jurisdiction="Sri Lanka",
-                    grade="Grade 12", subject="Chemistry", language="en", syllabus_edition="2017",
+                    source_uuid=uploaded.source_uuid, title="Synthetic Science revised", jurisdiction="Sri Lanka",
+                    grade="Grade 12", subject="Science", language="en", syllabus_edition="2017",
                     effective_cohort="2026", publisher="Synthetic fixture", source_type="syllabus",
                     source_revision="test-2",
                 ),
@@ -977,11 +991,11 @@ async def test_uploaded_syllabus_requires_review_and_revocation_removes_learner_
 
             curriculum = StudyCurriculumRevision(
                 org_id=org.id,
-                curriculum_key=f"synthetic-chemistry-{tag}",
+                curriculum_key=f"synthetic-science-{tag}",
                 revision=1,
                 version=1,
                 status="draft",
-                subject="Chemistry",
+                subject="Science",
                 level="Grade 12",
                 language="en",
                 jurisdiction="Sri Lanka",
@@ -1040,7 +1054,7 @@ async def test_uploaded_syllabus_requires_review_and_revocation_removes_learner_
                 learner,
                 ExploreTopicRequest(
                     query="boron isotopes",
-                    subject="Chemistry",
+                    subject="Science",
                     selected_curriculum_uuid=curriculum.uuid,
                 ),
             )
@@ -1060,7 +1074,7 @@ async def test_uploaded_syllabus_requires_review_and_revocation_removes_learner_
                 learner,
                 ExploreTopicRequest(
                     query="boron isotopes",
-                    subject="Chemistry",
+                    subject="Science",
                     selected_curriculum_uuid=curriculum.uuid,
                 ),
             )
@@ -1337,6 +1351,9 @@ async def test_topic_releases_read_connections_and_excludes_sources_revoked_duri
         return {"claims": [{"reference": 1, "text": passages[0], "quote": passages[0]}]}
 
     monkeypatch.setattr(library, "require_org_membership", AsyncMock())
+    monkeypatch.setattr(
+        library, "_active_launch_subject_scope", AsyncMock(return_value=frozenset({"maths"}))
+    )
     monkeypatch.setattr(library, "_current_ai_consent", AsyncMock(return_value=(True, None)))
     monkeypatch.setattr(library, "embedding_provenance", lambda: ("f" * 64, {}))
     monkeypatch.setattr(library, "embed_single_text", embed)

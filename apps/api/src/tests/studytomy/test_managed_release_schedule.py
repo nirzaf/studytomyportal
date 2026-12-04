@@ -1,9 +1,12 @@
+from datetime import UTC, datetime
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 from fastapi import HTTPException
 
 from src.db.studytomy.governance import StudyPolicyKey
+from src.services.studytomy import access_policy
 from src.services.studytomy.access_policy import _project_media_activity, _project_text_lesson
 from src.services.studytomy.awards import validate_release_certificate_conditions
 from src.services.studytomy.grading import grading_contract_digest
@@ -15,6 +18,50 @@ from src.services.studytomy.prerequisites import (
     validate_release_pass_prerequisites,
 )
 from src.tests.studytomy.test_studytomy_access import _synthetic_policy_body
+
+
+@pytest.mark.asyncio
+async def test_managed_release_authority_hides_out_of_scope_curriculum(monkeypatch):
+    org = SimpleNamespace(id=7)
+    actor = SimpleNamespace(id=12)
+    profile = SimpleNamespace(id=31)
+    progression = SimpleNamespace(id=42)
+    snapshot = {"course": {"id": 51, "org_id": org.id, "course_uuid": "course-maths"}}
+    release = SimpleNamespace(
+        id=61,
+        uuid="release-out-of-scope",
+        course_uuid="course-maths",
+        snapshot=snapshot,
+        snapshot_sha256=canonical_request_hash(snapshot),
+        progression_policy_id=progression.id,
+    )
+
+    class Query:
+        def where(self, *_conditions):
+            return self
+
+    release_result = SimpleNamespace(scalar_one_or_none=lambda: release)
+    course_result = SimpleNamespace(scalars=lambda: SimpleNamespace(all=lambda: [snapshot["course"]["id"]]))
+    db = SimpleNamespace(execute=AsyncMock(side_effect=[release_result, course_result]))
+    curriculum_scope = AsyncMock(return_value=False)
+    active_grants = AsyncMock(return_value=[SimpleNamespace(id=71)])
+    monkeypatch.setattr(access_policy, "_reviewed_releases", lambda _org_id: Query())
+    monkeypatch.setattr(
+        access_policy,
+        "_authorized_learner",
+        AsyncMock(return_value=(profile, progression, ())),
+    )
+    monkeypatch.setattr(access_policy, "release_curriculum_in_launch_scope", curriculum_scope)
+    monkeypatch.setattr(access_policy, "resolve_active_course_grants", active_grants)
+
+    with pytest.raises(HTTPException) as error:
+        await access_policy.resolve_managed_release_authority(
+            db, org, actor, "course-maths", release.uuid, now=datetime.now(UTC),
+        )
+
+    assert error.value.status_code == 404
+    curriculum_scope.assert_awaited_once_with(db, org, "course-maths", snapshot)
+    active_grants.assert_not_awaited()
 
 
 @pytest.mark.parametrize("case", ["unpublished", "unsupported", "outside_schedule", "duplicate"])

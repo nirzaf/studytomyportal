@@ -28,6 +28,7 @@ from src.db.courses.course_chapters import CourseChapter
 from src.db.courses.courses import Course
 from src.db.courses.drip_notifications import DripNotification
 from src.db.studytomy.access import StudyCourseAccessGrant
+from src.db.studytomy.adaptive import StudyCurriculumRevision
 from src.db.studytomy.education import StudyCourseRelease, StudyCourseReview
 from src.db.studytomy.family import (
     StudyEligibilityDecision,
@@ -129,6 +130,24 @@ async def _seed_managed_lab_release(db, org, admin_user, regular_user):
     )
     db.add(course)
     await db.flush()
+    curriculum = StudyCurriculumRevision(
+        org_id=org.id,
+        owner_course_uuid=course.course_uuid,
+        curriculum_key="LK-PHY-G12",
+        subject="Science",
+        level="Grade 12",
+        language="en",
+        jurisdiction="Sri Lanka",
+        source_reference="TEST synthetic science curriculum",
+        rights_reference="TEST synthetic science curriculum permission",
+        status="published",
+        version=1,
+        content_digest="a" * 64,
+        reviewer_id=admin_user.id,
+        approved_at=datetime.now(timezone.utc),
+    )
+    db.add(curriculum)
+    await db.flush()
 
     chapter = Chapter(
         org_id=org.id,
@@ -224,7 +243,7 @@ async def _seed_managed_lab_release(db, org, admin_user, regular_user):
         admin_user.id,
         {
             StudyPolicyKey.D_01: {"markets": ["LK"], "learner_age_limits": {"grades": "6-13"}, "independent_participation": {"verified": True}},
-            StudyPolicyKey.D_02: {"subjects": ["Physics"], "learner_levels": ["Grade 12"], "languages": ["en"], "curriculum_claims": {"adaptive_curriculum_keys": ["LK-PHY-G12"]}},
+            StudyPolicyKey.D_02: {"subjects": ["Science"], "learner_levels": ["Grade 12"], "languages": ["en"], "curriculum_claims": {"adaptive_curriculum_keys": ["LK-PHY-G12"]}},
             StudyPolicyKey.D_03: {"guardian_authority": {"verification": "human"}, "adult_transition": {"review": "human"}},
             StudyPolicyKey.D_05: {"prices": {"currency": "LKR"}, "access_periods": {"term_days": 90}, "learner_allocation": {"single_named_learner": True}},
             StudyPolicyKey.D_08: {"assessment": {"passing_score": 50}, "assistance": {"adaptive_guidance": {"enabled": True}}},
