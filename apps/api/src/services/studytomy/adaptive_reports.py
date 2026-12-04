@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import HTTPException, Request
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, ValidationError
 from sqlalchemy import and_, exists, func, or_, select, update
 from sqlalchemy.orm import aliased
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -125,6 +125,25 @@ class ReportNextStep(BaseModel):
         strip_whitespace=True, min_length=1, max_length=300, pattern=r"^[^<>\x00-\x1f\x7f]+$",
     )]
     target: ReportStudyTarget | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
+def _guardian_study_step_projection(
+    summary_value: object,
+    next_steps_value: object,
+) -> list[tuple[str, str]]:
+    """Return reviewed concept labels and actions, never lesson targets."""
+    try:
+        summary = ReportSummary.model_validate(summary_value)
+        steps = [ReportNextStep.model_validate(item) for item in next_steps_value or []]
+    except (TypeError, ValidationError):
+        return []
+
+    titles = {concept.concept_uuid: concept.title for concept in summary.concepts}
+    return [
+        (titles[step.concept_uuid], step.action)
+        for step in steps
+        if step.concept_uuid in titles
+    ]
 
 
 _MAX_REPORT_NEXT_STEPS = 5

@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@components/ui/button'
 import { guardianRequestClient } from '@services/studytomy/family'
 import type { StudyRelationshipRead } from '@/types/studytomy'
@@ -7,6 +8,7 @@ const scopeLabels: Record<string, string> = {
   consent_management: 'Manage consent choices',
   adaptive_report_summary: 'Read shared progress-report summaries',
   adaptive_report_email: 'Receive email notices about shared reports',
+  adaptive_study_path: 'family_scope_label',
   purchase_allocation: 'Allocate eligible course purchases',
 }
 const evidencePattern = '(?:ev|case)_[A-Za-z0-9_\\-]{16,80}'
@@ -14,11 +16,13 @@ const inputClass = 'min-h-11 rounded-md border bg-background px-3'
 type NewRequest = { learner: string; scopes: string[]; evidence: string; key: string }
 type Withdrawal = { relationship: StudyRelationshipRead; evidence: string; key: string }
 
-function labelScope(code: string) {
-  return scopeLabels[code] ?? code
+function labelScope(code: string, translate: (_key: string) => string) {
+  const label = scopeLabels[code]
+  return label === 'family_scope_label' ? translate('account.family_scope_label') : label ?? code
 }
 
 export default function GuardianRequests({ org, token }: { org: string; token: string }) {
+  const { t } = useTranslation()
   const [requests, setRequests] = useState<StudyRelationshipRead[]>()
   const [options, setOptions] = useState<string[]>()
   const [draft, setDraft] = useState<NewRequest>()
@@ -167,7 +171,7 @@ export default function GuardianRequests({ org, token }: { org: string; token: s
       <fieldset className="space-y-2" disabled={busy}>
         <legend className="font-medium">Permissions to request</legend>
         {options.map(code => <label key={code} className="flex items-start gap-2">
-          <input type="checkbox" name="scope" value={code} />{labelScope(code)}
+          <input type="checkbox" name="scope" value={code} />{labelScope(code, t)}
         </label>)}
       </fieldset>
       <Button type="submit" className="w-fit" disabled={busy}>Review guardian request</Button>
@@ -176,7 +180,7 @@ export default function GuardianRequests({ org, token }: { org: string; token: s
       <h3 className="font-medium">Confirm guardian request</h3>
       <p className="break-all">Learner {draft.learner}</p>
       <p className="break-all">Evidence {draft.evidence}</p>
-      <ul className="list-disc ps-5">{draft.scopes.map(code => <li key={code}>{labelScope(code)}</li>)}</ul>
+      <ul className="list-disc ps-5">{draft.scopes.map(code => <li key={code}>{labelScope(code, t)}</li>)}</ul>
       <p>Family services will review this request before any permission takes effect.</p>
       <div className="flex flex-wrap gap-2">
         <Button type="button" disabled={busy} onClick={() => void submit()}>Submit guardian request</Button>
@@ -189,8 +193,8 @@ export default function GuardianRequests({ org, token }: { org: string; token: s
       {requests.length === 0 && <p>No guardian requests recorded.</p>}
       <ul className="space-y-2">{requests.map(record => <li key={record.relationship_uuid} className="space-y-2 rounded-md border p-3">
         <p className="break-all">Learner {record.learner_uuid}</p>
-        <p><span className="capitalize">{record.status}</span> · {record.requested_scopes.map(labelScope).join(', ')}</p>
-        {record.status === 'accepted' && <p>Approved permissions {record.approved_scopes.map(labelScope).join(', ')}</p>}
+        <p><span className="capitalize">{record.status}</span> · {record.requested_scopes.map(code => labelScope(code, t)).join(', ')}</p>
+        {record.status === 'accepted' && <p>Approved permissions {record.approved_scopes.map(code => labelScope(code, t)).join(', ')}</p>}
         {record.status === 'pending' && (selected?.relationship_uuid === record.relationship_uuid ? (
           <form onSubmit={withdraw} autoComplete="off" className="space-y-2">
             <label className="grid gap-1">Withdrawal evidence or case reference

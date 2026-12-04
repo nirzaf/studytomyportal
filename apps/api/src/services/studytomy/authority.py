@@ -66,6 +66,7 @@ _ACTIVE_OR_REVIEW_STATUSES = (
     StudyRelationshipStatus.RESTRICTED.value,
     StudyRelationshipStatus.DISPUTED.value,
 )
+GUARDIAN_STUDY_PATH_SCOPE = "adaptive_study_path"
 
 
 def _policy_problem(code: str, message: str) -> HTTPException:
@@ -307,7 +308,13 @@ async def read_my_relationship_request_options(
     if not await _require_current_membership(db, org, int(actor.id)):
         raise HTTPException(status_code=404, detail="Organization not found")
     _, allowed = await _current_relationship_policies(db, org, datetime.now(timezone.utc))
-    supported = ("consent_management", "adaptive_report_summary", "adaptive_report_email", "purchase_allocation")
+    supported = (
+        "consent_management",
+        "adaptive_report_summary",
+        GUARDIAN_STUDY_PATH_SCOPE,
+        "adaptive_report_email",
+        "purchase_allocation",
+    )
     return StudyRelationshipRequestOptions(scope_codes=[code for code in supported if code in allowed])
 
 

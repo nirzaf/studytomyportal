@@ -1054,3 +1054,18 @@ A disposable PostgreSQL regression exercised concurrent hand-in, grading, a fres
 A subsequent Chromium rehearsal used the actual teacher grading and independent moderator routes. The learner saw the corrected 6/8 result, started an authorized retry, then reopened the assignment to find a blank second draft and the retained corrected score for attempt one. The configured synthetic D-13 archive retention period was required. The regression also verified that a graded assessment without an approved archive period keeps its score visible and withholds the retry action.
 
 The corrected full API run on the earlier `48c7d2bcb` checkpoint finished with 11,042 passed, 31 skipped and 209 warnings. The default approved laboratory origin was used. Changes after that checkpoint have separate focused and browser evidence.
+
+## Guardian family study-step slice (4 December 2026)
+
+This slice was implemented in the isolated `codex/guardian-first-run-20261204` worktree at base `80dfe3bdaf12054451dd4f5e85b1c0b26d511b27`. It adds an account Family page, a guardian-scoped projection of educator-reviewed report actions, a D-12 permission request code (`adaptive_study_path`), and a generic sign-in email through the existing durable outbox. It does not enable the notification scheduler or change any approved policy. The launch subject decision remains English, Maths and Science only; this guardian slice does not infer official subject names or mappings.
+
+| Check | Result |
+|---|---|
+| API guardian projection, scope denial, generic email privacy, relationship authority and migration-head tests | **26 passed** (`test_family_learning.py`, `test_family_authority.py`, `test_existing_contracts.py`). |
+| Existing adaptive curriculum/report API integration test | **1 passed, 1 skipped**; the skip is the opt-in PostgreSQL-only case. |
+| API migration suite | **52 passed** (`src/tests/core/test_migrations.py`). |
+| Web family page harness | **4 passed, 68 assertions**, including authenticated rendering, safe action projection, generic email request, no-store fetch and pagehide data clearing. |
+| Scoped Ruff, ESLint, Python compilation and `git diff --check` | **Passed.** |
+| Next.js production build | **Passed** with `NODE_OPTIONS=--max-old-space-size=4096`; the default 2 GB Node heap first ran out during TypeScript checking. The passing build generated 41 static pages. Four pre-existing Turbopack dynamic-filesystem tracing warnings remain. |
+
+The web harness uses synthetic session data and stubbed API responses; it is not an authenticated Chromium acceptance journey. The API list tests stub the approved report context and exact-scope helper, so a guardian report and relationship were not created in PostgreSQL. D-12/D-13/D-18 approvals and existing relationship scope amendment remain pending; consequently no live guardian disclosure or email delivery was attempted. The additive migration head is `e91a6f4c2b7d`; no production database was touched.

@@ -692,14 +692,14 @@ class TestRelationshipAuthority:
 
         affected_notice = StudyOutboxRecord(
             org_id=org.id, recipient_user_id=regular_user.id,
-            purpose="progress_report", template_key="progress_report_available",
+            purpose="progress_report", template_key="progress_report_v1",
             resource_kind="progress_report", resource_uuid="report_fixture",
             authority_reference_uuid=pending.relationship_uuid,
             dedupe_hash="a" * 64, request_hash="b" * 64,
         )
         unrelated_notice = StudyOutboxRecord(
             org_id=org.id, recipient_user_id=other_guardian.id,
-            purpose="progress_report", template_key="progress_report_available",
+            purpose="progress_report", template_key="progress_report_v1",
             resource_kind="progress_report", resource_uuid="report_fixture",
             authority_reference_uuid=other_pending.relationship_uuid,
             dedupe_hash="c" * 64, request_hash="d" * 64,
@@ -819,13 +819,24 @@ async def test_guardian_request_options_and_requester_lifecycle(db, org, admin_u
 
         async def approved(*_args):
             policies, _ = await _policy_snapshot(*_args)
-            return policies, {"consent_management", "adaptive_report_summary", "unknown_scope"}
+            return policies, {
+                "consent_management",
+                "adaptive_report_summary",
+                "adaptive_study_path",
+                "unknown_scope",
+            }
 
         monkeypatch.setattr(authority, "_current_relationship_policies", approved)
         options = await client.get(options_path)
         assert options.status_code == 200, options.text
         assert options.headers["cache-control"] == "private, no-store"
-        assert options.json() == {"scope_codes": ["consent_management", "adaptive_report_summary"]}
+        assert options.json() == {
+            "scope_codes": [
+                "consent_management",
+                "adaptive_report_summary",
+                "adaptive_study_path",
+            ]
+        }
         request = {"requested_scopes": options.json()["scope_codes"], "evidence_reference": "case_0123456789abcdef"}
         created = await client.post(path, json=request, headers={"Idempotency-Key": "guardian-test-request"})
         assert created.status_code == 202, created.text

@@ -1,6 +1,6 @@
 """Authenticated endpoints for individual learner identity and eligibility."""
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Response, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response, status
 from sqlalchemy import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -10,6 +10,9 @@ from src.db.studytomy.family import (
     StudyEligibilityDecisionCreate,
     StudyEligibilityDecisionRead,
     StudyFamilyReviewQueueItem,
+    StudyGuardianStudyPathPage,
+    StudyGuardianWelcomeEmailCreate,
+    StudyGuardianWelcomeEmailRead,
     StudyLearnerActivationCreate,
     StudyLearnerProfileCreate,
     StudyLearnerProfileRead,
@@ -50,6 +53,8 @@ from src.services.studytomy.sharing import (
     read_my_sharing_options,
     withdraw_my_sharing_grant,
 )
+from src.services.studytomy.family_learning import list_my_guardian_study_paths
+from src.services.studytomy.report_notifications import request_guardian_study_path_email
 
 def _mark_private(response: Response) -> None:
     response.headers.update(PRIVATE_HEADERS)
@@ -193,6 +198,50 @@ async def api_my_relationship_request_options(
 ) -> StudyRelationshipRequestOptions:
     organization = await _organization(org_uuid, db_session)
     return await read_my_relationship_request_options(db_session, organization, current_user)
+
+
+@router.get(
+    "/orgs/{org_uuid}/my-guardian-study-paths",
+    response_model=StudyGuardianStudyPathPage,
+    summary="Read educator-reviewed learning actions shared by an authorized guardian",
+)
+async def api_my_guardian_study_paths(
+    org_uuid: str,
+    offset: int = Query(default=0, ge=0, le=10_000),
+    limit: int = Query(default=20, ge=1, le=20),
+    current_user: PublicUser = Depends(get_authenticated_non_api_token_user),
+    db_session: AsyncSession = Depends(get_db_session),
+) -> StudyGuardianStudyPathPage:
+    organization = await _organization(org_uuid, db_session)
+    return await list_my_guardian_study_paths(
+        db_session,
+        organization,
+        current_user,
+        offset=offset,
+        limit=limit,
+    )
+
+
+@router.post(
+    "/orgs/{org_uuid}/my-guardian-study-paths/{report_uuid}/welcome-email",
+    response_model=StudyGuardianWelcomeEmailRead,
+    summary="Queue a generic sign-in link for an authorized family study path",
+)
+async def api_request_guardian_study_path_email(
+    org_uuid: str,
+    report_uuid: str,
+    request: StudyGuardianWelcomeEmailCreate,
+    current_user: PublicUser = Depends(get_authenticated_non_api_token_user),
+    db_session: AsyncSession = Depends(get_db_session),
+) -> StudyGuardianWelcomeEmailRead:
+    organization = await _organization(org_uuid, db_session)
+    return await request_guardian_study_path_email(
+        db_session,
+        organization,
+        current_user,
+        report_uuid,
+        request.expected_version,
+    )
 
 
 @router.get(

@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import Link from 'next/link'
-import { User, Lock, ShoppingBag, Plug, Settings, FileText, BookOpen } from 'lucide-react'
+import { User, Lock, ShoppingBag, Plug, Settings, FileText, BookOpen, UsersRound } from 'lucide-react'
 import { getUriWithOrg } from '@services/config/config'
 import { useTranslation } from 'react-i18next'
 
@@ -17,6 +17,7 @@ const NAV_ITEMS = [
   { id: 'purchases', icon: ShoppingBag, labelKey: 'account.purchases' },
   { id: 'reports', icon: FileText, labelKey: 'account.reports' },
   { id: 'learning', icon: BookOpen, labelKey: 'account.learning' },
+  { id: 'family', icon: UsersRound, labelKey: 'account.family' },
   { id: 'ai-apps', icon: Plug, labelKey: 'account.ai_apps' },
 ]
 
@@ -36,7 +37,7 @@ export function AccountActionsMobile({ orgslug, currentSubpage }: AccountActions
               key={item.id}
               href={getUriWithOrg(orgslug, `/account/${item.id}`)}
               aria-current={isActive ? 'page' : undefined}
-              className={`lh-press flex items-center gap-1.5 h-9 px-3.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+              className={`lh-press flex items-center gap-1.5 h-11 px-3.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
                 isActive
                   ? 'bg-gray-900 text-white'
                   : 'bg-white text-gray-600 nice-shadow'

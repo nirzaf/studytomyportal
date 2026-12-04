@@ -26,9 +26,37 @@ export function guardianRequestClient(org: string, token: string) {
     const options = RequestBodyWithAuthHeader(body ? 'POST' : 'GET', body ?? null, null, token)
     const headers = new Headers(options.headers)
     if (key) headers.set('Idempotency-Key', key)
-    const response = await secureFetch(base + path, { ...options, headers, signal })
+    const response = await secureFetch(base + path, { ...options, headers, signal, cache: 'no-store' })
     return parseResponse(response, 'Unable to complete the guardian request.')
   }
+}
+
+export type GuardianStudyPathStep = {
+  concept_title: string
+  action: string
+}
+
+export type GuardianStudyPath = {
+  report_uuid: string
+  report_version: number
+  learner_first_name: string
+  course_title: string
+  period_from: string
+  period_to: string
+  steps: GuardianStudyPathStep[]
+  email_status: 'not_available' | 'not_requested' | 'queued' | 'provider_accepted' | 'needs_review'
+  can_request_email: boolean
+}
+
+export type GuardianStudyPathPage = {
+  items: GuardianStudyPath[]
+  next_offset: number | null
+}
+
+export type GuardianStudyPathEmailReceipt = {
+  report_uuid: string
+  report_version: number
+  status: 'queued' | 'already_requested'
 }
 
 export async function getFamilyReviewQueue(

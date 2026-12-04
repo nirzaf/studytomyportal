@@ -16,22 +16,29 @@ from starlette.concurrency import run_in_threadpool
 from src.db.organizations import Organization
 from src.db.studytomy.adaptive_reports import StudyProgressReport, StudyReportRecipient
 from src.db.studytomy.family import (
+    StudyGuardianWelcomeEmailRead,
     StudyLearnerControlMode,
     StudyLearnerProfile,
     StudyRelationship,
     StudySharingGrant,
 )
 from src.db.studytomy.governance import StudyPolicyKey
-from src.db.studytomy.operations import StudyOutboxPurpose, StudyOutboxRecord
+from src.db.studytomy.operations import (
+    StudyOutboxPurpose,
+    StudyOutboxRecord,
+    StudyOutboxTemplate,
+)
 from src.db.users import PublicUser, User
 from src.services.demo.flags import is_demo_email
 from src.services.email.utils import get_org_signup_base_url, send_email
 from src.services.studytomy.adaptive_diagnostics import _policy_body
 from src.services.studytomy.adaptive_reports import (
+    _guardian_study_step_projection,
     _latest_report,
     _published_report_context,
     _report_authority,
 )
+from src.services.studytomy.authority import GUARDIAN_STUDY_PATH_SCOPE, has_active_guardian_scope
 from src.services.studytomy.errors import POLICY_NOT_APPROVED, studytomy_http_error
 from src.services.studytomy.learners import _current_policies
 from src.services.studytomy.outbox import enqueue_delivery
@@ -52,6 +59,7 @@ from src.services.studytomy.errors import STALE_VERSION
 from src.services.studytomy.idempotency import claim_idempotency, complete_idempotency
 
 _EMAIL_SCOPE = "adaptive_report_email"
+_SUMMARY_SCOPE = "adaptive_report_summary"
 _PURPOSE = StudyOutboxPurpose.PROGRESS_REPORT
 _SAFE_EVIDENCE_REFERENCE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$")
 _SAFE_PROVIDER_REFERENCE = re.compile(r"^[A-Za-z0-9._:-]{1,160}$")
@@ -439,6 +447,8 @@ async def _eligible_recipient(
     recipient: StudyReportRecipient,
     revision_uuid: str,
     now: datetime,
+    *,
+    require_guardian_study_path: bool = False,
 ) -> tuple[User, StudySharingGrant] | None:
     user = (
         await db.execute(
@@ -459,11 +469,13 @@ async def _eligible_recipient(
     if profile is None:
         return None
     if recipient.recipient_capacity == "guardian_authority":
-        from src.services.studytomy.authority import has_active_guardian_scope
-
         if (
             profile.control_mode != StudyLearnerControlMode.DEPENDENT.value
             or recipient.relationship_id is None
+            or (
+                require_guardian_study_path
+                and recipient.projection != _SUMMARY_SCOPE
+            )
         ):
             return None
         relationship = await db.get(StudyRelationship, recipient.relationship_id)
@@ -480,9 +492,28 @@ async def _eligible_recipient(
             ),
         ):
             return None
+        if require_guardian_study_path and (
+            not _guardian_study_step_projection(row.summary, row.next_steps)
+            or not await has_active_guardian_scope(
+                db,
+                org,
+                profile,
+                int(user.id),
+                GUARDIAN_STUDY_PATH_SCOPE,
+                now=now,
+                relationship_binding=(
+                    relationship.relationship_uuid,
+                    int(recipient.grant_version),
+                ),
+            )
+        ):
+            return None
         actor = PublicUser.model_validate(user, from_attributes=True)
         context = await _published_report_context(db, org, actor, row, revision_uuid, now)
         return (user, relationship) if context is not None else None
+
+    if require_guardian_study_path:
+        return None
 
     grant = await current_independent_sharing_grant(
         db, org, profile, user.id, _EMAIL_SCOPE, now=now
@@ -576,10 +607,111 @@ async def request_report_notification(
     return receipt
 
 
+async def request_guardian_study_path_email(
+    db: AsyncSession,
+    org: Organization,
+    actor: PublicUser,
+    report_uuid: str,
+    expected_version: int,
+) -> StudyGuardianWelcomeEmailRead:
+    """Queue one generic sign-in email after rechecking current guardian authority."""
+    await lock_organization(db, org.id)
+    now = datetime.now(UTC)
+    row, _, revision_uuid = await _latest_report(db, org, report_uuid)
+    context = await _published_report_context(db, org, actor, row, revision_uuid, now)
+    if context is None:
+        raise HTTPException(404, "Learning record not found.")
+    profile, _, _ = context
+    if (
+        profile.control_mode != StudyLearnerControlMode.DEPENDENT.value
+        or not _guardian_study_step_projection(row.summary, row.next_steps)
+    ):
+        raise HTTPException(404, "Learning record not found.")
+    if row.version != expected_version:
+        raise studytomy_http_error(
+            409, STALE_VERSION, "Reload the current educator-reviewed study path."
+        )
+
+    recipient = (
+        await db.execute(
+            select(StudyReportRecipient)
+            .where(
+                StudyReportRecipient.org_id == org.id,
+                StudyReportRecipient.report_id == row.id,
+                StudyReportRecipient.recipient_user_id == actor.id,
+                StudyReportRecipient.recipient_capacity == "guardian_authority",
+                StudyReportRecipient.projection == _SUMMARY_SCOPE,
+                StudyReportRecipient.available_at <= now,
+            )
+            .with_for_update()
+        )
+    ).scalar_one_or_none()
+    if recipient is None or recipient.relationship_id is None:
+        raise HTTPException(404, "Learning record not found.")
+    relationship = await db.get(StudyRelationship, recipient.relationship_id)
+    if relationship is None:
+        raise HTTPException(404, "Learning record not found.")
+    binding = (relationship.relationship_uuid, int(recipient.grant_version))
+    for scope in (_SUMMARY_SCOPE, GUARDIAN_STUDY_PATH_SCOPE, _EMAIL_SCOPE):
+        if not await has_active_guardian_scope(
+            db,
+            org,
+            profile,
+            int(actor.id),
+            scope,
+            now=now,
+            relationship_binding=binding,
+        ):
+            raise HTTPException(404, "Learning record not found.")
+
+    if not await _approved_email(db, org, now):
+        raise studytomy_http_error(
+            409,
+            POLICY_NOT_APPROVED,
+            "A current approved secure email notification policy is required.",
+        )
+    user = await db.get(User, int(actor.id))
+    if user is None or not user.email_verified or not user.email or is_demo_email(user.email):
+        raise studytomy_http_error(
+            409,
+            POLICY_NOT_APPROVED,
+            "A verified email address is required for this notification.",
+        )
+
+    _, replay = await enqueue_delivery(
+        db,
+        org_id=org.id,
+        recipient_user_id=int(actor.id),
+        purpose=_PURPOSE,
+        template=StudyOutboxTemplate.GUARDIAN_WELCOME,
+        resource_kind="progress_report",
+        resource_uuid=row.uuid,
+        resource_version=row.version,
+        authority_reference_uuid=relationship.relationship_uuid,
+        policy_refs=row.policy_version_ids,
+        created_by_user_id=int(actor.id),
+        dedupe_key=f"{row.uuid}:{row.version}:{recipient.id}:guardian-welcome-email",
+    )
+    await db.commit()
+    return StudyGuardianWelcomeEmailRead(
+        report_uuid=row.uuid,
+        report_version=row.version,
+        status="already_requested" if replay else "queued",
+    )
+
+
 async def _dispatch_context(db: AsyncSession, record: StudyOutboxRecord):
     await lock_organization(db, record.org_id)
     org = await db.get(Organization, record.org_id)
-    if org is None or record.purpose != _PURPOSE.value:
+    if (
+        org is None
+        or record.purpose != _PURPOSE.value
+        or record.resource_kind != "progress_report"
+        or record.template_key not in {
+            StudyOutboxTemplate.PROGRESS_REPORT.value,
+            StudyOutboxTemplate.GUARDIAN_WELCOME.value,
+        }
+    ):
         return None
     now = datetime.now(UTC)
     try:
@@ -608,7 +740,17 @@ async def _dispatch_context(db: AsyncSession, record: StudyOutboxRecord):
     ).scalar_one_or_none()
     if recipient is None:
         return None
-    eligible = await _eligible_recipient(db, org, row, recipient, revision_uuid, now)
+    eligible = await _eligible_recipient(
+        db,
+        org,
+        row,
+        recipient,
+        revision_uuid,
+        now,
+        require_guardian_study_path=(
+            record.template_key == StudyOutboxTemplate.GUARDIAN_WELCOME.value
+        ),
+    )
     if eligible is None:
         return None
     authority_uuid = getattr(eligible[1], "grant_uuid", None) or eligible[1].relationship_uuid
@@ -646,14 +788,24 @@ async def send_report_delivery(
     origin = await get_org_signup_base_url(org.slug, db_session=db, org_id=org.id)
     if urlsplit(origin).scheme != "https":
         raise ProviderOutcomeUnknown
-    href = f"{origin.rstrip('/')}/account/reports?{urlencode({'report': row.uuid})}"
+    if record.template_key == StudyOutboxTemplate.GUARDIAN_WELCOME.value:
+        href = f"{origin.rstrip('/')}/account/family"
+        subject = "A family study path is ready"
+        html_body = (
+            "<p>An educator-reviewed family study path is available in Studytomy Portal.</p>"
+            f'<p><a href="{escape(href, quote=True)}">Sign in to view the study steps</a>.</p>'
+        )
+    else:
+        href = f"{origin.rstrip('/')}/account/reports?{urlencode({'report': row.uuid})}"
+        subject = "A progress report is available"
+        html_body = f'<p><a href="{escape(href, quote=True)}">Sign in to view the progress report</a>.</p>'
     try:
         result = await asyncio.wait_for(
             run_in_threadpool(
                 send_email,
                 user.email,
-                "A progress report is available",
-                f'<p><a href="{escape(href, quote=True)}">Sign in to view the progress report</a>.</p>',
+                subject,
+                html_body,
                 single_attempt=True,
                 provider_idempotency_key=provider_idempotency_key,
             ),

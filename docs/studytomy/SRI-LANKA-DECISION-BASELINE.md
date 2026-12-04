@@ -12,7 +12,7 @@
 | Instructional Language | English (`en` / `en-LK`) | Propagated as server-owned `instruction_language` into tutor guidance and grounded draft generation, distinct from original source language, English Language subject, and examination medium. |
 | Initial Learner Subject Set | English, Maths, Science only | User-confirmed launch boundary. It does not determine exact grade-level subject titles, syllabus editions, effective cohorts, content rights, or educator approval. Expanding the learner offering requires a separate decision. |
 | Cohort & Syllabus Editions | Explicit `syllabus_edition` and `effective_cohort` (e.g. 2015/2017 editions vs. announced 2027 Grade 6 reform cohort) | New syllabus editions require a new reviewed curriculum revision; earlier cohorts retain their bound releases unchanged. |
-| Audience | Direct students and their parents/guardians | Independent learners act for themselves; dependent learners require verified guardian authority (`consent_management`, `purchase_allocation`, `adaptive_report_summary`, `adaptive_report_email`). Payment never implies consent or academic reporting authority. |
+| Audience | Direct students and their parents/guardians | Independent learners act for themselves; dependent learners require verified guardian authority (`consent_management`, `purchase_allocation`, `adaptive_report_summary`, `adaptive_study_path`, `adaptive_report_email`). These scopes remain subject to current D-12 approval, learner consent and exact relationship version. Payment never implies consent or academic reporting authority. |
 
 ## 2. Explicit Exclusions (Not Inferred as Implemented or Approved)
 
