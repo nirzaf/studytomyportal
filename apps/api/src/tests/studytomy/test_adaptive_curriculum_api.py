@@ -388,7 +388,7 @@ async def _exercise_authoring(
         }
         updated = await client.put(
             detail_path,
-            json=metadata | {"subject": "Fractions", "expected_version": 1},
+            json=metadata | {"subject": "Mathematics", "expected_version": 1},
             headers=direct,
         )
         assert updated.status_code == 200
@@ -2425,7 +2425,7 @@ async def _exercise_publication(
             },
         },
         StudyPolicyKey.D_02: {
-            "subjects": ["Fractions"],
+            "subjects": ["Mathematics"],
             "learner_levels": ["Test"],
             "languages": ["en"],
             "curriculum_claims": {"adaptive_curriculum_keys": ["synthetic"]},

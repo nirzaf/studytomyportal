@@ -426,6 +426,16 @@ async def _published_or_managed_curriculum(
     if len(pair) != 1:
         raise HTTPException(404, "Curriculum not found.")
     curriculum, course = pair[0][0], pair[0][1]
+    from src.services.studytomy.syllabus_library import curriculum_subject_in_launch_scope
+
+    try:
+        in_launch_scope = await curriculum_subject_in_launch_scope(db, org, curriculum.subject)
+    except HTTPException as error:
+        if error.status_code == 409:
+            raise HTTPException(404, "Curriculum not found.") from error
+        raise
+    if not in_launch_scope:
+        raise HTTPException(404, "Curriculum not found.")
 
     if course.published and not course.studytomy_managed:
         if curriculum.status != "published":
