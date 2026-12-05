@@ -5508,6 +5508,11 @@ async def _exercise_learner_attempt(
     ).status_code == 404
     challenge = {"expected_version": 6, "reason": "evidence_error"}
     # Moving to dependent control invalidates prior independent disclosures.
+    # Stream routes close request sessions; this helper deliberately reuses its
+    # fixture session across requests, so reload the persisted profile before
+    # mutating it after those requests have run.
+    profile = await db.get(StudyLearnerProfile, profile.id)
+    assert profile is not None
     profile.control_mode = "dependent"
     await db.commit()
     dependent_draft = await client.post(
@@ -5892,6 +5897,10 @@ async def _exercise_learner_attempt(
         assert (await client.get(list_path, headers=reader_headers)).json()[
             "items"
         ] == []
+    # The request fixture session can be closed by streaming response handlers.
+    # Reload this row before changing it so revocation is persisted.
+    course_scope = await db.get(StudyStaffScope, course_scope.id)
+    assert course_scope is not None
     course_scope.status = "revoked"
     await db.commit()
     forbidden_replay = await client.post(
