@@ -162,6 +162,12 @@ async def test_signed_checkout_accepts_only_retained_approved_terms(
     async with postgres_session_factory() as db:
         db.add_all([org, *actors])
         await db.flush()
+        # A fresh migrated test database has no startup-seeded default roles.
+        # Exercise the same idempotent role installer used by application boot
+        # before this flow assigns the verifier to the global Admin role.
+        from src.services.setup.setup import install_default_elements
+
+        await install_default_elements(db)
         role = Role(
             name="Fixture", org_id=org.id, role_type=RoleTypeEnum.TYPE_ORGANIZATION,
             role_uuid=f"role_{uuid4()}", rights=USER_RIGHTS.model_dump(),

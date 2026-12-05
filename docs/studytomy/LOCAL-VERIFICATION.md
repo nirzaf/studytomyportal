@@ -1120,3 +1120,68 @@ The private authoring database was unavailable for a fresh catalog/vector audit:
 | Diff hygiene | git diff --check passed after this documentation continuation. |
 
 The former ST-05 statement that no corpus was available is corrected by this continuation. ST-05 is now partial: the corpus/package reconciliation is verified, while the live private database audit and vector confirmation remain outstanding. ST-06 remains blocked on rights, official edition/cohort metadata and independent educator review. See the current status addendum in [Implementation Status](IMPLEMENTATION-STATUS.md#current-main-evidence-update-5-december-2026).
+
+## Pending-task acceptance continuation (5 December 2026)
+
+This continuation supersedes the preceding 7b2b6e0 current-main continuation. The isolated worktree is based on refreshed `origin/main` `eab5a442ea376c099ba71fb5df5d957e51c5dc2a`, branch `codex/pending-task-acceptance-20261205`. The older checkout, including its unrelated dirty work, remains untouched. The API migration graph has one head, `e91a6f4c2b7d`. Locked dependency files were unchanged: API `uv.lock` SHA-256 `aaeef78b3dd9d5f1297defbab5699886f71e14d684a4bf7badad18cc6a7557f2`; web `bun.lock` `1054d4515d6f801390362aa861f63636ccec523a6b15c08cde83caf9ba5d30be`; collaboration `bun.lock` `6ffa6dbf769e691401985a3e011bc4ade41bc3f0655dc3ec3aa0d33eb6c99636`; CLI `bun.lock` `ab4497cd5efa301a73808c69b2ac5ed8be5cb64a8444e5a73e4e1d4906a67341`; E2E `bun.lock` `889b347f0fc396d44af37822607db2dac2bf1a4100326801a98aa891624b3470`. Frozen installs made no lockfile changes.
+
+### ST-05 corpus and checkpoint reconciliation
+
+The original requested folder was absent; the owner confirmed the available Dropbox National Syllabus folder as the intended source. All 77 PDF relative paths, byte sizes and SHA-256 digests matched the sealed packages. `verify-corpus` and a fresh read-only `audit-catalog` ran against that source and the restored, isolated authoring-database copy using the checkpoint vector digest. The audit did not mutate catalog rows, source files or the database, and made zero embedding requests.
+
+| Evidence | Result |
+|---|---:|
+| Original PDFs / sealed packages | 77 / 77 exact file matches |
+| Physical pages / OCR pages / flagged pages | 7,902 / 501 / 64 |
+| Stored vectors | 12,892, 768 dimensions, pgvector 0.8.7 on PostgreSQL 19.0 |
+| Private files | 14,999 checksummed files matched |
+| Ordered vector-byte digest | `f1cda4f291592ed2bd79b9f640acbfbaf86aa234248e22defd12fdf1b415df81` |
+| Embedding-space identity | `f09edc8b717c8bedf2055fb9b33344a9e8a8e9502342e1c812590f9c1c13ba88` |
+| Embedding artifact | FastEmbed 0.9.1; `sentence-transformers/all-MiniLM-L6-v2`, pinned local revision; 384 native values zero-padded to the existing 768-dimensional space |
+
+The vector bytes matched the December 4 checkpoint exactly. The owner-only review inventory still records 77 draft sources, zero approved sources, unverified rights, missing exam-board, edition, cohort and publisher metadata for all 77, missing grade metadata for eight, and 64 unresolved page issues. The inventory is review preparation only. It does not grant curriculum authority or learner access. English, Maths and Science remain the only intended launch subjects; no other subject, syllabus edition, cohort or curriculum mapping was activated.
+
+### ST-07 and ST-08 synthetic performance acceptance
+
+The PG19 `test_grounded_retrieval_32_query_benchmark_comparison` passed on synthetic authorized rows. Results below are a small deterministic fixture, not curriculum accuracy or a production workload.
+
+| Method | Recall@5 | Underfilled queries | p50 / p95 SQL time | Unauthorized rows |
+|---|---:|---:|---:|---:|
+| Exact vector | 0.8281 | 0/32 | 0.169 / 0.261 ms | 0 |
+| Filtered HNSW, iterative scan off | 0.6719 | 30/32 | 0.124 / 0.166 ms | 0 |
+| Iterative HNSW, strict order | 0.7969 | 0/32 | 0.150 / 0.202 ms | 0 |
+| Full-text | 0.8125 | 32/32 | 0.274 / 0.383 ms | 0 |
+| RRF hybrid | 1.0000 | 0/32 | 0.419 / 0.534 ms | 0 |
+
+The separate synthetic filtered-HNSW probe returned Recall@5 `0.00` with iterative scan off and `1.00` with strict-order scanning; median execution was 0.180 ms versus 2.575 ms and median local buffer hits were 148 versus 1,976. These results show the fixture's filtering/recall tradeoff only. Iterative HNSW and hybrid RRF remain experiment-only; runtime configuration was not changed. Existing PostgreSQL tests also passed the stale-indexing fence, exact embedding-space/source reuse, authorization filtering, readable-row prefilter, bounded exact fallback, and preservation of prior vectors on failed work.
+
+An additional provider smoke used a local HTTP server on `127.0.0.1` and 32 synthetic OpenAI-compatible streaming requests. The existing provider pool reused the same client and one accepted HTTP connection. First-delta p50/p95 were 54.266/61.116 ms for this loopback fixture. There were zero external provider calls. This is not a before/after comparison and does not measure a real provider, tutor authorization, allowance settlement, or user-visible AI latency. The focused provider-pool, stream batching, tutor-context and RAG tests passed; live credentials and a billed provider acceptance were not used.
+
+### ST-13 disposable persistence check and local blockers
+
+The repository's PostgreSQL 19 persistence test passed both `seed` and `verify` phases against the loopback-only `studytomy_ci_test` database with pgvector 0.8.7. Between phases, the disposable PostgreSQL process was stopped and restarted while retaining its data directory; the Alembic head and synthetic vector/HNSW row survived. The migration rehearsal suite passed 5 tests with 1 optional skip. The full marked Studytomy PostgreSQL suite passed **114 tests** with **542 unrelated tests deselected**. The paid-checkout role fixtures now run the real default-role installer before using the global Admin role. The concurrent-submission fixture now inserts an authorized curriculum revision through the persisted draft-to-published transition; direct published inserts remain rejected by the database constraint.
+
+This restart test is not the supported CLI backup/restore rehearsal and did not restore the private curriculum database or external assets. Docker Engine access is denied at `/var/run/docker.sock`; the local tree also lacks HyperFrames, Chromium, FFmpeg and eSpeak. Accordingly the fork-built CLI backup/restore flow, full corpus-and-asset restore, real triangle MP4/AAC/PNG rendering, private media playback/revocation, and fresh signed guardian, teacher, learner, PDF-topic and learning-sequence browser journeys remain unverified. E2E harness safety tests passing below are not live acceptance. No live email, scheduler or payment flow was activated.
+
+### ST-14 checks on `eab5a442`
+
+| Check | Result |
+|---|---|
+| API frozen sync, Ruff, bytecode compile | `uv sync --frozen`, `ruff check src --exclude src/tests`, and `compileall -q src` passed. |
+| Focused API selection | **285 passed** across syllabus packages/library/evaluation, family, exam, learning paths, provider pool/streaming, adaptive Redis polling, RAG, content chunking, tutor context, quiz, media, Zapier and webhook services. |
+| CI-selected API suite | **10,953 passed, 22 skipped, 209 warnings** in 820.69 seconds. `-n auto` used four local workers; test markers/environment match CI. An earlier eight-worker attempt exited 143 at 67% without a pytest summary; it was not counted as a result. |
+| PostgreSQL migrations / Studytomy | **5 passed, 1 optional skip**; **114 passed, 542 deselected**. Checkout's 12 parameterized scenarios also passed in the focused rerun. |
+| PostgreSQL 19 persistence | Seed passed; local server restarted with data directory retained; verify passed. |
+| Web frozen install, lint and tests | Install made no lock changes. Lint exited 0 with 976 warnings. **891 passed, 0 failed, 19,227 assertions**. |
+| Web typecheck, build and JS budget | `next typegen`, `tsc --noEmit`, `next build` and `check:js-budget` passed. The largest listed route was 1,131.63 KiB gzip. The editor route was 1,027.82 KiB gzip. Four existing dynamic-filesystem tracing warnings remain. There were no web source changes in this pass, so no before/after bundle improvement is claimed. |
+| Collaboration | **48 passed** and TypeScript build passed; logged errors were expected negative-path tests. |
+| CLI | Typecheck passed; **855 passed, 1 skipped** across 22 files. |
+| E2E harness | Typecheck passed; database safety **3/3**, browser egress **1/1**, identity **4/4**. No live browser journey ran. |
+| SDK, React and Vue | Build and generated-file checks passed; tests **118 + 28 + 10 passed**. |
+| Documentation | Snippets **3/3 passed**; build generated 461 pages. The OpenAPI reference used the bundled snapshot after the local API fetch failed; sitemap generation skipped because no verified docs origin was configured. |
+| Momentum pilot | Build and verification passed; **8 tests passed**. |
+| Git hygiene | `git diff --check` passed; dependencies and migrations unchanged. |
+
+The frontend lint's 976 warnings and API suite's 209 warnings include existing project warnings; both commands exited successfully. The present JS-budget output is a measurement for this source revision, not proof of a performance gain. No new schema, dependency or runtime configuration was introduced. The only source changes in the integration branch are the two PostgreSQL test-fixture corrections above. No private source excerpts, learner records, provider response payloads or credentials were written into the repository.
+
+**Final acceptance is partial.** ST-05's private read-only reconciliation is complete. ST-12's default-off behavior remains complete. Rights and official curriculum metadata, independent educator approval and 100 held-out labels, guardian/browser journeys, supported CLI restore with curriculum assets, local educational-media rendering, and production-like real-provider acceptance remain separate prerequisites. This record does not assert launch readiness.

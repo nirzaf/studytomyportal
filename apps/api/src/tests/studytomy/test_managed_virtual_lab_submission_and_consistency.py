@@ -122,6 +122,7 @@ async def _seed_pilot_environment(
     standalone_assessment: bool = False,
     duration_minutes: int | None = None,
     use_rubric: bool = False,
+    publish_curriculum_after_insert: bool = False,
 ):
     now = datetime.now(timezone.utc)
     course = Course(
@@ -153,14 +154,23 @@ async def _seed_pilot_environment(
         jurisdiction="Sri Lanka",
         source_reference="TEST synthetic science curriculum",
         rights_reference="TEST synthetic science curriculum permission",
-        status="published",
+        status="draft" if publish_curriculum_after_insert else "published",
         version=1,
-        content_digest="a" * 64,
-        reviewer_id=admin_user.id,
-        approved_at=datetime.now(timezone.utc),
+        content_digest=None if publish_curriculum_after_insert else "a" * 64,
+        reviewer_id=None if publish_curriculum_after_insert else admin_user.id,
+        approved_at=None if publish_curriculum_after_insert else datetime.now(timezone.utc),
     )
     db.add(curriculum)
     await db.flush()
+    if publish_curriculum_after_insert:
+        # Exercise the persisted draft-to-published transition. PostgreSQL
+        # intentionally rejects inserting a revision directly as published.
+        curriculum.status = "published"
+        curriculum.version += 1
+        curriculum.content_digest = "a" * 64
+        curriculum.reviewer_id = admin_user.id
+        curriculum.approved_at = datetime.now(timezone.utc)
+        await db.flush()
 
     chapter = Chapter(
         org_id=org.id,
@@ -1210,6 +1220,7 @@ async def test_expired_deadline_and_manifest_hash_pinning_fail_closed(db, org, a
     assert path_exc.value.status_code == 409
 
 
+@pytest.mark.studytomy_postgres
 @pytest.mark.asyncio
 async def test_postgres_concurrent_managed_submissions(postgres_session_factory):
     from uuid import uuid4
@@ -1265,6 +1276,7 @@ async def test_postgres_concurrent_managed_submissions(postgres_session_factory)
         await db.flush()
         seeded = await _seed_pilot_environment(
             db, org, admin_user, regular_user, tag=tag, allow_retries=True, max_retries=2,
+            publish_curriculum_after_insert=True,
         )
         course_uuid = seeded["course"].course_uuid
         release_uuid = seeded["release"].uuid
