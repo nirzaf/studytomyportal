@@ -1,5 +1,6 @@
 """Behavioral tests for src/routers/ai/scenario.py."""
 
+from itertools import chain, repeat
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -23,7 +24,8 @@ def _result(value):
 
 def _db_returning(*values):
     db = AsyncMock()
-    db.execute.side_effect = [_result(v) for v in values]
+    results = [_result(v) for v in values]
+    db.execute.side_effect = chain(results, repeat(results[-1]))
     return db
 
 
@@ -66,16 +68,54 @@ async def test_non_member_403():
 async def test_happy_path():
     body = GenerateScenarioRequest(org_id=5, prompt="make a scenario")
     record = SimpleNamespace(ai_generation_uuid="aigen_1")
+    db = _db_returning(_org())
+
+    async def generate_after_release(**_kwargs):
+        db.rollback.assert_awaited_once()
+        return _BLOCK, "s1"
+
     with patch.object(sc, "is_org_member", new=AsyncMock(return_value=True)), \
          patch.object(sc, "enforce_ai_rate_limit"), \
          patch.object(sc, "reserve_ai_credit", new=AsyncMock()), \
          patch.object(sc, "resolve_model_for_org", new=AsyncMock(return_value="m")), \
-         patch.object(sc, "generate_scenario", new=AsyncMock(return_value=(_BLOCK, "s1"))), \
+         patch.object(sc, "generate_scenario", new=AsyncMock(side_effect=generate_after_release)) as generate, \
+         patch.object(sc, "save_scenario_history") as save_history, \
          patch.object(sc, "record_generation", new=AsyncMock(return_value=record)):
-        resp = await sc.api_generate_scenario(SimpleNamespace(), body, _user(), _db_returning(_org()))
+        resp = await sc.api_generate_scenario(SimpleNamespace(), body, _user(), db)
     assert resp.session_uuid == "s1"
     assert resp.scenario["currentScenarioId"] == "1"
     assert resp.ai_generation_uuid == "aigen_1"
+    db.rollback.assert_awaited_once()
+    assert generate.await_args.kwargs["persist_history"] is False
+    save_history.assert_called_once_with(
+        "s1", "make a scenario", _BLOCK, user_id=1, org_id=5
+    )
+
+
+async def test_changed_activity_source_refunds_without_recording():
+    old_activity = SimpleNamespace(id=11, course_id=22, content={"lesson": "old"})
+    changed_activity = SimpleNamespace(id=11, course_id=22, content={"lesson": "updated"})
+    course = SimpleNamespace(id=22, org_id=5, course_uuid="course_1")
+    db = _db_returning(_org(), old_activity, course, _org(), changed_activity, course)
+    body = GenerateScenarioRequest(org_id=5, prompt="make a scenario", activity_uuid="act_1")
+    record = AsyncMock()
+    with patch.object(sc, "is_org_member", new=AsyncMock(return_value=True)), \
+         patch.object(sc, "enforce_org_mfa", new=AsyncMock()), \
+         patch.object(sc, "check_resource_access", new=AsyncMock()), \
+         patch.object(sc, "enforce_ai_rate_limit"), \
+         patch.object(sc, "reserve_ai_credit", new=AsyncMock()), \
+         patch.object(sc, "resolve_model_for_org", new=AsyncMock(return_value="m")), \
+         patch.object(sc, "generate_scenario", new=AsyncMock(return_value=(_BLOCK, "s1"))), \
+         patch.object(sc, "save_scenario_history") as save_history, \
+         patch.object(sc, "record_generation", new=record), \
+         patch.object(sc, "refund_ai_credit") as refund:
+        with pytest.raises(HTTPException) as exc:
+            await sc.api_generate_scenario(SimpleNamespace(), body, _user(), db)
+    assert exc.value.status_code == 409
+    save_history.assert_not_called()
+    record.assert_not_awaited()
+    refund.assert_called_once_with(5, sc.SCENARIO_CREDIT_COST)
+    db.rollback.assert_awaited_once()
 
 
 async def test_empty_scenarios_refunds_502():

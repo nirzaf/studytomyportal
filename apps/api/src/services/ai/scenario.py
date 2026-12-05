@@ -87,6 +87,28 @@ def _to_block_scenario(generated: GeneratedScenarioSet) -> dict:
     }
 
 
+def save_scenario_history(
+    session_uuid: str,
+    prompt: str,
+    block: dict,
+    *,
+    user_id: int | None,
+    org_id: int,
+) -> None:
+    """Save a generated scenario for refinement after its scope is rechecked."""
+    try:
+        save_message_to_history(
+            session_uuid,
+            prompt.strip(),
+            json.dumps(block),
+            user_id=user_id,
+            org_id=org_id,
+            listed=False,
+        )
+    except Exception:
+        logger.debug("Failed to persist scenario refine history", exc_info=True)
+
+
 async def generate_scenario(
     *,
     org_id: int,
@@ -96,6 +118,7 @@ async def generate_scenario(
     num_scenarios: int = 5,
     session_uuid: str | None = None,
     user_id: int | None = None,
+    persist_history: bool = True,
 ) -> tuple[dict, str]:
     """Generate a `scenarios` block payload. Returns ``(block_attrs, session_uuid)``."""
     num_scenarios = max(2, min(num_scenarios, MAX_SCENARIOS))
@@ -121,13 +144,15 @@ async def generate_scenario(
 
     block = _to_block_scenario(generated)
 
-    # Persist the actual generated scenario so a refine turn can amend it.
-    try:
-        save_message_to_history(
-            resolved_session_uuid, prompt.strip(), json.dumps(block),
-            user_id=user_id, org_id=org_id, listed=False,
+    # Keep direct service callers backwards-compatible. The authorized route
+    # defers this write until it has revalidated the source and authoring role.
+    if persist_history:
+        save_scenario_history(
+            resolved_session_uuid,
+            prompt,
+            block,
+            user_id=user_id,
+            org_id=org_id,
         )
-    except Exception:
-        logger.debug("Failed to persist scenario refine history", exc_info=True)
 
     return block, resolved_session_uuid

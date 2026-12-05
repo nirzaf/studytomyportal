@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime
 from uuid import uuid4
 from src.db.organizations import Organization
@@ -13,6 +14,9 @@ from src.security.rbac import check_resource_access, AccessAction
 from src.services.courses.activities.access import verify_activity_reader_access
 from src.services.blocks.utils.upload_files import upload_file_and_return_file_object
 from src.services.ai.rag.queue import index_activity
+from src.services.utils.upload_content import delete_content
+
+logger = logging.getLogger(__name__)
 
 
 async def create_audio_block(
@@ -57,27 +61,106 @@ async def create_audio_block(
         )
     await check_resource_access(request, db_session, current_user, course.course_uuid, AccessAction.UPDATE)
 
+    # Snapshot only scalar identifiers before ending the authorization read
+    # transaction. File validation and private storage upload can take a while.
+    activity_id = activity.id
+    activity_org_id = activity.org_id
+    activity_course_id = activity.course_id
+    org_id = org.id
+    org_uuid = org.org_uuid
+    course_id = course.id
+    course_uuid = course.course_uuid
+    if course.org_id != org_id:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Course not found"
+        )
+    await db_session.rollback()
+
     # get block id
     block_uuid = str(f"block_{uuid4()}")
 
-    block_data = await upload_file_and_return_file_object(
-        request,
-        audio_file,
-        activity_uuid,
-        block_uuid,
-        ["mp3", "wav", "ogg", "m4a"],
-        block_type,
-        org.org_uuid,
-        str(course.course_uuid),
-    )
+    block_data = None
+    try:
+        block_data = await upload_file_and_return_file_object(
+            request,
+            audio_file,
+            activity_uuid,
+            block_uuid,
+            ["mp3", "wav", "ogg", "m4a"],
+            block_type,
+            org_uuid,
+            str(course_uuid),
+        )
+
+        # Re-read the ownership chain and recheck authoring access after the
+        # upload, before creating a durable block that references the object.
+        current_activity = (
+            await db_session.execute(
+                select(Activity).where(Activity.activity_uuid == activity_uuid)
+            )
+        ).scalars().first()
+        if not current_activity:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="Activity not found"
+            )
+        current_org = (
+            await db_session.execute(
+                select(Organization).where(Organization.id == current_activity.org_id)
+            )
+        ).scalars().first()
+        current_course = (
+            await db_session.execute(
+                select(Course).where(Course.id == current_activity.course_id)
+            )
+        ).scalars().first()
+        if (
+            not current_org
+            or not current_course
+            or current_activity.id != activity_id
+            or current_activity.org_id != activity_org_id
+            or current_activity.course_id != activity_course_id
+            or current_org.id != org_id
+            or current_org.org_uuid != org_uuid
+            or current_course.id != course_id
+            or current_course.org_id != org_id
+            or current_course.course_uuid != course_uuid
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="The activity changed while uploading audio. Try again.",
+            )
+        await check_resource_access(
+            request, db_session, current_user, current_course.course_uuid, AccessAction.UPDATE
+        )
+    except BaseException:
+        # The uploaded file has no database row yet. Best-effort cleanup keeps
+        # failed reauthorization or stale activity state from leaving an orphan.
+        try:
+            await db_session.rollback()
+        except BaseException:
+            pass
+        if block_data is not None:
+            try:
+                await delete_content(
+                    directory=(
+                        f"courses/{course_uuid}/activities/{activity_uuid}/dynamic/"
+                        f"blocks/{block_type}/{block_uuid}"
+                    ),
+                    type_of_dir="orgs",
+                    uuid=org_uuid,
+                    file_and_format=f"{block_data.file_id}.{block_data.file_format}",
+                )
+            except BaseException:
+                logger.error("Failed to remove an unrecorded audio block upload")
+        raise
 
     # create block
     block = Block(
-        activity_id=activity.id if activity.id else 0,
+        activity_id=activity_id if activity_id else 0,
         block_type=BlockTypeEnum.BLOCK_AUDIO,
         content=block_data.model_dump(),
-        org_id=org.id if org.id else 0,
-        course_id=course.id if course.id else 0,
+        org_id=org_id if org_id else 0,
+        course_id=course_id if course_id else 0,
         block_uuid=block_uuid,
         creation_date=str(datetime.now()),
         update_date=str(datetime.now()),
@@ -87,7 +170,7 @@ async def create_audio_block(
     db_session.add(block)
     await db_session.commit()
     await db_session.refresh(block)
-    index_activity(activity.id, transcribe=True)
+    index_activity(activity_id, transcribe=True)
 
     block = BlockRead.model_validate(block)
 

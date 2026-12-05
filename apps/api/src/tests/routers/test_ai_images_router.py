@@ -5,6 +5,7 @@ whose .execute() returns a result supporting .scalars().first().
 """
 
 import base64
+from itertools import chain, repeat
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -28,7 +29,8 @@ def _result(value):
 
 def _db_returning(*values):
     db = AsyncMock()
-    db.execute.side_effect = [_result(v) for v in values]
+    results = [_result(v) for v in values]
+    db.execute.side_effect = chain(results, repeat(results[-1]))
     return db
 
 
@@ -44,7 +46,8 @@ def _user(id=1):
 def _authoring_gate_passes():
     """These tests cover the endpoint mechanics; the authoring-rights gate
     added on top of org membership is exercised in the security suite."""
-    with patch.object(img, "require_org_create_permission", new=AsyncMock()):
+    with patch.object(img, "require_org_create_permission", new=AsyncMock()), \
+         patch.object(img, "enforce_org_mfa", new=AsyncMock()):
         yield
 
 
@@ -85,18 +88,25 @@ async def test_non_member_403():
 async def test_happy_path():
     body = GenerateImageRequest(org_id=5, prompt="a cat")
     record = SimpleNamespace(ai_generation_uuid="aigen_1")
+    db = _db_returning(_org())
+
+    async def generate_after_release(*_args, **_kwargs):
+        db.rollback.assert_awaited_once()
+        return b"IMG"
+
     with patch.object(img, "is_org_member", new=AsyncMock(return_value=True)), \
          patch.object(img, "enforce_ai_rate_limit"), \
          patch.object(img, "reserve_ai_credit", new=AsyncMock()), \
-         patch.object(img, "generate_image", new=AsyncMock(return_value=b"IMG")), \
+         patch.object(img, "generate_image", new=AsyncMock(side_effect=generate_after_release)), \
          patch.object(img, "upload_content", new=AsyncMock()) as upload, \
          patch.object(img, "record_generation", new=AsyncMock(return_value=record)):
-        resp = await img.api_generate_image(body, _user(), _db_returning(_org()))
+        resp = await img.api_generate_image(body, _user(), db)
     assert resp.file_id.endswith(".png")
     assert "org_x/ai_images/" in resp.media_url
     assert resp.session_uuid.startswith("aiimg_")
     assert resp.ai_generation_uuid == "aigen_1"
     upload.assert_awaited_once()
+    assert db.rollback.await_count == 2
 
 
 async def test_refine_with_source_image():
@@ -119,6 +129,7 @@ async def test_refine_by_source_file_id_reads_storage():
     body = GenerateImageRequest(org_id=5, prompt="darker", source_file_id="prev.png", session_uuid="aiimg_prev")
     record = SimpleNamespace(ai_generation_uuid="aigen_r")
     gen = AsyncMock(return_value=b"IMG")
+    db = _db_returning(_org())
     with patch.object(img, "is_org_member", new=AsyncMock(return_value=True)), \
          patch.object(img, "enforce_ai_rate_limit"), \
          patch.object(img, "reserve_ai_credit", new=AsyncMock()), \
@@ -126,9 +137,32 @@ async def test_refine_by_source_file_id_reads_storage():
          patch.object(img, "generate_image", new=gen), \
          patch.object(img, "upload_content", new=AsyncMock()), \
          patch.object(img, "record_generation", new=AsyncMock(return_value=record)):
-        await img.api_generate_image(body, _user(), _db_returning(_org()))
+        await img.api_generate_image(body, _user(), db)
     rc.assert_awaited_once()
     assert gen.await_args.kwargs["input_images"] == [b"orig-bytes"]
+    assert db.rollback.await_count == 2
+
+
+async def test_permission_revoked_before_recording_removes_unrecorded_image():
+    body = GenerateImageRequest(org_id=5, prompt="a cat")
+    db = _db_returning(_org())
+    with patch.object(img, "is_org_member", new=AsyncMock(side_effect=[True, True, False])), \
+         patch.object(img, "enforce_ai_rate_limit"), \
+         patch.object(img, "reserve_ai_credit", new=AsyncMock()), \
+         patch.object(img, "generate_image", new=AsyncMock(return_value=b"IMG")), \
+         patch.object(img, "upload_content", new=AsyncMock()) as upload, \
+         patch.object(img, "delete_content", new=AsyncMock()) as delete, \
+         patch.object(img, "record_generation", new=AsyncMock()) as record, \
+         patch.object(img, "refund_ai_credit") as refund:
+        with pytest.raises(HTTPException) as exc:
+            await img.api_generate_image(body, _user(), db)
+    assert exc.value.status_code == 403
+    upload.assert_awaited_once()
+    delete.assert_awaited_once()
+    assert delete.await_args.args[:3] == (img.AI_IMAGE_DIR, "orgs", "org_x")
+    assert delete.await_args.args[3].endswith(f"_ai_generated.{img.OUTPUT_EXT}")
+    record.assert_not_awaited()
+    refund.assert_called_once_with(5, img.IMAGE_CREDIT_COST)
 
 
 async def test_refine_source_file_id_missing_404():
@@ -136,10 +170,12 @@ async def test_refine_source_file_id_missing_404():
     with patch.object(img, "is_org_member", new=AsyncMock(return_value=True)), \
          patch.object(img, "enforce_ai_rate_limit"), \
          patch.object(img, "reserve_ai_credit", new=AsyncMock()), \
-         patch.object(img, "read_content", new=AsyncMock(side_effect=HTTPException(status_code=404, detail="nf"))):
+         patch.object(img, "read_content", new=AsyncMock(side_effect=HTTPException(status_code=404, detail="nf"))), \
+         patch.object(img, "refund_ai_credit") as refund:
         with pytest.raises(HTTPException) as exc:
             await img.api_generate_image(body, _user(), _db_returning(_org()))
     assert exc.value.status_code == 404
+    refund.assert_called_once_with(5, img.IMAGE_CREDIT_COST)
 
 
 async def test_refine_source_file_id_traversal_400():

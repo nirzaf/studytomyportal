@@ -79,3 +79,18 @@ async def test_generate_scenario_clamps_and_tolerates_extract_failure():
             org_id=1, prompt="p", model_name="m", activity_content={"x": 1}, num_scenarios=999,
         )
     assert block["scenarios"]
+
+
+async def test_generate_scenario_can_defer_history_persistence():
+    with patch.object(scensvc, "get_chat_session_history", return_value={"aichat_uuid": "s1", "message_history": []}), \
+         patch.object(scensvc, "generate", new=AsyncMock(return_value=_generated())), \
+         patch.object(scensvc, "save_message_to_history") as save:
+        block, session_uuid = await scensvc.generate_scenario(
+            org_id=1,
+            prompt="fire drill",
+            model_name="m",
+            persist_history=False,
+        )
+    assert block["scenarios"]
+    assert session_uuid == "s1"
+    save.assert_not_called()

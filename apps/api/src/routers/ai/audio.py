@@ -8,6 +8,7 @@ persisted and streamed exactly like an uploaded file and the frontend can treat
 the result identically to an upload.
 """
 
+import asyncio
 import io
 import logging
 
@@ -112,6 +113,10 @@ async def api_generate_audio(
         speakers = [Speaker(name=s.name, voice=s.voice) for s in body.speakers if s.name.strip()]
 
     try:
+        # The provider request can take minutes. End the authorization/credit
+        # read transaction before waiting on Gemini; create_audio_block performs
+        # its own current authorization checks before storing the result.
+        await db_session.rollback()
         wav_bytes = await generate_speech(
             body.text,
             voice=body.voice,
@@ -119,6 +124,9 @@ async def api_generate_audio(
             style=body.style,
             language=body.language,
         )
+    except asyncio.CancelledError:
+        refund_ai_credit(org_id, AUDIO_CREDIT_COST)
+        raise
     except AINotConfiguredError as e:
         refund_ai_credit(org_id, AUDIO_CREDIT_COST)
         raise HTTPException(status_code=403, detail=str(e))
@@ -189,6 +197,9 @@ async def api_generate_script(
     kind = "monologue" if body.mode == "speak" else "podcast"
     names = [s.name for s in (body.speakers or []) if s.name.strip()] or None
     try:
+        # This route only returns text, so no database state is needed after
+        # authorization and credit reservation.
+        await db_session.rollback()
         transcript = await generate_spoken_script(
             body.text,
             kind=kind,
@@ -197,6 +208,9 @@ async def api_generate_script(
             style=body.style,
             minutes=body.minutes,
         )
+    except asyncio.CancelledError:
+        refund_ai_credit(org_id, SCRIPT_CREDIT_COST)
+        raise
     except AINotConfiguredError as e:
         refund_ai_credit(org_id, SCRIPT_CREDIT_COST)
         raise HTTPException(status_code=403, detail=str(e))

@@ -68,9 +68,13 @@ class TestCreateAudioBlock:
         self, mock_request, db, org, course, activity, admin_user, rag_dispatch
     ):
         block_file = _fake_block_file("audio", "mp3", activity.activity_uuid)
+        async def upload_after_release(*_args, **_kwargs):
+            assert not db.in_transaction()
+            return block_file
+
         with patch(
             "src.services.blocks.block_types.audioBlock.audioBlock.upload_file_and_return_file_object",
-            new=AsyncMock(return_value=block_file),
+            new=AsyncMock(side_effect=upload_after_release),
         ), patch(
             "src.services.blocks.block_types.audioBlock.audioBlock.check_resource_access",
             new_callable=AsyncMock,
@@ -84,6 +88,45 @@ class TestCreateAudioBlock:
         assert result.org_id == org.id
         # Uploaded media may be transcribed for AI search; images may not.
         assert rag_dispatch.call_args.args[2] is True
+
+    @pytest.mark.asyncio
+    async def test_audio_rechecks_permission_and_removes_upload_on_revocation(
+        self, mock_request, db, org, course, activity, admin_user
+    ):
+        from src.services.blocks.block_types.audioBlock import audioBlock
+
+        block_file = _fake_block_file("audio", "mp3", activity.activity_uuid)
+        course_uuid = course.course_uuid
+        activity_uuid = activity.activity_uuid
+        org_uuid = org.org_uuid
+        with patch.object(
+            audioBlock,
+            "upload_file_and_return_file_object",
+            new=AsyncMock(return_value=block_file),
+        ) as upload, patch.object(
+            audioBlock,
+            "check_resource_access",
+            new=AsyncMock(side_effect=[None, HTTPException(status_code=403, detail="revoked")]),
+        ), patch.object(audioBlock, "delete_content", new=AsyncMock()) as delete:
+            with pytest.raises(HTTPException) as exc:
+                await _import_and_call_create_audio(
+                    mock_request, _mock_upload_file(), activity.activity_uuid, db,
+                    current_user=admin_user,
+                )
+
+        assert exc.value.status_code == 403
+        upload.assert_awaited_once()
+        delete.assert_awaited_once()
+        assert delete.await_args.kwargs["directory"].startswith(
+            f"courses/{course_uuid}/activities/{activity_uuid}/dynamic/"
+        )
+        path_parts = delete.await_args.kwargs["directory"].rsplit("/", 1)
+        assert path_parts[0].endswith("/blocks/audioBlock")
+        assert path_parts[1].startswith("block_")
+        assert delete.await_args.kwargs["type_of_dir"] == "orgs"
+        assert delete.await_args.kwargs["uuid"] == org_uuid
+        assert delete.await_args.kwargs["file_and_format"] == "fake-file-id.mp3"
+        assert not db.in_transaction()
 
     @pytest.mark.asyncio
     async def test_audio_block_activity_not_found(self, mock_request, db, org, course):
