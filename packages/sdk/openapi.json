@@ -9989,6 +9989,173 @@
         }
       }
     },
+    "/api/v1/studytomy/orgs/{org_uuid}/courses/{course_uuid}/lessons/{lesson_uuid}/media-templates/triangle-area": {
+      "post": {
+        "tags": [
+          "studytomy-grounding"
+        ],
+        "summary": "Download or render a triangle-area animation project for a private draft",
+        "operationId": "download_triangle_area_project_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__lessons__lesson_uuid__media_templates_triangle_area_post",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "course_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Course Uuid"
+            }
+          },
+          {
+            "name": "lesson_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lesson Uuid"
+            }
+          },
+          {
+            "name": "render",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Render"
+            }
+          },
+          {
+            "name": "narrate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Narrate"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TriangleAreaDownload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/zip": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studytomy/orgs/{org_uuid}/courses/{course_uuid}/lessons/{lesson_uuid}/media-templates/triangle-area/attach": {
+      "post": {
+        "tags": [
+          "studytomy-grounding"
+        ],
+        "summary": "Create a hosted triangle-area video draft in the same chapter",
+        "operationId": "attach_triangle_area_video_draft_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__lessons__lesson_uuid__media_templates_triangle_area_attach_post",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "course_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Course Uuid"
+            }
+          },
+          {
+            "name": "lesson_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lesson Uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TriangleAreaVideoAttachment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RenderedVideoDraft"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/studytomy/orgs/{org_uuid}/courses/{course_uuid}/lessons/{lesson_uuid}/draft-sources": {
       "get": {
         "tags": [
@@ -81019,6 +81186,82 @@
           "update_date"
         ],
         "title": "TrailStep"
+      },
+      "TriangleAreaDownload": {
+        "properties": {
+          "base": {
+            "type": "integer",
+            "maximum": 12,
+            "minimum": 2,
+            "title": "Base"
+          },
+          "perpendicular_height": {
+            "type": "integer",
+            "maximum": 12,
+            "minimum": 2,
+            "title": "Perpendicular Height"
+          },
+          "expected_current_version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Current Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "base",
+          "perpendicular_height"
+        ],
+        "title": "TriangleAreaDownload"
+      },
+      "TriangleAreaVideoAttachment": {
+        "properties": {
+          "base": {
+            "type": "integer",
+            "maximum": 12,
+            "minimum": 2,
+            "title": "Base"
+          },
+          "perpendicular_height": {
+            "type": "integer",
+            "maximum": 12,
+            "minimum": 2,
+            "title": "Perpendicular Height"
+          },
+          "expected_current_version": {
+            "type": "integer",
+            "minimum": 1,
+            "title": "Expected Current Version"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "narrate": {
+            "type": "boolean",
+            "title": "Narrate",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "base",
+          "perpendicular_height",
+          "expected_current_version",
+          "title"
+        ],
+        "title": "TriangleAreaVideoAttachment"
       },
       "TutorClose": {
         "properties": {

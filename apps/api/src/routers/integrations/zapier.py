@@ -44,6 +44,7 @@ from src.services.webhooks.webhooks import (
     _validate_webhook_url,
     enforce_webhook_endpoint_cap,
 )
+from src.services.webhooks.zapier_policy import require_zapier_integration_enabled
 # Same per-org creation throttle as the dashboard create route.
 from src.routers.webhooks import _enforce_webhook_rate_limit
 
@@ -120,6 +121,17 @@ async def _zapier_context(
     current_user=Depends(get_current_user),
     db_session: AsyncSession = Depends(get_db_session),
 ):
+    api_user = _require_api_token(current_user)
+    require_zapier_integration_enabled()
+    await _require_pro_plan(api_user.org_id, db_session)
+    return api_user, db_session
+
+
+async def _zapier_cleanup_context(
+    current_user=Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    """Keep authenticated subscription cleanup available while Zapier is off."""
     api_user = _require_api_token(current_user)
     await _require_pro_plan(api_user.org_id, db_session)
     return api_user, db_session
@@ -470,7 +482,7 @@ async def zapier_list_subscriptions(
 )
 async def zapier_delete_subscription(
     subscription_id: int,
-    ctx=Depends(_zapier_context),
+    ctx=Depends(_zapier_cleanup_context),
 ) -> dict:
     api_user, db_session = ctx
     # Removing an outbound event feed takes the same admin gate as adding one,

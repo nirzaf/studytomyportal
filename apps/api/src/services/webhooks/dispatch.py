@@ -26,6 +26,7 @@ from src.services.utils.ssrf_guard import (
 )
 from src.services.webhooks.crypto import decrypt_secret, compute_signature
 from src.services.webhooks.events import validate_event_data
+from src.services.webhooks.zapier_policy import zapier_integrations_enabled
 
 logger = logging.getLogger(__name__)
 
@@ -228,6 +229,8 @@ async def _deliver_webhooks(
                     WebhookEndpoint.org_id == org_id,
                     WebhookEndpoint.is_active == True,
                 )
+            if not zapier_integrations_enabled():
+                statement = statement.where(WebhookEndpoint.source != "zapier")
             rows = (await db_session.execute(statement)).scalars().all()
             if not webhook_ids:
                 _active_cache_set(org_id, bool(rows))

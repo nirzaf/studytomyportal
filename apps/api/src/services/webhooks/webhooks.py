@@ -31,6 +31,10 @@ from src.security.org_auth import require_org_admin, require_org_role_permission
 from src.services.webhooks.crypto import encrypt_secret
 from src.services.webhooks.events import WEBHOOK_EVENTS
 from src.services.webhooks.dispatch import invalidate_active_endpoint_cache
+from src.services.webhooks.zapier_policy import (
+    require_zapier_integration_enabled,
+    zapier_integrations_enabled,
+)
 from src.services.utils.ssrf_guard import _is_ip_blocked
 
 # Each endpoint multiplies outbound deliveries per event
@@ -265,6 +269,8 @@ async def update_webhook_endpoint(
     if webhook_object.description is not None:
         endpoint.description = webhook_object.description
     if webhook_object.is_active is not None:
+        if endpoint.source == "zapier" and webhook_object.is_active and not zapier_integrations_enabled():
+            require_zapier_integration_enabled()
         endpoint.is_active = webhook_object.is_active
 
     endpoint.update_date = str(datetime.now())

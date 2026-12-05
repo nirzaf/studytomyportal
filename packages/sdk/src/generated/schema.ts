@@ -2405,6 +2405,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/studytomy/orgs/{org_uuid}/courses/{course_uuid}/lessons/{lesson_uuid}/media-templates/triangle-area": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Download or render a triangle-area animation project for a private draft */
+        post: operations["download_triangle_area_project_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__lessons__lesson_uuid__media_templates_triangle_area_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studytomy/orgs/{org_uuid}/courses/{course_uuid}/lessons/{lesson_uuid}/media-templates/triangle-area/attach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a hosted triangle-area video draft in the same chapter */
+        post: operations["attach_triangle_area_video_draft_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__lessons__lesson_uuid__media_templates_triangle_area_attach_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/studytomy/orgs/{org_uuid}/courses/{course_uuid}/lessons/{lesson_uuid}/draft-sources": {
         parameters: {
             query?: never;
@@ -25435,6 +25469,31 @@ export interface components {
             /** Update Date */
             update_date: string;
         };
+        /** TriangleAreaDownload */
+        TriangleAreaDownload: {
+            /** Base */
+            base: number;
+            /** Perpendicular Height */
+            perpendicular_height: number;
+            /** Expected Current Version */
+            expected_current_version?: number | null;
+        };
+        /** TriangleAreaVideoAttachment */
+        TriangleAreaVideoAttachment: {
+            /** Base */
+            base: number;
+            /** Perpendicular Height */
+            perpendicular_height: number;
+            /** Expected Current Version */
+            expected_current_version: number;
+            /** Title */
+            title: string;
+            /**
+             * Narrate
+             * @default false
+             */
+            narrate?: boolean;
+        };
         /** TutorClose */
         TutorClose: {
             /** Expected Version */
@@ -31670,6 +31729,85 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["FractionVideoAttachment"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RenderedVideoDraft"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_triangle_area_project_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__lessons__lesson_uuid__media_templates_triangle_area_post: {
+        parameters: {
+            query?: {
+                render?: boolean;
+                narrate?: boolean;
+            };
+            header?: never;
+            path: {
+                org_uuid: string;
+                course_uuid: string;
+                lesson_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TriangleAreaDownload"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    attach_triangle_area_video_draft_api_v1_studytomy_orgs__org_uuid__courses__course_uuid__lessons__lesson_uuid__media_templates_triangle_area_attach_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                org_uuid: string;
+                course_uuid: string;
+                lesson_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TriangleAreaVideoAttachment"];
             };
         };
         responses: {

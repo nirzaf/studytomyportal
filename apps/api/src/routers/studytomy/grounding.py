@@ -23,22 +23,31 @@ from src.services.studytomy.grounding import (
 
 from src.services.studytomy.media_templates import (
     EquivalentFractionsParameters,
+    TriangleAreaParameters,
     build_equivalent_fractions_project,
+    build_media_template_project,
     media_templates_enabled,
+    media_template_definition,
 )
 
 from src.services.studytomy.media_templates.attachment import (
     FractionVideoAttachment,
     RenderedVideoDraft,
+    TriangleAreaVideoAttachment,
     attach_fraction_video,
+    attach_triangle_area_video,
 )
-from src.services.studytomy.media_templates.render import render_fraction_project
+from src.services.studytomy.media_templates.render import render_fraction_project, render_triangle_area_project
 
 router = APIRouter(route_class=PrivateStudytomyRoute)
 _LESSON = "/orgs/{org_uuid}/courses/{course_uuid}/lessons/{lesson_uuid}"
 
 
 class EquivalentFractionsDownload(EquivalentFractionsParameters):
+    expected_current_version: Annotated[int, Field(strict=True, ge=1)] | None = None
+
+
+class TriangleAreaDownload(TriangleAreaParameters):
     expected_current_version: Annotated[int, Field(strict=True, ge=1)] | None = None
 
 
@@ -113,6 +122,82 @@ async def attach_equivalent_fractions_video(
     if not media_templates_enabled():
         raise HTTPException(404, "Educational media templates are unavailable.")
     result = await attach_fraction_video(db, request, actor, org_uuid, course_uuid, lesson_uuid, command, key)
+    response.headers.update(PRIVATE_HEADERS)
+    return result
+
+
+@router.post(
+    _LESSON + "/media-templates/triangle-area",
+    summary="Download or render a triangle-area animation project for a private draft",
+    response_class=Response,
+    responses={200: {"content": {"application/zip": {}}}},
+)
+async def download_triangle_area_project(
+    org_uuid: str, course_uuid: str, lesson_uuid: str, request: Request,
+    command: TriangleAreaDownload,
+    actor: Annotated[PublicUser, Depends(get_authenticated_non_api_token_user)],
+    db: Annotated[AsyncSession, Depends(get_db_session)],
+    render: bool = False,
+    narrate: bool = False,
+) -> Response:
+    if not media_templates_enabled():
+        raise HTTPException(404, "Educational media templates are unavailable.")
+    if narrate and not render:
+        raise HTTPException(422, "Narration is available when rendering a video.")
+    _, lesson = await authorize_draft_material_lesson(db, request, actor, org_uuid, course_uuid, lesson_uuid)
+    if lesson.activity_sub_type != ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE:
+        raise HTTPException(404, "Animation templates are available for draft pages.")
+    activity_uuid, activity_version = lesson.activity_uuid, lesson.current_version
+    if command.expected_current_version is not None and command.expected_current_version != activity_version:
+        raise HTTPException(409, "This lesson changed. Reload the editor before downloading the project.")
+    parameters = TriangleAreaParameters(
+        base=command.base, perpendicular_height=command.perpendicular_height,
+    )
+    await db.rollback()
+    project = build_media_template_project(
+        {"template": "triangle-area", "parameters": parameters.model_dump()},
+        activity_uuid=activity_uuid,
+        activity_version=activity_version,
+    )
+    definition = media_template_definition("triangle-area")
+    filename = definition.download_filename
+    if render:
+        project = await render_triangle_area_project(project, narrate=narrate)
+        async with AsyncSession(bind=db.bind) as fresh_db:
+            _, current = await authorize_draft_material_lesson(
+                fresh_db, request, actor, org_uuid, course_uuid, lesson_uuid, fresh_permissions=True,
+            )
+            if (
+                current.current_version != activity_version
+                or current.activity_sub_type != ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE
+            ):
+                raise HTTPException(409, "This lesson changed during rendering. Reload the editor and try again.")
+        filename = definition.rendered_filename
+    return Response(
+        project, media_type="application/zip",
+        headers={
+            **PRIVATE_HEADERS,
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+
+@router.post(
+    _LESSON + "/media-templates/triangle-area/attach",
+    status_code=201,
+    summary="Create a hosted triangle-area video draft in the same chapter",
+)
+async def attach_triangle_area_video_draft(
+    org_uuid: str, course_uuid: str, lesson_uuid: str, request: Request, response: Response,
+    command: TriangleAreaVideoAttachment,
+    actor: Annotated[PublicUser, Depends(get_authenticated_non_api_token_user)],
+    db: Annotated[AsyncSession, Depends(get_db_session)],
+    key: Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=255)],
+) -> RenderedVideoDraft:
+    if not media_templates_enabled():
+        raise HTTPException(404, "Educational media templates are unavailable.")
+    result = await attach_triangle_area_video(db, request, actor, org_uuid, course_uuid, lesson_uuid, command, key)
     response.headers.update(PRIVATE_HEADERS)
     return result
 

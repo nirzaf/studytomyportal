@@ -34,6 +34,7 @@ import { Eye, History, AlertTriangle, RefreshCw, Loader2, LayoutTemplate, UserRo
 import EditorActionMenu from './Toolbar/EditorActionMenu'
 import GroundedLessonSources from '@components/Studytomy/GroundedLessonSources'
 import EquivalentFractionsProject from '@components/Studytomy/EquivalentFractionsProject'
+import TriangleAreaProject from '@components/Studytomy/TriangleAreaProject'
 import { EditorSyllabusSources } from '@components/Studytomy/ActivitySyllabusSources'
 import MathEquationBlock from './Extensions/MathEquation/MathEquationBlock'
 import InlineMath from './Extensions/MathEquation/InlineMath'
@@ -565,22 +566,34 @@ function Editor(props: EditorProps) {
                 <ToolbarButtons editor={editor} />
               </div>
             </div>
-            <div className="activity-editor-users-section space-x-2">
+            <div className="activity-editor-users-section flex-wrap gap-2">
               {props.org?.org_uuid && sourceToken && (
                 <EditorSyllabusSources orgUuid={props.org.org_uuid} activityUuid={props.activity.activity_uuid}
                   version={props.localVersion} token={sourceToken} />
               )}
               {props.course.media_templates_available && sourceToken && !hasUnsavedChanges && (
-                <EquivalentFractionsProject
-                  key={`${props.activity.activity_uuid}:${props.localVersion}`}
-                  orgUuid={props.course.org_uuid}
-                  courseUuid={props.course.course_uuid}
-                  activityUuid={props.activity.activity_uuid}
-                  version={props.localVersion}
-                  token={sourceToken}
-                  renderAvailable={props.course.media_render_available}
-                  narrationAvailable={props.course.media_narration_available}
-                />
+                <>
+                  <EquivalentFractionsProject
+                    key={`fractions:${props.activity.activity_uuid}:${props.localVersion}`}
+                    orgUuid={props.course.org_uuid}
+                    courseUuid={props.course.course_uuid}
+                    activityUuid={props.activity.activity_uuid}
+                    version={props.localVersion}
+                    token={sourceToken}
+                    renderAvailable={props.course.media_render_available}
+                    narrationAvailable={props.course.media_narration_available}
+                  />
+                  <TriangleAreaProject
+                    key={`triangle:${props.activity.activity_uuid}:${props.localVersion}`}
+                    orgUuid={props.course.org_uuid}
+                    courseUuid={props.course.course_uuid}
+                    activityUuid={props.activity.activity_uuid}
+                    version={props.localVersion}
+                    token={sourceToken}
+                    renderAvailable={props.course.media_render_available}
+                    narrationAvailable={props.course.media_narration_available}
+                  />
+                </>
               )}
               {props.course.grounded_sources_available && sourceToken && !hasUnsavedChanges && (
                 <GroundedLessonSources
