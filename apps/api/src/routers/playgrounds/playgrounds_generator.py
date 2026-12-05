@@ -225,7 +225,7 @@ async def start_playground_session(
             course_context=course_context,
         )
 
-        return reservation.response(
+        response = reservation.response(
             event_generator(stream, session.session_uuid, reservation),
             media_type="text/event-stream",
             headers={
@@ -234,6 +234,10 @@ async def start_playground_session(
                 "X-Accel-Buffering": "no",
             },
         )
+        # Authorization, optional adaptation persistence and course context are
+        # complete. The response owns its credit reservation and stream.
+        await db_session.close()
+        return response
 
 
 @router.post(
@@ -342,7 +346,7 @@ async def iterate_playground_session(
             course_context=course_context,
         )
 
-        return reservation.response(
+        response = reservation.response(
             event_generator(stream, session.session_uuid, reservation),
             media_type="text/event-stream",
             headers={
@@ -351,6 +355,8 @@ async def iterate_playground_session(
                 "X-Accel-Buffering": "no",
             },
         )
+        await db_session.close()
+        return response
 
 
 @router.get(

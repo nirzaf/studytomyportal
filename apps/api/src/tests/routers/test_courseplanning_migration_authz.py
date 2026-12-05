@@ -45,6 +45,8 @@ from src.services.ai.schemas.courseplanning import (
     FinalizeCoursePlanRequest,
     GenerateActivityContentRequest,
     SaveActivityContentRequest,
+    SendCoursePlanningMessage,
+    StartCoursePlanningSession,
 )
 from src.services.courses.migration import migration_service as migrations
 from src.services.courses.migration.models import (
@@ -342,6 +344,8 @@ class TestGenerateActivityContentIsTenantScoped:
         content = dict(activity.content)
         session = _session(org.id)
         stream = _stream_spy(session)
+        close = AsyncMock(wraps=db.close)
+        db.close = close
 
         with patch.object(cp, "get_course_planning_session", return_value=session), \
              patch.object(cp, "generate_activity_content_stream", new=stream), \
@@ -354,6 +358,7 @@ class TestGenerateActivityContentIsTenantScoped:
                 admin_user,
                 db,
             )
+            close.assert_awaited_once()
             await _drain(first)
 
             assert session.activity_iteration_counts[uuid] == 1
@@ -364,6 +369,7 @@ class TestGenerateActivityContentIsTenantScoped:
                 admin_user,
                 db,
             )
+            assert close.await_count == 2
             body = await _drain(second)
 
         # First call has nothing to iterate on; the second feeds the existing
@@ -371,6 +377,70 @@ class TestGenerateActivityContentIsTenantScoped:
         assert stream.calls[0]["current_content"] is None
         assert stream.calls[1]["current_content"] == json.dumps(content)
         assert "doc" in body
+
+
+class TestCoursePlanningStreamSessionRelease:
+    @staticmethod
+    def _org_result(org):
+        scalars = MagicMock()
+        scalars.first.return_value = org
+        result = MagicMock()
+        result.scalars.return_value = scalars
+        return result
+
+    @staticmethod
+    def _stream(db):
+        async def generate():
+            assert db.close.await_count == 1
+            yield "draft"
+
+        return generate()
+
+    async def test_start_releases_request_session_before_stream_consumption(self):
+        org = type("Org", (), {"id": 7})()
+        db = AsyncMock()
+        db.execute.return_value = self._org_result(org)
+        session = CoursePlanningSessionData(session_uuid="cp_start", org_id=7, user_id=1)
+        user = MagicMock()
+
+        with patch.object(cp, "resolve_acting_user_id", return_value=1), \
+             patch.object(cp, "verify_user_org_membership", new=AsyncMock(return_value=True)), \
+             patch.object(cp, "require_org_create_permission", new=AsyncMock()), \
+             patch.object(cp, "get_org_ai_model", new=AsyncMock(return_value="model")), \
+             patch.object(cp, "reserve_ai_credit", new=AsyncMock()), \
+             patch.object(cp, "create_course_planning_session", return_value=session), \
+             patch.object(cp, "generate_course_plan_stream", return_value=self._stream(db)), \
+             patch("src.services.security.rate_limiting.enforce_ai_rate_limit"):
+            response = await cp.start_course_planning_session(
+                MagicMock(), StartCoursePlanningSession(org_id=7, prompt="Create a course"), user, db
+            )
+
+        db.close.assert_awaited_once()
+        events = await _drain(response)
+        assert '"content": "draft"' in events
+
+    async def test_iterate_releases_request_session_before_stream_consumption(self):
+        org = type("Org", (), {"id": 7})()
+        db = AsyncMock()
+        db.execute.return_value = self._org_result(org)
+        session = CoursePlanningSessionData(session_uuid="cp_iterate", org_id=7, user_id=1)
+        user = MagicMock()
+
+        with patch.object(cp, "_load_owned_session", return_value=session), \
+             patch.object(cp, "resolve_acting_user_id", return_value=1), \
+             patch.object(cp, "verify_user_org_membership", new=AsyncMock(return_value=True)), \
+             patch.object(cp, "require_org_create_permission", new=AsyncMock()), \
+             patch.object(cp, "get_org_ai_model", new=AsyncMock(return_value="model")), \
+             patch.object(cp, "reserve_ai_credit", new=AsyncMock()), \
+             patch.object(cp, "generate_course_plan_stream", return_value=self._stream(db)), \
+             patch("src.services.security.rate_limiting.enforce_ai_rate_limit"):
+            response = await cp.iterate_course_planning_session(
+                MagicMock(), SendCoursePlanningMessage(session_uuid="cp_iterate", message="Continue"), user, db
+            )
+
+        db.close.assert_awaited_once()
+        events = await _drain(response)
+        assert '"content": "draft"' in events
 
 
 # ===========================================================================

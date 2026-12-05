@@ -184,8 +184,11 @@ async def start_magicblock_session(
         style_reference=session_request.style_reference,
     )
 
+    body = event_generator(stream, session.session_uuid, org_id=org.id, reserved_credits=3)
+    # The stream carries its own credit settlement and never uses this session.
+    await db_session.close()
     return StreamingResponse(
-        event_generator(stream, session.session_uuid, org_id=org.id, reserved_credits=3),
+        body,
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",
@@ -296,8 +299,10 @@ async def iterate_magicblock_session(
         style_reference=message_request.style_reference,
     )
 
+    body = event_generator(stream, session.session_uuid, org_id=org.id, reserved_credits=3)
+    await db_session.close()
     return StreamingResponse(
-        event_generator(stream, session.session_uuid, org_id=org.id, reserved_credits=3),
+        body,
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",

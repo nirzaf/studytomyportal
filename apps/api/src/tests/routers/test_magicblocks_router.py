@@ -249,6 +249,9 @@ class TestStartMagicblockSession:
         reserve.assert_awaited_once()
         # reserve called with amount=3
         assert reserve.await_args.kwargs.get("amount") == 3
+        db.close.assert_awaited_once()
+        events = await _drain(resp.body_iterator)
+        assert any('"content": "html"' in event for event in events)
 
     async def test_missing_activity_raises_404(self):
         db = _db_returning(None)
@@ -341,6 +344,9 @@ class TestIterateMagicblockSession:
             )
 
         assert resp.media_type == "text/event-stream"
+        db.close.assert_awaited_once()
+        events = await _drain(resp.body_iterator)
+        assert any('"content": "html"' in event for event in events)
 
     async def test_max_iterations_raises_400(self):
         session = _session(user_id=1, iteration_count=5, max_iterations=5)
