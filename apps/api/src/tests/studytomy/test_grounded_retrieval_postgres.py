@@ -20,9 +20,11 @@ from src.db.courses.courses import Course
 from src.db.organizations import Organization
 from src.db.users import AnonymousUser, PublicUser
 from src.services.ai.rag import pipeline, query_service, store
+from src.services.ai.rag import formats
 from src.services.ai.rag.access import CourseGrant, RagAccessScope
 from src.services.ai.rag.types import ContentRef
 from src.services.ai.tools.base import make_synthetic_request
+from src.tests.services.rag_helpers import make_pdf
 
 # Hand-authored vectors isolate ranking behavior from provider quality and cost.
 _ROWS = (
@@ -72,6 +74,81 @@ _SELECT = {
         LIMIT 2
     """,
 }
+
+
+@pytest.mark.studytomy_postgres
+async def test_pdf_indexing_releases_connection_and_revalidates_media_revision(
+    postgres_session_factory, postgres_test_rows, monkeypatch,
+):
+    async with postgres_session_factory.begin() as db:
+        course = Course(
+            org_id=postgres_test_rows.org_id,
+            course_uuid=f"course_{uuid4()}",
+            name="Synthetic PDF course",
+            public=False,
+            open_to_contributors=False,
+            studytomy_managed=False,
+        )
+        db.add(course)
+        await db.flush()
+        activity = Activity(
+            org_id=course.org_id,
+            course_id=course.id,
+            activity_uuid=f"activity_{uuid4()}",
+            name="Synthetic PDF lesson",
+            activity_type=ActivityTypeEnum.TYPE_DOCUMENT,
+            activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DOCUMENT_PDF,
+            content={"filename": "lesson.pdf"},
+            published=False,
+            current_version=1,
+            update_date="revision-1",
+        )
+        db.add(activity)
+        await db.flush()
+        ref = ContentRef.activity(activity.id)
+
+    engine = postgres_session_factory.kw["bind"]
+    monkeypatch.setattr(pipeline, "_session", postgres_session_factory)
+    monkeypatch.setattr(pipeline, "orgs_using_ai", AsyncMock(return_value=True))
+    files = {"text": "Before revision."}
+    race_with_new_revision = False
+    storage_checkouts = []
+
+    def read_source(_key):
+        storage_checkouts.append(engine.pool.checkedout())
+        return make_pdf([files["text"]])
+
+    async def embed(texts):
+        assert engine.pool.checkedout() == 0
+        if race_with_new_revision and "Queued revision." in texts:
+            async with postgres_session_factory.begin() as db:
+                current = await db.get(Activity, ref.id)
+                current.current_version += 1
+                current.update_date = "revision-3"
+        return [[1.0] + [0.0] * 767 for _ in texts]
+
+    monkeypatch.setattr(formats, "read_file_content", read_source)
+    monkeypatch.setattr(pipeline, "generate_embeddings", embed)
+    assert await pipeline.run(ref, transcribe=False) == 2
+    async with postgres_session_factory() as db:
+        previous = (await db.execute(
+            select(CourseEmbedding.chunk_text).where(CourseEmbedding.activity_id == ref.id)
+        )).scalars().all()
+
+    files["text"] = "Queued revision."
+    async with postgres_session_factory.begin() as db:
+        current = await db.get(Activity, ref.id)
+        current.current_version += 1
+        current.update_date = "revision-2"
+    race_with_new_revision = True
+    assert await pipeline.run(ref, transcribe=False) == 0
+
+    assert storage_checkouts == [0, 0]
+    async with postgres_session_factory() as db:
+        current_rows = (await db.execute(
+            select(CourseEmbedding.chunk_text).where(CourseEmbedding.activity_id == ref.id)
+        )).scalars().all()
+    assert set(current_rows) == set(previous)
 
 
 @pytest.mark.studytomy_postgres

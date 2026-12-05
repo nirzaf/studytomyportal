@@ -105,12 +105,18 @@ async def transcript_segments(
     media: Media,
     source_type: SourceType,
     block_uuid: Optional[str] = None,
+    *,
+    revision: Optional[str] = None,
 ) -> list[Segment]:
     """Timestamped segments of a media file's speech.
 
     Media with no transcript that was never attempted is queued on the context
     for the pipeline to transcribe.
     """
+    ctx.media_sources.append((media.source_key, revision))
+    if not ctx.read_external_media:
+        return []
+    await ctx.release_connection_for_media()
     vtt = await read_transcript(media)
     if vtt:
         return [

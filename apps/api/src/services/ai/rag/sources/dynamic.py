@@ -18,7 +18,6 @@ from src.services.ai.rag.formats import (
     html_text,
     is_safe_file_name,
     join,
-    read_pdf_pages,
     prose_strings,
 )
 from src.services.ai.rag.types import Segment, SourceType
@@ -47,9 +46,10 @@ async def extract(activity: Activity, ctx: SourceContext) -> list[Segment]:
         text=extract_text_from_prosemirror(strip_dynamic_content(activity.content)),
         source_type=SourceType.PAGE,
     )]
-    blocks = (await ctx.db.execute(
-        select(Block).where(Block.activity_id == activity.id)
-    )).scalars().all()
+    statement = select(Block).where(Block.activity_id == activity.id).order_by(Block.id)
+    if ctx.lock_source_rows:
+        statement = statement.with_for_update()
+    blocks = (await ctx.db.execute(statement)).scalars().all()
     for block in blocks:
         segments += await _block_segments(block, activity, ctx)
     return segments
@@ -84,7 +84,7 @@ async def _block_segments(block: Block, activity: Activity, ctx: SourceContext) 
                 text=text, source_type=SourceType.PDF_BLOCK, block_uuid=block.block_uuid,
                 locator={"page": page}, media_revision=revision,
             )
-            for page, text in (await read_pdf_pages(key) if key else [])
+            for page, text in (await ctx.read_pdf_pages(key, revision) if key else [])
         ]
 
     if block.block_type in (BlockTypeEnum.BLOCK_AUDIO, BlockTypeEnum.BLOCK_VIDEO):
@@ -100,7 +100,9 @@ async def _block_segments(block: Block, activity: Activity, ctx: SourceContext) 
                           status=status_of(content))
             segments.extend(
                 replace(segment, media_revision=revision)
-                for segment in await transcript_segments(ctx, media, source_type, block.block_uuid)
+                for segment in await transcript_segments(
+                    ctx, media, source_type, block.block_uuid, revision=revision
+                )
             )
         return segments
 

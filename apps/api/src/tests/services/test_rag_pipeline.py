@@ -1,6 +1,7 @@
 """The indexing pipeline: ref -> segments -> chunks -> embeddings -> rows."""
 
 from contextlib import asynccontextmanager
+from datetime import datetime
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -11,12 +12,15 @@ from src.db.courses.activities import Activity
 from src.db.organization_config import OrganizationConfig
 from src.services.ai.lesson_context import indexed_activity_media
 from src.services.ai.rag import pipeline, store
+from src.services.ai.rag import formats
 from src.services.ai.rag.media import Media
+from src.services.ai.rag.sources import MediaSourceError
 from src.services.ai.rag.types import ContentRef
 from src.tests.services.rag_helpers import (
     ActivitySubTypeEnum,
     ActivityTypeEnum,
     add_activity,
+    make_pdf,
     same_session,
 )
 
@@ -208,6 +212,100 @@ class TestRun:
         with pytest.raises(RuntimeError):
             await pipeline.run(ContentRef.activity(15))
         assert "Before" in [r.chunk_text for r in await _rows(session, activity_id=15)]
+
+    async def test_pdf_extraction_releases_connection_and_revalidation_does_not_reread(
+        self, session, embed, org, course, chapter,
+    ):
+        activity = await add_activity(
+            session, org, course, chapter, 54,
+            activity_type=ActivityTypeEnum.TYPE_DOCUMENT,
+            sub_type=ActivitySubTypeEnum.SUBTYPE_DOCUMENT_PDF,
+            content={"filename": "lesson.pdf"},
+            name="PDF lesson",
+        )
+        key = f"content/orgs/{org.org_uuid}/courses/{course.course_uuid}/activities/{activity.activity_uuid}/documentpdf/lesson.pdf"
+        read_states = []
+
+        def read_source(path):
+            assert path == key
+            read_states.append(session.in_transaction())
+            return make_pdf(["Fractions have equal parts."])
+
+        with patch.object(formats, "read_file_content", side_effect=read_source):
+            count = await pipeline.run(ContentRef.activity(activity.id), transcribe=False)
+
+        assert count == 2
+        assert read_states == [False]
+        assert "Fractions have equal parts." in [
+            row.chunk_text for row in await _rows(session, activity_id=activity.id)
+        ]
+
+    async def test_changed_pdf_revision_during_embedding_keeps_previous_rows(
+        self, session, embed, org, course, chapter,
+    ):
+        activity = await add_activity(
+            session, org, course, chapter, 55,
+            activity_type=ActivityTypeEnum.TYPE_DOCUMENT,
+            sub_type=ActivitySubTypeEnum.SUBTYPE_DOCUMENT_PDF,
+            content={"filename": "lesson.pdf"},
+            name="PDF lesson",
+        )
+        key = f"content/orgs/{org.org_uuid}/courses/{course.course_uuid}/activities/{activity.activity_uuid}/documentpdf/lesson.pdf"
+        files = {"text": "Before revision."}
+        read_states = []
+
+        def read_source(path):
+            assert path == key
+            read_states.append(session.in_transaction())
+            return make_pdf([files["text"]])
+
+        ref = ContentRef.activity(activity.id)
+        with patch.object(formats, "read_file_content", side_effect=read_source):
+            await pipeline.run(ref, transcribe=False)
+            previous = [row.chunk_text for row in await _rows(session, activity_id=activity.id)]
+
+            files["text"] = "Queued revision."
+            activity.current_version += 1
+            activity.update_date = str(datetime.now())
+            session.add(activity)
+            await session.commit()
+
+            async def provider(texts):
+                assert "Queued revision." in texts
+                activity.current_version += 1
+                activity.update_date = str(datetime.now())
+                session.add(activity)
+                await session.commit()
+                return await _fake_embeddings(texts)
+
+            embed.side_effect = provider
+            assert await pipeline.run(ref, transcribe=False) == 0
+
+        assert read_states == [False, False]
+        assert [row.chunk_text for row in await _rows(session, activity_id=activity.id)] == previous
+
+    async def test_unreadable_pdf_keeps_previous_rows(self, session, embed, org, course, chapter):
+        activity = await add_activity(
+            session, org, course, chapter, 56,
+            activity_type=ActivityTypeEnum.TYPE_DOCUMENT,
+            sub_type=ActivitySubTypeEnum.SUBTYPE_DOCUMENT_PDF,
+            content={"filename": "lesson.pdf"},
+            name="PDF lesson",
+        )
+        ref = ContentRef.activity(activity.id)
+        with patch.object(formats, "read_file_content", return_value=make_pdf(["Current page."])):
+            await pipeline.run(ref, transcribe=False)
+        previous = [row.chunk_text for row in await _rows(session, activity_id=activity.id)]
+
+        activity.current_version += 1
+        activity.update_date = str(datetime.now())
+        session.add(activity)
+        await session.commit()
+        with patch.object(formats, "read_file_content", return_value=b"not a PDF"):
+            with pytest.raises(MediaSourceError):
+                await pipeline.run(ref, transcribe=False)
+
+        assert [row.chunk_text for row in await _rows(session, activity_id=activity.id)] == previous
 
     async def test_course_ref_owns_rows_without_activity(self, session, embed, org, course, chapter):
         await _page_activity(session, org, course, chapter, 16, "Activity text")

@@ -1211,3 +1211,16 @@ The actual API renderer service `render_triangle_area_project` rendered a synthe
 The API renderer's Redis lease was replaced with a synthetic in-process lock for this check. HyperFrames, FFmpeg 7.0.2, the headless Chrome binary and the extracted eSpeak-NG 1.52 executable and all rendered files were kept under `/tmp`; no dependency or system package was installed into the repository or host. The focused template/render selection passed **17 tests**; Ruff on the changed Python files and `git diff --check` passed.
 
 **ST-10 remains PARTIAL.** This verifies local generation, narration, encoding, packaging and bounded diagram rendering. It does not verify a real Redis lease, authenticated browser playback, media range/resume behavior, private access or revocation. The media-template feature gate remains off, and all outputs were synthetic and temporary.
+
+## UP-02 native RAG PDF lifecycle (6 December 2026)
+
+This isolated increment starts from `origin/main` `566b3874dd396eab0909eb1e8b5c9aa1fa9ba2cf` on `codex/up02-rag-pdf-lifecycle`. Native RAG now releases its read transaction before reading stored PDFs or transcript files. The embedding provider still runs without a database connection. Vector replacement now checks current non-media source text and source file revision metadata under the course lock without reparsing files. Native lesson PDFs, dynamic-block PDFs, assignment reference PDFs and hosted transcript sources contribute to the media revision check. A missing or malformed PDF fails the indexing attempt and leaves existing rows intact.
+
+| Check | Result |
+|---|---|
+| RAG pipeline, source extraction and media suites | **74 passed**. Includes synthetic storage, DB-transaction release before PDF I/O, no file reread during revalidation, stale PDF revision rejection, and previous-vector preservation after a malformed PDF. |
+| Focused PostgreSQL PDF concurrency test | **Skipped** because `STUDYTOMY_TEST_DATABASE_URL` was not configured for this local run. The test fixture only accepts a loopback PostgreSQL database whose name ends in `_test`; CI remains the authoritative PostgreSQL execution. |
+| Ruff and `git diff --check` | Passed. |
+| Performance / broader application checks | No pool or latency benchmark, full API suite, web suite, collaboration suite, or browser journey was run for this increment. No performance improvement is claimed. |
+
+The change is Python-only and adds no migration, dependency or runtime configuration. The syllabus PDFs and stored curriculum embeddings were not opened or changed. Rollback is the single RAG lifecycle commit; this restores PDF reads during source sessions and lock-time re-extraction while leaving the existing media revisions and embeddings untouched.
