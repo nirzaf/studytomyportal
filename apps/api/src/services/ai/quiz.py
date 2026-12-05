@@ -76,7 +76,7 @@ def _to_block_quiz(generated: GeneratedQuiz, limit: int = MAX_QUESTIONS) -> dict
             continue
         answers = _distinct_answers(question.answers)
         correct_count = sum(answer.correct for answer in answers)
-        if not 2 <= len(answers) <= 5 or correct_count == 0:
+        if not 3 <= len(answers) <= 5 or correct_count == 0:
             continue
         seen.add(key)
         questions.append({
