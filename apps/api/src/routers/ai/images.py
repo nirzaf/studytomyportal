@@ -11,6 +11,7 @@ thread, so no Redis session is needed for images (the hybrid model's Redis half
 is used by the streaming quiz/assignment refine chats instead).
 """
 
+import asyncio
 import base64
 import logging
 from uuid import uuid4
@@ -41,7 +42,7 @@ from src.services.ai.schemas.image import (
     GenerateImageResponse,
 )
 from src.services.security.rate_limiting import enforce_ai_rate_limit
-from src.services.utils.upload_content import read_content, upload_content
+from src.services.utils.upload_content import delete_content, read_content, upload_content
 
 logger = logging.getLogger(__name__)
 
@@ -66,6 +67,20 @@ def _validate_file_id(file_id: str) -> None:
     """
     if not file_id or "/" in file_id or "\\" in file_id or ".." in file_id or "\x00" in file_id:
         raise HTTPException(status_code=400, detail="Invalid file id")
+
+
+async def _discard_unrecorded_image(
+    db_session: AsyncSession, org_uuid: str, file_id: str
+) -> None:
+    """Release any failed authorization transaction, then remove its upload."""
+    try:
+        await db_session.rollback()
+    except BaseException:
+        pass
+    try:
+        await delete_content(AI_IMAGE_DIR, "orgs", org_uuid, file_id)
+    except BaseException:
+        logger.error("Failed to remove an unrecorded generated image")
 
 
 async def _load_org_and_authorize(
@@ -109,31 +124,56 @@ async def api_generate_image(
 
     org = await _load_org_and_authorize(body.org_id, current_user, db_session)
     assert org.id is not None
+    org_id = org.id
+    org_uuid = org.org_uuid
+
+    # Reject an invalid storage key before reserving credits.
+    if body.source_file_id:
+        _validate_file_id(body.source_file_id)
 
     # Rate limit then reserve credit (feature-enabled + quota checked inside reserve).
-    enforce_ai_rate_limit(current_user.id, org.id)
-    await reserve_ai_credit(org.id, db_session, amount=IMAGE_CREDIT_COST)
+    enforce_ai_rate_limit(current_user.id, org_id)
+    await reserve_ai_credit(org_id, db_session, amount=IMAGE_CREDIT_COST)
+
+    try:
+        # Image storage reads and provider work can be slow. Keep neither inside
+        # the transaction used to authorize the organization and reserve credits.
+        await db_session.rollback()
+    except asyncio.CancelledError:
+        refund_ai_credit(org_id, IMAGE_CREDIT_COST)
+        raise
+    except Exception:
+        refund_ai_credit(org_id, IMAGE_CREDIT_COST)
+        logger.exception("Failed to release image-generation database session")
+        raise HTTPException(status_code=500, detail="Image generation could not be started")
 
     # Resolve an optional source image for iterative refinement / editing.
     # Prefer reading it from our own storage by file_id (reliable, no CORS);
     # fall back to a client-supplied base64 data URL.
     input_images: list[bytes] = []
     if body.source_file_id:
-        _validate_file_id(body.source_file_id)
         try:
             input_images.append(
                 await read_content(
                     directory=AI_IMAGE_DIR,
                     type_of_dir="orgs",
-                    uuid=org.org_uuid,
+                    uuid=org_uuid,
                     file_and_format=body.source_file_id,
                 )
             )
         except HTTPException:
+            refund_ai_credit(org_id, IMAGE_CREDIT_COST)
             raise HTTPException(
                 status_code=404,
                 detail="Source image to refine was not found.",
             )
+        except asyncio.CancelledError:
+            refund_ai_credit(org_id, IMAGE_CREDIT_COST)
+            raise
+        except Exception:
+            refund_ai_credit(org_id, IMAGE_CREDIT_COST)
+            logger.error("Failed to read the source image for refinement")
+            raise HTTPException(status_code=500, detail="Source image could not be read")
     elif body.source_image_base64:
         raw = body.source_image_base64
         if "," in raw and raw.strip().startswith("data:"):
@@ -145,11 +185,14 @@ async def api_generate_image(
 
     try:
         image_bytes = await generate_image(body.prompt, input_images=input_images or None)
+    except asyncio.CancelledError:
+        refund_ai_credit(org_id, IMAGE_CREDIT_COST)
+        raise
     except AINotConfiguredError as e:
-        refund_ai_credit(org.id, IMAGE_CREDIT_COST)
+        refund_ai_credit(org_id, IMAGE_CREDIT_COST)
         raise HTTPException(status_code=403, detail=str(e))
     except Exception as e:
-        refund_ai_credit(org.id, IMAGE_CREDIT_COST)
+        refund_ai_credit(org_id, IMAGE_CREDIT_COST)
         # Do not log the traceback: the chained SDK error can embed the API key.
         # generate_image already logs the sanitized exception type.
         if is_quota_error(e):
@@ -161,28 +204,70 @@ async def api_generate_image(
             detail="Image generation failed. Please try again or rephrase your prompt.",
         )
 
+    # Recheck the same authoring permissions after the provider returns. The
+    # following rollback releases this short authorization transaction before
+    # generated media is written to filesystem or object storage.
+    try:
+        current_org = await _load_org_and_authorize(org_id, current_user, db_session)
+        if current_org.org_uuid != org_uuid:
+            raise HTTPException(status_code=404, detail="Organization not found")
+        await db_session.rollback()
+    except asyncio.CancelledError:
+        refund_ai_credit(org_id, IMAGE_CREDIT_COST)
+        raise
+    except HTTPException:
+        refund_ai_credit(org_id, IMAGE_CREDIT_COST)
+        raise
+    except Exception:
+        refund_ai_credit(org_id, IMAGE_CREDIT_COST)
+        logger.exception("Failed to recheck image-generation permissions")
+        raise HTTPException(status_code=500, detail="Image generation could not be saved")
+
     # Persist the bytes through the shared storage abstraction (filesystem or S3/R2).
     file_id = f"{uuid4()}_ai_generated.{OUTPUT_EXT}"
     try:
         await upload_content(
             directory=AI_IMAGE_DIR,
             type_of_dir="orgs",
-            uuid=org.org_uuid,
+            uuid=org_uuid,
             file_binary=image_bytes,
             file_and_format=file_id,
             allowed_formats=[OUTPUT_EXT],
         )
+    except asyncio.CancelledError:
+        refund_ai_credit(org_id, IMAGE_CREDIT_COST)
+        raise
     except Exception:
-        refund_ai_credit(org.id, IMAGE_CREDIT_COST)
+        refund_ai_credit(org_id, IMAGE_CREDIT_COST)
         logger.exception("Failed to store generated image")
         raise HTTPException(status_code=500, detail="Failed to store generated image")
 
     session_uuid = body.session_uuid or f"aiimg_{uuid4()}"
-    media_path = _media_path(org.org_uuid, file_id)
+    media_path = _media_path(org_uuid, file_id)
+    # Storage upload may take time too, so recheck authorization once more in
+    # the short transaction that immediately precedes durable history creation.
+    try:
+        current_org = await _load_org_and_authorize(org_id, current_user, db_session)
+        if current_org.org_uuid != org_uuid:
+            raise HTTPException(status_code=404, detail="Organization not found")
+    except asyncio.CancelledError:
+        refund_ai_credit(org_id, IMAGE_CREDIT_COST)
+        await _discard_unrecorded_image(db_session, org_uuid, file_id)
+        raise
+    except HTTPException:
+        refund_ai_credit(org_id, IMAGE_CREDIT_COST)
+        await _discard_unrecorded_image(db_session, org_uuid, file_id)
+        raise
+    except Exception:
+        refund_ai_credit(org_id, IMAGE_CREDIT_COST)
+        await _discard_unrecorded_image(db_session, org_uuid, file_id)
+        logger.exception("Failed to recheck image-generation permissions before recording")
+        raise HTTPException(status_code=500, detail="Image generation could not be saved")
+
     record = await record_generation(
         db_session,
         kind=AIGenerationKind.IMAGE,
-        org_id=org.id,
+        org_id=org_id,
         user_id=current_user.id,
         prompt=body.prompt.strip(),
         result={"file_id": file_id, "media_url": media_path, "source": "ai_generated"},

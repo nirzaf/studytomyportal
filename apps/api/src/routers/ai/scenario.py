@@ -4,6 +4,7 @@ Non-streaming, structured-output generation so the returned scenario is always
 schema-valid and safe to insert. Same guard/credit ordering as the other AI routers.
 """
 
+import asyncio
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -27,7 +28,7 @@ from src.services.ai.generations import (
     record_generation,
 )
 from src.services.ai.llm import AINotConfiguredError, resolve_model_for_org
-from src.services.ai.scenario import generate_scenario
+from src.services.ai.scenario import generate_scenario, save_scenario_history
 from src.services.ai.schemas.scenario import (
     AIScenarioHistoryItem,
     GenerateScenarioRequest,
@@ -73,6 +74,33 @@ async def _load_activity_content(
     return (activity.content or None), activity.id, course.course_uuid
 
 
+async def _authorize_scenario_source(
+    body: GenerateScenarioRequest,
+    request: Request,
+    current_user: PublicUser,
+    db_session: AsyncSession,
+) -> tuple[int, tuple[dict | None, int | None, str | None]]:
+    """Authorize the generation scope and snapshot any lesson content used."""
+    org = await _authorize_org(body.org_id, current_user, db_session)
+    assert org.id is not None
+    org_id = org.id
+
+    if body.activity_uuid:
+        source = await _load_activity_content(body.activity_uuid, org_id, db_session)
+        activity_content, activity_id, course_uuid = source
+        if not course_uuid:
+            raise HTTPException(status_code=404, detail="Activity not found")
+        await check_resource_access(
+            request, db_session, current_user, course_uuid, AccessAction.UPDATE
+        )
+    else:
+        # Scenarios are editor blocks: creating one takes course-author rights.
+        await require_org_create_permission(current_user, org_id, db_session, "courses")
+        source = (None, None, None)
+
+    return org_id, source
+
+
 @router.post(
     "/scenario/generate",
     response_model=GenerateScenarioResponse,
@@ -92,26 +120,10 @@ async def api_generate_scenario(
     if not (body.prompt or "").strip():
         raise HTTPException(status_code=400, detail="A prompt is required")
 
-    org = await _authorize_org(body.org_id, current_user, db_session)
-    assert org.id is not None
-
-    activity_content: dict | None = None
-    activity_id: int | None = None
-    if body.activity_uuid:
-        activity_content, activity_id, course_uuid = await _load_activity_content(
-            body.activity_uuid, org.id, db_session
-        )
-        # Grounding on an activity's (possibly draft or paid) content is an
-        # authoring action: require edit rights on the course, as quiz does.
-        if not course_uuid:
-            # Unknown activity: don't fall through to a path with no gate.
-            raise HTTPException(status_code=404, detail="Activity not found")
-        await check_resource_access(
-            request, db_session, current_user, course_uuid, AccessAction.UPDATE
-        )
-    else:
-        # Scenarios are editor blocks: creating one takes course-author rights.
-        await require_org_create_permission(current_user, org.id, db_session, "courses")
+    org_id, source = await _authorize_scenario_source(
+        body, request, current_user, db_session
+    )
+    activity_content, activity_id, _course_uuid = source
 
     # A refine turn may only continue the caller's own session, checked
     # before any credit is reserved.
@@ -119,37 +131,71 @@ async def api_generate_scenario(
     if body.session_uuid and not chat_session_belongs_to_user(body.session_uuid, acting_user_id):
         raise HTTPException(status_code=404, detail="Session not found")
 
-    enforce_ai_rate_limit(current_user.id, org.id)
-    await reserve_ai_credit(org.id, db_session, amount=SCENARIO_CREDIT_COST)
-
-    model_name = await resolve_model_for_org(org.id, db_session, purpose="planning")
+    enforce_ai_rate_limit(current_user.id, org_id)
+    await reserve_ai_credit(org_id, db_session, amount=SCENARIO_CREDIT_COST)
 
     try:
+        model_name = await resolve_model_for_org(org_id, db_session, purpose="planning")
+        # Generation may wait on an external model for a long time. Drop the
+        # transaction after reading the model configuration and authorization.
+        await db_session.rollback()
         block, session_uuid = await generate_scenario(
-            org_id=org.id,
+            org_id=org_id,
             prompt=body.prompt,
             model_name=model_name,
             activity_content=activity_content,
             num_scenarios=body.num_scenarios,
             session_uuid=body.session_uuid,
             user_id=acting_user_id,
+            persist_history=False,
         )
+    except asyncio.CancelledError:
+        refund_ai_credit(org_id, SCENARIO_CREDIT_COST)
+        raise
     except AINotConfiguredError as e:
-        refund_ai_credit(org.id, SCENARIO_CREDIT_COST)
+        refund_ai_credit(org_id, SCENARIO_CREDIT_COST)
         raise HTTPException(status_code=403, detail=str(e))
     except Exception:
-        refund_ai_credit(org.id, SCENARIO_CREDIT_COST)
+        refund_ai_credit(org_id, SCENARIO_CREDIT_COST)
         logger.exception("Scenario generation failed")
         raise HTTPException(status_code=502, detail="Scenario generation failed. Please try again.")
 
     if not block.get("scenarios"):
-        refund_ai_credit(org.id, SCENARIO_CREDIT_COST)
+        refund_ai_credit(org_id, SCENARIO_CREDIT_COST)
         raise HTTPException(status_code=502, detail="The model returned no scenarios. Try rephrasing.")
+
+    # Do not save a generated artifact against stale or newly unauthorized
+    # lesson content. Re-run the same org, course and lesson checks used before
+    # generation, then compare the full source snapshot before recording it.
+    try:
+        _, current_source = await _authorize_scenario_source(
+            body, request, current_user, db_session
+        )
+        if current_source != source:
+            raise HTTPException(
+                status_code=409,
+                detail="The lesson changed while generating. Try again.",
+            )
+    except (HTTPException, asyncio.CancelledError):
+        refund_ai_credit(org_id, SCENARIO_CREDIT_COST)
+        raise
+    except Exception:
+        refund_ai_credit(org_id, SCENARIO_CREDIT_COST)
+        logger.exception("Failed to recheck scenario generation permissions")
+        raise HTTPException(status_code=502, detail="Scenario generation failed. Please try again.")
+
+    save_scenario_history(
+        session_uuid,
+        body.prompt,
+        block,
+        user_id=acting_user_id,
+        org_id=org_id,
+    )
 
     record = await record_generation(
         db_session,
         kind=AIGenerationKind.SCENARIO,
-        org_id=org.id,
+        org_id=org_id,
         user_id=current_user.id,
         prompt=body.prompt.strip(),
         result=block,

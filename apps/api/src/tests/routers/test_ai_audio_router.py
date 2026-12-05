@@ -102,17 +102,24 @@ async def test_non_member_403_no_spend():
 
 async def test_happy_path_tts():
     block = SimpleNamespace(block_uuid="block_1")
+    db = _db_returning(_activity())
+
+    async def generate_after_release(*_args, **_kwargs):
+        db.rollback.assert_awaited_once()
+        return b"RIFFxxxxWAVE"
+
     with patch.object(aud, "is_org_member", new=AsyncMock(return_value=True)), \
          patch.object(aud, "enforce_ai_rate_limit"), \
          patch.object(aud, "reserve_ai_credit", new=AsyncMock()), \
-         patch.object(aud, "generate_speech", new=AsyncMock(return_value=b"RIFFxxxxWAVE")) as gs, \
+         patch.object(aud, "generate_speech", new=AsyncMock(side_effect=generate_after_release)) as gs, \
          patch.object(aud, "create_audio_block", new=AsyncMock(return_value=block)) as cab:
-        resp = await aud.api_generate_audio(MagicMock(), _body(voice="Puck"), _user(), _db_returning(_activity()))
+        resp = await aud.api_generate_audio(MagicMock(), _body(voice="Puck"), _user(), db)
     assert resp is block
     gs.assert_awaited_once()
     assert gs.await_args.kwargs["voice"] == "Puck"
     assert gs.await_args.kwargs["speakers"] is None
     cab.assert_awaited_once()
+    db.rollback.assert_awaited_once()
 
 
 async def test_happy_path_podcast_builds_speakers():
@@ -221,21 +228,28 @@ async def test_script_non_member_403_no_spend():
 
 
 async def test_script_happy_path_podcast():
+    db = _db_returning(_activity())
+
+    async def generate_after_release(*_args, **_kwargs):
+        db.rollback.assert_awaited_once()
+        return "Host: hi\nGuest: hey"
+
     with patch.object(aud, "is_org_member", new=AsyncMock(return_value=True)), \
          patch.object(aud, "enforce_ai_rate_limit"), \
          patch.object(aud, "reserve_ai_credit", new=AsyncMock()), \
-         patch.object(aud, "generate_spoken_script", new=AsyncMock(return_value="Host: hi\nGuest: hey")) as gps:
+         patch.object(aud, "generate_spoken_script", new=AsyncMock(side_effect=generate_after_release)) as gps:
         resp = await aud.api_generate_script(MagicMock(),
             _script_body(mode="podcast", minutes=5, speakers=[
                 GenerateAudioSpeaker(name="Host", voice="Kore"),
                 GenerateAudioSpeaker(name="Guest", voice="Puck"),
             ]),
-            _user(), _db_returning(_activity()),
+            _user(), db,
         )
     assert resp.transcript.startswith("Host:")
     assert gps.await_args.kwargs["kind"] == "podcast"
     assert gps.await_args.kwargs["speaker_names"] == ["Host", "Guest"]
     assert gps.await_args.kwargs["minutes"] == 5
+    db.rollback.assert_awaited_once()
 
 
 async def test_script_happy_path_speak_monologue():
