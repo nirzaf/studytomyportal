@@ -454,3 +454,27 @@ This addendum updates the evidence classification from the earlier verified-gap 
 | ST-14 | PARTIAL | Merged CI jobs and local component suites pass. The private database restore, retrieval benchmarks, local rendering and signed browser journeys remain open; production readiness is not asserted. |
 
 The corpus reconciliation and private metadata inventory are verification inputs only. They do not certify content rights, determine official curriculum edition/cohort applicability, approve educator mappings, or make source material visible to learners. English, Maths and Science remain the only initial launch subjects.
+
+## Pending-task acceptance continuation (5 December 2026)
+
+This status uses refreshed `origin/main` `eab5a442ea376c099ba71fb5df5d957e51c5dc2a` and the new read-only local reconciliation and test results in [Local Verification](LOCAL-VERIFICATION.md#pending-task-acceptance-continuation-5-december-2026). The isolated branch changes PostgreSQL test fixtures only; no application runtime, migration, dependency, curriculum policy or learner access changed.
+
+| Finding | Status | Evidence and remaining prerequisite |
+|---|---|---|
+| ST-00 | COMPLETE | Fresh isolated branch, source SHA, Alembic head, lock identities and untouched dirty checkout recorded. |
+| ST-01 | PARTIAL | English, Maths and Science boundary was preserved and no scope was widened. Final launch intersection remains subject to the approved D-02 scope and official curriculum decisions. |
+| ST-02 | PARTIAL | Synthetic evidence and private review material were prepared. Rights, official syllabus metadata, independent educators, held-out labels and real provider authorization remain external prerequisites. |
+| ST-03 | PARTIAL | Existing bounded provider/RAG, study-path, media-template, assessment and default-off Zapier behavior was tested. Live browser, restore, and media rendering gates remain open. |
+| ST-04 | DEFERRED | Autonomous AI grading, peer assessment, arbitrary AI-generated executable animation, new study-plan store, legacy write migration, external video providers, TypeScript 7, cross-instance cache, new labs and unapproved payment integrations remain deferred. |
+| ST-05 | COMPLETE for read-only reconciliation | All 77 PDFs match sealed packages; fresh catalog/file/vector audit matched the checkpoint. All review and rights states remain pending. |
+| ST-06 | BLOCKED | Rights and official edition/cohort decisions, page-issue dispositions, independent curriculum approvals and 100 educator-labelled held-out cases are absent. The synthetic retrieval benchmark is not a substitute. |
+| ST-07 | PARTIAL | PostgreSQL lifecycle and provenance tests pass; synthetic HNSW/RRF metrics are recorded. No runtime retrieval tuning was enabled; representative educator-labelled accuracy remains unmeasured. |
+| ST-08 | PARTIAL | Provider pool reuse, first-delta batching, tutor context and cancellation regressions pass. A 32-request loopback stream reused one client/connection. Real provider, billing, tutor authorization and latency acceptance remain open. |
+| ST-09 | PARTIAL | Existing family and reviewed-action tests pass. Fresh authenticated browser journeys for report editing, learner action acknowledgement, guardian-only safe projection and revocation remain unverified. |
+| ST-10 | PARTIAL | Deterministic Triangle Area template contracts pass. Missing local renderer tools block actual media decode, private playback and revocation checks; the existing operator feature gate stays off. |
+| ST-11 | PARTIAL | API, web, package and collaboration regressions pass; AI final grading remains disabled. Live editor/import/export/collaboration/version-history round trips remain open. |
+| ST-12 | COMPLETE for default-off behavior | Dedicated Zapier routes and dispatch remain disabled by default; existing active rows are filtered and authorized cleanup remains possible. Generic manual webhooks remain available. |
+| ST-13 | PARTIAL | A disposable PostgreSQL 19/pgvector vector probe survived a local service restart. Supported CLI backup/restore with private curriculum database and external assets remains unverified because Docker is unavailable. |
+| ST-14 | PARTIAL | API, PostgreSQL, web, collab, CLI, E2E harness, packages, docs and Momentum checks are recorded. Docker image smoke tests and live signed browser acceptance could not run locally. |
+
+No rights, curriculum, safeguarding, payment, notification, production, or external-provider policy was activated. These statuses do not claim launch readiness.
