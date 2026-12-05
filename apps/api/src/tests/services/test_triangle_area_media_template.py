@@ -54,6 +54,33 @@ def test_triangle_area_project_has_exact_math_perpendicular_geometry_and_review_
     assert [(cue[0], cue[1]) for cue in cues] == [(0, 4), (4, 8), (8, 12)]
 
 
+def test_triangle_area_scenes_keep_lesson_context_inside_each_timed_clip():
+    project = build_triangle_area_project(
+        TriangleAreaParameters(base=5, perpendicular_height=4),
+        activity_uuid="activity_fixture",
+        activity_version=3,
+    )
+    with ZipFile(BytesIO(project)) as archive:
+        html = archive.read("index.html").decode()
+
+    assert html.count('class="clip scene') == 3
+    assert html.count("Studytomy · Mathematics") == 3
+    assert html.count('<strong class="lesson-title">Area of a triangle</strong>') == 3
+    assert "bottom: 10px" in html
+
+
+def test_triangle_area_visual_scale_keeps_minimum_measurements_readable():
+    project = build_triangle_area_project(
+        TriangleAreaParameters(base=2, perpendicular_height=2),
+        activity_uuid="activity_fixture",
+        activity_version=3,
+    )
+    with ZipFile(BytesIO(project)) as archive:
+        html = archive.read("index.html").decode()
+
+    assert 'points="128,200 512,200 320,8"' in html
+
+
 def test_template_discriminator_and_profile_keep_fraction_contract_and_triangle_files_separate():
     assert media_template_definition("equivalent-fractions").video_filename == "equivalent-fractions.mp4"
     assert media_template_definition("triangle-area").caption_filename == "triangle-area.vtt"
