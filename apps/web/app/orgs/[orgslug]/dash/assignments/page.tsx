@@ -457,9 +457,9 @@ function AssignmentRow({
           )}
           {/* Compact meta line (below lg the columns collapse into this) */}
           <div className='xl:hidden mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500'>
-            <span className='inline-flex items-center gap-1 min-w-0 max-w-full'>
-              <Layers2 size={12} className='shrink-0' />
-              <span className='truncate'>{course.name}</span>
+            <span className='inline-flex items-start gap-1 min-w-0 max-w-full'>
+              <Layers2 size={12} className='shrink-0 mt-px' />
+              <span className='min-w-0 line-clamp-2 break-words'>{course.name}</span>
             </span>
             {grading && GradingIcon && (
               <span className='inline-flex items-center gap-1'>
@@ -492,7 +492,7 @@ function AssignmentRow({
           }
           className='w-10 h-6 rounded-md ring-1 ring-black/5 flex-none'
         />
-        <span className='truncate hover:underline underline-offset-2'>{course.name}</span>
+        <span className='min-w-0 line-clamp-2 break-words leading-snug hover:underline underline-offset-2'>{course.name}</span>
       </Link>
 
       {/* Grading */}
