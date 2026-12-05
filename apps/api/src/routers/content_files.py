@@ -394,6 +394,9 @@ async def serve_content_file(
     managed = not is_public and await enforce_managed_course_file_access(
         split_content_path(safe_path), request, current_user, db_session,
     )
+    # Managed-file reads revalidate in a fresh session for each response chunk.
+    # This request session is no longer needed during the object-store stream.
+    await db_session.close()
 
     s3_key = f"content/{safe_path}"
     s3_client = get_storage_client()

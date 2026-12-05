@@ -621,6 +621,9 @@ async def download_managed_assignment_file(
     download = await read_managed_submission_file_download(
         db, org, actor, course_uuid, release_uuid, activity_uuid, task_uuid, filename,
     )
+    # The authorized download descriptor is immutable request-local data; do
+    # not retain a database connection while opening or streaming the file.
+    await db.close()
     stream = await open_content_stream(
         download.directory, "orgs", download.org_uuid, download.filename
     )

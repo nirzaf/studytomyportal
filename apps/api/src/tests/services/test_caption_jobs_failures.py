@@ -544,11 +544,15 @@ async def test_caption_url_resolves_only_the_current_authorized_generation(monke
     monkeypatch.setattr(stream, "_verify_course_activity_access", AsyncMock(return_value=activity))
     reader = MagicMock(return_value=SOURCE_VTT.encode())
     monkeypatch.setattr(stream, "read_file_content", reader)
-    db = SimpleNamespace(get=AsyncMock(return_value=SimpleNamespace(org_uuid="org_fixture")))
+    db = SimpleNamespace(
+        get=AsyncMock(return_value=SimpleNamespace(org_uuid="org_fixture")),
+        close=AsyncMock(),
+    )
     response = await stream.stream_activity_captions(
         object(), "org_fixture", "course_fixture", "activity_fixture", "fr", object(), db,
     )
     assert response.media_type.startswith("text/vtt")
+    db.close.assert_awaited_once()
     reader.assert_called_once_with(
         f"content/orgs/org_fixture/courses/course_fixture/activities/activity_fixture/video/captions/{generation}/fr.vtt"
     )

@@ -174,6 +174,10 @@ async def api_export_courses_batch(
     zip_path = await export_courses_batch(
         request, batch_request.course_uuids, current_user, db_session
     )
+    export_path = _validated_export_path(zip_path)
+    # The archive is already built; release the request connection before the
+    # client starts downloading it.
+    await db_session.close()
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     filename = f"learnhouse-export-batch-{timestamp}.zip"
@@ -182,7 +186,7 @@ async def api_export_courses_batch(
     background_tasks.add_task(os.unlink, zip_path)
 
     return FileResponse(
-        path=_validated_export_path(zip_path),
+        path=export_path,
         media_type="application/zip",
         filename=filename,
     )
@@ -842,6 +846,10 @@ async def api_export_course(
     from datetime import datetime
 
     zip_path = await export_course(request, course_uuid, current_user, db_session)
+    export_path = _validated_export_path(zip_path)
+    # The archive is already built; release the request connection before the
+    # client starts downloading it.
+    await db_session.close()
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     filename = f"learnhouse-export-{course_uuid}-{timestamp}.zip"
@@ -850,7 +858,7 @@ async def api_export_course(
     background_tasks.add_task(os.unlink, zip_path)
 
     return FileResponse(
-        path=_validated_export_path(zip_path),
+        path=export_path,
         media_type="application/zip",
         filename=filename,
     )

@@ -191,6 +191,8 @@ async def stream_activity_video(
     """
     # SECURITY: Verify user has access to this course/activity
     await _verify_course_activity_access(request, course_uuid, activity_uuid, current_user, db_session)
+    # No database state is needed while storage is inspected or the response is streamed.
+    await db_session.close()
 
     if os.path.normpath(filename.replace("\\", "/")).split("/", 1)[0] == "captions":
         raise HTTPException(status_code=404, detail="Video not found")
@@ -301,6 +303,7 @@ async def stream_activity_hls(
     SECURITY: RBAC runs before any content is read or any URL is signed.
     """
     await _verify_course_activity_access(request, course_uuid, activity_uuid, current_user, db_session)
+    await db_session.close()
 
     rel = _safe_hls_relpath(hls_path)
     if rel is None:
@@ -391,6 +394,7 @@ async def stream_block_hls(
 ):
     """Serve a video block's HLS assets. RBAC runs before any content/URL signing."""
     await _verify_course_activity_access(request, course_uuid, activity_uuid, current_user, db_session)
+    await db_session.close()
 
     rel = _safe_hls_relpath(hls_path)
     if rel is None:
@@ -481,6 +485,7 @@ async def stream_activity_captions(
         or organization is None or organization.org_uuid != org_uuid or path is None
     ):
         raise HTTPException(status_code=404, detail="Caption track not found")
+    await db_session.close()
     asset_key = (
         f"{CONTENT_DIR}/orgs/{org_uuid}/courses/{course_uuid}"
         f"/activities/{activity_uuid}/video/{path}"
@@ -526,6 +531,7 @@ async def stream_block_audio(
     """
     # SECURITY: Verify user has access to this course/activity
     await _verify_course_activity_access(request, course_uuid, activity_uuid, current_user, db_session)
+    await db_session.close()
 
     # Construct and validate the file path
     file_path = validate_video_path(
@@ -628,6 +634,7 @@ async def head_block_audio(
     SECURITY: Validates user has read access to the course via RBAC.
     """
     await _verify_course_activity_access(request, course_uuid, activity_uuid, current_user, db_session)
+    await db_session.close()
 
     file_path = validate_video_path(
         CONTENT_DIR,
@@ -697,6 +704,7 @@ async def stream_block_video(
     """
     # SECURITY: Verify user has access to this course/activity
     await _verify_course_activity_access(request, course_uuid, activity_uuid, current_user, db_session)
+    await db_session.close()
 
     # Construct and validate the file path
     file_path = validate_video_path(
@@ -804,6 +812,7 @@ async def head_activity_video(
     """
     # SECURITY: Verify user has access to this course/activity
     await _verify_course_activity_access(request, course_uuid, activity_uuid, current_user, db_session)
+    await db_session.close()
 
     file_path = validate_video_path(
         CONTENT_DIR,
@@ -866,6 +875,7 @@ async def head_block_video(
     """
     # SECURITY: Verify user has access to this course/activity
     await _verify_course_activity_access(request, course_uuid, activity_uuid, current_user, db_session)
+    await db_session.close()
 
     file_path = validate_video_path(
         CONTENT_DIR,
@@ -934,6 +944,7 @@ async def stream_podcast_audio(
     """
     # SECURITY: Verify user has access to this podcast/episode
     await _verify_podcast_episode_access(request, org_uuid, podcast_uuid, episode_uuid, current_user, db_session)
+    await db_session.close()
 
     # Construct and validate the file path
     file_path = validate_video_path(
@@ -1038,6 +1049,7 @@ async def head_podcast_audio(
     """
     # SECURITY: Verify user has access to this podcast/episode
     await _verify_podcast_episode_access(request, org_uuid, podcast_uuid, episode_uuid, current_user, db_session)
+    await db_session.close()
 
     file_path = validate_video_path(
         CONTENT_DIR,
