@@ -98,15 +98,26 @@ class TestChatSessionOwnership:
         assert base.chat_session_belongs_to_user("s1", 1) is True
         assert base.chat_session_belongs_to_user("s1", 2) is False
 
-    def test_unlisted_save_records_owner_without_sidebar_entry(self, ai_redis, monkeypatch):
-        monkeypatch.setattr(
-            base,
-            "get_learnhouse_config",
-            lambda: SimpleNamespace(
-                redis_config=SimpleNamespace(redis_connection_string="redis://x")
-            ),
-        )
-        monkeypatch.setattr(base.redis, "from_url", lambda *a, **k: ai_redis)
+    def test_history_load_uses_shared_redis_helper(self, ai_redis):
+        _seed_session(ai_redis, "history-reader", owner=1)
+        result = base.get_chat_session_history("history-reader")
+        assert result == {
+            "message_history": [{"role": "user", "content": "secret"}],
+            "aichat_uuid": "history-reader",
+        }
+
+    def test_history_falls_back_when_shared_redis_is_unavailable(self, monkeypatch):
+        monkeypatch.setattr(base, "_get_redis", lambda: None)
+        assert base.get_chat_session_history("offline") == {
+            "message_history": [],
+            "aichat_uuid": "offline",
+        }
+
+    def test_save_is_noop_when_shared_redis_is_unavailable(self, monkeypatch):
+        monkeypatch.setattr(base, "_get_redis", lambda: None)
+        base.save_message_to_history("offline", "question", "answer", user_id=1)
+
+    def test_unlisted_save_records_owner_without_sidebar_entry(self, ai_redis):
         base.save_message_to_history("q1", "make a quiz", "[]", user_id=7, org_id=3, listed=False)
         meta = json.loads(ai_redis.store["chat_meta:q1"])
         assert meta["user_id"] == 7 and meta["org_id"] == 3
