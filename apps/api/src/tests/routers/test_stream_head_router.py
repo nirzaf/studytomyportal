@@ -12,7 +12,7 @@ _ACCESS = AsyncMock(return_value=None)
 
 def _calls():
     request = MagicMock()
-    user, db = MagicMock(), MagicMock()
+    user, db = MagicMock(), AsyncMock()
     return [
         lambda: stream_mod.head_block_audio(request, "org_a", "course_a", "activity_a", "block_a", "a.mp3", user, db),
         lambda: stream_mod.head_activity_video(request, "org_a", "course_a", "activity_a", "v.mp4", user, db),

@@ -356,7 +356,9 @@ async def api_download_relationship_evidence(
         relationship_uuid,
         evidence_uuid,
     )
-    return _evidence_download(evidence.evidence_uuid, evidence.media_type, content)
+    response = _evidence_download(evidence.evidence_uuid, evidence.media_type, content)
+    await db_session.close()
+    return response
 
 
 def _evidence_download(evidence_uuid, media_type, content) -> StreamingResponse:

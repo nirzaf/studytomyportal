@@ -54,6 +54,9 @@ async def api_start_learning_surface(
 ) -> StreamingResponse:
     surface = await start_learning_surface(request, db_session, current_user, start)
     event = {"type": "learning_surface", "surface": surface.model_dump(mode="json")}
+    # The response contains the prepared surface only; it does not use the
+    # request session while the client consumes the event.
+    await db_session.close()
     return StreamingResponse(
         iter([f"data: {json.dumps(event)}\n\n"]),
         media_type="text/event-stream",

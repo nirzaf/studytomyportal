@@ -369,8 +369,14 @@ async def serve_local_content(
         }
         if status_code == 206:
             headers["Content-Range"] = f"bytes {start}-{end}/{size}"
+        # The managed stream revalidates through fresh, short-lived sessions.
+        # Do not hold this request connection open while the file is consumed.
+        await db_session.close()
         return _ManagedLocalFileResponse(stream(), status_code=status_code, media_type=media_type, headers=headers)
 
+    # Access and file metadata are fully resolved; FileResponse only reads the
+    # local file and does not need this request's database connection.
+    await db_session.close()
     return FileResponse(
         path=safe_real,
         media_type=media_type,
