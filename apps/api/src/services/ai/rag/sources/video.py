@@ -31,7 +31,7 @@ async def extract(activity: Activity, ctx: SourceContext) -> list[Segment]:
         captions=meta.get("captions") if isinstance(meta.get("captions"), dict) else None,
     )
     revision = activity_media_revision(activity)
-    segments = await transcript_segments(ctx, media, SourceType.VIDEO)
+    segments = await transcript_segments(ctx, media, SourceType.VIDEO, revision=revision)
     return [
         replace(segment, media_revision=revision)
         for segment in segments

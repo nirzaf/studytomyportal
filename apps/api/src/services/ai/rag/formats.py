@@ -29,7 +29,7 @@ class GroundingPDFError(ValueError):
 
 def pdf_pages(
     pdf_bytes: bytes, max_chars: int = MAX_PDF_CHARS, *, for_grounding: bool = False,
-    allow_empty: bool = False,
+    allow_empty: bool = False, strict: bool = False,
 ) -> list[tuple[int, str]]:
     """Extract numbered pages. Explicit sources reject unreadable or oversized files.
 
@@ -64,18 +64,26 @@ def pdf_pages(
     except GroundingPDFError:
         raise
     except Exception as exc:
+        if strict:
+            raise ValueError("The stored PDF could not be read.") from exc
         if for_grounding:
             raise GroundingPDFError("The PDF could not be read. Check the file and upload it again.") from exc
         logger.warning("Failed to extract PDF text")
         return []
 
 
-async def read_pdf_pages(key: str) -> list[tuple[int, str]]:
+async def read_pdf_pages(key: str, *, strict: bool = False) -> list[tuple[int, str]]:
     """Read a stored PDF and extract its pages, both off the event loop
-    (storage reads and PDF parsing block)."""
+    (storage reads and PDF parsing block). Strict mode distinguishes an unreadable
+    source from a valid PDF with no selectable text, so an indexing retry keeps
+    the previous valid rows when storage or parsing fails."""
     def read() -> list[tuple[int, str]]:
         data = read_file_content(key)
-        return pdf_pages(data) if data else []
+        if not data:
+            if strict:
+                raise FileNotFoundError("Stored PDF source is unavailable.")
+            return []
+        return pdf_pages(data, strict=strict)
 
     return await asyncio.to_thread(read)
 

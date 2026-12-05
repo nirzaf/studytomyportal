@@ -27,9 +27,10 @@ async def extract_course(course: Course, ctx: SourceContext) -> list[Segment]:
         ]),
         source_type=SourceType.COURSE,
     )]
-    chapters = (await ctx.db.execute(
-        select(Chapter).where(Chapter.course_id == course.id).order_by(Chapter.id)
-    )).scalars().all()
+    statement = select(Chapter).where(Chapter.course_id == course.id).order_by(Chapter.id)
+    if ctx.lock_source_rows:
+        statement = statement.with_for_update()
+    chapters = (await ctx.db.execute(statement)).scalars().all()
     for chapter in chapters:
         segments.append(Segment(
             text=join([f"Chapter: {chapter.name}", chapter.description]),

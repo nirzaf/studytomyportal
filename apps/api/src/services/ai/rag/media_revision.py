@@ -53,3 +53,15 @@ def block_media_revision(block: Block, activity_uuid: str) -> str | None:
         "transcript": content.get("transcript"),
     }
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+
+
+def assignment_reference_revision(assignment, task) -> str:
+    """Version an assignment's uploaded reference PDF from its owning records."""
+    payload = {
+        "assignment_uuid": assignment.assignment_uuid,
+        "assignment_updated": assignment.update_date,
+        "task_uuid": task.assignment_task_uuid,
+        "task_updated": task.update_date,
+        "filename": task.reference_file,
+    }
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()

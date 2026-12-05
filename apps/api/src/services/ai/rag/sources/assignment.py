@@ -13,7 +13,8 @@ from sqlmodel import select
 
 from src.db.courses.activities import Activity, ActivityTypeEnum
 from src.db.courses.assignments import Assignment, AssignmentTask
-from src.services.ai.rag.formats import is_safe_file_name, join, read_pdf_pages
+from src.services.ai.rag.formats import is_safe_file_name, join
+from src.services.ai.rag.media_revision import assignment_reference_revision
 from src.services.ai.rag.sources import SourceContext, source
 from src.services.ai.rag.types import Segment, SourceType
 
@@ -37,9 +38,10 @@ def _questions(contents) -> list[str]:
 
 @source(ActivityTypeEnum.TYPE_ASSIGNMENT)
 async def extract(activity: Activity, ctx: SourceContext) -> list[Segment]:
-    assignment = (await ctx.db.execute(
-        select(Assignment).where(Assignment.activity_id == activity.id)
-    )).scalars().first()
+    assignment_statement = select(Assignment).where(Assignment.activity_id == activity.id)
+    if ctx.lock_source_rows:
+        assignment_statement = assignment_statement.with_for_update()
+    assignment = (await ctx.db.execute(assignment_statement)).scalars().first()
     if assignment is None or not assignment.published:
         return []
 
@@ -48,11 +50,14 @@ async def extract(activity: Activity, ctx: SourceContext) -> list[Segment]:
         source_type=SourceType.ASSIGNMENT,
     )]
 
-    tasks = (await ctx.db.execute(
+    task_statement = (
         select(AssignmentTask)
         .where(AssignmentTask.assignment_id == assignment.id)
         .order_by(AssignmentTask.order, AssignmentTask.id)
-    )).scalars().all()
+    )
+    if ctx.lock_source_rows:
+        task_statement = task_statement.with_for_update()
+    tasks = (await ctx.db.execute(task_statement)).scalars().all()
     for task in tasks:
         segments.append(Segment(
             text=join([
@@ -75,8 +80,9 @@ async def _reference_pdf(task: AssignmentTask, assignment: Assignment, ctx: Sour
         return []
     key = (f"{ctx.activity_dir()}/assignments/{assignment.assignment_uuid}"
            f"/tasks/{task.assignment_task_uuid}/{name}")
+    revision = assignment_reference_revision(assignment, task)
     return [
         Segment(text=text, source_type=SourceType.ASSIGNMENT, block_uuid=task.assignment_task_uuid,
-                locator={"page": page})
-        for page, text in await read_pdf_pages(key)
+                locator={"page": page}, media_revision=revision)
+        for page, text in await ctx.read_pdf_pages(key, revision)
     ]

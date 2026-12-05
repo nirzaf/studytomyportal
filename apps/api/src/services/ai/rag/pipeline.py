@@ -28,7 +28,7 @@ from src.services.ai.rag import store
 from src.services.ai.rag.embedding_service import chunk_text, generate_embeddings
 from src.services.ai.rag.gating import orgs_using_ai
 from src.services.ai.rag.sources import Extraction, extract
-from src.services.ai.rag.types import ContentRef
+from src.services.ai.rag.types import ContentRef, SourceType
 
 logger = logging.getLogger(__name__)
 _EXTRACTION_AND_CHUNKING_REVISION = "rag-v1"
@@ -65,7 +65,12 @@ async def run(ref: ContentRef, *, transcribe: bool = True) -> int:
         if not await orgs_using_ai([org_id], db):
             logger.debug("RAG: skipped %s, org %s does not use AI search", ref.key, org_id)
             return 0
-        extraction = await extract(ref, db)
+        extraction = await extract(
+            ref,
+            db,
+            release_database_before_media=True,
+            fail_on_media_error=True,
+        )
         if extraction is None or extraction.org_id != org_id:
             return 0
         chunks = _chunks(extraction)
@@ -135,6 +140,30 @@ def _content_hash(chunks) -> str:
     return hashlib.sha256(f"{_EXTRACTION_AND_CHUNKING_REVISION}:{_hash(chunks)}".encode()).hexdigest()
 
 
+_EXTERNAL_MEDIA_TYPES = {
+    SourceType.DOCUMENT,
+    SourceType.PDF_BLOCK,
+    SourceType.VIDEO,
+    SourceType.AUDIO_BLOCK,
+    SourceType.VIDEO_BLOCK,
+}
+
+
+def _is_external_media_segment(segment) -> bool:
+    return (
+        segment.source_type in _EXTERNAL_MEDIA_TYPES
+        or (segment.source_type == SourceType.ASSIGNMENT and "page" in (segment.locator or {}))
+    )
+
+
+def _non_media_hash(chunks) -> str:
+    return _content_hash([chunk for chunk in chunks if not _is_external_media_segment(chunk[2])])
+
+
+def _media_source_signature(extraction: Extraction) -> tuple:
+    return tuple(sorted(extraction.media_sources, key=lambda source: (source[0], source[1] or "")))
+
+
 async def _store(
     extraction: Extraction, chunks: list, content_hash: str,
     embedding_space: str, provenance: dict, vectors: dict[str, list[float]],
@@ -157,12 +186,15 @@ async def _store(
                 or not await orgs_using_ai([extraction.org_id], db)
                 or embedding_provenance()[0] != embedding_space):
             return None
-        current = await extract(ref, db)
+        current = await extract(ref, db, read_external_media=False, lock_source_rows=True)
         if (current is None or current.org_id != extraction.org_id
                 or current.course_id != extraction.course_id or current.activity_uuid != extraction.activity_uuid):
             return None
         current_chunks = _chunks(current)
-        if _content_hash(current_chunks) != content_hash:
+        if (
+            _media_source_signature(current) != _media_source_signature(extraction)
+            or _non_media_hash(current_chunks) != _non_media_hash(chunks)
+        ):
             return None
         now = str(datetime.now())
         rows = [
@@ -187,7 +219,7 @@ async def _store(
                 creation_date=now,
                 update_date=now,
             )
-            for text, index, segment in current_chunks
+            for text, index, segment in chunks
         ]
         await store.replace(ref, rows, db)
     logger.info("RAG: indexed %s chunks for %s", len(rows), ref.key)
