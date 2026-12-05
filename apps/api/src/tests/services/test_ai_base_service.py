@@ -17,6 +17,12 @@ import json
 from src.services.ai import base
 
 
+def test_redis_helper_delegates_to_shared_client(monkeypatch):
+    shared_client = object()
+    monkeypatch.setattr(base, "get_redis_client", lambda: shared_client)
+    assert base._get_redis() is shared_client
+
+
 def _fake_redis_returning(meta_value, history_exists=False):
     class _Redis:
         def get(self, key):
