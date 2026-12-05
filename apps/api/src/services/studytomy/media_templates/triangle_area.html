@@ -10,28 +10,31 @@
   h1 { font-size: 30px; margin: 4px 0 10px; }
   h2 { color: #89ead3; font-size: 18px; margin: 0 0 4px; }
   small { color: #89ead3; }
-  .scene { position: absolute; inset: 94px 28px 25px; }
-  .triangle svg, .rectangle svg { display: block; width: 100%; height: 210px; }
+  .scene { position: absolute; inset: 24px 28px 25px; }
+  .scene > h2 { position: absolute; top: 0; left: 4px; right: 0; margin: 0; text-align: left; line-height: 1.2; }
+  .scene > svg { position: absolute; top: 108px; left: 0; display: block; width: 100%; }
+  .triangle svg { height: 170px; }
   .rectangle svg { height: 173px; }
+  .lesson-brand { display: block; color: #89ead3; font-size: 15px; font-weight: 400; }
+  .lesson-title { display: block; margin: 4px 0 10px; color: #f4f8ff; font-size: 30px; font-weight: 700; line-height: 1.1; }
   .triangle polygon { fill: #62d6b8; fill-opacity: .55; stroke: #b9dcf2; stroke-width: 3; }
   .altitude { stroke: #ffd166; stroke-width: 3; stroke-dasharray: 8 6; }
   .right-angle { fill: none; stroke: #ffd166; stroke-width: 3; }
   .dimension { fill: #f4f8ff; font: 18px system-ui, sans-serif; }
-  .second { inset: 116px 80px 24px; }
+  .second { inset: 24px 28px 24px; }
   .rectangle .top-triangle { fill: #62d6b8; fill-opacity: .55; stroke: #b9dcf2; stroke-width: 3; }
   .rectangle .bottom-triangle { fill: #75a7ff; fill-opacity: .45; stroke: #b9dcf2; stroke-width: 3; }
   .diagonal { stroke: #ffd166; stroke-width: 3; stroke-dasharray: 8 6; }
-  .formula { position: absolute; inset: 130px 30px auto; text-align: center; }
-  .equation { font-size: 27px; font-weight: 700; color: #89ead3; }
-  .caption { position: absolute; bottom: 26px; left: 30px; right: 30px; text-align: center; font-size: 17px; }
+  .formula { position: absolute; inset: 24px 30px 25px; text-align: center; }
+  .formula > h2 { left: 2px; }
+  .equation { position: absolute; top: 160px; left: 0; right: 0; margin: 0; font-size: 27px; font-weight: 700; color: #89ead3; }
+  .caption { position: absolute; bottom: 10px; left: 30px; right: 30px; text-align: center; font-size: 17px; }
 </style>
 </head>
 <body>
 <main id="root" data-composition-id="triangle-area" data-no-timeline data-start="0" data-duration="12" data-width="640" data-height="360">
-  <small>Studytomy · Mathematics</small>
-  <h1>Area of a triangle</h1>
-  <section class="scene triangle" data-start="0" data-duration="4" data-track-index="1">
-    <h2>The height meets the base at 90°</h2>
+  <section id="triangle-height" class="clip scene triangle" data-start="0" data-duration="4" data-track-index="1">
+    <h2><span class="lesson-brand">Studytomy · Mathematics</span><strong class="lesson-title">Area of a triangle</strong><span>The height meets the base at 90°</span></h2>
     <svg viewBox="0 0 640 230" role="img" aria-labelledby="triangle-title triangle-description">
       <title id="triangle-title">Triangle with a perpendicular altitude</title>
       <desc id="triangle-description">The dashed altitude is perpendicular to the horizontal base.</desc>
@@ -42,8 +45,8 @@
       <text class="dimension" x="$right" y="150" text-anchor="end">height = $height</text>
     </svg>
   </section>
-  <section class="scene rectangle second" data-start="4" data-duration="4" data-track-index="1">
-    <h2>Two triangles make one rectangle</h2>
+  <section id="rectangle-halves" class="clip scene rectangle second" data-start="4" data-duration="4" data-track-index="1">
+    <h2><span class="lesson-brand">Studytomy · Mathematics</span><strong class="lesson-title">Area of a triangle</strong><span>Two triangles make one rectangle</span></h2>
     <svg class="rectangle" viewBox="0 0 640 230" role="img" aria-labelledby="rectangle-title rectangle-description">
       <title id="rectangle-title">Two matching triangles form a rectangle</title>
       <desc id="rectangle-description">A dashed diagonal separates two congruent triangles.</desc>
@@ -53,11 +56,11 @@
       <text class="dimension" x="320" y="218" text-anchor="middle">same base and perpendicular height</text>
     </svg>
   </section>
-  <section class="scene formula" data-start="8" data-duration="4" data-track-index="1">
-    <h2>One triangle is half the rectangle</h2>
+  <section id="area-formula" class="clip scene formula" data-start="8" data-duration="4" data-track-index="1">
+    <h2><span class="lesson-brand">Studytomy · Mathematics</span><strong class="lesson-title">Area of a triangle</strong><span>One triangle is half the rectangle</span></h2>
     <p class="equation">$base × $height ÷ 2 = $area square units</p>
   </section>
-  <p class="caption" data-start="0" data-duration="12" data-track-index="2">Triangle area uses half of base times perpendicular height.</p>
+  <p id="triangle-area-caption" class="clip caption" data-start="0" data-duration="12" data-track-index="2">Triangle area uses half of base times perpendicular height.</p>
 </main>
 </body>
 </html>

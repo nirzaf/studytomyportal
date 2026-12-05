@@ -175,8 +175,9 @@ def build_triangle_area_project(
     product = base * height
     area = f"{product // 2}.5" if product % 2 else str(product // 2)
 
-    width_px = base * 32
-    height_px = height * 16
+    visual_scale = 12 / max(base, height)
+    width_px = round(base * 32 * visual_scale)
+    height_px = round(height * 16 * visual_scale)
     left = (640 - width_px) // 2
     right = left + width_px
     base_y = 200
