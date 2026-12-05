@@ -478,3 +478,7 @@ This status uses refreshed `origin/main` `eab5a442ea376c099ba71fb5df5d957e51c5dc
 | ST-14 | PARTIAL | API, PostgreSQL, web, collab, CLI, E2E harness, packages, docs and Momentum checks are recorded. Docker image smoke tests and live signed browser acceptance could not run locally. |
 
 No rights, curriculum, safeguarding, payment, notification, production, or external-provider policy was activated. These statuses do not claim launch readiness.
+
+## Guardian account-switch follow-up (5 December 2026)
+
+On `4013ba86690299f2e87d4c88021c8afc94c14281`, a new focused UI regression verifies that the Family page aborts a prior guardian's in-flight request and ignores its delayed response after identity change. The synthetic web harness passed 5 tests / 78 assertions, and the changed test passed targeted ESLint. This strengthens the account-switch privacy evidence; **ST-09 remains PARTIAL** until the named multi-role guardian/learner/staff journey is run in a real browser against disposable PostgreSQL, including publication, acknowledgement, disclosure, and revocation. See [Local Verification](LOCAL-VERIFICATION.md#guardian-account-switch-privacy-regression-5-december-2026).

@@ -144,3 +144,94 @@ test('family page shows only shared actions, queues a generic email, and clears 
     await dom.happyDOM.close()
   }
 })
+
+test('family page rejects a delayed response from the previous signed-in account', async () => {
+  const { default: AccountFamilyLearning } = await import('../components/Objects/Account/subpages/AccountFamilyLearning.tsx')
+  const dom = new Window({ url: 'http://localhost/' })
+  const globals = {
+    window: dom,
+    document: dom.document,
+    navigator: dom.navigator,
+    HTMLElement: dom.HTMLElement,
+    Node: dom.Node,
+    Event: dom.Event,
+    IS_REACT_ACT_ENVIRONMENT: true,
+  }
+  const previous = Object.fromEntries(Object.keys(globals).map(key => [key, globalThis[key]]))
+  Object.assign(globalThis, globals)
+  const { createRoot } = await import('react-dom/client')
+  const container = dom.document.body.appendChild(dom.document.createElement('div'))
+  const root = createRoot(container)
+  const i18n = createInstance()
+  await i18n.init({ lng: 'en', resources: { en: { translation: english } } })
+
+  let finishFirstAccountRequest
+  let firstAccountSignal
+  const firstItem = {
+    report_uuid: 'report_old_1234', report_version: 1,
+    learner_first_name: 'Rani', course_title: 'Private Maths course',
+    period_from: '2026-12-01T00:00:00Z', period_to: '2026-12-03T00:00:00Z',
+    steps: [{ concept_title: 'Private concept', action: 'Private study action.' }],
+    email_status: 'not_available', can_request_email: false,
+  }
+  const secondItem = {
+    ...firstItem,
+    report_uuid: 'report_current_5678',
+    learner_first_name: 'Kavi',
+    course_title: 'Current Maths course',
+    steps: [{ concept_title: 'Current concept', action: 'Current study action.' }],
+  }
+  const fetchSpy = spyOn(globalThis, 'fetch').mockImplementation((_url, options) => {
+    const authorization = options.headers.get('Authorization')
+    if (authorization === 'Bearer first-account-token') {
+      firstAccountSignal = options.signal
+      return new Promise(resolve => { finishFirstAccountRequest = resolve })
+    }
+    expect(authorization).toBe('Bearer second-account-token')
+    return Promise.resolve(Response.json({ items: [secondItem], next_offset: null }))
+  })
+
+  let sessionValue = {
+    status: 'authenticated',
+    data: { user: { id: 'first-guardian' }, tokens: { access_token: 'first-account-token' } },
+  }
+  const render = () => root.render(
+    React.createElement(I18nextProvider, { i18n },
+      React.createElement(SessionContext.Provider, { value: sessionValue },
+        React.createElement(AccountFamilyLearning, { orgUuid: 'org_fixture' }),
+      ),
+    ),
+  )
+
+  try {
+    await act(async () => render())
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+    expect(container.textContent).not.toContain('Rani')
+
+    sessionValue = {
+      status: 'authenticated',
+      data: { user: { id: 'second-guardian' }, tokens: { access_token: 'second-account-token' } },
+    }
+    await act(async () => {
+      render()
+      await new Promise(resolve => setTimeout(resolve, 0))
+    })
+    expect(fetchSpy).toHaveBeenCalledTimes(2)
+    expect(firstAccountSignal.aborted).toBe(true)
+    expect(container.textContent).toContain('Kavi')
+    expect(container.textContent).not.toContain('Rani')
+
+    await act(async () => {
+      finishFirstAccountRequest(Response.json({ items: [firstItem], next_offset: null }))
+      await new Promise(resolve => setTimeout(resolve, 0))
+    })
+    expect(container.textContent).toContain('Kavi')
+    expect(container.textContent).not.toContain('Rani')
+    expect(container.textContent).not.toContain('Private study action.')
+  } finally {
+    await act(async () => root.unmount())
+    fetchSpy.mockRestore()
+    Object.assign(globalThis, previous)
+    await dom.happyDOM.close()
+  }
+})
