@@ -194,8 +194,12 @@ async def start_course_planning_session(
         attachments=session_request.attachments
     )
 
+    body = event_generator(stream, session.session_uuid)
+    # The SSE body uses the captured planning session and provider stream only.
+    # Release this request's connection before the client starts consuming it.
+    await db_session.close()
     return StreamingResponse(
-        event_generator(stream, session.session_uuid),
+        body,
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",
@@ -276,8 +280,11 @@ async def iterate_course_planning_session(
         attachments=message_request.attachments
     )
 
+    body = event_generator(stream, session.session_uuid)
+    # The SSE body uses the captured planning session and provider stream only.
+    await db_session.close()
     return StreamingResponse(
-        event_generator(stream, session.session_uuid),
+        body,
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",
@@ -578,8 +585,12 @@ async def generate_activity_content(
     )
 
     # Use event_generator_with_save to automatically save content to database when streaming completes
+    body = event_generator_with_save(stream, session.session_uuid, activity_uuid)
+    # Content is persisted through the explicit save endpoint after streaming;
+    # this generator does not need the request session.
+    await db_session.close()
     return StreamingResponse(
-        event_generator_with_save(stream, session.session_uuid, activity_uuid),
+        body,
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",

@@ -558,6 +558,17 @@ class TestPlaygroundsRouter:
         assert response.status_code == 200
 
     async def test_playground_generator_endpoints(self, client, db, org, admin_user):
+        db_close = AsyncMock(wraps=db.close)
+        db.close = db_close
+
+        async def start_stream():
+            assert db_close.await_count == 1
+            yield "chunk"
+
+        async def iterate_stream():
+            assert db_close.await_count == 2
+            yield "chunk"
+
         playground = Playground(
             id=1,
             org_id=org.id,
@@ -600,7 +611,7 @@ class TestPlaygroundsRouter:
             return_value=fake_session,
         ) as create_session, patch(
             "src.routers.playgrounds.playgrounds_generator.generate_playground_stream",
-            return_value=_single_chunk_stream(),
+            return_value=start_stream(),
         ):
             response = await client.post(
                 "/api/v1/playgrounds/generate/start",
@@ -620,6 +631,7 @@ class TestPlaygroundsRouter:
             )
         assert response.status_code == 200
         assert "text/event-stream" in response.headers["content-type"]
+        db_close.assert_awaited_once()
         adaptation = create_session.call_args.kwargs["context"].learner_adaptation
         assert adaptation.enabled is True
         assert adaptation.levels == ["Foundation", "Extension"]
@@ -649,7 +661,7 @@ class TestPlaygroundsRouter:
             return_value=(None, None),
         ), patch(
             "src.routers.playgrounds.playgrounds_generator.generate_playground_stream",
-            return_value=_single_chunk_stream(),
+            return_value=iterate_stream(),
         ):
             response = await client.post(
                 "/api/v1/playgrounds/generate/iterate",
@@ -661,6 +673,7 @@ class TestPlaygroundsRouter:
             )
         assert response.status_code == 200
         assert "text/event-stream" in response.headers["content-type"]
+        assert db_close.await_count == 2
 
         response_session = SimpleNamespace(
             session_uuid="session1",
@@ -977,7 +990,8 @@ class TestPlaygroundsRouter:
             )
         assert start_resp.status_code == 200
         assert session_holder["session"].context.learner_adaptation.enabled is False
-        await db.refresh(playground)
+        playground = await db.get(Playground, 82)
+        assert playground is not None
         assert playground.learner_adaptation == {
             "enabled": False,
             "levels": [],
@@ -1022,7 +1036,8 @@ class TestPlaygroundsRouter:
         assert session_holder["session"].context.learner_adaptation.target_skills == [
             "Equivalent fractions"
         ]
-        await db.refresh(playground)
+        playground = await db.get(Playground, 82)
+        assert playground is not None
         assert playground.learner_adaptation == {
             "enabled": True,
             "levels": ["Support", "Mastery"],
@@ -1079,5 +1094,6 @@ class TestPlaygroundsRouter:
                 },
             )
         assert withdraw_resp.status_code == 200
-        await db.refresh(playground)
+        playground = await db.get(Playground, 82)
+        assert playground is not None
         assert playground.published is False
