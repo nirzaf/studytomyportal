@@ -407,6 +407,63 @@ class TestWebhookCrud:
         assert "Zapier-managed" in exc.value.detail
         assert "URL" in exc.value.detail
 
+    async def test_disabled_zapier_endpoint_can_be_deactivated_but_not_reactivated(
+        self, db, org, admin_user, mock_request
+    ):
+        endpoint = await _make_webhook_endpoint(db, org)
+        endpoint.source = "zapier"
+        db.add(endpoint)
+        await db.commit()
+
+        with patch(
+            "src.services.webhooks.webhooks.authorization_verify_if_user_is_anon",
+            new_callable=AsyncMock,
+        ), patch(
+            "src.services.webhooks.webhooks.require_org_role_permission"
+        ), patch(
+            "src.services.webhooks.webhooks.zapier_integrations_enabled",
+            return_value=False,
+        ):
+            deactivated = await webhooks.update_webhook_endpoint(
+                mock_request,
+                db,
+                org.id,
+                endpoint.webhook_uuid,
+                WebhookEndpointUpdate(is_active=False),
+                admin_user,
+            )
+            assert deactivated.is_active is False
+
+            with pytest.raises(HTTPException) as exc:
+                await webhooks.update_webhook_endpoint(
+                    mock_request,
+                    db,
+                    org.id,
+                    endpoint.webhook_uuid,
+                    WebhookEndpointUpdate(is_active=True),
+                    admin_user,
+                )
+
+        assert exc.value.status_code == 403
+        assert exc.value.detail["code"] == "ZAPIER_DISABLED"
+
+    async def test_admin_can_delete_disabled_zapier_endpoint(self, db, org, admin_user, mock_request):
+        endpoint = await _make_webhook_endpoint(db, org)
+        endpoint.source = "zapier"
+        db.add(endpoint)
+        await db.commit()
+
+        with patch(
+            "src.services.webhooks.webhooks.authorization_verify_if_user_is_anon",
+            new_callable=AsyncMock,
+        ), patch("src.services.webhooks.webhooks.require_org_admin"):
+            result = await webhooks.delete_webhook_endpoint(
+                mock_request, db, org.id, endpoint.webhook_uuid, admin_user,
+            )
+
+        assert result == {"detail": "Webhook endpoint deleted successfully"}
+        assert await db.get(WebhookEndpoint, endpoint.id) is None
+
     async def test_update_webhook_endpoint_not_found(
         self, db, org, admin_user, mock_request
     ):

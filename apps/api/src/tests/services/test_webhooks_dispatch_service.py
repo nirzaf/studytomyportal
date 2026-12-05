@@ -20,7 +20,7 @@ class _FakeStream:
         return None
 
 
-async def _make_endpoint(db, org, admin_user, *, webhook_uuid, events, is_active=True):
+async def _make_endpoint(db, org, admin_user, *, webhook_uuid, events, is_active=True, source="manual"):
     endpoint = WebhookEndpoint(
         webhook_uuid=webhook_uuid,
         org_id=org.id,
@@ -29,6 +29,7 @@ async def _make_endpoint(db, org, admin_user, *, webhook_uuid, events, is_active
         description="Webhook",
         events=events,
         is_active=is_active,
+        source=source,
         created_by_user_id=admin_user.id,
         creation_date=str(datetime.now()),
         update_date=str(datetime.now()),
@@ -646,6 +647,64 @@ async def test_deliver_webhooks_stops_once_the_plan_lapses(db, org, admin_user):
         await dispatch._deliver_webhooks("course_created", org.id, {}, None)
 
     mock_deliver.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_disabled_zapier_is_excluded_from_normal_and_targeted_dispatch(db, org, admin_user):
+    zapier = await _make_endpoint(
+        db, org, admin_user, webhook_uuid="zapier-disabled", events=["ping"], source="zapier",
+    )
+    manual = await _make_endpoint(
+        db, org, admin_user, webhook_uuid="manual-enabled", events=["ping"],
+    )
+
+    with patch(
+        "src.services.webhooks.dispatch._async_session_factory",
+        _make_fake_session_factory(db),
+    ), patch(
+        "src.services.webhooks.dispatch.zapier_integrations_enabled",
+        return_value=False,
+    ), patch.object(
+        dispatch, "_org_plan_includes_webhooks", new=AsyncMock(return_value=True),
+    ), patch(
+        "src.services.webhooks.dispatch._deliver_to_endpoint", new_callable=AsyncMock,
+    ) as deliver, patch(
+        "src.services.webhooks.dispatch._active_cache_set",
+    ) as cache_set:
+        await dispatch._deliver_webhooks("ping", org.id, {}, [zapier.id])
+        deliver.assert_not_awaited()
+
+        await dispatch._deliver_webhooks("ping", org.id, {}, [manual.id])
+        deliver.assert_awaited_once()
+        assert deliver.await_args.args[0].id == manual.id
+
+        deliver.reset_mock()
+        await dispatch._deliver_webhooks("ping", org.id, {}, None)
+        assert [call.args[0].id for call in deliver.await_args_list] == [manual.id]
+        cache_set.assert_called_once_with(org.id, True)
+
+
+@pytest.mark.asyncio
+async def test_zapier_only_rows_do_not_mark_the_org_as_having_active_endpoints(db, org, admin_user):
+    await _make_endpoint(
+        db, org, admin_user, webhook_uuid="zapier-only", events=["ping"], source="zapier",
+    )
+
+    with patch(
+        "src.services.webhooks.dispatch._async_session_factory",
+        _make_fake_session_factory(db),
+    ), patch(
+        "src.services.webhooks.dispatch.zapier_integrations_enabled",
+        return_value=False,
+    ), patch(
+        "src.services.webhooks.dispatch._active_cache_set",
+    ) as cache_set, patch(
+        "src.services.webhooks.dispatch._deliver_to_endpoint", new_callable=AsyncMock,
+    ) as deliver:
+        await dispatch._deliver_webhooks("ping", org.id, {}, None)
+
+    cache_set.assert_called_once_with(org.id, False)
+    deliver.assert_not_awaited()
 
 
 @pytest.mark.asyncio

@@ -2163,7 +2163,11 @@
         "rotate_secret": "Rotate Secret",
         "view_example_payload": "View example payload",
         "zapier_integration": "Zapier integration",
-        "disconnect_zap": "Disconnect this Zap"
+        "disconnect_zap": "Disconnect this Zap",
+        "zapier_disabled_title": "Existing Zapier subscriptions",
+        "zapier_disabled_description": "Zapier is disabled for this launch. Existing subscriptions do not receive event deliveries. Deactivate or remove them here; manual webhooks remain available.",
+        "zapier_delivery_disabled": "Delivery disabled",
+        "zapier_deactivate": "Deactivate"
       },
       "api_access": {
         "title": "API Access",

@@ -49,6 +49,15 @@ def _no_webhook_rate_limit():
         yield
 
 
+@pytest.fixture(autouse=True)
+def _enable_zapier_for_existing_router_contracts(monkeypatch):
+    """Keep the existing enabled integration tests explicit and deterministic."""
+    monkeypatch.setattr(
+        "src.services.webhooks.zapier_policy.zapier_integrations_enabled",
+        lambda: True,
+    )
+
+
 @pytest.fixture
 async def role(db):
     # Prerequisite row for UserOrganization.role_id FK. Kept minimal; tests
@@ -267,6 +276,32 @@ class TestZapierMe:
         assert api_user is token_user
         assert session is db
 
+    async def test_disabled_context_authenticates_before_returning_stable_error(self, db, token_user, monkeypatch):
+        from src.routers.integrations.zapier import _zapier_context
+
+        monkeypatch.setattr(
+            "src.services.webhooks.zapier_policy.zapier_integrations_enabled",
+            lambda: False,
+        )
+        with pytest.raises(HTTPException) as exc:
+            await _zapier_context(current_user=token_user, db_session=db)
+        assert exc.value.status_code == 403
+        assert exc.value.detail == {
+            "code": "ZAPIER_DISABLED",
+            "message": "Zapier integrations are disabled.",
+        }
+
+    async def test_disabled_context_keeps_normal_authentication(self, db, monkeypatch):
+        from src.routers.integrations.zapier import _zapier_context
+
+        monkeypatch.setattr(
+            "src.services.webhooks.zapier_policy.zapier_integrations_enabled",
+            lambda: False,
+        )
+        with pytest.raises(HTTPException) as exc:
+            await _zapier_context(current_user=AnonymousUser(), db_session=db)
+        assert exc.value.status_code == 401
+
 
 # ── /events ─────────────────────────────────────────────────────────────────
 
@@ -470,6 +505,22 @@ class TestZapierSubscriptions:
             )
         ).scalars().first()
         assert remaining is None
+
+    async def test_cleanup_context_remains_available_when_integration_is_disabled(
+        self, db, token_user, monkeypatch
+    ):
+        from src.routers.integrations.zapier import _zapier_cleanup_context
+
+        monkeypatch.setattr(
+            "src.services.webhooks.zapier_policy.zapier_integrations_enabled",
+            lambda: False,
+        )
+        with _patch_plan_pro():
+            api_user, session = await _zapier_cleanup_context(
+                current_user=token_user, db_session=db
+            )
+        assert api_user is token_user
+        assert session is db
 
     async def test_delete_works_for_a_token_without_users_read(self, db, token_user, request_obj):
         # Tokens minted before subscriptions needed users read must still be

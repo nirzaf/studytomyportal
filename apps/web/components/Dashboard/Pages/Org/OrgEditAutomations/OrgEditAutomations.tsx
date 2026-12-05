@@ -1,7 +1,6 @@
 'use client'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import Image from 'next/image'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { toast } from 'react-hot-toast'
@@ -48,22 +47,7 @@ import {
   Clock,
   CheckCircle,
   XCircle,
-  ExternalLink,
 } from 'lucide-react'
-
-const ZapierLogo: React.FC<{ size?: number; className?: string }> = ({
-  size = 20,
-  className,
-}) => (
-  <Image
-    src="/zapier_logo.png"
-    alt="Zapier"
-    width={size}
-    height={size}
-    className={className}
-    unoptimized
-  />
-)
 import {
   WebhookEndpoint,
   WebhookDeliveryLog,
@@ -342,80 +326,42 @@ const OrgEditAutomations: React.FC = () => {
     }
   }
 
-  // Zapier hero card stays hidden until the Studytomy Portal Zapier app is live
-  const showZapierHeroCard = false
-
   return (
     <FeatureGate feature="webhooks">
       <>
-        {/* ── Zapier hero card (hidden until the Studytomy Portal Zapier app is live) ────────────────────── */}
-        {showZapierHeroCard && (
-        <div className="sm:mx-10 mx-0 mb-6 bg-white rounded-xl nice-shadow overflow-hidden">
-          <div className="px-5 py-4 flex items-center gap-4">
-            <div className="flex-shrink-0 w-10 h-10 rounded-lg overflow-hidden nice-shadow">
-              <ZapierLogo size={40} className="w-full h-full object-cover" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <h2 className="font-semibold text-gray-800 text-[15px]">Zapier</h2>
-                <Badge className="bg-violet-50 text-violet-700 border border-violet-200 text-[10px] font-semibold uppercase tracking-wider hover:bg-violet-50">
-                  {t('dashboard.organization.automations.beta')}
+        {zapierWebhooks.length > 0 && (
+          <section
+            aria-labelledby="disabled-zapier-heading"
+            className="sm:mx-10 mx-0 mb-6 bg-white rounded-xl nice-shadow overflow-hidden"
+          >
+            <div className="px-5 py-4 border-b border-gray-100">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 id="disabled-zapier-heading" className="font-semibold text-gray-800 text-[15px]">
+                  {t('dashboard.organization.automations.zapier_disabled_title')}
+                </h2>
+                <Badge variant="outline">
+                  {t('dashboard.organization.automations.zapier_delivery_disabled')}
                 </Badge>
-                {zapierWebhooks.length > 0 && (
-                  <Badge className="bg-[#FFF5F0] text-[#FF4A00] border border-[#FFE5D6] text-[10px] font-semibold uppercase tracking-wider hover:bg-[#FFF5F0]">
-                    {t('dashboard.organization.automations.active_zaps', { count: zapierWebhooks.length })}
-                  </Badge>
-                )}
               </div>
-              <p className="text-gray-500 text-xs mt-0.5">
-                {t('dashboard.organization.automations.zapier_description')}
+              <p className="text-sm text-gray-500 mt-1">
+                {t('dashboard.organization.automations.zapier_disabled_description')}
               </p>
             </div>
-            <div className="flex items-center gap-3 flex-shrink-0">
-              <a
-                href="https://zapier.com/app/dashboard"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-gray-500 hover:text-gray-700 text-xs"
-              >
-                {t('dashboard.organization.automations.manage_zaps')}
-              </a>
-              <a
-                href="https://zapier.com/apps"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="border-gray-200 text-gray-700 hover:bg-gray-50"
-                >
-                  {t('dashboard.organization.automations.connect')}
-                  <ExternalLink size={12} className="ms-1.5" />
-                </Button>
-              </a>
+            <div className="px-5 py-3 space-y-2 bg-gray-50/60">
+              {zapierWebhooks.map((zap) => (
+                <ZapierRow
+                  key={zap.webhook_uuid}
+                  zap={zap}
+                  onDeactivate={() => handleToggleActive(zap)}
+                  onDelete={() => {
+                    setSelectedWebhook(zap)
+                    setIsDeleteDialogOpen(true)
+                  }}
+                  onViewLogs={() => handleViewLogs(zap)}
+                />
+              ))}
             </div>
-          </div>
-
-          {zapierWebhooks.length > 0 && (
-            <div className="border-t border-gray-100 px-5 py-3 bg-gray-50/60">
-              <div className="space-y-1.5">
-                {zapierWebhooks.map((zap) => (
-                  <ZapierRow
-                    key={zap.webhook_uuid}
-                    zap={zap}
-                    onToggleActive={() => handleToggleActive(zap)}
-                    onDelete={() => {
-                      setSelectedWebhook(zap)
-                      setIsDeleteDialogOpen(true)
-                    }}
-                    onViewLogs={() => handleViewLogs(zap)}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+          </section>
         )}
 
         {/* ── Manual webhooks ──────────────────────────────────────── */}
@@ -1032,24 +978,23 @@ const EventSelector: React.FC<{
   )
 }
 
-// Compact row used inside the Zapier hero card.
-// Zapier-managed webhooks are read-only from Studytomy's side; the Zap itself
-// must be edited inside Zapier. We only expose enable/disable, view logs, and
-// a delete escape hatch for admins who want to force-disconnect a Zap.
+// Existing Zapier subscriptions can only be inspected, deactivated, or removed.
 const ZapierRow: React.FC<{
   zap: WebhookEndpoint
-  onToggleActive: () => void
+  onDeactivate: () => void
   onDelete: () => void
   onViewLogs: () => void
-}> = ({ zap, onToggleActive, onDelete, onViewLogs }) => {
+}> = ({ zap, onDeactivate, onDelete, onViewLogs }) => {
   const { t } = useTranslation()
   const title = zap.zap_name || zap.description || t('dashboard.organization.automations.zapier_integration')
   return (
     <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-white border border-gray-100 hover:border-gray-200 transition-colors">
-      <Switch checked={zap.is_active} onCheckedChange={onToggleActive} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <p className="font-medium text-sm text-gray-800 truncate">{title}</p>
+          <Badge variant="outline" className="flex-shrink-0">
+            {t('dashboard.organization.automations.zapier_delivery_disabled')}
+          </Badge>
           {zap.events[0] && (
             <code className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 font-mono flex-shrink-0">
               {zap.events[0]}
@@ -1058,12 +1003,20 @@ const ZapierRow: React.FC<{
         </div>
       </div>
       <div className="flex items-center gap-1 flex-shrink-0">
+        {zap.is_active ? (
+          <Button variant="outline" size="sm" onClick={onDeactivate}>
+            {t('dashboard.organization.automations.zapier_deactivate')}
+          </Button>
+        ) : (
+          <Badge variant="secondary">{t('dashboard.organization.automations.inactive')}</Badge>
+        )}
         <Button
           variant="ghost"
           size="sm"
           onClick={onViewLogs}
           className="text-gray-400 hover:text-gray-700 hover:bg-gray-100 h-8 w-8 p-0"
           title={t('dashboard.organization.automations.view_delivery_logs')}
+          aria-label={t('dashboard.organization.automations.view_delivery_logs')}
         >
           <Clock size={14} />
         </Button>
@@ -1073,6 +1026,7 @@ const ZapierRow: React.FC<{
           onClick={onDelete}
           className="text-gray-400 hover:text-red-600 hover:bg-red-50 h-8 w-8 p-0"
           title={t('dashboard.organization.automations.disconnect_zap')}
+          aria-label={t('dashboard.organization.automations.disconnect_zap')}
         >
           <Trash2 size={14} />
         </Button>
