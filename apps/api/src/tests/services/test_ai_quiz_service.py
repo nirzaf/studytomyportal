@@ -16,7 +16,8 @@ def _generated():
             GenQuizQuestion(
                 question="2+2?",
                 type="multiple_choice",
-                answers=[GenQuizAnswer(answer="3", correct=False), GenQuizAnswer(answer="4", correct=True)],
+                answers=[GenQuizAnswer(answer="3", correct=False), GenQuizAnswer(answer="4", correct=True),
+                         GenQuizAnswer(answer="5", correct=False)],
             )
         ]
     )
@@ -46,8 +47,19 @@ def test_to_block_quiz_promotes_a_mislabelled_single_with_two_correct_answers():
     generated = GeneratedQuiz(questions=[GenQuizQuestion(
         question="Which are primes?", response_type="single",
         answers=[GenQuizAnswer(answer="2", correct=True),
-                 GenQuizAnswer(answer="3", correct=True)])])
+                 GenQuizAnswer(answer="3", correct=True),
+                 GenQuizAnswer(answer="4", correct=False)])])
     assert quizsvc._to_block_quiz(generated)["questions"][0]["response_type"] == "multiple"
+
+
+@pytest.mark.parametrize("option_count", [2, 6])
+def test_to_block_quiz_rejects_option_counts_outside_requested_contract(option_count):
+    generated = GeneratedQuiz(questions=[GenQuizQuestion(
+        question="Which value matches?", response_type="single",
+        answers=[GenQuizAnswer(answer=f"Option {index}", correct=index == 0)
+                 for index in range(option_count)])])
+
+    assert quizsvc._to_block_quiz(generated)["questions"] == []
 
 
 def test_to_block_quiz_filters_unusable_questions_and_keeps_valid_keys():
@@ -61,15 +73,15 @@ def test_to_block_quiz_filters_unusable_questions_and_keeps_valid_keys():
         question("  ", ("A", True), ("B", False)),
         question("Conflicting key?", ("One", True), (" One ", False), ("Two", False)),
         question("No correct option?", ("A", False), ("B", False)),
-        question("Match the unit?", (" ", False), ("m", True), ("M", False), ("m ", True)),
+        question("Match the unit?", (" ", False), ("m", True), ("M", False), ("m ", True), ("cm", False)),
         question(" Match  the unit? ", ("A", True), ("B", False)),
-        question("Extra question?", ("A", True), ("B", False)),
+        question("Extra question?", ("A", True), ("B", False), ("C", False)),
     ])
     result = quizsvc._to_block_quiz(generated, limit=1)["questions"]
     assert [row["question"] for row in result] == ["Match the unit?"]
     assert result[0]["response_type"] == "single"
     assert [(answer["answer"], answer["correct"]) for answer in result[0]["answers"]] == [
-        ("m", True), ("M", False),
+        ("m", True), ("M", False), ("cm", False),
     ]
     assert [row["question"] for row in quizsvc._to_block_quiz(generated)["questions"]] == [
         "Match the unit?", "Extra question?",

@@ -39,7 +39,11 @@ async def test_quiz_refinement_reads_saved_drafts_without_holding_provider_conne
         requests.append(kwargs)
         return GeneratedQuiz(questions=[GenQuizQuestion(
             question="Which measurement increased?",
-            answers=[GenQuizAnswer(answer="Height", correct=True), GenQuizAnswer(answer="Width", correct=False)],
+            answers=[
+                GenQuizAnswer(answer="Height", correct=True),
+                GenQuizAnswer(answer="Width", correct=False),
+                GenQuizAnswer(answer="Depth", correct=False),
+            ],
         )])
 
     monkeypatch.setattr(quiz_router, "resolve_model_for_org", model)
