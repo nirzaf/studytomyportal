@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Studytomy · Triangle area</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #111e30; color: #f4f8ff; font: 20px system-ui, sans-serif; }
+  main { position: relative; width: 640px; height: 360px; padding: 24px 32px; overflow: hidden; }
+  h1 { font-size: 30px; margin: 4px 0 10px; }
+  h2 { color: #89ead3; font-size: 18px; margin: 0 0 4px; }
+  small { color: #89ead3; }
+  .scene { position: absolute; inset: 94px 28px 25px; }
+  .triangle svg, .rectangle svg { display: block; width: 100%; height: 210px; }
+  .rectangle svg { height: 173px; }
+  .triangle polygon { fill: #62d6b8; fill-opacity: .55; stroke: #b9dcf2; stroke-width: 3; }
+  .altitude { stroke: #ffd166; stroke-width: 3; stroke-dasharray: 8 6; }
+  .right-angle { fill: none; stroke: #ffd166; stroke-width: 3; }
+  .dimension { fill: #f4f8ff; font: 18px system-ui, sans-serif; }
+  .second { inset: 116px 80px 24px; }
+  .rectangle .top-triangle { fill: #62d6b8; fill-opacity: .55; stroke: #b9dcf2; stroke-width: 3; }
+  .rectangle .bottom-triangle { fill: #75a7ff; fill-opacity: .45; stroke: #b9dcf2; stroke-width: 3; }
+  .diagonal { stroke: #ffd166; stroke-width: 3; stroke-dasharray: 8 6; }
+  .formula { position: absolute; inset: 130px 30px auto; text-align: center; }
+  .equation { font-size: 27px; font-weight: 700; color: #89ead3; }
+  .caption { position: absolute; bottom: 26px; left: 30px; right: 30px; text-align: center; font-size: 17px; }
+</style>
+</head>
+<body>
+<main id="root" data-composition-id="triangle-area" data-no-timeline data-start="0" data-duration="12" data-width="640" data-height="360">
+  <small>Studytomy · Mathematics</small>
+  <h1>Area of a triangle</h1>
+  <section class="scene triangle" data-start="0" data-duration="4" data-track-index="1">
+    <h2>The height meets the base at 90°</h2>
+    <svg viewBox="0 0 640 230" role="img" aria-labelledby="triangle-title triangle-description">
+      <title id="triangle-title">Triangle with a perpendicular altitude</title>
+      <desc id="triangle-description">The dashed altitude is perpendicular to the horizontal base.</desc>
+      <polygon points="$triangle_points" />
+      <line class="altitude" x1="$apex_x" y1="$apex_y" x2="$apex_x" y2="$base_y" />
+      <path class="right-angle" d="M$apex_x $right_angle_top h18 v18" />
+      <text class="dimension" x="$apex_x" y="220" text-anchor="middle">base = $base units</text>
+      <text class="dimension" x="$right" y="150" text-anchor="end">height = $height</text>
+    </svg>
+  </section>
+  <section class="scene rectangle second" data-start="4" data-duration="4" data-track-index="1">
+    <h2>Two triangles make one rectangle</h2>
+    <svg class="rectangle" viewBox="0 0 640 230" role="img" aria-labelledby="rectangle-title rectangle-description">
+      <title id="rectangle-title">Two matching triangles form a rectangle</title>
+      <desc id="rectangle-description">A dashed diagonal separates two congruent triangles.</desc>
+      <polygon class="bottom-triangle" points="$rectangle_left,$rect_top $rectangle_left,$rect_bottom $rectangle_right,$rect_bottom" />
+      <polygon class="top-triangle" points="$rectangle_left,$rect_top $rectangle_right,$rect_top $rectangle_right,$rect_bottom" />
+      <line class="diagonal" x1="$rectangle_left" y1="$rect_top" x2="$rectangle_right" y2="$rect_bottom" />
+      <text class="dimension" x="320" y="218" text-anchor="middle">same base and perpendicular height</text>
+    </svg>
+  </section>
+  <section class="scene formula" data-start="8" data-duration="4" data-track-index="1">
+    <h2>One triangle is half the rectangle</h2>
+    <p class="equation">$base × $height ÷ 2 = $area square units</p>
+  </section>
+  <p class="caption" data-start="0" data-duration="12" data-track-index="2">Triangle area uses half of base times perpendicular height.</p>
+</main>
+</body>
+</html>
