@@ -36,6 +36,7 @@ import { useContributorStatus } from '../../../../../../../../hooks/useContribut
 import ToolTip from '@components/Objects/StyledElements/Tooltip/Tooltip'
 import ActivityChapterDropdown from '@components/Pages/Activity/ActivityChapterDropdown'
 import ActivityShareDropdown from '@components/Pages/Activity/ActivityShareDropdown'
+import ActivityLoadRecovery from '@components/Pages/Activity/ActivityLoadRecovery'
 import FixedActivitySecondaryBar from '@components/Pages/Activity/FixedActivitySecondaryBar'
 import { ASSIGNMENT_SUBMIT_EVENT } from '@components/Objects/Activities/Assignment/assignmentUI'
 import MobileActivityBar from '@components/Pages/Activity/MobileActivityBar'
@@ -55,6 +56,7 @@ import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import LearnerContextBanner from '@components/Studytomy/LearnerContextBanner'
 import AssessmentAppeal from '@components/Studytomy/AssessmentAppeal'
 import { formatDateTime } from '@/lib/format'
+import { getActivityLoadState } from '@/lib/courses/activityLoadState'
 
 const ReactConfetti = dynamic(() => import('react-confetti'), { ssr: false })
 
@@ -269,7 +271,19 @@ function ActivityClient(props: ActivityClientProps) {
   const org = useOrg() as any
 
   const { data: course, isLoading: courseLoading, error: courseError } = useCourseMeta(courseuuid)
-  const { data: activity, isLoading: activityLoading } = useActivity(activityid)
+  const {
+    data: activity,
+    isLoading: activityLoading,
+    isFetching: activityFetching,
+    error: activityError,
+    refetch: retryActivity,
+  } = useActivity(activityid)
+  const activityLoadState = getActivityLoadState({
+    hasActivity: Boolean(activity?.activity_uuid),
+    isLoading: activityLoading,
+    isFetching: activityFetching,
+    hasError: Boolean(activityError),
+  })
   const visualPractice = activity?.activity_type === 'TYPE_DYNAMIC' &&
     activity.activity_sub_type === 'SUBTYPE_DYNAMIC_PAGE'
     ? <ActivityPracticePanel activityUuid={activity.activity_uuid} /> : null
@@ -680,7 +694,7 @@ function ActivityClient(props: ActivityClientProps) {
             flush unsaved task answers before grading (avoids silent 0%). */}
         <AssignmentDirtyTasksProvider>
         <Suspense fallback={<LoadingFallback />}>
-          <AIChatBotProvider key={activity.activity_uuid}>
+          <AIChatBotProvider key={activity?.activity_uuid ?? activityid}>
             <Suspense fallback={null}>
               <AISidePanelContentWrapper>
             {isFocusMode ? (
@@ -1145,23 +1159,40 @@ function ActivityClient(props: ActivityClientProps) {
                         </div>
                       </div>
 
-                      {activityLoading || !activity ? (
+                      {activityLoadState === 'loading' ? (
                         <ActivityContentSkeleton activityType={displayActivityType} />
-                      ) : activity.published == false ? (
-                        <div className="p-7 rounded-lg bg-gray-800">
-                          <div className="text-white">
-                            <h1 className="font-bold text-2xl">
-                              {t('activities.not_published_yet')}
-                            </h1>
-                          </div>
-                        </div>
-                      ) : activity.published == true ? (
+                      ) : activityLoadState === 'error' || activityLoadState === 'unavailable' ? (
+                        <ActivityLoadRecovery
+                          state={activityLoadState}
+                          courseHref={getUriWithOrg(orgslug, '') + `/course/${courseuuid}`}
+                          onRetry={() => { void retryActivity() }}
+                          isRetrying={activityFetching}
+                        />
+                      ) : (
                         <>
-                          {activity.content.paid_access == false ? (
-                            <PaidCourseActivityDisclaimer course={course} activity={activity} />
-                          ) : (
-                            // Video activities sit on a dark theater band (theater.css).
-                            <div className={activity.activity_type === 'TYPE_VIDEO' ? 'lh-theater-band py-8 sm:py-12' : ''}>
+                          {activityLoadState === 'refresh_error' && (
+                            <ActivityLoadRecovery
+                              state="refresh_error"
+                              courseHref={getUriWithOrg(orgslug, '') + `/course/${courseuuid}`}
+                              onRetry={() => { void retryActivity() }}
+                              isRetrying={activityFetching}
+                            />
+                          )}
+                          {activity.published == false ? (
+                            <div className="p-7 rounded-lg bg-gray-800">
+                              <div className="text-white">
+                                <h1 className="font-bold text-2xl">
+                                  {t('activities.not_published_yet')}
+                                </h1>
+                              </div>
+                            </div>
+                          ) : activity.published == true ? (
+                            <>
+                              {activity.content.paid_access == false ? (
+                                <PaidCourseActivityDisclaimer course={course} activity={activity} />
+                              ) : (
+                                // Video activities sit on a dark theater band (theater.css).
+                                <div className={activity.activity_type === 'TYPE_VIDEO' ? 'lh-theater-band py-8 sm:py-12' : ''}>
                             {activity.activity_type === 'TYPE_VIDEO' && (
                               <button
                                 onClick={() => setIsFocusMode(true)}
@@ -1225,8 +1256,17 @@ function ActivityClient(props: ActivityClientProps) {
                             </div>
                             </div>
                           )}
+                            </>
+                          ) : (
+                            <ActivityLoadRecovery
+                              state="unavailable"
+                              courseHref={getUriWithOrg(orgslug, '') + `/course/${courseuuid}`}
+                              onRetry={() => { void retryActivity() }}
+                              isRetrying={activityFetching}
+                            />
+                          )}
                         </>
-                      ) : null}
+                      )}
 
                       {/* Activity Actions below the content box. Phones get the
                           bottom bar instead; only one is mounted so the actions

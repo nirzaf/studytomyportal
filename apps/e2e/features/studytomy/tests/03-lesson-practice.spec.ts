@@ -40,6 +40,33 @@ test('lesson practice preserves a draft, recovers saved feedback, and falls back
   await req('PUT', `/courses/${course.course_uuid}`, token, { public: true, published: true })
   await page.addInitScript(() => localStorage.setItem('aiPanelMode', 'hover'))
 
+  let activityAttempts = 0
+  let allowActivityRecovery = false
+  const activityResponseStatuses: number[] = []
+  page.on('response', (response) => {
+    const url = new URL(response.url())
+    if (url.pathname.includes('/activities/activity_')) activityResponseStatuses.push(response.status())
+  })
+  await page.route((url) => /\/activities\/activity_[^/]+\/?$/.test(url.pathname), async (route) => {
+    if (route.request().method() !== 'GET') {
+      await route.continue()
+      return
+    }
+    activityAttempts++
+    if (!allowActivityRecovery) {
+      await route.fulfill({
+        status: 503,
+        headers: {
+          'access-control-allow-origin': new URL(BASE_URL).origin,
+          'access-control-allow-credentials': 'true',
+        },
+        json: { detail: 'Synthetic temporary failure' },
+      })
+      return
+    }
+    await route.continue()
+  })
+
   let saved: LearningSurface | null = null
   let generationCalls = 0
   let actionCalls = 0
@@ -111,6 +138,22 @@ test('lesson practice preserves a draft, recovers saved feedback, and falls back
 
   const path = `/course/${course.course_uuid.replace(/^course_/, '')}/activity/${lesson.activity_uuid.replace(/^activity_/, '')}`
   await page.goto(new URL(path, BASE_URL).href, { waitUntil: 'domcontentloaded', timeout: 180_000 })
+  try {
+    await expect(page.getByRole('heading', { name: "We couldn't load this activity" })).toBeVisible({ timeout: 30_000 })
+  } catch (error) {
+    const bodyText = await page.locator('body').innerText().catch(() => '')
+    console.error('Activity recovery diagnostics', {
+      activityAttempts,
+      activityResponseStatuses,
+      bodyText: bodyText.slice(0, 2000),
+    })
+    throw error
+  }
+  const failedAttempts = activityAttempts
+  expect(failedAttempts).toBeGreaterThan(0)
+  allowActivityRecovery = true
+  await page.getByRole('button', { name: 'Retry', exact: true }).click()
+  await expect.poll(() => activityAttempts).toBeGreaterThan(failedAttempts)
   const ask = page.getByText('Ask AI', { exact: true }).first()
   await expect(ask).toBeVisible({ timeout: 60_000 })
   const practice = page.getByRole('region', { name: 'Lesson visuals and practice' })
