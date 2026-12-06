@@ -6,7 +6,7 @@ from typing import List, Optional
 from uuid import uuid4
 
 from fastapi import HTTPException, status
-from sqlmodel import select
+from sqlmodel import select, update
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.superadmin_api_tokens import (
@@ -16,7 +16,7 @@ from src.db.superadmin_api_tokens import (
     SuperadminAPITokenRead,
     SuperadminAPITokenUpdate,
 )
-from src.services.api_tokens.api_tokens import _validate_expires_at
+from src.services.api_tokens.api_tokens import _last_used_write_due, _validate_expires_at
 from src.security.security import (
     security_hash_token,
     security_token_needs_rehash,
@@ -186,7 +186,11 @@ async def validate_superadmin_token_for_auth(
     token: str,
     db_session: AsyncSession,
 ) -> Optional[SuperadminAPIToken]:
-    """Validate a presented token. Updates last_used_at on success. Returns None on any failure."""
+    """Validate each request and throttle successful-use timestamp writes.
+
+    Legacy credential hashes are still upgraded on the first successful use.
+    Returns None when the token is invalid, inactive or expired.
+    """
     if not token.startswith(TOKEN_PREFIX):
         return None
 
@@ -215,12 +219,28 @@ async def validate_superadmin_token_for_auth(
             return None
 
     try:
-        api_token.last_used_at = str(datetime.now())
-        if security_token_needs_rehash(api_token.token_hash):
-            api_token.token_hash = security_hash_token(token)
-        db_session.add(api_token)
-        await db_session.commit()
-        await db_session.refresh(api_token)
+        now = datetime.now()
+        rehash = security_token_needs_rehash(api_token.token_hash)
+        if rehash or _last_used_write_due(api_token.last_used_at, now):
+            statement = update(SuperadminAPIToken).where(
+                SuperadminAPIToken.id == api_token.id,
+                SuperadminAPIToken.is_active.is_(True),
+                SuperadminAPIToken.token_hash == api_token.token_hash,
+            )
+            if not rehash:
+                # Concurrent validations can read the same stale row. Only
+                # one may replace the timestamp they observed.
+                statement = statement.where(
+                    SuperadminAPIToken.last_used_at == api_token.last_used_at
+                )
+            values = {"last_used_at": str(now)}
+            if rehash:
+                values["token_hash"] = security_hash_token(token)
+            await db_session.execute(
+                statement.values(**values).execution_options(synchronize_session=False)
+            )
+            await db_session.commit()
+            await db_session.refresh(api_token)
     except Exception:
         # Don't fail auth just because last_used_at didn't update
         pass

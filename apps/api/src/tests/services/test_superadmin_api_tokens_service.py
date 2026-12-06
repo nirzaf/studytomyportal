@@ -1,6 +1,7 @@
 """Tests for src/services/api_tokens/superadmin_api_tokens.py."""
 
 from datetime import datetime, timedelta, timezone
+from unittest.mock import patch
 
 import pytest
 from fastapi import HTTPException
@@ -183,6 +184,51 @@ class TestValidateForAuth:
         assert result is not None
         assert result.id == token_row.id
         assert result.last_used_at is not None
+
+    async def test_usage_writes_are_throttled_but_authentication_stays_live(self, db):
+        recent = datetime.now().isoformat()
+        token_row, full = await _seed_token(db, last_used_at=recent)
+
+        # A current timestamp avoids a database write, while each request still
+        # validates the active token against the database.
+        original_timestamp = token_row.last_used_at
+        with patch.object(db, "commit", wraps=db.commit) as commit:
+            for _ in range(10):
+                result = await validate_superadmin_token_for_auth(full, db)
+                assert result is not None
+            assert commit.await_count == 0
+        assert token_row.last_used_at == original_timestamp
+
+        stale_timestamp = datetime.now() - timedelta(minutes=5, seconds=1)
+        token_row.last_used_at = stale_timestamp.isoformat()
+        db.add(token_row)
+        await db.commit()
+        with patch.object(db, "commit", wraps=db.commit) as commit:
+            for _ in range(10):
+                result = await validate_superadmin_token_for_auth(full, db)
+                assert result is not None
+            assert commit.await_count == 1
+        assert datetime.fromisoformat(token_row.last_used_at) > stale_timestamp
+
+    async def test_revocation_is_checked_during_usage_throttle_window(self, db):
+        recent = datetime.now().isoformat()
+        token_row, full = await _seed_token(db, last_used_at=recent)
+        assert await validate_superadmin_token_for_auth(full, db) is not None
+
+        token_row.is_active = False
+        db.add(token_row)
+        await db.commit()
+        assert await validate_superadmin_token_for_auth(full, db) is None
+
+    async def test_expiry_is_checked_during_usage_throttle_window(self, db):
+        recent = datetime.now().isoformat()
+        token_row, full = await _seed_token(db, last_used_at=recent)
+        assert await validate_superadmin_token_for_auth(full, db) is not None
+
+        token_row.expires_at = (datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat()
+        db.add(token_row)
+        await db.commit()
+        assert await validate_superadmin_token_for_auth(full, db) is None
 
     async def test_wrong_prefix_returns_none(self, db):
         result = await validate_superadmin_token_for_auth("lh_not_an_sa_token", db)
