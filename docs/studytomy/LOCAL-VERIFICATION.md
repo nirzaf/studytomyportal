@@ -1259,3 +1259,9 @@ The baseline standalone output from the source-equivalent `f51ff4b8` build measu
 | Diff validation | `git diff --check` passed. |
 
 No database, curriculum PDF, embedding, dependency or deployment state changed. The private syllabus rights, metadata and educator-review gates remain pending.
+
+## Shared activity content no-op versioning (6 December 2026)
+
+On isolated branch `codex/up09-activity-noop-version` from current `origin/main` `d63463c56b5f0f5015bb8c6fa41bce5adb2b8508`, the shared API activity update path was changed to avoid creating a content revision for an exact repeat of the saved document. It retains authorization, document validation and the expected-version fence; a genuine edit still creates a prior-state snapshot and increments the revision. Transactional callbacks still execute when content is unchanged, while content-only no-ops commit and refresh without indexing.
+
+The pre-change focused class passed **6 tests**. After the change, `test_activities_service.py` plus `test_activities_router_endpoints.py` passed **64 tests**, `test_topic_check.py` passed **19** with **2 optional skips**, targeted Ruff passed, and `git diff --check` passed. Regressions cover unchanged content, stale no-op rejection, transactional callbacks, JSON boolean-versus-number changes, and an intentional transition from saved prose to an empty paragraph. No migration, dependency, runtime setting, source PDF, vector or saved activity was changed. Browser confirmation of version history and the collaboration path remains outstanding; no performance comparison was measured. Rollback is the isolated code commit, with no data restore required.

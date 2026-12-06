@@ -429,8 +429,18 @@ class TestUpdateActivity:
     async def test_updates_activity_content_creates_version(
         self, mock_request, db, org, course, chapter, activity, admin_user
     ):
+        original_content = {
+            "type": "doc",
+            "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Saved lesson"}]}],
+        }
+        activity.content = original_content
+        activity.current_version = 6
+        db.add(activity)
+        await db.commit()
+        await db.refresh(activity)
+
         new_content = {"type": "doc", "content": [{"type": "paragraph"}]}
-        update_obj = ActivityUpdate(content=new_content)
+        update_obj = ActivityUpdate(content=new_content, expected_current_version=6)
         with patch(
             "src.services.courses.activities.activities.check_resource_access",
             new_callable=AsyncMock,
@@ -445,8 +455,132 @@ class TestUpdateActivity:
                 mock_request, update_obj, activity.activity_uuid, admin_user, db
             )
         assert isinstance(result, ActivityRead)
+        assert result.current_version == 7
+        assert result.content == new_content
         mock_version.assert_called_once()
         mock_index.assert_called_once_with(activity.id)
+
+    async def test_unchanged_content_does_not_create_a_version_or_reindex(
+        self, mock_request, db, activity, admin_user
+    ):
+        content = {
+            "type": "doc",
+            "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Saved lesson"}]}],
+        }
+        activity.content = content
+        activity.current_version = 4
+        db.add(activity)
+        await db.commit()
+        await db.refresh(activity)
+        original_update_date = activity.update_date
+
+        with patch(
+            "src.services.courses.activities.activities.check_resource_access",
+            new_callable=AsyncMock,
+        ), patch(
+            "src.services.courses.activities.activities.stage_activity_version",
+            new_callable=AsyncMock,
+        ) as mock_version, patch(
+            "src.services.courses.activities.activities.index_activity",
+        ) as mock_index:
+            saved = await update_activity(
+                mock_request,
+                ActivityUpdate(content=content, expected_current_version=4),
+                activity.activity_uuid,
+                admin_user,
+                db,
+            )
+
+        assert saved.current_version == 4
+        assert saved.content == content
+        assert saved.update_date == original_update_date
+        mock_version.assert_not_awaited()
+        mock_index.assert_not_called()
+
+    async def test_unchanged_content_still_rejects_a_stale_expected_version(
+        self, mock_request, db, activity, admin_user
+    ):
+        content = {"type": "doc", "content": [{"type": "paragraph"}]}
+        activity.content = content
+        activity.current_version = 4
+        db.add(activity)
+        await db.commit()
+
+        with patch(
+            "src.services.courses.activities.activities.check_resource_access",
+            new_callable=AsyncMock,
+        ):
+            with pytest.raises(HTTPException) as error:
+                await update_activity(
+                    mock_request,
+                    ActivityUpdate(content=content, expected_current_version=3),
+                    activity.activity_uuid,
+                    admin_user,
+                    db,
+                )
+
+        assert error.value.status_code == 409
+
+    async def test_unchanged_content_still_runs_transactional_callback_without_version(
+        self, mock_request, db, activity, admin_user
+    ):
+        content = {"type": "doc", "content": [{"type": "paragraph"}]}
+        activity.content = content
+        activity.current_version = 4
+        db.add(activity)
+        await db.commit()
+
+        callback = AsyncMock()
+        with patch(
+            "src.services.courses.activities.activities.check_resource_access",
+            new_callable=AsyncMock,
+        ), patch(
+            "src.services.courses.activities.activities.stage_activity_version",
+            new_callable=AsyncMock,
+        ) as mock_version:
+            result = await update_activity(
+                mock_request,
+                ActivityUpdate(content=content, expected_current_version=4),
+                activity.activity_uuid,
+                admin_user,
+                db,
+                before_commit=callback,
+            )
+
+        assert result.current_version == 4
+        callback.assert_awaited_once()
+        assert callback.await_args.args[0].content == content
+        mock_version.assert_not_awaited()
+
+    async def test_json_boolean_change_is_not_treated_as_an_unchanged_number(
+        self, mock_request, db, activity, admin_user
+    ):
+        original = {"type": "doc", "attrs": {"value": 1}, "content": [{"type": "paragraph"}]}
+        updated = {"type": "doc", "attrs": {"value": True}, "content": [{"type": "paragraph"}]}
+        activity.content = original
+        activity.current_version = 4
+        db.add(activity)
+        await db.commit()
+
+        with patch(
+            "src.services.courses.activities.activities.check_resource_access",
+            new_callable=AsyncMock,
+        ), patch(
+            "src.services.courses.activities.activities.stage_activity_version",
+            new_callable=AsyncMock,
+            return_value=None,
+        ) as mock_version:
+            result = await update_activity(
+                mock_request,
+                ActivityUpdate(content=updated, expected_current_version=4),
+                activity.activity_uuid,
+                admin_user,
+                db,
+            )
+
+        assert result.current_version == 5
+        assert result.content == updated
+        mock_version.assert_awaited_once()
 
 
     @pytest.mark.asyncio
