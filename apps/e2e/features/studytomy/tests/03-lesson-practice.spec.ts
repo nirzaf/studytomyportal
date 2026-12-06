@@ -43,6 +43,10 @@ test('lesson practice preserves a draft, recovers saved feedback, and falls back
   let activityAttempts = 0
   let allowActivityRecovery = false
   await page.route((url) => /\/activities\/activity_[^/]+\/?$/.test(url.pathname), async (route) => {
+    if (route.request().method() !== 'GET') {
+      await route.continue()
+      return
+    }
     activityAttempts++
     if (!allowActivityRecovery) {
       await route.fulfill({ status: 503, json: { detail: 'Synthetic temporary failure' } })
