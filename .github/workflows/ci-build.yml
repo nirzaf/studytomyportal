@@ -500,6 +500,31 @@ jobs:
         run: |
           find test-results -type f -name 'error-context.md' -print \
             -exec sed -n '1,180p' {} \;
+          node --input-type=module <<'JS'
+          import { chromium } from '@playwright/test'
+
+          const browser = await chromium.launch({ headless: true })
+          const context = await browser.newContext({ storageState: '.auth/admin.json' })
+          const page = await context.newPage()
+          page.on('requestfailed', request => {
+            const url = new URL(request.url())
+            console.log(`Browser request failed: ${request.method()} ${url.origin}${url.pathname} ${request.failure()?.errorText ?? 'unknown'}`)
+          })
+          page.on('response', response => {
+            if (response.status() >= 400) {
+              const url = new URL(response.url())
+              console.log(`Browser request returned ${response.status()}: ${url.origin}${url.pathname}`)
+            }
+          })
+          await page.goto(`${process.env.E2E_BASE_URL}/dash/courses`, { waitUntil: 'domcontentloaded' })
+          await page.waitForTimeout(3000)
+          const technicalDetails = page.getByRole('button', { name: /Technical details/i })
+          if (await technicalDetails.isVisible().catch(() => false)) await technicalDetails.click()
+          const current = new URL(page.url())
+          console.log(`Browser diagnostic page: ${current.origin}${current.pathname}`)
+          console.log(`Browser diagnostic text: ${(await page.locator('body').innerText()).slice(0, 2500)}`)
+          await browser.close()
+          JS
 
   test-container-images:
     name: Build and smoke-test ${{ matrix.image }} image
