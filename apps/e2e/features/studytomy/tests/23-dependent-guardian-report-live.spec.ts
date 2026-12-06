@@ -126,7 +126,10 @@ async function dismissWelcome(page: Page) {
 }
 
 test('follows a study sequence, reassesses, and limits reports to the verified guardian', async ({ browser }) => {
-  test.setTimeout(180_000)
+  // This single browser journey crosses six roles, multiple page loads, and the API.
+  // Keep the individual response/assertion timeouts bounded while allowing the
+  // complete local PostgreSQL acceptance to finish on slower development hosts.
+  test.setTimeout(360_000)
   const data = fixture!
   const blockedHosts: string[] = []
   const contexts: BrowserContext[] = []
