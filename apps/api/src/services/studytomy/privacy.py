@@ -81,6 +81,47 @@ async def should_suppress_studytomy_learner_webhook(
         return True
 
 
+async def should_suppress_studytomy_signup_webhook(
+    db_session: AsyncSession,
+    org_id: int,
+    user_id: int,
+) -> bool:
+    """Keep signup identity out of webhooks for detectable Studytomy tenants.
+
+    A new account may not have a learner profile yet. Existing policy,
+    learner-profile, or managed-course records identify an organization as
+    using Studytomy governance without changing native signup events elsewhere.
+    """
+    try:
+        if await is_protected_studytomy_learner(db_session, user_id):
+            return True
+
+        from src.db.courses.courses import Course
+        from src.db.studytomy.governance import StudyPolicyVersion
+
+        study_context = or_(
+            select(StudyPolicyVersion.id)
+            .where(StudyPolicyVersion.org_id == org_id)
+            .exists(),
+            select(StudyLearnerProfile.id)
+            .where(StudyLearnerProfile.org_id == org_id)
+            .exists(),
+            select(Course.id)
+            .where(
+                Course.org_id == org_id,
+                Course.studytomy_managed.is_(True),
+            )
+            .exists(),
+        )
+        result = await db_session.execute(select(study_context))
+        return bool(result.scalar_one())
+    except Exception:
+        logger.warning(
+            "Suppressing signup webhook because Studytomy organization classification failed"
+        )
+        return True
+
+
 async def require_studytomy_learner_ai_lookup(
     db_session: AsyncSession,
     user_id: int,

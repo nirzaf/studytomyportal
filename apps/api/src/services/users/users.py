@@ -52,6 +52,7 @@ from src.services.webhooks.dispatch import dispatch_webhooks
 from src.services.studytomy.privacy import (
     can_read_public_profile,
     is_protected_studytomy_learner,
+    should_suppress_studytomy_signup_webhook,
 )
 
 
@@ -323,20 +324,25 @@ async def create_user(
         user_id=user.id if user.id else 0,
         properties={"join_method": "invite_code" if signup_provider == "invite" else "signup"},
     )
-    await dispatch_webhooks(
-        event_name=analytics_events.USER_SIGNED_UP,
+    if not await should_suppress_studytomy_signup_webhook(
+        db_session,
         org_id=org_id,
-        data={
-            "user": {
-                "user_uuid": user.user_uuid,
-                "email": user.email,
-                "username": user.username,
-                "first_name": user.first_name,
-                "last_name": user.last_name,
+        user_id=user.id if user.id else 0,
+    ):
+        await dispatch_webhooks(
+            event_name=analytics_events.USER_SIGNED_UP,
+            org_id=org_id,
+            data={
+                "user": {
+                    "user_uuid": user.user_uuid,
+                    "email": user.email,
+                    "username": user.username,
+                    "first_name": user.first_name,
+                    "last_name": user.last_name,
+                },
+                "signup_method": signup_provider,
             },
-            "signup_method": signup_provider,
-        },
-    )
+        )
 
     # Send verification email for non-OAuth users, account creation email for OAuth users
     if is_oauth:

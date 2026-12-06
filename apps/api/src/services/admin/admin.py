@@ -58,6 +58,7 @@ from src.services.webhooks.dispatch import dispatch_webhooks
 from src.services.studytomy.privacy import (
     is_protected_studytomy_learner,
     project_org_member_user,
+    should_suppress_studytomy_signup_webhook,
     should_suppress_studytomy_learner_webhook,
 )
 from src.security.auth import create_access_token
@@ -1382,20 +1383,25 @@ async def provision_user(
         user_id=user.id if user.id else 0,
         properties={"join_method": "admin_api"},
     )
-    await dispatch_webhooks(
-        event_name=analytics_events.USER_SIGNED_UP,
+    if not await should_suppress_studytomy_signup_webhook(
+        db_session,
         org_id=token_user.org_id,
-        data={
-            "user": {
-                "user_uuid": user.user_uuid,
-                "email": user.email,
-                "username": user.username,
-                "first_name": user.first_name,
-                "last_name": user.last_name,
+        user_id=user.id if user.id else 0,
+    ):
+        await dispatch_webhooks(
+            event_name=analytics_events.USER_SIGNED_UP,
+            org_id=token_user.org_id,
+            data={
+                "user": {
+                    "user_uuid": user.user_uuid,
+                    "email": user.email,
+                    "username": user.username,
+                    "first_name": user.first_name,
+                    "last_name": user.last_name,
+                },
+                "signup_method": "admin_api",
             },
-            "signup_method": "admin_api",
-        },
-    )
+        )
 
     # Admin-provisioned accounts skip the signup flow entirely, so this is the
     # only mail they get: it tells them the org exists and where to log in.
