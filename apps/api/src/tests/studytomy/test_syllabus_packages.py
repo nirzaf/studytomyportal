@@ -907,8 +907,13 @@ def test_sealing_a_review_revision_preserves_the_original_and_regenerates_markdo
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("cancel_during_figure_read", [False, True])
-async def test_visual_answer_releases_database_before_loading_verified_figure(monkeypatch, cancel_during_figure_read):
+@pytest.mark.parametrize(
+    ("cancel_during_figure_read", "authorization_denial"),
+    [(False, None), (True, None), (False, "The source's current rights do not allow external model processing.")],
+)
+async def test_visual_answer_releases_database_before_loading_verified_figure(
+    monkeypatch, cancel_during_figure_read, authorization_denial,
+):
     handle = _fixture()
     package = validate_syllabus_package(handle)
     with ZipFile(handle) as archive:
@@ -936,10 +941,14 @@ async def test_visual_answer_releases_database_before_loading_verified_figure(mo
         return jpeg
 
     monkeypatch.setattr(library, "read_file_content", read_figure)
+    answer_kwargs = {}
+    authorize = AsyncMock(return_value=authorization_denial)
+    if authorization_denial is not None:
+        answer_kwargs["authorize_before_external_model"] = authorize
     answer = library._answer(
         db, SimpleNamespace(id=1), SimpleNamespace(id=2), "How many sides does a triangle have?", None,
         [{"version": version, "chunk": SimpleNamespace(page_number=1, chunk_text=package.blocks[0].text)}],
-        "en", "Grade 8", include_visuals=True,
+        "en", "Grade 8", include_visuals=True, **answer_kwargs,
     )
     if cancel_during_figure_read:
         with pytest.raises(CancelledError):
@@ -948,11 +957,79 @@ async def test_visual_answer_releases_database_before_loading_verified_figure(mo
         generate.assert_not_awaited()
         return
 
+    if authorization_denial is not None:
+        assert await answer == (None, authorization_denial)
+        authorize.assert_awaited_once()
+        generate.assert_not_awaited()
+        refund.assert_called_once_with(1)
+        db.commit.assert_awaited_once()
+        return
+
     blocks, warning = await answer
     assert not warning and blocks and blocks[0].citations == [1]
     assert generate.await_args.kwargs["user_prompt"][-1].data == jpeg
     refund.assert_not_called()
     db.commit.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("current_source_ids", "allowed_uses", "expected_reason"),
+    [
+        (set(), {"retrieval", "external_model"}, "approved source set changed"),
+        ({7}, {"retrieval"}, "external model processing"),
+        ({7}, {"retrieval", "external_model"}, None),
+    ],
+)
+async def test_late_topic_authorization_rechecks_current_source_and_model_rights(
+    monkeypatch, current_source_ids, allowed_uses, expected_reason,
+):
+    version = SimpleNamespace(
+        id=7, package_fingerprint="f" * 64, rights_reference="synthetic permission", subject="Mathematics",
+    )
+    row = {"version": version}
+    org, actor = SimpleNamespace(id=2), SimpleNamespace(id=1)
+    command = library.ExploreTopicRequest(query="How do triangles work?")
+    monkeypatch.setattr(library, "require_org_membership", AsyncMock())
+    monkeypatch.setattr(library, "_active_launch_subject_scope", AsyncMock(return_value=frozenset({"maths"})))
+    monkeypatch.setattr(library, "_published_curriculum", AsyncMock(return_value=None))
+    monkeypatch.setattr(library, "_current_ai_consent", AsyncMock(return_value=(True, None)))
+    monkeypatch.setattr(library, "_eligible_topic_source_ids", AsyncMock(return_value=current_source_ids))
+    monkeypatch.setattr(library, "_current_package_permissions", AsyncMock(return_value={
+        (version.package_fingerprint, version.rights_reference): frozenset(allowed_uses),
+    }))
+    end_read = AsyncMock()
+    monkeypatch.setattr(library, "_end_syllabus_read", end_read)
+
+    reason = await library._authorize_topic_answer_before_external_model(db=None, org=org, actor=actor,
+                                                                           command=command, rows=[row])
+
+    if expected_reason is None:
+        assert reason is None
+        end_read.assert_awaited_once()
+    else:
+        assert expected_reason in reason
+        end_read.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_late_topic_authorization_rejects_a_revoked_selected_syllabus(monkeypatch):
+    org, actor = SimpleNamespace(id=2), SimpleNamespace(id=1)
+    command = library.ExploreTopicRequest(
+        query="How do triangles work?", search_scope="selected_syllabus", selected_curriculum_uuid="stale",
+    )
+    monkeypatch.setattr(library, "require_org_membership", AsyncMock())
+    monkeypatch.setattr(library, "_active_launch_subject_scope", AsyncMock(return_value=frozenset({"maths"})))
+    monkeypatch.setattr(library, "_published_curriculum", AsyncMock(side_effect=library.HTTPException(404)))
+    end_read = AsyncMock()
+    monkeypatch.setattr(library, "_end_syllabus_read", end_read)
+
+    reason = await library._authorize_topic_answer_before_external_model(
+        db=None, org=org, actor=actor, command=command, rows=[],
+    )
+
+    assert reason and "selected published syllabus is no longer available" in reason
+    end_read.assert_not_awaited()
 
 
 @pytest.mark.studytomy_postgres

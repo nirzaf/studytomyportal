@@ -210,6 +210,12 @@ Streaming and non-streaming activity chat use the shared TipTap text extractor o
 
 The targeted lesson context, dynamic rendering, authorization, RAG scope, streaming and refund suites passed 215 tests. Indexed media retrieval needs separate citation and source-revision verification. The managed guidance path retains its existing authorization and context assembly.
 
+### Syllabus visual provider handoff recheck (6 December 2026)
+
+Syllabus topic answers now perform a final authorization check after loading any local source-page images and immediately before the provider call. The check rereads learner membership and consent, current launch-subject scope, source readiness/review/rights state, and the active package permissions for retrieval and external-model processing. A denied or stale source set prevents generation and refunds the reserved syllabus AI credit. A successful check closes the read-only database session before sending source text or images to the provider. Existing post-call consent and citation/source revalidation remain in place.
+
+The syllabus package/library/retrieval-evaluation selection passed **100 tests with 3 existing skips**; the focused visual handoff regression selection passed **6 tests**. Ruff and `git diff --check` passed. No schema, dependency or configuration changed. Tests used synthetic data and provider stubs; no real syllabus content was sent to a provider. Live-provider quality and rights-approved learner acceptance remain open. Revert the syllabus authorization callback and its tests to restore the earlier pre-image-read check.
+
 ### Activity tutor disconnects
 
 The activity chat response explicitly closes the async body and provider in the task that advanced them. A disconnect before body startup refunds the reservation. A disconnect after generated text preserves one partial turn and retains the charge. A completed turn is saved before the done event and a later disconnect leaves that turn intact. Provider errors before history is saved retain the existing refund behavior.

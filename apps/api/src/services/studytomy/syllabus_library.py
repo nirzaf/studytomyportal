@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Awaitable, Callable
 import hashlib
 import json
 import logging
@@ -2875,6 +2876,7 @@ async def _answer(
     grade: str | None,
     *,
     include_visuals: bool = False,
+    authorize_before_external_model: Callable[[], Awaitable[str | None]] | None = None,
 ) -> tuple[list[ExploreAnswerBlock] | None, str | None]:
     if not candidates:
         return None, None
@@ -2917,6 +2919,11 @@ async def _answer(
         warning = "No verified source image was available. Use the cited text for this answer." if include_visuals and not visual_parts else None
         prompt = json.dumps({"previous_question_context": context_question, "question": query, "authorized_excerpts": excerpts},
                             ensure_ascii=False)
+        if authorize_before_external_model is not None:
+            denial = await authorize_before_external_model()
+            if denial is not None:
+                _refund_reserved_syllabus_credit(org.id)
+                return None, denial
         proposal = await generate(
             model_name=model_name,
             output_type=_GeneratedAnswer,
@@ -2977,6 +2984,62 @@ async def _eligible_topic_source_ids(db: AsyncSession, org_id: int, rows: list[d
     ))).scalars().all())
 
 
+async def _authorize_topic_answer_before_external_model(
+    db: AsyncSession,
+    org: Organization,
+    actor: PublicUser,
+    command: ExploreTopicRequest,
+    rows: list[dict],
+) -> str | None:
+    """Recheck the learner, curriculum and exact sources after local media reads.
+
+    The caller releases this read-only session after a successful recheck and
+    before handing any source text or image to the configured model provider.
+    """
+    await require_org_membership(actor.id, org.id, db)
+    subject_scope = await _active_launch_subject_scope(db, org)
+    try:
+        selected = await _published_curriculum(db, org, command.selected_curriculum_uuid)
+    except HTTPException:
+        return "The selected published syllabus is no longer available. Run the search again."
+    if command.search_scope == "selected_syllabus" and selected is None:
+        return "The selected published syllabus is no longer available. Run the search again."
+    if selected is not None:
+        if _LAUNCH_SUBJECT_LABEL_KEYS.get(_metadata_key(selected.subject)) not in subject_scope:
+            return "The approved subject scope changed. Run the search again."
+        from src.services.studytomy.adaptive_curriculum import curriculum_is_effective_on
+
+        if not curriculum_is_effective_on(_programme_metadata(selected), datetime.now(UTC).date()):
+            return "The selected curriculum is no longer effective. Run the search again."
+
+    consent_current, consent_reason = await _current_ai_consent(db, org, actor, command)
+    if not consent_current:
+        return consent_reason or "Learner consent changed. Run the search again."
+
+    current_ids = await _eligible_topic_source_ids(db, org.id, rows)
+    if any(int(row["version"].id) not in current_ids for row in rows):
+        return "The approved source set changed. Run the search again."
+    if any(
+        _LAUNCH_SUBJECT_LABEL_KEYS.get(_metadata_key(row["version"].subject)) not in subject_scope
+        for row in rows
+    ):
+        return "The approved subject scope changed. Run the search again."
+
+    packages = [row["version"] for row in rows if row["version"].package_fingerprint]
+    permissions = await _current_package_permissions(db, org) if packages else {}
+    if any(
+        not {"retrieval", "external_model"} <= permissions.get(_package_key(version), frozenset())
+        for version in packages
+    ):
+        return "The source's current rights do not allow external model processing."
+    if (selected is not None and command.search_scope == "selected_syllabus"
+            and any(not package_matches_curriculum(version, selected) for version in packages)):
+        return "The selected syllabus no longer matches the source set. Run the search again."
+
+    await _end_syllabus_read(db, "Syllabus answer generation")
+    return None
+
+
 async def explore_topic(
     db: AsyncSession, org: Organization, actor: PublicUser, command: ExploreTopicRequest
 ) -> ExploreTopicResponse:
@@ -3026,6 +3089,9 @@ async def explore_topic(
     ):
         ai_allowed, ai_reason = False, "The source's current rights allow approved excerpts only."
     if ai_allowed:
+        async def authorize_before_external_model() -> str | None:
+            return await _authorize_topic_answer_before_external_model(db, org, actor, command, source_rows)
+
         blocks, answer_reason = await _answer(
             db,
             org,
@@ -3036,6 +3102,7 @@ async def explore_topic(
             command.language or (selected.language if selected else "en"),
             command.grade or (selected.level if selected else source_rows[0]["version"].grade),
             **({"include_visuals": True} if command.include_visuals else {}),
+            authorize_before_external_model=authorize_before_external_model,
         )
     else:
         blocks = None
