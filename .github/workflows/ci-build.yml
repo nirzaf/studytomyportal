@@ -370,8 +370,8 @@ jobs:
       LEARNHOUSE_SQL_CONNECTION_STRING: postgresql+asyncpg://studytomy_e2e@127.0.0.1:5432/studytomy_e2e_test
       STUDYTOMY_TEST_DATABASE_URL: postgresql+asyncpg://studytomy_e2e@127.0.0.1:5432/studytomy_e2e_test
       LEARNHOUSE_REDIS_CONNECTION_STRING: redis://127.0.0.1:6379/0
-      LEARNHOUSE_DOMAIN: localhost:3000
-      LEARNHOUSE_FRONTEND_DOMAIN: http://localhost:3000
+      LEARNHOUSE_DOMAIN: 127.0.0.1:3000
+      LEARNHOUSE_FRONTEND_DOMAIN: http://127.0.0.1:3000
       LEARNHOUSE_COOKIE_DOMAIN: .localhost
       LEARNHOUSE_PORT: "8000"
       LEARNHOUSE_DISABLE_EE: "1"
@@ -381,17 +381,17 @@ jobs:
       LEARNHOUSE_INITIAL_ADMIN_EMAIL: admin@school.dev
       LEARNHOUSE_INITIAL_ORG_NAME: Studytomy E2E
       LEARNHOUSE_INITIAL_ORG_SLUG: default
-      NEXTAUTH_URL: http://localhost:3000
-      NEXT_PUBLIC_LEARNHOUSE_API_URL: http://localhost:8000/api/v1/
-      NEXT_PUBLIC_LEARNHOUSE_BACKEND_URL: http://localhost:8000/
-      NEXT_PUBLIC_LEARNHOUSE_DOMAIN: localhost:3000
-      NEXT_PUBLIC_LEARNHOUSE_TOP_DOMAIN: localhost
+      NEXTAUTH_URL: http://127.0.0.1:3000
+      NEXT_PUBLIC_LEARNHOUSE_API_URL: http://127.0.0.1:8000/api/v1/
+      NEXT_PUBLIC_LEARNHOUSE_BACKEND_URL: http://127.0.0.1:8000/
+      NEXT_PUBLIC_LEARNHOUSE_DOMAIN: 127.0.0.1:3000
+      NEXT_PUBLIC_LEARNHOUSE_TOP_DOMAIN: 127.0.0.1
       NEXT_PUBLIC_LEARNHOUSE_DEFAULT_ORG: default
       NEXT_PUBLIC_LEARNHOUSE_HTTPS: "false"
       NEXT_TELEMETRY_DISABLED: "1"
       STUDYTOMY_TEST_RUNTIME_IDENTITY: "1"
-      E2E_BASE_URL: http://localhost:3000
-      E2E_API_URL: http://localhost:8000/api/v1
+      E2E_BASE_URL: http://127.0.0.1:3000
+      E2E_API_URL: http://127.0.0.1:8000/api/v1
       E2E_ADMIN_EMAIL: admin@school.dev
     steps:
       - name: Check out repository
@@ -457,7 +457,7 @@ jobs:
         run: |
           uv run --no-sync uvicorn app:app --host 127.0.0.1 --port 8000 > "$RUNNER_TEMP/studytomy-api.log" 2>&1 &
           api_attempt=0
-          until curl --fail --silent http://localhost:8000/api/v1/health > /dev/null; do
+          until curl --fail --silent http://127.0.0.1:8000/api/v1/health > /dev/null; do
             api_attempt=$((api_attempt + 1))
             if [ "$api_attempt" -ge 60 ]; then
               echo "FastAPI did not become healthy within 120 seconds."
@@ -477,7 +477,7 @@ jobs:
         run: |
           bun ./node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000 > "$RUNNER_TEMP/studytomy-web.log" 2>&1 &
           web_attempt=0
-          until curl --fail --silent http://localhost:3000/login > /dev/null; do
+          until curl --fail --silent http://127.0.0.1:3000/login > /dev/null; do
             web_attempt=$((web_attempt + 1))
             if [ "$web_attempt" -ge 60 ]; then
               echo "Next.js did not become healthy within 120 seconds."
