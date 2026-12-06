@@ -1244,3 +1244,18 @@ NODE_OPTIONS=--max-old-space-size=4096 bun run build
 The first local attempt with the default Node heap compiled the application but exhausted its approximately 2 GB heap during TypeScript checking. The 4 GB retry completed TypeScript checking, generated all 41 static pages, and finalized route optimization. No source, dependency, lockfile, database or syllabus files changed during the build.
 
 Next.js reported four Turbopack warnings for dynamic filesystem access in `sentry.server.config.ts` and `services/config/config.ts`; its trace analysis says those accesses can include the whole project in the server output. The build succeeds, but this tracing behavior needs review before any deployment or image-size/security claim. No deployment was performed. The private 77-PDF syllabus corpus was not accessed or changed; its rights, metadata and educator-review gates remain pending as recorded above.
+
+## Standalone output tracing follow-up (6 December 2026)
+
+On `origin/main` `61676ddc5c757e11ee876a1be8618b06f3868599`, server runtime configuration now reads the literal `runtime-config.json` path written by `server-wrapper.js`; environment variables remain the fallback. Sentry reads the same environment that the wrapper passes to Next.js. Browser runtime configuration injection is unchanged.
+
+The baseline standalone output from the source-equivalent `f51ff4b8` build measured **175M** with `du -sh`; it contained **1,383 TypeScript/TSX/source-map files (8.79 MiB)** and trace manifests recorded up to **1,244 source-like dependencies per route**. After the change, the production standalone output measured **116M**. It contained no application TypeScript or TSX source files; the 144 files matching the source/map inventory were 142 small generated source maps and two dependency `README.md` files. All 144 route trace manifests had zero TypeScript, TSX, Markdown or map dependencies. Next.js emitted no dynamic-filesystem tracing warnings. This is a local build artifact comparison, not a Docker image, deployment, request-latency or user-facing performance benchmark.
+
+| Check | Result |
+|---|---|
+| Focused runtime-config regression | **1 passed**; server environment fallback and browser runtime injection both verified. |
+| Production web build | `NODE_OPTIONS=--max-old-space-size=4096 bun run build` passed TypeScript validation and generated all **41** static pages. |
+| Standalone runtime smoke | `/runtime-config.js` returned **200** with a synthetic runtime backend value; `/api/health` returned **200**. |
+| Diff validation | `git diff --check` passed. |
+
+No database, curriculum PDF, embedding, dependency or deployment state changed. The private syllabus rights, metadata and educator-review gates remain pending.

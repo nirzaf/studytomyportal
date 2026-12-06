@@ -24,31 +24,14 @@ function loadRuntimeConfig(): Record<string, string> {
 
   if (typeof window === 'undefined') {
     // Server-side: try to read from runtime-config.json
-    // Try multiple possible paths for standalone mode
+    // server-wrapper.js writes this file in the server's working directory.
+    // Keep the path literal so Next.js output tracing does not treat the whole
+    // application directory as a possible runtime file dependency.
     try {
       const fs = require('fs');
-      const path = require('path');
-      
-      // In standalone mode, runtime-config.json is in the same directory as server.js
-      // Try common possible locations relative to the current working directory and module
-      const possiblePaths = [
-        path.join(process.cwd(), 'runtime-config.json'),
-        path.join(__dirname || process.cwd(), 'runtime-config.json'),
-        path.join(__dirname || process.cwd(), '..', 'runtime-config.json'),
-      ];
-      
-      for (const configPath of possiblePaths) {
-        try {
-          if (fs.existsSync(configPath)) {
-            runtimeConfig = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-            break;
-          }
-        } catch {
-          // Continue to next path
-        }
-      }
+      runtimeConfig = JSON.parse(fs.readFileSync('runtime-config.json', 'utf8'));
     } catch {
-      // fs/path not available (client-side bundle), skip
+      // The file is optional; server environment variables remain the fallback.
     }
     serverConfigLoaded = true;
   }
