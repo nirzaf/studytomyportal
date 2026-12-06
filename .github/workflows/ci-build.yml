@@ -494,6 +494,13 @@ jobs:
             features/studytomy/tests/03-lesson-practice.spec.ts \
             features/studytomy/tests/04-adaptive-attempt.spec.ts
 
+      - name: Print browser failure context
+        if: failure()
+        working-directory: apps/e2e
+        run: |
+          find test-results -type f -name 'error-context.md' -print \
+            -exec sed -n '1,180p' {} \;
+
   test-container-images:
     name: Build and smoke-test ${{ matrix.image }} image
     runs-on: ubuntu-latest
