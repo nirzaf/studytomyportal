@@ -1265,3 +1265,96 @@ No database, curriculum PDF, embedding, dependency or deployment state changed. 
 On isolated branch `codex/up09-activity-noop-version` from current `origin/main` `d63463c56b5f0f5015bb8c6fa41bce5adb2b8508`, the shared API activity update path was changed to avoid creating a content revision for an exact repeat of the saved document. It retains authorization, document validation and the expected-version fence; a genuine edit still creates a prior-state snapshot and increments the revision. Transactional callbacks still execute when content is unchanged, while content-only no-ops commit and refresh without indexing.
 
 The pre-change focused class passed **6 tests**. After the change, `test_activities_service.py` plus `test_activities_router_endpoints.py` passed **64 tests**, `test_topic_check.py` passed **19** with **2 optional skips**, targeted Ruff passed, and `git diff --check` passed. Regressions cover unchanged content, stale no-op rejection, transactional callbacks, JSON boolean-versus-number changes, and an intentional transition from saved prose to an empty paragraph. No migration, dependency, runtime setting, source PDF, vector or saved activity was changed. Browser confirmation of version history and the collaboration path remains outstanding; no performance comparison was measured. Rollback is the isolated code commit, with no data restore required.
+
+
+## Close remaining engineering and launch-acceptance gaps (6 December 2026)
+
+### Tested source and environment
+
+This acceptance pass started from refreshed origin/main at `1fcbdb0a837733e33315c2e895dd38eeee45d1a1` in isolated worktree branch `codex/st-close-remaining-acceptance-20261206`. No newer origin/main revision was present. The two implementation commits are `d49ce597e16522afeb4799a6887ea9a54b3ea580` (fail-closed learner webhook suppression) and `197e4b1df4f5c1f2ef4dde273faa032d7c31d92c` (login accessibility). The tested runtime identity was source tree SHA-256 `de3b86b63dc41ae9210037cada9f4296ff3af1b528de350d2c05d1a4b873defd`, migration head `e91a6f4c2b7d`, with web and API source identity matching. The source checkout was clean for the final browser run. The original user checkout was not modified.
+
+Disposable acceptance used PostgreSQL 19.0 with pgvector 0.8.7, isolated `_test` databases, and Redis 8.4.9 on loopback. No migration, dependency lock, runtime schema, private syllabus source, vector, or production environment was changed. Lockfile hashes remain: API uv.lock `aaeef78b3dd9d5f1297defbab5699886f71e14d684a4bf7badad18cc6a7557f2`; web bun.lock `0b4ce695536c900dcaa36ba3bbe8f0da4ada19a2c8fa94f37579b63b60ff88b6`; collaboration bun.lock `6ffa6dbf769e691401985a3e011bc4ade41bc3f0655dc3ec3aa0d33eb6c99636`; CLI bun.lock `ab4497cd5efa301a73808c69b2ac5ed8be5cb64a8444e5a73e4e1d4906a67341`; E2E bun.lock `889b347f0fc396d44af37822607db2dac2bf1a4100326801a98aa891624b3470`.
+
+### Verification results
+
+| Area | Result |
+|---|---|
+| API static checks | Ruff passed for changed files and full `src` excluding tests; Python compileall passed. |
+| API non-PostgreSQL CI selection | 11,014 passed, 22 expected skips, 209 existing warnings; zero failures. |
+| Studytomy PostgreSQL selection | 115 passed, 548 deselected, zero skips. The first attempt used an async SQLAlchemy URL for a synchronous catalog fixture; after correcting the disposable test URL to `postgresql://`, the complete selection passed. This was test setup, not a product assertion failure. |
+| Web | 919 tests passed; lint exited successfully with zero errors and 976 existing warnings; production build generated 41 static pages; JavaScript route-budget check passed. |
+| E2E harness | Typecheck passed; database guard 3/3, browser-egress guard 1/1, identity guard 4/4 with 19 assertions. |
+| Source-matched browser acceptance | Six Chromium specs passed: course draft, lesson practice, adaptive attempt, trail recovery, course-catalog recovery, and login accessibility. Runtime identity matched commit `197e4b1df4f5c1f2ef4dde273faa032d7c31d92c`, the tree digest above, and migration head `e91a6f4c2b7d`. The lesson AI response was intercepted; this is not a provider acceptance test. |
+| Login accessibility | Fresh Lighthouse snapshot: accessibility 100, 34 audits passed, zero failures. Best Practices 100. This is a login-page snapshot, not a site-wide or performance audit. |
+| Other package checks | Collaboration: 48 tests plus typecheck/build passed. CLI: typecheck passed, 855 passed and 1 skipped. SDK, React and Vue suites: 118 + 28 + 10 passed. Documentation: 3 snippet checks passed and 461 pages built; the docs build used the bundled OpenAPI snapshot after local fetch failed and skipped sitemap generation because no verified docs origin was configured. Momentum: 8 tests passed. |
+
+A first Lighthouse navigation audit returned a server-side 500 while using a stale browser page. A fresh page snapshot against the committed build passed with zero findings. A first browser attempt also exposed missing copied static/public files in the hand-started standalone runtime; the documented standalone assets and wrapper were then installed into that disposable build output, health checks passed, and the six browser tests passed. Neither issue required an application-code workaround.
+
+### Reproduction commands (from the named package directory)
+
+The API selections ran from apps/api with the isolated database and test environment loaded from owner-only local configuration:
+
+```sh
+uv run --no-sync ruff check src --exclude src/tests
+uv run --no-sync python -m compileall -q src
+TESTING=true PYTHON_DOTENV_DISABLED=true LEARNHOUSE_DISABLE_EE=1 LEARNHOUSE_DEMO_ENABLED=0 LEARNHOUSE_REDIS_CONNECTION_STRING=redis://127.0.0.1:1/0 uv run --no-sync pytest -n auto -q -m 'not studytomy_postgres and not ollama' --tb=short
+uv run --no-sync pytest -q src/tests/studytomy -m studytomy_postgres --tb=short
+```
+
+The web checks ran from apps/web: `bun run lint`, `bun run test`, `NODE_OPTIONS=--max-old-space-size=6144 bun run build`, and `bun run check:js-budget`. The source-matched browser run ran from apps/e2e against loopback services at `http://127.0.0.1:13000` and `http://127.0.0.1:18000/api/v1`; the owner-only environment file supplied database credentials and synthetic account credentials:
+
+```sh
+bun run typecheck
+bun run test:database-guard
+bun run test:browser-egress
+bun run test:identity
+./node_modules/.bin/playwright test features/studytomy/tests/18-create-course-draft-live.spec.ts features/studytomy/tests/03-lesson-practice.spec.ts features/studytomy/tests/04-adaptive-attempt.spec.ts features/studytomy/tests/24-trail-progress-recovery.spec.ts features/studytomy/tests/25-course-catalog-recovery.spec.ts features/studytomy/tests/26-login-form-accessibility.spec.ts --project=chromium
+```
+
+The private corpus commands used the documented `scripts.studytomy_syllabus_packages verify-corpus` and `audit-catalog` operations with the confirmed PDF root, sealed package root, organization identity, authoring storage root and matching-checkpoint expected digest supplied from owner-only configuration. No credential, source filename, learner record or provider secret is recorded here. The supported CLI backup/restore command was not run because Docker Engine socket access was denied; migration-restore acceptance is therefore explicitly outstanding.
+
+### Curriculum checkpoint and rights review
+
+The owner-selected source folder was `/home/fazrin/Dropbox/National Syllabus`. The later same-day read-only run reached the configured catalog endpoint and supersedes the earlier connection blocker. Read-only `verify-corpus` passed for 77 PDFs, 7,902 physical pages, 501 OCR pages and 64 flagged pages; the audit made zero embedding requests. The current sealed-package/catalog comparison did not reconcile: all 77 persisted catalog rows have a package fingerprint mismatch. The current package block metadata differs in `continues_block`, `section` or `validation_state` across 3,614 records. The audit therefore did not reach a trustworthy current vector-digest comparison. This is a metadata/fingerprint mismatch, not evidence of data loss. No re-ingest, re-embedding, package reseal or catalog repair was performed.
+
+Digest `f1cda4f291592ed2bd79b9f640acbfbaf86aa234248e22defd12fdf1b415df81` and embedding-space identity `f09edc8b717c8bedf2055fb9b33344a9e8a8e9502342e1c812590f9c1c13ba88` describe the earlier matching checkpoint only; they are not confirmed for the current catalog. The pinned FastEmbed model, 384-to-768 zero-extension and offline package staging settings were preserved. An owner-only review register, fingerprint-drift triage and metadata evidence packet exist outside Git; source names and page contents are intentionally omitted here. Current evidence records 77 sources missing board, edition, cohort and publisher metadata; 8 also lack grade metadata; 64 flagged page issues remain. No source has verified usage-right, curriculum-match, educator-review or release approval. There are no 100 independently educator-labelled held-out cases or predeclared evaluation thresholds. Real-corpus quality and learner release therefore remain blocked.
+
+Synthetic launch-scope tests continue to enforce English, Maths and Science only. No D-02 values, official edition/cohort applicability or grade approval were inferred or changed; Grade 6 remains unapproved until authoritative evidence is supplied.
+
+### Generic webhook disclosure review
+
+Zapier remains disabled, no real outbound request was made, and generic manual webhook support was retained. The changed producers now suppress known Studytomy learner events before generic dispatch; classification errors suppress the external event while preserving the already-committed local action.
+
+| Event family | Payload examples | Subject and current guard | Destination / disposition |
+|---|---|---|---|
+| Assignment, progress, enrolment and certification | User UUID, email, username, attempt or grade, course/activity identifiers | Learner; suppress for managed Studytomy courses and known protected learner profiles; classifier errors fail closed | Organization-configured generic webhook; protected learner payloads withheld. |
+| Organization membership, user-group and email verification | User IDs/UUIDs, email, role/group identifiers | Affected user; suppress for a known protected profile; bulk classification failure withholds the event | Organization-configured generic webhook; nonprotected native events retain their event shape. |
+| Discussion vote | Voter ID, discussion ID, vote count | Voter; known protected profile is suppressed | Organization-configured generic webhook; no protected learner event dispatched. |
+| Signup (`user_signed_up`) | User UUID, email, username, first/last name | A prospective learner may not yet have a Studytomy learner profile, so current classification cannot establish an approved disclosure basis | Organization-configured webhook remains a release blocker. A business/privacy owner must decide the permitted signup fields and recipient scope before this event may disclose learner identity. No universal consent policy or blanket event rewrite was added. |
+
+The remaining signup event is an actionable blocker. Generic outbound disclosure is not approved merely because an organization configured a webhook. Preserve the existing dispatcher, signature, retry, tenant and SSRF behavior while the owner supplies the specific policy decision.
+
+### Finding status
+
+| Finding | Status | Evidence or exact remaining action |
+|---|---|---|
+| ST-00 | COMPLETE | Isolated source identity, migration head, lock hashes, disposable endpoints and scoped test selections recorded; original checkout untouched. |
+| ST-01 | PARTIAL | Synthetic launch-subject enforcement passes. Provide approved D-02 grade, official subject edition and cohort applicability before any learner release. |
+| ST-05 | PARTIAL | Source-byte corpus verification passes; current catalog fingerprints disagree for all 77 rows. Restore access to the matching authorized checkpoint or produce a verified disposable copy and reconcile without re-embedding. |
+| ST-06 | BLOCKED | Owner-only metadata/page review packet prepared. Rights and authoritative edition/cohort evidence, independent educator approval and 100 labelled held-out cases with predeclared thresholds are still required. |
+| ST-07 | PARTIAL | Existing indexing/retrieval regression suites pass. Synthetic 32-query benchmark: exact Recall@5 .8281, 0/32 underfilled, p50/p95 .047/.060 ms; filtered HNSW .6719, 30/32 underfilled, .027/.045 ms; iterative HNSW .7969, 0 underfilled, .036/.053 ms; full text .8125, 32/32 underfilled, .067/.089 ms; hybrid RRF 1.0000, .121/.178 ms. All tested modes returned zero unauthorized rows. Synthetic results are not curriculum quality evidence; citation accuracy was not independently labelled. Retain current runtime retrieval defaults and await independent labels. |
+| ST-08 | PARTIAL | 32 loopback OpenAI-compatible streaming requests reused one client and one accepted HTTP connection; first-delta p50/p95 54.266/61.116 ms. No real provider call, before/after performance comparison or approved real-provider budget exists. Complete consent/source-revocation and managed tutoring journeys using approved synthetic fixtures; real-provider acceptance remains blocked pending explicit provider, model, budget and data-transfer authorization. |
+| ST-09 | BLOCKED | Existing signed guardian browser journey was not provisioned. Supply fresh synthetic teacher/reviewer, guardian, learner and requester fixtures plus approved D-12/D-13/D-18 and report authority state; keep email delivery mocked. |
+| ST-10 | PARTIAL | Local Redis lease and Triangle Area 12-second H.264/AAC render checks passed for bounded inputs; Equivalent Fractions remains six seconds. Full route attachment, independent review/publication, authorized playback, revocation and paired database/private-storage restore were not completed. Keep template flag off outside disposable acceptance. |
+| ST-11 | PARTIAL | API/web suites and course-draft browser flow pass. Full editor/import/export/collaboration/version-history round trips, assessment recovery and appeal acceptance were not executed. |
+| ST-12 | PARTIAL | Known protected learner webhook events are now suppressed and tested. Resolve the `user_signed_up` disclosure decision and complete the final destination/payload review; Zapier stays disabled. |
+| ST-13 | PARTIAL | PostgreSQL 19 persistence across a service restart was verified previously on a disposable cluster. Docker socket access was denied, so supported fork-local CLI backup/restore and paired private-media restore remain unverified. Do not interpret service restart as restore or deployment acceptance. |
+| ST-14 | PARTIAL | Pinned API, web, package and six browser selections above pass. The dedicated core migration/restore suite, full governed guardian/tutor/media journeys, security/dependency scans and complete application-stack acceptance remain outstanding. No deployment workflow was added. |
+| ST-15 | DEFERRED — APPROVAL PENDING | pypdf remains pinned at 6.21.4; PR #1259's 7.0.1 candidate was not applied and lockfiles were not changed. Obtain explicit dependency approval before the isolated parser trial. |
+| ST-16 | PARTIAL | Existing six recovery slices remain. Login now supplies username autocomplete and a contrast-compliant divider; browser assertion and Lighthouse snapshot pass. Full responsive/keyboard checks at all five widths and teacher/guardian page acceptance remain outstanding. |
+
+### Recovery, rollback and operator handoff
+
+No database or storage mutation was made, so no data rollback is needed. Revert only implementation commits `197e4b1df4f5c1f2ef4dde273faa032d7c31d92c` and `d49ce597e16522afeb4799a6887ea9a54b3ea580` if the code changes need to be removed. Keep the private source, review packets and protected checkpoints outside Git. Do not restore over the authoring database or copy archived environment files over a live environment.
+
+Before a separately authorized single-instance VPS launch, the operator checklist is: provision TLS and renewal ownership; verify private asset storage and access controls; rehearse the supported database-plus-media restore; issue least-privilege database, Redis, storage and provider credentials; assign monitoring and incident owners; set disk, PostgreSQL and Redis capacity/alert thresholds; define encrypted backup cadence and retention; obtain approval for email/payment providers and data regions; and record the response owner for learner privacy, safeguarding and recovery incidents. No server, provider or external integration was provisioned in this task.
