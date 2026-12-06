@@ -31,6 +31,14 @@ English and Arabic both include the validation message. The error page uses a se
 
 The first visual baseline was taken from the development server; the final screenshots use the production standalone server. They show the layout change but are not a controlled performance comparison.
 
+## Completed slice: mobile organization navigation contrast
+
+The shared mobile tab bar keeps its destinations and selected-state behavior while improving text contrast. Inactive labels use `text-neutral-600`; tenant accent colors are preserved when readable and darkened only enough to meet 4.5:1 against the conservative `#d9d9d9` surface produced by the 85% white bar over black. Invalid or missing values use the existing teal accent. The active icon and label still expose the selected state through fill, weight, and `aria-current`.
+
+The pre-change contrast measured 1.79:1 for `#a3a3a3` inactive labels against `#d9d9d9`, and 1.05:1 for the pale `#f9df32` tenant accent. A local browser screenshot could not provide a valid baseline: the first route was a 404 and the single-tenant home rendered an offline state with the synthetic API fixture. No visual screenshot is claimed for this slice; the focused tests verify the computed contrast and component wiring. No API, database, access, learning, or curriculum behavior changed.
+
+Verification for this slice: focused tests **3 passed**; full web suite **899 passed, 0 failed**; ESLint passed on the changed component, utility and test; the Next.js production build passed TypeScript and generated all 41 static pages; configured JavaScript route budgets passed. The build reported 1,055.12 KiB gzip for the organization home route and 590.89 KiB for login; these are current bundle sizes, not a measured before/after comparison.
+
 ### Screenshot evidence
 
 | Width | Before | After |

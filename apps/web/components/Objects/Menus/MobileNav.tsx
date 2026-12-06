@@ -32,6 +32,7 @@ import { getUriWithOrg } from '@services/config/config'
 import { isFeatureAvailable } from '@services/plans/plans'
 import { DASHBOARD_MENU_ITEMS, DashboardMenuItem } from '@/lib/dashboard-menu-items'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
+import { getAccessibleMobileNavAccent } from '@services/utils/ts/colorUtils'
 import { activeOrgMenuItem, orgMenuPath } from '@/lib/org-menu-path'
 import { useOrgHelpItems, useOrgMenuItems, type OrgMenuItem } from './OrgMenuLinks'
 
@@ -98,7 +99,7 @@ export function MobileTabBar({ orgslug, primaryColor = '' }: { orgslug: string; 
   // The header avatar can still open the sheet where the bar steps aside.
   if (hidden) return sheet
 
-  const accent = primaryColor || '#115e59'
+  const accent = getAccessibleMobileNavAccent(primaryColor)
 
   const tabs: { key: string; label: string; Icon: any; href?: string; onClick?: () => void; active: boolean }[] = [
     { key: 'home', label: t('common.home'), Icon: House, href: getUriWithOrg(orgslug, '/'), active: path === '/' },
@@ -129,7 +130,7 @@ export function MobileTabBar({ orgslug, primaryColor = '' }: { orgslug: string; 
                 </span>
               </span>
             )
-            const cls = `lh-press flex flex-1 min-w-0 select-none ${active ? '' : 'text-neutral-400'}`
+            const cls = `lh-press flex flex-1 min-w-0 select-none ${active ? '' : 'text-neutral-600'}`
             const style = active ? { color: accent } : undefined
             return (
               <li key={key} className="flex flex-1 min-w-0">
