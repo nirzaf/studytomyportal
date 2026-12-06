@@ -1,6 +1,6 @@
 # Studytomy Portal UI/UX implementation log
 
-**Status:** Active, incremental work. The organization-entry recovery flow is complete for this slice; the portal-wide UI/UX goal remains in progress.
+**Status:** Active, incremental work. Organization entry, mobile organization navigation, learner trail states, and course catalogue recovery have completed their implementation slices; portal-wide UI/UX work remains in progress.
 
 ## Baseline
 
@@ -47,11 +47,17 @@ Local verification: focused trail-state tests **5 passed**; full web suite **904
 
 The isolated CI browser acceptance passed on 6 December 2026: an authenticated synthetic learner recovered from a stubbed 503, saw the successful empty state, and opened the course catalogue. No API, database, authentication, or permission behavior changed.
 
-## In progress slice: course catalogue recovery
+## Completed slice: course catalogue recovery
 
 The home course catalogue and `/courses` now distinguish a failed first request from a successful empty result. Learners and signed-out visitors can retry; if a background refresh fails, the last loaded catalogue remains visible with a retry notice. Existing public-course filtering, sign-in prompts, course creation controls, search, user-group filtering, and pagination remain in place. No API, database, or authorization behavior changed.
 
-Local verification: focused catalogue state and accessibility tests **5 passed**; full web suite **906 passed, 0 failed**; E2E TypeScript check passed; targeted ESLint reported **0 errors** and 3 hook warnings in existing catalog effects. The Next.js production build passed TypeScript and generated all 41 static pages. JavaScript route budgets passed: organization home is 1,056.36 KiB gzip and `/courses` is 1,132.61 KiB gzip; these are current sizes, not before-and-after performance claims. The new browser recovery journey is in CI and awaits its isolated browser run. A valid local authenticated API fixture was unavailable, so no local screenshot or runtime improvement is claimed.
+Local verification: focused catalogue state and accessibility tests **5 passed**; full web suite **906 passed, 0 failed**; E2E TypeScript check passed; targeted ESLint reported **0 errors** and 3 hook warnings in existing catalog effects. The Next.js production build passed TypeScript and generated all 41 static pages. JavaScript route budgets passed: organization home is 1,056.36 KiB gzip and `/courses` is 1,132.61 KiB gzip; these are current sizes, not before-and-after performance claims. PR CI passed the authenticated browser recovery journey with a synthetic learner and isolated API fixture. A valid local authenticated API fixture was unavailable, so no local screenshot or runtime improvement is claimed.
+
+## In progress slice: course outline completion accuracy and accessibility
+
+The mobile reader now calculates its completion indicator from activities still present in the current course outline, so stale completion records cannot inflate the visible percentage. Both progress bars expose a localized accessible name, percentage, and completed/total value in English and Arabic. Course order, completion persistence, learner authorization, and mastery evidence are unchanged.
+
+Local verification: focused navigation and progress accessibility tests **8 passed, 0 failed**; full web suite **910 passed, 0 failed**, 19,330 expectations; ESLint passed on changed source and tests; the Next.js production build passed TypeScript and generated all 41 static pages; configured JavaScript route budgets passed. The course activity page bundle is 1,098.27 KiB gzip at this revision; this is a current-size check, not a before-and-after performance claim. Browser CI is pending with the PR.
 
 ### Screenshot evidence
 

@@ -1,6 +1,7 @@
 // @ts-nocheck -- bun test file (bun:test and .ts imports are not part of the app tsconfig)
 import { expect, test } from 'bun:test'
 import {
+  getCourseActivityProgress,
   getNextCourseActivity,
   isCourseStartAvailable,
   type CourseChapterSummary,
@@ -43,4 +44,19 @@ test('a completed course resumes from its first activity', () => {
   const chapters: CourseChapterSummary[] = [{ activities: [first, activity(13, 'two')] }]
 
   expect(getNextCourseActivity(chapters, [12, 13])).toEqual(first)
+})
+
+test('course activity progress ignores completion records outside the current outline', () => {
+  const activities = [activity(12, 'one'), activity(13, 'two')]
+
+  expect(getCourseActivityProgress(activities, new Set(['12', 999]))).toEqual({
+    completed: 1,
+    total: 2,
+    percent: 50,
+  })
+  expect(getCourseActivityProgress(activities, [12, 13, 999]).percent).toBe(100)
+})
+
+test('an empty course reports zero activity completion', () => {
+  expect(getCourseActivityProgress([], [12, 13])).toEqual({ completed: 0, total: 0, percent: 0 })
 })
