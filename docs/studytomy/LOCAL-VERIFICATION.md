@@ -1465,3 +1465,33 @@ PATH=/home/fazrin/.local/opt/studytomy-pg19-local-audit/bin:$PATH \
 Result: **6 passed in 13.51 seconds**, zero skips. The test database URL was privately adjusted to the verified loopback endpoint and retained the required `_test` suffix; credentials are omitted. An initial connection to the stale port from the prior environment file was refused before any test ran. The cluster's data directory and owning PID were then checked, the endpoint corrected to this cluster's loopback port, and the full fresh-database selection passed. No other listener was stopped or changed.
 
 This closes the matching PostgreSQL migration/restore test prerequisite only. The Studytomy Portal `backup`/`restore` CLI requires a running local Docker Compose installation and archives database, private content and environment files; Docker socket access was denied. No CLI archive was created/restored, no `.env` was copied, and no private curriculum asset restore was claimed. ST-13 remains PARTIAL until that supported end-to-end path is available and exercised on a separate disposable installation.
+
+## Canonical syllabus checkpoint reconciliation (6 December 2026)
+
+This read-only reconciliation supersedes the earlier all-77 fingerprint mismatch note for the checkpoint's canonical package root. It ran from isolated source commit `5aa7b98071cfe2fd18f6db8f588ffe53817e3443`, tree `01a0d784bfbc418e7fb12022512d1afe72e62ed8`; the public/source checkout stayed at `1fcbdb0a837733e33315c2e895dd38eeee45d1a1` and unchanged.
+
+The owner-only `curriculum/authoring/runtime.env` identified the authorized loopback database as `127.0.0.1:59602/studytomy_curriculum`. Its matching `pg-data` directory was PostgreSQL 19, cleanly shut down, had no PID file or listener, and was owned by the local user. I started that existing directory with `listen_addresses=127.0.0.1`, ran the audit, and shut it down cleanly afterward. I did not use the separate test cluster on port 59604. The audit loaded both owner-only `runtime.env` and `embedding.env`; the latter pins FastEmbed `sentence-transformers/all-MiniLM-L6-v2` at revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41-qint8-avx512-vnni`. No embedding request was made.
+
+The canonical package root is `/home/fazrin/.local/share/studytomy/curriculum/packages`, which is also the package directory used by the local checkpoint workflow. `verify-corpus` passed for `/home/fazrin/Dropbox/National Syllabus`. The ensuing `audit-catalog` ran in a repeatable-read, read-only transaction with `--content-root` pointing at the private authoring storage and `--expected-vector-sha256` set to the recorded checkpoint digest. It passed:
+
+| Checkpoint identity | Result |
+|---|---:|
+| Source PDFs / package fingerprints / database source versions | **77 / 77 / 77** exact identities |
+| Physical pages / OCR pages / review-required pages | **7,902 / 501 / 64** |
+| Stored chunks / dimensions | **12,892 / 768** |
+| Embedding-space SHA-256 | `f09edc8b717c8bedf2055fb9b33344a9e8a8e9502342e1c812590f9c1c13ba88` |
+| Vector-bytes checkpoint SHA-256 | `f1cda4f291592ed2bd79b9f640acbfbaf86aa234248e22defd12fdf1b415df81` — **expected digest matched** |
+| PostgreSQL / pgvector | **19.0 / 0.8.7** |
+| Checksummed private files | **14,999 verified** |
+| Database review / rights states | **77 pending review / 77 unverified rights** |
+| Embedding requests / application-row changes | **0 / 0** |
+
+The earlier mismatch is explained by two different owner-local package directories. The canonical `curriculum/packages` preparation report has **77/77** fingerprints in the database. A separate `/home/fazrin/.local/share/studytomy/syllabus-packages` cache has a different archive inventory and **0/77** fingerprints in this checkpoint. The canonical ZIP inventory digest is `d3116050544ce2ec23c60a63cbf3054804ae0e3c838eb2d7ea84cb48eb336776`; the separate cache digest is `cfb5ba8f5c18c20ef5299fdff52961bffe1dbd0129a1f9ab8135aa080064a582`. Both directories were left untouched; only the canonical root is part of the verified checkpoint.
+
+The current authoring database Alembic head is `a62df18c93e4`, while the checked-out source head is `e91a6f4c2b7d`. The syllabus audit succeeded against the existing tables, but I did not migrate or otherwise update the authoring database. This result closes ST-05's source/vector/private-file reconciliation; it is not a CLI backup/restore rehearsal or current-code application acceptance.
+
+### Owner-only educator evidence
+
+The verifier created metadata excerpts at `/home/fazrin/.local/share/studytomy/st-acceptance-20261206-yydnivhs/metadata-review-evidence.json` (mode `0600`, SHA-256 `cc87ddaede558593d82247fe9bf19dcdff7e00ee4922bdcc16a46b8cc62c92bf`). The package issue and mapping inventory is at `source-page-review-queue.json` (mode `0600`, SHA-256 `95bb8aeb99dd591e1fa9b6919a2cae77571ec16e068e070e4812635cbc0fec31`); the catalog result is at `catalog-audit-summary.json` (mode `0600`, SHA-256 `27e5aa15456fdf7ecf57fac9bf9629c46a37216f1a064e3820fd942f05ccb7c2`). All three remain outside Git under owner-only storage.
+
+The current packet identifies, without resolving or approving them: missing exam-board, edition, cohort and publisher metadata for all 77 sources; missing grade for 8; 64 unresolved `page_text_review` issues; 77 unverified rights records; and no curriculum mapping candidates. It records the physical pages, linked figure IDs, source fingerprints, mapping-review requirements, rights evidence to obtain for each separate use, and the independent educator actions. No rights, curriculum mapping, educator decision, source publication or external-model permission was inferred. There are still no 100 independently educator-labelled held-out cases or predeclared thresholds. ST-06 remains BLOCKED on those external evidence and approval inputs.
