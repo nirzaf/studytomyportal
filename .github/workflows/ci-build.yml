@@ -337,6 +337,163 @@ jobs:
           bun run test:browser-egress
           bun run test:identity
 
+  test-e2e-studytomy-browser:
+    name: Browser acceptance (Studytomy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg19-trixie
+        env:
+          POSTGRES_USER: studytomy_e2e
+          POSTGRES_DB: studytomy_e2e_test
+          # This database is empty, job-scoped and discarded with the hosted runner.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U studytomy_e2e -d studytomy_e2e_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      redis:
+        image: redis:8.4.9-alpine3.22
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      PYTHON_DOTENV_DISABLED: "true"
+      LEARNHOUSE_SQL_CONNECTION_STRING: postgresql+asyncpg://studytomy_e2e@127.0.0.1:5432/studytomy_e2e_test
+      STUDYTOMY_TEST_DATABASE_URL: postgresql+asyncpg://studytomy_e2e@127.0.0.1:5432/studytomy_e2e_test
+      LEARNHOUSE_REDIS_CONNECTION_STRING: redis://127.0.0.1:6379/0
+      LEARNHOUSE_DOMAIN: localhost:3000
+      LEARNHOUSE_FRONTEND_DOMAIN: http://localhost:3000
+      LEARNHOUSE_COOKIE_DOMAIN: .localhost
+      LEARNHOUSE_PORT: "8000"
+      LEARNHOUSE_DISABLE_EE: "1"
+      LEARNHOUSE_DEMO_ENABLED: "0"
+      LEARNHOUSE_IS_AI_ENABLED: "false"
+      LEARNHOUSE_CONTENT_DELIVERY_TYPE: filesystem
+      LEARNHOUSE_INITIAL_ADMIN_EMAIL: admin@school.dev
+      LEARNHOUSE_INITIAL_ORG_NAME: Studytomy E2E
+      LEARNHOUSE_INITIAL_ORG_SLUG: default
+      NEXTAUTH_URL: http://localhost:3000
+      NEXT_PUBLIC_LEARNHOUSE_API_URL: http://localhost:8000/api/v1/
+      NEXT_PUBLIC_LEARNHOUSE_BACKEND_URL: http://localhost:8000/
+      NEXT_PUBLIC_LEARNHOUSE_DOMAIN: localhost:3000
+      NEXT_PUBLIC_LEARNHOUSE_TOP_DOMAIN: localhost
+      NEXT_PUBLIC_LEARNHOUSE_DEFAULT_ORG: default
+      NEXT_PUBLIC_LEARNHOUSE_HTTPS: "false"
+      NEXT_TELEMETRY_DISABLED: "1"
+      STUDYTOMY_TEST_RUNTIME_IDENTITY: "1"
+      E2E_BASE_URL: http://localhost:3000
+      E2E_API_URL: http://localhost:8000/api/v1
+      E2E_ADMIN_EMAIL: admin@school.dev
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          python-version: "3.14.7"
+          version: "0.12.13"
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: .bun-version
+
+      - name: Create ephemeral test credentials
+        run: |
+          python3 - <<'PY'
+          from os import environ
+          from secrets import token_urlsafe
+
+          password = f"E2e-{token_urlsafe(30)}9!"
+          values = {
+              "LEARNHOUSE_INITIAL_ADMIN_PASSWORD": password,
+              "E2E_ADMIN_PASSWORD": password,
+              "LEARNHOUSE_AUTH_JWT_SECRET_KEY": token_urlsafe(48),
+              "NEXTAUTH_SECRET": token_urlsafe(48),
+          }
+          with open(environ["GITHUB_ENV"], "a", encoding="utf-8") as output:
+              for key, value in values.items():
+                  output.write(f"{key}={value}\n")
+                  print(f"::add-mask::{value}")
+          PY
+
+      - name: Install API dependencies
+        working-directory: apps/api
+        run: uv sync --frozen --no-dev
+
+      - name: Install web dependencies
+        working-directory: apps/web
+        run: bun install --frozen-lockfile
+
+      - name: Install browser test dependencies
+        working-directory: apps/e2e
+        run: |
+          bun install --frozen-lockfile
+          ./node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Initialize the disposable Studytomy organization
+        working-directory: apps/api
+        run: uv run --no-sync python cli.py install --short
+
+      - name: Set exact source identity for API and web
+        run: |
+          bun apps/e2e/scripts/studytomy-build-identity.ts > "$RUNNER_TEMP/studytomy-build-identity.txt"
+          sed -n 's/^export //p' "$RUNNER_TEMP/studytomy-build-identity.txt" >> "$GITHUB_ENV"
+
+      - name: Start FastAPI
+        working-directory: apps/api
+        run: |
+          uv run --no-sync uvicorn app:app --host 127.0.0.1 --port 8000 > "$RUNNER_TEMP/studytomy-api.log" 2>&1 &
+          api_attempt=0
+          until curl --fail --silent http://localhost:8000/api/v1/health > /dev/null; do
+            api_attempt=$((api_attempt + 1))
+            if [ "$api_attempt" -ge 60 ]; then
+              echo "FastAPI did not become healthy within 120 seconds."
+              exit 1
+            fi
+            sleep 2
+          done
+
+      - name: Build Next.js for the local API
+        working-directory: apps/web
+        env:
+          LEARNHOUSE_PUBLIC: "true"
+        run: bun run build
+
+      - name: Start Next.js
+        working-directory: apps/web
+        run: |
+          bun ./node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000 > "$RUNNER_TEMP/studytomy-web.log" 2>&1 &
+          web_attempt=0
+          until curl --fail --silent http://localhost:3000/login > /dev/null; do
+            web_attempt=$((web_attempt + 1))
+            if [ "$web_attempt" -ge 60 ]; then
+              echo "Next.js did not become healthy within 120 seconds."
+              exit 1
+            fi
+            sleep 2
+          done
+
+      - name: Run focused teacher and learner browser journeys
+        working-directory: apps/e2e
+        run: |
+          ./node_modules/.bin/playwright test \
+            features/studytomy/tests/18-create-course-draft-live.spec.ts \
+            features/studytomy/tests/03-lesson-practice.spec.ts \
+            features/studytomy/tests/04-adaptive-attempt.spec.ts
+
   test-container-images:
     name: Build and smoke-test ${{ matrix.image }} image
     runs-on: ubuntu-latest
