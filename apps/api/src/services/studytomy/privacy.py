@@ -92,10 +92,23 @@ async def should_suppress_studytomy_signup_webhook(
     learner-profile, or managed-course records identify an organization as
     using Studytomy governance without changing native signup events elsewhere.
     """
-    try:
-        if await is_protected_studytomy_learner(db_session, user_id):
-            return True
+    if await should_suppress_studytomy_learner_webhook(db_session, user_id):
+        return True
+    return await should_suppress_studytomy_org_identity_webhook(db_session, org_id)
 
+
+async def should_suppress_studytomy_org_identity_webhook(
+    db_session: AsyncSession,
+    org_id: int,
+) -> bool:
+    """Suppress personal-identity webhooks for organizations with Study data.
+
+    This is for event producers whose payload includes a person's identity but
+    whose subject might not have a learner profile yet, such as an invitation
+    email. It preserves generic native-org events and fails closed if the
+    organization cannot be classified.
+    """
+    try:
         from src.db.courses.courses import Course
         from src.db.studytomy.governance import StudyPolicyVersion
 
@@ -117,7 +130,7 @@ async def should_suppress_studytomy_signup_webhook(
         return bool(result.scalar_one())
     except Exception:
         logger.warning(
-            "Suppressing signup webhook because Studytomy organization classification failed"
+            "Suppressing identity webhook because Studytomy organization classification failed"
         )
         return True
 

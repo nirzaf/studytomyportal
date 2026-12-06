@@ -61,6 +61,7 @@ from src.services.studytomy.privacy import (
     project_org_member_user,
     protected_studytomy_user_ids,
     should_suppress_studytomy_learner_webhook,
+    should_suppress_studytomy_org_identity_webhook,
 )
 
 logger = logging.getLogger(__name__)
@@ -1495,10 +1496,16 @@ async def invite_batch_users(
             select(User.id).where(func.lower(User.email).in_(invite_list))
         )).scalars().all())
         protected_user_ids = await protected_studytomy_user_ids(db_session)
+        suppress_studytomy_identity = await should_suppress_studytomy_org_identity_webhook(
+            db_session, org_id
+        )
     except Exception:
         logger.warning("Unable to classify learner privacy for org-invitation webhook")
     else:
-        if not invited_user_ids.intersection(protected_user_ids):
+        if (
+            not suppress_studytomy_identity
+            and not invited_user_ids.intersection(protected_user_ids)
+        ):
             await dispatch_webhooks(
                 event_name="user_invited_to_org",
                 org_id=org_id,
