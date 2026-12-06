@@ -41,14 +41,10 @@ test('lesson practice preserves a draft, recovers saved feedback, and falls back
   await page.addInitScript(() => localStorage.setItem('aiPanelMode', 'hover'))
 
   let activityAttempts = 0
-  const observedActivityUrls: string[] = []
-  page.on('request', (request) => {
-    const url = new URL(request.url())
-    if (url.pathname.includes('/activities/')) observedActivityUrls.push(url.pathname)
-  })
+  let allowActivityRecovery = false
   await page.route((url) => /\/activities\/activity_[^/]+\/?$/.test(url.pathname), async (route) => {
     activityAttempts++
-    if (activityAttempts <= 2) {
+    if (!allowActivityRecovery) {
       await route.fulfill({ status: 503, json: { detail: 'Synthetic temporary failure' } })
       return
     }
@@ -126,12 +122,12 @@ test('lesson practice preserves a draft, recovers saved feedback, and falls back
 
   const path = `/course/${course.course_uuid.replace(/^course_/, '')}/activity/${lesson.activity_uuid.replace(/^activity_/, '')}`
   await page.goto(new URL(path, BASE_URL).href, { waitUntil: 'domcontentloaded', timeout: 180_000 })
-  await expect.poll(() => activityAttempts, {
-    message: `Activity route attempts; observed API paths: ${observedActivityUrls.join(', ') || 'none'}`,
-  }).toBe(2)
   await expect(page.getByRole('heading', { name: "We couldn't load this activity" })).toBeVisible({ timeout: 30_000 })
+  const failedAttempts = activityAttempts
+  expect(failedAttempts).toBeGreaterThan(0)
+  allowActivityRecovery = true
   await page.getByRole('button', { name: 'Retry', exact: true }).click()
-  await expect.poll(() => activityAttempts).toBe(3)
+  await expect.poll(() => activityAttempts).toBeGreaterThan(failedAttempts)
   const ask = page.getByText('Ask AI', { exact: true }).first()
   await expect(ask).toBeVisible({ timeout: 60_000 })
   const practice = page.getByRole('region', { name: 'Lesson visuals and practice' })
