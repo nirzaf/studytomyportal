@@ -187,7 +187,14 @@ async def test_active_launch_subject_scope_intersects_approved_d02_with_launch_s
         "decision_items": {
             "subjects": {
                 "state": "specified",
-                "value": ["English", " Mathematics ", "Science", "Physics"],
+                "value": [
+                    "English",
+                    " Mathematics ",
+                    "Science",
+                    "Physics",
+                    "Biology",
+                    "Chemistry",
+                ],
                 "rationale": "Synthetic policy fixture.",
                 "evidence_reference": "TEST-D02-subjects",
             },
@@ -252,8 +259,11 @@ async def test_release_curriculum_in_launch_scope_rechecks_frozen_revision_subje
     }
 
     assert await library.release_curriculum_in_launch_scope(db, org, "course-maths", snapshot)
-    revision.subject = "Physics"
-    assert not await library.release_curriculum_in_launch_scope(db, org, "course-maths", snapshot)
+    for subject in ("Physics", "Biology", "Chemistry"):
+        revision.subject = subject
+        assert not await library.release_curriculum_in_launch_scope(
+            db, org, "course-maths", snapshot
+        )
 
 
 def test_launch_subject_release_filter_compiles_for_postgres_and_sqlite():
