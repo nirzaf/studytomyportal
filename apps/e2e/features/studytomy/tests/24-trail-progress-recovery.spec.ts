@@ -19,7 +19,7 @@ test('learner can recover a failed progress load and browse the course catalogue
 
   await page.goto(new URL('/trail', BASE_URL).href, { waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('heading', { name: "We couldn't load your progress" })).toBeVisible()
-  await expect(page.getByRole('alert')).toContainText('Check your connection and try again.')
+  await expect(page.locator('p[role="alert"]')).toContainText('Check your connection and try again.')
 
   failProgressRequest = false
   await page.getByRole('button', { name: 'Retry', exact: true }).click()
