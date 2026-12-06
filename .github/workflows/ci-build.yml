@@ -472,6 +472,23 @@ jobs:
           LEARNHOUSE_PUBLIC: "true"
         run: bun run build
 
+      - name: Generate browser runtime config for local build
+        working-directory: apps/web
+        run: |
+          node <<'JS'
+          const fs = require('node:fs')
+          const runtimeConfig = Object.fromEntries(
+            Object.entries(process.env).filter(([key]) =>
+              key.startsWith('NEXT_PUBLIC_') || key === 'LEARNHOUSE_PLATFORM_URL',
+            ),
+          )
+          fs.writeFileSync(
+            'public/runtime-config.js',
+            `window.__RUNTIME_CONFIG__ = ${JSON.stringify(runtimeConfig)};`,
+            'utf8',
+          )
+          JS
+
       - name: Start Next.js
         working-directory: apps/web
         run: |
