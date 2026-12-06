@@ -9006,9 +9006,10 @@
       "contact_support": "Contact support"
     },
     "org_not_found": {
-      "title": "Enter Your Organization",
+      "title": "Enter your organization",
       "description": "Enter your organization name to continue to the login page.",
       "placeholder": "your-organization",
+      "invalid_slug": "Use letters, numbers, and hyphens. Start and end with a letter or number.",
       "redirecting": "Redirecting...",
       "help": "Don't know your organization name? Contact your administrator."
     }
