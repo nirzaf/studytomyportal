@@ -72,6 +72,13 @@ def _validate_activity_blocks(content: dict | None) -> None:
             raise HTTPException(422, problem)
 
 
+def _same_activity_content(left: dict | None, right: dict | None) -> bool:
+    """Compare JSON documents without conflating values such as ``true`` and ``1``."""
+    return json.dumps(left, sort_keys=True, separators=(",", ":")) == json.dumps(
+        right, sort_keys=True, separators=(",", ":")
+    )
+
+
 async def create_activity(
     request: Request,
     activity_object: ActivityCreate,
@@ -566,6 +573,7 @@ async def update_activity(
     update_data = activity_object.model_dump(exclude_unset=True)
     expected_current_version = update_data.pop("expected_current_version", None)
     version_snapshot = None
+    content_changed = False
 
     if "content" in update_data:
         from src.services.studytomy.concurrency import require_expected_version
@@ -588,6 +596,8 @@ async def update_activity(
             update_data.get("extra_metadata", activity.extra_metadata)
         )
     _validate_activity_blocks(content)
+    if "content" in update_data:
+        content_changed = not _same_activity_content(content, activity.content)
     if isinstance(content, dict) and "virtual_lab" in content:
         from src.services.studytomy.virtual_labs import validate_governed_virtual_lab_content
 
@@ -605,7 +615,7 @@ async def update_activity(
     # because current_user.id on a token is 0 (the token id, not a user id)
     # and created_by_id is an FK to user.id, so writing 0 triggers a FK
     # violation and the whole update 500s.
-    if 'content' in update_data:
+    if 'content' in update_data and content_changed:
         user_id = resolve_acting_user_id(current_user)
         if activity.content:
             version_snapshot = await stage_activity_version(activity, user_id, db_session)
@@ -613,6 +623,17 @@ async def update_activity(
         activity.current_version = (activity.current_version or 1) + 1
         # Track who made the change
         activity.last_modified_by_id = user_id
+
+    if "content" in update_data and not content_changed:
+        # Clients can retry autosaves or submit the current collaborative state
+        # without creating a new content revision. Keep the expected-version
+        # check and block validation above so stale or invalid writes still fail.
+        update_data.pop("content")
+        if not update_data and before_commit is None:
+            # Release the row lock just as the normal service path does.
+            await db_session.commit()
+            await db_session.refresh(activity)
+            return ActivityRead.model_validate(activity)
 
     # Caption and HLS state is written only by their pipelines (configure_captions,
     # the background jobs); a client-supplied copy would feed forged codes,

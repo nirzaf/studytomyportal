@@ -198,6 +198,12 @@ The editor treats the automatic trailing paragraph as part of the local baseline
 
 The focused regression passed, the configured isolated web suite passed 811 tests, and the collaboration suite passed 48 tests. The production build passed with four existing tracing warnings. A raw unisolated web test invocation reported 35 failures and was repeated with the package's configured test command. Browser verification of the version-history workflow is pending.
 
+### Shared API no-op content writes (6 December 2026)
+
+The activity update service now compares submitted content with the locked current document after authorization, expected-version checking and block validation. An exact match is removed from the update. A content-only retry commits the read transaction to release the row lock, returns the existing revision and does not write an activity version or enqueue reindexing. A caller-supplied transactional callback still runs for an unchanged document. Stale expected versions still return 409; a real edit, including replacing saved prose with an intentionally blank paragraph, still increments the revision and snapshots the previous content.
+
+On branch `codex/up09-activity-noop-version`, based on `d63463c56b5f0f5015bb8c6fa41bce5adb2b8508`, the focused update baseline passed 6 tests. After the change, activity service and router tests passed 64 tests; the grounded topic-check selection passed 19 with 2 optional skips; scoped Ruff passed. JSON-aware comparison distinguishes values such as `true` and `1`. No schema, configuration, dependency or saved activity content changed. This server-side idempotency covers API clients and exact collaborative retries, but not a client-generated trailing paragraph that differs from the saved document. Live browser, collaboration and publication-history acceptance remains pending; no performance gain is claimed.
+
 ### Editor AI context
 
 Both editor chat entry points use the same bounded page excerpt. A unique selection anchors the excerpt even beyond the former first 4,000 characters. An ambiguous or absent selection uses the beginning and end of the page. Follow-up prompts omit earlier complete draft blocks and retain the latest draft for refinement, prose and stored transcripts. Authorization and credit accounting stay on the existing paths.
