@@ -1311,7 +1311,7 @@ bun run test:identity
 ./node_modules/.bin/playwright test features/studytomy/tests/18-create-course-draft-live.spec.ts features/studytomy/tests/03-lesson-practice.spec.ts features/studytomy/tests/04-adaptive-attempt.spec.ts features/studytomy/tests/24-trail-progress-recovery.spec.ts features/studytomy/tests/25-course-catalog-recovery.spec.ts features/studytomy/tests/26-login-form-accessibility.spec.ts --project=chromium
 ```
 
-The private corpus commands used the documented `scripts.studytomy_syllabus_packages verify-corpus` and `audit-catalog` operations with the confirmed PDF root, sealed package root, organization identity, authoring storage root and matching-checkpoint expected digest supplied from owner-only configuration. No credential, source filename, learner record or provider secret is recorded here. The supported CLI backup/restore command was not run because Docker Engine socket access was denied; migration-restore acceptance is therefore explicitly outstanding.
+The private corpus commands used the documented `scripts.studytomy_syllabus_packages verify-corpus` and `audit-catalog` operations with the confirmed PDF root, sealed package root, organization identity, authoring storage root and matching-checkpoint expected digest supplied from owner-only configuration. No credential, source filename, learner record or provider secret is recorded here. The supported CLI backup/restore command was not run because Docker Engine socket access was denied. The later PG19 migration/restore regression passed; it does not exercise the Docker-dependent application CLI or paired private assets (see the follow-up below).
 
 ### Curriculum checkpoint and rights review
 
@@ -1353,7 +1353,7 @@ Signup and invite identity is suppressed for detectable Studytomy organizations,
 | ST-10 | PARTIAL | Local Redis lease and Triangle Area 12-second H.264/AAC render checks passed for bounded inputs; Equivalent Fractions remains six seconds. Full route attachment, independent review/publication, authorized playback, revocation and paired database/private-storage restore were not completed. Keep template flag off outside disposable acceptance. |
 | ST-11 | PARTIAL | API/web suites and course-draft browser flow pass. Full editor/import/export/collaboration/version-history round trips, assessment recovery and appeal acceptance were not executed. |
 | ST-12 | PARTIAL | Known protected learner, signup, invitee-email and playground-creator disclosure paths are suppressed and regression-tested; native event contracts remain. A fresh Studytomy org without policy/profile/managed-course markers still needs an existing context marker or exact approved outbound scope. Zapier remains disabled. |
-| ST-13 | PARTIAL | PostgreSQL 19 persistence across a service restart was verified previously. The current core migration suite passed 5 tests; the populated logical backup/restore case skipped because matching `pg_dump`/`pg_restore` tools are absent, and Docker socket access is denied. Supported CLI backup/restore with paired private assets remains unverified. |
+| ST-13 | PARTIAL | The core migration suite now passes 6/6 with matching PG19 dump/restore tools, including its synthetic populated logical restore. The supported CLI backup/restore with paired private assets remains unverified because Docker socket access is denied. |
 | ST-14 | PARTIAL | Final API non-PostgreSQL and Studytomy PostgreSQL selections passed on commit `4e0a64bf55e990f118b43ba5db362c696699fa03`; the six Chromium tests are earlier API-source evidence. Local restore, signed guardian/tutor/media journeys, real rendering, and approved provider acceptance remain outstanding. No deployment workflow was added. |
 | ST-15 | DEFERRED — APPROVAL PENDING | pypdf remains pinned at 6.21.4; PR #1259's 7.0.1 candidate was not applied and lockfiles were not changed. Obtain explicit dependency approval before the isolated parser trial. |
 | ST-16 | PARTIAL | Existing six recovery slices remain. Login now supplies username autocomplete and a contrast-compliant divider; browser assertion and Lighthouse snapshot pass. Full responsive/keyboard checks at all five widths and teacher/guardian page acceptance remain outstanding. |
@@ -1431,3 +1431,19 @@ The final frontend and harness checks ran from source `fc5108ac58350a2c6b2c55161
 The guardian journey was not attempted against a running application. The runbook requires a fresh owner-only fixture with six authenticated roles and a reviewed course/release, diagnostic, synthetic authority decisions, accepted and pending relationships, and browser states. The existing `apps/api/src/tests/studytomy/provision_live_e2e.py` helper provisions only source-author/reviewer accounts and an unverified synthetic curriculum; it does not provision the guardian scenario. Docker Engine access was denied at `/var/run/docker.sock`, so the documented supported disposable stack could not be booted. No guardian fixtures, approvals, browser states, notification attempts or application-data writes were created. This leaves ST-09 blocked on the exact synthetic fixture and source-matched runtime; it is not a product failure and not a browser pass.
 
 No database, curriculum, vector, dependency, live provider, notification or production state changed during these checks.
+
+## PostgreSQL 19 migration restore tooling follow-up (6 December 2026)
+
+The final source was `fc5108ac58350a2c6b2c551618a6821848944f29` with source-tree SHA-256 `0caf4199c571d4ab0fe1b6d7a6fb8f0e7976c3cfdd00fb6587f075dad3191cdd`. The task-owned local cluster at `/tmp/studytomy-pg-acceptance-20261206/data` was started for the test and confirmed as PostgreSQL 19.0 with the pgvector 0.8.7 extension files available. It was bound to loopback port 5432 for this run, with the existing `_test` database used only as the connection anchor. The test module created uniquely named fresh databases from `template0`, exercised its migrations and synthetic populated logical dump/restore, and removed those temporary databases. No curriculum or application rows in the connection-anchor database were read or modified. The cluster was stopped after the run.
+
+Matching `pg_dump` and `pg_restore` 19.0 binaries existed under `/home/fazrin/.local/opt/studytomy-pg19-local-audit/bin`; prepending that directory to `PATH` removed the earlier tool-based skip:
+
+```sh
+PATH=/home/fazrin/.local/opt/studytomy-pg19-local-audit/bin:$PATH \
+  uv run --no-sync pytest -q src/tests/core/test_migrations_postgres.py \
+  -m studytomy_postgres --tb=short
+```
+
+Result: **6 passed in 13.51 seconds**, zero skips. The test database URL was privately adjusted to the verified loopback endpoint and retained the required `_test` suffix; credentials are omitted. An initial connection to the stale port from the prior environment file was refused before any test ran. The cluster's data directory and owning PID were then checked, the endpoint corrected to this cluster's loopback port, and the full fresh-database selection passed. No other listener was stopped or changed.
+
+This closes the matching PostgreSQL migration/restore test prerequisite only. The Studytomy Portal `backup`/`restore` CLI requires a running local Docker Compose installation and archives database, private content and environment files; Docker socket access was denied. No CLI archive was created/restored, no `.env` was copied, and no private curriculum asset restore was claimed. ST-13 remains PARTIAL until that supported end-to-end path is available and exercised on a separate disposable installation.
