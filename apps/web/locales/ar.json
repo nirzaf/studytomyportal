@@ -3330,6 +3330,11 @@
     "my_progress": "تقدمي",
     "no_courses_in_progress": "لا توجد دورات قيد التنفيذ",
     "start_course_to_see_progress": "ابدأ دورة لرؤية تقدمك هنا",
+    "sign_in_to_see_progress": "سجّل الدخول لمشاهدة تقدمك",
+    "progress_sign_in_description": "ستظهر دوراتك وتقدمك التعليمي بعد تسجيل الدخول.",
+    "progress_load_failed_title": "تعذّر تحميل تقدمك",
+    "progress_load_failed_description": "تحقق من اتصالك وحاول مرة أخرى.",
+    "progress_refresh_failed": "تعذّر تحديث تقدمك. لا يزال آخر تحديث تم تحميله معروضًا.",
     "avatar_alt": "الصورة الرمزية للمستخدم",
     "sign_in_to_view_profile": "سجّل الدخول لعرض هذا الملف الشخصي.",
     "profile_load_failed": "تعذّر تحميل بيانات المستخدم"

@@ -39,6 +39,12 @@ The pre-change contrast measured 1.79:1 for `#a3a3a3` inactive labels against `#
 
 Verification for this slice: focused tests **3 passed**; full web suite **899 passed, 0 failed**; ESLint passed on the changed component, utility and test; the Next.js production build passed TypeScript and generated all 41 static pages; configured JavaScript route budgets passed. The build reported 1,055.12 KiB gzip for the organization home route and 590.89 KiB for login; these are current bundle sizes, not a measured before/after comparison.
 
+## In progress slice: learner trail states
+
+The learner progress route now distinguishes sign-in, loading, request failure, an empty trail and populated progress. The empty state links to the course catalogue, failed first loads can be retried, and a failed background refresh keeps the last loaded progress visible with a retry action. The query remains token-gated and the route remains inside the existing course feature gate. English and Arabic copy is supplied; progress remains separate from course completion and mastery evidence.
+
+Local verification: focused trail-state tests **5 passed**; full web suite **904 passed, 0 failed**; E2E TypeScript check passed; the Next.js production build passed TypeScript and generated all 41 static pages; configured JavaScript route budgets passed. Full frontend lint passed with **0 errors and 976 warnings**, matching the recorded baseline; the trail file's `console.error` warning predates this change. The organization home route is 1,055.23 KiB gzip at this revision, with no comparable pre-change bundle measurement. The new Playwright recovery journey is included in CI and awaits its isolated browser run. A valid local trail screenshot was unavailable because the development fixture has no working authenticated API; no screenshot or performance improvement is claimed.
+
 ### Screenshot evidence
 
 | Width | Before | After |
