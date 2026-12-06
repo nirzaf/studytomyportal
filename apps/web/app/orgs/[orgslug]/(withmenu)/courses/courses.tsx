@@ -21,8 +21,10 @@ import { getUserGroups, getUserGroupResources } from '@services/usergroups/userg
 import { useCourses } from '@/hooks/queries/useCourses'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import CatalogPagination, { useCatalogPagination } from '@components/Objects/Catalog/CatalogPagination'
+import { CourseCatalogLoadError, CourseCatalogRefreshNotice } from '@components/Objects/Catalog/CourseCatalogRecovery'
 import ListShortcuts from '@components/Objects/Shortcuts/ListShortcuts'
 import { asArray } from '@services/utils/ts/requests'
+import { getCourseCatalogViewState } from '@/lib/courses/courseCatalogViewState'
 
 interface CourseProps {
   orgslug: string
@@ -43,9 +45,20 @@ function Courses(props: CourseProps) {
   const access_token = session?.data?.tokens?.access_token
   const isAuthenticated = session?.status === 'authenticated'
   const { track } = useLHAnalytics('learner')
-  const { data: coursesData, isLoading: coursesLoading } = useCourses(orgslug)
+  const {
+    data: coursesData,
+    isLoading: coursesLoading,
+    isError: coursesError,
+    isFetching: coursesFetching,
+    refetch: refetchCourses,
+  } = useCourses(orgslug)
 
   const allCourses = coursesData || []
+  const catalogViewState = getCourseCatalogViewState({
+    hasData: coursesData !== undefined,
+    courseCount: allCourses.length,
+    isError: coursesError,
+  })
 
   // Usergroup filter, shown only when the org's plan actually includes
   // usergroups (a standard+ feature per the backend), via resolved features.
@@ -321,77 +334,92 @@ function Courses(props: CourseProps) {
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {paginatedCourses.map((course: any, index: number) => (
-              <div key={course.course_uuid} className="">
-                <CourseThumbnail course={course} orgslug={orgslug} isPriority={currentPage === 1 && index < 3} />
+            {catalogViewState === 'error' ? (
+              <div className="col-span-full">
+                <CourseCatalogLoadError
+                  onRetry={() => void refetchCourses()}
+                  isRetrying={coursesFetching}
+                />
               </div>
-            ))}
-            {filteredCourses.length === 0 && searchQuery && (
-              <div className="col-span-full flex flex-col justify-center items-center py-12 px-4">
-                <Search className="w-12 h-12 text-gray-300 mb-4" />
-                <h2 className="text-xl font-semibold text-gray-600 mb-2">
-                  {t('courses.no_search_results')}
-                </h2>
-                <p className="text-gray-400">
-                  {t('courses.try_different_search')}
-                </p>
-              </div>
-            )}
-            {allCourses.length === 0 && !searchQuery && (
-              <div className="col-span-full flex flex-col justify-center items-center py-12 px-4 border-2 border-dashed border-gray-100 rounded-2xl bg-gray-50/30">
-                <div className="p-4 bg-white rounded-full nice-shadow mb-4">
-                  {isAuthenticated ? (
-                    <BookCopy className="w-8 h-8 text-gray-300" strokeWidth={1.5} />
-                  ) : (
-                    <LogIn className="w-8 h-8 text-gray-300" strokeWidth={1.5} />
-                  )}
-                </div>
-                <h2 className="text-xl font-bold text-gray-600 mb-2">
-                  {isAuthenticated
-                    ? t('courses.no_courses')
-                    : t('courses.sign_in_to_see_courses', 'Log in to see your courses')}
-                </h2>
-                <p className="text-md text-gray-400 mb-6 text-center max-w-xs">
-                  {!isAuthenticated ? (
-                    t(
-                      'courses.sign_in_to_see_courses_description',
-                      'Courses in this academy may only be visible once you are signed in.',
-                    )
-                  ) : isUserAdmin ? (
-                    t('courses.create_courses_placeholder')
-                  ) : (
-                    t('courses.no_courses_available')
-                  )}
-                </p>
-                {/* An anonymous visitor sees an empty list whenever the org has no
-                    PUBLIC courses: the API filters non-public ones out rather than
-                    erroring, so "no courses" and "not signed in" are indistinguishable
-                    from here. Prompt for sign-in instead of implying the academy is
-                    empty. */}
-                {!isAuthenticated && (
-                  <Link
-                    href={getUriWithOrg(orgslug, '/login')}
-                    className="inline-flex items-center gap-2 justify-center px-4 py-2 bg-gray-900 text-white rounded-lg text-sm font-semibold hover:bg-gray-800 transition-colors"
-                  >
-                    <LogIn size={16} />
-                    {t('auth.sign_in', 'Sign in')}
-                  </Link>
+            ) : (
+              <>
+                {catalogViewState === 'refresh-error' && (
+                  <CourseCatalogRefreshNotice
+                    className="col-span-full"
+                    onRetry={() => void refetchCourses()}
+                    isRetrying={coursesFetching}
+                  />
                 )}
-                {isAuthenticated && isUserAdmin && (
-                  <div className="mt-4">
-                    <AuthenticatedClientElement
-                      action="create"
-                      ressourceType="courses"
-                      checkMethod="roles"
-                      orgId={org?.id}
-                    >
-                      <button onClick={() => setNewCourseModal(true)}>
-                        <NewCourseButton />
-                      </button>
-                    </AuthenticatedClientElement>
+                {paginatedCourses.map((course: any, index: number) => (
+                  <div key={course.course_uuid} className="">
+                    <CourseThumbnail course={course} orgslug={orgslug} isPriority={currentPage === 1 && index < 3} />
+                  </div>
+                ))}
+                {filteredCourses.length === 0 && searchQuery && (
+                  <div className="col-span-full flex flex-col justify-center items-center py-12 px-4">
+                    <Search className="w-12 h-12 text-gray-300 mb-4" />
+                    <h2 className="text-xl font-semibold text-gray-600 mb-2">
+                      {t('courses.no_search_results')}
+                    </h2>
+                    <p className="text-gray-400">
+                      {t('courses.try_different_search')}
+                    </p>
                   </div>
                 )}
-              </div>
+                {allCourses.length === 0 && !searchQuery && (
+                  <div className="col-span-full flex flex-col justify-center items-center py-12 px-4 border-2 border-dashed border-gray-100 rounded-2xl bg-gray-50/30">
+                    <div className="p-4 bg-white rounded-full nice-shadow mb-4">
+                      {isAuthenticated ? (
+                        <BookCopy className="w-8 h-8 text-gray-300" strokeWidth={1.5} />
+                      ) : (
+                        <LogIn className="w-8 h-8 text-gray-300" strokeWidth={1.5} />
+                      )}
+                    </div>
+                    <h2 className="text-xl font-bold text-gray-600 mb-2">
+                      {isAuthenticated
+                        ? t('courses.no_courses')
+                        : t('courses.sign_in_to_see_courses', 'Log in to see your courses')}
+                    </h2>
+                    <p className="text-md text-gray-400 mb-6 text-center max-w-xs">
+                      {!isAuthenticated ? (
+                        t(
+                          'courses.sign_in_to_see_courses_description',
+                          'Courses in this academy may only be visible once you are signed in.',
+                        )
+                      ) : isUserAdmin ? (
+                        t('courses.create_courses_placeholder')
+                      ) : (
+                        t('courses.no_courses_available')
+                      )}
+                    </p>
+                    {/* Anonymous visitors only receive PUBLIC courses from the API,
+                        so prompt for sign-in rather than implying the academy is empty. */}
+                    {!isAuthenticated && (
+                      <Link
+                        href={getUriWithOrg(orgslug, '/login')}
+                        className="inline-flex items-center gap-2 justify-center px-4 py-2 bg-gray-900 text-white rounded-lg text-sm font-semibold hover:bg-gray-800 transition-colors"
+                      >
+                        <LogIn size={16} />
+                        {t('auth.sign_in', 'Sign in')}
+                      </Link>
+                    )}
+                    {isAuthenticated && isUserAdmin && (
+                      <div className="mt-4">
+                        <AuthenticatedClientElement
+                          action="create"
+                          ressourceType="courses"
+                          checkMethod="roles"
+                          orgId={org?.id}
+                        >
+                          <button onClick={() => setNewCourseModal(true)}>
+                            <NewCourseButton />
+                          </button>
+                        </AuthenticatedClientElement>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </>
             )}
           </div>
 
