@@ -214,6 +214,7 @@ test('adaptive diagnostic resumes, completes, and refreshes lesson progress', as
   await expect(suggestion).toHaveCount(0)
   await progress.click()
   await expect(progress).toHaveAttribute('aria-expanded', 'false')
+  offerSuggestion = true
   const guidance = page.getByRole('button', { name: 'Lesson guidance', exact: true })
   await expect(guidance).toBeVisible()
   await guidance.click()

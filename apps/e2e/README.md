@@ -1,11 +1,30 @@
 # Studytomy Portal E2E: UI acceptance tests
 
-**Studytomy working-tree acceptance:** the default CLI runtime image is the existing upstream LearnHouse image, not a verified Studytomy build. Point `E2E_BASE_URL` and `E2E_API_URL` at the intended local build; `core/instance.ts` supports an existing instance and `E2E_SKIP_BOOT`. Record the tested revision. Local `features/studytomy/` test files are not evidence of a passing browser run. See the [dated local verification record](../../docs/studytomy/LOCAL-VERIFICATION.md). CI Build does not execute these browser suites.
+**Studytomy working-tree acceptance:** the default CLI runtime image is the existing upstream LearnHouse image, not a verified Studytomy build. Point `E2E_BASE_URL` and `E2E_API_URL` at the intended local build; `core/instance.ts` supports an existing instance and `E2E_SKIP_BOOT`. Record the tested revision. Local `features/studytomy/` test files are not evidence of a passing browser run. See the [dated local verification record](../../docs/studytomy/LOCAL-VERIFICATION.md). CI Build runs the focused browser acceptance set described below; it does not run the full browser suite.
 
 Browser-driven acceptance tests for Studytomy Portal. Generic upstream tests may
 boot a CLI-managed self-host; Studytomy tests run against the local web and API
 build whose identity matches this checkout. A published LearnHouse image does
 not contain unpublished changes from this repository.
+
+#### CI browser acceptance
+
+The `Browser acceptance (Studytomy)` CI job provisions a disposable PostgreSQL
+19/pgvector database and Redis service, bootstraps a synthetic organization
+and administrator, and starts the API and production web build from the exact
+checked-out source. It runs these three focused Chromium scenarios:
+
+* `18-create-course-draft-live.spec.ts` exercises the real API, database and
+  filesystem-backed private thumbnail storage for course-draft recovery and
+  creation.
+* `03-lesson-practice.spec.ts` and `04-adaptive-attempt.spec.ts` exercise real
+  browser lesson flows with deterministic intercepted tutoring, practice and
+  assessment responses. They do not call an AI provider.
+
+The job does not use the local syllabus PDFs or a non-disposable database. It
+is focused acceptance evidence, not proof that the complete browser matrix,
+external AI providers, syllabus ingestion, or every authorization workflow
+passes. The full suite and dedicated live syllabus tests remain separate.
 
 It is organized as a **modular, multi-feature** harness: shared infrastructure
 lives in `core/`, and each product area is a self-contained module under
