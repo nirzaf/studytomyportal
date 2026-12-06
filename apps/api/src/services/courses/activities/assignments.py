@@ -78,6 +78,7 @@ from src.services.courses.activities.quiz_modes import (
     score_question,
 )
 from src.services.studytomy.idempotency import claim_idempotency, complete_idempotency
+from src.services.studytomy.privacy import should_suppress_studytomy_learner_webhook
 from src.services.trail.trail import check_trail_presence
 from src.services.courses.certifications import (
     check_course_completion_and_create_certificate,
@@ -3388,7 +3389,12 @@ async def create_assignment_submission(
     # it, retries would silently double-count. Skipped when this request lost
     # the concurrent-submit race, so a duplicate submit fires the event once.
     submitted_attempt_number = int(assignment_user_submission.attempt_number or 1)
+    allow_external_learner_webhooks = False
     if won_insert:
+        allow_external_learner_webhooks = (
+            not course.studytomy_managed
+            and not await should_suppress_studytomy_learner_webhook(db_session, submitter.id)
+        )
         await track(
             event_name=analytics_events.ASSIGNMENT_SUBMITTED,
             org_id=course.org_id,
@@ -3412,16 +3418,17 @@ async def create_assignment_submission(
                 "attempt_number": submitted_attempt_number,
             },
         )
-        await dispatch_webhooks(
-            event_name=analytics_events.ASSIGNMENT_SUBMITTED,
-            org_id=course.org_id,
-            data={
-                "user": {"user_uuid": submitter.user_uuid, "email": submitter.email, "username": submitter.username},
-                "assignment": {"assignment_uuid": assignment_uuid},
-                "course": {"course_uuid": course.course_uuid, "name": course.name},
-                "attempt_number": submitted_attempt_number,
-            },
-        )
+        if allow_external_learner_webhooks:
+            await dispatch_webhooks(
+                event_name=analytics_events.ASSIGNMENT_SUBMITTED,
+                org_id=course.org_id,
+                data={
+                    "user": {"user_uuid": submitter.user_uuid, "email": submitter.email, "username": submitter.username},
+                    "assignment": {"assignment_uuid": assignment_uuid},
+                    "course": {"course_uuid": course.course_uuid, "name": course.name},
+                    "attempt_number": submitted_attempt_number,
+                },
+            )
 
     # User (the learner the submission belongs to)
     statement = select(User).where(User.id == submitter.id)
@@ -3595,21 +3602,22 @@ async def create_assignment_submission(
                         user_id=user.id,
                         properties={"course_uuid": course.course_uuid},
                     )
-                    await dispatch_webhooks(
-                        event_name=analytics_events.COURSE_COMPLETED,
-                        org_id=course.org_id,
-                        data={
-                            "user": {
-                                "user_uuid": user.user_uuid,
-                                "email": user.email,
-                                "username": user.username,
+                    if allow_external_learner_webhooks:
+                        await dispatch_webhooks(
+                            event_name=analytics_events.COURSE_COMPLETED,
+                            org_id=course.org_id,
+                            data={
+                                "user": {
+                                    "user_uuid": user.user_uuid,
+                                    "email": user.email,
+                                    "username": user.username,
+                                },
+                                "course": {
+                                    "course_uuid": course.course_uuid,
+                                    "name": course.name,
+                                },
                             },
-                            "course": {
-                                "course_uuid": course.course_uuid,
-                                "name": course.name,
-                            },
-                        },
-                    )
+                        )
             except Exception:  # pragma: no cover - defensive: dispatch errors never fail submit
                 logger.exception(
                     "COURSE_COMPLETED dispatch failed after assignment submission "
@@ -4552,25 +4560,28 @@ async def _apply_grade_and_finalize(
                         "passed": row["passed"],
                     },
                 )
-        await dispatch_webhooks(
-            event_name="assignment_graded",
-            org_id=course.org_id,
-            data={
-                "user_id": user_id,
-                "assignment_uuid": assignment.assignment_uuid,
-                "course_uuid": course.course_uuid,
-                "grade": computed["grade"],
-                "max_grade": computed["max_grade"],
-                "percentage": computed["percentage"],
-                "display_grade": computed["display_grade"],
-                "letter_grade": computed["letter_grade"],
-                "points_summary": computed["points_summary"],
-                "passed": computed["passed"],
-                "grading_type": computed["grading_type"],
-                "overall_feedback": computed["overall_feedback"],
-                "auto_graded": auto_graded,
-            },
-        )
+        if not course.studytomy_managed and not await should_suppress_studytomy_learner_webhook(
+            db_session, user_id
+        ):
+            await dispatch_webhooks(
+                event_name="assignment_graded",
+                org_id=course.org_id,
+                data={
+                    "user_id": user_id,
+                    "assignment_uuid": assignment.assignment_uuid,
+                    "course_uuid": course.course_uuid,
+                    "grade": computed["grade"],
+                    "max_grade": computed["max_grade"],
+                    "percentage": computed["percentage"],
+                    "display_grade": computed["display_grade"],
+                    "letter_grade": computed["letter_grade"],
+                    "points_summary": computed["points_summary"],
+                    "passed": computed["passed"],
+                    "grading_type": computed["grading_type"],
+                    "overall_feedback": computed["overall_feedback"],
+                    "auto_graded": auto_graded,
+                },
+            )
 
     return computed
 

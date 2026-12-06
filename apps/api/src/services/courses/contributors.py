@@ -1,4 +1,5 @@
 from datetime import datetime
+import logging
 from fastapi import HTTPException, Request
 from sqlmodel import select, and_
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -19,6 +20,8 @@ from src.services.studytomy.privacy import (
     project_public_author,
 )
 from typing import List
+
+logger = logging.getLogger(__name__)
 
 
 async def _require_contributor_manager(
@@ -430,14 +433,23 @@ async def add_bulk_course_contributors(
             results["successful"] = []
 
     if results["successful"]:
-        await dispatch_webhooks(
-            event_name="course_contributor_added",
-            org_id=course.org_id,
-            data={
-                "course_uuid": course_uuid,
-                "contributors": results["successful"],
-            },
-        )
+        try:
+            from src.services.studytomy.privacy import protected_studytomy_user_ids
+
+            protected_user_ids = await protected_studytomy_user_ids(db_session)
+        except Exception:
+            logger.warning("Unable to classify learner privacy for contributor webhook")
+        else:
+            contributor_ids = {item["user_id"] for item in results["successful"]}
+            if not contributor_ids.intersection(protected_user_ids):
+                await dispatch_webhooks(
+                    event_name="course_contributor_added",
+                    org_id=course.org_id,
+                    data={
+                        "course_uuid": course_uuid,
+                        "contributors": results["successful"],
+                    },
+                )
 
     return results
 
@@ -563,13 +575,22 @@ async def remove_bulk_course_contributors(
             results["successful"] = []
 
     if results["successful"]:
-        await dispatch_webhooks(
-            event_name="course_contributor_removed",
-            org_id=course.org_id,
-            data={
-                "course_uuid": course_uuid,
-                "contributors": results["successful"],
-            },
-        )
+        try:
+            from src.services.studytomy.privacy import protected_studytomy_user_ids
+
+            protected_user_ids = await protected_studytomy_user_ids(db_session)
+        except Exception:
+            logger.warning("Unable to classify learner privacy for contributor webhook")
+        else:
+            contributor_ids = {item["user_id"] for item in results["successful"]}
+            if not contributor_ids.intersection(protected_user_ids):
+                await dispatch_webhooks(
+                    event_name="course_contributor_removed",
+                    org_id=course.org_id,
+                    data={
+                        "course_uuid": course_uuid,
+                        "contributors": results["successful"],
+                    },
+                )
 
     return results

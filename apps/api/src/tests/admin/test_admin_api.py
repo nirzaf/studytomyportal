@@ -1574,6 +1574,23 @@ class TestProvisionUser:
 
 class TestRemoveUserFromOrg:
 
+    async def test_removing_protected_learner_suppresses_identity_webhook(
+        self, token_user, second_user, db, mock_admin_side_effects
+    ):
+        db.add(StudyLearnerProfile(
+            org_id=token_user.org_id,
+            user_id=second_user.id,
+            created_by_user_id=token_user.created_by_user_id,
+            status="active",
+            control_mode="dependent",
+        ))
+        await db.commit()
+
+        result = await remove_user_from_org_admin(token_user, second_user.id, db)
+
+        assert result["detail"] == "User removed from org"
+        mock_admin_side_effects["dispatch_webhooks"].assert_not_awaited()
+
     async def test_removes_membership(self, token_user, second_user, db, mock_admin_side_effects):
         result = await remove_user_from_org_admin(token_user, second_user.id, db)
         assert result["detail"] == "User removed from org"
@@ -2290,6 +2307,23 @@ class TestRevokeCertificate:
 
 
 class TestUserGroupMembers:
+
+    async def test_protected_membership_changes_suppress_identity_webhooks(
+        self, token_user, user, usergroup, db, mock_admin_side_effects
+    ):
+        db.add(StudyLearnerProfile(
+            org_id=token_user.org_id,
+            user_id=user.id,
+            created_by_user_id=token_user.created_by_user_id,
+            status="active",
+            control_mode="dependent",
+        ))
+        await db.commit()
+
+        await add_usergroup_member(token_user, usergroup.usergroup_uuid, user.id, db)
+        await remove_usergroup_member(token_user, usergroup.usergroup_uuid, user.id, db)
+
+        mock_admin_side_effects["dispatch_webhooks"].assert_not_awaited()
 
     async def test_add_member(self, token_user, user, usergroup, db, mock_admin_side_effects):
         result = await add_usergroup_member(

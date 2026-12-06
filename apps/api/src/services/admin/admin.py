@@ -58,6 +58,7 @@ from src.services.webhooks.dispatch import dispatch_webhooks
 from src.services.studytomy.privacy import (
     is_protected_studytomy_learner,
     project_org_member_user,
+    should_suppress_studytomy_learner_webhook,
 )
 from src.security.auth import create_access_token
 from src.security.org_auth import org_owns_account
@@ -1458,11 +1459,12 @@ async def remove_user_from_org_admin(
         org_id=token_user.org_id,
         user_id=user_id,
     )
-    await dispatch_webhooks(
-        event_name=analytics_events.USER_REMOVED_FROM_ORG,
-        org_id=token_user.org_id,
-        data={"user_id": user_id, "org_id": token_user.org_id},
-    )
+    if not await should_suppress_studytomy_learner_webhook(db_session, user_id):
+        await dispatch_webhooks(
+            event_name=analytics_events.USER_REMOVED_FROM_ORG,
+            org_id=token_user.org_id,
+            data={"user_id": user_id, "org_id": token_user.org_id},
+        )
 
     return {"detail": "User removed from org"}
 
@@ -2141,15 +2143,16 @@ async def revoke_certificate(
         user_id=user_id,
         properties={"course_uuid": course.course_uuid},
     )
-    await dispatch_webhooks(
-        event_name=analytics_events.CERTIFICATE_REVOKED,
-        org_id=token_user.org_id,
-        data={
-            "user_id": user_id,
-            "user_certification_uuid": user_certification_uuid,
-            "course_uuid": course.course_uuid,
-        },
-    )
+    if not await should_suppress_studytomy_learner_webhook(db_session, user_id):
+        await dispatch_webhooks(
+            event_name=analytics_events.CERTIFICATE_REVOKED,
+            org_id=token_user.org_id,
+            data={
+                "user_id": user_id,
+                "user_certification_uuid": user_certification_uuid,
+                "course_uuid": course.course_uuid,
+            },
+        )
 
     return {
         "detail": "Certificate revoked",
@@ -2208,15 +2211,16 @@ async def add_usergroup_member(
     db_session.add(member)
     await db_session.commit()
 
-    await dispatch_webhooks(
-        event_name="usergroup_users_added",
-        org_id=token_user.org_id,
-        data={
-            "usergroup_id": group.id,
-            "usergroup_uuid": group.usergroup_uuid,
-            "user_ids": [user_id],
-        },
-    )
+    if not await should_suppress_studytomy_learner_webhook(db_session, user_id):
+        await dispatch_webhooks(
+            event_name="usergroup_users_added",
+            org_id=token_user.org_id,
+            data={
+                "usergroup_id": group.id,
+                "usergroup_uuid": group.usergroup_uuid,
+                "user_ids": [user_id],
+            },
+        )
 
     return {
         "detail": "User added to group",
@@ -2249,15 +2253,16 @@ async def remove_usergroup_member(
     await db_session.delete(member)
     await db_session.commit()
 
-    await dispatch_webhooks(
-        event_name="usergroup_users_removed",
-        org_id=token_user.org_id,
-        data={
-            "usergroup_id": group.id,
-            "usergroup_uuid": group.usergroup_uuid,
-            "user_ids": [user_id],
-        },
-    )
+    if not await should_suppress_studytomy_learner_webhook(db_session, user_id):
+        await dispatch_webhooks(
+            event_name="usergroup_users_removed",
+            org_id=token_user.org_id,
+            data={
+                "usergroup_id": group.id,
+                "usergroup_uuid": group.usergroup_uuid,
+                "user_ids": [user_id],
+            },
+        )
 
     return {
         "detail": "User removed from group",

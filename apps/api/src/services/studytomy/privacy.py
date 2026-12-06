@@ -8,6 +8,7 @@ existing Studytomy Portal projection unchanged.
 """
 
 import secrets
+import logging
 from typing import Any
 
 from fastapi import HTTPException
@@ -26,6 +27,7 @@ from src.services.studytomy.errors import POLICY_NOT_APPROVED, studytomy_http_er
 
 _PROFILE_USER_IDS_CACHE = "studytomy_protected_profile_user_ids"
 _AUTHOR_PSEUDONYM_CACHE = "studytomy_author_pseudonyms"
+logger = logging.getLogger(__name__)
 
 
 def _acting_user_id(viewer: Any) -> int:
@@ -61,6 +63,22 @@ async def is_protected_studytomy_learner(
     user_id: int,
 ) -> bool:
     return user_id in await protected_studytomy_user_ids(db_session)
+
+
+async def should_suppress_studytomy_learner_webhook(
+    db_session: AsyncSession,
+    user_id: int,
+) -> bool:
+    """Suppress outbound learner events when privacy classification is unavailable."""
+    try:
+        return await is_protected_studytomy_learner(db_session, user_id)
+    except Exception:
+        # Webhook checks often run after the local action has committed. Keep
+        # that action successful while failing closed for external disclosure.
+        logger.warning(
+            "Suppressing external webhook because learner privacy classification failed"
+        )
+        return True
 
 
 async def require_studytomy_learner_ai_lookup(

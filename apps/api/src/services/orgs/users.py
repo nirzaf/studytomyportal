@@ -59,6 +59,8 @@ from src.services.analytics.analytics import track
 from src.services.studytomy.privacy import (
     is_protected_studytomy_learner,
     project_org_member_user,
+    protected_studytomy_user_ids,
+    should_suppress_studytomy_learner_webhook,
 )
 
 logger = logging.getLogger(__name__)
@@ -867,11 +869,12 @@ async def remove_user_from_org(
         org_id=org_id,
         user_id=user_id,
     )
-    await dispatch_webhooks(
-        event_name="user_removed_from_org",
-        org_id=org_id,
-        data={"user_id": user_id, "org_id": org_id},
-    )
+    if not await should_suppress_studytomy_learner_webhook(db_session, user_id):
+        await dispatch_webhooks(
+            event_name="user_removed_from_org",
+            org_id=org_id,
+            data={"user_id": user_id, "org_id": org_id},
+        )
 
     return {"detail": "User removed from org"}
 
@@ -935,11 +938,12 @@ async def leave_org(
         org_id=org_id,
         user_id=user_id,
     )
-    await dispatch_webhooks(
-        event_name="user_removed_from_org",
-        org_id=org_id,
-        data={"user_id": user_id, "org_id": org_id, "left": True},
-    )
+    if not await should_suppress_studytomy_learner_webhook(db_session, user_id):
+        await dispatch_webhooks(
+            event_name="user_removed_from_org",
+            org_id=org_id,
+            data={"user_id": user_id, "org_id": org_id, "left": True},
+        )
 
     return {"detail": "Left organization", "org_id": org_id}
 
@@ -1222,15 +1226,16 @@ async def update_user_role(
     from src.routers.users import _invalidate_session_cache
     _invalidate_session_cache(user_org.user_id)
 
-    await dispatch_webhooks(
-        event_name="user_role_changed",
-        org_id=org_id,
-        data={
-            "user_id": user_id,
-            "org_id": org_id,
-            "new_role_uuid": role_uuid,
-        },
-    )
+    if not await should_suppress_studytomy_learner_webhook(db_session, user_id):
+        await dispatch_webhooks(
+            event_name="user_role_changed",
+            org_id=org_id,
+            data={
+                "user_id": user_id,
+                "org_id": org_id,
+                "new_role_uuid": role_uuid,
+            },
+        )
 
     # Send role change notification email.
     #
@@ -1485,16 +1490,25 @@ async def invite_batch_users(
             properties={"invite_method": "email", "count": sent + failed},
         )
 
-    await dispatch_webhooks(
-        event_name="user_invited_to_org",
-        org_id=org_id,
-        data={
-            "org_id": org_id,
-            "emails": invite_list,
-            "invite_code_uuid": invite_code_uuid,
-            "invited_by": user.user_uuid,
-        },
-    )
+    try:
+        invited_user_ids = set((await db_session.execute(
+            select(User.id).where(func.lower(User.email).in_(invite_list))
+        )).scalars().all())
+        protected_user_ids = await protected_studytomy_user_ids(db_session)
+    except Exception:
+        logger.warning("Unable to classify learner privacy for org-invitation webhook")
+    else:
+        if not invited_user_ids.intersection(protected_user_ids):
+            await dispatch_webhooks(
+                event_name="user_invited_to_org",
+                org_id=org_id,
+                data={
+                    "org_id": org_id,
+                    "emails": invite_list,
+                    "invite_code_uuid": invite_code_uuid,
+                    "invited_by": user.user_uuid,
+                },
+            )
 
     return {
         "detail": "Users invited",

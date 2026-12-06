@@ -1,5 +1,7 @@
 """Regression tests for default-private Studytomy learner projections."""
 
+from unittest.mock import AsyncMock, patch
+
 import pytest
 from fastapi import HTTPException
 from sqlalchemy import select
@@ -11,6 +13,7 @@ from src.services.studytomy.privacy import (
     project_org_member_user,
     project_public_author,
     project_public_user,
+    should_suppress_studytomy_learner_webhook,
 )
 from src.services.users.users import (
     read_user_by_id,
@@ -130,6 +133,15 @@ class TestProtectedLearnerProfileLookup:
 
 
 class TestProtectedLearnerProjections:
+    @pytest.mark.asyncio
+    async def test_webhook_classification_failure_suppresses_external_disclosure(self, db):
+        with patch(
+            "src.services.studytomy.privacy.is_protected_studytomy_learner",
+            new_callable=AsyncMock,
+            side_effect=RuntimeError("synthetic database failure"),
+        ):
+            assert await should_suppress_studytomy_learner_webhook(db, 123)
+
     @pytest.mark.asyncio
     async def test_public_user_projection_strips_free_form_learner_fields(
         self, db, org, admin_user, regular_user

@@ -6,6 +6,7 @@ from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
 
 from src.db.communities.communities import Community
+from src.db.studytomy.family import StudyLearnerProfile
 from src.db.communities.discussion_comments import DiscussionComment, DiscussionCommentUpdate
 from src.db.communities.discussions import Discussion
 from src.db.communities.discussion_comment_votes import DiscussionCommentVote
@@ -304,6 +305,43 @@ class TestCommunityCommentsAndVotes:
                 "discussion_uuid": "discussion_votes",
             },
         )
+
+    @pytest.mark.asyncio
+    async def test_protected_learner_vote_is_not_disclosed_to_generic_webhooks(
+        self, db, org, admin_user, regular_user, mock_request
+    ):
+        community = await _make_community(db, org, community_uuid="community_protected_vote")
+        discussion = await _make_discussion(
+            db,
+            community,
+            org,
+            author_id=admin_user.id,
+            discussion_uuid="discussion_protected_vote",
+        )
+        db.add(StudyLearnerProfile(
+            org_id=org.id,
+            user_id=regular_user.id,
+            created_by_user_id=admin_user.id,
+            status="active",
+            control_mode="dependent",
+        ))
+        await db.commit()
+
+        with patch(
+            "src.services.communities.votes.authorization_verify_if_user_is_anon",
+            new_callable=AsyncMock,
+        ), patch(
+            "src.services.communities.votes.check_resource_access",
+            new_callable=AsyncMock,
+        ), patch(
+            "src.services.communities.votes.dispatch_webhooks",
+            new_callable=AsyncMock,
+        ) as mock_webhooks:
+            await upvote_discussion(
+                mock_request, discussion.discussion_uuid, regular_user, db
+            )
+
+        mock_webhooks.assert_not_awaited()
 
     @pytest.mark.asyncio
     async def test_comment_vote_error_branches(

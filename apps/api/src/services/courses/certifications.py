@@ -418,24 +418,29 @@ async def create_certificate_user(
                     "course_name": course.name,
                 },
             )
-            await dispatch_webhooks(
-                event_name=analytics_events.CERTIFICATE_CLAIMED,
-                org_id=course.org_id,
-                data={
-                    "user": {
-                        "user_uuid": user.user_uuid,
-                        "email": user.email,
-                        "username": user.username,
+            from src.services.studytomy.privacy import should_suppress_studytomy_learner_webhook
+
+            if not course.studytomy_managed and not await should_suppress_studytomy_learner_webhook(
+                db_session, user_id
+            ):
+                await dispatch_webhooks(
+                    event_name=analytics_events.CERTIFICATE_CLAIMED,
+                    org_id=course.org_id,
+                    data={
+                        "user": {
+                            "user_uuid": user.user_uuid,
+                            "email": user.email,
+                            "username": user.username,
+                        },
+                        "course": {
+                            "course_uuid": course.course_uuid,
+                            "name": course.name,
+                        },
+                        "certificate": {
+                            "user_certification_uuid": certificate_user.user_certification_uuid,
+                        },
                     },
-                    "course": {
-                        "course_uuid": course.course_uuid,
-                        "name": course.name,
-                    },
-                    "certificate": {
-                        "user_certification_uuid": certificate_user.user_certification_uuid,
-                    },
-                },
-            )
+                )
     except Exception as e:
         logger.warning("Certificate tracking failed (non-critical): %s", e)
 
@@ -494,23 +499,26 @@ async def revoke_user_certificate(
                 user_id=user_id,
                 properties={"course_uuid": course.course_uuid, "reason": reason},
             )
-            await dispatch_webhooks(
-                event_name=analytics_events.CERTIFICATE_REVOKED,
-                org_id=course.org_id,
-                data={
-                    "user": {
-                        "user_uuid": getattr(user, "user_uuid", None),
-                        "email": getattr(user, "email", None),
-                        "username": getattr(user, "username", None),
+            from src.services.studytomy.privacy import should_suppress_studytomy_learner_webhook
+
+            if not await should_suppress_studytomy_learner_webhook(db_session, user_id):
+                await dispatch_webhooks(
+                    event_name=analytics_events.CERTIFICATE_REVOKED,
+                    org_id=course.org_id,
+                    data={
+                        "user": {
+                            "user_uuid": getattr(user, "user_uuid", None),
+                            "email": getattr(user, "email", None),
+                            "username": getattr(user, "username", None),
+                        },
+                        "course": {
+                            "course_uuid": course.course_uuid,
+                            "name": course.name,
+                        },
+                        "certificate": {"user_certification_uuid": revoked_uuid},
+                        "reason": reason,
                     },
-                    "course": {
-                        "course_uuid": course.course_uuid,
-                        "name": course.name,
-                    },
-                    "certificate": {"user_certification_uuid": revoked_uuid},
-                    "reason": reason,
-                },
-            )
+                )
     except Exception as e:
         logger.warning("Certificate revocation tracking failed (non-critical): %s", e)
 

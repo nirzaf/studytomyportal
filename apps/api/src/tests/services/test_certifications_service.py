@@ -690,6 +690,38 @@ class TestCreateCertificateUser:
         )
 
     @pytest.mark.asyncio
+    async def test_create_certificate_user_does_not_disclose_protected_learner(
+        self, db, course, admin_user, regular_user, mock_request
+    ):
+        certification = await _create_certification(db, course, cert_uuid="cert_protected")
+
+        with patch(
+            "src.services.courses.certifications.check_resource_access",
+            new_callable=AsyncMock,
+        ), patch(
+            "src.services.courses.certifications.track",
+            new_callable=AsyncMock,
+        ) as mock_track, patch(
+            "src.services.courses.certifications.dispatch_webhooks",
+            new_callable=AsyncMock,
+        ) as mock_webhooks, patch(
+            "src.services.studytomy.privacy.is_protected_studytomy_learner",
+            new_callable=AsyncMock,
+            return_value=True,
+        ):
+            result = await create_certificate_user(
+                mock_request,
+                regular_user.id,
+                certification.id,
+                db,
+                current_user=admin_user,
+            )
+
+        assert result.user_id == regular_user.id
+        mock_track.assert_awaited_once()
+        mock_webhooks.assert_not_awaited()
+
+    @pytest.mark.asyncio
     async def test_create_certificate_user_duplicate(
         self, db, course, admin_user, regular_user, mock_request
     ):
@@ -1955,6 +1987,33 @@ class TestRevokeUserCertificate:
         assert wh["event_name"] == analytics_events.CERTIFICATE_REVOKED
         assert wh["data"]["reason"] == "regraded_below_threshold"
         assert wh["data"]["certificate"]["user_certification_uuid"] == "REV-1"
+
+    @pytest.mark.asyncio
+    async def test_revokes_protected_learner_certificate_without_webhook(
+        self, db, course, regular_user
+    ):
+        certification = await _create_certification(db, course, cert_uuid="cert_revoke_private")
+        await _create_certificate_user(
+            db, certification, regular_user, user_certification_uuid="REV-PRIVATE"
+        )
+
+        with patch(
+            "src.services.courses.certifications.track", new_callable=AsyncMock
+        ) as mock_track, patch(
+            "src.services.courses.certifications.dispatch_webhooks",
+            new_callable=AsyncMock,
+        ) as mock_webhooks, patch(
+            "src.services.studytomy.privacy.is_protected_studytomy_learner",
+            new_callable=AsyncMock,
+            return_value=True,
+        ):
+            revoked = await revoke_user_certificate(
+                regular_user.id, course.id, db, reason="regraded_below_threshold"
+            )
+
+        assert revoked is True
+        mock_track.assert_awaited_once()
+        mock_webhooks.assert_not_awaited()
 
     @pytest.mark.asyncio
     async def test_noop_when_no_certificate(self, db, course, org, regular_user):

@@ -21,6 +21,7 @@ from src.services.analytics.analytics import track
 from src.services.studytomy.privacy import (
     can_read_studytomy_work,
     require_studytomy_work_read,
+    should_suppress_studytomy_learner_webhook,
 )
 
 
@@ -112,15 +113,16 @@ async def upvote_discussion(
         },
     )
 
-    await dispatch_webhooks(
-        event_name="discussion_vote_cast",
-        org_id=community.org_id,
-        data={
-            "discussion_uuid": discussion.discussion_uuid,
-            "user_id": voter_id,
-            "upvote_count": discussion.upvote_count,
-        },
-    )
+    if not await should_suppress_studytomy_learner_webhook(db_session, voter_id):
+        await dispatch_webhooks(
+            event_name="discussion_vote_cast",
+            org_id=community.org_id,
+            data={
+                "discussion_uuid": discussion.discussion_uuid,
+                "user_id": voter_id,
+                "upvote_count": discussion.upvote_count,
+            },
+        )
 
     return DiscussionVoteRead.model_validate(vote.model_dump())
 
