@@ -52,6 +52,7 @@ class TestOrgTokenLegacyHashUpgrade:
 class TestSuperadminTokenLegacyHashUpgrade:
     async def test_legacy_hash_authenticates_and_is_upgraded(self, db, admin_user):
         token = "lh_sa_legacytok0123456789"  # fake test token  gitleaks:allow
+        recent_usage = datetime.now().isoformat()
         record = SuperadminAPIToken(
             token_uuid="satoken_legacy",
             name="Legacy SA",
@@ -60,6 +61,7 @@ class TestSuperadminTokenLegacyHashUpgrade:
             created_by_user_id=admin_user.id,
             creation_date=str(datetime.now()),
             update_date=str(datetime.now()),
+            last_used_at=recent_usage,
             is_active=True,
         )
         db.add(record)
@@ -72,3 +74,4 @@ class TestSuperadminTokenLegacyHashUpgrade:
         await db.refresh(record)
         assert not security_token_needs_rehash(record.token_hash)
         assert security_verify_token(token, record.token_hash)
+        assert record.last_used_at != recent_usage
