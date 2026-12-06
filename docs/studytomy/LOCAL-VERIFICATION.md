@@ -1425,6 +1425,7 @@ The final frontend and harness checks ran from source `fc5108ac58350a2c6b2c55161
 | Web lint | Exit 0; **0 errors and 976 warnings** (existing repository warnings). |
 | Production web build | `NODE_OPTIONS=--max-old-space-size=6144 bun run build` passed compilation, TypeScript and all **41** static pages. |
 | JavaScript route budgets | `bun run check:js-budget` passed for all ten tracked routes. |
+| Standalone runtime smoke | The copied build artifact served `/api/health` with **200 healthy** and `/runtime-config.js` with **200** containing the synthetic local API configuration. The process was stopped and its temporary copy removed. |
 | E2E typecheck and guards | Typecheck passed; database guard **3/3**, browser-egress guard **1/1**, build-identity guard **4/4** with **19 assertions**. |
 | Diff/worktree hygiene | `git diff --check origin/main...HEAD` passed; no generated file changes remained. |
 
