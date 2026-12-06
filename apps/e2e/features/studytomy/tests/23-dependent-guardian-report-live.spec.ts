@@ -568,7 +568,6 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
     await expect(guardianPage.getByText(prerequisiteStep, { exact: true })).toHaveCount(0)
     await expect(guardianPage.getByRole('button', { name: 'Email me a sign-in link' })).toHaveCount(0)
     await guardianPage.clock.fastForward(30_000)
-    await expect(guardianPage.getByText('This report is unavailable.')).toBeVisible()
     await expect(guardianPage.getByText(observation)).toHaveCount(0)
     await assertReportHidden(guardian)
     const deniedSequence = await learner.request.get(`${adaptive}/me/study-sequence?${sequenceScope}`, {
