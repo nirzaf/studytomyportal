@@ -1495,3 +1495,42 @@ The current authoring database Alembic head is `a62df18c93e4`, while the checked
 The verifier created metadata excerpts at `/home/fazrin/.local/share/studytomy/st-acceptance-20261206-yydnivhs/metadata-review-evidence.json` (mode `0600`, SHA-256 `cc87ddaede558593d82247fe9bf19dcdff7e00ee4922bdcc16a46b8cc62c92bf`). The package issue and mapping inventory is at `source-page-review-queue.json` (mode `0600`, SHA-256 `95bb8aeb99dd591e1fa9b6919a2cae77571ec16e068e070e4812635cbc0fec31`); the catalog result is at `catalog-audit-summary.json` (mode `0600`, SHA-256 `27e5aa15456fdf7ecf57fac9bf9629c46a37216f1a064e3820fd942f05ccb7c2`). All three remain outside Git under owner-only storage.
 
 The current packet identifies, without resolving or approving them: missing exam-board, edition, cohort and publisher metadata for all 77 sources; missing grade for 8; 64 unresolved `page_text_review` issues; 77 unverified rights records; and no curriculum mapping candidates. It records the physical pages, linked figure IDs, source fingerprints, mapping-review requirements, rights evidence to obtain for each separate use, and the independent educator actions. No rights, curriculum mapping, educator decision, source publication or external-model permission was inferred. There are still no 100 independently educator-labelled held-out cases or predeclared thresholds. ST-06 remains BLOCKED on those external evidence and approval inputs.
+
+## D-02 launch-scope and loopback AI acceptance follow-up (6 December 2026)
+
+These checks ran against the isolated branch at documentation HEAD `2fd8d5f4f88cf7f4b4be29ad9c356e874e480a86`; its latest non-documentation source commit was `af4cc5826f901650c6ea6ef0b5de7f491cca952c`. No application code, schema, policy, dependency or corpus row changed during this follow-up.
+
+The D-02 subject scope was verified with synthetic policy fixtures only. The focused selection for active launch scope, curriculum release revalidation and SQL release-filter compilation passed **6 tests**. The broader syllabus-library and managed-release unit selection passed **95 tests**:
+
+```sh
+TESTING=true PYTHON_DOTENV_DISABLED=true LEARNHOUSE_DISABLE_EE=1 \
+  LEARNHOUSE_DEMO_ENABLED=0 \
+  LEARNHOUSE_REDIS_CONNECTION_STRING=redis://127.0.0.1:1/0 \
+  uv run --no-sync pytest -q \
+  src/tests/studytomy/test_syllabus_library_unit.py \
+  src/tests/studytomy/test_managed_release_schedule.py --tb=short
+```
+
+This verifies the code's launch-subject intersection and fail-closed handling for synthetic missing/invalid D-02 values, but does not authorize any real D-02 value, grade, syllabus edition, cohort, effective date or learner release. PostgreSQL source-retrieval and cross-organization acceptance was not rerun: `STUDYTOMY_TEST_DATABASE_URL` was unset, the prior browser database endpoint was stopped, the other local PG19 test cluster did not expose a configured test URL, and Docker Engine access returned permission denied.
+
+Provider lifecycle, connection-scope and stream cancellation tests passed **21 tests**:
+
+```sh
+TESTING=true PYTHON_DOTENV_DISABLED=true LEARNHOUSE_DISABLE_EE=1 \
+  LEARNHOUSE_DEMO_ENABLED=0 \
+  LEARNHOUSE_REDIS_CONNECTION_STRING=redis://127.0.0.1:1/0 \
+  uv run --no-sync pytest -q \
+  src/tests/services/test_llm_provider_pool.py \
+  src/tests/services/test_llm_stream_batching.py \
+  src/tests/services/test_ai_base_service.py --tb=short
+```
+
+A separate inline loopback-only OpenAI-compatible HTTP server exercised `client.generate_stream` with two batches of 32 synthetic requests, bounded at concurrency four. HTTP proxy variables were disabled for the process; the server bound only to `127.0.0.1`. The first batch opened four TCP connections; the second opened zero additional connections. All 64 responses were correct, observed server concurrency was at most four, and provider-pool shutdown closed the shared client. No external provider, database, Redis, real learner, usage-credit ledger or application tutor route was involved.
+
+| Measurement | Batch 1 | Batch 2 |
+|---|---:|---:|
+| Time to first streamed delta p50 / p95 | 22.48 / 144.99 ms | 21.59 / 23.78 ms |
+| Stream completion p50 / p95 | 27.65 / 149.80 ms | 27.01 / 28.37 ms |
+| Newly accepted provider connections | 4 | 0 |
+
+The synthetic first-batch p95 includes a scheduling outlier. This is a single local transport measurement, not a before/after comparison or a production performance claim. The direct provider harness does not measure database pool checkout, managed-tutor authorization, grounding, cancellation refunds or durable result recovery. ST-08 remains PARTIAL pending those journeys and a separately approved live-provider scope. ST-01 remains PARTIAL pending real policy and curriculum decisions; the student launch remains limited to English, Maths and Science, with no grade approved by these tests.
