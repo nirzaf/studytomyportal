@@ -42,6 +42,11 @@ test('lesson practice preserves a draft, recovers saved feedback, and falls back
 
   let activityAttempts = 0
   let allowActivityRecovery = false
+  const activityResponseStatuses: number[] = []
+  page.on('response', (response) => {
+    const url = new URL(response.url())
+    if (url.pathname.includes('/activities/activity_')) activityResponseStatuses.push(response.status())
+  })
   await page.route((url) => /\/activities\/activity_[^/]+\/?$/.test(url.pathname), async (route) => {
     if (route.request().method() !== 'GET') {
       await route.continue()
@@ -49,7 +54,14 @@ test('lesson practice preserves a draft, recovers saved feedback, and falls back
     }
     activityAttempts++
     if (!allowActivityRecovery) {
-      await route.fulfill({ status: 503, json: { detail: 'Synthetic temporary failure' } })
+      await route.fulfill({
+        status: 503,
+        headers: {
+          'access-control-allow-origin': new URL(BASE_URL).origin,
+          'access-control-allow-credentials': 'true',
+        },
+        json: { detail: 'Synthetic temporary failure' },
+      })
       return
     }
     await route.continue()
@@ -126,7 +138,17 @@ test('lesson practice preserves a draft, recovers saved feedback, and falls back
 
   const path = `/course/${course.course_uuid.replace(/^course_/, '')}/activity/${lesson.activity_uuid.replace(/^activity_/, '')}`
   await page.goto(new URL(path, BASE_URL).href, { waitUntil: 'domcontentloaded', timeout: 180_000 })
-  await expect(page.getByRole('heading', { name: "We couldn't load this activity" })).toBeVisible({ timeout: 30_000 })
+  try {
+    await expect(page.getByRole('heading', { name: "We couldn't load this activity" })).toBeVisible({ timeout: 30_000 })
+  } catch (error) {
+    const bodyText = await page.locator('body').innerText().catch(() => '')
+    console.error('Activity recovery diagnostics', {
+      activityAttempts,
+      activityResponseStatuses,
+      bodyText: bodyText.slice(0, 2000),
+    })
+    throw error
+  }
   const failedAttempts = activityAttempts
   expect(failedAttempts).toBeGreaterThan(0)
   allowActivityRecovery = true
