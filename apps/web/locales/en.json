@@ -3164,6 +3164,11 @@
     "my_progress": "My Progress",
     "no_courses_in_progress": "No courses in progress",
     "start_course_to_see_progress": "Start a course to see your progress here",
+    "sign_in_to_see_progress": "Sign in to see your progress",
+    "progress_sign_in_description": "Your courses and learning progress are available after you sign in.",
+    "progress_load_failed_title": "We couldn't load your progress",
+    "progress_load_failed_description": "Check your connection and try again.",
+    "progress_refresh_failed": "We couldn't refresh your progress. The last loaded update is still shown.",
     "avatar_alt": "User Avatar",
     "sign_in_to_view_profile": "Sign in to view this profile.",
     "profile_load_failed": "Failed to load user data"

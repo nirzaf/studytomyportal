@@ -509,7 +509,8 @@ jobs:
           ./node_modules/.bin/playwright test \
             features/studytomy/tests/18-create-course-draft-live.spec.ts \
             features/studytomy/tests/03-lesson-practice.spec.ts \
-            features/studytomy/tests/04-adaptive-attempt.spec.ts
+            features/studytomy/tests/04-adaptive-attempt.spec.ts \
+            features/studytomy/tests/24-trail-progress-recovery.spec.ts
 
       - name: Print browser failure context
         if: failure()
