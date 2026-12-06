@@ -766,6 +766,7 @@ const LoginClient = (props: LoginClientProps) => {
                       value={formik.values.email}
                       type="email"
                       disabled={!passwordFormReady}
+                      autoComplete="username"
                       className="box-border w-full bg-neutral-50 text-black rounded-lg px-4 border border-neutral-200 inline-flex h-[44px] appearance-none items-center focus:outline-none focus:ring-2 focus:ring-black/5 focus:border-neutral-400 transition-all placeholder:text-black/25 text-sm"
                     />
                   </Form.Control>
@@ -831,7 +832,7 @@ const LoginClient = (props: LoginClientProps) => {
                     <div className="w-full border-t border-neutral-200" />
                   </div>
                   <div className="relative flex justify-center text-sm">
-                    <span className="px-3 text-black/30 bg-white text-xs font-medium">{t('common.or')}</span>
+                    <span className="px-3 text-muted-foreground bg-white text-xs font-medium">{t('common.or')}</span>
                   </div>
                 </div>
               )}

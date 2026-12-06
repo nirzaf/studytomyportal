@@ -369,7 +369,7 @@ function InviteOnlySignUpComponent(props: InviteOnlySignUpProps) {
             <div className="w-full border-t border-neutral-200" />
           </div>
           <div className="relative flex justify-center text-sm">
-            <span className="px-3 text-black/30 bg-white text-xs font-medium">{t('common.or')}</span>
+            <span className="px-3 text-muted-foreground bg-white text-xs font-medium">{t('common.or')}</span>
           </div>
         </div>
 
