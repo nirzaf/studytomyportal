@@ -335,7 +335,7 @@ def main() -> None:
             expected=200,
             params={"org_id": fixture["org_id"]},
             data={
-                "name": "Synthetic Grade 12 Physics — Conservation of Momentum",
+                "name": "Synthetic Grade 12 Science — Conservation of Momentum",
                 "description": "Synthetic local managed lab acceptance fixture.",
                 "public": "false",
                 "about": "Synthetic test content; no syllabus certification claimed.",
@@ -399,7 +399,7 @@ def main() -> None:
                 "independent_purchasing": {"fixture": "synthetic only"},
             },
             "D-02": {
-                "subjects": ["Physics"],
+                "subjects": ["Science"],
                 "learner_levels": ["Grade 12 (synthetic fixture)"],
                 "languages": ["en"],
                 "curriculum_claims": {"status": "not educator validated"},
