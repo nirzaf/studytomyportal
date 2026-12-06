@@ -283,15 +283,18 @@ async def create_playground(
         user_id=acting_user_id,
         properties={"playground_uuid": playground.playground_uuid},
     )
-    await dispatch_webhooks(
-        event_name="playground_created",
-        org_id=org_id,
-        data={
-            "playground_uuid": playground.playground_uuid,
-            "name": playground.name,
-            "created_by": acting_user_id,
-        },
-    )
+    from src.services.studytomy.privacy import should_suppress_studytomy_learner_webhook
+
+    if not await should_suppress_studytomy_learner_webhook(db_session, acting_user_id):
+        await dispatch_webhooks(
+            event_name="playground_created",
+            org_id=org_id,
+            data={
+                "playground_uuid": playground.playground_uuid,
+                "name": playground.name,
+                "created_by": acting_user_id,
+            },
+        )
 
     return await _playground_to_read(playground, db_session)
 

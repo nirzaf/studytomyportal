@@ -2,7 +2,6 @@
 
 from datetime import datetime
 from io import BytesIO
-from types import SimpleNamespace
 from uuid import uuid4
 from unittest.mock import AsyncMock, patch
 
@@ -13,6 +12,7 @@ from sqlmodel import select
 from src.db.courses.courses import Course
 from src.db.playgrounds import Playground, PlaygroundAccessType, PlaygroundCreate, PlaygroundUpdate
 from src.db.roles import Role, RoleTypeEnum
+from src.db.studytomy.family import StudyLearnerProfile
 from src.db.usergroup_resources import UserGroupResource
 from src.db.usergroup_user import UserGroupUser
 from src.db.usergroups import UserGroup
@@ -96,6 +96,35 @@ async def _make_role(db, org, **overrides):
 
 
 class TestPlaygroundsService:
+    async def test_create_playground_suppresses_identity_webhook_for_protected_learner(
+        self, db, org, admin_user, mock_request
+    ):
+        db.add(StudyLearnerProfile(
+            org_id=org.id,
+            user_id=admin_user.id,
+            created_by_user_id=admin_user.id,
+            status="active",
+            control_mode="dependent",
+        ))
+        await db.commit()
+
+        with patch(
+            "src.services.playgrounds.playgrounds.dispatch_webhooks",
+            new_callable=AsyncMock,
+        ) as mock_webhooks, patch(
+            "src.services.playgrounds.playgrounds.track", new_callable=AsyncMock
+        ):
+            created = await create_playground(
+                mock_request,
+                org.id,
+                PlaygroundCreate(name="Protected learner activity"),
+                admin_user,
+                db,
+            )
+
+        assert created.created_by == admin_user.id
+        mock_webhooks.assert_not_awaited()
+
     async def test_rights_and_membership_helpers(self, db, org, admin_user):
         rights = await _get_user_rights(admin_user.id, org.id, db)
         assert rights["playgrounds"]["action_create"] is True
@@ -214,7 +243,7 @@ class TestPlaygroundsService:
         with patch(
             "src.services.playgrounds.playgrounds.dispatch_webhooks",
             new_callable=AsyncMock,
-        ), patch(
+        ) as mock_webhooks, patch(
             "src.services.playgrounds.playgrounds.track", new_callable=AsyncMock
         ) as mock_track:
             created = await create_playground(
@@ -229,6 +258,15 @@ class TestPlaygroundsService:
             org_id=org.id,
             user_id=admin_user.id,
             properties={"playground_uuid": created.playground_uuid},
+        )
+        mock_webhooks.assert_awaited_once_with(
+            event_name="playground_created",
+            org_id=org.id,
+            data={
+                "playground_uuid": created.playground_uuid,
+                "name": created.name,
+                "created_by": admin_user.id,
+            },
         )
 
         public_pg = await _make_playground(
