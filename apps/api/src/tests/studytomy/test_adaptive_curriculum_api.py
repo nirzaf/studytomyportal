@@ -3318,6 +3318,7 @@ async def _exercise_practice(
             select(StudyConsentEvent).where(
                 StudyConsentEvent.org_id == org.id,
                 StudyConsentEvent.purpose_code == "learning_terms",
+                StudyConsentEvent.provenance == "authenticated_self_service",
             )
         )
     ).scalar_one()
@@ -3985,14 +3986,21 @@ async def _exercise_learner_attempt(
     now = datetime.now(UTC)
     values = {
         StudyPolicyKey.D_01: {"independent_participation": "fixture"},
-        StudyPolicyKey.D_03: {"adult_transition": "fixture"},
+        StudyPolicyKey.D_03: {
+            "adult_transition": "fixture",
+            "guardian_authority": {"verification": "synthetic_fixture"},
+        },
         StudyPolicyKey.D_05: {
             "prices": "fixture",
             "access_periods": "fixture",
             "learner_allocation": "fixture",
         },
         StudyPolicyKey.D_12: {
-            "parent_report_scope": ["adaptive_report_summary", "adaptive_report_email"],
+            "parent_report_scope": [
+                "adaptive_report_summary",
+                "adaptive_report_email",
+                "consent_management",
+            ],
             "information_uses": {
                 "progress_report_notifications": ["email"],
                 "ai_assistance": ["adaptive_guidance", "lesson_visual_practice"],
@@ -5094,6 +5102,27 @@ async def _exercise_learner_attempt(
         headers=unrelated,
     )
     assert approved_again.status_code == 200, approved_again.text
+    guardian_report_uuid = outside.json()["uuid"]
+    guardian_report_review_path = f"{base}/staff/reports/{guardian_report_uuid}"
+    guardian_report_edit = await client.put(
+        guardian_report_review_path,
+        json=comment,
+        headers=unrelated,
+    )
+    assert guardian_report_edit.status_code == 200, guardian_report_edit.text
+    assert guardian_report_edit.json()["version"] == 2
+    assert guardian_report_edit.json()["commentary"] == comment["commentary"]
+    guardian_report_approval = await client.post(
+        f"{guardian_report_review_path}/approve",
+        json={
+            "expected_version": 2,
+            "expected_digest": guardian_report_edit.json()["digest"],
+        },
+        headers=unrelated,
+    )
+    assert guardian_report_approval.status_code == 200, guardian_report_approval.text
+    assert guardian_report_approval.json()["version"] == 3
+    assert guardian_report_approval.json()["status"] == "approved"
     recipient_user = User(
         username=f"recipient-{uuid4()}",
         first_name="Synthetic",
@@ -5532,8 +5561,150 @@ async def _exercise_learner_attempt(
             review_request_path, json=challenge, headers=actor_headers
         )
         assert review_attempt.status_code == 404
+
+    # An approved, current guardian authority can receive only the report
+    # summary while the learner is dependent. The same saved disclosure stops
+    # working as soon as that relationship is revoked.
+    family_owner = await _seed_active_owner(
+        db,
+        org,
+        owner.user_id,
+        owner.user_id,
+        StudyOwnerFunction.FAMILY_SERVICES,
+    )
+    relationship_now = datetime.now(UTC)
+    pending_relationship = await db.get(StudyRelationship, pending_relationship.id)
+    assert pending_relationship is not None
+    pending_relationship.approved_scopes = [
+        "adaptive_report_summary",
+        "consent_management",
+    ]
+    pending_relationship.status = "accepted"
+    pending_relationship.decision_policy_version_ids = [
+        policies[key] for key in ("D-03", "D-12", "D-13")
+    ]
+    pending_relationship.valid_from = relationship_now - timedelta(minutes=1)
+    pending_relationship.valid_to = relationship_now + timedelta(days=30)
+    pending_relationship.decided_by_user_id = owner.user_id
+    pending_relationship.decision_owner_assignment_id = family_owner.id
+    pending_relationship.decision_evidence_reference = f"case_{uuid4().hex}"
+    pending_relationship.decision_reason_code = "GUARDIAN_VERIFIED"
+    pending_relationship.decided_at = relationship_now
+    pending_relationship.authority_version += 1
+    pending_relationship.updated_at = relationship_now
+    db.add(
+        StudyConsentEvent(
+            org_id=org.id,
+            learner_profile_id=profile.id,
+            subject_user_id=learner.id,
+            actor_user_id=pending_guardian.id,
+            relationship_id=pending_relationship.id,
+            relationship_authority_version=pending_relationship.authority_version,
+            purpose_code="learning_terms",
+            choice="accept",
+            notice_version="fixture-v1",
+            scope_codes=values[StudyPolicyKey.D_12]["information_uses"]["learning_terms"],
+            policy_version_ids=[
+                policies[key] for key in ("D-01", "D-03", "D-12", "D-05", "D-18")
+            ],
+            provenance="authenticated_guardian_authority",
+            effective_at=relationship_now,
+        )
+    )
+    await db.commit()
+
+    guardian_recipients = await client.get(
+        f"{guardian_report_review_path}/recipients",
+        params={"expected_version": 3},
+        headers=unrelated,
+    )
+    assert guardian_recipients.status_code == 200, guardian_recipients.text
+    assert guardian_recipients.json()["items"] == [
+        {
+            "grant_uuid": pending_relationship.relationship_uuid,
+            "first_name": pending_guardian.first_name,
+        }
+    ]
+    guardian_preview = await client.post(
+        f"{guardian_report_review_path}/recipient-preview",
+        json={
+            "expected_version": 3,
+            "recipient_grant_uuid": pending_relationship.relationship_uuid,
+        },
+        headers=unrelated,
+    )
+    assert guardian_preview.status_code == 200, guardian_preview.text
+    assert guardian_preview.json()["commentary"] is None
+    assert "next_steps" not in guardian_preview.json()
+    assert comment["commentary"] not in guardian_preview.text
+    guardian_published = await client.post(
+        f"{guardian_report_review_path}/publish",
+        json={
+            "expected_version": 3,
+            "guardian_relationship_uuids": [pending_relationship.relationship_uuid],
+        },
+        headers=unrelated,
+    )
+    assert guardian_published.status_code == 200, guardian_published.text
+    assert guardian_published.json()["version"] == 4
+    assert guardian_published.json()["recipient_count"] == 1
+    published_guardian_report = (
+        await db.execute(
+            select(StudyProgressReport).where(
+                StudyProgressReport.uuid == guardian_report_uuid,
+                StudyProgressReport.status == "published",
+            )
+        )
+    ).scalar_one()
+    guardian_recipient = (
+        await db.execute(
+            select(StudyReportRecipient).where(
+                StudyReportRecipient.report_id == published_guardian_report.id
+            )
+        )
+    ).scalar_one()
+    assert guardian_recipient.recipient_capacity == "guardian_authority"
+    assert guardian_recipient.relationship_id == pending_relationship.id
+    assert guardian_recipient.grant_version == pending_relationship.authority_version
+    guardian_report_path = f"{base}/reports/{guardian_report_uuid}"
+    guardian_view = await client.get(guardian_report_path, headers=pending_guardian_headers)
+    assert guardian_view.status_code == 200, guardian_view.text
+    assert guardian_view.headers["Cache-Control"] == "private, no-store"
+    assert guardian_view.json()["version"] == 4
+    assert guardian_view.json()["commentary"] is None
+    assert "next_steps" not in guardian_view.json()
+    assert comment["commentary"] not in guardian_view.text
+    guardian_list = await client.get(list_path, headers=pending_guardian_headers)
+    assert guardian_list.status_code == 200, guardian_list.text
+    assert [item["uuid"] for item in guardian_list.json()["items"]] == [
+        guardian_report_uuid
+    ]
+
+    pending_relationship.approved_scopes = []
+    pending_relationship.status = "revoked"
+    pending_relationship.authority_version += 1
+    pending_relationship.updated_at = datetime.now(UTC)
+    await db.commit()
+    revoked_view = await client.get(guardian_report_path, headers=pending_guardian_headers)
+    assert revoked_view.status_code == 404
+    assert revoked_view.headers["Cache-Control"] == "private, no-store"
+    revoked_list = await client.get(list_path, headers=pending_guardian_headers)
+    assert revoked_list.status_code == 200
+    assert revoked_list.json()["items"] == []
+
+    # Close the synthetic learner-visible record through the review workflow so
+    # later assertions remain scoped to the original independent report.
     profile.control_mode = "independent"
     await db.commit()
+    guardian_report_withdrawal = await client.post(
+        f"{guardian_report_review_path}/withdraw",
+        json={"expected_version": 4, "reason": "disclosure_authority"},
+        headers=unrelated,
+    )
+    assert guardian_report_withdrawal.status_code == 200, guardian_report_withdrawal.text
+    assert guardian_report_withdrawal.json()["version"] == 5
+    assert guardian_report_withdrawal.json()["status"] == "withdrawn"
+
     assert (
         await client.post(review_request_path, json=challenge, headers=unrelated)
     ).status_code == 404
@@ -5597,10 +5768,14 @@ async def _exercise_learner_attempt(
         subject_request.json()["uuid"],
     }
     active_queue = await client.get(
-        report_path, params={"curriculum_revision_uuid": curriculum.uuid, "limit": 1}, headers=unrelated,
+        report_path,
+        params={"curriculum_revision_uuid": curriculum.uuid, "limit": 20},
+        headers=unrelated,
     )
     assert active_queue.status_code == 200
-    active_item = active_queue.json()["items"][0]
+    active_item = next(
+        item for item in active_queue.json()["items"] if item["uuid"] == report["uuid"]
+    )
     assert (active_item["uuid"], active_item["version"], active_item["review_request_count"]) == (
         report["uuid"], 6, 2,
     )
