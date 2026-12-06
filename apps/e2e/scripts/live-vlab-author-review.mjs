@@ -1,5 +1,6 @@
 // Invoked by the synthetic fixture provisioner with an owner-only input pipe.
 import { readFileSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
 import { chromium, expect } from '@playwright/test'
 
 const input = JSON.parse(readFileSync(0, 'utf8'))
@@ -127,7 +128,27 @@ try {
     await confirmAttachments(input.rights, input.accessibility)
 
     step = 'concurrent author save'
-    await saveDraft(teacher, false)
+    const refresh = await teacher.request.get('/api/auth/refresh', { maxRedirects: 0 })
+    if (refresh.status() !== 200) throw new Error('Could not refresh the synthetic author session')
+    const { access_token: token } = await refresh.json()
+    const changedNote = `${input.descriptor.submission_formats_note} Updated after the reviewer selected evidence.`
+    const concurrentSave = await teacher.request.put(
+      `${input.apiOrigin}/api/v1/activities/${encodeURIComponent(input.activityUuid)}`,
+      {
+        headers: { Authorization: `Bearer ${token}`, 'Idempotency-Key': randomUUID() },
+        maxRedirects: 0,
+        data: {
+          content: { virtual_lab: { ...input.descriptor, submission_formats_note: changedNote } },
+          expected_current_version: input.currentVersion,
+        },
+      },
+    )
+    if (concurrentSave.status() !== 200) throw new Error('The genuine concurrent draft edit was rejected')
+    const updatedDraft = await concurrentSave.json()
+    if (updatedDraft.current_version !== input.currentVersion + 1
+      || updatedDraft.content?.virtual_lab?.submission_formats_note !== changedNote) {
+      throw new Error('The concurrent edit did not create exactly one new activity version')
+    }
 
     step = 'reject stale review'
     const [stale] = await Promise.all([

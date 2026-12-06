@@ -704,12 +704,13 @@ def main() -> None:
         if any(descriptor.get(key) != value for key, value in pilot_build.items()):
             raise RuntimeError("Browser saved an unexpected momentum lab descriptor")
         # Linked assessment data is fixture setup. The descriptor itself is saved in the browser.
-        call("teacher", "put", f"{API_PREFIX}/activities/{ids['lab_activity_uuid']}", json={
-            "content": {"virtual_lab": {
-                **descriptor,
-                "linked_assignment_activity_uuid": asg_activity["activity_uuid"],
-                "submission_formats_note": "Synthetic report: export and include the SI CSV in PDF or ZIP.",
-            }},
+        current_descriptor = {
+            **descriptor,
+            "linked_assignment_activity_uuid": asg_activity["activity_uuid"],
+            "submission_formats_note": "Synthetic report: export and include the SI CSV in PDF or ZIP.",
+        }
+        current_draft = call("teacher", "put", f"{API_PREFIX}/activities/{ids['lab_activity_uuid']}", json={
+            "content": {"virtual_lab": current_descriptor},
             "expected_current_version": authored["current_version"],
         })
 
@@ -749,6 +750,8 @@ def main() -> None:
             web_origin, "review", accounts["reviewer"], courseUuid=ids["course_uuid"],
             rights=evidence["content_rights"], accessibility=evidence["content_accessibility"],
             oldDigest=candidate["revision_sha256"],
+            apiOrigin=api_origin, currentVersion=current_draft["current_version"],
+            descriptor=current_descriptor,
             teacher={key: accounts["teacher"][key] for key in ("email", "password")},
             activityUuid=ids["lab_activity_uuid"], buildVersion=pilot_build["build_version"],
             labHost=urlsplit(lab_origin).netloc,
