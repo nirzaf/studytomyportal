@@ -39,11 +39,19 @@ The pre-change contrast measured 1.79:1 for `#a3a3a3` inactive labels against `#
 
 Verification for this slice: focused tests **3 passed**; full web suite **899 passed, 0 failed**; ESLint passed on the changed component, utility and test; the Next.js production build passed TypeScript and generated all 41 static pages; configured JavaScript route budgets passed. The build reported 1,055.12 KiB gzip for the organization home route and 590.89 KiB for login; these are current bundle sizes, not a measured before/after comparison.
 
-## In progress slice: learner trail states
+## Completed slice: learner trail states
 
 The learner progress route now distinguishes sign-in, loading, request failure, an empty trail and populated progress. The empty state links to the course catalogue, failed first loads can be retried, and a failed background refresh keeps the last loaded progress visible with a retry action. The query remains token-gated and the route remains inside the existing course feature gate. English and Arabic copy is supplied; progress remains separate from course completion and mastery evidence.
 
 Local verification: focused trail-state tests **5 passed**; full web suite **904 passed, 0 failed**; E2E TypeScript check passed; the Next.js production build passed TypeScript and generated all 41 static pages; configured JavaScript route budgets passed. Full frontend lint passed with **0 errors and 976 warnings**, matching the recorded baseline; the trail file's `console.error` warning predates this change. The organization home route is 1,055.23 KiB gzip at this revision, with no comparable pre-change bundle measurement. The new Playwright recovery journey is included in CI and awaits its isolated browser run. A valid local trail screenshot was unavailable because the development fixture has no working authenticated API; no screenshot or performance improvement is claimed.
+
+The isolated CI browser acceptance passed on 6 December 2026: an authenticated synthetic learner recovered from a stubbed 503, saw the successful empty state, and opened the course catalogue. No API, database, authentication, or permission behavior changed.
+
+## In progress slice: course catalogue recovery
+
+The home course catalogue and `/courses` now distinguish a failed first request from a successful empty result. Learners and signed-out visitors can retry; if a background refresh fails, the last loaded catalogue remains visible with a retry notice. Existing public-course filtering, sign-in prompts, course creation controls, search, user-group filtering, and pagination remain in place. No API, database, or authorization behavior changed.
+
+Local verification: focused catalogue state and accessibility tests **5 passed**; full web suite **906 passed, 0 failed**; E2E TypeScript check passed; targeted ESLint reported **0 errors** and 3 hook warnings in existing catalog effects. The Next.js production build passed TypeScript and generated all 41 static pages. JavaScript route budgets passed: organization home is 1,056.36 KiB gzip and `/courses` is 1,132.61 KiB gzip; these are current sizes, not before-and-after performance claims. The new browser recovery journey is in CI and awaits its isolated browser run. A valid local authenticated API fixture was unavailable, so no local screenshot or runtime improvement is claimed.
 
 ### Screenshot evidence
 
