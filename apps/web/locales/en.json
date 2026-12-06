@@ -583,6 +583,8 @@
     "ready_to_begin": "Ready to Begin?",
     "start_learning_journey": "Start your learning journey with {{count}} exciting activities",
     "course_progress": "Course Progress",
+    "activity_completion_progress": "Course activity completion",
+    "activities_completed_of": "{{completed}} of {{total}} activities completed",
     "progress": "Progress",
     "completed_of": "{{completed}} of {{total}} completed",
     "quit_all_courses": "Quit All Courses",

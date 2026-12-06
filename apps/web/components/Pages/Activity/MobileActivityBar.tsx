@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { CaretLeft, CaretRight, ListBullets, CheckCircle, Circle, Flag } from '@phosphor-icons/react'
 import { Dialog, DialogContent, DialogTitle } from '@components/ui/dialog'
 import { getUriWithOrg } from '@services/config/config'
+import { getCourseActivityProgress, type CourseActivityProgress } from '@/lib/courses/courseNavigation'
 
 interface MobileActivityBarProps {
   course: any
@@ -63,7 +64,12 @@ export default function MobileActivityBar(props: MobileActivityBarProps) {
   const isLast = index >= 0 && !next
   const hrefFor = (a: any) => getUriWithOrg(props.orgslug, '') + `/course/${cleanCourseUuid}/activity/${clean(a.activity_uuid)}`
   const endHref = getUriWithOrg(props.orgslug, '') + `/course/${cleanCourseUuid}/activity/end`
-  const progress = flat.length ? (completedIds.size / flat.length) * 100 : 0
+  const progress = getCourseActivityProgress(flat, completedIds)
+  const progressLabel = t('courses.activity_completion_progress')
+  const progressValue = t('courses.activities_completed_of', {
+    completed: progress.completed,
+    total: progress.total,
+  })
 
   const dark = props.dark
   const circle = `lh-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors ${
@@ -80,10 +86,19 @@ export default function MobileActivityBar(props: MobileActivityBarProps) {
         style={{ zIndex: 'var(--z-nav)', paddingBottom: 'var(--lh-safe-bottom)' }}
       >
         {/* Course progress, edge to edge along the top of the bar. */}
-        <div className={`absolute inset-x-0 top-0 h-[2px] ${dark ? 'bg-white/10' : 'bg-black/[0.04]'}`}>
+        <div
+          role="progressbar"
+          aria-label={progressLabel}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={progress.percent}
+          aria-valuetext={progressValue}
+          className={`absolute inset-x-0 top-0 h-[2px] ${dark ? 'bg-white/10' : 'bg-black/[0.04]'}`}
+        >
           <div
+            aria-hidden="true"
             className="h-full bg-teal-500 transition-[width] duration-500 ease-out"
-            style={{ width: `${progress}%` }}
+            style={{ width: `${progress.percent}%` }}
           />
         </div>
         <div className="flex items-center gap-2 px-3" style={{ height: 'var(--lh-activitybar-h)' }}>
@@ -133,6 +148,8 @@ export default function MobileActivityBar(props: MobileActivityBarProps) {
         completedIds={completedIds}
         hrefFor={hrefFor}
         progress={progress}
+        progressLabel={progressLabel}
+        progressValue={progressValue}
       />
     </>
   )
@@ -146,6 +163,8 @@ function CourseOutlineSheet({
   completedIds,
   hrefFor,
   progress,
+  progressLabel,
+  progressValue,
 }: {
   open: boolean
   onOpenChange: (_open: boolean) => void
@@ -153,7 +172,9 @@ function CourseOutlineSheet({
   currentId: string
   completedIds: Set<number>
   hrefFor: (_a: any) => string
-  progress: number
+  progress: CourseActivityProgress
+  progressLabel: string
+  progressValue: string
 }) {
   const { t } = useTranslation()
   const currentRef = useRef<HTMLAnchorElement | null>(null)
@@ -171,10 +192,18 @@ function CourseOutlineSheet({
         <div className="shrink-0 px-5 pt-7 pb-3 border-b border-black/[0.05]">
           <DialogTitle className="text-lg font-bold text-neutral-900 pe-8 line-clamp-2">{course?.name}</DialogTitle>
           <div className="mt-2 flex items-center gap-3">
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-100">
-              <div className="h-full rounded-full bg-teal-500" style={{ width: `${progress}%` }} />
+            <div
+              role="progressbar"
+              aria-label={progressLabel}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={progress.percent}
+              aria-valuetext={progressValue}
+              className="h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-100"
+            >
+              <div aria-hidden="true" className="h-full rounded-full bg-teal-500" style={{ width: `${progress.percent}%` }} />
             </div>
-            <span className="text-xs font-semibold tabular-nums text-neutral-500">{Math.round(progress)}%</span>
+            <span aria-hidden="true" className="text-xs font-semibold tabular-nums text-neutral-500">{progress.percent}%</span>
           </div>
         </div>
         <div className="flex-1 overflow-y-auto overscroll-contain pb-4">

@@ -583,6 +583,8 @@
     "ready_to_begin": "مستعد للبدء؟",
     "start_learning_journey": "ابدأ رحلة تعلمك مع {{count}} أنشطة مثيرة",
     "course_progress": "تقدم الدورة",
+    "activity_completion_progress": "إنجاز أنشطة الدورة",
+    "activities_completed_of": "تم إكمال {{completed}} من أصل {{total}} نشاطًا",
     "progress": "التقدم",
     "completed_of": "اكتمل {{completed}} من {{total}}",
     "quit_all_courses": "الخروج من كل الدورات",
