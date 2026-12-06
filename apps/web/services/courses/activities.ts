@@ -215,6 +215,11 @@ export async function getActivityWithAuthHeader(
     `${getAPIUrl()}activities/activity_${activity_uuid}`,
     RequestBodyWithAuthHeader('GET', null, next, access_token || undefined)
   )
+  if (!result.ok) {
+    throw Object.assign(new Error(`Activity request failed with status ${result.status}`), {
+      status: result.status,
+    })
+  }
   const res = await result.json()
   return res
 }

@@ -1,6 +1,6 @@
 # Studytomy Portal UI/UX implementation log
 
-**Status:** Active, incremental work. Organization entry, mobile organization navigation, learner trail states, and course catalogue recovery have completed their implementation slices; portal-wide UI/UX work remains in progress.
+**Status:** Active, incremental work. Organization entry, mobile organization navigation, learner trail states, course catalogue recovery, and course outline completion have completed their implementation slices; portal-wide UI/UX work remains in progress.
 
 ## Baseline
 
@@ -53,11 +53,17 @@ The home course catalogue and `/courses` now distinguish a failed first request 
 
 Local verification: focused catalogue state and accessibility tests **5 passed**; full web suite **906 passed, 0 failed**; E2E TypeScript check passed; targeted ESLint reported **0 errors** and 3 hook warnings in existing catalog effects. The Next.js production build passed TypeScript and generated all 41 static pages. JavaScript route budgets passed: organization home is 1,056.36 KiB gzip and `/courses` is 1,132.61 KiB gzip; these are current sizes, not before-and-after performance claims. PR CI passed the authenticated browser recovery journey with a synthetic learner and isolated API fixture. A valid local authenticated API fixture was unavailable, so no local screenshot or runtime improvement is claimed.
 
-## In progress slice: course outline completion accuracy and accessibility
+## Completed slice: course outline completion accuracy and accessibility
 
 The mobile reader now calculates its completion indicator from activities still present in the current course outline, so stale completion records cannot inflate the visible percentage. Both progress bars expose a localized accessible name, percentage, and completed/total value in English and Arabic. Course order, completion persistence, learner authorization, and mastery evidence are unchanged.
 
-Local verification: focused navigation and progress accessibility tests **8 passed, 0 failed**; full web suite **910 passed, 0 failed**, 19,330 expectations; ESLint passed on changed source and tests; the Next.js production build passed TypeScript and generated all 41 static pages; configured JavaScript route budgets passed. The course activity page bundle is 1,098.27 KiB gzip at this revision; this is a current-size check, not a before-and-after performance claim. Browser CI is pending with the PR.
+Local verification: focused navigation and progress accessibility tests **8 passed, 0 failed**; full web suite **910 passed, 0 failed**, 19,330 expectations; ESLint passed on changed source and tests; the Next.js production build passed TypeScript and generated all 41 static pages; configured JavaScript route budgets passed. The course activity page bundle was 1,098.27 KiB gzip at that revision; this is a current-size check, not a before-and-after performance claim. Browser acceptance passed in CI, and PR #57 was merged to `main` on 6 December 2026.
+
+## In progress slice: lesson activity load recovery
+
+The learner activity route now distinguishes an initial request failure, a successful response without a usable activity, and a failed background refresh. First-load failures offer Retry and Back to course; background failures retain the already loaded lesson and announce that state. HTTP error responses from the activity service now reject into React Query's error state instead of being treated as activity JSON. Error details remain hidden from learners, and the existing authorization and course access checks are unchanged. English and Arabic copy and keyboard-sized actions are included.
+
+Local verification: focused recovery tests **9 passed, 0 failed**, 31 expectations; full web suite **919 passed, 0 failed**, 19,373 expectations; E2E TypeScript check passed; ESLint reported **0 errors** and 18 existing warnings in the activity page; the Next.js production build passed TypeScript and generated all 41 static pages; configured JavaScript route budgets passed. The course activity page bundle is 1,099.05 KiB gzip at this revision, a current-size check only. The isolated browser test now injects two temporary 503 responses, verifies the recovery UI, retries, and continues the existing lesson journey; browser CI is pending. A local authenticated API is unavailable, so this route journey was not exercised in a local browser.
 
 ### Screenshot evidence
 
