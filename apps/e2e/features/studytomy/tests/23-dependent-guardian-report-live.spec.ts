@@ -2,9 +2,10 @@ import { randomUUID } from 'node:crypto'
 import { lstatSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { Browser, BrowserContext, Page } from '@playwright/test'
+import type { Browser, BrowserContext, Page, Request, Response } from '@playwright/test'
 import { test, expect } from '../../../core/fixtures'
 import { blockNonLoopbackRequests } from '../../../core/browser-egress-guard'
+import { isLoopbackUrl } from '../../../core/studytomyIdentity'
 import { API_URL, BASE_URL } from '../../../core/instance'
 
 const roles = ['learner', 'reporter', 'teacher', 'reviewer', 'guardian', 'pending'] as const
@@ -85,6 +86,35 @@ function workspace(data: Fixture) {
   return `/orgs/${data.orgSlug}/dash/courses/course/${data.courseUuid.replace(/^course_/, '')}/adaptive`
 }
 
+function matchesLoopbackApiUrl(actualUrl: string, expectedUrl: string, query: 'exact' | 'present' = 'exact') {
+  const actual = new URL(actualUrl)
+  const expected = new URL(expectedUrl)
+  return actual.protocol === 'http:' && expected.protocol === 'http:'
+    && isLoopbackUrl(actualUrl) && isLoopbackUrl(expectedUrl)
+    && actual.port === expected.port && actual.pathname === expected.pathname
+    && (query === 'present' ? actual.search.length > 0 : actual.search === expected.search)
+}
+
+function matchesApiResponse(
+  response: Response,
+  expectedUrl: string,
+  method?: string,
+  query: 'exact' | 'present' = 'exact',
+) {
+  return matchesLoopbackApiUrl(response.url(), expectedUrl, query)
+    && (!method || response.request().method() === method)
+}
+
+function matchesApiRequest(
+  request: Request,
+  expectedUrl: string,
+  method?: string,
+  query: 'exact' | 'present' = 'exact',
+) {
+  return matchesLoopbackApiUrl(request.url(), expectedUrl, query)
+    && (!method || request.method() === method)
+}
+
 async function dismissWelcome(page: Page) {
   const heading = page.getByRole('heading', { name: 'Adaptive learning', exact: true })
   const welcome = page.getByRole('dialog').filter({
@@ -122,10 +152,13 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
     await guardianPage.goto('/account/privacy')
     const consent = guardianPage.getByRole('region', { name: 'Guardian Consent for Dependent Learners' })
     await expect(consent.getByLabel('Authorized dependent learner')).toHaveValue(data.learnerUuid)
+    const learningTermsNotice = consent.locator('article').filter({
+      has: guardianPage.getByRole('heading', { name: 'Learning terms', exact: true }),
+    })
+    await expect(learningTermsNotice).toHaveCount(1)
     const consentSaved = guardianPage.waitForResponse(response =>
-      response.url() === `${family}/dependents/${data.learnerUuid}/consent-events`
-      && response.request().method() === 'POST')
-    await consent.getByRole('button', { name: 'Accept notice' }).click()
+      matchesApiResponse(response, `${family}/dependents/${data.learnerUuid}/consent-events`, 'POST'))
+    await learningTermsNotice.getByRole('button', { name: 'Accept notice', exact: true }).click()
     expect((await consentSaved).status()).toBe(201)
     await expect(consent.getByText('Your choice was recorded.')).toBeVisible()
 
@@ -144,7 +177,7 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
       await expect(startButton).toBeEnabled()
       const [response] = await Promise.all([
         learnerPage.waitForResponse(
-          response => response.url() === `${adaptive}/me/diagnostic-attempts` && response.request().method() === 'POST',
+          response => matchesApiResponse(response, `${adaptive}/me/diagnostic-attempts`, 'POST'),
           { timeout: 45_000 },
         ),
         startButton.click(),
@@ -212,7 +245,7 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
     const reporter = await open('reporter')
     const reporterPage = await reporter.newPage()
     const configResponse = reporterPage.waitForResponse(response =>
-      response.url() === `${adaptive}/courses/${data.courseUuid}/configuration`)
+      matchesApiResponse(response, `${adaptive}/courses/${data.courseUuid}/configuration`, 'GET'))
     await reporterPage.goto(workspace(data))
     const config = await configResponse
     expect(config.status()).toBe(200)
@@ -232,7 +265,8 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
     })
     expect([403, 404]).toContain(deniedPicker.status())
     expect(deniedPicker.headers()['cache-control']).toBe('private, no-store')
-    const pickerResponse = reporterPage.waitForResponse(response => response.url().startsWith(learnerOptionsPath + '?'))
+    const pickerResponse = reporterPage.waitForResponse(response =>
+      matchesApiResponse(response, learnerOptionsPath, 'GET', 'present'))
     await panel.getByRole('button', { name: 'Find assigned learners' }).click()
     const picks = await pickerResponse
     expect(picks.status()).toBe(200)
@@ -281,7 +315,7 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
     await expect(panel.getByRole('heading', { name: /Version 2/ })).toBeVisible()
     await panel.getByRole('button', { name: 'Approve reviewed version' }).click()
     const recipients = reporterPage.waitForResponse(response =>
-      response.url().startsWith(`${adaptive}/staff/reports/${report.uuid}/recipients?`))
+      matchesApiResponse(response, `${adaptive}/staff/reports/${report.uuid}/recipients`, 'GET', 'present'))
     await panel.getByRole('button', { name: 'Find authorized recipients' }).click()
     const recipientList = await recipients
     expect(recipientList.status()).toBe(200)
@@ -309,7 +343,7 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
     expect(unpublishedGuardianPaths.headers()['cache-control']).toBe('private, no-store')
     expect(await unpublishedGuardianPaths.json()).toEqual({ items: [], next_offset: null })
     const published = reporterPage.waitForResponse(response =>
-      response.url() === `${adaptive}/staff/reports/${report.uuid}/publish` && response.request().method() === 'POST')
+      matchesApiResponse(response, `${adaptive}/staff/reports/${report.uuid}/publish`, 'POST'))
     await panel.getByRole('button', { name: 'Publish to selected recipients (1)' }).click()
     const release = await published
     expect(release.status()).toBe(200)
@@ -384,9 +418,8 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
     await learnerPage.getByRole('button', { name: 'Back to lessons' }).click()
     const actionButton = appliedStep.getByRole('button', { name: 'Mark action done' })
     await expect(actionButton).toBeEnabled()
-    const dispatched = learnerPage.waitForRequest(request => request.url() === actionPath && request.method() === 'POST')
-    const acknowledged = learnerPage.waitForResponse(response => response.url() === actionPath
-      && response.request().method() === 'POST', { timeout: 30_000 })
+    const dispatched = learnerPage.waitForRequest(request => matchesApiRequest(request, actionPath, 'POST'))
+    const acknowledged = learnerPage.waitForResponse(response => matchesApiResponse(response, actionPath, 'POST'), { timeout: 30_000 })
     await actionButton.click()
     await dispatched
     const parallelSave = learner.request.post(actionPath, { headers: learnerHeaders, data: actionCommand, maxRedirects: 0 })
@@ -410,7 +443,8 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
     await panel.getByLabel('Report reference').fill(report.uuid)
     await panel.getByRole('button', { name: 'Open report' }).click()
     await expect(panel.getByText('Learner marked done', { exact: true })).toBeVisible()
-    const refreshed = reporterPage.waitForResponse(response => response.url() === `${adaptive}/staff/reports/${report.uuid}`)
+    const refreshed = reporterPage.waitForResponse(response =>
+      matchesApiResponse(response, `${adaptive}/staff/reports/${report.uuid}`, 'GET'))
     await panel.getByRole('button', { name: 'Refresh action progress' }).click()
     const followUp = await refreshed
     expect(followUp.status()).toBe(200)
@@ -473,7 +507,7 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
     await panel.getByRole('button', { name: 'Preview recipient' }).click()
     await expect(recipientView).toBeVisible()
     const replacementPublished = reporterPage.waitForResponse(response =>
-      response.url() === `${adaptive}/staff/reports/${report.uuid}/publish` && response.request().method() === 'POST')
+      matchesApiResponse(response, `${adaptive}/staff/reports/${report.uuid}/publish`, 'POST'))
     await panel.getByRole('button', { name: 'Publish to selected recipients (1)' }).click()
     const replacement = await replacementPublished
     expect(replacement.status()).toBe(200)
@@ -490,7 +524,7 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
     await expect(guardianPage.getByText(`This report replaces version ${receipt.version}.`)).toBeVisible()
     await expect(guardianPage.getByText('Your review request was received.')).toHaveCount(0)
     await guardianPage.getByLabel('Reason for review').selectOption('evidence_error')
-    const newReview = guardianPage.waitForResponse(response => response.url() === reviewUrl && response.request().method() === 'POST')
+    const newReview = guardianPage.waitForResponse(response => matchesApiResponse(response, reviewUrl, 'POST'))
     await guardianPage.getByRole('button', { name: 'Send review request' }).click()
     const newReviewReceipt = await newReview
     expect(newReviewReceipt.status()).toBe(200)
@@ -639,7 +673,7 @@ test('repairs a stale curriculum mapping with one current editor after the save'
     await form.getByRole('combobox', { name: /^Course activity\b/ }).selectOption(activity.activity_uuid)
     await form.getByRole('combobox', { name: /^Use\b/ }).selectOption('teach')
     const updated = editorPage.waitForResponse(response =>
-      response.url() === `${root}${mappingPath}` && response.request().method() === 'PUT')
+      matchesApiResponse(response, `${root}${mappingPath}`, 'PUT'))
     await form.getByRole('button', { name: 'Save mapping' }).click()
     expect((await updated).status()).toBe(200)
     await expect(editorPage.getByRole('status').filter({ hasText: 'Curriculum draft saved.' })).toBeAttached()
@@ -677,7 +711,7 @@ test('adult submits and withdraws a guardian request without receiving report au
     await workspace.getByRole('checkbox', { name: 'Read shared progress-report summaries' }).check()
     await workspace.getByRole('button', { name: 'Review guardian request' }).click()
     await expect(workspace.getByRole('heading', { name: 'Confirm guardian request' })).toBeVisible()
-    const submitted = page.waitForResponse(response => response.url() === endpoint && response.request().method() === 'POST',
+    const submitted = page.waitForResponse(response => matchesApiResponse(response, endpoint, 'POST'),
       { timeout: 15_000 })
     await workspace.getByRole('button', { name: 'Submit guardian request' }).click()
     const saved = await submitted
@@ -708,8 +742,7 @@ test('adult submits and withdraws a guardian request without receiving report au
     const withdrawalEvidence = workspace.getByLabel('Withdrawal evidence or case reference')
     await withdrawalEvidence.fill(evidence)
     const withdrawn = page.waitForResponse(response =>
-      response.url() === `${endpoint}/${receipt.relationship_uuid}/withdrawals`
-      && response.request().method() === 'POST', { timeout: 15_000 })
+      matchesApiResponse(response, `${endpoint}/${receipt.relationship_uuid}/withdrawals`, 'POST'), { timeout: 15_000 })
     await workspace.getByRole('button', { name: 'Confirm withdrawal' }).click()
     const closed = await withdrawn
     expect(closed.status()).toBe(200)
