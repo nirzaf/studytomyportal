@@ -25,6 +25,7 @@ Read only the documents needed for the task. Source, mounted routes and tests ar
 | Operations or incident response | [Operations record](OPERATIONS.md) | Configured schedulers, workers, retention jobs and their enablement flags |
 | Upstream security or feature review | [LearnHouse monitoring runbook](UPSTREAM-MONITORING.md) | Stable upstream source at the named commit and this fork's equivalent path. The [PR #1192 review](UPSTREAM-PR-1192-SECURITY-REVIEW.md) is a dated example. |
 | Learner login design | [Credential ADR](ADR-LEARNER-CREDENTIALS.md) | Existing identity/auth contracts and explicit decisions |
+| UI/UX implementation progress | [UI/UX implementation log](UI-UX-IMPLEMENTATION.md) | `DESIGN.md`, current route evidence and component tests |
 | SDK or embedded renderer | `packages/sdk/README.md`, `packages/react/README.md`, `packages/vue/README.md` | Local manifests/generated contracts; published upstream packages are not unpublished fork code. Build each package before running its tests |
 | Native CLI or E2E | [CLI guide](../../apps/cli/README.md), [E2E guide](../../apps/e2e/README.md) | Verify whether tests use the current local build or a published upstream image |
 

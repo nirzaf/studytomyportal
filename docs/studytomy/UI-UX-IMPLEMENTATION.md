@@ -1,0 +1,59 @@
+# Studytomy Portal UI/UX implementation log
+
+**Status:** Active, incremental work. The organization-entry recovery flow is complete for this slice; the portal-wide UI/UX goal remains in progress.
+
+## Baseline
+
+Implementation started from `1c7a01c313b30d408b34e41d6b8653cdec321142` on `codex/design-system-and-learning-journeys`. The repository already had a source-derived design system in `DESIGN.md`, referenced by `AGENTS.md`; this work extends its patterns rather than adding another UI framework.
+
+Before the code change, the frontend production build generated 41 static pages, the web suite passed 894 tests, lint reported 0 errors and 976 existing warnings, and all configured JavaScript route budgets passed. Responsive baseline checks covered 320, 390, 768, 1024 and 1440 CSS pixels; retained baseline screenshots are available at 320, 390 and 1440. The first development-server LCP attempt was invalid: Next.js blocked its cross-origin HMR connection, the page did not hydrate, and the local API was unavailable. Those timings are not performance evidence.
+
+## Completed slice: organization-entry recovery
+
+The organization-entry page now identifies **Studytomy Portal**, provides a persistent visible label and format guidance, keeps the tenant suffix separate from the editable slug, and uses shared semantic color and button tokens. The input trims whitespace and normalizes case but reports invalid characters instead of silently deleting them. Invalid values receive an inline error and focus; the existing tenant URL construction and safe redirect check remain intact. The brand mark loads eagerly because it is above the fold.
+
+English and Arabic both include the validation message. The error page uses a section rather than nesting a second `main` element inside the existing login layout. The design pattern is recorded in `DESIGN.md`.
+
+## Verification
+
+| Check | Result |
+|---|---|
+| Focused organization tests | 3 passed; covers label, instructions, slug normalization and markup semantics. |
+| Full web suite | **896 passed, 0 failed**, 19,263 assertions across 123 files. The first run exposed the missing Arabic key; the translation was added before this passing run. |
+| ESLint on changed component and test | Passed. |
+| Full frontend lint | **0 errors, 976 warnings**, the same warning count as the baseline. |
+| Next.js production build | Passed with `NODE_OPTIONS=--max-old-space-size=6144`; TypeScript completed and all 41 static pages were generated. The default 2 GB heap run failed during TypeScript checking, so it was retried with the larger heap. |
+| JavaScript route budgets | Passed. Login route: 589.71 KiB gzip at baseline, 590.89 KiB after (+1.18 KiB). Other listed routes remained within their configured budgets. This is a bundle-size check, not evidence of faster runtime performance. |
+| Production browser acceptance | Playwright against Next standalone output at 320, 390, 768, 1024 and 1440 px: HTTP 200, no horizontal overflow, no input/suffix overlap, 48 px submit target, invalid slugs show the inline error, and no browser page errors. The route was the local organization-recovery state; no backend, account or real tenant was available. |
+| Accessibility spot checks | Visible label and described-by relationship present; keyboard focus ring visible; computed enabled-button foreground/background contrast was 13.58:1. This is a focused check, not a portal-wide WCAG audit. |
+| Performance | No valid before/after LCP comparison is available. The active Chrome DevTools MCP process still starts headed and cannot connect without an X server; Playwright's LCP entries were inconsistent in headless mode. No LCP improvement is claimed. |
+| Database, API and policy | No database, API contract, permission, curriculum, assessment, or learner record changed. |
+
+The first visual baseline was taken from the development server; the final screenshots use the production standalone server. They show the layout change but are not a controlled performance comparison.
+
+### Screenshot evidence
+
+| Width | Before | After |
+|---:|---|---|
+| 320 px | ![Before, 320 px](ui-evidence/2026-12-06/before-320.png) | ![After, 320 px](ui-evidence/2026-12-06/after-320.png) |
+| 390 px | ![Before, 390 px](ui-evidence/2026-12-06/before-390.png) | ![After, 390 px](ui-evidence/2026-12-06/after-390.png) |
+| 1440 px | ![Before, 1440 px](ui-evidence/2026-12-06/before-1440.png) | ![After, 1440 px](ui-evidence/2026-12-06/after-1440.png) |
+
+Additional after screenshots are available at 768 and 1024 px in [the evidence directory](ui-evidence/2026-12-06/).
+
+## Remaining UI/UX work
+
+Continue in the requested dependency order, inspecting current routes and shared components before changing each area:
+
+1. Shared application shell, navigation, responsive behavior and common components.
+2. Student dashboard, course discovery and learning paths.
+3. Course, chapter, lesson and video navigation.
+4. AI-assisted learning, practice, adaptive assessment and progress evidence.
+5. Teacher authoring, curriculum review, assessment marking and intervention workspaces.
+6. Guardian, administration and settings workflows.
+
+Virtual-lab interfaces remain subject to the existing scientific validation and educator approval gates. Do not add fabricated dashboard data, publish curriculum drafts, or weaken authentication, tenant isolation, safeguarding, consent or assessment controls. Measure LCP, INP and CLS only with the correct standalone production server and a functioning local API; compare the same route, fixture, browser, viewport, cache and network conditions before and after changes.
+
+## Rollback
+
+The organization-entry slice has no migration or runtime configuration change. Revert its implementation commit to restore the prior component, translations, tests, design note and screenshots. Keep the separately requested design-skill installations intact.

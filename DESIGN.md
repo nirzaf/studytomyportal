@@ -108,6 +108,7 @@ Write the brand as **Studytomy** and the product as **Studytomy Portal**. Use sh
 - **Navigation:** Keep desktop and mobile navigation destinations consistent. Provide a clear selected state and accessible names for icon-only controls.
 - **Buttons:** Use the shared button variants and preserve visible keyboard focus, disabled, loading, and error states. Compact desktop controls may stay dense; controls intended for touch should provide at least a 44 by 44 CSS-pixel target.
 - **Inputs:** Place a visible label before each field. Use helper text for format guidance and associate it with the input. Never rely on placeholder text as the field's only name.
+- **Organization recovery:** Keep the Studytomy Portal identity visible, label the organization field, show the tenant domain beside the slug, and explain invalid slugs next to the field. Keep redirects constrained to the validated tenant pattern and preserve the existing safe redirect check.
 - **Learning lists and empty states:** Use one page-level heading, then section headings. Explain why content is unavailable and offer the next safe action without implying an empty course catalogue when visibility depends on sign-in.
 - **Dialogs:** Follow the existing responsive dialog behavior, including bottom sheets and safe-area padding on phones. Keep keyboard focus managed by the dialog primitive.
 
