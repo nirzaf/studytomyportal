@@ -1414,3 +1414,20 @@ The local toolchain stayed outside the repository and created no package or lock
 One early PG attempt used the previously reused test database and hit four stale role-sequence collisions; no reset was performed. A raw `alembic upgrade head` against an empty database failed because this repository's supported empty bootstrap is `ensure_schema`, as CI specifies. A subsequent clean run exposed the catalog helper's synchronous URL contract. Those diagnostic attempts are not counted; the successful fresh-database run above passed in full. Separate scratch `_test` databases remain local and contain only disposable test data; none was dropped or overwritten.
 
 **ST-10 remains PARTIAL.** This closes real Redis lease and media rendering acceptance, but not the authenticated template request/attachment route, independent educator review/publication, authorized learner playback and revocation, or paired database/private-asset restore. Those checks still require fresh approved synthetic multi-role fixtures and the supported private-storage/browser runtime. The template gate stayed enabled only in the temporary acceptance process; the project runtime configuration remains default-off.
+
+## Final web and E2E harness checks (6 December 2026)
+
+The final frontend and harness checks ran from source `fc5108ac58350a2c6b2c551618a6821848944f29`, source-tree SHA-256 `0caf4199c571d4ab0fe1b6d7a6fb8f0e7976c3cfdd00fb6587f075dad3191cdd`, with Alembic head `e91a6f4c2b7d`. The worktree remained clean. This revision contains no web runtime changes after the previously recorded six-spec browser run; these checks validate the present committed tree, while the guardian browser journey below remains unrun.
+
+| Check | Result |
+|---|---|
+| Web unit suite | **919 passed, 0 failed** across 129 files; 19,373 assertions. |
+| Web lint | Exit 0; **0 errors and 976 warnings** (existing repository warnings). |
+| Production web build | `NODE_OPTIONS=--max-old-space-size=6144 bun run build` passed compilation, TypeScript and all **41** static pages. |
+| JavaScript route budgets | `bun run check:js-budget` passed for all ten tracked routes. |
+| E2E typecheck and guards | Typecheck passed; database guard **3/3**, browser-egress guard **1/1**, build-identity guard **4/4** with **19 assertions**. |
+| Diff/worktree hygiene | `git diff --check origin/main...HEAD` passed; no generated file changes remained. |
+
+The guardian journey was not attempted against a running application. The runbook requires a fresh owner-only fixture with six authenticated roles and a reviewed course/release, diagnostic, synthetic authority decisions, accepted and pending relationships, and browser states. The existing `apps/api/src/tests/studytomy/provision_live_e2e.py` helper provisions only source-author/reviewer accounts and an unverified synthetic curriculum; it does not provision the guardian scenario. Docker Engine access was denied at `/var/run/docker.sock`, so the documented supported disposable stack could not be booted. No guardian fixtures, approvals, browser states, notification attempts or application-data writes were created. This leaves ST-09 blocked on the exact synthetic fixture and source-matched runtime; it is not a product failure and not a browser pass.
+
+No database, curriculum, vector, dependency, live provider, notification or production state changed during these checks.
