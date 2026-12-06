@@ -346,8 +346,9 @@ jobs:
         image: pgvector/pgvector:0.8.7-pg19-trixie
         env:
           POSTGRES_USER: studytomy_e2e
-          POSTGRES_PASSWORD: studytomy_e2e_ci
           POSTGRES_DB: studytomy_e2e_test
+          # This database is empty, job-scoped and discarded with the hosted runner.
+          POSTGRES_HOST_AUTH_METHOD: trust
         ports:
           - 5432:5432
         options: >-
@@ -366,8 +367,8 @@ jobs:
           --health-retries 20
     env:
       PYTHON_DOTENV_DISABLED: "true"
-      LEARNHOUSE_SQL_CONNECTION_STRING: postgresql+asyncpg://studytomy_e2e:studytomy_e2e_ci@127.0.0.1:5432/studytomy_e2e_test
-      STUDYTOMY_TEST_DATABASE_URL: postgresql+asyncpg://studytomy_e2e:studytomy_e2e_ci@127.0.0.1:5432/studytomy_e2e_test
+      LEARNHOUSE_SQL_CONNECTION_STRING: postgresql+asyncpg://studytomy_e2e@127.0.0.1:5432/studytomy_e2e_test
+      STUDYTOMY_TEST_DATABASE_URL: postgresql+asyncpg://studytomy_e2e@127.0.0.1:5432/studytomy_e2e_test
       LEARNHOUSE_REDIS_CONNECTION_STRING: redis://127.0.0.1:6379/0
       LEARNHOUSE_DOMAIN: localhost:3000
       LEARNHOUSE_FRONTEND_DOMAIN: http://localhost:3000
