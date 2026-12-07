@@ -1580,3 +1580,61 @@ The existing Family web regression passed **5 tests / 78 assertions** with `bun 
 A separate synthetic virtual-lab browser run passed **1 case in 1.3 minutes** with `17-managed-virtual-lab-live.spec.ts`, on `b3be7e6ef3789c2be56b89525b8a8c8fe2151628`, database `studytomy_demo_vlab10_20261207_test`, PostgreSQL 19.0, pgvector 0.8.7 and Redis 8.4.9. It covered lab rendering/interaction, assessment answer privacy, report upload, teacher grading, completion/certificate, mobile review and consent withdrawal. This result is not Triangle Area media acceptance and does not close ST-10's authenticated render/attachment/publication/playback/revocation/restore requirements.
 
 **Current disposition:** ST-09 is **PARTIAL**: the signed guardian study/report workflow and account-state component protections pass, while the signed email-enabled enqueue/revocation/dispatch flow remains open. ST-10 remains **PARTIAL**: Triangle Area media renders and Redis lease behavior pass as recorded above, and the separate virtual-lab flow passes, while the Triangle Area learner media journey remains unverified. ST-14 remains **PARTIAL**; a full immutable-revision regression and Docker CLI backup/restore acceptance are still outstanding. No real learner, real curriculum, provider, mail, production policy or notification was involved.
+
+## Isolated synthetic RAG and retrieval acceptance (6 December 2026)
+
+This follow-up ran on source `6199e72a069ed7d31295814fe28d17dee8b6fe25` (tree `8d3fb99fd2fdbe1278d71b749660d9d0e7c7e5c0`); application runtime code is unchanged from the browser-tested `b3be7e6ef3789c2be56b89525b8a8c8fe2151628`. The isolated database `studytomy_rag_repro_20261207_test` was created on loopback PostgreSQL 19.0 with pgvector 0.8.7, bootstrapped using the supported `cli.py migrate` path, and verified at Alembic head `e91a6f4c2b7d`. Tests used generated synthetic records only and made no embedding-provider requests.
+
+RAG pipeline, query deduplication and chunking unit tests passed **70**:
+
+```sh
+TESTING=true PYTHON_DOTENV_DISABLED=true LEARNHOUSE_DISABLE_EE=1 \
+  LEARNHOUSE_DEMO_ENABLED=0 LEARNHOUSE_REDIS_CONNECTION_STRING=redis://127.0.0.1:1/0 \
+  uv run --no-sync pytest -q \
+  src/tests/services/test_rag_pipeline.py \
+  src/tests/services/test_rag_query_service.py \
+  src/tests/services/test_text_chunking.py \
+  -m 'not studytomy_postgres' --tb=short
+# 70 passed in 48.55s
+```
+
+The source-version, media-revision, stale-job, vector-provenance, retrieval-access and syllabus lifecycle selection passed **25 PostgreSQL tests** on the fresh database, with no skips. It included the existing 32-query synthetic retrieval benchmark:
+
+```sh
+STUDYTOMY_TEST_DATABASE_URL=postgresql://studytomy_e2e@127.0.0.1:59617/studytomy_rag_repro_20261207_test \
+  TESTING=true PYTHON_DOTENV_DISABLED=true LEARNHOUSE_DISABLE_EE=1 \
+  LEARNHOUSE_DEMO_ENABLED=0 LEARNHOUSE_REDIS_CONNECTION_STRING=redis://127.0.0.1:1/0 \
+  uv run --no-sync pytest -s -q \
+  src/tests/studytomy/test_grounded_retrieval_postgres.py \
+  src/tests/studytomy/test_syllabus_library_postgres.py \
+  -m studytomy_postgres --tb=short
+# 25 passed in 49.89s
+```
+
+The benchmark contains 32 synthetic questions, 32 authorized chunks and 256 deliberately closer unauthorized controls. Metrics below are fixture-specific; “underfilled” means fewer than five results were returned. All measured modes returned **zero unauthorized rows**.
+
+| Retrieval mode | Recall@5 | Underfilled queries / 32 | Median / p95 query time (ms) |
+|---|---:|---:|---:|
+| Exact vector | 0.8281 | 0 | 0.720 / 1.074 |
+| Filtered HNSW | 0.6719 | 30 | 0.460 / 0.570 |
+| Iterative HNSW | 0.7969 | 0 | 0.606 / 0.819 |
+| Full text | 0.8125 | 32 | 1.093 / 2.649 |
+| Hybrid RRF | 1.0000 | 0 | 1.952 / 3.160 |
+
+A separate native PostgreSQL HNSW stress test used four synthetic topics with nearby cross-tenant, unreadable and incompatible-space vectors. `hnsw.iterative_scan=off` measured Recall@5 **0.00**, median execution **0.869 ms**, and **148** median local hit blocks; `strict_order` measured Recall@5 **1.00**, median execution **11.545 ms**, and **1,977** median local hit blocks. The 32-query benchmark and native stress test have different data and measure different ranking paths. These results remain benchmark-only: no iterative setting, hybrid fusion, index, chunking or threshold was enabled in runtime. The better synthetic recall comes with materially higher database work and has no independent curriculum labels.
+
+The native stress test command was:
+
+```sh
+STUDYTOMY_TEST_DATABASE_URL=postgresql://studytomy_e2e@127.0.0.1:59617/studytomy_demo_guardian_e2e_20261207_test \
+  TESTING=true PYTHON_DOTENV_DISABLED=true LEARNHOUSE_DISABLE_EE=1 \
+  LEARNHOUSE_DEMO_ENABLED=0 LEARNHOUSE_REDIS_CONNECTION_STRING=redis://127.0.0.1:1/0 \
+  uv run --no-sync pytest -s -q \
+  src/tests/studytomy/test_native_hnsw_benchmark_postgres.py \
+  -m studytomy_postgres --tb=short
+# 1 passed; medians above
+```
+
+The first combined run used the guardian `_test` database while other local acceptance processes were connected. It reported **24 passed, 1 failed**: `test_runtime_prefilter_enforces_security_co_readers_and_concurrency` returned zero readable rows after synthetic near-vector drafts were added above the 1,000-row exact-fallback bound. The failure showed underfill, not an unauthorized result. The exact test passed on the new isolated DB in **6.01s**, then the full retrieval/syllabus selection passed **25/25** on that DB. Concurrent connections were observed during the first run, but their causal role is unverified. Preserve the initial outcome in the record; do not attribute it to a product regression or erase it. Current retrieval defaults remain unchanged.
+
+**Current disposition:** ST-07 is **PARTIAL**. Synthetic embedding reuse/provenance, source/media revision fences, transaction release, stale work, authorization filtering and the documented synthetic benchmark pass on disposable PostgreSQL. The benchmark exposes synthetic filtered-retrieval underfill and an iterative-scan cost increase. Real syllabus relevance, citation correctness and held-out quality remain **BLOCKED** until independent educator labels, approved source rights and predeclared thresholds are supplied.
