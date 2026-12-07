@@ -22,6 +22,7 @@ from src.db.studytomy.operations import (
     StudyIdempotencyRecord,
     StudyOutboxPurpose,
     StudyOutboxRecord,
+    StudyOutboxTemplate,
 )
 from src.db.studytomy.privacy import StudyConsentEvent
 from src.services.studytomy import (
@@ -485,6 +486,41 @@ async def test_outbox_skip_locked_claim_does_not_double_lease_a_row(postgres_tes
     assert record.status == "leased"
     assert record.lease_owner == f"worker-a-{rows.token[:12]}"
     assert record.attempt_count == 1
+
+
+@pytest.mark.studytomy_postgres
+async def test_guardian_welcome_outbox_replays_same_report_version(postgres_test_rows):
+    rows = postgres_test_rows
+    async with rows.session_factory() as session:
+        request = {
+            "org_id": rows.org_id,
+            "recipient_user_id": rows.user_id,
+            "purpose": StudyOutboxPurpose.PROGRESS_REPORT,
+            "template": StudyOutboxTemplate.GUARDIAN_WELCOME,
+            "resource_kind": "progress_report",
+            "resource_uuid": f"report_{rows.token}_guardian_welcome",
+            "resource_version": 4,
+            "authority_reference_uuid": f"relationship_{rows.token}",
+            "policy_refs": [1, 2, 3],
+            "created_by_user_id": rows.user_id,
+            "dedupe_key": f"guardian-welcome-{rows.token}",
+        }
+        first, first_replay = await enqueue_delivery(session, **request)
+        replay, is_replay = await enqueue_delivery(session, **request)
+        count = await session.scalar(
+            select(func.count())
+            .select_from(StudyOutboxRecord)
+            .where(
+                StudyOutboxRecord.org_id == rows.org_id,
+                StudyOutboxRecord.dedupe_hash == first.dedupe_hash,
+            )
+        )
+
+    assert first_replay is False
+    assert is_replay is True
+    assert replay.id == first.id
+    assert replay.request_hash == first.request_hash
+    assert count == 1
 
 
 @pytest.mark.studytomy_postgres
