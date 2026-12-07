@@ -82,12 +82,12 @@ class TestFeatureUsage:
     def test_invalidate_usage_cache_success_and_swallowed_error(self):
         redis_client = Mock()
         with patch("src.security.features_utils.usage._get_redis_client", return_value=redis_client):
-            usage._invalidate_usage_cache(9)
+            assert usage.invalidate_usage_cache(9) is True
 
         redis_client.delete.assert_called_once_with("org_usage:9")
 
         with patch("src.security.features_utils.usage._get_redis_client", side_effect=RuntimeError("boom")):
-            usage._invalidate_usage_cache(9)
+            assert usage.invalidate_usage_cache(9) is False
 
     @pytest.mark.asyncio
     async def test_log_usage_event_plan_based_and_non_plan_based(self, db, org, regular_user):
@@ -102,6 +102,52 @@ class TestFeatureUsage:
         before = (await db.execute(select(func.count()).select_from(UsageEvent))).scalar()
         await usage.log_usage_event(org.id, "api", "add", db)
         assert (await db.execute(select(func.count()).select_from(UsageEvent))).scalar() == before
+
+    @pytest.mark.asyncio
+    async def test_plan_usage_event_can_join_callers_transaction(self, db, org):
+        org_id = org.id
+        with patch("src.security.features_utils.usage._invalidate_usage_cache") as invalidate:
+            await usage.increase_feature_usage("courses", org_id, db, commit=False)
+
+        assert db.in_transaction()
+        event = (
+            await db.execute(
+                select(UsageEvent).where(
+                    UsageEvent.org_id == org_id,
+                    UsageEvent.feature == "courses",
+                )
+            )
+        ).scalar_one()
+        assert event.event_type == "add"
+        invalidate.assert_not_called()
+
+        await db.rollback()
+        remaining = (
+            await db.execute(
+                select(func.count()).select_from(UsageEvent).where(
+                    UsageEvent.org_id == org_id,
+                    UsageEvent.feature == "courses",
+                )
+            )
+        ).scalar_one()
+        assert remaining == 0
+
+    @pytest.mark.asyncio
+    async def test_course_limit_check_can_bypass_redis_configuration_cache(self, db, org):
+        await _make_org_config(
+            db,
+            org.id,
+            {"config_version": "2.0", "plan": "free"},
+        )
+
+        with patch("src.services.orgs.cache.get_cached_org_config") as get_cached, \
+             patch("src.services.orgs.cache.set_cached_org_config") as set_cached:
+            assert await usage.check_limits_with_usage(
+                "courses", org.id, db, use_cache=False
+            ) is True
+
+        get_cached.assert_not_called()
+        set_cached.assert_not_called()
 
     @pytest.mark.asyncio
     async def test_feature_enabled_and_access_paths(self, db, org):

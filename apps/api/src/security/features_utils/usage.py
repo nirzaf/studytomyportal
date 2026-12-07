@@ -174,13 +174,19 @@ async def _get_actual_usage(feature: str, org_id: int, db_session: AsyncSession)
 # Event-Based Usage Tracking (PostgreSQL)
 # ============================================================================
 
-def _invalidate_usage_cache(org_id: int) -> None:
+def _invalidate_usage_cache(org_id: int) -> bool:
     """Invalidate the usage cache for an organization."""
     try:
         r = _get_redis_client()
         r.delete(f"org_usage:{org_id}")
+        return True
     except Exception:
-        pass
+        return False
+
+
+def invalidate_usage_cache(org_id: int) -> bool:
+    """Invalidate cached usage after the database transaction commits."""
+    return _invalidate_usage_cache(org_id)
 
 
 async def log_usage_event(
@@ -231,11 +237,16 @@ async def log_usage_event(
 # Main Usage Check Functions
 # ============================================================================
 
-async def _get_org_config(org_id: int, db_session: AsyncSession) -> Optional[OrganizationConfig]:
+async def _get_org_config(
+    org_id: int,
+    db_session: AsyncSession,
+    *,
+    use_cache: bool = True,
+) -> Optional[OrganizationConfig]:
     """Return OrganizationConfig with a Redis read-aside cache."""
     from src.services.orgs.cache import get_cached_org_config, set_cached_org_config
 
-    raw = get_cached_org_config(org_id)
+    raw = get_cached_org_config(org_id) if use_cache else None
     if raw is not None:
         try:
             return OrganizationConfig(**raw)
@@ -245,7 +256,7 @@ async def _get_org_config(org_id: int, db_session: AsyncSession) -> Optional[Org
     stmt = select(OrganizationConfig).where(OrganizationConfig.org_id == org_id)
     org_config = (await db_session.execute(stmt)).scalar_one_or_none()
 
-    if org_config is not None:
+    if org_config is not None and use_cache:
         try:
             set_cached_org_config(org_id, org_config.model_dump(mode="json"))
         except Exception:
@@ -295,12 +306,14 @@ async def check_limits_with_usage(
     feature: FeatureSet,
     org_id: int,
     db_session: AsyncSession,
+    *,
+    use_cache: bool = True,
 ):
     """Check if usage is within limits for a feature.
     Uses resolve_feature() for unified 4-layer resolution."""
     from src.security.features_utils.resolve import resolve_feature
 
-    org_config = await _get_org_config(org_id, db_session)
+    org_config = await _get_org_config(org_id, db_session, use_cache=use_cache)
 
     if org_config is None:
         raise HTTPException(
@@ -407,11 +420,21 @@ async def increase_feature_usage(
     feature: FeatureSet,
     org_id: int,
     db_session: AsyncSession,
+    *,
+    commit: bool = True,
 ):
-    """Increase usage count for a feature."""
+    """Increase usage count for a feature.
+
+    For plan-based features, ``commit=False`` stages the usage ledger event in
+    the caller's transaction. The caller must invalidate the usage cache after
+    committing that transaction.
+    """
     # Plan-based features - log event
     if feature in PLAN_BASED_FEATURES:
-        await log_usage_event(org_id, feature, "add", db_session)
+        if commit:
+            await log_usage_event(org_id, feature, "add", db_session)
+        else:
+            await log_usage_event(org_id, feature, "add", db_session, commit=False)
         return True
 
     # Redis-tracked features

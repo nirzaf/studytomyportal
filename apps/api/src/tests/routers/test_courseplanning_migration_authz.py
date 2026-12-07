@@ -24,13 +24,18 @@ from uuid import uuid4
 
 import pytest
 from fastapi import HTTPException
+from sqlalchemy import event
 from sqlmodel import select
 
+from src.db.billing_usage import UsageEvent
 from src.db.courses.activities import (
     Activity,
     ActivitySubTypeEnum,
     ActivityTypeEnum,
 )
+from src.db.courses.chapter_activities import ChapterActivity
+from src.db.courses.chapters import Chapter
+from src.db.courses.course_chapters import CourseChapter
 from src.db.courses.courses import Course
 from src.db.resource_authors import ResourceAuthor, ResourceAuthorshipEnum
 from src.db.user_organizations import UserOrganization
@@ -464,6 +469,32 @@ def _plan() -> CoursePlan:
     )
 
 
+def _multi_chapter_plan() -> CoursePlan:
+    return CoursePlan(
+        name="Planned Course",
+        description="desc",
+        learnings="l",
+        tags=["math", "science"],
+        chapters=[
+            ChapterPlan(
+                name="Chapter 1",
+                description="first",
+                activities=[
+                    ActivityPlan(name="Act 1", description="first activity", suggested_blocks=["heading1"]),
+                    ActivityPlan(name="Act 2", description="second activity", suggested_blocks=["paragraph"]),
+                ],
+            ),
+            ChapterPlan(
+                name="Chapter 2",
+                description="second",
+                activities=[
+                    ActivityPlan(name="Act 3", description="third activity", suggested_blocks=["quiz"]),
+                ],
+            ),
+        ],
+    )
+
+
 class TestFinalizeCoursePlanRequiresCreateRight:
     async def test_member_without_create_right_is_refused(
         self, db, org, user_role, regular_user, mock_request
@@ -501,23 +532,61 @@ class TestFinalizeCoursePlanRequiresCreateRight:
         ))
         await db.commit()
         session = _session(org.id)
+        org_id = org.id
+        plan = _multi_chapter_plan()
 
         with patch.object(cp, "get_course_planning_session", return_value=session), \
              patch.object(cp, "save_course_planning_session"), \
              patch.object(cp, "check_limits_with_usage", new=AsyncMock()), \
-             patch.object(cp, "increase_feature_usage", new=AsyncMock()), \
+             patch.object(cp, "increase_feature_usage", new=AsyncMock()) as usage, \
+             patch.object(cp, "invalidate_usage_cache", return_value=True) as invalidate_usage, \
              patch.object(cp, "track", new=AsyncMock()) as mock_track:
             result = await cp.finalize_course_plan(
                 mock_request,
                 FinalizeCoursePlanRequest(
-                    session_uuid=session.session_uuid, plan=_plan()
+                    session_uuid=session.session_uuid, plan=plan
                 ),
                 admin_user,
                 db,
             )
 
         assert result.course_uuid.startswith("course_")
-        assert len(result.chapters) == 1
+        assert len(result.chapters) == 2
+        assert [chapter["name"] for chapter in result.chapters] == ["Chapter 1", "Chapter 2"]
+        assert [activity["name"] for activity in result.chapters[0]["activities"]] == ["Act 1", "Act 2"]
+        assert result.chapters[0]["activities"][1]["suggested_blocks"] == ["paragraph"]
+
+        course = (await db.execute(select(Course).where(Course.id == result.course_id))).scalar_one()
+        assert course.public is False
+        assert course.published is False
+        assert course.tags == "math|science"
+
+        chapter_rows = (
+            await db.execute(
+                select(Chapter, CourseChapter)
+                .join(CourseChapter, CourseChapter.chapter_id == Chapter.id)
+                .where(CourseChapter.course_id == result.course_id)
+                .order_by(CourseChapter.order)
+            )
+        ).all()
+        assert [chapter.name for chapter, _ in chapter_rows] == ["Chapter 1", "Chapter 2"]
+        assert [link.order for _, link in chapter_rows] == [0, 1]
+
+        ordered_activity_names = []
+        ordered_activity_orders = []
+        for chapter, _ in chapter_rows:
+            activity_rows = (
+                await db.execute(
+                    select(Activity, ChapterActivity)
+                    .join(ChapterActivity, ChapterActivity.activity_id == Activity.id)
+                    .where(ChapterActivity.chapter_id == chapter.id)
+                    .order_by(ChapterActivity.order)
+                )
+            ).all()
+            ordered_activity_names.append([activity.name for activity, _ in activity_rows])
+            ordered_activity_orders.append([link.order for _, link in activity_rows])
+        assert ordered_activity_names == [["Act 1", "Act 2"], ["Act 3"]]
+        assert ordered_activity_orders == [[0, 1], [0]]
 
         author = (
             await db.execute(
@@ -531,10 +600,12 @@ class TestFinalizeCoursePlanRequiresCreateRight:
         assert author.authorship == ResourceAuthorshipEnum.CREATOR
         mock_track.assert_awaited_once_with(
             event_name="course_created",
-            org_id=org.id,
+            org_id=org_id,
             user_id=admin_user.id,
             properties={"course_uuid": result.course_uuid, "source": "ai"},
         )
+        usage.assert_awaited_once_with("courses", org_id, db, commit=False)
+        invalidate_usage.assert_called_once_with(org_id)
 
     async def test_plan_course_limit_is_enforced(
         self, db, org, admin_role, admin_user, mock_request
@@ -542,6 +613,7 @@ class TestFinalizeCoursePlanRequiresCreateRight:
         """Finalizing creates a real course, so it counts against the plan's
         course limit exactly like `create_course`."""
         session = _session(org.id)
+        org_id = org.id
 
         with patch.object(cp, "get_course_planning_session", return_value=session), \
              patch.object(cp, "save_course_planning_session"), \
@@ -557,8 +629,118 @@ class TestFinalizeCoursePlanRequiresCreateRight:
             )
 
         assert result.course_uuid.startswith("course_")
-        limits.assert_awaited_once_with("courses", org.id, db)
-        usage.assert_awaited_once()
+        limits.assert_awaited_once_with("courses", org_id, db, use_cache=False)
+        usage.assert_awaited_once_with("courses", org_id, db, commit=False)
+
+    @pytest.mark.parametrize(
+        "failing_model",
+        [Course, ResourceAuthor, Chapter, CourseChapter, Activity, ChapterActivity, UsageEvent],
+    )
+    async def test_structural_failure_rolls_back_every_course_row(
+        self,
+        failing_model,
+        db,
+        org,
+        admin_role,
+        admin_user,
+        mock_request,
+    ):
+        from src.db.organization_config import OrganizationConfig
+
+        db.add(OrganizationConfig(
+            org_id=org.id,
+            config={"config_version": "2.0", "plan": "free"},
+            creation_date=str(datetime.now()),
+            update_date=str(datetime.now()),
+        ))
+        await db.commit()
+        session = _session(org.id)
+
+        def fail_before_flush(sync_session, flush_context, instances):
+            if any(isinstance(row, failing_model) for row in sync_session.new):
+                raise RuntimeError(f"injected {failing_model.__name__} failure")
+
+        event.listen(db.sync_session, "before_flush", fail_before_flush)
+        try:
+            with patch.object(cp, "get_course_planning_session", return_value=session), \
+                 patch.object(cp, "save_course_planning_session") as save_session, \
+                 patch.object(cp, "verify_user_org_membership", new=AsyncMock(return_value=True)), \
+                 patch.object(cp, "check_resource_access", new=AsyncMock()), \
+                 patch.object(cp, "require_org_create_permission", new=AsyncMock()), \
+                 patch.object(cp, "check_limits_with_usage", new=AsyncMock()), \
+                 patch.object(cp, "track", new=AsyncMock()) as mock_track, \
+                 patch.object(cp, "invalidate_usage_cache") as invalidate_usage:
+                with pytest.raises(RuntimeError, match=f"injected {failing_model.__name__} failure"):
+                    await cp.finalize_course_plan(
+                        mock_request,
+                        FinalizeCoursePlanRequest(
+                            session_uuid=session.session_uuid,
+                            plan=_multi_chapter_plan(),
+                        ),
+                        admin_user,
+                        db,
+                    )
+        finally:
+            event.remove(db.sync_session, "before_flush", fail_before_flush)
+
+        assert (await db.execute(select(Course))).scalars().all() == []
+        assert (await db.execute(select(ResourceAuthor))).scalars().all() == []
+        assert (await db.execute(select(Chapter))).scalars().all() == []
+        assert (await db.execute(select(CourseChapter))).scalars().all() == []
+        assert (await db.execute(select(Activity))).scalars().all() == []
+        assert (await db.execute(select(ChapterActivity))).scalars().all() == []
+        assert (await db.execute(select(UsageEvent))).scalars().all() == []
+        save_session.assert_not_called()
+        mock_track.assert_not_awaited()
+        invalidate_usage.assert_not_called()
+
+    async def test_failed_redis_session_save_is_safe_to_retry(
+        self,
+        db,
+        org,
+        admin_role,
+        admin_user,
+        mock_request,
+    ):
+        org_id = org.id
+        session_uuid = _session(org_id).session_uuid
+        sessions = [_session(org.id), _session(org.id)]
+        for session in sessions:
+            session.session_uuid = session_uuid
+        plan = _multi_chapter_plan()
+
+        with patch.object(cp, "get_course_planning_session", side_effect=sessions), \
+             patch.object(cp, "save_course_planning_session", side_effect=[False, True]) as save_session, \
+             patch.object(cp, "verify_user_org_membership", new=AsyncMock(return_value=True)), \
+             patch.object(cp, "check_resource_access", new=AsyncMock()), \
+             patch.object(cp, "require_org_create_permission", new=AsyncMock()), \
+             patch.object(cp, "check_limits_with_usage", new=AsyncMock()) as check_limits, \
+             patch.object(cp, "increase_feature_usage", new=AsyncMock()) as usage, \
+             patch.object(cp, "invalidate_usage_cache", side_effect=[False, True]) as invalidate_usage, \
+             patch.object(cp, "track", new=AsyncMock()) as mock_track:
+            first = await cp.finalize_course_plan(
+                mock_request,
+                FinalizeCoursePlanRequest(session_uuid=session_uuid, plan=plan),
+                admin_user,
+                db,
+            )
+            retry = await cp.finalize_course_plan(
+                mock_request,
+                FinalizeCoursePlanRequest(session_uuid=session_uuid, plan=plan),
+                admin_user,
+                db,
+            )
+
+        assert retry.course_id == first.course_id
+        assert retry.course_uuid == first.course_uuid
+        assert len((await db.execute(select(Course))).scalars().all()) == 1
+        assert len((await db.execute(select(Chapter))).scalars().all()) == 2
+        assert len((await db.execute(select(Activity))).scalars().all()) == 3
+        check_limits.assert_awaited_once_with("courses", org_id, db, use_cache=False)
+        usage.assert_awaited_once_with("courses", org_id, db, commit=False)
+        mock_track.assert_awaited_once()
+        assert invalidate_usage.call_count == 2
+        assert save_session.call_count == 2
 
 
 # ===========================================================================
