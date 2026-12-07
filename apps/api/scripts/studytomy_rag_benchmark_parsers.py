@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator, m
 from scripts.studytomy_rag_benchmark_state import canonical_json_bytes, digest_file
 
 
-PARSER_SCHEMA_REVISION = 1
+PARSER_SCHEMA_REVISION = 2
 MAX_PARSER_RESULT_BYTES = 64 * 1024 * 1024
 MAX_PAGE_TEXT_CHARS = 60_000
 
@@ -102,6 +102,7 @@ class ParseRun(BaseModel):
     status: Literal["success", "partial", "failed"]
     config_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
     cache_hit: bool = False
+    network_isolated: bool = False
 
     @model_validator(mode="after")
     def validate_run_identity(self):

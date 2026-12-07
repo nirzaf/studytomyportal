@@ -9,16 +9,16 @@ The benchmark CLI lives in `apps/api/scripts/studytomy_rag_benchmark.py`. It con
 | Candidate | Decision | Basis and remaining gate |
 |---|---|---|
 | Existing sealed-package/native selective-OCR path | **ADOPT FOR OFFLINE PREPARATION** | Use as the baseline. The package schema, OCR provenance and original page mapping remain unchanged. |
-| Text-only pypdf 6.21.4 | **ADAPT FOR FUTURE GATED RUNTIME** | Control parser only; compare on the same frozen pages and require educator page references. |
-| MarkItDown 0.1.10 | **ADAPT FOR FUTURE GATED RUNTIME** | Local per-page PDF adapter; its exposed structure is limited. No parser run has been made. |
-| LiteParse 2.22.0 | **ADAPT FOR FUTURE GATED RUNTIME** | Local adapter with OCR disabled and selected-page configuration. Its page/block mapping must pass the frozen source checks; the reviewed release is beta. |
+| Text-only pypdf 6.21.4 | **BLOCKED** | It remains a control arm only; no same-page human-reference fidelity run has been completed. |
+| MarkItDown 0.1.10 | **BLOCKED** | Local per-page adapter is prepared, but no parser run or human-reference fidelity score exists. |
+| LiteParse 2.22.0 | **BLOCKED** | Local adapter is prepared; its beta page/block mapping has not passed the frozen source checks. |
 | Docling 2.156.0 | **BLOCKED** | Package license is MIT, but every exact local model and its license/artifact digest must be separately supplied and audited. |
 | MinerU and PyMuPDF4LLM | **REJECT FOR THIS RUN** | Excluded by the task's license gate. They are not installed or invoked. |
 | Tika | **DEFERRED** | No current non-PDF use case. |
 | DeepTutor v1.7.5 | **ADAPT AS ENGINEERING REFERENCE ONLY** | Resolved tag: `a3bbcc70b34bd19d603fd1c702cc40c5936105a7`. Only the content-addressed cache, durable progress journal, validation and recoverable indexing patterns informed this offline tool. No application or source code was imported. Its Apache-2.0 license does not grant rights to curriculum content. |
 | SQLite, PocketBase, FAISS, LlamaIndex, GraphRAG, LightRAG, PageIndex, external parsers | **REJECT** | They add unneeded persistence, services, runtime behavior or disclosure risk and are outside the approved architecture. |
 
-The parser dependency file is benchmark-only and does not modify `pyproject.toml` or `uv.lock`. It directly pins pypdf 6.21.4, MarkItDown 0.1.10, LiteParse 2.22.0 and Docling 2.156.0. The source records direct artifact hashes and package-license references in `apps/api/scripts/requirements-rag-benchmark.txt`. A complete transitive SBOM, per-wheel license evidence and any Docling model inventory must be supplied in the private worker audit before the real parser stage will run. No parser package or model was installed for this change. The tool refuses to run an unaudited worker.
+The parser dependency manifest is benchmark-only and does not modify `pyproject.toml`, `uv.lock`, or the syllabus-tool requirements. It directly pins pypdf 6.21.4, MarkItDown 0.1.10, LiteParse 2.22.0 and Docling 2.156.0. A follow-up resolved a hash-locked Linux/Python 3.14.7 worker closure with uv 0.12.13; the exact lock, installation result and incomplete license evidence are recorded below. A fresh isolated worker installed all 140 locked distributions with hash checking and passed `uv pip check`. A complete per-wheel license/SBOM review, Docling model inventory, and the pinned OSV scan remain required before any real parser worker can run. The existing repository security job was not changed or marked clean.
 
 ## Safety and data contracts
 
@@ -120,7 +120,8 @@ The temporary PostgreSQL relation contains only the selected, authorized sample 
 
 | Arm | Method |
 |---|---|
-| A | Existing current staff service-level package search, with its current dense/lexical RRF behavior. |
+| A_service | Existing `search_private_packages()` staff service-level search, including its authorization/query-embedding overhead. This is not HTTP/browser latency. |
+| A_matched | The same staff ranking semantics over the frozen candidate chunks with the same precomputed query vector used by B–G; ranking-only comparison baseline. |
 | B | Exact authorized cosine ranking, choosing the best chunk per physical page before top-k. |
 | C | Filtered HNSW with iterative scans off. |
 | D | Filtered HNSW with transaction-local strict iterative scans. |
@@ -130,7 +131,9 @@ The temporary PostgreSQL relation contains only the selected, authorized sample 
 
 The report computes Recall/Precision@1/5/10, MRR@10, nDCG@10, MAP, Hit@5, underfill, exact source-version/page/figure citation accuracy, expected-empty abstention and leakage counts. It records each plan with `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)`, temporary relation bytes, local embedding calls/cache hits and stage timing. On a five-observation timed sample, reported p95/p99 are the observed maximum (nearest-rank); do not interpret them as a stable tail estimate. No amount of synthetic scoring satisfies corpus acceptance.
 
-The implementation currently leaves these acceptance items **BLOCKED**: page-reference fidelity scores (CER/WER, headings, reading order, tables, formulas and figure/caption association); exact route-level staff API evaluation inside this CLI; learner-scope evaluation; target 8-vCPU/32-GB performance; independently judged held-out retrieval; answer-grounding judgments; and the complete automated comparison of every activation threshold. Do not promote a parser, chunker, ranking arm, or learner feature on this tooling status alone.
+Page-level figure provenance and chunk-level figure association are stored separately. A page's sealed `PageMap`/`Figure` IDs verify which original figures belong to the cited page; they do not prove a parser associated that figure with a retrieved chunk. Chunk associations are retained only when a parser block identifies the same original figure ID. Label-file `label_origin` and declared strata are data assertions, not independent review receipts; the comparison does not convert them into passing evidence.
+
+The strict human-reference fidelity schema, scorer, `fidelity` command and synthetic contract check are implemented. Real page-reference fidelity scores (CER/WER, headings, reading order, tables, formulas and figure/caption association) remain **BLOCKED** until private, independently authored references are supplied. Exact route-level staff API evaluation inside this CLI; learner-scope evaluation; target 8-vCPU/32-GB performance; independently judged held-out retrieval; answer-grounding judgments; and the complete real comparison of every activation threshold also remain **BLOCKED**. Do not promote a parser, chunker, ranking arm, or learner feature on this tooling status alone.
 
 ## Checkpoint and recovery behavior
 
@@ -141,3 +144,91 @@ Recovery is `resume` with the same owner-only work directory and run ID after re
 ## Verification recorded for this change
 
 Only synthetic and focused software checks are reported as completed. Exact final commands/results are appended in the implementation status entry. No source PDF was opened, no real parser was run, no embeddings were requested, no local database was queried, and no real label or permission was created. The historical corpus/vector values above have not been refreshed.
+
+## Remediation follow-up — 6 December 2026
+
+This addendum records remediation against base `6f2ab6de31a0f8374ebaac74245b06e052b60c97`. The checkout remains on that revision with local, uncommitted benchmark-only changes. No application runtime, API, schema, index, source package, CI workflow, or production setting was changed.
+
+### Finding dispositions
+
+| Finding | Status | Observed evidence and remaining gate |
+|---|---|---|
+| DT-01 | **PARTIAL** | Staff lookup now queries mapped `User.user_uuid` and `Organization.org_uuid`, constructs the established `PublicUser` contract, and repeats capability/rights checks at admission, after embedding, and before publication. A PostgreSQL fixture covers mapped identity and revocation logic, but the complete retrieval path has not executed against PostgreSQL 19. |
+| DT-02 | **BLOCKED** | F-arm SQL binds the dense candidate limit in rank and plan queries; local setting restoration uses savepoint rollback and SQLSTATE-safe failure reporting. The disposable PostgreSQL selection did not run locally. The prior pinned CI job failed at the HNSW capability probe before ranking or rollback assertions. |
+| DT-03 | **PARTIAL** | Result rows require returned version/page/chunk/text identity and a frozen snapshot; unverified identity is counted separately from observed unauthorized rows. Synthetic policy and ranker tests pass. Actual PostgreSQL negative-control and isolation evidence remains uncollected. |
+| DT-04 | **PARTIAL** | `A_service` and `A_matched` are separate; variant identity binds parser, chunker, split, labels, source/chunk snapshot, embedding signature, actor/org and implementation. No real same-corpus timing or fidelity comparison has run. |
+| DT-05 | **BLOCKED** | Adoption gates reject missing, synthetic, incomplete or target-mismatched evidence. Rights, independent human references and labels, learner acceptance, answer review, and target-hardware measurements are unavailable. No candidate is selected or activated. |
+| DT-06 | **PARTIAL** | A CPython 3.14.7 Linux worker closure is hash-locked and installs/checks successfully in an isolated environment. The package/license inventory is incomplete for 19 of 140 distributions, and OSV coverage remains unresolved. No security scan is reported clean. |
+| RAG-04 | **PARTIAL** | Baseline and DeepTutor reference identities are fixed. Local corpus rights, source checkpoint, and disposable PostgreSQL snapshot are not verified. |
+| RAG-05 | **BLOCKED** | Synthetic manifest checks pass; no authorized 600-page sample, human references, or 200 independently labelled split cases are available. |
+| RAG-06 | **PARTIAL** | Parser adapters and isolated worker dependency closure are prepared. Real parser execution is blocked by source rights, license evidence, model artifacts, and sandbox prerequisites. |
+| RAG-07 | **PARTIAL** | Synthetic cache/recovery works. There is no real candidate artifact or publication receipt; approved application indexes remain untouched. |
+| RAG-08 | **BLOCKED** | No human-reference fidelity metrics have been measured. |
+| RAG-09 | **BLOCKED** | PostgreSQL 19/pgvector 0.8.7 ranking and plan checks were not run locally; learner-scope evaluation is also unavailable. |
+| RAG-10 | **BLOCKED** | No real held-out, performance, citation, or answer-grounding gate passed. Runtime activation remains disabled. |
+
+### PostgreSQL and security-scan evidence
+
+The historical pinned PostgreSQL job at [run 47799516255, job 146561664785](https://github.com/nirzaf/studytomyportal/actions/runs/47799516255/job/146561664785) used PostgreSQL 19 and pgvector 0.8.7 with the expected Alembic head. It reported 117 passing tests and one failure in `test_benchmark_candidate_scope_hnsw_and_rollback`, at the transaction-local HNSW capability probe, before ranking and rollback assertions. That revision's exception handling suppressed the underlying SQL cause. This is a historical failure report, not evidence that the remediation now passes.
+
+The local PostgreSQL acceptance selection exited with **29 skipped** because `STUDYTOMY_TEST_DATABASE_URL` was unset and the Docker socket was unavailable. No application database fallback or alternate database was used. Therefore the fixed SQL, transaction-local settings, HNSW plans, rollback, and real actor/revocation path remain unverified. The smallest unblock is a disposable loopback PostgreSQL 19 database with pgvector 0.8.7, migrated to the verified head, followed by the documented PostgreSQL test command. Capture only sanitized operation and SQLSTATE on any failure.
+
+The final local PostgreSQL selection (run from `apps/api`) was:
+
+```bash
+env -u STUDYTOMY_TEST_DATABASE_URL uv run --no-sync pytest -q -m studytomy_postgres \
+  src/tests/studytomy/test_rag_benchmark_postgres.py \
+  src/tests/studytomy/test_syllabus_library_postgres.py \
+  src/tests/studytomy/test_grounded_retrieval_postgres.py \
+  src/tests/studytomy/test_native_hnsw_benchmark_postgres.py
+```
+
+The historical OSV job at [run 47799516319, job 146561665839](https://github.com/nirzaf/studytomyportal/actions/runs/47799516319/job/146561665839) failed resolving `torchvision==0.4.1.post2` from the direct benchmark requirements and resolved **zero ecosystems/packages**. This is a scanner-resolution failure, not a vulnerability finding and not a clean scan. Docker access was unavailable locally, so the exact pinned scanner container command could not be rerun. No CI scanner exclusion or ignore rule was added.
+
+The direct parser pins remain unchanged. `requirements-rag-benchmark.lock.txt` resolves the Linux x86_64 CPython 3.14.7 closure using uv 0.12.13: 140 distributions, lock SHA-256 `0e944cbe0f1ac61fffc0365ac0c46b320ba602340a4592b4c52419fcb78f28e6`; direct manifest SHA-256 `307da621a3a8027ad58d44d6d0c253863ae3dc6c6e322986b0b4cca35cbf0652`. A fresh isolated hash-required install and `uv pip check` passed. Nineteen distributions still need complete authoritative license-file/metadata evidence: `Jinja2`, `pdfplumber`, `tree-sitter`, `langcodes`, `tokenizers`, `pypdfium2`, `omegaconf`, `latex2mathml`, `markdown-it-py`, `kernels`, `flatbuffers`, `cuda-toolkit`, `markdownify`, `docling`, `safetensors`, `magika`, `markitdown`, `mdurl`, and `liteparse`. No parser model artifact was installed. Thus the closure is reproducible but its license/SBOM and OSV acceptance is **BLOCKED**.
+
+Recreate the isolated worker install with an explicit CPython 3.14.7 interpreter; do not install this closure into the API environment:
+
+```bash
+uv pip install --python "$STUDYTOMY_BENCHMARK_PYTHON" --require-hashes \
+  -r scripts/requirements-rag-benchmark.lock.txt
+uv pip check --python "$STUDYTOMY_BENCHMARK_PYTHON"
+```
+
+### Commands and measured results
+
+From `apps/api`, the final focused unit/synthetic selection completed **165 passed, 3 skipped**:
+
+```bash
+uv run --no-sync pytest -q \
+  src/tests/studytomy/test_rag_benchmark.py \
+  src/tests/studytomy/test_syllabus_packages.py \
+  src/tests/studytomy/test_syllabus_evaluation.py \
+  src/tests/studytomy/test_syllabus_library_unit.py \
+  src/tests/services/test_rag_query_service.py \
+  src/tests/security/test_rag_access_scope.py
+```
+
+Ruff passed on every changed Python file; compileall and `git diff --check` passed. The parent CLI and all subcommand help pages (`inventory`, `parse`, `chunk`, `retrieve`, `compare`, `resume`, `freeze-labels`, and `fidelity`) exited successfully; the existing syllabus-package CLI help also passed. The synthetic inventory produced the same digest on repeat (`c9b9e67300ce7cafb9a6b55dde49f3c860b350d9640b2fa095995909cb78a6eb`); the synthetic fidelity fixture recorded reference digest `7a67e176147c958a5b31026bd1ee08c5a8a58281c08eb0e9ee7f19c3c08b141f`. The fixture completed inventory, parsing/cache reuse, chunking, retrieval, blocked development/held-out comparison, and resume. These synthetic results establish tooling behavior only.
+
+The PostgreSQL selection requested for the benchmark and related retrieval suites collected **29 skips** locally; it did not execute database tests. No 600-page parsing, private corpus audit, real retrieval, independent answer scoring, real-provider request, or performance measurement was performed. Host resources and synthetic observations are not represented as target-hardware acceptance.
+
+### Candidate decision and rollback
+
+| Candidate | Decision for this evidence set |
+|---|---|
+| Existing sealed-package/native selective-OCR baseline | **ADOPT FOR OFFLINE PREPARATION** as the comparison baseline only. |
+| Text-only, MarkItDown, LiteParse, Docling parser outputs | **BLOCKED** pending rights, complete license/model audit, human references, and measured fidelity gates. |
+| Exact cosine, filtered HNSW, iterative HNSW, FTS, RRF | **BLOCKED** pending actual PostgreSQL execution, independent held-out labels, verified provenance/isolation, and performance gates. |
+| Cross-encoder reranker G | **BLOCKED**; no approved model artifact or license evidence. |
+| Runtime ranking, shadow evaluation, learner activation | **BLOCKED / DISABLED**; requires separate approval after all evidence gates pass. |
+
+### Minimum inputs to resume blocked acceptance
+
+1. An owner-only rights manifest with explicit `local_processing` and `retrieval` permission for each exact source digest, plus the authorized original/package checkpoint and a verified disposable catalog snapshot. The tool must run `verify-corpus`/`audit-catalog` read-only before any source parse.
+2. A disposable loopback PostgreSQL 19 + pgvector 0.8.7 database at the expected Alembic head, with permission to run the pinned CI container or an equivalent supported local stack. Do not use the authoring database.
+3. Complete license evidence for the 19 distributions listed above, a successful pinned OSV scan with demonstrated coverage of the full 140-package lock (or a verified lockfile-based invocation supported by the pinned scanner), audited local parser/model artifacts, and confirmed bubblewrap CPU/memory/network isolation.
+4. Exact-page human references and at least 200 independent educator-labelled cases with source-group-disjoint development/held-out splits; a separately retained record proving critical strata were selected before unblinding; and independent answer/citation review. Label-file fields alone do not satisfy these receipts.
+5. Verified 8-vCPU/32-GiB target hardware and the authenticated learner `sources_only` journey with applicable release and consent. Any later shadow or learner activation still needs separate approval.
+
+Rollback is local and reversible: discard/revert only the benchmark scripts, tests, benchmark-only lock and these documentation updates. No database, production pointer, index, source package, or runtime setting needs restoration. Do not drop any database or delete prior artifacts as part of rollback.

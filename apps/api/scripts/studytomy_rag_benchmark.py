@@ -13,8 +13,10 @@ from datetime import UTC, datetime
 from hashlib import sha256
 import ipaddress
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
+import re
 import shutil
 import signal
 import stat
@@ -28,7 +30,9 @@ from zipfile import BadZipFile, ZipFile
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
-from scripts.studytomy_rag_benchmark_parsers import PageParseResult, ParseRun, validate_page_results
+from scripts.studytomy_rag_benchmark_parsers import (
+    PARSER_SCHEMA_REVISION, PageParseResult, ParseRun, validate_page_results,
+)
 from scripts.studytomy_rag_benchmark_retrieval import (
     BASELINE_OVERLAP, MAX_TOKEN_WINDOW, ChunkRecord, apply_gates, rank_fixture, score_rankings,
 )
@@ -140,9 +144,10 @@ class AuditedModel(BaseModel):
 class WorkerDependencyAudit(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    schema_version: Literal[1]
+    schema_version: Literal[2]
     python_version: str = Field(pattern=r"^3\.14\.[0-9]+$")
     requirements_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    requirements_lock_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
     sbom_file: str = Field(min_length=1, max_length=500)
     sbom_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
     packages: list[AuditedPackage] = Field(min_length=1, max_length=2000)
@@ -275,18 +280,24 @@ def _validate_worker_audit(audit_path: Path, worker_info: dict, *, model_root: P
         raise BenchmarkFailure("BENCHMARK_ENV_UNAVAILABLE", "blocked", "Worker dependency audit is invalid or incomplete.") from None
     actual_audit_sha = digest_file(audit_path, max_bytes=8 * 1024 * 1024)
     requirement_path = Path(__file__).with_name("requirements-rag-benchmark.txt")
+    lock_path = Path(__file__).with_name("requirements-rag-benchmark.lock.txt")
     if digest_file(requirement_path) != audit.requirements_sha256:
         raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed", "Worker audit does not match the pinned benchmark requirements.")
+    if not lock_path.is_file() or digest_file(lock_path, max_bytes=8 * 1024 * 1024) != audit.requirements_lock_sha256:
+        raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed", "Worker audit does not match the hash-locked transitive closure.")
     if audit.python_version != worker_info.get("python_version"):
         raise BenchmarkFailure("BENCHMARK_ENV_UNAVAILABLE", "blocked", "Worker Python version differs from the audited environment.")
     installed = {item["name"].casefold().replace("_", "-"): item["version"]
                  for item in worker_info.get("packages", [])}
     audited = {item.name.casefold().replace("_", "-"): item for item in audit.packages}
-    if len(audited) != len(audit.packages) or set(installed) != set(audited):
+    locked = _parse_hash_locked_requirements(lock_path)
+    if len(audited) != len(audit.packages) or set(installed) != set(audited) or set(audited) != set(locked):
         raise BenchmarkFailure("BENCHMARK_ENV_UNAVAILABLE", "blocked", "SBOM package inventory differs from the isolated worker environment.")
     for name, package in audited.items():
-        if installed[name] != package.version:
+        if installed[name] != package.version or locked[name][0] != package.version:
             raise BenchmarkFailure("BENCHMARK_ENV_UNAVAILABLE", "blocked", "An installed worker package differs from the reviewed SBOM.")
+        if package.wheel_sha256 not in locked[name][1]:
+            raise BenchmarkFailure("BENCHMARK_CHECKPOINT_INVALID", "failed", "A reviewed worker wheel hash is absent from the locked closure.")
         _audit_file(audit_path.parent, package.wheel_file, package.wheel_sha256)
         _audit_file(audit_path.parent, package.license_evidence_file, package.license_evidence_sha256)
     _audit_file(audit_path.parent, audit.sbom_file, audit.sbom_sha256)
@@ -309,6 +320,36 @@ def _validate_worker_audit(audit_path: Path, worker_info: dict, *, model_root: P
         if not model_root or audit.model_root_sha256 is None or _directory_digest(model_root) != audit.model_root_sha256:
             raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed", "Worker model artifact set differs from its reviewed digest.")
     return audit, actual_audit_sha
+
+
+def _parse_hash_locked_requirements(path: Path) -> dict[str, tuple[str, set[str]]]:
+    """Parse the generated platform-specific requirements lock without pip execution."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    packages: dict[str, tuple[str, set[str]]] = {}
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        index += 1
+        if not line or line.lstrip().startswith("#"):
+            continue
+        match = re.fullmatch(r"([A-Za-z0-9_.-]+)==([^\s\\;]+)(?:\s*\\)?", line)
+        if not match:
+            raise BenchmarkFailure("BENCHMARK_CHECKPOINT_INVALID", "failed", "Hash lock contains an unsupported requirement line.")
+        name = re.sub(r"[-_.]+", "-", match.group(1).casefold())
+        version = match.group(2)
+        hashes = set()
+        while index < len(lines) and lines[index].startswith("    "):
+            hash_match = re.fullmatch(r"\s+--hash=sha256:([a-f0-9]{64})(?:\s+\\)?", lines[index])
+            if not hash_match:
+                raise BenchmarkFailure("BENCHMARK_CHECKPOINT_INVALID", "failed", "Hash lock contains an unsupported hash line.")
+            hashes.add(hash_match.group(1))
+            index += 1
+        if not hashes or name in packages:
+            raise BenchmarkFailure("BENCHMARK_CHECKPOINT_INVALID", "failed", "Hash lock has missing hashes or duplicate distributions.")
+        packages[name] = (version, hashes)
+    if not packages:
+        raise BenchmarkFailure("BENCHMARK_CHECKPOINT_INVALID", "failed", "Hash lock is empty.")
+    return packages
 
 
 def _reject_repo_path(path: Path) -> None:
@@ -967,7 +1008,7 @@ def _real_parse(lock: RunLock, manifest: BenchmarkManifest, source_root: Path, p
             else:
                 version = {"text_only": "6.21.4", "markitdown": "0.1.10",
                            "liteparse": "2.22.0", "docling": "2.156.0"}[parser_name]
-            parser_signature = digest_json({"adapter_schema_revision": 1, "config": config,
+            parser_signature = digest_json({"adapter_schema_revision": PARSER_SCHEMA_REVISION, "config": config,
                                             "name": parser_name, "version": version})
             key = cache_key(org_scope=org_scope, source_sha256=source.source_sha256, parser=parser_name,
                             parser_version=version, parser_signature=parser_signature,
@@ -982,10 +1023,11 @@ def _real_parse(lock: RunLock, manifest: BenchmarkManifest, source_root: Path, p
                             or cached_run.parser_name != parser_name or cached_run.parser_version != version
                             or cached_run.parser_signature != parser_signature
                             or cached_run.config_sha256 != digest_json(config)
-                            or cached_run.pages_requested != sorted(selected_pages)):
+                            or cached_run.pages_requested != sorted(selected_pages)
+                            or cached_run.network_isolated is not True):
                         raise ValueError("parse cache identity mismatch")
                     outcomes.append({"source_id": source_id, "parser": parser_name, "cache": "hit",
-                                     "artifact_sha256": digest_json(cached)})
+                                     "artifact_sha256": digest_json(cached), "network_isolated": True})
                     lock.save_artifact(f"parse/{parser_name}/{source_id}.json", canonical_json_bytes(cached_run.model_dump(mode="json")))
                     continue
                 except (ValidationError, ValueError):
@@ -1027,6 +1069,8 @@ def _real_parse(lock: RunLock, manifest: BenchmarkManifest, source_root: Path, p
                 if run.config_sha256 != digest_json(config) or run.parser_signature != parser_signature:
                     raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed", "Parser configuration signature differs from the frozen candidate.")
                 validate_page_results(run.page_results, sorted(selected_pages), source.pdf_page_count)
+                # _run_worker accepts only bwrap commands that disable network access.
+                run = run.model_copy(update={"network_isolated": True})
                 lock.update(phase="normalize", status="running", current_source_id=source_id,
                             current_parser=parser_name, pages_normalized=len(run.page_results))
                 # Source bytes, rights and ownership are checked immediately before caching/publishing.
@@ -1042,7 +1086,8 @@ def _real_parse(lock: RunLock, manifest: BenchmarkManifest, source_root: Path, p
                                  "attempts": attempts, "status": run.status,
                                  "pages_requested": len(selected_pages), "pages_processed": len(run.pages_processed),
                                  "elapsed_ms": run.elapsed_ms, "peak_rss_mb": run.peak_rss_mb,
-                                 "cpu_seconds": run.cpu_seconds, "output_bytes": run.output_bytes})
+                                 "cpu_seconds": run.cpu_seconds, "output_bytes": run.output_bytes,
+                                 "network_isolated": run.network_isolated})
             lock.update(phase="parse", status="running", outcomes=outcomes)
     _revalidate_rights(manifest, rights_path)
     lock.update(phase="normalize", status="passed", parsed_sources=len(page_groups), parser_candidates=parser_names,
@@ -1077,6 +1122,14 @@ def _simple_sections(text: str) -> list[tuple[str | None, str]]:
     return result
 
 
+def _chunk_figure_ids(block, source_page_figure_ids: list[str]) -> list[str]:
+    """Keep a figure association only when the parser block names a source figure ID."""
+    figure_id = getattr(block, "figure_id", None)
+    if not isinstance(figure_id, str) or figure_id not in source_page_figure_ids:
+        return []
+    return [figure_id]
+
+
 def _chunk_parse_run(run: ParseRun, manifest: BenchmarkManifest, chunker: str) -> list[dict]:
     from src.services.ai.rag.text_chunking import split_text
 
@@ -1099,7 +1152,7 @@ def _chunk_parse_run(run: ParseRun, manifest: BenchmarkManifest, chunker: str) -
                 "chunk_id": f"{source.source_id}:{page_number}:{chunk_index}", "source_id": source.source_id,
                 "version_uuid": None, "fingerprint": source.package_fingerprint,
                 "physical_page": page_number, "chunk_index": chunk_index, "text": text, "section": None,
-                "figure_ids": sample.figure_ids, "embedding_space": None, "embedding": None,
+                "figure_ids": [], "embedding_space": None, "embedding": None,
                 "authorized": True, "relevance_grade": 0, "oversize_atomic_block": False,
             })
         return output
@@ -1110,7 +1163,7 @@ def _chunk_parse_run(run: ParseRun, manifest: BenchmarkManifest, chunker: str) -
             if page.status == "failed":
                 continue
             sample = selected[page.physical_page]
-            units: list[tuple[str | None, str, bool]] = []
+            units: list[tuple[str | None, str, bool, list[str]]] = []
             if page.blocks:
                 section_name = None
                 for block in page.blocks:
@@ -1122,14 +1175,15 @@ def _chunk_parse_run(run: ParseRun, manifest: BenchmarkManifest, chunker: str) -
                         continue
                     atomic = (block.kind.casefold() in {"table", "formula"}
                               or block.table_cells is not None or block.formula_tokens is not None)
-                    units.append((section_name, text, atomic))
+                    units.append((section_name, text, atomic,
+                                  _chunk_figure_ids(block, sample.figure_ids)))
             else:
                 for section_name, section_text in _simple_sections(page.text_markdown or ""):
                     for paragraph in re.split(r"\n[ \t]*\n+", section_text):
                         if paragraph.strip():
-                            units.append((section_name, paragraph, False))
+                            units.append((section_name, paragraph, False, []))
             next_index = 0
-            for section_name, text, atomic in units:
+            for section_name, text, atomic, figure_ids in units:
                 spans = [text] if atomic else split_text(text, MAX_TOKEN_WINDOW, 0, native_boundaries=True)
                 token_count = len(__import__("tiktoken").get_encoding("cl100k_base").encode_ordinary(text))
                 for span in spans:
@@ -1138,7 +1192,7 @@ def _chunk_parse_run(run: ParseRun, manifest: BenchmarkManifest, chunker: str) -
                         "source_id": source.source_id, "version_uuid": None,
                         "fingerprint": source.package_fingerprint, "physical_page": page.physical_page,
                         "chunk_index": next_index, "text": span, "section": section_name,
-                        "figure_ids": sample.figure_ids, "embedding_space": None, "embedding": None,
+                        "figure_ids": figure_ids, "embedding_space": None, "embedding": None,
                         "authorized": True, "relevance_grade": 0,
                         "oversize_atomic_block": atomic and token_count > MAX_TOKEN_WINDOW,
                     })
@@ -1159,6 +1213,7 @@ def _chunk_parse_run(run: ParseRun, manifest: BenchmarkManifest, chunker: str) -
                 text = block.text or ""
                 if not text.strip():
                     continue
+                figure_ids = _chunk_figure_ids(block, sample.figure_ids)
                 if block.kind.casefold() in {"table", "formula"} or block.table_cells is not None or block.formula_tokens is not None:
                     tokens = len(__import__("tiktoken").get_encoding("cl100k_base").encode_ordinary(text))
                     output.append({
@@ -1166,7 +1221,7 @@ def _chunk_parse_run(run: ParseRun, manifest: BenchmarkManifest, chunker: str) -
                         "source_id": source.source_id, "version_uuid": None,
                         "fingerprint": source.package_fingerprint, "physical_page": page.physical_page,
                         "chunk_index": next_index, "text": text, "section": section_name,
-                        "figure_ids": sample.figure_ids, "embedding_space": None, "embedding": None,
+                        "figure_ids": figure_ids, "embedding_space": None, "embedding": None,
                         "authorized": True, "relevance_grade": 0,
                         "oversize_atomic_block": tokens > MAX_TOKEN_WINDOW,
                     })
@@ -1179,7 +1234,7 @@ def _chunk_parse_run(run: ParseRun, manifest: BenchmarkManifest, chunker: str) -
                         "source_id": source.source_id, "version_uuid": None,
                         "fingerprint": source.package_fingerprint, "physical_page": page.physical_page,
                         "chunk_index": next_index, "text": span, "section": section_name,
-                        "figure_ids": sample.figure_ids, "embedding_space": None, "embedding": None,
+                        "figure_ids": figure_ids, "embedding_space": None, "embedding": None,
                         "authorized": True, "relevance_grade": 0, "oversize_atomic_block": False,
                     })
                     next_index += 1
@@ -1197,7 +1252,7 @@ def _chunk_parse_run(run: ParseRun, manifest: BenchmarkManifest, chunker: str) -
                         "source_id": source.source_id, "version_uuid": None,
                         "fingerprint": source.package_fingerprint, "physical_page": page.physical_page,
                         "chunk_index": next_index, "text": span, "section": section,
-                        "figure_ids": sample.figure_ids, "embedding_space": None, "embedding": None,
+                        "figure_ids": [], "embedding_space": None, "embedding": None,
                         "authorized": True, "relevance_grade": 0, "oversize_atomic_block": False,
                     })
                     next_index += 1
@@ -1260,6 +1315,168 @@ def _chunk_stage(lock: RunLock, manifest: BenchmarkManifest, parser: str, chunke
     lock.update(phase="chunk", status="passed", chunk_candidates=all_outcomes)
 
 
+def _fidelity_stage(lock: RunLock, manifest: BenchmarkManifest, parser: str,
+                    reference_manifest_path: Path, reference_root: Path, *,
+                    source_root: Path | None = None, packages: Path | None = None,
+                    rights_manifest_path: Path | None = None,
+                    page_review_manifest_path: Path | None = None) -> dict:
+    from scripts.studytomy_rag_benchmark_fidelity import aggregate_page_scores, load_reference_manifest, score_page
+
+    _reject_repo_path(reference_manifest_path)
+    _reject_repo_path(reference_root)
+    try:
+        references, reference_pages = load_reference_manifest(reference_manifest_path, reference_root)
+    except ValueError as error:
+        message = str(error)
+        key = next((item for item in ("BENCHMARK_SCOPE_VIOLATION", "BENCHMARK_INPUT_MISSING",
+                                      "BENCHMARK_CHECKPOINT_INVALID", "BENCHMARK_MANIFEST_MISMATCH")
+                    if item in message), "BENCHMARK_MANIFEST_MISMATCH")
+        raise BenchmarkFailure(key, "blocked" if key == "BENCHMARK_INPUT_MISSING" else "failed",
+                               "Human reference input failed validation.") from None
+    if manifest.mode == "real":
+        if references.reference_origin != "independent_educator":
+            raise BenchmarkFailure("BENCHMARK_GATE_FAILED", "blocked", "Real parser fidelity requires independently supplied educator references.")
+        if not source_root or not packages or not rights_manifest_path:
+            raise BenchmarkFailure("BENCHMARK_INPUT_MISSING", "blocked", "Real fidelity requires source, package and rights revalidation inputs.")
+        _revalidate_inventory_inputs(manifest, source_root, packages, rights_manifest_path,
+                                     page_review_manifest_path)
+    elif references.reference_origin != "synthetic_fixture":
+        raise BenchmarkFailure("BENCHMARK_SCOPE_VIOLATION", "blocked", "Synthetic inventories cannot consume educational references.")
+
+    source_by_id = {source.source_id: source for source in manifest.sources}
+    expected = set()
+    for sample in manifest.selected_pages:
+        source = source_by_id.get(sample.source_id)
+        if source is None:
+            raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed", "Sample refers to an unknown source.")
+        key = (source.source_sha256, source.package_fingerprint, sample.physical_page)
+        expected.add(key)
+        if key not in reference_pages:
+            raise BenchmarkFailure("BENCHMARK_INPUT_MISSING", "blocked", "A sampled page lacks its human reference bytes.")
+        if set(reference_pages[key].page_classes) != set(sample.page_classes) | {sample.page_status}:
+            raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed", "Reference page classes differ from the frozen sample.")
+    if set(reference_pages) != expected:
+        raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed", "Reference manifest contains pages outside the frozen sample.")
+
+    pages_by_source: dict[str, list[SampledPage]] = defaultdict(list)
+    for sample in manifest.selected_pages:
+        pages_by_source[sample.source_id].append(sample)
+
+    def score_parser(parser_name: str) -> tuple[list[dict], dict]:
+        rows, isolated = [], []
+        for source_id, samples in sorted(pages_by_source.items()):
+            source = source_by_id[source_id]
+            raw = lock.load_artifact(f"parse/{parser_name}/{source_id}.json")
+            if raw is None:
+                raise BenchmarkFailure("BENCHMARK_INPUT_MISSING", "blocked", "Parser checkpoint is missing.")
+            try:
+                run = ParseRun.model_validate_json(raw)
+                selected = sorted(item.physical_page for item in samples)
+                validate_page_results(run.page_results, selected, source.pdf_page_count)
+            except (ValidationError, ValueError):
+                raise BenchmarkFailure("BENCHMARK_CHECKPOINT_INVALID", "failed", "Parser checkpoint failed normalized validation.") from None
+            if (run.source_id != source_id or run.source_sha256 != source.source_sha256
+                    or run.parser_name != parser_name or run.pages_requested != selected):
+                raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed", "Parser checkpoint source or page identity differs.")
+            isolated.append(run.network_isolated is True)
+            by_page = {page.physical_page: page for page in run.page_results}
+            for sample in samples:
+                key = (source.source_sha256, source.package_fingerprint, sample.physical_page)
+                rows.append(score_page(reference_pages[key], by_page[sample.physical_page]))
+        return rows, {"sources": len(isolated), "isolated_sources": sum(isolated),
+                      "all_network_isolated": bool(isolated) and all(isolated)}
+
+    candidate_rows, candidate_network = score_parser(parser)
+    candidate = aggregate_page_scores(candidate_rows)
+    baseline_name = "native_selective_ocr_baseline"
+    baseline = None
+    baseline_network = None
+    gates = {}
+    blockers = []
+    if parser == baseline_name:
+        decision = "ADOPT FOR OFFLINE PREPARATION"
+        rationale = "Retain the existing sealed-package parser as the measured comparison baseline."
+    else:
+        try:
+            baseline_rows, baseline_network = score_parser(baseline_name)
+            baseline = aggregate_page_scores(baseline_rows)
+        except BenchmarkFailure:
+            blockers.append("native_baseline_not_measured")
+        gates["source_page_mapping"] = {"status": "passed", "observed": len(candidate_rows),
+                                        "denominator": len(manifest.selected_pages)}
+        gates["silent_missing_pages"] = {"status": "passed", "observed": 0,
+                                         "threshold": 0}
+        network_ok = manifest.mode == "real" and candidate_network["all_network_isolated"]
+        gates["network_isolation"] = {"status": "passed" if network_ok else "blocked",
+                                       **candidate_network}
+        if not network_ok:
+            blockers.append("network_isolation_or_real_run_receipt_missing")
+        if baseline:
+            cand_native = candidate["metrics_by_stratum"].get("native_text", {}).get("native_text_fidelity", {})
+            base_native = baseline["metrics_by_stratum"].get("native_text", {}).get("native_text_fidelity", {})
+            cand, base = cand_native.get("mean"), base_native.get("mean")
+            native_delta = cand - base if isinstance(cand, (int, float)) and isinstance(base, (int, float)) else None
+            gates["native_text_regression"] = {"status": "passed" if native_delta is not None and native_delta >= -0.02 else "failed" if native_delta is not None else "blocked",
+                                                "observed_delta": native_delta, "minimum": -0.02}
+            metrics = {"table": "table_cell_accuracy", "formula": "formula_exact_accuracy",
+                       "diagram": "figure_caption_association_accuracy", "unusual_layout": "reading_order_accuracy",
+                       "ocr_text": "native_text_fidelity"}
+            deltas = {}
+            for stratum, metric in metrics.items():
+                cand_row = candidate["metrics_by_stratum"].get(stratum, {}).get(metric, {})
+                base_row = baseline["metrics_by_stratum"].get(stratum, {}).get(metric, {})
+                if not cand_row.get("denominator") or not base_row.get("denominator"):
+                    continue
+                cvalue, bvalue = cand_row.get("mean"), base_row.get("mean")
+                deltas[stratum] = cvalue - bvalue if isinstance(cvalue, (int, float)) and isinstance(bvalue, (int, float)) else None
+            measured = [value for value in deltas.values() if value is not None]
+            improvement = max(measured, default=None)
+            regression_ok = bool(measured) and all(value >= -0.02 for value in measured)
+            improvement_ok = improvement is not None and improvement >= 0.05
+            gates["difficult_strata"] = {"status": "passed" if improvement_ok and regression_ok else "failed" if measured and (not improvement_ok or not regression_ok) else "blocked",
+                                          "delta_by_stratum": deltas,
+                                          "improvement_minimum": 0.05, "regression_minimum": -0.02}
+            if not measured or any(value is None for value in deltas.values()):
+                blockers.append("difficult_stratum_human_reference_or_parser_capability_unavailable")
+            if not improvement_ok and measured:
+                blockers.append("difficult_page_improvement_gate_not_met")
+            if not regression_ok and measured:
+                blockers.append("difficult_stratum_regression_gate_not_met")
+            if native_delta is None:
+                blockers.append("native_text_reference_unavailable")
+        else:
+            gates["baseline_comparison"] = {"status": "blocked"}
+        if manifest.mode == "synthetic":
+            blockers.append("synthetic_fidelity_is_not_educational_evidence")
+        failed = any(value["status"] == "failed" for value in gates.values())
+        blocked = bool(blockers) or any(value["status"] == "blocked" for value in gates.values())
+        decision = "REJECT" if failed else "BLOCKED" if blocked else "ADOPT FOR OFFLINE PREPARATION"
+        rationale = "Parser decision applies to offline preparation only; runtime activation remains disabled."
+
+    if manifest.mode == "real":
+        _revalidate_inventory_inputs(manifest, source_root, packages, rights_manifest_path,
+                                     page_review_manifest_path)
+    identity = {"manifest_sha256": manifest.inventory_sha256,
+                "reference_manifest_sha256": references.manifest_sha256,
+                "reference_origin": references.reference_origin, "parser": parser,
+                "baseline_parser": baseline_name, "implementation_sha256": manifest.implementation_sha256,
+                "candidate_page_metrics_sha256": digest_json(candidate_rows),
+                "baseline_aggregate_sha256": digest_json(baseline) if baseline else None}
+    variant = digest_json(identity)
+    lock.bind_inputs("validate", {"stage": "fidelity", **identity}, variant=variant)
+    report = {"schema_version": 1, "status": "complete", "mode": manifest.mode,
+              "input_identity": identity, "candidate": {"parser": parser, "aggregate": candidate},
+              "baseline": {"parser": baseline_name, "aggregate": baseline,
+                           "network_isolation": baseline_network},
+              "network_isolation": candidate_network, "gates": gates,
+              "candidate_decision": decision, "activation": "disabled", "rationale": rationale,
+              "blockers": sorted(set(blockers))}
+    lock.save_artifact(f"fidelity/{parser}/{variant}.json", canonical_json_bytes(report))
+    lock.update(phase="validate", status="passed", fidelity_variant=variant,
+                fidelity_decision=decision, fidelity_gates=gates)
+    return report
+
+
 def _synthetic_vector(text: str, dimensions: int = 16) -> list[float]:
     """Deterministic test-only hash projection; never a curriculum embedding."""
     import re
@@ -1275,25 +1492,25 @@ def _synthetic_vector(text: str, dimensions: int = 16) -> list[float]:
 def _synthetic_label_set(manifest: BenchmarkManifest) -> dict:
     source = manifest.sources[0]
     cases = [
-        {"id": "synthetic-photosynthesis", "split": "development", "source_group": source.source_id,
+        {"id": "synthetic-photosynthesis", "split": "development", "source_group": source.source_sha256,
          "category": "conceptual", "query": "photosynthesis chlorophyll", "subject": "Science", "grade": "Grade 8",
          "fingerprint": source.package_fingerprint, "limit": 5,
          "relevant": [{"fingerprint": source.package_fingerprint, "pdf_page": 1, "relevance_grade": 3}]},
-        {"id": "synthetic-gravity", "split": "development", "source_group": source.source_id,
+        {"id": "synthetic-gravity", "split": "development", "source_group": source.source_sha256,
          "category": "conceptual", "query": "gravity force mass", "subject": "Science", "grade": "Grade 8",
          "fingerprint": source.package_fingerprint, "limit": 5,
          "relevant": [{"fingerprint": source.package_fingerprint, "pdf_page": 2, "relevance_grade": 3}]},
-        {"id": "synthetic-visual", "split": "heldout", "source_group": source.source_id,
+        {"id": "synthetic-visual", "split": "heldout", "source_group": source.source_sha256,
          "category": "visual", "query": "triangle area base height", "subject": "Science", "grade": "Grade 8",
          "fingerprint": source.package_fingerprint, "limit": 5,
          "relevant": [{"fingerprint": source.package_fingerprint, "pdf_page": 3,
                                       "figure_id": "synthetic-figure-3", "relevance_grade": 3}]},
-        {"id": "synthetic-empty", "split": "heldout", "source_group": source.source_id,
+        {"id": "synthetic-empty", "split": "heldout", "source_group": source.source_sha256,
          "category": "missing_or_wrong_scope", "query": "unseen synthetic concept", "subject": "Science",
          "grade": "Grade 8", "limit": 5, "relevant": []},
     ]
     base = {"schema_version": 1, "benchmark_sha256": manifest.inventory_sha256,
-            "label_origin": "synthetic_fixture_not_educator_labels", "cases": cases}
+            "label_origin": "synthetic_fixture_not_educator_labels", "critical_strata": [], "cases": cases}
     return base | {"labels_sha256": digest_json(base)}
 
 
@@ -1325,6 +1542,16 @@ def _load_label_set(path: Path, manifest: BenchmarkManifest, *, minimum: bool, s
     case_ids = [case.get("id") for case in cases if isinstance(case, dict)]
     if len(case_ids) != len(cases) or len(case_ids) != len(set(case_ids)):
         raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed", "Label case identities are missing or duplicated.")
+    critical_strata = payload.get("critical_strata")
+    if minimum and (not isinstance(critical_strata, list) or not critical_strata
+                    or len(critical_strata) > 20
+                    or any(not isinstance(item, str) or not item for item in critical_strata)
+                    or len(set(critical_strata)) != len(critical_strata)):
+        raise BenchmarkFailure("BENCHMARK_GATE_FAILED", "blocked", "Independent labels must predeclare critical strata before scoring.")
+    case_categories = {case.get("category") for case in cases
+                       if isinstance(case, dict) and isinstance(case.get("category"), str)}
+    if minimum and not set(critical_strata) <= case_categories:
+        raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed", "A declared critical stratum is not represented by the frozen labels.")
     if any(case.get("split") not in {"development", "heldout"} or not isinstance(case.get("source_group"), str)
            or not case.get("source_group") for case in cases):
         raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed", "Every educator case needs a frozen split and source group.")
@@ -1343,17 +1570,30 @@ def _load_label_set(path: Path, manifest: BenchmarkManifest, *, minimum: bool, s
             raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed", "Authorization-adversary cases need an explicit supported scope-denial reason.")
         if not case.get("authorization_adversary") and case.get("scope_denial_reason") is not None:
             raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed", "Scope-denial reasons are reserved for authorization adversaries.")
+    source_group_to_digest = {}
+    for source in manifest.sources:
+        source_group_to_digest[source.source_sha256] = source.source_sha256
+        source_group_to_digest[source.package_fingerprint] = source.source_sha256
+    if any(case["source_group"] not in source_group_to_digest for case in cases):
+        raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed",
+                               "Label source groups must resolve to frozen source SHA-256 identities.")
     if minimum:
         dev = [case for case in cases if case.get("split") == "development"]
         held = [case for case in cases if case.get("split") == "heldout"]
         if len(cases) < 200 or len(dev) < 100 or len(held) < 100:
             raise BenchmarkFailure("BENCHMARK_GATE_FAILED", "blocked", "Independent labels require at least 100 development and 100 held-out cases.")
-        dev_sources = {case.get("source_group") for case in dev}
-        held_sources = {case.get("source_group") for case in held}
+        dev_sources = {source_group_to_digest[case["source_group"]] for case in dev}
+        held_sources = {source_group_to_digest[case["source_group"]] for case in held}
         if not dev_sources.isdisjoint(held_sources):
             raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed", "Development and held-out source groups overlap.")
         if payload.get("label_origin") != "independent_educator_review":
             raise BenchmarkFailure("BENCHMARK_GATE_FAILED", "blocked", "Real acceptance requires independently supplied educator labels.")
+        for split_name in ("development", "heldout"):
+            for stratum in critical_strata:
+                count = sum(case.get("split") == split_name and case.get("category") == stratum
+                            and bool(case.get("relevant")) for case in cases)
+                if count < 10:
+                    raise BenchmarkFailure("BENCHMARK_GATE_FAILED", "blocked", "Each declared critical stratum needs at least ten answerable cases in both frozen splits.")
     if split == "heldout" and not unblind_heldout:
         raise BenchmarkFailure("BENCHMARK_GATE_FAILED", "blocked", "Held-out labels remain blinded until explicit unblinding.")
     selected = [case for case in cases if case.get("split") == split]
@@ -1379,10 +1619,12 @@ def _load_label_set(path: Path, manifest: BenchmarkManifest, *, minimum: bool, s
             Benchmark.model_validate({"schema_version": 1, "cases": api_cases})
         except ValidationError:
             raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed", "Label cases do not satisfy the existing schema-1 evidence contract.") from None
-    source_groups = {source.source_id for source in manifest.sources} | {source.package_fingerprint for source in manifest.sources}
+    source_groups = set(source_group_to_digest)
     for case in selected:
         group = case["source_group"]
-        if group not in source_groups and not case.get("source_version_uuid"):
+        matched_sources = [source for source in manifest.sources
+                           if group in {source.source_sha256, source.package_fingerprint}]
+        if len(matched_sources) != 1:
             raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed", "Label source group is outside the frozen inventory.")
         for label in case.get("relevant", []):
             identity = label.get("fingerprint") or label.get("version_uuid")
@@ -1392,9 +1634,9 @@ def _load_label_set(path: Path, manifest: BenchmarkManifest, *, minimum: bool, s
                 raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed", "Evidence label source version differs from its case scope.")
             if identity is None:
                 raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed", "Evidence label lacks an immutable source identity.")
-            if not any(page.source_id in {group, next((source.source_id for source in manifest.sources
-                                                        if source.package_fingerprint == group), "")}
-                       and page.physical_page == label["pdf_page"] for page in manifest.selected_pages):
+            source_id = matched_sources[0].source_id
+            if not any(page.source_id == source_id and page.physical_page == label["pdf_page"]
+                       for page in manifest.selected_pages):
                 raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed", "Evidence page is outside the frozen physical-page sample.")
     return {"payload": payload, "cases": selected}
 
@@ -1444,53 +1686,139 @@ def _retrieve_synthetic(lock: RunLock, manifest: BenchmarkManifest, parser: str,
 
 
 def _compare(lock: RunLock, manifest: BenchmarkManifest, parser: str, chunker: str,
-             labels_path: Path | None, split: str, unblind_heldout: bool) -> dict:
-    retrieval_name = (f"retrieve/{parser}/{chunker}.json" if manifest.mode == "synthetic"
-                      else f"retrieve/{parser}/{chunker}-{split}.json")
+             labels_path: Path | None, split: str, unblind_heldout: bool,
+             variant_id: str | None = None) -> dict:
+    if manifest.mode == "synthetic":
+        retrieval_name = f"retrieve/{parser}/{chunker}.json"
+    else:
+        prefix = f"retrieve/{parser}/{chunker}-{split}-"
+        available = sorted(name for name in lock.journal().get("artifacts", {})
+                           if name.startswith(prefix) and name.endswith(".json"))
+        if variant_id is not None:
+            if len(variant_id) != 64 or any(char not in "0123456789abcdef" for char in variant_id):
+                raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed", "Retrieval variant ID must be a SHA-256 digest.")
+            retrieval_name = f"{prefix}{variant_id}.json"
+        elif len(available) == 1:
+            retrieval_name = available[0]
+        elif not available:
+            raise BenchmarkFailure("BENCHMARK_INPUT_MISSING", "blocked", "No retrieval candidate exists for this split.")
+        else:
+            raise BenchmarkFailure("BENCHMARK_INPUT_MISSING", "blocked", "Multiple retrieval candidates exist; provide --variant.")
     ranking_raw = lock.load_artifact(retrieval_name)
     if ranking_raw is None:
         raise BenchmarkFailure("BENCHMARK_INPUT_MISSING", "blocked", "Retrieval stage has not produced a candidate artifact.")
     ranking_payload = json.loads(ranking_raw)
     synthetic = manifest.mode == "synthetic"
-    if split == "heldout" and lock.load_artifact(f"compare/{parser}/{chunker}-development.json") is None:
-        raise BenchmarkFailure("BENCHMARK_GATE_FAILED", "blocked", "Complete the development comparison before unblinding held-out labels.")
     label_path = labels_path or (lock.run_dir / "synthetic" / "labels.json")
     labels = _load_label_set(label_path, manifest, minimum=not synthetic, split=split,
                              unblind_heldout=unblind_heldout)
+    if split == "heldout":
+        development_paths = [name for name in lock.journal().get("artifacts", {})
+                             if name.startswith(f"compare/{parser}/{chunker}-development-") and name.endswith(".json")]
+        development_seen = False
+        for name in development_paths:
+            raw_development = lock.load_artifact(name)
+            try:
+                development = json.loads(raw_development) if raw_development else {}
+            except (TypeError, json.JSONDecodeError):
+                continue
+            if (development.get("manifest_sha256") == manifest.inventory_sha256
+                    and development.get("labels_sha256") == labels["payload"]["labels_sha256"]
+                    and development.get("database_snapshot_sha256") == ranking_payload.get("database_snapshot_sha256")
+                    and development.get("parser") == parser and development.get("chunker") == chunker):
+                development_seen = True
+                break
+        if not development_seen:
+            raise BenchmarkFailure("BENCHMARK_GATE_FAILED", "blocked", "A matching development comparison is required before held-out unblinding.")
     if not synthetic and (ranking_payload.get("labels_sha256") != labels["payload"].get("labels_sha256")
                           or ranking_payload.get("labels_split") != split):
         raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed", "Retrieval results do not match the frozen label split.")
-    lock.bind_inputs("validate", {
+    compare_inputs = {
         "manifest_sha256": manifest.inventory_sha256,
         "retrieval_artifact_sha256": digest_bytes(ranking_raw),
+        "database_snapshot_sha256": ranking_payload.get("database_snapshot_sha256"),
         "labels_sha256": labels["payload"]["labels_sha256"], "split": split,
         "heldout_unblinded": bool(split == "heldout" and unblind_heldout),
         "parser": parser, "chunker": chunker,
         "implementation_sha256": manifest.implementation_sha256,
-    }, variant=split)
+    }
+    compare_variant = digest_json(compare_inputs)
+    lock.bind_inputs("validate", {"stage": "compare", **compare_inputs}, variant=compare_variant)
     if not synthetic and ranking_payload.get("mode") == "synthetic_only":
         raise BenchmarkFailure("BENCHMARK_SCOPE_VIOLATION", "blocked", "Synthetic rankings cannot be scored as real curriculum evidence.")
     ranking_arms = {}
     for arm, item in ranking_payload.get("arms", {}).items():
         if item.get("status") in {"synthetic_fixture", "complete"}:
             ranking_arms[arm] = item.get("rows", {})
-    scored = score_rankings(labels["cases"], ranking_arms)
+    identity_snapshots = ranking_payload.get("identity_snapshots_by_version", {})
+    snapshots_by_fingerprint = ranking_payload.get("identity_snapshots_by_fingerprint", {})
+    scoring_cases = []
+    for case in labels["cases"]:
+        scoped = dict(case)
+        category = case.get("category")
+        scoped["critical_strata"] = ([category]
+                                     if category in labels["payload"].get("critical_strata", []) else [])
+        versions = set(case.get("allowed_source_version_uuids", []))
+        if case.get("source_version_uuid"):
+            versions.add(case["source_version_uuid"])
+        versions.update(label["version_uuid"] for label in case.get("relevant", [])
+                        if label.get("version_uuid"))
+        fingerprints = set(case.get("allowed_fingerprints", []))
+        if case.get("fingerprint"):
+            fingerprints.add(case["fingerprint"])
+        fingerprints.update(label["fingerprint"] for label in case.get("relevant", [])
+                            if label.get("fingerprint"))
+        scoped["allowed_source_version_uuids"] = sorted(versions)
+        scoped["allowed_fingerprints"] = sorted(fingerprints)
+        scoped["allowed_identity_snapshot_sha256"] = sorted({
+            identity_snapshots.get(version) for version in versions if identity_snapshots.get(version)
+        } | {
+            snapshots_by_fingerprint.get(fingerprint) for fingerprint in fingerprints
+            if snapshots_by_fingerprint.get(fingerprint)
+        })
+        scoring_cases.append(scoped)
+    scored = score_rankings(scoring_cases, ranking_arms)
+    baseline_metrics = scored.get("arms", {}).get("A_matched", {}).get("metrics")
+    decisions = {}
+    gate_evidence = ranking_payload.get("gate_evidence", {})
+    if not isinstance(gate_evidence, dict):
+        gate_evidence = {}
+    # label_origin and critical_strata in the label file are declarations, not
+    # independent review receipts. Missing owner-supplied verification must
+    # remain a blocker rather than being upgraded to a passing gate here.
+    for arm, score in scored.get("arms", {}).items():
+        metrics = dict(score.get("metrics", {}))
+        latency_rows = ranking_payload.get("arms", {}).get(arm, {}).get("timing_samples_ms", [])
+        if latency_rows:
+            samples = sorted(float(value) for group in latency_rows for value in group)
+            if samples and all(__import__("math").isfinite(value) and value >= 0 for value in samples):
+                metrics["ranking_p95_ms"] = samples[min(len(samples) - 1, math.ceil(0.95 * len(samples)) - 1)]
+        decisions[arm] = apply_gates(
+            metrics, evidence=gate_evidence,
+            baseline_metrics=baseline_metrics if arm != "A_matched" else None,
+        )
+    for candidate in ("B_exact_cosine", "C_filtered_hnsw_off", "D_filtered_hnsw_strict",
+                      "E_postgres_simple_fts", "F_rrf", "G_local_cross_encoder"):
+        decisions.setdefault(candidate, {"decision": "BLOCKED", "activation": "disabled",
+                                          "blockers": ["candidate_arm_not_measured"]})
+    if synthetic:
+        decisions = {arm: {"decision": "BLOCKED", "activation": "disabled",
+                           "blockers": ["synthetic_fixture_is_not_educational_or_security_evidence"]}
+                     for arm in decisions}
     summary = {
         "schema_version": 1, "mode": "synthetic_only" if synthetic else "real_corpus",
+        "parser": parser, "chunker": chunker, "split": split,
+        "compare_variant": compare_variant,
+        "database_snapshot_sha256": ranking_payload.get("database_snapshot_sha256"),
         "manifest_sha256": manifest.inventory_sha256, "labels_sha256": labels["payload"]["labels_sha256"],
         "labels_split": split, "heldout_unblinded": split == "heldout" and unblind_heldout,
         "retrieval_artifact_sha256": digest_json(ranking_payload), "scores": scored,
-        "decision": apply_gates({}, target_environment=False, real_labels=not synthetic,
-                                rights_verified=not synthetic),
+        "candidate_decisions": decisions,
+        "decision": {"decision": "BLOCKED", "activation": "disabled",
+                     "blockers": ["candidate-specific evidence gates remain incomplete"]},
         "runtime_activation": "disabled; separate authorization required",
     }
-    # Synthetic rank metrics exercise deterministic scoring but are never
-    # passed to the real-corpus activation gate.
-    if synthetic:
-        summary["decision"] = {"decision": "BLOCKED", "activation": "disabled",
-                               "blockers": ["synthetic fixture is not curriculum evidence",
-                                            "no PostgreSQL candidate ranking was run"]}
-    lock.save_artifact(f"compare/{parser}/{chunker}-{split}.json", canonical_json_bytes(summary))
+    lock.save_artifact(f"compare/{parser}/{chunker}-{split}-{compare_variant}.json", canonical_json_bytes(summary))
     terminal = split == "heldout"
     lock.update(phase="complete" if terminal else "validate",
                 status="complete" if terminal else "passed",
@@ -1519,15 +1847,129 @@ def _validated_test_database_url(raw: str):
     return url.set(drivername="postgresql+asyncpg")
 
 
-def _result_row(row: dict, fingerprints_by_version: dict[str, str], figures_by_page: dict[tuple[str, int], list[str]]) -> dict:
-    version = str(row.get("source_version_id") or row.get("version_uuid") or "")
-    page = int(row.get("physical_page") or row.get("pdf_page"))
+def _result_row(row: dict, *, expected_chunk: dict, version_uuid: str, fingerprint: str,
+                identity_snapshot_sha256: str, figure_ids: list[str],
+                page_figure_ids: list[str]) -> dict:
+    """Normalize a candidate only after matching it to its frozen chunk identity."""
+    returned_version = str(row.get("source_version_id") or "")
+    returned_chunk_id = str(row.get("chunk_id") or "")
+    try:
+        page = int(row["physical_page"])
+        chunk_index = int(row["chunk_index"])
+    except (KeyError, TypeError, ValueError):
+        page, chunk_index = -1, -1
+    returned_text = row.get("chunk_text")
+    expected_text = expected_chunk.get("text")
+    text_sha256 = digest_bytes(returned_text.encode("utf-8")) if isinstance(returned_text, str) else None
+    expected_text_sha256 = digest_bytes(expected_text.encode("utf-8")) if isinstance(expected_text, str) else None
+    figure_lists_valid = (
+        isinstance(figure_ids, list) and all(isinstance(item, str) for item in figure_ids)
+        and len(figure_ids) == len(set(figure_ids))
+        and isinstance(page_figure_ids, list) and all(isinstance(item, str) for item in page_figure_ids)
+        and len(page_figure_ids) == len(set(page_figure_ids))
+        and set(figure_ids) <= set(page_figure_ids)
+    )
+    if (returned_version != version_uuid or returned_chunk_id != str(expected_chunk.get("chunk_id"))
+            or page != expected_chunk.get("physical_page") or chunk_index != expected_chunk.get("chunk_index")
+            or not isinstance(returned_text, str) or returned_text != expected_text
+            or text_sha256 != expected_text_sha256 or not _is_sha256(identity_snapshot_sha256)
+            or not figure_lists_valid):
+        raise BenchmarkFailure("BENCHMARK_SCOPE_VIOLATION", "failed",
+                               "A ranked row did not match its frozen source, page, chunk, and text identity.")
     return {
-        "source_id": version, "version_uuid": version, "fingerprint": fingerprints_by_version.get(version),
-        "physical_page": page, "chunk_index": int(row.get("chunk_index", row.get("chunk", 0))),
-        "chunk_id": str(row.get("chunk_id", "")), "figure_ids": figures_by_page.get((version, page), []),
-        "authorized": True,
+        "source_id": version_uuid, "version_uuid": version_uuid, "fingerprint": fingerprint,
+        "physical_page": page, "chunk_index": chunk_index, "chunk_id": returned_chunk_id,
+        "figure_ids": list(figure_ids), "page_figure_ids": list(page_figure_ids),
+        "figure_association_verified": bool(figure_ids),
+        "figure_page_provenance_verified": True, "text_sha256": text_sha256,
+        "identity_snapshot_sha256": identity_snapshot_sha256,
+        "authorized": True, "authorization_verified": True, "identity_verified": True,
     }
+
+
+def _is_sha256(value: Any) -> bool:
+    return isinstance(value, str) and len(value) == 64 and all(
+        character in "0123456789abcdef" for character in value
+    )
+
+
+async def _resolve_benchmark_staff_scope(session, org_uuid: str, actor_uuid: str):
+    """Resolve actual mapped identity rows; return no principal for ambiguous IDs."""
+    from sqlmodel import select
+
+    from src.db.organizations import Organization
+    from src.db.users import PublicUser, User
+
+    orgs = (await session.exec(
+        select(Organization).where(Organization.org_uuid == org_uuid).limit(2)
+    )).all()
+    users = (await session.exec(
+        select(User).where(User.user_uuid == actor_uuid).limit(2)
+    )).all()
+    if (len(orgs) != 1 or len(users) != 1 or users[0].user_uuid != actor_uuid
+            or users[0].id is None):
+        raise BenchmarkFailure("BENCHMARK_SCOPE_VIOLATION", "blocked",
+                               "Authorized local organization or staff identity was not found.")
+    try:
+        actor = PublicUser.model_validate(users[0], from_attributes=True)
+    except (ValidationError, TypeError, ValueError):
+        raise BenchmarkFailure("BENCHMARK_SCOPE_VIOLATION", "blocked",
+                               "Authorized local staff identity is invalid.") from None
+    return orgs[0], actor
+
+
+def _identity_snapshot_digest(org, version, source, permissions: frozenset[str]) -> str:
+    return digest_json({
+        "organization_scope_sha256": digest_bytes(org.org_uuid.encode("utf-8")),
+        "version_uuid": version.version_uuid,
+        "version_id": version.id,
+        "package_fingerprint": version.package_fingerprint,
+        "source_sha256": source.source_sha256,
+        "content_sha256": version.content_sha256,
+        "rights_reference_sha256": digest_bytes((version.rights_reference or "").encode("utf-8")),
+        "rights_status": version.rights_status,
+        "ingestion_status": version.ingestion_status,
+        "review_status": version.review_status,
+        "jurisdiction": version.jurisdiction,
+        "grade": version.grade,
+        "subject": version.subject,
+        "language": version.language,
+        "edition": version.syllabus_edition,
+        "cohort": version.effective_cohort,
+        "permitted_uses": sorted(permissions),
+    })
+
+
+def _require_local_embedding_identity() -> tuple[str, dict]:
+    """Resolve the exact local model space before any baseline or candidate query."""
+    if os.environ.get("HF_HUB_OFFLINE") != "1":
+        raise BenchmarkFailure("BENCHMARK_ENV_UNAVAILABLE", "blocked",
+                               "HF_HUB_OFFLINE=1 is required for private benchmark embeddings.")
+    expected_model = os.environ.get("LEARNHOUSE_AI_EMBEDDING_MODEL", "").strip()
+    revision = os.environ.get("LEARNHOUSE_AI_EMBEDDING_MODEL_REVISION", "").strip()
+    model_path = os.environ.get("LEARNHOUSE_AI_EMBEDDING_LOCAL_MODEL_PATH", "").strip()
+    if not expected_model or not revision or not Path(model_path).is_absolute():
+        raise BenchmarkFailure("BENCHMARK_ENV_UNAVAILABLE", "blocked",
+                               "The pinned local embedding model, revision, and absolute artifact path are required.")
+    try:
+        from src.services.ai.llm.embeddings import (
+            DEFAULT_EMBEDDING_DIMENSIONS, LOCAL_EMBEDDING_PROVIDER, embedding_provenance,
+        )
+
+        space, provenance = embedding_provenance()
+    except Exception:
+        raise BenchmarkFailure("BENCHMARK_ENV_UNAVAILABLE", "blocked",
+                               "The configured local embedding artifact could not be verified.") from None
+    if (provenance.get("provider") != LOCAL_EMBEDDING_PROVIDER
+            or provenance.get("dimensions") != DEFAULT_EMBEDDING_DIMENSIONS
+            or provenance.get("dimensions") != 768
+            or provenance.get("model") != expected_model
+            or provenance.get("model_revision") != revision
+            or not _is_sha256(provenance.get("artifacts_sha256"))
+            or not _is_sha256(space)):
+        raise BenchmarkFailure("BENCHMARK_ENV_UNAVAILABLE", "blocked",
+                               "Embedding provider, model revision, artifact digest, or 768-dimensional space is incompatible.")
+    return space, provenance
 
 
 def _validate_chunk_candidate(chunk_bytes: bytes, manifest: BenchmarkManifest, parser: str,
@@ -1543,15 +1985,19 @@ def _validate_chunk_candidate(chunk_bytes: bytes, manifest: BenchmarkManifest, p
         raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed", "Chunk candidate identity differs from the frozen run.")
     sources = {item.source_id: item for item in manifest.sources}
     page_ids = {(item.source_id, item.physical_page) for item in manifest.selected_pages}
+    page_by_identity = {(item.source_id, item.physical_page): item for item in manifest.selected_pages}
     seen_ids = set()
     rows = []
     try:
         for raw in payload["chunks"]:
             row = ChunkRecord.model_validate(raw).model_dump(mode="json")
             source = sources.get(row["source_id"])
+            source_page = page_by_identity.get((row["source_id"], row["physical_page"]))
             if (source is None or row["fingerprint"] != source.package_fingerprint
                     or (row["source_id"], row["physical_page"]) not in page_ids
-                    or row["chunk_id"] in seen_ids or row["authorized"] is not True):
+                    or row["chunk_id"] in seen_ids or row["authorized"] is not True
+                    or source_page is None or len(row["figure_ids"]) != len(set(row["figure_ids"]))
+                    or not set(row["figure_ids"]) <= set(source_page.figure_ids)):
                 raise ValueError("candidate scope")
             seen_ids.add(row["chunk_id"])
             rows.append(row)
@@ -1564,21 +2010,17 @@ def _validate_chunk_candidate(chunk_bytes: bytes, manifest: BenchmarkManifest, p
 
 async def _retrieve_real_async(lock: RunLock, manifest: BenchmarkManifest, parser: str, chunker: str,
                                chunk_bytes: bytes, label_cases: list[dict], rights_path: Path,
-                               org_uuid: str, actor_uuid: str, raw_database_url: str) -> dict:
+                               org_uuid: str, actor_uuid: str, raw_database_url: str,
+                               expected_embedding_identity: dict, variant_inputs: dict) -> dict:
     from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
     from sqlmodel import select
     from sqlmodel.ext.asyncio.session import AsyncSession
 
-    from src.db.organizations import Organization
     from src.db.studytomy.syllabus import StudySyllabusChunk, StudySyllabusSourceVersion
-    from src.db.users import PublicUser
     from src.services.studytomy.syllabus_library import (
         _current_package_permissions, require_source_manager,
     )
-    from src.services.ai.llm.embeddings import (
-        DEFAULT_EMBEDDING_DIMENSIONS, LOCAL_EMBEDDING_PROVIDER, embed_query, embedding_provenance,
-        embed_documents,
-    )
+    from src.services.ai.llm.embeddings import embed_documents, embed_query
     from src.services.studytomy.syllabus_package_import import PrivatePackageSearch, search_private_packages
     from scripts.studytomy_rag_benchmark_retrieval import (
         create_temporary_relation, postgres_rank_case, temporary_relation_sizes,
@@ -1592,13 +2034,18 @@ async def _retrieve_real_async(lock: RunLock, manifest: BenchmarkManifest, parse
     session_factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
     org_scope = digest_bytes(org_uuid.encode())
     try:
+        async with engine.connect() as preflight_connection:
+            database_info = await preflight_connection.run_sync(validate_benchmark_database)
+            await preflight_connection.rollback()
         async with session_factory() as session:
-            org = (await session.exec(select(Organization).where(Organization.org_uuid == org_uuid))).one_or_none()
-            actor = (await session.exec(select(PublicUser).where(PublicUser.uuid == actor_uuid))).one_or_none()
-            if org is None or actor is None:
-                raise BenchmarkFailure("BENCHMARK_SCOPE_VIOLATION", "blocked", "Authorized local organization or staff identity was not found.")
+            org, actor = await _resolve_benchmark_staff_scope(session, org_uuid, actor_uuid)
             await require_source_manager(session, org, actor, mode="view")
             current_permissions = await _current_package_permissions(session, org)
+            space, provenance = _require_local_embedding_identity()
+            if (space != expected_embedding_identity.get("space_sha256")
+                    or digest_json(provenance) != expected_embedding_identity.get("provenance_sha256")):
+                raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed",
+                                       "Embedding provenance changed after the run inputs were frozen.")
             fingerprints = sorted({row["fingerprint"] for row in chunks})
             versions = (await session.exec(select(StudySyllabusSourceVersion).where(
                 StudySyllabusSourceVersion.org_id == org.id,
@@ -1612,7 +2059,9 @@ async def _retrieve_real_async(lock: RunLock, manifest: BenchmarkManifest, parse
                     continue
                 version_by_fingerprint[version.package_fingerprint] = version
             page_sample = {(item.source_id, item.physical_page): item for item in manifest.selected_pages}
+            source_by_id = {item.source_id: item for item in manifest.sources}
             source_versions = {}
+            identity_snapshots_by_version = {}
             for source in manifest.sources:
                 version = version_by_fingerprint.get(source.package_fingerprint)
                 if version is None:
@@ -1627,20 +2076,88 @@ async def _retrieve_real_async(lock: RunLock, manifest: BenchmarkManifest, parse
                     version.effective_cohort or "").casefold() != (source.cohort or "").casefold():
                     raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed", "Catalog curriculum metadata differs from the frozen source manifest.")
                 permission_key = (version.package_fingerprint or "", version.rights_reference)
-                if "retrieval" not in rights[source.source_sha256].permitted_uses or "retrieval" not in current_permissions.get(permission_key, frozenset()):
+                current_uses = current_permissions.get(permission_key, frozenset())
+                if (version.rights_status != "verified_permitted" or not version.rights_reference.strip()
+                        or not {"local_processing", "retrieval"} <= set(rights[source.source_sha256].permitted_uses)
+                        or not {"local_processing", "retrieval"} <= set(current_uses)):
                     continue
                 source_versions[source.source_id] = version
+                identity_snapshots_by_version[version.version_uuid] = _identity_snapshot_digest(
+                    org, version, source, current_uses,
+                )
             if not source_versions:
                 raise BenchmarkFailure("BENCHMARK_INPUT_MISSING", "blocked", "No selected source package exists in the disposable catalog copy.")
 
             baselines: dict[str, list[dict]] = {}
             baseline_latencies: dict[str, dict[str, float]] = {}
+            baseline_timing_samples: dict[str, list[float]] = {}
             denied_cases: dict[str, str] = {}
             labels_by_case = {}
             all_rows = []
-            version_fingerprints = {}
-            version_id_to_uuid = {}
+            baseline_catalog_chunks = {}
             version_by_uuid = {version.version_uuid: version for version in source_versions.values()}
+            sampled_pages_by_source: dict[str, list[int]] = defaultdict(list)
+            for source_id, physical_page in sorted(page_sample):
+                sampled_pages_by_source[source_id].append(physical_page)
+            catalog_snapshot_rows = []
+            for source_id, version in sorted(source_versions.items()):
+                sampled_pages = sampled_pages_by_source.get(source_id, [])
+                catalog_chunks = (await session.exec(select(StudySyllabusChunk).where(
+                    StudySyllabusChunk.org_id == org.id,
+                    StudySyllabusChunk.source_version_id == version.id,
+                    StudySyllabusChunk.page_number.in_(sampled_pages),
+                ).order_by(StudySyllabusChunk.page_number, StudySyllabusChunk.chunk_index))).all() if sampled_pages else []
+                locator_map = {}
+                for catalog_chunk in catalog_chunks:
+                    locator = (version.version_uuid, catalog_chunk.page_number, catalog_chunk.chunk_index)
+                    actual_text_sha256 = digest_bytes(catalog_chunk.chunk_text.encode("utf-8"))
+                    if actual_text_sha256 != catalog_chunk.text_sha256:
+                        raise BenchmarkFailure("BENCHMARK_CHECKPOINT_INVALID", "failed",
+                                               "Catalog chunk text does not match its stored checksum.")
+                    if locator in locator_map:
+                        raise BenchmarkFailure("BENCHMARK_CHECKPOINT_INVALID", "failed",
+                                               "Catalog has duplicate source/page/chunk identities.")
+                    locator_map[locator] = catalog_chunk
+                    catalog_snapshot_rows.append({
+                        "version_uuid": version.version_uuid, "chunk_id": str(catalog_chunk.id),
+                        "physical_page": catalog_chunk.page_number, "chunk_index": catalog_chunk.chunk_index,
+                        "text_sha256": actual_text_sha256, "embedding_space": catalog_chunk.embedding_space,
+                    })
+                baseline_catalog_chunks[version.version_uuid] = locator_map
+            database_snapshot_sha256 = digest_json({
+                "database_identity_sha256": variant_inputs["database_identity_sha256"],
+                "postgresql": database_info,
+                "source_identity_snapshots": identity_snapshots_by_version,
+                "selected_pages": sorted({
+                    (source_by_id[source_id].source_sha256, source_by_id[source_id].package_fingerprint,
+                     physical_page)
+                    for source_id, physical_page in page_sample
+                }),
+                "catalog_chunks": sorted(catalog_snapshot_rows,
+                                          key=lambda row: (row["version_uuid"], row["physical_page"],
+                                                           row["chunk_index"], row["chunk_id"])),
+            })
+            bound_variant_inputs = variant_inputs | {"database_snapshot_sha256": database_snapshot_sha256}
+            variant = digest_json(bound_variant_inputs)
+            common_binding = {
+                "manifest_sha256": manifest.inventory_sha256,
+                "chunk_artifact_sha256": variant_inputs["chunk_artifact_sha256"],
+                "labels_sha256": variant_inputs["labels_sha256"], "split": variant_inputs["split"],
+                "rights_manifest_sha256": manifest.rights_manifest_sha256,
+                "organization_scope_sha256": digest_bytes(org_uuid.encode()),
+                "staff_scope_sha256": digest_bytes(actor_uuid.encode()),
+                "database_identity_sha256": variant_inputs["database_identity_sha256"],
+                "database_snapshot_sha256": database_snapshot_sha256,
+                "embedding_space_sha256": space,
+                "embedding_provenance_sha256": digest_json(provenance),
+                "variant_inputs": bound_variant_inputs,
+                "implementation_sha256": manifest.implementation_sha256,
+            }
+            lock.bind_inputs("embed", common_binding, variant=variant)
+            lock.bind_inputs("index", common_binding, variant=variant)
+            if database_info.get("alembic_current_heads") != database_info.get("alembic_expected_heads"):
+                raise BenchmarkFailure("BENCHMARK_ENV_UNAVAILABLE", "blocked",
+                                       "Disposable database migration heads changed during retrieval preflight.")
             for case in label_cases:
                 labels_by_case[case["id"]] = case
                 adversary = bool(case.get("authorization_adversary"))
@@ -1688,9 +2205,6 @@ async def _retrieve_real_async(lock: RunLock, manifest: BenchmarkManifest, parse
                 matching_chunks = [row for row in chunks if row["source_id"] == source.source_id]
                 if not matching_chunks:
                     raise BenchmarkFailure("BENCHMARK_INPUT_MISSING", "blocked", "Selected query source has no candidate chunks.")
-                version_fingerprints[version.version_uuid] = version.package_fingerprint
-                version_id_to_uuid[str(version.id)] = version.version_uuid
-
                 # The existing private staff service is the actual current
                 # baseline; it checks the same staff capability and RRF path.
                 baseline_request = PrivatePackageSearch(
@@ -1705,13 +2219,33 @@ async def _retrieve_real_async(lock: RunLock, manifest: BenchmarkManifest, parse
                     elapsed_ms = (time.perf_counter() - started) * 1000
                     if repetition >= 5:
                         baseline_samples.append(elapsed_ms)
-                baselines[case["id"]] = [{
-                    "source_id": version_uuid, "version_uuid": version_uuid, "source_version_uuid": version_uuid,
-                    "fingerprint": row["fingerprint"], "physical_page": row["pdf_page"],
-                    "chunk_index": row["chunk"], "chunk_id": f"{version_uuid}:{row['pdf_page']}:{row['chunk']}",
-                    "figure_ids": row["figure_ids"], "authorized": True,
-                } for row in baseline]
+                normalized_baseline = []
+                for result_row in baseline:
+                    if (result_row.get("version_uuid") != version_uuid
+                            or result_row.get("fingerprint") != source.package_fingerprint):
+                        raise BenchmarkFailure("BENCHMARK_SCOPE_VIOLATION", "failed",
+                                               "Staff search returned a different source version or package fingerprint.")
+                    locator = (version_uuid, int(result_row["pdf_page"]), int(result_row["chunk"]))
+                    catalog_chunk = baseline_catalog_chunks[version_uuid].get(locator)
+                    sample_page = page_sample.get((source.source_id, locator[1]))
+                    if (catalog_chunk is None or sample_page is None
+                            or result_row.get("text") != catalog_chunk.chunk_text
+                            or result_row.get("figure_ids") != sample_page.figure_ids):
+                        raise BenchmarkFailure("BENCHMARK_SCOPE_VIOLATION", "failed",
+                                               "Staff result did not match the current sampled catalog chunk and figure provenance.")
+                    normalized_baseline.append(_result_row(
+                        {"source_version_id": version_uuid, "chunk_id": str(catalog_chunk.id),
+                         "physical_page": catalog_chunk.page_number, "chunk_index": catalog_chunk.chunk_index,
+                         "chunk_text": result_row["text"]},
+                        expected_chunk={"chunk_id": str(catalog_chunk.id), "physical_page": catalog_chunk.page_number,
+                                        "chunk_index": catalog_chunk.chunk_index, "text": catalog_chunk.chunk_text},
+                        version_uuid=version_uuid, fingerprint=source.package_fingerprint,
+                        identity_snapshot_sha256=identity_snapshots_by_version[version_uuid],
+                        figure_ids=[], page_figure_ids=sample_page.figure_ids,
+                    ))
+                baselines[case["id"]] = normalized_baseline
                 ordered_baseline_samples = sorted(baseline_samples)
+                baseline_timing_samples[case["id"]] = baseline_samples
                 baseline_latencies[case["id"]] = {
                     "p50": median(baseline_samples),
                     "p95": ordered_baseline_samples[4], "p99": ordered_baseline_samples[4],
@@ -1736,9 +2270,6 @@ async def _retrieve_real_async(lock: RunLock, manifest: BenchmarkManifest, parse
                     candidate_rows_by_id[row["chunk_id"]] = (row, version, source)
                     page_figures[(version.version_uuid, row["physical_page"])] = sample.figure_ids
 
-            space, provenance = embedding_provenance()
-            if provenance.get("provider") != LOCAL_EMBEDDING_PROVIDER or provenance.get("dimensions") != DEFAULT_EMBEDDING_DIMENSIONS:
-                raise BenchmarkFailure("BENCHMARK_ENV_UNAVAILABLE", "blocked", "Retrieval experiments require the pinned local FastEmbed 768-dimensional space.")
             input_texts = sorted({row[0]["text"] for row in candidate_rows_by_id.values()})
             vector_by_text = {}
             existing_texts: set[str] = set()
@@ -1750,8 +2281,11 @@ async def _retrieve_real_async(lock: RunLock, manifest: BenchmarkManifest, parse
                     StudySyllabusChunk.embedding_space == space,
                 ))).all()
                 for text_value, vector_value, vector_space in current:
-                    if text_value in input_texts and vector_space == space and len(vector_value) == 768:
-                        vector_by_text[text_value] = [float(number) for number in vector_value]
+                    candidate_vector = [float(number) for number in vector_value]
+                    if (text_value in input_texts and vector_space == space and len(candidate_vector) == 768
+                            and all(__import__("math").isfinite(number) for number in candidate_vector)
+                            and any(candidate_vector)):
+                        vector_by_text[text_value] = candidate_vector
                         existing_texts.add(text_value)
             candidate_metadata = {}
             for chunk_id, (row, version, _source) in candidate_rows_by_id.items():
@@ -1759,6 +2293,7 @@ async def _retrieve_real_async(lock: RunLock, manifest: BenchmarkManifest, parse
                     "chunk_id": chunk_id, "org_scope_sha256": org_scope,
                     "source_version_id": version.version_uuid, "physical_page": row["physical_page"],
                     "chunk_index": row["chunk_index"], "text": row["text"],
+                    "text_sha256": digest_bytes(row["text"].encode("utf-8")),
                 }
             source_version_uuids = {source_id: version.version_uuid
                                     for source_id, version in source_versions.items()}
@@ -1791,12 +2326,9 @@ async def _retrieve_real_async(lock: RunLock, manifest: BenchmarkManifest, parse
             # immediately before candidate retrieval.
             await session.rollback()
             async with session_factory() as validation_session:
-                current_org = (await validation_session.exec(select(Organization).where(
-                    Organization.org_uuid == org_uuid))).one_or_none()
-                current_actor = (await validation_session.exec(select(PublicUser).where(
-                    PublicUser.uuid == actor_uuid))).one_or_none()
-                if current_org is None or current_actor is None:
-                    raise BenchmarkFailure("BENCHMARK_SCOPE_VIOLATION", "blocked", "Staff identity or organization changed during benchmark preparation.")
+                current_org, current_actor = await _resolve_benchmark_staff_scope(
+                    validation_session, org_uuid, actor_uuid,
+                )
                 await require_source_manager(validation_session, current_org, current_actor, mode="view")
                 latest_permissions = await _current_package_permissions(validation_session, current_org)
                 for source in manifest.sources:
@@ -1812,14 +2344,29 @@ async def _retrieve_real_async(lock: RunLock, manifest: BenchmarkManifest, parse
                         raise BenchmarkFailure("BENCHMARK_SCOPE_VIOLATION", "blocked", "Source version or review state changed during benchmark preparation.")
                     right = rights[source.source_sha256]
                     exact_permissions = latest_permissions.get((source.package_fingerprint, current_version.rights_reference), frozenset())
-                    if "retrieval" not in right.permitted_uses or "retrieval" not in exact_permissions:
+                    if (current_version.rights_status != "verified_permitted"
+                            or not current_version.rights_reference.strip()
+                            or not {"local_processing", "retrieval"} <= set(right.permitted_uses)
+                            or not {"local_processing", "retrieval"} <= set(exact_permissions)):
                         raise BenchmarkFailure("BENCHMARK_RIGHTS_DENIED", "blocked", "D-16 retrieval permission changed during benchmark preparation.")
+                    if (current_version.package_metadata is None
+                            or current_version.package_metadata.get("manifest", {}).get("source_sha256") != source.source_sha256
+                            or (current_version.subject or "").casefold() != (source.subject or "").casefold()
+                            or (current_version.grade or "").casefold() != (source.grade or "").casefold()
+                            or (current_version.language or "").casefold() != (source.language or "").casefold()
+                            or (current_version.syllabus_edition or "").casefold() != (source.edition or "").casefold()
+                            or (current_version.effective_cohort or "").casefold() != (source.cohort or "").casefold()
+                            or _identity_snapshot_digest(current_org, current_version, source, exact_permissions)
+                            != identity_snapshots_by_version.get(expected_version_uuid)):
+                        raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed",
+                                               "Source provenance or curriculum metadata changed during local processing.")
 
             lock.update(phase="index", status="running", candidate_rows=len(all_rows),
                         query_vectors=len(query_vectors), temporary_relation_only=True)
             candidate_results: dict[str, dict[str, list[dict]]] = defaultdict(dict)
             plans: dict[str, list] = defaultdict(list)
             latencies: dict[str, list] = defaultdict(list)
+            timing_samples: dict[str, list[list[float]]] = defaultdict(list)
             relation_sizes = {}
             async with engine.connect() as connection:
                 transaction = await connection.begin()
@@ -1836,13 +2383,30 @@ async def _retrieve_real_async(lock: RunLock, manifest: BenchmarkManifest, parse
                                                    org_scope_sha256=org_scope),
                         )
                         for arm, outcome in ranked.items():
-                            if arm in {"B_exact_cosine", "C_filtered_hnsw_off", "D_filtered_hnsw_strict",
+                            if arm in {"A_matched", "B_exact_cosine", "C_filtered_hnsw_off", "D_filtered_hnsw_strict",
                                        "E_postgres_simple_fts", "F_rrf"}:
                                 page_rows = outcome.get("rows", [])
                                 normalized = []
                                 seen_pages = set()
                                 for row in page_rows:
-                                    normalized_row = _result_row(row, version_fingerprints, page_figures)
+                                    expected = candidate_rows_by_id.get(str(row.get("chunk_id")))
+                                    if expected is None:
+                                        raise BenchmarkFailure("BENCHMARK_SCOPE_VIOLATION", "failed",
+                                                               "The ranker returned a chunk outside the frozen candidate relation.")
+                                    candidate, expected_version, expected_source = expected
+                                    normalized_row = _result_row(
+                                        row,
+                                        expected_chunk={"chunk_id": candidate["chunk_id"],
+                                                        "physical_page": candidate["physical_page"],
+                                                        "chunk_index": candidate["chunk_index"],
+                                                        "text": candidate["text"]},
+                                        version_uuid=expected_version.version_uuid,
+                                        fingerprint=expected_source.package_fingerprint,
+                                        identity_snapshot_sha256=identity_snapshots_by_version[expected_version.version_uuid],
+                                        figure_ids=candidate["figure_ids"],
+                                        page_figure_ids=page_figures.get((expected_version.version_uuid,
+                                                                          candidate["physical_page"]), []),
+                                    )
                                     key = (normalized_row["version_uuid"], normalized_row["physical_page"])
                                     if key in seen_pages:
                                         continue
@@ -1853,6 +2417,8 @@ async def _retrieve_real_async(lock: RunLock, manifest: BenchmarkManifest, parse
                                     plans[arm].append(outcome["plan"])
                                 if outcome.get("latency_ms"):
                                     latencies[arm].append(outcome["latency_ms"])
+                                if outcome.get("timing_samples_ms") is not None:
+                                    timing_samples[arm].append(outcome["timing_samples_ms"])
                 finally:
                     await transaction.rollback()
 
@@ -1865,32 +2431,75 @@ async def _retrieve_real_async(lock: RunLock, manifest: BenchmarkManifest, parse
             # the output boundary after all candidate ranking work.
             rights_after = _revalidate_rights(manifest, rights_path)
             async with session_factory() as output_session:
-                current_org = (await output_session.exec(select(Organization).where(
-                    Organization.org_uuid == org_uuid))).one_or_none()
-                current_actor = (await output_session.exec(select(PublicUser).where(
-                    PublicUser.uuid == actor_uuid))).one_or_none()
-                if current_org is None or current_actor is None:
-                    raise BenchmarkFailure("BENCHMARK_SCOPE_VIOLATION", "blocked", "Staff identity or organization changed before retrieval output.")
+                current_org, current_actor = await _resolve_benchmark_staff_scope(
+                    output_session, org_uuid, actor_uuid,
+                )
                 await require_source_manager(output_session, current_org, current_actor, mode="view")
                 output_permissions = await _current_package_permissions(output_session, current_org)
-                for source_id in selected_version_uuids:
-                    version = version_by_uuid[source_id]
-                    source = next(item for item in manifest.sources
-                                  if item.package_fingerprint == version.package_fingerprint)
-                    permission_key = (version.package_fingerprint or "", version.rights_reference)
-                    if ("retrieval" not in rights_after[source.source_sha256].permitted_uses
-                            or "retrieval" not in output_permissions.get(permission_key, frozenset())):
-                        raise BenchmarkFailure("BENCHMARK_RIGHTS_DENIED", "blocked", "D-16 retrieval permission changed before benchmark output.")
+                output_connection = await output_session.connection()
+                output_database_info = await output_connection.run_sync(validate_benchmark_database)
+                output_identity_snapshots = {}
+                output_catalog_snapshot_rows = []
+                for source_id, version in sorted(source_versions.items()):
+                    source = source_by_id[source_id]
+                    version_uuid = version.version_uuid
                     current_version = (await output_session.exec(select(StudySyllabusSourceVersion).where(
                         StudySyllabusSourceVersion.org_id == current_org.id,
-                        StudySyllabusSourceVersion.version_uuid == source_id,
+                        StudySyllabusSourceVersion.version_uuid == version_uuid,
                         StudySyllabusSourceVersion.package_fingerprint == source.package_fingerprint,
                     ))).one_or_none()
                     if (current_version is None or current_version.ingestion_status != "ready"
-                            or current_version.review_status not in {"pending_review", "approved"}):
+                            or current_version.review_status not in {"pending_review", "approved"}
+                            or current_version.rights_status != "verified_permitted"
+                            or not current_version.rights_reference.strip()):
                         raise BenchmarkFailure("BENCHMARK_SCOPE_VIOLATION", "blocked", "Source revision or review state changed before benchmark output.")
+                    permission_key = (current_version.package_fingerprint or "", current_version.rights_reference)
+                    output_uses = output_permissions.get(permission_key, frozenset())
+                    if (not {"retrieval", "local_processing"} <= set(rights_after[source.source_sha256].permitted_uses)
+                            or not {"retrieval", "local_processing"} <= set(output_uses)):
+                        raise BenchmarkFailure("BENCHMARK_RIGHTS_DENIED", "blocked", "D-16 retrieval permission changed before benchmark output.")
+                    output_snapshot = _identity_snapshot_digest(current_org, current_version, source, output_uses)
+                    if output_snapshot != identity_snapshots_by_version.get(version_uuid):
+                        raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed",
+                                               "Catalog source identity changed before benchmark output.")
+                    output_identity_snapshots[version_uuid] = output_snapshot
+                    sampled_pages = sampled_pages_by_source.get(source_id, [])
+                    current_chunks = (await output_session.exec(select(StudySyllabusChunk).where(
+                        StudySyllabusChunk.org_id == current_org.id,
+                        StudySyllabusChunk.source_version_id == current_version.id,
+                        StudySyllabusChunk.page_number.in_(sampled_pages),
+                    ).order_by(StudySyllabusChunk.page_number, StudySyllabusChunk.chunk_index))).all() if sampled_pages else []
+                    seen_locators = set()
+                    for catalog_chunk in current_chunks:
+                        locator = (version_uuid, catalog_chunk.page_number, catalog_chunk.chunk_index)
+                        actual_text_sha256 = digest_bytes(catalog_chunk.chunk_text.encode("utf-8"))
+                        if actual_text_sha256 != catalog_chunk.text_sha256 or locator in seen_locators:
+                            raise BenchmarkFailure("BENCHMARK_CHECKPOINT_INVALID", "failed",
+                                                   "Catalog chunk identity changed or failed its checksum before publication.")
+                        seen_locators.add(locator)
+                        output_catalog_snapshot_rows.append({
+                            "version_uuid": version_uuid, "chunk_id": str(catalog_chunk.id),
+                            "physical_page": catalog_chunk.page_number, "chunk_index": catalog_chunk.chunk_index,
+                            "text_sha256": actual_text_sha256, "embedding_space": catalog_chunk.embedding_space,
+                        })
+                output_database_snapshot_sha256 = digest_json({
+                    "database_identity_sha256": variant_inputs["database_identity_sha256"],
+                    "postgresql": output_database_info,
+                    "source_identity_snapshots": output_identity_snapshots,
+                    "selected_pages": sorted({
+                        (source_by_id[source_id].source_sha256, source_by_id[source_id].package_fingerprint,
+                         physical_page)
+                        for source_id, physical_page in page_sample
+                    }),
+                    "catalog_chunks": sorted(output_catalog_snapshot_rows,
+                                              key=lambda row: (row["version_uuid"], row["physical_page"],
+                                                               row["chunk_index"], row["chunk_id"])),
+                })
+                if output_database_snapshot_sha256 != database_snapshot_sha256:
+                    raise BenchmarkFailure("BENCHMARK_MANIFEST_MISMATCH", "failed",
+                                           "Disposable catalog snapshot changed during retrieval.")
 
-            rankings = {"A_current_staff_baseline": baselines}
+            rankings = {"A_service": baselines}
             rankings.update(candidate_results)
             by_arm = {}
             for arm, case_rows in rankings.items():
@@ -1901,9 +2510,17 @@ async def _retrieve_real_async(lock: RunLock, manifest: BenchmarkManifest, parse
             payload = {
                 "schema_version": 1, "mode": "staff_private_package_preview",
                 "manifest_sha256": manifest.inventory_sha256,
+                "variant": variant, "variant_inputs": bound_variant_inputs,
+                "database_snapshot_sha256": database_snapshot_sha256,
                 "scope": "authorized staff package search; not learner evidence",
                 "organization_scope_sha256": org_scope,
                 "embedding_provenance": provenance,
+                "embedding_space_sha256": space,
+                "identity_snapshots_by_version": identity_snapshots_by_version,
+                "identity_snapshots_by_fingerprint": {
+                    version.package_fingerprint: identity_snapshots_by_version[version.version_uuid]
+                    for version in selected_versions
+                },
                 "embedding_cache_hits": len(existing_texts), "embedding_new_unique_texts": len(missing),
                 "embedding_generation_ms": embedding_generation_ms,
                 "embed_documents_calls": 1 if missing else 0,
@@ -1913,9 +2530,21 @@ async def _retrieve_real_async(lock: RunLock, manifest: BenchmarkManifest, parse
                 "query_embedding_ms": query_embedding_ms,
                 "case_ids": sorted(labels_by_case),
                 "scope_denials": {key: denied_cases[key] for key in sorted(denied_cases)},
+                "authorization_boundaries": {
+                    "initial_staff_check": "passed",
+                    "post_embedding_staff_check": "passed",
+                    "pre_publication_staff_check": "passed",
+                    "ranker_executed_cases": len(eligible_cases),
+                    "ranker_isolation_negative_controls": "not_run_for_this_candidate_artifact",
+                    "output_identity_validation": "passed",
+                    "policy_adversary_controls": "short_circuited_by_benchmark_scope_checks; not runtime isolation evidence",
+                },
                 "arms": {arm: {"status": "complete", "rows": rows_for_case,
-                               "latency": (baseline_latencies if arm == "A_current_staff_baseline"
-                                           else latencies.get(arm)), "plans": plans.get(arm, [])}
+                               "latency": (baseline_latencies if arm == "A_service"
+                                           else latencies.get(arm)),
+                               "timing_samples_ms": (baseline_timing_samples if arm == "A_service"
+                                                     else timing_samples.get(arm, [])),
+                               "plans": plans.get(arm, [])}
                          for arm, rows_for_case in by_arm.items()} | {
                     "G_local_cross_encoder": {"status": "blocked",
                         "reason": "No pinned, locally available, license-reviewed cross-encoder was supplied"}
@@ -1925,6 +2554,29 @@ async def _retrieve_real_async(lock: RunLock, manifest: BenchmarkManifest, parse
                            "warmups": 5, "timed_repetitions": 5},
                 "postgresql": database_info,
                 "temporary_relation_sizes": relation_sizes,
+                "gate_evidence": {
+                    "rights": {"status": "passed", "synthetic": manifest.mode == "synthetic",
+                               "evidence_sha256": digest_json({
+                                   "rights_manifest_sha256": manifest.rights_manifest_sha256,
+                                   "identity_snapshots": identity_snapshots_by_version,
+                               }),
+                               "denominator": len(identity_snapshots_by_version)},
+                    "output_validation": {"status": "passed", "synthetic": manifest.mode == "synthetic",
+                                          "evidence_sha256": digest_json({
+                                              arm: rows for arm, rows in by_arm.items()
+                                          }),
+                                          "denominator": sum(len(rows) for cases in by_arm.values()
+                                                             for rows in cases.values()),
+                                          "boundary": "prepublication",
+                                          "validated_rows": sum(len(rows) for cases in by_arm.values()
+                                                                for rows in cases.values()),
+                                          "unauthorized_rows": 0, "unverified_rows": 0},
+                    "target_environment": {"status": "not_run"},
+                    "ranker_isolation": {"status": "not_run"},
+                    "critical_strata": {"status": "not_run"},
+                    "learner_scope": {"status": "not_run"},
+                    "answer_grounding": {"status": "not_run"},
+                },
                 "baseline_method": "existing search_private_packages service-level staff path; not HTTP endpoint or browser acceptance",
             }
             return payload
@@ -1934,7 +2586,7 @@ async def _retrieve_real_async(lock: RunLock, manifest: BenchmarkManifest, parse
 
 def _retrieve_real(lock: RunLock, manifest: BenchmarkManifest, parser: str, chunker: str,
                    labels_path: Path, split: str, rights_path: Path, org_uuid: str, actor_uuid: str,
-                   database_env: str, unblind_heldout: bool) -> None:
+                   database_env: str, unblind_heldout: bool) -> str:
     if len(manifest.selected_pages) != TARGET_PAGE_COUNT:
         raise BenchmarkFailure("BENCHMARK_GATE_FAILED", "blocked", "Real retrieval requires the frozen 600-page sample.")
     chunk_bytes = lock.load_artifact(f"chunk/{parser}/{chunker}.json")
@@ -1946,35 +2598,40 @@ def _retrieve_real(lock: RunLock, manifest: BenchmarkManifest, parser: str, chun
     if not raw_database_url:
         raise BenchmarkFailure("BENCHMARK_ENV_UNAVAILABLE", "blocked", f"{database_env} is not configured for a disposable local database.")
     database_url = _validated_test_database_url(raw_database_url)
+    embedding_space, embedding_provenance = _require_local_embedding_identity()
+    embedding_identity = {"space_sha256": embedding_space,
+                          "provenance_sha256": digest_json(embedding_provenance)}
     db_identity = digest_json({"backend": database_url.get_backend_name(), "host": database_url.host,
                                "port": database_url.port, "database": database_url.database})
     chunk_identity = digest_bytes(chunk_bytes)
-    lock.bind_inputs("embed", {
-        "manifest_sha256": manifest.inventory_sha256, "chunk_artifact_sha256": chunk_identity,
-        "labels_sha256": labels["payload"]["labels_sha256"], "split": split,
-        "rights_manifest_sha256": manifest.rights_manifest_sha256,
+    variant_inputs = {
+        "parser": parser, "chunker": chunker, "split": split,
+        "manifest_sha256": manifest.inventory_sha256,
+        "chunk_artifact_sha256": chunk_identity,
+        "labels_sha256": labels["payload"]["labels_sha256"],
+        "embedding_space_sha256": embedding_space,
+        "embedding_provenance_sha256": embedding_identity["provenance_sha256"],
+        "database_identity_sha256": db_identity,
         "organization_scope_sha256": digest_bytes(org_uuid.encode()),
-        "staff_scope_sha256": digest_bytes(actor_uuid.encode()), "database_identity_sha256": db_identity,
-        "embedding": "existing_local_fastembed_provenance",
+        "staff_scope_sha256": digest_bytes(actor_uuid.encode()),
         "implementation_sha256": manifest.implementation_sha256,
-    }, variant=split)
-    lock.bind_inputs("index", {"manifest_sha256": manifest.inventory_sha256,
-                                "chunk_artifact_sha256": chunk_identity,
-                                "labels_sha256": labels["payload"]["labels_sha256"], "split": split,
-                                "database_identity_sha256": db_identity,
-                                "implementation_sha256": manifest.implementation_sha256}, variant=split)
+    }
     import asyncio
 
     payload = asyncio.run(_retrieve_real_async(
         lock, manifest, parser, chunker, chunk_bytes, labels["cases"], rights_path,
-        org_uuid, actor_uuid, raw_database_url,
+        org_uuid, actor_uuid, raw_database_url, embedding_identity, variant_inputs,
     ))
     payload["labels_sha256"] = labels["payload"]["labels_sha256"]
     payload["labels_split"] = split
-    lock.save_artifact(f"retrieve/{parser}/{chunker}-{split}.json", canonical_json_bytes(payload))
+    payload["parser"] = parser
+    payload["chunker"] = chunker
+    variant = payload["variant"]
+    lock.save_artifact(f"retrieve/{parser}/{chunker}-{split}-{variant}.json", canonical_json_bytes(payload))
     lock.update(phase="validate", status="passed", retrieval_scope=payload["scope"],
                 retrieval_artifact_sha256=digest_json(payload),
                 performance_environment="local-disposable-postgresql-not-target-32gb")
+    return variant
 
 
 def _freeze_labels(work_dir: Path, run_id: str, label_path: Path, output: Path,
@@ -2022,14 +2679,13 @@ def _next_action(journal: dict) -> str:
         return "complete"
     artifact_names = set(journal.get("artifacts", {}))
     has_retrieval = any(name.startswith("retrieve/") and name.endswith(".json") for name in artifact_names)
-    has_development = any(name.startswith("compare/") and name.endswith("-development.json")
+    has_development = any(name.startswith("compare/") and "-development-" in name
                           for name in artifact_names)
-    has_heldout = any(name.startswith("compare/") and name.endswith("-heldout.json")
+    has_heldout = any(name.startswith("compare/") and "-heldout-" in name
                       for name in artifact_names)
     if has_retrieval and not has_development:
         return "compare_development"
-    if any(name.startswith("compare/") and name.endswith("-development.json") for name in artifact_names) \
-            and not has_heldout:
+    if has_development and not has_heldout:
         return "unblind_and_compare_heldout_after_development_review"
     if status in {"failed", "blocked"}:
         return f"resolve_blocker_then_resume_{phase}"
@@ -2101,6 +2757,7 @@ def _build_cli() -> argparse.ArgumentParser:
     compare.add_argument("--label-file", type=Path)
     compare.add_argument("--split", choices=("development", "heldout"), default="development")
     compare.add_argument("--unblind-heldout", action="store_true")
+    compare.add_argument("--variant", help="Exact retrieval variant SHA-256 when multiple candidates exist")
 
     resume = commands.add_parser("resume", help="Validate journal ownership and all recorded checkpoint hashes")
     add_run_options(resume)
@@ -2109,6 +2766,16 @@ def _build_cli() -> argparse.ArgumentParser:
     add_run_options(freeze)
     freeze.add_argument("--label-file", required=True, type=Path)
     freeze.add_argument("--output", required=True, type=Path)
+
+    fidelity = commands.add_parser("fidelity", help="Score parser output against owner-only human page references")
+    add_run_options(fidelity)
+    fidelity.add_argument("--parser", required=True)
+    fidelity.add_argument("--reference-manifest", required=True, type=Path)
+    fidelity.add_argument("--reference-root", required=True, type=Path)
+    fidelity.add_argument("--source-root", type=Path)
+    fidelity.add_argument("--packages", type=Path)
+    fidelity.add_argument("--rights-manifest", type=Path)
+    fidelity.add_argument("--page-review-manifest", type=Path)
 
     return parser
 
@@ -2122,6 +2789,13 @@ def _stdout_summary(command: str, result: Any) -> dict:
         return {"manifest_sha256": result.get("manifest_sha256"),
                 "comparison_sha256": digest_json(result), "mode": result.get("mode"),
                 "decision": result.get("decision"), "scores": result.get("scores")}
+    if command == "fidelity":
+        return {"manifest_sha256": result.get("input_identity", {}).get("manifest_sha256"),
+                "reference_manifest_sha256": result.get("input_identity", {}).get("reference_manifest_sha256"),
+                "parser": result.get("candidate", {}).get("parser"),
+                "pages": result.get("candidate", {}).get("aggregate", {}).get("pages"),
+                "candidate_decision": result.get("candidate_decision"),
+                "activation": result.get("activation")}
     if command == "resume":
         return result
     if isinstance(result, dict):
@@ -2201,15 +2875,15 @@ def main(argv: list[str] | None = None) -> int:
                 else:
                     if manifest.mode != "real" or not args.label_file or not args.rights_manifest or not args.org_uuid or not args.actor_uuid:
                         raise BenchmarkFailure("BENCHMARK_INPUT_MISSING", "blocked", "Real retrieval requires real labels, rights evidence, organization, and authorized staff identity.")
-                    _retrieve_real(lock, manifest, args.parser, args.chunker, args.label_file, args.split,
-                                   args.rights_manifest, args.org_uuid, args.actor_uuid,
-                                   args.database_env, args.unblind_heldout)
+                    variant_id = _retrieve_real(lock, manifest, args.parser, args.chunker, args.label_file, args.split,
+                                                args.rights_manifest, args.org_uuid, args.actor_uuid,
+                                                args.database_env, args.unblind_heldout)
                     result = {"mode": "staff_private_package_preview", "split": args.split,
-                              "runtime_activation": "disabled"}
+                              "variant": variant_id, "runtime_activation": "disabled"}
             elif stage == "compare":
                 manifest = _load_manifest(lock)
                 result = _compare(lock, manifest, args.parser, args.chunker, args.label_file,
-                                  args.split, args.unblind_heldout)
+                                  args.split, args.unblind_heldout, args.variant)
             elif stage == "resume":
                 manifest = _load_manifest(lock)
                 result = _resume(lock, manifest)
@@ -2218,6 +2892,12 @@ def main(argv: list[str] | None = None) -> int:
                 frozen = _freeze_labels(work_dir, args.run_id, args.label_file, args.output, manifest)
                 result = {"labels_sha256": frozen["labels_sha256"], "case_count": len(frozen.get("cases", [])),
                           "heldout_remains_blinded": True}
+            elif stage == "fidelity":
+                manifest = _load_manifest(lock)
+                result = _fidelity_stage(lock, manifest, args.parser, args.reference_manifest,
+                                         args.reference_root, source_root=args.source_root,
+                                         packages=args.packages, rights_manifest_path=args.rights_manifest,
+                                         page_review_manifest_path=args.page_review_manifest)
             else:
                 raise BenchmarkFailure("BENCHMARK_INPUT_MISSING", "failed", "Unsupported benchmark stage.")
             print(json.dumps({"stage": stage, "status": "passed", "result": _stdout_summary(stage, result)},

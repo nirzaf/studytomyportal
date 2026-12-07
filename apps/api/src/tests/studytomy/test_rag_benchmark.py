@@ -12,6 +12,7 @@ from scripts import studytomy_rag_benchmark as benchmark
 from scripts.studytomy_rag_benchmark_parsers import ParseBlock, PageParseResult, ParseRun, validate_page_results
 from scripts.studytomy_rag_benchmark_retrieval import (
     ChunkRecord,
+    apply_gates,
     deduplicate_pages,
     rank_fixture,
     rrf_fuse,
@@ -104,6 +105,55 @@ def test_run_lock_rejects_changed_stage_inputs_before_replacing_artifacts(tmp_pa
         assert lock.load_artifact("manifest.json") == b"original"
 
 
+def test_run_lock_refuses_to_replace_a_published_artifact(tmp_path):
+    work = private_work_dir(tmp_path / "runs")
+    with RunLock(work, "artifact-immutable") as lock:
+        lock.save_artifact("candidate/result.json", b"first")
+        with pytest.raises(BenchmarkStateError, match="completed artifact cannot be replaced"):
+            lock.save_artifact("candidate/result.json", b"changed")
+        assert lock.load_artifact("candidate/result.json") == b"first"
+
+
+def test_human_fidelity_checks_reference_bytes_and_keeps_unsupported_metrics_null(tmp_path):
+    from scripts.studytomy_rag_benchmark_fidelity import (
+        aggregate_page_scores, load_reference_manifest, score_page,
+    )
+
+    root = tmp_path / "human-references"
+    root.mkdir(mode=0o700)
+    human = {
+        "schema_version": 1, "source_sha256": "a" * 64, "package_fingerprint": "b" * 64,
+        "physical_page": 1, "educator_provenance": "independent reviewer record 01",
+        "page_classes": ["native_text"], "text_transcription": "A human reviewed equation.",
+        "headings": None, "ordered_blocks": None, "tables": None, "formulas": None, "figures": None,
+    }
+    human_bytes = canonical_json_bytes(human)
+    (root / "reference.json").write_bytes(human_bytes)
+    (root / "reference.json").chmod(0o600)
+    records = [{"source_sha256": "a" * 64, "package_fingerprint": "b" * 64,
+                "physical_page": 1, "reference_sha256": benchmark.digest_bytes(human_bytes),
+                "reference_file": "reference.json", "page_classes": ["native_text"],
+                "educator_provenance": human["educator_provenance"]}]
+    base = {"schema_version": 1, "reference_origin": "independent_educator", "records": records}
+    manifest_path = tmp_path / "references.json"
+    manifest_path.write_bytes(canonical_json_bytes(base | {"manifest_sha256": benchmark.digest_json(base)}))
+    manifest_path.chmod(0o600)
+    _, loaded = load_reference_manifest(manifest_path, root)
+    parsed = PageParseResult(parser_name="test", parser_version="1", parser_signature="c" * 64,
+                             physical_page=1, text_markdown="A human reviewed equation.",
+                             headings=None, tables=None, formulas=None, figures=None, status="success")
+    score = score_page(loaded[("a" * 64, "b" * 64, 1)], parsed)
+    assert score["metrics"]["cer"] == 0
+    assert score["metrics"]["native_text_fidelity"] == 1
+    assert score["metrics"]["table_cell_accuracy"] is None
+    assert aggregate_page_scores([score])["metrics_by_stratum"]["native_text"]["native_text_fidelity"]["denominator"] == 1
+
+    (root / "reference.json").write_bytes(canonical_json_bytes(human | {"text_transcription": "tampered"}))
+    (root / "reference.json").chmod(0o600)
+    with pytest.raises(ValueError, match="reference bytes"):
+        load_reference_manifest(manifest_path, root)
+
+
 def test_page_parser_contract_rejects_missing_duplicate_and_nonfinite_results():
     assert [row.physical_page for row in validate_page_results([_page(2), _page(1)], [1, 2], 2)] == [1, 2]
     with pytest.raises(ValueError, match="one-to-one"):
@@ -113,6 +163,15 @@ def test_page_parser_contract_rejects_missing_duplicate_and_nonfinite_results():
     with pytest.raises(ValueError, match="finite number"):
         PageParseResult(parser_name="test", parser_version="1", parser_signature="a" * 64,
                         physical_page=1, text_markdown="page", status="success", elapsed_ms=float("inf"))
+
+
+def test_chunk_figure_association_requires_the_source_figure_identifier():
+    no_association = ParseBlock(order=0, kind="paragraph", text="A diagram follows.")
+    source_figure = ParseBlock(order=1, kind="figure", text="Triangle diagram", figure_id="figure-1")
+    parser_generated_id = ParseBlock(order=2, kind="figure", text="Other diagram", figure_id="parser-figure-2")
+    assert benchmark._chunk_figure_ids(no_association, ["figure-1"]) == []
+    assert benchmark._chunk_figure_ids(source_figure, ["figure-1"]) == ["figure-1"]
+    assert benchmark._chunk_figure_ids(parser_generated_id, ["figure-1"]) == []
 
 
 def test_parse_run_cannot_mark_partial_page_successful():
@@ -151,13 +210,21 @@ def test_fixture_ranking_excludes_unauthorized_and_incompatible_vectors():
 
 
 def test_scoring_counts_identity_citations_empty_cases_and_denominators():
+    snapshot = "d" * 64
     cases = [
         {"id": "answer", "source_version_uuid": "v1", "relevant": [
-            {"version_uuid": "v1", "pdf_page": 4, "figure_id": "fig-4", "relevance_grade": 3}]},
+            {"version_uuid": "v1", "pdf_page": 4, "figure_id": "fig-4", "relevance_grade": 3}],
+         "allowed_identity_snapshot_sha256": [snapshot]},
         {"id": "empty", "source_version_uuid": "v1", "relevant": []},
     ]
-    rankings = {"arm": {"answer": [{"version_uuid": "v1", "physical_page": 4,
-                                         "figure_ids": ["fig-4"]}], "empty": []}}
+    valid_row = {"version_uuid": "v1", "fingerprint": "c" * 64, "physical_page": 4,
+                 "chunk_index": 0, "chunk_id": "chunk-1", "figure_ids": ["fig-4"],
+                 "page_figure_ids": ["fig-4"], "figure_association_verified": True,
+                 "figure_page_provenance_verified": True,
+                 "authorized": True, "authorization_verified": True, "identity_verified": True,
+                 "text_sha256": "a" * 64, "identity_snapshot_sha256": snapshot}
+    cases[0]["allowed_fingerprints"] = ["c" * 64]
+    rankings = {"arm": {"answer": [valid_row], "empty": []}}
     result = score_rankings(cases, rankings)["arms"]["arm"]["metrics"]
     assert result["recall_at_5"] == 1.0
     assert result["hit_at_5"] == 1.0
@@ -165,9 +232,45 @@ def test_scoring_counts_identity_citations_empty_cases_and_denominators():
     assert result["physical_page_citation_accuracy"] == 1.0
     assert result["no_answer_precision"] == 1.0
     assert result["expected_empty_cases"] == 1
-    wrong_figure = {"arm": {"answer": [{"version_uuid": "v1", "physical_page": 4,
-                                           "figure_ids": ["other"]}], "empty": []}}
-    assert score_rankings(cases, wrong_figure)["arms"]["arm"]["metrics"]["citation_accuracy"] == 0.0
+    wrong_figure = {"arm": {"answer": [valid_row | {"figure_ids": ["other"]}], "empty": []}}
+    wrong_figure_metrics = score_rankings(cases, wrong_figure)["arms"]["arm"]["metrics"]
+    assert wrong_figure_metrics["citation_accuracy"] == 1.0
+    assert wrong_figure_metrics["figure_accuracy"] == 0.0
+    assert wrong_figure_metrics["unverified_result_count"] == 1
+
+
+def test_page_figure_presence_does_not_claim_chunk_figure_association():
+    snapshot = "d" * 64
+    case = {"id": "figure-query", "source_version_uuid": "v1",
+            "allowed_fingerprints": ["c" * 64],
+            "allowed_identity_snapshot_sha256": [snapshot],
+            "relevant": [{"version_uuid": "v1", "pdf_page": 4,
+                          "figure_id": "fig-4", "relevance_grade": 2}]}
+    row = {"version_uuid": "v1", "fingerprint": "c" * 64, "physical_page": 4,
+           "chunk_index": 0, "chunk_id": "chunk-1", "figure_ids": [],
+           "page_figure_ids": ["fig-4"], "figure_association_verified": False,
+           "figure_page_provenance_verified": True,
+           "authorized": True, "authorization_verified": True, "identity_verified": True,
+           "text_sha256": "a" * 64, "identity_snapshot_sha256": snapshot}
+    metrics = score_rankings([case], {"arm": {"figure-query": [row]}})["arms"]["arm"]["metrics"]
+    assert metrics["physical_page_citation_accuracy"] == 1.0
+    assert metrics["figure_accuracy"] is None
+    assert metrics["figure_association_unverified_labels"] == 1
+    assert metrics["unverified_result_count"] == 0
+
+
+def test_label_origin_claim_does_not_satisfy_independent_review_gate():
+    missing_receipts = {
+        "heldout_labels": {"status": "not_run"},
+        "critical_strata": {"status": "not_run"},
+    }
+    decision = apply_gates(
+        {"measured_cases": 1, "unmeasured_cases": 0}, evidence=missing_receipts,
+        baseline_metrics=None,
+    )
+    assert decision["decision"] == "BLOCKED"
+    assert "heldout_labels_evidence_unavailable" in decision["blockers"]
+    assert "critical_strata_evidence_unavailable" in decision["blockers"]
 
 
 def test_scoring_counts_wrong_version_and_expected_empty_leakage():
@@ -185,6 +288,102 @@ def test_scoring_counts_wrong_version_and_expected_empty_leakage():
     assert metrics["physical_page_citation_accuracy"] == 0.0
     assert metrics["correct_expected_empty"] == 0
     assert metrics["leakage_count"] == 2
+
+
+def test_scoring_checks_every_raw_row_and_does_not_score_missing_cases_as_empty():
+    snapshot = "e" * 64
+    cases = [{"id": "case", "source_version_uuid": "v1", "allowed_fingerprints": ["f" * 64],
+              "allowed_identity_snapshot_sha256": [snapshot],
+              "relevant": [{"version_uuid": "v1", "pdf_page": 1, "relevance_grade": 3}]}]
+    valid = {"version_uuid": "v1", "fingerprint": "f" * 64, "physical_page": 1,
+             "chunk_index": 0, "chunk_id": "valid", "figure_ids": [],
+             "authorized": True, "authorization_verified": True, "identity_verified": True,
+             "text_sha256": "a" * 64, "identity_snapshot_sha256": snapshot}
+    forged_duplicate = valid | {"chunk_id": "forged", "authorized": False}
+    metrics = score_rankings(cases, {"arm": {"case": [valid, forged_duplicate]}})["arms"]["arm"]["metrics"]
+    assert metrics["recall_at_5"] == 1.0
+    assert metrics["leakage_count"] == 1
+    assert metrics["recall_at_5"] <= 1.0
+    unverified_row = valid | {"chunk_id": "unverified", "authorization_verified": None,
+                             "identity_snapshot_sha256": None}
+    unverified = score_rankings(cases, {"arm": {"case": [unverified_row]}})["arms"]["arm"]["metrics"]
+    assert unverified["leakage_count"] == 0
+    assert unverified["unverified_result_count"] == 1
+    missing = score_rankings(cases, {"arm": {}})["arms"]["arm"]["metrics"]
+    assert missing["unmeasured_cases"] == 1
+    assert missing["recall_at_5"] is None
+
+
+def test_candidate_gates_require_measured_receipts_and_respect_boundaries():
+    receipts = {name: {"status": "passed", "evidence_sha256": f"{index:064x}",
+                       "denominator": 100, "synthetic": False}
+                for index, name in enumerate(("target_environment", "heldout_labels", "rights",
+                                               "ranker_isolation", "output_validation", "critical_strata",
+                                               "learner_scope", "answer_grounding"), 1)}
+    receipts["target_environment"].update(vcpus=8, memory_gib=32, verified=True)
+    receipts["heldout_labels"].update(split="heldout", independent_educator_review=True)
+    receipts["rights"].update(permitted_uses=["local_processing", "retrieval"])
+    receipts["ranker_isolation"].update(
+        ranker_executed_cases=100, negative_controls_executed=12,
+        ineligible_rows_injected=12, unauthorized_ranked_rows=0, unverified_ranked_rows=0,
+        boundary_leakage_counts={"candidate": 0, "reranker": 0, "context": 0, "output": 0},
+        boundary_unverified_counts={"candidate": 0, "reranker": 0, "context": 0, "output": 0},
+    )
+    receipts["output_validation"].update(
+        boundary="prepublication", validated_rows=500, unauthorized_rows=0, unverified_rows=0,
+    )
+    receipts["critical_strata"].update(
+        selection_recorded_before_unblinding=True, strata=["formula"],
+    )
+    receipts["learner_scope"].update(
+        route="POST /api/v1/studytomy/orgs/{org_uuid}/explore/topics",
+        sources_only=True, authenticated_multi_role=True,
+    )
+    receipts["answer_grounding"].update(
+        human_reviewed=True, answer_keys_sha256="a" * 64,
+    )
+    metrics = {"measured_cases": 100, "unmeasured_cases": 0, "leakage_count": 0,
+               "unverified_result_count": 0,
+               "source_version_identity_accuracy": 1.0, "physical_page_citation_accuracy": 0.98,
+               "recall_at_5": 0.55, "ranking_p95_ms": 249.999,
+               "unsupported_answer_rate": 0.01, "fabricated_citation_count": 0,
+               "expected_empty_recall": 1.0, "no_answer_precision": 1.0,
+               "answer_reviewed_cases": 100,
+               "recall_at_5_by_stratum": {"formula": {"mean": 0.55, "denominator": 10}}}
+    baseline = {"recall_at_5": 0.50, "ranking_p95_ms": 500.0,
+                "recall_at_5_by_stratum": {"formula": {"mean": 0.50, "denominator": 10}}}
+    assert apply_gates(metrics, evidence=receipts, baseline_metrics=baseline)["decision"] == "ADAPT FOR FUTURE GATED RUNTIME"
+    assert apply_gates(metrics | {"physical_page_citation_accuracy": 0.979999},
+                       evidence=receipts, baseline_metrics=baseline)["decision"] == "REJECT"
+    assert apply_gates(metrics | {"ranking_p95_ms": float("nan")},
+                       evidence=receipts, baseline_metrics=baseline)["decision"] == "BLOCKED"
+    assert apply_gates(metrics, evidence={"target_environment": {"status": "not_run"}},
+                       baseline_metrics=baseline)["decision"] == "BLOCKED"
+
+
+def test_candidate_gates_reject_synthetic_receipts_and_invalid_units():
+    receipts = {name: {"status": "passed", "evidence_sha256": f"{index:064x}",
+                       "denominator": 1, "synthetic": False}
+                for index, name in enumerate(("target_environment", "heldout_labels", "rights",
+                                               "ranker_isolation", "output_validation", "critical_strata",
+                                               "learner_scope", "answer_grounding"), 1)}
+    metrics = {"measured_cases": 1, "unmeasured_cases": 0, "leakage_count": 0,
+               "source_version_identity_accuracy": 1.0, "physical_page_citation_accuracy": 0.98,
+               "recall_at_5": 0.5, "ranking_p95_ms": 100.0,
+               "unsupported_answer_rate": 0.0, "fabricated_citation_count": 0,
+               "expected_empty_recall": 1.0, "no_answer_precision": 1.0,
+               "answer_reviewed_cases": 1}
+    baseline = {"recall_at_5": 0.45, "ranking_p95_ms": 500.0}
+    receipts["rights"]["synthetic"] = True
+    assert apply_gates(metrics, evidence=receipts, baseline_metrics=baseline)["decision"] == "BLOCKED"
+
+    receipts["rights"]["synthetic"] = False
+    assert apply_gates(metrics | {"physical_page_citation_accuracy": 1.01},
+                       evidence=receipts, baseline_metrics=baseline)["decision"] == "BLOCKED"
+    assert apply_gates(metrics | {"leakage_count": True},
+                       evidence=receipts, baseline_metrics=baseline)["decision"] == "BLOCKED"
+    assert apply_gates(metrics | {"ranking_p95_ms": -1.0},
+                       evidence=receipts, baseline_metrics=baseline)["decision"] == "BLOCKED"
 
 
 def test_sampling_is_deterministic_and_includes_flagged_pages_first():
@@ -298,6 +497,43 @@ def test_cli_synthetic_workflow_resumes_and_keeps_runtime_gate_closed(tmp_path, 
     assert second_parse["result"]["cache_hits"] == 1
     assert parse_path.read_bytes() == parse_bytes
 
+    # The synthetic fixture references are authored from the fixed test fixture,
+    # not copied from parser output. They exercise the artifact contract only.
+    reference_root = tmp_path / "human-reference-fixture"
+    reference_root.mkdir(mode=0o700)
+    source_pages = json.loads((work / "runs" / "synthetic-case-1" / "synthetic" / "pages.json").read_bytes())["pages"]
+    manifest = benchmark.BenchmarkManifest.model_validate_json(manifest_path.read_bytes())
+    records = []
+    for sample in manifest.selected_pages:
+        source = manifest.sources[0]
+        fixture_page = next(item for item in source_pages if item["physical_page"] == sample.physical_page)
+        page_classes = sorted(set(sample.page_classes) | {sample.page_status})
+        page_reference = {
+            "schema_version": 1, "source_sha256": source.source_sha256,
+            "package_fingerprint": source.package_fingerprint, "physical_page": sample.physical_page,
+            "educator_provenance": "synthetic fixture authored in test source",
+            "page_classes": page_classes, "text_transcription": fixture_page["text"],
+        }
+        reference_bytes = canonical_json_bytes(page_reference)
+        reference_name = f"page-{sample.physical_page}.json"
+        (reference_root / reference_name).write_bytes(reference_bytes)
+        (reference_root / reference_name).chmod(0o600)
+        records.append({"source_sha256": source.source_sha256, "package_fingerprint": source.package_fingerprint,
+                        "physical_page": sample.physical_page, "reference_sha256": benchmark.digest_bytes(reference_bytes),
+                        "reference_file": reference_name, "page_classes": page_classes,
+                        "educator_provenance": page_reference["educator_provenance"]})
+    reference_base = {"schema_version": 1, "reference_origin": "synthetic_fixture", "records": records}
+    reference_manifest = reference_base | {"manifest_sha256": benchmark.digest_json(reference_base)}
+    reference_manifest_path = tmp_path / "reference-manifest.json"
+    reference_manifest_path.write_bytes(canonical_json_bytes(reference_manifest))
+    reference_manifest_path.chmod(0o600)
+    fidelity = _call_cli(capsys, "fidelity", *common, "--parser", "synthetic_fixture",
+                         "--reference-manifest", str(reference_manifest_path),
+                         "--reference-root", str(reference_root))
+    assert fidelity["result"]["candidate_decision"] == "BLOCKED"
+    assert fidelity["result"]["activation"] == "disabled"
+    assert fidelity["result"]["pages"] == 4
+
     _call_cli(capsys, "chunk", *common, "--parser", "synthetic_fixture", "--chunker", "baseline")
     retrieval = _call_cli(capsys, "retrieve", *common, "--synthetic", "--parser", "synthetic_fixture",
                           "--chunker", "baseline")
@@ -324,6 +560,16 @@ def test_worker_and_database_boundaries_are_fail_closed(tmp_path):
         benchmark._validated_test_database_url("postgresql://tester@example.com/study_test")
     with pytest.raises(benchmark.BenchmarkFailure, match="_test"):
         benchmark._validated_test_database_url("postgresql://tester@127.0.0.1/study")
+
+
+def test_worker_hash_lock_parser_requires_exact_pins_and_hashes(tmp_path):
+    lock = tmp_path / "requirements.lock"
+    lock.write_text("alpha_pkg==1.2.3\n    --hash=sha256:" + "a" * 64 + "\n", encoding="utf-8")
+    parsed = benchmark._parse_hash_locked_requirements(lock)
+    assert parsed == {"alpha-pkg": ("1.2.3", {"a" * 64})}
+    lock.write_text("alpha_pkg==1.2.3\n    --hash=sha256:bad\n", encoding="utf-8")
+    with pytest.raises(benchmark.BenchmarkFailure, match="unsupported hash line"):
+        benchmark._parse_hash_locked_requirements(lock)
 
 
 def test_chunk_contract_rejects_invalid_locator_and_vector_dimension():

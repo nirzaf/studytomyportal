@@ -20,7 +20,7 @@ from typing import Any
 
 
 SCHEMA_VERSION = 1
-ADAPTER_SCHEMA_REVISION = 1
+ADAPTER_SCHEMA_REVISION = 2
 MAX_JSON_BYTES = 64 * 1024 * 1024
 STAGES = ("inventory", "parse", "normalize", "chunk", "embed", "index", "validate", "complete")
 
@@ -274,10 +274,17 @@ class RunLock(AbstractContextManager["RunLock"]):
         return digest
 
     def save_artifact(self, relative: str, payload: bytes) -> str:
-        self.journal()  # Revalidate ownership immediately before the write.
+        value = self.journal()  # Revalidate ownership immediately before the write.
         path = _safe_child(self.run_dir, relative)
-        atomic_write(path, payload)
         digest = digest_bytes(payload)
+        previous = value.get("artifacts", {}).get(relative)
+        if previous is not None and (
+            previous.get("sha256") != digest or previous.get("size_bytes") != len(payload)
+        ):
+            raise BenchmarkStateError(
+                "BENCHMARK_MANIFEST_MISMATCH: a completed artifact cannot be replaced; start a new run ID."
+            )
+        atomic_write(path, payload)
         value = self.journal()
         value.setdefault("artifacts", {})[relative] = {
             "sha256": digest,
