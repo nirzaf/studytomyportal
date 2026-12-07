@@ -1534,3 +1534,49 @@ A separate inline loopback-only OpenAI-compatible HTTP server exercised `client.
 | Newly accepted provider connections | 4 | 0 |
 
 The synthetic first-batch p95 includes a scheduling outlier. This is a single local transport measurement, not a before/after comparison or a production performance claim. The direct provider harness does not measure database pool checkout, managed-tutor authorization, grounding, cancellation refunds or durable result recovery. ST-08 remains PARTIAL pending those journeys and a separately approved live-provider scope. ST-01 remains PARTIAL pending real policy and curriculum decisions; the student launch remains limited to English, Maths and Science, with no grade approved by these tests.
+
+## Signed guardian and virtual-lab acceptance (6 December 2026)
+
+The latest browser acceptance ran against isolated branch `codex/st-close-remaining-acceptance-20261206` at source `b3be7e6ef3789c2be56b89525b8a8c8fe2151628`, tree `a5bd8c4f5e4568091944782a31db84e679863baa9ae14e102cf5f84abe41149f`, compared with unchanged `origin/main` `1fcbdb0a837733e33315c2e895dd38eeee45d1a1`. The API, web and collaboration source directories were byte-equivalent to standalone artifact source `eccbce21dd441237ec29e9422fe954bd127dee8a`; the runtime identity guard was bound to `b3be7e6ef3789c2be56b89525b8a8c8fe2151628`. No public Studytomy website, production tenant or original syllabus corpus was used.
+
+The guardian browser run used owner-only synthetic fixture `/tmp/studytomy-native-acceptance-20261206-u9hdg8vc/private/guardian-e2e-fixture.json` (SHA-256 `be8ea690bd2fbd8414d9d2c2b8b4846d68f69c9ccc2d305e3c6f0c9620503d12`) and loopback PostgreSQL database `studytomy_demo_guardian_e2e_20261207_test`. It ran on PostgreSQL 19.0, pgvector 0.8.7, Alembic head `e91a6f4c2b7d`, with Redis 8.4.9 on loopback. The existing browser-egress restriction was enabled.
+
+`apps/e2e/features/studytomy/tests/23-dependent-guardian-report-live.spec.ts` passed **3/3 cases in 3.9 minutes**, with no skips:
+
+1. Six synthetic signed-in roles exercised dependent learner diagnostic/reassessment, educator report review and publication, minimal guardian projection, ordered study actions, learner acknowledgement persistence and staff readback, stale-version denial, review request/replacement, relationship revocation and account isolation.
+2. A curriculum mapping made stale by a real synthetic edit was repaired and saved.
+3. A separate adult submitted and withdrew a pending guardian request without gaining report access.
+
+The final fixture readback had one each of pending, revoked and withdrawn relationships, two attempts and eight report versions. These are aggregate synthetic test records. The database, content directory, browser states and logs remained private and outside Git. The E2E harness guards passed: database guard **3**, browser egress **1**, identity **4 tests / 19 assertions**, and web typecheck passed. The standalone web artifact was already built from `eccbce21`; source equivalence and runtime identity were checked before this run.
+
+The guardian fixture deliberately did not grant `adaptive_report_email` and did not specify email disclosure in synthetic D-12/D-13/D-18. The browser therefore verified `email_status: not_available` and no email action; it did not enqueue or send a message. No email provider, scheduler or SMTP sink was enabled. Follow-up focused checks passed:
+
+```sh
+TESTING=true PYTHON_DOTENV_DISABLED=true LEARNHOUSE_DISABLE_EE=1 \
+  LEARNHOUSE_DEMO_ENABLED=0 \
+  LEARNHOUSE_REDIS_CONNECTION_STRING=redis://127.0.0.1:1/0 \
+  uv run --no-sync pytest -q \
+  src/tests/studytomy/test_family_learning.py \
+  src/tests/studytomy/test_report_delivery_scheduler.py --tb=short
+# 23 passed
+
+STUDYTOMY_TEST_DATABASE_URL=postgresql://studytomy_e2e@127.0.0.1:59617/studytomy_demo_guardian_e2e_20261207_test \
+  TESTING=true PYTHON_DOTENV_DISABLED=true LEARNHOUSE_DISABLE_EE=1 \
+  LEARNHOUSE_DEMO_ENABLED=0 LEARNHOUSE_REDIS_CONNECTION_STRING=redis://127.0.0.1:1/0 \
+  uv run --no-sync pytest -q \
+  src/tests/studytomy/test_concurrency_postgres.py::test_guardian_welcome_outbox_replays_same_report_version \
+  src/tests/studytomy/test_concurrency_postgres.py::test_report_delivery_batch_rechecks_authority_and_tracks_provider_outcomes \
+  --tb=short -m studytomy_postgres
+# 2 passed; both sender outcomes were synthetic/mocked and no SMTP request was made
+
+uv run --no-sync ruff check src/tests/studytomy/test_concurrency_postgres.py
+# All checks passed
+```
+
+The new PG regression proves a duplicate guardian welcome enqueue for the same report version returns the same outbox row, and the existing PG batch test proves that a revoked recipient is suppressed before the mocked sender is called. The service unit checks prove guardian-scope checks occur before queueing and the message body contains only a generic sign-in link. These checks do not replace the missing signed API/browser email-enabled flow. Next: use a fresh synthetic six-role fixture with explicit test-only `adaptive_report_email` scope and D-12/D-13/D-18 email values, request the same report version twice, revoke that relationship, and run the existing bounded outbox CLI only with the loopback SMTP sink. Keep real delivery disabled.
+
+The existing Family web regression passed **5 tests / 78 assertions** with `bun test --isolate ./tests/studytomy-family-learning.test.mjs`; this includes pagehide clearing and rejection of a delayed response from the previous signed-in account. It is a component test, not a full browser account-switch journey.
+
+A separate synthetic virtual-lab browser run passed **1 case in 1.3 minutes** with `17-managed-virtual-lab-live.spec.ts`, on `b3be7e6ef3789c2be56b89525b8a8c8fe2151628`, database `studytomy_demo_vlab10_20261207_test`, PostgreSQL 19.0, pgvector 0.8.7 and Redis 8.4.9. It covered lab rendering/interaction, assessment answer privacy, report upload, teacher grading, completion/certificate, mobile review and consent withdrawal. This result is not Triangle Area media acceptance and does not close ST-10's authenticated render/attachment/publication/playback/revocation/restore requirements.
+
+**Current disposition:** ST-09 is **PARTIAL**: the signed guardian study/report workflow and account-state component protections pass, while the signed email-enabled enqueue/revocation/dispatch flow remains open. ST-10 remains **PARTIAL**: Triangle Area media renders and Redis lease behavior pass as recorded above, and the separate virtual-lab flow passes, while the Triangle Area learner media journey remains unverified. ST-14 remains **PARTIAL**; a full immutable-revision regression and Docker CLI backup/restore acceptance are still outstanding. No real learner, real curriculum, provider, mail, production policy or notification was involved.
