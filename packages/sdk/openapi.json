@@ -44535,6 +44535,9 @@
           "404": {
             "description": "Session or organization not found"
           },
+          "409": {
+            "description": "The planning session was finalized with different content"
+          },
           "422": {
             "description": "Validation Error",
             "content": {

@@ -57712,6 +57712,13 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description The planning session was finalized with different content */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Validation Error */
             422: {
                 headers: {

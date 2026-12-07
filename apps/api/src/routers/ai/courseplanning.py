@@ -5,6 +5,7 @@ from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
+from sqlalchemy.exc import IntegrityError
 from sqlmodel import select
 
 from src.db.organizations import Organization
@@ -23,6 +24,7 @@ from src.security.rbac import check_resource_access, AccessAction
 from src.security.features_utils.usage import (
     check_limits_with_usage,
     increase_feature_usage,
+    invalidate_usage_cache,
     reserve_ai_credit,
 )
 from src.services.analytics import events as analytics_events
@@ -106,6 +108,127 @@ async def verify_user_org_membership(user_id: int, org_id: int, db_session: Asyn
     if member:
         await enforce_org_mfa(user_id, org_id, db_session)
     return member
+
+
+def _course_planning_idempotency_key(session_uuid: str) -> str:
+    """Return a source-qualified key for one finalized planning session."""
+    return f"courseplanning:{session_uuid}"
+
+
+async def _find_finalized_course(
+    db_session: AsyncSession,
+    *,
+    idempotency_key: str,
+    org_id: int,
+    creator_user_id: int,
+) -> Course | None:
+    """Find a completed result for an idempotent retry without crossing scope."""
+    course = (
+        await db_session.execute(
+            select(Course).where(Course.creation_draft_uuid == idempotency_key)
+        )
+    ).scalars().first()
+    if course is None:
+        return None
+
+    if course.org_id != org_id:
+        raise HTTPException(status_code=409, detail="Course planning session already finalized")
+
+    creator = (
+        await db_session.execute(
+            select(ResourceAuthor).where(
+                ResourceAuthor.resource_uuid == course.course_uuid,
+                ResourceAuthor.user_id == creator_user_id,
+                ResourceAuthor.authorship == ResourceAuthorshipEnum.CREATOR,
+            )
+        )
+    ).scalars().first()
+    if creator is None:
+        raise HTTPException(status_code=409, detail="Course planning session already finalized")
+    return course
+
+
+async def _finalized_course_response(
+    db_session: AsyncSession,
+    course: Course,
+    plan,
+) -> FinalizeCoursePlanResponse:
+    """Rebuild the original response from the committed ordered structure."""
+    if (
+        course.name != plan.name
+        or course.description != plan.description
+        or course.about != plan.description
+        or course.learnings != plan.learnings
+        or course.tags != "|".join(plan.tags)
+    ):
+        raise HTTPException(status_code=409, detail="Course planning session was finalized with different content")
+
+    chapter_rows = (
+        await db_session.execute(
+            select(Chapter, CourseChapter)
+            .join(CourseChapter, CourseChapter.chapter_id == Chapter.id)
+            .where(CourseChapter.course_id == course.id)
+            .order_by(CourseChapter.order, CourseChapter.id)
+        )
+    ).all()
+    if len(chapter_rows) != len(plan.chapters):
+        raise HTTPException(status_code=409, detail="Course planning session was finalized with different content")
+
+    created_chapters = []
+    for chapter_index, (chapter, _) in enumerate(chapter_rows):
+        chapter_plan = plan.chapters[chapter_index]
+        if chapter.name != chapter_plan.name or chapter.description != chapter_plan.description:
+            raise HTTPException(status_code=409, detail="Course planning session was finalized with different content")
+
+        activity_rows = (
+            await db_session.execute(
+                select(Activity, ChapterActivity)
+                .join(ChapterActivity, ChapterActivity.activity_id == Activity.id)
+                .where(
+                    ChapterActivity.course_id == course.id,
+                    ChapterActivity.chapter_id == chapter.id,
+                )
+                .order_by(ChapterActivity.order, ChapterActivity.id)
+            )
+        ).all()
+        if len(activity_rows) != len(chapter_plan.activities):
+            raise HTTPException(status_code=409, detail="Course planning session was finalized with different content")
+
+        created_activities = []
+        for activity_index, (activity, _) in enumerate(activity_rows):
+            activity_plan = chapter_plan.activities[activity_index]
+            details = activity.details if isinstance(activity.details, dict) else {}
+            if activity.name != activity_plan.name or details.get("description") != activity_plan.description:
+                raise HTTPException(status_code=409, detail="Course planning session was finalized with different content")
+            created_activities.append({
+                "activity_uuid": activity.activity_uuid,
+                "activity_id": activity.id,
+                "name": activity.name,
+                "description": activity_plan.description,
+                "suggested_blocks": activity_plan.suggested_blocks,
+            })
+
+        created_chapters.append({
+            "chapter_uuid": chapter.chapter_uuid,
+            "chapter_id": chapter.id,
+            "name": chapter.name,
+            "activities": created_activities,
+        })
+
+    return FinalizeCoursePlanResponse(
+        course_uuid=course.course_uuid,
+        course_id=course.id,  # type: ignore[arg-type]
+        chapters=created_chapters,
+    )
+
+
+def _invalidate_course_usage_cache(org_id: int) -> None:
+    """Invalidate the usage view after commit; retries can safely repeat this."""
+    if not invalidate_usage_cache(org_id):
+        logger.warning(
+            "Course was finalized but the organization usage cache could not be invalidated",
+            extra={"org_id": org_id},
+        )
 
 
 async def require_activity_write_access(
@@ -305,6 +428,7 @@ async def iterate_course_planning_session(
         401: {"description": "Authentication required"},
         403: {"description": "User is not a member of this organization, cannot create courses, or the course limit is reached"},
         404: {"description": "Session or organization not found"},
+        409: {"description": "The planning session was finalized with different content"},
     },
 )
 async def finalize_course_plan(
@@ -324,15 +448,21 @@ async def finalize_course_plan(
     if session.course_id is not None:
         raise HTTPException(status_code=400, detail="Course already created from this session")
 
-    # Get the organization
-    statement = select(Organization).where(Organization.id == session.org_id)
+    org_id = session.org_id
+    actor_user_id = resolve_acting_user_id(current_user)
+    idempotency_key = _course_planning_idempotency_key(session.session_uuid)
+    plan = finalize_request.plan
+
+    # Get the organization and perform the existing preflight checks before any
+    # writes. The limit check may use Redis-backed organization configuration.
+    statement = select(Organization).where(Organization.id == org_id)
     org = (await db_session.execute(statement)).scalars().first()
 
     if not org or org.id is None:
         raise HTTPException(status_code=404, detail="Organization not found")
 
     # Verify user is a member of the organization
-    if not await verify_user_org_membership(resolve_acting_user_id(current_user), org.id, db_session):
+    if not await verify_user_org_membership(actor_user_id, org.id, db_session):
         raise HTTPException(status_code=403, detail="User is not a member of this organization")
 
     # Membership is not permission to create. Finalizing writes a real Course
@@ -342,143 +472,224 @@ async def finalize_course_plan(
     #
     await check_resource_access(request, db_session, current_user, "course_x", AccessAction.CREATE)
     await require_org_create_permission(current_user, org.id, db_session, "courses")
-    # Same plan limit as create_course.
-    await check_limits_with_usage("courses", org.id, db_session)
 
-    plan = finalize_request.plan
-
-    # Create the course
-    course = Course(
-        course_uuid=f"course_{uuid4()}",
-        name=plan.name,
-        description=plan.description,
-        about=plan.description,
-        learnings=plan.learnings,
-        tags="|".join(plan.tags),
-        public=False,  # Start as unpublished
-        published=False,
-        open_to_contributors=False,
+    # A previous transaction may have committed successfully while Redis was
+    # unavailable to save session.course_id. The durable course key makes that
+    # retry recoverable and avoids re-running quota accounting or analytics.
+    existing_course = await _find_finalized_course(
+        db_session,
+        idempotency_key=idempotency_key,
         org_id=org.id,
-        creation_date=str(datetime.now()),
-        update_date=str(datetime.now()),
+        creator_user_id=actor_user_id,
     )
+    if existing_course is not None:
+        existing_response = await _finalized_course_response(
+            db_session, existing_course, plan
+        )
+        await db_session.rollback()
+        _invalidate_course_usage_cache(org_id)
+        session.course_id = existing_response.course_id
+        if not save_course_planning_session(session):
+            logger.warning(
+                "Course is finalized but its planning session state could not be saved",
+                extra={"org_id": org_id},
+            )
+        return existing_response
 
-    db_session.add(course)
-    await db_session.commit()
-    await db_session.refresh(course)
-    await increase_feature_usage("courses", org.id, db_session)
+    # End the permission read transaction before checking limits. Finalization
+    # bypasses the Redis org-config cache so quota preflight stays database-only.
+    await db_session.rollback()
+    await check_limits_with_usage("courses", org_id, db_session, use_cache=False)
+
+    # End the quota read transaction before opening the structural transaction.
+    await db_session.rollback()
+
+    created_course = False
+    response: FinalizeCoursePlanResponse | None = None
+    try:
+        async with db_session.begin():
+            # A concurrent request may have committed after preflight. Check
+            # again inside this transaction before building the structure.
+            existing_course = await _find_finalized_course(
+                db_session,
+                idempotency_key=idempotency_key,
+                org_id=org_id,
+                creator_user_id=actor_user_id,
+            )
+            if existing_course is not None:
+                response = await _finalized_course_response(
+                    db_session, existing_course, plan
+                )
+            else:
+                now = str(datetime.now())
+                course = Course(
+                    course_uuid=f"course_{uuid4()}",
+                    creation_draft_uuid=idempotency_key,
+                    name=plan.name,
+                    description=plan.description,
+                    about=plan.description,
+                    learnings=plan.learnings,
+                    tags="|".join(plan.tags),
+                    public=False,
+                    published=False,
+                    open_to_contributors=False,
+                    org_id=org_id,
+                    creation_date=now,
+                    update_date=now,
+                )
+                resource_author = ResourceAuthor(
+                    resource_uuid=course.course_uuid,
+                    user_id=actor_user_id,
+                    authorship=ResourceAuthorshipEnum.CREATOR,
+                    authorship_status=ResourceAuthorshipStatusEnum.ACTIVE,
+                    creation_date=now,
+                    update_date=now,
+                )
+                db_session.add_all([course, resource_author])
+                await db_session.flush()
+
+                chapters = [
+                    Chapter(
+                        chapter_uuid=f"chapter_{uuid4()}",
+                        name=chapter_plan.name,
+                        description=chapter_plan.description,
+                        course_id=course.id,
+                        org_id=org_id,
+                        creation_date=now,
+                        update_date=now,
+                    )
+                    for chapter_plan in plan.chapters
+                ]
+                db_session.add_all(chapters)
+                await db_session.flush()
+
+                db_session.add_all([
+                    CourseChapter(
+                        course_id=course.id,
+                        chapter_id=chapter.id,
+                        org_id=org_id,
+                        creation_date=now,
+                        update_date=now,
+                        order=chapter_index,
+                    )
+                    for chapter_index, chapter in enumerate(chapters)
+                ])
+                await db_session.flush()
+
+                activities_by_chapter: list[list[Activity]] = []
+                for chapter, chapter_plan in zip(chapters, plan.chapters):
+                    activities = [
+                        Activity(
+                            activity_uuid=f"activity_{uuid4()}",
+                            name=activity_plan.name,
+                            activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
+                            activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE,
+                            content={},
+                            details={"description": activity_plan.description},
+                            published=False,
+                            course_id=course.id,
+                            org_id=org_id,
+                            creation_date=now,
+                            update_date=now,
+                        )
+                        for activity_plan in chapter_plan.activities
+                    ]
+                    db_session.add_all(activities)
+                    activities_by_chapter.append(activities)
+                await db_session.flush()
+
+                db_session.add_all([
+                    ChapterActivity(
+                        chapter_id=chapter.id,
+                        activity_id=activity.id,
+                        course_id=course.id,
+                        org_id=org_id,
+                        creation_date=now,
+                        update_date=now,
+                        order=activity_index,
+                    )
+                    for chapter, activities in zip(chapters, activities_by_chapter)
+                    for activity_index, activity in enumerate(activities)
+                ])
+                await db_session.flush()
+
+                # The course count and its billing ledger event share the same
+                # transaction as the complete course structure.
+                await increase_feature_usage("courses", org_id, db_session, commit=False)
+
+                created_chapters = []
+                for chapter, chapter_plan, activities in zip(
+                    chapters, plan.chapters, activities_by_chapter
+                ):
+                    created_activities = [
+                        {
+                            "activity_uuid": activity.activity_uuid,
+                            "activity_id": activity.id,
+                            "name": activity.name,
+                            "description": activity_plan.description,
+                            "suggested_blocks": activity_plan.suggested_blocks,
+                        }
+                        for activity, activity_plan in zip(activities, chapter_plan.activities)
+                    ]
+                    created_chapters.append({
+                        "chapter_uuid": chapter.chapter_uuid,
+                        "chapter_id": chapter.id,
+                        "name": chapter.name,
+                        "activities": created_activities,
+                    })
+
+                response = FinalizeCoursePlanResponse(
+                    course_uuid=course.course_uuid,
+                    course_id=course.id,  # type: ignore[arg-type]
+                    chapters=created_chapters,
+                )
+                created_course = True
+    except IntegrityError:
+        # The unique planning-session key serializes concurrent finalizers.
+        # If another request won, recover its complete committed result.
+        await db_session.rollback()
+        existing_course = await _find_finalized_course(
+            db_session,
+            idempotency_key=idempotency_key,
+            org_id=org_id,
+            creator_user_id=actor_user_id,
+        )
+        if existing_course is None:
+            raise
+        response = await _finalized_course_response(db_session, existing_course, plan)
+        await db_session.rollback()
+
+    if response is None:
+        raise RuntimeError("Course planning finalization did not produce a result")
+
+    if not created_course:
+        # The request that committed may have failed its cache invalidation.
+        # Repeating this idempotent operation repairs that post-commit effect.
+        _invalidate_course_usage_cache(org_id)
+        session.course_id = response.course_id
+        if not save_course_planning_session(session):
+            logger.warning(
+                "Course is finalized but its planning session state could not be saved",
+                extra={"org_id": org_id},
+            )
+        return response
+
+    # These effects run only after the structural transaction has committed.
+    _invalidate_course_usage_cache(org_id)
     await track(
         event_name=analytics_events.COURSE_CREATED,
-        org_id=org.id,
-        user_id=resolve_acting_user_id(current_user),
-        properties={"course_uuid": course.course_uuid, "source": "ai"},
+        org_id=org_id,
+        user_id=actor_user_id,
+        properties={"course_uuid": response.course_uuid, "source": "ai"},
     )
 
-    # Make the current user the creator of the course (resolve API tokens to
-    # their creator so authorship records a real user_id, not the token id 0).
-    resource_author = ResourceAuthor(
-        resource_uuid=course.course_uuid,
-        user_id=resolve_acting_user_id(current_user),
-        authorship=ResourceAuthorshipEnum.CREATOR,
-        authorship_status=ResourceAuthorshipStatusEnum.ACTIVE,
-        creation_date=str(datetime.now()),
-        update_date=str(datetime.now()),
-    )
-    db_session.add(resource_author)
-    await db_session.commit()
-
-    created_chapters = []
-
-    # Create chapters and activities
-    for chapter_index, chapter_plan in enumerate(plan.chapters):
-        # Create chapter
-        chapter = Chapter(
-            chapter_uuid=f"chapter_{uuid4()}",
-            name=chapter_plan.name,
-            description=chapter_plan.description,
-            course_id=course.id,
-            org_id=org.id,
-            creation_date=str(datetime.now()),
-            update_date=str(datetime.now()),
+    session.course_id = response.course_id
+    if not save_course_planning_session(session):
+        logger.warning(
+            "Course is finalized but its planning session state could not be saved",
+            extra={"org_id": org_id},
         )
-
-        db_session.add(chapter)
-        await db_session.commit()
-        await db_session.refresh(chapter)
-
-        # Create course-chapter link
-        course_chapter = CourseChapter(
-            course_id=course.id,
-            chapter_id=chapter.id,
-            org_id=org.id,
-            creation_date=str(datetime.now()),
-            update_date=str(datetime.now()),
-            order=chapter_index,
-        )
-
-        db_session.add(course_chapter)
-        await db_session.commit()
-
-        created_activities = []
-
-        # Create activities
-        for activity_index, activity_plan in enumerate(chapter_plan.activities):
-            activity = Activity(
-                activity_uuid=f"activity_{uuid4()}",
-                name=activity_plan.name,
-                activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
-                activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE,
-                content={},  # Empty dict, content will be generated later
-                details={"description": activity_plan.description},
-                published=False,
-                course_id=course.id,
-                org_id=org.id,
-                creation_date=str(datetime.now()),
-                update_date=str(datetime.now()),
-            )
-
-            db_session.add(activity)
-            await db_session.commit()
-            await db_session.refresh(activity)
-
-            # Create chapter-activity link
-            chapter_activity = ChapterActivity(
-                chapter_id=chapter.id,
-                activity_id=activity.id,
-                course_id=course.id,
-                org_id=org.id,
-                creation_date=str(datetime.now()),
-                update_date=str(datetime.now()),
-                order=activity_index,
-            )
-
-            db_session.add(chapter_activity)
-            await db_session.commit()
-
-            created_activities.append({
-                "activity_uuid": activity.activity_uuid,
-                "activity_id": activity.id,
-                "name": activity.name,
-                "description": activity_plan.description,
-                "suggested_blocks": activity_plan.suggested_blocks,
-            })
-
-        created_chapters.append({
-            "chapter_uuid": chapter.chapter_uuid,
-            "chapter_id": chapter.id,
-            "name": chapter.name,
-            "activities": created_activities,
-        })
-
-    # Update session with course_id
-    session.course_id = course.id
-    save_course_planning_session(session)
-
-    return FinalizeCoursePlanResponse(
-        course_uuid=course.course_uuid,
-        course_id=course.id,  # type: ignore
-        chapters=created_chapters,
-    )
+    return response
 
 
 @router.post(
