@@ -1638,3 +1638,31 @@ STUDYTOMY_TEST_DATABASE_URL=postgresql://studytomy_e2e@127.0.0.1:59617/studytomy
 The first combined run used the guardian `_test` database while other local acceptance processes were connected. It reported **24 passed, 1 failed**: `test_runtime_prefilter_enforces_security_co_readers_and_concurrency` returned zero readable rows after synthetic near-vector drafts were added above the 1,000-row exact-fallback bound. The failure showed underfill, not an unauthorized result. The exact test passed on the new isolated DB in **6.01s**, then the full retrieval/syllabus selection passed **25/25** on that DB. Concurrent connections were observed during the first run, but their causal role is unverified. Preserve the initial outcome in the record; do not attribute it to a product regression or erase it. Current retrieval defaults remain unchanged.
 
 **Current disposition:** ST-07 is **PARTIAL**. Synthetic embedding reuse/provenance, source/media revision fences, transaction release, stale work, authorization filtering and the documented synthetic benchmark pass on disposable PostgreSQL. The benchmark exposes synthetic filtered-retrieval underfill and an iterative-scan cost increase. Real syllabus relevance, citation correctness and held-out quality remain **BLOCKED** until independent educator labels, approved source rights and predeclared thresholds are supplied.
+
+## Course-draft browser acceptance (6 December 2026)
+
+The focused test and shared E2E fixture changes are committed at `e797fd9e138c6912c237083188664693a1f8b18c`. The passing browser run used the byte-identical tracked test source immediately before that commit. The API, web and collaboration runtime build identity remained `b3be7e6ef3789c2be56b89525b8a8c8fe2151628`; Alembic head was `e91a6f4c2b7d`. The authenticated synthetic administrator used loopback database `studytomy_demo_guardian_e2e_20261207_test` on PostgreSQL 19.0 with pgvector 0.8.7. The local web login and API health endpoints returned HTTP 200 before the run.
+
+The E2E TypeScript check passed:
+
+```sh
+cd apps/e2e
+bun run typecheck
+# passed
+```
+
+The real local-stack browser case passed **1/1 Chromium test in 49.9 seconds**, with no skips, using this owner-only Playwright config and output directory outside the repository:
+
+```sh
+E2E_BASE_URL=http://localhost:3000 \
+E2E_COURSE_DRAFT_OUTPUT_DIR=/tmp/studytomy-native-acceptance-20261206-u9hdg8vc/private/course-draft-output-final3 \
+./node_modules/.bin/playwright test \
+  --config=/tmp/studytomy-native-acceptance-20261206-u9hdg8vc/private/playwright.course-draft.config.mjs
+# 1 passed in 49.9s
+```
+
+The journey exercised server-persisted draft autosave, generated PNG thumbnail upload and authenticated readback, offline Save & Close recovery, refresh/resume, a second browser context, stale-version conflict recovery, course creation and stale-draft cleanup. After creation, the application intentionally consumes and removes the temporary `new_activity=1` query parameter while opening the “Create Activity” dialog. The test now asserts the stable content route and dialog, then closes the dialog before checking draft cleanup.
+
+The prior test failures were setup/assertion issues: this spec bypassed the existing onboarding-suppression fixture (including in its manually created context), checked the saved-draft choice before server lookup completed, and asserted a query parameter that the application removes by design. These were fixed in the E2E test/helper only; no runtime code or product behavior changed. Browser artifacts remain owner-only outside Git. Synthetic course records created by the attempts remain in the disposable `_test` database; no real learner, curriculum, provider, mail, or production data was used.
+
+**Current disposition:** this closes the course-draft browser sub-slice of ST-11 and adds one real authenticated Chromium journey to ST-14. ST-11 remains **PARTIAL** because editor, assessment, import/export, collaboration and revision-history round trips remain open. ST-14 remains **PARTIAL**; this focused run does not replace the final source-matched regression, CLI restore, guardian email, or Triangle Area media acceptance.
