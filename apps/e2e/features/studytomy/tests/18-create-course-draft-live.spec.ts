@@ -7,7 +7,8 @@
  * Runs against the real Next.js + FastAPI + PostgreSQL + RustFS stack with zero
  * mocked learning/course/draft APIs.
  */
-import { test, expect, type Page } from '@playwright/test'
+import { type Page } from '@playwright/test'
+import { test, expect, suppressOnboarding } from '../../../core/fixtures'
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -52,12 +53,14 @@ test.describe('Create Course durable draft & accidental-close protection (live s
       // 1. Open Create Course (if a previous draft exists from an aborted run, discard it first)
       await openCreateCourseScratch(page)
       const gate = page.getByTestId('course-draft-gate')
-      if (await gate.isVisible({ timeout: 5_000 }).catch(() => false)) {
-        const startNewBtn = gate.getByRole('button', { name: /Start New/i })
-        if (await startNewBtn.isVisible().catch(() => false)) {
-          await startNewBtn.click()
-          await gate.getByRole('button', { name: /Discard & Start New/i }).click()
-        }
+      const startNewBtn = gate.getByRole('button', { name: 'Start New', exact: true })
+      const hasExistingDraft = await startNewBtn
+        .waitFor({ state: 'visible', timeout: 10_000 })
+        .then(() => true)
+        .catch(() => false)
+      if (hasExistingDraft) {
+        await startNewBtn.click()
+        await gate.getByRole('button', { name: 'Discard & Start New', exact: true }).click()
       }
 
       const nameInput = page.locator('input[name="name"]')
@@ -109,6 +112,7 @@ test.describe('Create Course durable draft & accidental-close protection (live s
 
       // 7. Second browser context (cross-device / concurrent tab) resumes & updates draft -> Tab 1 gets 409 conflict
       const secondContext = await browser.newContext({ storageState: ADMIN_STATE })
+      await suppressOnboarding(secondContext)
       const secondPage = await secondContext.newPage()
       await openCreateCourseScratch(secondPage)
       await secondPage.getByRole('button', { name: /Resume Draft/i }).click()
@@ -127,7 +131,11 @@ test.describe('Create Course durable draft & accidental-close protection (live s
       // 8. Complete required description and Create Course -> redirects & clears draft
       await descInput.fill('Grade 12 Physics momentum conservation practical course.')
       await page.getByRole('button', { name: /Create Course/i }).click()
-      await expect(page).toHaveURL(/\/dash\/courses\/course\/.+\/content\?new_activity=1/, { timeout: 20_000 })
+      await expect(page).toHaveURL(/\/dash\/courses\/course\/[^/]+\/content(?:\?.*)?$/, { timeout: 20_000 })
+      const createActivityDialog = page.getByRole('dialog', { name: 'Create Activity' })
+      await expect(createActivityDialog).toBeVisible()
+      await createActivityDialog.getByRole('button', { name: 'Close dialog' }).click()
+      await expect(createActivityDialog).toBeHidden()
 
       // 9. Reopen Create Course -> no stale draft prompt remains
       await openCreateCourseScratch(page)

@@ -8,7 +8,7 @@
  * pointer events and makes the dashboard untestable. The key + shape mirror
  * apps/web/components/Hooks/useOnboarding.ts (STORAGE_KEY = 'lh_onboarding').
  */
-import { test as base, expect } from '@playwright/test'
+import { test as base, expect, type BrowserContext } from '@playwright/test'
 
 const ONBOARDING_KEY = 'lh_onboarding'
 
@@ -31,19 +31,23 @@ const ONBOARDING_DISMISSED = JSON.stringify({
   welcomeSeen: true,
 })
 
+export async function suppressOnboarding(context: BrowserContext) {
+  // Runs before app JS on every navigation, including manually created contexts.
+  await context.addInitScript(
+    ([key, value]) => {
+      try {
+        window.localStorage.setItem(key, value)
+      } catch {
+        /* ignore (e.g. storage disabled) */
+      }
+    },
+    [ONBOARDING_KEY, ONBOARDING_DISMISSED] as const,
+  )
+}
+
 export const test = base.extend({
   context: async ({ context }, use) => {
-    // Runs in the page before any app JS, on every navigation in this context.
-    await context.addInitScript(
-      ([key, value]) => {
-        try {
-          window.localStorage.setItem(key, value)
-        } catch {
-          /* ignore (e.g. storage disabled) */
-        }
-      },
-      [ONBOARDING_KEY, ONBOARDING_DISMISSED] as const,
-    )
+    await suppressOnboarding(context)
     await use(context)
   },
 })
