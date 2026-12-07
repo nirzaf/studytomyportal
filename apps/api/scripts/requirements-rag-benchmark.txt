@@ -1,0 +1,13 @@
+# Benchmark-only interpreter; never add these to apps/api/pyproject.toml.
+# Direct distributions are pinned. A complete transitive wheel/license/model
+# audit remains a prerequisite before provisioning a real parser worker.
+# Reference wheel hashes observed for the reviewed Linux/Python artifacts;
+# the owner-only SBOM must still enumerate and hash every installed wheel.
+# pypdf 6.21.4 (BSD-3-Clause): 33e4fb41ca352810eb4e9838aa0d82d6888a5f8bf682f43e99cce5faa666255c
+# MarkItDown 0.1.10 (MIT): 06972598b8181beac613fb4187625516f88f9c541a62db667a53f0b7edba7a1d
+# LiteParse 2.22.0 (Apache-2.0, beta, Linux x86_64): d4597e804943cd3494b34cd17652e8f09c4820f063f698795b197f3b76a73393
+# Docling 2.156.0 (MIT package; model licenses separate): 10bc0c1b4b11e9c8542f6d59636efa4d79a7e216b60f8958f471ffa88a8c3b38
+pypdf==6.21.4
+markitdown[pdf]==0.1.10
+liteparse==2.22.0
+docling==2.156.0

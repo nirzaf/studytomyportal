@@ -494,3 +494,25 @@ On a branch based on current main `d32125f819179f9c0c2c8f4eeb7b5432d83c9007`, th
 Focused template and renderer tests passed **17**, scoped Ruff passed, and `git diff --check` passed. A local synthetic call to the API renderer verified a 640 × 360, 12-second H.264/AAC bundle with a PNG poster, three WebVTT cues and three narration files. Separate 2 × 2 and 12 × 12 renders validated the configured input boundaries. The renderer used a mocked local lock; this is not real Redis lease verification. The HTML composition linter reported zero errors and three nested-scene warnings. See [Local Verification](LOCAL-VERIFICATION.md#triangle-area-media-render-acceptance-follow-up-5-december-2026) for exact commands, outputs and remaining scope.
 
 **ST-10 remains PARTIAL** until authenticated learner playback, range/resume handling, media authorization and revocation are verified against the supported private storage path and real application stack. The feature gate remains off; no learner media was published.
+
+## Offline RAG benchmark tooling (6 December 2026)
+
+Based on `0fae2ef4933f8cffcda023341f21296d0932e5bc` (`main`), benchmark-only tooling and documentation were added for the Studytomy RAG evaluation request. It does not change application runtime, API contracts, ranking defaults, indexes, schema, approval records, dependencies, CI, deployment or existing syllabus packages. DeepTutor v1.7.5 was inspected at immutable commit `a3bbcc70b34bd19d603fd1c702cc40c5936105a7`; it remains a read-only engineering reference and no code was copied.
+
+The synthetic workflow completed through inventory, parse, cache reuse, chunk, retrieval, development/held-out comparison and resume. Its manifest SHA-256 was `bfa6222d648f5cfd67bf7281c9f6c6ffd329da03a4b550d79e575645d284da14`. It processed four synthetic pages; one repeat parse was served from cache. Synthetic held-out evaluation remained blocked and is not curriculum or retrieval-quality evidence.
+
+| RAG finding | Status | Evidence and remaining gate |
+|---|---|---|
+| RAG-01–03 | COMPLETE for scope preservation | Existing Studytomy architecture, governance and runtime defaults remain unchanged. Historical corpus counts were not represented as current measurements. |
+| RAG-04 | PARTIAL | Source SHA and immutable DeepTutor tag were recorded. Current private corpus rights, package checkpoint and PostgreSQL/vector audit were not verified. |
+| RAG-05 | PARTIAL | Strict synthetic manifest/label validation is exercised. Real 600-page selection and 200 independent educator-labelled cases are blocked pending rights, human references and blinded labels. |
+| RAG-06 | BLOCKED for real parser comparison | Parser adapters and isolated dependency requirements are prepared; no real parser/model artifacts were installed or run. Exact transitive SBOM, model licenses/digests and local-processing rights are still required. |
+| RAG-07 | PARTIAL | Synthetic content-addressed cache, artifact validation and resume completed. Real-source cache/recovery and candidate publication were not exercised. |
+| RAG-08 | BLOCKED | Human references are unavailable; fidelity and difficult-page metrics have not been measured. |
+| RAG-09 | PARTIAL | Disposable PostgreSQL ranking arms are implemented, but no verified PostgreSQL 19/pgvector benchmark database was available. Candidate learner-scope evaluation remains blocked. |
+| RAG-10 | BLOCKED for adoption | No real-corpus, held-out or target-hardware gates were measured. Current production retrieval remains unchanged; no candidate is activated. |
+| RAG-11–15 | PARTIAL | Fail-closed checks and synthetic CLI recovery tests pass. PostgreSQL integration tests skipped because `STUDYTOMY_TEST_DATABASE_URL` is unset; no real-corpus acceptance was attempted. |
+
+Focused verification passed **156 tests**, with **3 existing PostgreSQL-dependent skips** in the broader focused selection. The new opt-in benchmark PostgreSQL tests were **2 skipped** because no disposable database URL was configured; no database was contacted. Ruff and Python compileall passed for the new Python files. The synthetic CLI workflow and command help checks completed successfully. The host had 8 CPUs and approximately 15.5 GiB RAM, below the specified 32-GiB target, and was not used for real parser benchmarking. See [RAG Benchmark](RAG-BENCHMARK.md) for commands, candidate decisions, artifact contracts and precise resume gates.
+
+The current 77-PDF inventory, source rights, independent educator labels, human page references, parser/model licensing, local PostgreSQL clone and learner authorization scope remain unverified for this run. No source PDF was opened, no embedding request was made, no database was queried, and no private benchmark artifact was added to Git. **Real-corpus benchmark status: BLOCKED; implementation status: PARTIAL.**
