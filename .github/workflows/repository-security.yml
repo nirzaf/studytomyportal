@@ -98,7 +98,75 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Scan lockfiles with OSV-Scanner
+      - name: Verify benchmark requirements are represented in the resolved lock
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import subprocess
+
+          direct_path = Path("apps/api/scripts/requirements-rag-benchmark.txt")
+          lock_path = Path("apps/api/scripts/requirements-rag-benchmark.lock.txt")
+          normalize = lambda name: re.sub(r"[-_.]+", "-", name).lower()
+          requirements = {}
+          for number, raw in enumerate(direct_path.read_text().splitlines(), start=1):
+              line = raw.split("#", 1)[0].strip()
+              if not line:
+                  continue
+              match = re.fullmatch(
+                  r"([A-Za-z0-9_.-]+)(?:\[[A-Za-z0-9_,.-]+\])?==([A-Za-z0-9.!+_-]+)",
+                  line,
+              )
+              if match is None:
+                  raise SystemExit(f"Unsupported benchmark requirement syntax at line {number}.")
+              name, version = normalize(match.group(1)), match.group(2)
+              if name in requirements:
+                  raise SystemExit(f"Duplicate benchmark requirement at line {number}.")
+              requirements[name] = version
+
+          locked = {}
+          for number, line in enumerate(lock_path.read_text().splitlines(), start=1):
+              match = re.match(r"^([A-Za-z0-9_.-]+)==([^\s\\]+)(?:\s+\\)?$", line)
+              if match is None:
+                  continue
+              name, version = normalize(match.group(1)), match.group(2)
+              if name in locked:
+                  raise SystemExit(f"Duplicate distribution in benchmark lock at line {number}.")
+              locked[name] = version
+
+          if not requirements or any(locked.get(name) != version for name, version in requirements.items()):
+              raise SystemExit("Benchmark lock does not resolve every exact direct requirement.")
+
+          expected_scanned = {
+              "apps/api/scripts/requirements-rag-benchmark.lock.txt",
+              "apps/api/scripts/requirements-syllabus.txt",
+              "apps/api/uv.lock",
+              "apps/cli/bun.lock",
+              "apps/collab/bun.lock",
+              "apps/e2e/bun.lock",
+              "apps/web/bun.lock",
+              "docs/bun.lock",
+              "packages/bun.lock",
+          }
+          tracked = set(subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0"))
+          recognized = {
+              path for path in tracked
+              if path and (
+                  Path(path).name in {"uv.lock", "bun.lock"}
+                  or (Path(path).name.startswith("requirements") and Path(path).suffix == ".txt")
+              )
+          }
+          expected_tracked = expected_scanned | {str(direct_path)}
+          if recognized != expected_tracked:
+              missing = sorted(recognized - expected_tracked)
+              stale = sorted(expected_tracked - recognized)
+              raise SystemExit(f"Update the explicit OSV lockfile inventory (new={missing}, missing={stale}).")
+
+          print(f"Verified {len(requirements)} benchmark pins in a {len(locked)}-distribution lock.")
+          PY
+
+      - name: Scan repository lockfiles with OSV-Scanner
         env:
           OSV_SCANNER_IMAGE: ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde
         run: >-
@@ -106,4 +174,13 @@ jobs:
           -v "$GITHUB_WORKSPACE:/src:ro"
           -w /src
           "$OSV_SCANNER_IMAGE"
-          scan source -r /src --format table
+          scan source --format table
+          --lockfile /src/apps/api/uv.lock
+          --lockfile /src/apps/cli/bun.lock
+          --lockfile /src/apps/collab/bun.lock
+          --lockfile /src/apps/e2e/bun.lock
+          --lockfile /src/apps/web/bun.lock
+          --lockfile /src/packages/bun.lock
+          --lockfile /src/docs/bun.lock
+          --lockfile 'requirements.txt:/src/apps/api/scripts/requirements-syllabus.txt'
+          --lockfile 'requirements.txt:/src/apps/api/scripts/requirements-rag-benchmark.lock.txt'
