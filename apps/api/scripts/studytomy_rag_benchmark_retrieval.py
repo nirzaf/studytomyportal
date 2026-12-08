@@ -445,9 +445,44 @@ def _current_settings(connection, names: Iterable[str]) -> dict[str, str | None]
     }
 
 
+def _register_pgvector_gucs(connection) -> None:
+    """Load pgvector's C library through its installed SQL function on this backend."""
+    from sqlalchemy import text
+
+    schema = connection.execute(text(
+        """
+        SELECT namespace.nspname
+        FROM pg_extension AS extension
+        JOIN pg_namespace AS namespace ON namespace.oid = extension.extnamespace
+        WHERE extension.extname = 'vector'
+        """
+    )).scalar_one_or_none()
+    if not isinstance(schema, str) or not schema:
+        raise ValueError("BENCHMARK_ENV_UNAVAILABLE: pgvector extension schema is unavailable.")
+
+    quoted_schema = connection.dialect.identifier_preparer.quote(schema)
+    try:
+        dimensions = connection.exec_driver_sql(
+            f"SELECT {quoted_schema}.vector_dims('[0]'::{quoted_schema}.vector)"
+        ).scalar_one()
+    except Exception as error:
+        raise ValueError(
+            "BENCHMARK_ENV_UNAVAILABLE: pgvector library could not register backend settings "
+            f"(SQLSTATE={_sqlstate(error)})."
+        ) from None
+    if dimensions != 1:
+        raise ValueError("BENCHMARK_ENV_UNAVAILABLE: pgvector backend initialization failed.")
+
+
 def _run_with_local_settings(connection, settings: dict[str, str], operation: str, work):
     """Run one arm in a savepoint and prove transaction-local GUC restoration."""
     from sqlalchemy import text
+
+    if any(name.startswith("hnsw.") for name in settings):
+        # pgvector registers HNSW GUCs in its backend library initializer. Calling
+        # an installed C function loads that library without requiring superuser
+        # privileges, and repeats safely for each pooled PostgreSQL connection.
+        _register_pgvector_gucs(connection)
 
     names = tuple(settings)
     before = _current_settings(connection, names)
