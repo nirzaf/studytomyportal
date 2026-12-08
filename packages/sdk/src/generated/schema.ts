@@ -13581,6 +13581,10 @@ export interface components {
             content?: {
                 [key: string]: unknown;
             } | null;
+            /** Interactive Checkpoints */
+            interactive_checkpoints?: {
+                [key: string]: unknown;
+            } | null;
             /** Expected Current Version */
             expected_current_version?: number | null;
             activity_type?: components["schemas"]["ActivityTypeEnum"] | null;

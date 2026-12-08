@@ -37,6 +37,7 @@ from src.services.courses.activities.versioning import (
 )
 from src.services.courses.activities.chart_data import document_chart_problem
 from src.services.courses.activities.lesson_layout import document_layout_problem
+from src.services.courses.activities.video_checkpoints import validate_video_checkpoint_content
 from src.services.courses.activities.utils import track_activity_created
 from src.services.courses.activities.dynamic_content import (
     conditional_blocks,
@@ -117,6 +118,11 @@ async def create_activity(
         raise HTTPException(409, "The activity must remain a private draft.")
 
     _validate_activity_blocks(activity_object.content)
+    validate_video_checkpoint_content(
+        activity_object.activity_type,
+        activity_object.activity_sub_type,
+        activity_object.content,
+    )
 
     # Create Activity
     activity = Activity(**activity_object.model_dump())
@@ -572,6 +578,16 @@ async def update_activity(
     # Using model_dump(exclude_unset=True) to get only the fields that were passed in
     update_data = activity_object.model_dump(exclude_unset=True)
     expected_current_version = update_data.pop("expected_current_version", None)
+    if "interactive_checkpoints" in update_data:
+        if "content" in update_data:
+            raise HTTPException(422, "Specify either content or interactive_checkpoints, not both.")
+        checkpoint_manifest = update_data.pop("interactive_checkpoints")
+        merged_content = dict(activity.content or {})
+        if checkpoint_manifest is None:
+            merged_content.pop("interactive_checkpoints", None)
+        else:
+            merged_content["interactive_checkpoints"] = checkpoint_manifest
+        update_data["content"] = merged_content
     version_snapshot = None
     content_changed = False
 
@@ -585,6 +601,12 @@ async def update_activity(
         )
 
     content = update_data.get("content")
+    if {"content", "activity_type", "activity_sub_type"} & update_data.keys():
+        validate_video_checkpoint_content(
+            update_data.get("activity_type", activity.activity_type),
+            update_data.get("activity_sub_type", activity.activity_sub_type),
+            update_data.get("content", activity.content),
+        )
     if (
         activity.activity_sub_type == ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED
         and isinstance(content, dict)

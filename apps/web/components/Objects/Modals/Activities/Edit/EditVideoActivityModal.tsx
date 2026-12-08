@@ -10,11 +10,17 @@ import CaptionsSettings, {
 import ChaptersSettings, { type ChaptersMeta } from '@components/Objects/Activities/Video/ChaptersSettings'
 import {
   getActivity,
+  updateActivity,
   updateHostedVideoActivity,
   updateExternalVideoActivity,
   updateVideoCaptions,
   uploadVideoCaptionTrack,
 } from '@services/courses/activities'
+import {
+  makeInteractiveVideoManifest,
+  readInteractiveVideoCheckpoints,
+  type InteractiveVideoCheckpoint,
+} from '@components/Objects/Activities/Video/interactiveCheckpoints'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import toast from 'react-hot-toast'
 import { mutate } from 'swr'
@@ -74,6 +80,10 @@ function EditVideoActivityModal({ activity, onClose }: EditVideoActivityModalPro
   const [captionFile, setCaptionFile] = useState<File | null>(null)
   const [isUploadingCaption, setIsUploadingCaption] = useState(false)
   const captionInput = useRef<HTMLInputElement>(null)
+  const [interactiveCheckpoints, setInteractiveCheckpoints] = useState<InteractiveVideoCheckpoint[]>([])
+  const [checkpointSnapshot, setCheckpointSnapshot] = useState('[]')
+  const [checkpointConfigValid, setCheckpointConfigValid] = useState(true)
+  const [isSavingCheckpoints, setIsSavingCheckpoints] = useState(false)
 
 
   useEffect(() => {
@@ -91,6 +101,10 @@ function EditVideoActivityModal({ activity, onClose }: EditVideoActivityModalPro
         setYoutubeUrl(data.content.uri)
       }
       setChaptersMeta(data?.extra_metadata?.chapters || null)
+      const savedCheckpoints = readInteractiveVideoCheckpoints(data?.content?.interactive_checkpoints)
+      setCheckpointConfigValid(savedCheckpoints !== null)
+      setInteractiveCheckpoints(savedCheckpoints ?? [])
+      setCheckpointSnapshot(JSON.stringify(savedCheckpoints ?? []))
       setIsPublished(Boolean(data?.published ?? activity.published))
       const caps = data?.extra_metadata?.captions
       const tracks: StoredCaptionTrack[] = caps?.languages || []
@@ -167,6 +181,68 @@ function EditVideoActivityModal({ activity, onClose }: EditVideoActivityModalPro
       toast.error(t('activities.edit_modal.caption_upload_failed'))
     } finally {
       setIsUploadingCaption(false)
+    }
+  }
+
+  const addInteractiveCheckpoint = () => {
+    const nextTimestamp = Math.max(30, ...interactiveCheckpoints.map(checkpoint => checkpoint.timestampSeconds + 1))
+    setInteractiveCheckpoints(current => [...current, {
+      id: `checkpoint_${crypto.randomUUID()}`,
+      timestampSeconds: nextTimestamp,
+      timeLimitSeconds: 30,
+    }])
+  }
+
+  const saveInteractiveCheckpoints = async () => {
+    if (!access_token || !checkpointConfigValid) return
+    const manifest = makeInteractiveVideoManifest(interactiveCheckpoints)
+    const validated = readInteractiveVideoCheckpoints(manifest)
+    if (!validated) {
+      toast.error(t('activities.edit_modal.checkpoint_invalid', 'Check the checkpoint times and timer values. Times must be unique and in order.'))
+      return
+    }
+    setIsSavingCheckpoints(true)
+    try {
+      const latest = await getActivity(activity.activity_uuid, null, access_token)
+      if (latest?.activity_uuid !== activity.activity_uuid
+        || !Number.isSafeInteger(latest?.current_version) || latest.current_version < 1
+        || !latest?.content || typeof latest.content !== 'object' || Array.isArray(latest.content)) {
+        throw new Error(t('activities.edit_modal.checkpoint_reload', 'Could not verify the latest video revision. Reload this activity before editing its checkpoints.'))
+      }
+      const existing = readInteractiveVideoCheckpoints(latest?.content?.interactive_checkpoints)
+      if (existing === null) {
+        setCheckpointConfigValid(false)
+        throw new Error(t('activities.edit_modal.checkpoint_reload', 'The saved checkpoint settings are invalid. Reload this activity before editing them.'))
+      }
+      if (JSON.stringify(validated) === JSON.stringify(existing)) {
+        setInteractiveCheckpoints(validated)
+        setCheckpointSnapshot(JSON.stringify(validated))
+        toast.success(t('activities.edit_modal.checkpoints_saved', 'Checkpoint settings are up to date.'))
+        return
+      }
+      const result = await updateActivity(
+        {
+          interactive_checkpoints: validated.length ? manifest : null,
+          expected_current_version: latest.current_version,
+        },
+        activity.activity_uuid,
+        access_token,
+      )
+      if (!result.success) {
+        throw new Error(typeof result.data?.detail === 'string'
+          ? result.data.detail
+          : t('activities.edit_modal.save_checkpoints_failed', 'Could not save the video checkpoints.'))
+      }
+      setInteractiveCheckpoints(validated)
+      setCheckpointSnapshot(JSON.stringify(validated))
+      toast.success(t('activities.edit_modal.checkpoints_saved', 'Video checkpoints saved.'))
+      mutate((key: string) => typeof key === 'string' && key.includes('/courses/org_slug/'))
+    } catch (error) {
+      toast.error(error instanceof Error
+        ? error.message
+        : t('activities.edit_modal.save_checkpoints_failed', 'Could not save the video checkpoints.'))
+    } finally {
+      setIsSavingCheckpoints(false)
     }
   }
 
@@ -453,6 +529,76 @@ function EditVideoActivityModal({ activity, onClose }: EditVideoActivityModalPro
           />
         </div>
       )}
+
+      <fieldset disabled={isSavingCheckpoints || isSubmitting} className="rounded-xl nice-shadow p-4 space-y-3">
+        <legend className="px-1 text-sm font-medium text-gray-700">
+          {t('activities.edit_modal.interactive_checkpoints', 'Interactive lesson checkpoints')}
+        </legend>
+        <p className="text-xs text-gray-600">
+          {t('activities.edit_modal.checkpoint_help', 'Pause a hosted or YouTube video at selected times and offer the learner a reviewed practice question. Answer keys stay in the approved assessment service.')}
+        </p>
+        {!checkpointConfigValid && <p role="alert" className="text-sm text-red-700">
+          {t('activities.edit_modal.checkpoint_invalid_saved', 'Saved checkpoint data is invalid. It was not changed.')}
+        </p>}
+        <ol className="space-y-3">
+          {interactiveCheckpoints.map((checkpoint, index) => {
+            const minutes = Math.floor(checkpoint.timestampSeconds / 60)
+            const seconds = checkpoint.timestampSeconds % 60
+            return <li key={checkpoint.id} className="grid gap-3 rounded-lg border border-gray-200 p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+              <div className="space-y-1">
+                <p className="text-sm font-medium">{t('activities.edit_modal.checkpoint_number', 'Checkpoint {{number}}', { number: index + 1 })}</p>
+                <label className="text-xs text-gray-600">
+                  {t('activities.edit_modal.pause_at', 'Pause at (minutes and seconds)')}
+                  <span className="mt-1 flex gap-2">
+                    <input aria-label={t('activities.edit_modal.checkpoint_minutes', 'Checkpoint {{number}} minutes', { number: index + 1 })}
+                      type="number" min="0" max="1439" value={minutes}
+                      onChange={event => {
+                        const value = Math.max(0, Number.parseInt(event.target.value, 10) || 0)
+                        setInteractiveCheckpoints(rows => rows.map(row => row.id === checkpoint.id
+                          ? { ...row, timestampSeconds: value * 60 + row.timestampSeconds % 60 } : row))
+                      }} className="min-h-10 w-20 rounded-md border border-gray-300 px-2" />
+                    <input aria-label={t('activities.edit_modal.checkpoint_seconds', 'Checkpoint {{number}} seconds', { number: index + 1 })}
+                      type="number" min="0" max="59" value={seconds}
+                      onChange={event => {
+                        const value = Math.max(0, Math.min(59, Number.parseInt(event.target.value, 10) || 0))
+                        setInteractiveCheckpoints(rows => rows.map(row => row.id === checkpoint.id
+                          ? { ...row, timestampSeconds: Math.floor(row.timestampSeconds / 60) * 60 + value } : row))
+                      }} className="min-h-10 w-20 rounded-md border border-gray-300 px-2" />
+                  </span>
+                </label>
+              </div>
+              <label className="text-xs text-gray-600">
+                {t('activities.edit_modal.response_time', 'Response time (seconds; blank means untimed)')}
+                <input aria-label={t('activities.edit_modal.response_time_aria', 'Response time in seconds')}
+                  type="number" min="5" max="300" value={checkpoint.timeLimitSeconds ?? ''}
+                  onChange={event => {
+                    const raw = event.target.value
+                    setInteractiveCheckpoints(rows => rows.map(row => row.id === checkpoint.id
+                      ? { ...row, timeLimitSeconds: raw === '' ? null : Number.parseInt(raw, 10) } : row))
+                  }} className="mt-1 min-h-10 w-full rounded-md border border-gray-300 px-2" />
+              </label>
+              <button type="button" className="min-h-10 rounded-md border border-gray-300 px-3 text-sm"
+                onClick={() => setInteractiveCheckpoints(rows => rows.filter(row => row.id !== checkpoint.id))}>
+                {t('common.delete', 'Remove')}
+              </button>
+            </li>
+          })}
+        </ol>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={addInteractiveCheckpoint} disabled={!checkpointConfigValid || interactiveCheckpoints.length >= 20}
+            className="min-h-10 rounded-md border border-gray-300 px-3 text-sm disabled:opacity-50">
+            {t('activities.edit_modal.add_checkpoint', 'Add checkpoint')}
+          </button>
+          <button type="button" onClick={() => void saveInteractiveCheckpoints()}
+            disabled={!checkpointConfigValid || isSavingCheckpoints || JSON.stringify(interactiveCheckpoints) === checkpointSnapshot}
+            className="min-h-10 rounded-md bg-gray-900 px-4 text-sm font-medium text-white disabled:opacity-50">
+            {isSavingCheckpoints ? t('common.saving', 'Saving…') : t('activities.edit_modal.save_checkpoints', 'Save checkpoints')}
+          </button>
+        </div>
+        <p className="text-xs text-gray-500">
+          {t('activities.edit_modal.checkpoint_formative_only', 'Timers do not submit or mark answers. Timed-out learners can continue without a timer. Checkpoint practice is formative and uses only currently approved items.')}
+        </p>
+      </fieldset>
 
       <div className="flex justify-end">
         <button

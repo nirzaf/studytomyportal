@@ -14,14 +14,21 @@ import {
 } from '@services/studytomy/adaptive'
 
 const purposes = ['diagnostic', 'practice'] as const
+const DEFAULT_PURPOSES: readonly AttemptPurpose[] = purposes
 type StartOption = { purpose: AttemptPurpose; uuid: string; label: string }
 type Answer = { kind: 'number'; value: string } | { kind: 'single_choice'; option_uuid: string } | { kind: 'skip' }
 type Submission = { key: string } & ({ answer: Answer } | { end: true })
 type Receipt = { version: number; status: AdaptiveAttempt['status']; next_item: AdaptiveAttempt['current_item'] }
 type Summary = { coverage_complete: boolean; correct_count: number | null; scored_count: number | null }
 
-export default function AdaptiveAttemptPanel({ orgUuid, orgSlug, activityUuid, release, onOpenRecommendation, onViewStudySequence }: {
+export default function AdaptiveAttemptPanel({ orgUuid, orgSlug, activityUuid, release, onOpenRecommendation, onViewStudySequence,
+  purposes: allowedPurposes = DEFAULT_PURPOSES, presentation = 'inline', timeLimitSeconds = null, onCompleted,
+}: {
   orgUuid?: string; orgSlug?: string; activityUuid: string; release?: AdaptiveReleaseScope
+  purposes?: readonly AttemptPurpose[]
+  presentation?: 'inline' | 'checkpoint'
+  timeLimitSeconds?: number | null
+  onCompleted?: () => void
   onOpenRecommendation?: (_recommendation: LessonRecommendation) => Promise<boolean>
   onViewStudySequence?: () => void
 }) {
@@ -32,11 +39,16 @@ export default function AdaptiveAttemptPanel({ orgUuid, orgSlug, activityUuid, r
   const identity = getAuthenticatedSessionIdentity(user?.id ?? user?.user_uuid, session.data)
   const tutorScope = JSON.stringify([identity, orgUuid, activityUuid])
   return <RecoveredAttempts key={JSON.stringify([tutorScope, orgSlug, release?.course_uuid, release?.course_release_uuid])}
-    {...{ orgUuid, orgSlug, activityUuid, token, tutorScope, release, onOpenRecommendation, onViewStudySequence }} />
+    {...{ orgUuid, orgSlug, activityUuid, token, tutorScope, release, onOpenRecommendation, onViewStudySequence,
+      allowedPurposes, presentation, timeLimitSeconds, onCompleted }} />
 }
 
-function RecoveredAttempts({ orgUuid, orgSlug, activityUuid, token, tutorScope, release, onOpenRecommendation, onViewStudySequence }: {
+function RecoveredAttempts({ orgUuid, orgSlug, activityUuid, token, tutorScope, release, onOpenRecommendation, onViewStudySequence,
+  allowedPurposes, presentation, timeLimitSeconds, onCompleted,
+}: {
   orgUuid: string; orgSlug?: string; activityUuid: string; token: string; tutorScope: string; release?: AdaptiveReleaseScope
+  allowedPurposes: readonly AttemptPurpose[]; presentation: 'inline' | 'checkpoint'; timeLimitSeconds: number | null
+  onCompleted?: () => void
   onOpenRecommendation?: (_recommendation: LessonRecommendation) => Promise<boolean>
   onViewStudySequence?: () => void
 }) {
@@ -51,16 +63,22 @@ function RecoveredAttempts({ orgUuid, orgSlug, activityUuid, token, tutorScope, 
       .catch(() => { if (!controller.signal.aborted) setOptions([]) })
     return () => controller.abort()
   }, [client, activityUuid, release])
-  return <><AdaptiveLessonProgress {...{ client, activityUuid, orgSlug, release, onOpenRecommendation }} refreshKey={progressRefreshKey} />{purposes.map(purpose => <RecoveredAttempt key={purpose}
-    options={options.filter(option => option.purpose === purpose)} onCompleted={() => setProgressRefreshKey(value => value + 1)}
-    {...{ client, activityUuid, purpose, tutorScope, release, onViewStudySequence }} />)}</>
+  return <>{presentation === 'inline' && <AdaptiveLessonProgress {...{ client, activityUuid, orgSlug, release, onOpenRecommendation }} refreshKey={progressRefreshKey} />}{allowedPurposes.map(purpose => <RecoveredAttempt key={purpose}
+    options={options.filter(option => option.purpose === purpose)} onCompleted={() => {
+      setProgressRefreshKey(value => value + 1)
+      onCompleted?.()
+    }}
+    {...{ client, activityUuid, purpose, tutorScope, release, onViewStudySequence, presentation, timeLimitSeconds }} />)}</>
 }
 
-function RecoveredAttempt({ client, activityUuid, purpose, options, tutorScope, release, onCompleted, onViewStudySequence }: {
+function RecoveredAttempt({ client, activityUuid, purpose, options, tutorScope, release, onCompleted, onViewStudySequence,
+  presentation, timeLimitSeconds,
+}: {
   client: ReturnType<typeof adaptiveRequest>; activityUuid: string; purpose: AttemptPurpose; options: StartOption[]; tutorScope: string
   onCompleted: () => void
   onViewStudySequence?: () => void
   release?: AdaptiveReleaseScope
+  presentation: 'inline' | 'checkpoint'; timeLimitSeconds: number | null
 }) {
   const { t } = useTranslation()
   const { mutate } = useSWRConfig()
@@ -78,6 +96,8 @@ function RecoveredAttempt({ client, activityUuid, purpose, options, tutorScope, 
   const [summary, setSummary] = useState<Summary>()
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [timerState, setTimerState] = useState<{ key: string; remaining: number } | null>(null)
+  const [untimedItemKey, setUntimedItemKey] = useState<string | null>(null)
   const requests = useRef<AbortController | null>(null)
   const sending = useRef(false)
   const alert = useRef<HTMLDivElement>(null)
@@ -109,6 +129,33 @@ function RecoveredAttempt({ client, activityUuid, purpose, options, tutorScope, 
     return () => { lifetime.abort(); requests.current = null; sending.current = false }
   }, [client, activityUuid, purpose, release])
   useEffect(() => { if (error) alert.current?.focus() }, [error])
+
+  const currentItemUuid = attempt?.current_item?.uuid
+  const timerKey = attempt?.uuid && currentItemUuid ? `${attempt.uuid}:${currentItemUuid}` : null
+  const continueUntimed = timerKey !== null && untimedItemKey === timerKey
+  const timerEligible = presentation === 'checkpoint' && purpose === 'practice'
+    && attempt?.status === 'active' && timerKey !== null && timeLimitSeconds !== null
+  useEffect(() => {
+    if (!timerEligible || continueUntimed || !timerKey || timeLimitSeconds === null) {
+      const reset = window.setTimeout(() => setTimerState(null), 0)
+      return () => window.clearTimeout(reset)
+    }
+    const deadline = Date.now() + timeLimitSeconds * 1000
+    const update = () => setTimerState({
+      key: timerKey,
+      remaining: Math.max(0, Math.ceil((deadline - Date.now()) / 1000)),
+    })
+    const initial = window.setTimeout(update, 0)
+    const timer = window.setInterval(update, 250)
+    return () => {
+      window.clearTimeout(initial)
+      window.clearInterval(timer)
+    }
+  }, [timerEligible, timerKey, timeLimitSeconds, continueUntimed])
+
+  const remainingSeconds = !continueUntimed && timerKey && timerState?.key === timerKey
+    ? timerState.remaining : null
+  const timerExpired = remainingSeconds === 0
 
   async function start(uuid: string) {
     const lifetime = requests.current
@@ -220,6 +267,15 @@ function RecoveredAttempt({ client, activityUuid, purpose, options, tutorScope, 
       ? t('adaptiveLearner.diagnostic', 'Lesson diagnostic')
       : t('adaptiveLearner.practice', 'Lesson practice')}</h2>
     <p role="status" className="text-sm">{busy ? t('adaptiveLearner.working', 'Updating attempt…') : notice}</p>
+    {presentation === 'checkpoint' && remainingSeconds !== null && <p role="timer" aria-live="off" className="text-sm font-medium">
+      {t('adaptiveLearner.timeRemaining', 'Time remaining: {{seconds}} seconds', { seconds: remainingSeconds })}
+    </p>}
+    {presentation === 'checkpoint' && timerExpired && !continueUntimed && <div className="my-2 space-y-2" role="status">
+      <p className="text-sm">{t('adaptiveLearner.timeExpired', 'Time is up. Your response has not been submitted or scored.')}</p>
+      <Button type="button" variant="outline" className="min-h-11" onClick={() => {
+        if (timerKey) setUntimedItemKey(timerKey)
+      }}>{t('adaptiveLearner.continueUntimed', 'Continue without a timer')}</Button>
+    </div>}
     {error && <div ref={alert} role="alert" tabIndex={-1} className="my-2 text-sm text-destructive">{error}</div>}
     {summary && <p className="mt-2 text-sm">
       {purpose === 'diagnostic' && !summary.coverage_complete
@@ -247,11 +303,11 @@ function RecoveredAttempt({ client, activityUuid, purpose, options, tutorScope, 
     </ul>}
     {attempt?.status === 'active' && item && <form key={item.uuid} className="mt-3" onSubmit={event => {
       event.preventDefault()
-      if (!canAnswer || !answer.trim() || retry || confirmEnd) return
+      if (!canAnswer || !answer.trim() || retry || confirmEnd || (timerExpired && !continueUntimed)) return
       void submit({ key: crypto.randomUUID(), answer: item.question.kind === 'number'
         ? { kind: 'number', value: answer.trim() } : { kind: 'single_choice', option_uuid: answer } })
     }}>
-      <fieldset disabled={busy || Boolean(retry) || confirmEnd} className="space-y-2">
+      <fieldset disabled={busy || Boolean(retry) || confirmEnd || (timerExpired && !continueUntimed)} className="space-y-2">
         <legend className="whitespace-pre-wrap break-words font-medium">{item.question.prompt}</legend>
         {item.question.kind === 'number' ? <label className="block text-sm">
           {t('adaptiveLearner.answer', 'Your answer')} {item.question.unit && <span>({item.question.unit})</span>}
@@ -266,8 +322,9 @@ function RecoveredAttempt({ client, activityUuid, purpose, options, tutorScope, 
           {t('adaptiveLearner.help', 'I used help outside this activity.')}
         </label>
         <div className="flex flex-wrap gap-2">
-          {canAnswer && <Button className="min-h-11" disabled={!answer.trim()}>{t('adaptiveLearner.save', 'Save response')}</Button>}
+          {canAnswer && <Button className="min-h-11" disabled={!answer.trim() || (timerExpired && !continueUntimed)}>{t('adaptiveLearner.save', 'Save response')}</Button>}
           {item.allowed_actions.includes('skip') && <Button type="button" variant="outline" className="min-h-11"
+            disabled={timerExpired && !continueUntimed}
             onClick={() => void submit({ key: crypto.randomUUID(), answer: { kind: 'skip' } })}>
             {t('adaptiveLearner.skip', 'Skip question')}
           </Button>}

@@ -3,13 +3,24 @@ import YouTube from 'react-youtube'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { playbackPreferenceKey } from './playbackPreferences'
+import { playbackPreferenceKey, videoPlaybackStorage } from './playbackPreferences'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getUriWithOrg } from '@services/config/config'
 import { getCourseThumbnailMediaDirectory } from '@services/media/media'
 import LearnHousePlayer, { type PlayerNavItem } from './LearnHousePlayer'
 import VideoChapters from './VideoChapters'
 import VideoTranscript, { type TranscriptTrack } from './VideoTranscript'
+import AdaptiveAttemptPanel from '@components/Objects/Activities/AdaptiveAttemptPanel'
+import { Button } from '@components/ui/button'
+import {
+  checkpointAcknowledgementKey,
+  firstUnacknowledgedCheckpointAtOrBefore,
+  nextCrossedCheckpoint,
+  readAcknowledgedCheckpoints,
+  readInteractiveVideoCheckpoints,
+  saveAcknowledgedCheckpoints,
+  type InteractiveVideoCheckpoint,
+} from './interactiveCheckpoints'
 import { positiveIntParam } from '@/lib/copilot/sources'
 import { useVideoProgress } from '@services/analytics/useVideoProgress'
 import {
@@ -47,6 +58,7 @@ interface VideoActivityProps {
     content: {
       filename?: string
       uri?: string
+      interactive_checkpoints?: unknown
     }
     details?: VideoDetails
     extra_metadata?: (NonNullable<RenderedVideoMeta['extra_metadata']> & {
@@ -77,12 +89,26 @@ interface VideoActivityProps {
   orgUuid?: string
 }
 
+const PRACTICE_ONLY = ['practice'] as const
+
 function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
   const org = useOrg() as any
   const session = useLHSession()
   const router = useRouter()
   const { t } = useTranslation()
   const [videoEl, setVideoEl] = React.useState<HTMLVideoElement | null>(null)
+  const checkpoints = React.useMemo(() => {
+    const configured = readInteractiveVideoCheckpoints(activity.content?.interactive_checkpoints) ?? []
+    const startTime = Math.max(0, activity.details?.startTime ?? 0)
+    const endTime = activity.details?.endTime
+    return configured.filter(checkpoint => checkpoint.timestampSeconds >= startTime
+      && (typeof endTime !== 'number' || checkpoint.timestampSeconds <= endTime))
+  }, [activity.content?.interactive_checkpoints, activity.details?.startTime, activity.details?.endTime])
+  const pendingCheckpointRef = React.useRef<InteractiveVideoCheckpoint | null>(null)
+  const seenCheckpointsRef = React.useRef<Set<string>>(new Set())
+  const lastCheckpointTimeRef = React.useRef<number | null>(null)
+  const checkpointHeadingRef = React.useRef<HTMLHeadingElement | null>(null)
+  const youtubePlayerRef = React.useRef<any>(null)
   const chapters = React.useMemo(() => resolveActivityChapters(activity), [activity])
   const resolvedOrgUuid = orgUuid || org?.org_uuid
   const [videoId, setVideoId] = React.useState('')
@@ -97,6 +123,78 @@ function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
     activityUuid: activity.activity_uuid,
     filename: activity.content?.filename,
   })
+  const checkpointStateKey = JSON.stringify([activity.activity_uuid, preferenceKey, checkpoints])
+  const [checkpointState, setCheckpointState] = React.useState<{
+    key: string
+    pending: InteractiveVideoCheckpoint | null
+    practiceComplete: boolean
+  } | null>(null)
+  const pendingCheckpoint = checkpointState?.key === checkpointStateKey ? checkpointState.pending : null
+  const checkpointPracticeComplete = checkpointState?.key === checkpointStateKey && checkpointState.practiceComplete
+  const checkpointStorageKey = checkpointAcknowledgementKey(preferenceKey)
+  const checkpointIds = React.useMemo(() => new Set(checkpoints.map(checkpoint => checkpoint.id)), [checkpoints])
+
+  React.useEffect(() => {
+    seenCheckpointsRef.current = readAcknowledgedCheckpoints(
+      videoPlaybackStorage(), checkpointStorageKey, checkpointIds,
+    )
+    lastCheckpointTimeRef.current = null
+    pendingCheckpointRef.current = null
+  }, [activity.activity_uuid, checkpointStorageKey, checkpointIds])
+
+  React.useEffect(() => {
+    if (pendingCheckpoint) checkpointHeadingRef.current?.focus()
+  }, [pendingCheckpoint])
+
+  const showCheckpoint = React.useCallback((checkpoint: InteractiveVideoCheckpoint, pause: () => void) => {
+    if (pendingCheckpointRef.current || seenCheckpointsRef.current.has(checkpoint.id)) return
+    seenCheckpointsRef.current.add(checkpoint.id)
+    pendingCheckpointRef.current = checkpoint
+    lastCheckpointTimeRef.current = checkpoint.timestampSeconds
+    setCheckpointState({ key: checkpointStateKey, pending: checkpoint, practiceComplete: false })
+    pause()
+  }, [checkpointStateKey])
+
+  const primeCheckpointTime = React.useCallback((currentTime: number, pause: () => void) => {
+    if (!checkpoints.length || pendingCheckpointRef.current || !Number.isFinite(currentTime)) return
+    lastCheckpointTimeRef.current = currentTime
+    const missed = firstUnacknowledgedCheckpointAtOrBefore(
+      checkpoints, currentTime, seenCheckpointsRef.current,
+    )
+    if (missed) showCheckpoint(missed, pause)
+  }, [checkpoints, showCheckpoint])
+
+  const checkCheckpointTime = React.useCallback((currentTime: number, pause: () => void) => {
+    if (!checkpoints.length || pendingCheckpointRef.current || !Number.isFinite(currentTime)) return
+    const previous = lastCheckpointTimeRef.current
+    if (previous === null) {
+      primeCheckpointTime(currentTime, pause)
+      return
+    }
+    if (currentTime < previous) {
+      lastCheckpointTimeRef.current = currentTime
+      return
+    }
+    const next = nextCrossedCheckpoint(checkpoints, previous, currentTime, seenCheckpointsRef.current)
+    if (!next) {
+      lastCheckpointTimeRef.current = currentTime
+      return
+    }
+    showCheckpoint(next, pause)
+  }, [checkpoints, primeCheckpointTime, showCheckpoint])
+
+  const continueVideo = React.useCallback(() => {
+    saveAcknowledgedCheckpoints(
+      videoPlaybackStorage(), checkpointStorageKey, seenCheckpointsRef.current, checkpointIds,
+    )
+    pendingCheckpointRef.current = null
+    setCheckpointState({ key: checkpointStateKey, pending: null, practiceComplete: false })
+    if (videoEl) {
+      void videoEl.play().catch(() => undefined)
+    } else {
+      youtubePlayerRef.current?.playVideo?.()
+    }
+  }, [checkpointIds, checkpointStateKey, checkpointStorageKey, videoEl])
 
   // Org analytics: video_progress at 25/50/75/100%.
   const { report: reportProgress, complete: completeProgress } = useVideoProgress(
@@ -114,6 +212,21 @@ function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
     }
   }, [videoEl, reportProgress, completeProgress])
 
+  React.useEffect(() => {
+    if (!videoEl || !checkpoints.length) return
+    const setInitialTime = () => primeCheckpointTime(videoEl.currentTime, () => videoEl.pause())
+    const onCheckpointTime = () => checkCheckpointTime(videoEl.currentTime, () => videoEl.pause())
+    videoEl.addEventListener('loadedmetadata', setInitialTime)
+    videoEl.addEventListener('timeupdate', onCheckpointTime)
+    videoEl.addEventListener('seeked', onCheckpointTime)
+    if (videoEl.readyState >= 1) setInitialTime()
+    return () => {
+      videoEl.removeEventListener('loadedmetadata', setInitialTime)
+      videoEl.removeEventListener('timeupdate', onCheckpointTime)
+      videoEl.removeEventListener('seeked', onCheckpointTime)
+    }
+  }, [videoEl, checkpoints.length, checkCheckpointTime, primeCheckpointTime])
+
   // The YouTube iframe has no timeupdate event: sample its position while it
   // plays.
   const youtubePoll = React.useRef<ReturnType<typeof setInterval> | null>(null)
@@ -130,13 +243,21 @@ function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
     }
     if (event.data !== 1) return
     const player = event.target
+    youtubePlayerRef.current = player
     const sample = () => {
       Promise.all([player?.getCurrentTime?.(), player?.getDuration?.()])
-        .then(([time, duration]) => reportProgress(Number(time), Number(duration)))
+        .then(([time, duration]) => {
+          const currentTime = Number(time)
+          reportProgress(currentTime, Number(duration))
+          checkCheckpointTime(currentTime, () => {
+            player?.pauseVideo?.()
+            stopYoutubePoll()
+          })
+        })
         .catch(() => {})
     }
     sample()
-    youtubePoll.current = setInterval(sample, 2000)
+    youtubePoll.current = setInterval(sample, checkpoints.length ? 500 : 2000)
   }
 
   React.useEffect(() => {
@@ -314,9 +435,15 @@ function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
                   }}
                   videoId={videoId}
                   onReady={(event) => {
+                    youtubePlayerRef.current = event.target
                     if (activity.details?.startTime) {
                       event.target.seekTo(activity.details.startTime, true)
                     }
+                    Promise.resolve(event.target?.getCurrentTime?.()).then((time) => {
+                      if (Number.isFinite(Number(time))) {
+                        primeCheckpointTime(Number(time), () => event.target?.pauseVideo?.())
+                      }
+                    }).catch(() => undefined)
                   }}
                   onStateChange={onYoutubeStateChange}
                 />
@@ -325,6 +452,43 @@ function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
           )}
         </>
       )}
+      {pendingCheckpoint && <section className="my-4 space-y-3 rounded-xl border border-border bg-card p-4 text-card-foreground"
+        aria-labelledby="interactive-video-checkpoint-heading">
+        <h2 id="interactive-video-checkpoint-heading" ref={checkpointHeadingRef} tabIndex={-1} className="text-base font-semibold outline-none">
+          {t('video.checkpoint_heading', 'Checkpoint {{current}} of {{total}}', {
+            current: checkpoints.findIndex(checkpoint => checkpoint.id === pendingCheckpoint.id) + 1,
+            total: checkpoints.length,
+          })}
+        </h2>
+        <p className="text-sm">
+          {t('video.checkpoint_paused', 'The video is paused. Try an approved lesson practice question, or continue without answering.')}
+        </p>
+        {pendingCheckpoint.timeLimitSeconds !== null && <p className="text-sm text-muted-foreground">
+          {t('video.checkpoint_timer_note', 'The {{seconds}}-second timer is a guide. When it ends, your answer is not submitted or marked wrong.', {
+            seconds: pendingCheckpoint.timeLimitSeconds,
+          })}
+        </p>}
+        <AdaptiveAttemptPanel
+          orgUuid={resolvedOrgUuid}
+          activityUuid={activity.activity_uuid}
+          purposes={PRACTICE_ONLY}
+          presentation="checkpoint"
+          timeLimitSeconds={pendingCheckpoint.timeLimitSeconds}
+          onCompleted={() => setCheckpointState(current => current?.key === checkpointStateKey
+            ? { ...current, practiceComplete: true } : current)}
+        />
+        {checkpointPracticeComplete && <p role="status" className="text-sm">
+          {t('video.checkpoint_practice_saved', 'Your supported practice response was saved.')}
+        </p>}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" className="min-h-11" onClick={continueVideo}>
+            {t('video.continue_after_checkpoint', 'Continue video')}
+          </Button>
+          <p className="text-xs text-muted-foreground">
+            {t('video.checkpoint_formative_note', 'Practice is formative and does not change your formal grades or independent mastery.')}
+          </p>
+        </div>
+      </section>}
     </div>
   )
 }

@@ -119,6 +119,46 @@ class TestCreateActivity:
         ))
         assert records.first() is None
 
+    async def test_rejects_invalid_video_checkpoints_before_creating_activity(
+        self, mock_request, db, org, course, chapter, admin_user,
+    ):
+        command = ActivityCreate(
+            name="Video with invalid checkpoints",
+            activity_type=ActivityTypeEnum.TYPE_VIDEO,
+            activity_sub_type=ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED,
+            chapter_id=chapter.id,
+            course_id=course.id,
+            org_id=org.id,
+            content={
+                "filename": "lesson.mp4",
+                "interactive_checkpoints": {
+                    "version": 1,
+                    "checkpoints": [{
+                        "id": "checkpoint_one",
+                        "timestampSeconds": 80,
+                        "timeLimitSeconds": 30,
+                        "answer": "acute",
+                    }],
+                },
+            },
+        )
+        with patch(
+            "src.services.courses.activities.activities.check_resource_access",
+            new_callable=AsyncMock,
+        ) as authorize, patch(
+            "src.services.courses.activities.activities.index_activity",
+        ) as index:
+            with pytest.raises(HTTPException) as failure:
+                await create_activity(mock_request, command, admin_user, db)
+
+        assert failure.value.status_code == 422
+        authorize.assert_awaited_once()
+        index.assert_not_called()
+        records = await db.execute(select(Activity.id).where(
+            Activity.course_id == course.id, Activity.name == command.name,
+        ))
+        assert records.first() is None
+
 
 class TestGetEditorBootstrap:
     @pytest.mark.asyncio
@@ -377,6 +417,137 @@ class TestUpdateActivity:
             )
         assert isinstance(result, ActivityRead)
         assert result.name == "Renamed Activity"
+
+    async def test_rejects_invalid_video_checkpoint_update_without_new_version(
+        self, mock_request, db, activity, admin_user,
+    ):
+        activity.activity_type = ActivityTypeEnum.TYPE_VIDEO
+        activity.activity_sub_type = ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED
+        activity.content = {"filename": "lesson.mp4"}
+        db.add(activity)
+        await db.commit()
+        await db.refresh(activity)
+        version = activity.current_version
+        original_content = activity.content
+        update = ActivityUpdate(
+            content={
+                "filename": "lesson.mp4",
+                "interactive_checkpoints": {
+                    "version": 1,
+                    "checkpoints": [{
+                        "id": "checkpoint_one",
+                        "timestampSeconds": 80,
+                        "timeLimitSeconds": 30,
+                        "answer": "acute",
+                    }],
+                },
+            },
+            expected_current_version=version,
+        )
+        with patch(
+            "src.services.courses.activities.activities.check_resource_access",
+            new_callable=AsyncMock,
+        ):
+            with pytest.raises(HTTPException) as error:
+                await update_activity(mock_request, update, activity.activity_uuid, admin_user, db)
+
+        assert error.value.status_code == 422
+        assert activity.current_version == version
+        assert activity.content == original_content
+
+    async def test_activity_type_change_cannot_leave_video_only_checkpoint_data(
+        self, mock_request, db, activity, admin_user,
+    ):
+        activity.activity_type = ActivityTypeEnum.TYPE_VIDEO
+        activity.activity_sub_type = ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED
+        activity.content = {
+            "filename": "lesson.mp4",
+            "interactive_checkpoints": {
+                "version": 1,
+                "checkpoints": [{
+                    "id": "checkpoint_one",
+                    "timestampSeconds": 80,
+                    "timeLimitSeconds": 30,
+                }],
+            },
+        }
+        db.add(activity)
+        await db.commit()
+        update = ActivityUpdate(
+            activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
+            activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE,
+        )
+        with patch(
+            "src.services.courses.activities.activities.check_resource_access",
+            new_callable=AsyncMock,
+        ):
+            with pytest.raises(HTTPException) as error:
+                await update_activity(mock_request, update, activity.activity_uuid, admin_user, db)
+
+        assert error.value.status_code == 422
+        await db.refresh(activity)
+        assert activity.activity_type == ActivityTypeEnum.TYPE_VIDEO
+        assert activity.activity_sub_type == ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED
+
+    async def test_checkpoint_patch_preserves_video_fields_and_versions_content(
+        self, mock_request, db, activity, admin_user,
+    ):
+        activity.activity_type = ActivityTypeEnum.TYPE_VIDEO
+        activity.activity_sub_type = ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED
+        activity.content = {"filename": "lesson.mp4", "other_video_setting": "kept"}
+        db.add(activity)
+        await db.commit()
+        await db.refresh(activity)
+        initial_version = activity.current_version
+        manifest = {
+            "version": 1,
+            "checkpoints": [{
+                "id": "checkpoint_one",
+                "timestampSeconds": 80,
+                "timeLimitSeconds": 30,
+            }],
+        }
+        with patch(
+            "src.services.courses.activities.activities.check_resource_access",
+            new_callable=AsyncMock,
+        ), patch(
+            "src.services.courses.activities.activities.stage_activity_version",
+            new_callable=AsyncMock,
+            return_value=None,
+        ), patch("src.services.courses.activities.activities.index_activity"):
+            updated = await update_activity(
+                mock_request,
+                ActivityUpdate(interactive_checkpoints=manifest, expected_current_version=initial_version),
+                activity.activity_uuid,
+                admin_user,
+                db,
+            )
+
+        assert updated.current_version == initial_version + 1
+        assert updated.content == {
+            "filename": "lesson.mp4",
+            "other_video_setting": "kept",
+            "interactive_checkpoints": manifest,
+        }
+
+        with patch(
+            "src.services.courses.activities.activities.check_resource_access",
+            new_callable=AsyncMock,
+        ), patch(
+            "src.services.courses.activities.activities.stage_activity_version",
+            new_callable=AsyncMock,
+            return_value=None,
+        ), patch("src.services.courses.activities.activities.index_activity"):
+            removed = await update_activity(
+                mock_request,
+                ActivityUpdate(interactive_checkpoints=None, expected_current_version=updated.current_version),
+                activity.activity_uuid,
+                admin_user,
+                db,
+            )
+
+        assert removed.current_version == initial_version + 2
+        assert removed.content == {"filename": "lesson.mp4", "other_video_setting": "kept"}
 
     async def test_incomplete_chart_data_does_not_save_a_content_version(
         self, mock_request, db, activity, admin_user

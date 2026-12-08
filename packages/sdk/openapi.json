@@ -49258,6 +49258,18 @@
             ],
             "title": "Content"
           },
+          "interactive_checkpoints": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interactive Checkpoints"
+          },
           "expected_current_version": {
             "anyOf": [
               {
