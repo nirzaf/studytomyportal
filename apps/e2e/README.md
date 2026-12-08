@@ -173,11 +173,22 @@ tests.
 
 `21-managed-pdf-topic-check-live.spec.ts` uses real application HTTP responses
 for a synthetic learner journey against a pre-provisioned, already published
-managed PDF release. It checks a wrong initial answer, idempotent replay,
-reload/recheck, scoped administrator and lesson-author timeline access, and
-denial for unrelated staff and learner identities. It does **not** create or
-review the lesson itself; provision an isolated synthetic release, its current
-policy/review binding and the fixture manifest described in
+managed PDF release. Before the learner journey it reads the persisted course
+creator, authenticates a separate reviewer, verifies the exact current approved
+review, runs release preflight, and replays the idempotent release operation to
+check that its UUID and revision digest match the fixture. It then checks a
+wrong initial answer, idempotent replay, reload/recheck, scoped administrator
+and lesson-author timeline access, and denial for unrelated staff, another
+learner, and a confirmed member of a different organization. At the end it
+reads the exact D-16 curriculum source right and lesson-review binding, then
+proposes and independently approves a D-16 version that removes only that
+source reference. A fresh topic-check read is denied while the learner's
+accepted `lesson_visual_practice` consent remains unchanged. The test still
+starts after the synthetic course and PDF are authored and its course-review
+decision is recorded; it does not drive those authoring or course-review
+actions in the same browser run, so those setup actions must be recorded separately.
+Provision an isolated synthetic release, its current policy/review binding and
+the fixture manifest described in
 [`TOPIC-LEARNING-LOOP.md`](../../docs/studytomy/TOPIC-LEARNING-LOOP.md) first.
 The standard global setup and database/runtime identity guards still apply.
 
