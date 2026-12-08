@@ -173,10 +173,12 @@ async def test_benchmark_staff_scope_uses_mapped_user_and_rechecks_capability(
             assert actor.is_superadmin is False
             await require_source_manager(session, resolved_org, actor, mode="view")
 
-            with pytest.raises(BenchmarkFailure, match="BENCHMARK_SCOPE_VIOLATION"):
+            with pytest.raises(BenchmarkFailure) as missing_org:
                 await _resolve_benchmark_staff_scope(session, "missing-org", user.user_uuid)
-            with pytest.raises(BenchmarkFailure, match="BENCHMARK_SCOPE_VIOLATION"):
+            assert missing_org.value.key == "BENCHMARK_SCOPE_VIOLATION"
+            with pytest.raises(BenchmarkFailure) as missing_user:
                 await _resolve_benchmark_staff_scope(session, org.org_uuid, "missing-user")
+            assert missing_user.value.key == "BENCHMARK_SCOPE_VIOLATION"
 
             duplicate = User(
                 username=f"duplicate_{postgres_test_rows.token}", first_name="Synthetic", last_name="Duplicate",
@@ -185,8 +187,9 @@ async def test_benchmark_staff_scope_uses_mapped_user_and_rechecks_capability(
             )
             session.add(duplicate)
             await session.flush()
-            with pytest.raises(BenchmarkFailure, match="BENCHMARK_SCOPE_VIOLATION"):
+            with pytest.raises(BenchmarkFailure) as ambiguous_user:
                 await _resolve_benchmark_staff_scope(session, org.org_uuid, user.user_uuid)
+            assert ambiguous_user.value.key == "BENCHMARK_SCOPE_VIOLATION"
             await session.delete(duplicate)
             scope.status = "revoked"
             scope.revoked_by_user_id = user.id
