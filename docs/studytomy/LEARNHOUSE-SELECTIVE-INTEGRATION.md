@@ -950,3 +950,43 @@ The isolated feature branch is `codex/atomic-course-finalize-sentry-cap`; atomic
 The upstream [LearnHouse PR #1388](https://github.com/learnhouse/learnhouse/pull/1388), merged as [`f6ff75479791537031a84dab4ab69c3c74c9e5ff`](https://github.com/learnhouse/learnhouse/commit/f6ff75479791537031a84dab4ab69c3c74c9e5ff), addresses Sentry SDK v3 removing `send_default_pii`. Studytomy already pins `sentry-sdk[fastapi]==2.74.0` in both `apps/api/pyproject.toml` and `apps/api/uv.lock`; API startup passes `send_default_pii=False`. The only runtime-policy change is a Renovate `<3` cap until a separate migration to v3's privacy configuration is tested. Non-networked startup tests pass with Sentry disabled and with a fake `.invalid` DSN, and assert PII sending stays disabled. The guard and its startup tests are in local commit `96a88ca58`. Dependency files and Sentry runtime configuration were not changed.
 
 **Rollback:** revert the atomic-finalization implementation commit to restore the prior per-record commits and remove the AI planning use of `creation_draft_uuid`; revert the separate Renovate guard commit to remove only the Sentry major-version cap. The existing course-draft use of `creation_draft_uuid` remains supported. No migration rollback is needed. Do not push or merge this local feature branch without separate authorization.
+
+## LearnHouse 1.4.5 selective integration checkpoint (9 December 2026)
+
+This addendum records a new local review; it does not relabel the Studytomy Portal as a full LearnHouse 1.4.5 upgrade. The reviewed Studytomy base is `212fcb29cd86e31602d1e64caae9d5e8e61e7812` (`main`). LearnHouse 1.4.4 is `15ccdfe3eabd81cd9deea1ee7565552b66b775ad`; stable 1.4.5 is `6e5f3d20e6c058db3356110fcc6cbdd8fcb07a1d`. The exact 1.4.4-to-1.4.5 tree delta is 89 files, 3,933 insertions and 869 deletions. The recorded adoption point remains `144c843b4a7910a3340b73e17f0f576afec4cb87`. It is not an ancestor of 1.4.5: their merge base is `92138121125f6de29600c4e719b8668d5fd7719c`, with 225 upstream commits after that recorded point. No wholesale merge, package-version relabel or upstream baseline change was made.
+
+This update supersedes the 6 December pypdf candidate's `APPROVAL PENDING` disposition: the current task explicitly authorizes the stable-release adaptation and applicable compatible dependency fixes, and the focused plus full API compatibility checks below passed.
+
+### Release-delta decisions
+
+| Slice | Status | Evidence and decision |
+|---|---|---|
+| Board role in organization board listings | **Already implemented** | `BoardReadWithRole` and `get_boards_by_org()` return the authenticated caller's role after the existing organization-membership check. The Studytomy native-board authorization guards remain. |
+| Discussion comment totals | **Already implemented** | List/detail responses include grouped `comment_count`; Studytomy's private community visibility filtering remains in the count path. |
+| Idempotent discussion reaction state | **Already implemented** | `ReactionRequest.active` supports repeatable set/remove calls while preserving the existing toggle contract, access checks and privacy behavior. |
+| Organization-filtered certificates | **Already implemented** | `/courses/certifications/user/all?org_id=…` scopes to the requested organization and still intersects with any held-organization session boundary. |
+| External embed SDK, bearer CORS and embed sessions | **Deferred** | The release adds new bearer-token issuance, session, CORS and organization-policy surfaces for the React/Vue SDKs. Studytomy has no approved external-embed workflow. Introducing these routes would widen the authentication and cross-tenant boundary without a product requirement or end-to-end security acceptance. No embed feature is enabled. |
+| Assignment UI extraction for embedded activities | **Deferred** | Upstream moves a large inline activity implementation into reusable embed-oriented components. Studytomy already has the assignment controls in its activity route, with local retry and assessment behavior. No defect was reproduced to justify a broad move that could disturb those workflows. |
+| npm publish workflow retry changes | **Deferred / not Portal runtime** | These changes publish upstream SDK packages from release tags. The Portal does not consume those packages or own their publishing workflow. |
+| `google-genai`, WorkOS and `react-i18next` versions | **Deferred** | The upstream bumps include major AI-provider and frontend library changes and a WorkOS update. No reviewed 1.4.5 behavior requires them in Studytomy; they need their own call-site and compatibility review. Existing pins remain unchanged. |
+| PDF parser | **Adopted selectively** | The application pin is now `pypdf==7.3.1`, with only the matching `uv.lock` package metadata changed. LearnHouse 1.4.5 pins 7.0.1; pypdf 7.3.1 was chosen because it is a later compatible 7.x release with additional security hardening. Its official release notes list bounded CMap, named-destination and outline work. The installed distribution reports BSD-3-Clause. This is not a claim of a specific CVE. |
+
+The board, community, reaction and certificate changes were verified against the current Studytomy services, routers and tests. The focused regression selection passed **156 tests** with one warning. The API release-tag and security behavior was not replaced with upstream code. The `1.4.5` version fields remain unchanged in application/package manifests because the embed and package-release parts were deliberately not adopted.
+
+### Dependency and test evidence
+
+The PDF call sites in `apps/api/src/services/ai/rag/formats.py`, `apps/api/src/services/studytomy/syllabus_packages.py`, and the benchmark parser use `PdfReader`, `.pages`, `PageObject.extract_text()` and `pypdf.errors.PdfReadError`; the compatibility-focused tests passed with pypdf 7.3.1. The pypdf 7.0.1 release notes describe image-buffer sizing hardening and text-extraction improvements; later 7.x security notes are available in the [official pypdf 7.3.1 release](https://github.com/py-pdf/pypdf/releases/tag/7.3.1).
+
+Verification on this local branch:
+
+- `uv tool run --from uv==0.10.7 uv lock --check` — passed; this is the uv version pinned by the API container.
+- `uv tool run --from uv==0.10.7 uv sync --frozen` — passed and installed the pinned pypdf version.
+- `uv run --no-sync ruff check src --exclude src/tests` — passed.
+- PDF parser overlay selection (`test_syllabus_packages.py`, `test_documentpdf_service.py`, `test_rag_pipeline.py`) with pypdf 7.3.1 — **68 passed, 3 skipped**.
+- Release behavior selection (boards, communities, reactions, certificates and privacy/security tests) — **156 passed**; one RuntimeWarning in `test_communities_router.py` reported an un-awaited mocked `AsyncSession.commit`.
+- CI-equivalent isolated API suite, after the pypdf lock sync: `TESTING=true PYTHON_DOTENV_DISABLED=true LEARNHOUSE_DISABLE_EE=1 LEARNHOUSE_DEMO_ENABLED=0 LEARNHOUSE_REDIS_CONNECTION_STRING=redis://127.0.0.1:1/0 uv run --no-sync pytest -n auto -q -m 'not studytomy_postgres and not ollama' --tb=short` — **11,048 passed, 22 skipped, 209 warnings** in 187.41 seconds. PostgreSQL and Ollama-marked tests were excluded by the command; this is not a PostgreSQL acceptance result.
+- `uv pip check` — passed for 115 installed packages. `git diff --check` passed.
+
+No web code, API contract, migration, database data, learner records, syllabus package or vector was changed. Web build/browser acceptance was not run because no frontend code or behavior changed. No real curriculum PDF or database was accessed for this update. Existing AGPL notices remain; no LearnHouse Enterprise or embed SDK code was copied.
+
+**Disposition: PARTIAL selective 1.4.5 adaptation; not a full 1.4.5 upgrade.** The compatible PDF parser hardening is adopted. The externally embedded learner product and its bearer-session security changes are deferred pending an approved use case and scoped-role, consent, origin and cross-tenant acceptance. AI/WorkOS/i18n dependency changes are also deferred. No migrations are needed. Roll back the parser update by reverting the isolated dependency commit, which restores only `apps/api/pyproject.toml` and `apps/api/uv.lock`; revert this review addendum separately if needed. The adopted upstream baseline remains unchanged.
