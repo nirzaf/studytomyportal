@@ -24,6 +24,7 @@ from src.services.email.utils import (
 )
 from src.services.security.rate_limiting import check_verification_resend_rate_limit
 from src.services.webhooks.dispatch import dispatch_webhooks
+from src.services.studytomy.privacy import should_suppress_studytomy_learner_webhook
 
 
 # Token expiration time in seconds (1 hour)
@@ -287,14 +288,15 @@ async def verify_email_token(
         org_statement = select(Organization).where(Organization.org_uuid == org_uuid)
         org = (await db_session.execute(org_statement)).scalars().first()
         if org:
-            await dispatch_webhooks(
-                event_name="user_email_verified",
-                org_id=org.id,
-                data={
-                    "user_uuid": user.user_uuid,
-                    "email": user.email,
-                },
-            )
+            if not await should_suppress_studytomy_learner_webhook(db_session, user.id):
+                await dispatch_webhooks(
+                    event_name="user_email_verified",
+                    org_id=org.id,
+                    data={
+                        "user_uuid": user.user_uuid,
+                        "email": user.email,
+                    },
+                )
 
     return user, "Email verified successfully"
 

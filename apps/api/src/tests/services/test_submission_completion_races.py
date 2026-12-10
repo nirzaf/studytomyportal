@@ -20,6 +20,7 @@ from src.db.courses.assignments import (
     Assignment,
     GradingTypeEnum,
 )
+from src.db.studytomy.family import StudyLearnerProfile
 from src.db.trails import Trail
 from src.services.courses.activities.assignments import create_assignment_submission
 
@@ -82,6 +83,35 @@ class TestCourseCompletedFires:
         tracked = [c.kwargs.get("event_name") for c in mock_track.await_args_list]
         assert "course_completed" in dispatched
         assert "course_completed" in tracked
+
+    @pytest.mark.asyncio
+    async def test_protected_learner_submission_and_completion_are_not_dispatched(
+        self, mock_request, db, org, course, chapter, activity, regular_user, admin_user
+    ):
+        assignment = await _assignment(db, org, course, chapter, activity)
+        trail = await _trail(db, course, regular_user)
+        db.add(StudyLearnerProfile(
+            org_id=org.id,
+            user_id=regular_user.id,
+            created_by_user_id=admin_user.id,
+            status="active",
+            control_mode="dependent",
+        ))
+        await db.commit()
+
+        with patch(_PATCH_RBAC, new_callable=AsyncMock), \
+             patch(_PATCH_TRAIL_PRESENCE, new_callable=AsyncMock, return_value=trail), \
+             patch(_PATCH_AUTH_ROLES, new_callable=AsyncMock, return_value=False), \
+             patch(_PATCH_CERT, new_callable=AsyncMock), \
+             patch(_PATCH_TRACK, new_callable=AsyncMock) as mock_track, \
+             patch(_PATCH_DISPATCH, new_callable=AsyncMock) as mock_dispatch:
+            result = await create_assignment_submission(
+                mock_request, assignment.assignment_uuid, regular_user, db
+            )
+
+        assert result.submission_status.value == "SUBMITTED"
+        assert any(call.kwargs.get("event_name") == "assignment_submitted" for call in mock_track.await_args_list)
+        mock_dispatch.assert_not_awaited()
 
     @pytest.mark.asyncio
     async def test_course_not_completed_does_not_fire_when_other_activity_incomplete(

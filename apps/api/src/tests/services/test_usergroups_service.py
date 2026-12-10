@@ -50,6 +50,46 @@ async def _make_board(db, org, admin_user, **overrides):
 
 class TestUsergroupsService:
     @pytest.mark.asyncio
+    async def test_add_protected_learner_suppresses_user_identity_webhook(
+        self, mock_request, db, org, admin_user, regular_user
+    ):
+        with patch(
+            "src.services.users.usergroups.rbac_check",
+            new_callable=AsyncMock,
+        ), patch(
+            "src.services.users.usergroups.check_limits_with_usage"
+        ), patch(
+            "src.services.users.usergroups.increase_feature_usage"
+        ), patch(
+            "src.services.users.usergroups.dispatch_webhooks",
+            new_callable=AsyncMock,
+        ):
+            usergroup = await create_usergroup(
+                mock_request,
+                db,
+                admin_user,
+                UserGroupCreate(name="Protected learners", description="Test", org_id=org.id),
+            )
+
+        with patch(
+            "src.services.users.usergroups.rbac_check",
+            new_callable=AsyncMock,
+        ), patch(
+            "src.services.users.usergroups.dispatch_webhooks",
+            new_callable=AsyncMock,
+        ) as mock_webhooks, patch(
+            "src.services.users.usergroups.protected_studytomy_user_ids",
+            new_callable=AsyncMock,
+            return_value=frozenset({regular_user.id}),
+        ):
+            result = await add_users_to_usergroup(
+                mock_request, db, admin_user, usergroup.id, str(regular_user.id)
+            )
+
+        assert result == "Users added to UserGroup successfully"
+        mock_webhooks.assert_not_awaited()
+
+    @pytest.mark.asyncio
     async def test_rbac_check_branches(self, mock_request, db, org, admin_user):
         with patch(
             "src.services.users.usergroups.authorization_verify_based_on_roles_and_authorship_or_api_token",

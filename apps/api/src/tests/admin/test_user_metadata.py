@@ -18,6 +18,7 @@ import pytest
 from fastapi import HTTPException
 from sqlmodel import select
 
+from src.db.courses.courses import Course
 from src.db.user_organizations import UserOrganization
 from src.db.users import APITokenUser, User, UserUpdate
 from src.services.admin.admin import provision_user
@@ -77,6 +78,46 @@ def mock_admin_side_effects():
 
 
 class TestProvisionUserExtraMetadata:
+
+    @pytest.mark.asyncio
+    async def test_managed_org_provisioning_does_not_dispatch_signup_identity(
+        self, token_user, user_role, mock_request, db, mock_admin_side_effects
+    ):
+        db.add(
+            Course(
+                org_id=token_user.org_id,
+                course_uuid="course_admin_signup_privacy",
+                name="Synthetic managed course",
+                public=False,
+                published=False,
+                open_to_contributors=False,
+                studytomy_managed=True,
+            )
+        )
+        await db.commit()
+
+        with patch(
+            "src.services.admin.admin.notify_user_joined_org",
+            new_callable=AsyncMock,
+        ):
+            result = await provision_user(
+                token_user=token_user,
+                email="managed-provision@test.com",
+                username="managedprovision",
+                first_name="Managed",
+                last_name="Provision",
+                password=None,
+                role_id=user_role.id,
+                request=mock_request,
+                db_session=db,
+            )
+
+        assert result.id is not None
+        dispatched = mock_admin_side_effects[0]
+        assert not any(
+            call.kwargs.get("event_name") == "user_signed_up"
+            for call in dispatched.await_args_list
+        )
 
     @pytest.mark.asyncio
     async def test_provision_user_persists_extra_metadata(

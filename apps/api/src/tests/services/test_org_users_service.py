@@ -1,6 +1,6 @@
 """Tests for src/services/orgs/users.py."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 import json
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
@@ -10,6 +10,8 @@ from fastapi import HTTPException
 from sqlmodel import select
 
 from src.db.roles import Role, RoleTypeEnum
+from src.db.studytomy.family import StudyLearnerProfile
+from src.db.studytomy.governance import StudyPolicyVersion
 from src.db.user_organizations import UserOrganization
 from src.db.usergroup_user import UserGroupUser
 from src.db.usergroups import UserGroup
@@ -105,6 +107,35 @@ async def _streaming_response_text(response):
 
 
 class TestOrgUsersService:
+    @pytest.mark.asyncio
+    async def test_protected_learner_removal_suppresses_identity_webhook(
+        self, mock_request, db, org, admin_user, regular_user
+    ):
+        db.add(StudyLearnerProfile(
+            org_id=org.id,
+            user_id=regular_user.id,
+            created_by_user_id=admin_user.id,
+            status="active",
+            control_mode="dependent",
+        ))
+        await db.commit()
+
+        with patch(
+            "src.services.orgs.users.rbac_check", new_callable=AsyncMock
+        ), patch(
+            "src.routers.users._invalidate_session_cache"
+        ), patch(
+            "src.services.orgs.users.decrease_feature_usage", new_callable=AsyncMock
+        ), patch(
+            "src.services.orgs.users.dispatch_webhooks", new_callable=AsyncMock
+        ) as mock_webhooks:
+            result = await remove_user_from_org(
+                mock_request, org.id, regular_user.id, db, admin_user
+            )
+
+        assert result == {"detail": "User removed from org"}
+        mock_webhooks.assert_not_awaited()
+
     @pytest.mark.asyncio
     async def test_get_organization_users_filters_sort_and_counts(
         self, mock_request, db, org, admin_user
@@ -1364,6 +1395,104 @@ class TestOrgUsersService:
         # Nobody new was invited, so nothing is tracked.
         assert again["summary"]["already_invited"] == 1
         mock_track.assert_not_awaited()
+
+    @pytest.mark.asyncio
+    async def test_invite_existing_protected_learner_is_not_sent_to_webhooks(
+        self, mock_request, db, org, admin_user, regular_user
+    ):
+        from src.services.orgs.users import invite_batch_users
+
+        db.add(StudyLearnerProfile(
+            org_id=org.id,
+            user_id=regular_user.id,
+            created_by_user_id=admin_user.id,
+            status="active",
+            control_mode="dependent",
+        ))
+        await db.commit()
+
+        fake_redis = Mock()
+        fake_redis.get = Mock(return_value=None)
+        fake_redis.scan_iter = Mock(return_value=[])
+        fake_redis.set = Mock()
+        fake_redis.__bool__ = Mock(return_value=True)
+        fake_config = SimpleNamespace(
+            redis_config=SimpleNamespace(redis_connection_string="redis://test")
+        )
+
+        with patch(
+            "src.services.orgs.users.get_learnhouse_config", return_value=fake_config
+        ), patch(
+            "src.services.orgs.users.redis.Redis.from_url", return_value=fake_redis
+        ), patch(
+            "src.services.orgs.users.rbac_check", new_callable=AsyncMock
+        ), patch(
+            "src.services.orgs.users.check_members_limit_with_pending", new_callable=AsyncMock
+        ), patch(
+            "src.services.orgs.users.enforce_free_tier_age_gate", new_callable=AsyncMock
+        ), patch(
+            "src.services.orgs.users.enforce_invite_rate_limit"
+        ), patch(
+            "src.services.orgs.users.send_invite_email", new_callable=AsyncMock,
+            return_value=True,
+        ), patch(
+            "src.services.orgs.users.dispatch_webhooks", new_callable=AsyncMock
+        ) as mock_webhooks:
+            result = await invite_batch_users(
+                mock_request, org.id, regular_user.email, "invite_uuid", db, admin_user
+            )
+
+        assert result["summary"]["sent"] == 1
+        mock_webhooks.assert_not_awaited()
+
+    @pytest.mark.asyncio
+    async def test_invite_email_is_not_sent_to_webhooks_for_studytomy_org(
+        self, mock_request, db, org, admin_user
+    ):
+        policy = StudyPolicyVersion(
+            org_id=org.id,
+            policy_key="D-02",
+            scope_uuid="invite-webhook-study-context",
+            evidence_reference="Synthetic policy context for outbound-disclosure test",
+            effective_from=datetime.now(UTC),
+            created_by_user_id=admin_user.id,
+        )
+        db.add(policy)
+        await db.commit()
+
+        fake_redis = Mock()
+        fake_redis.get = Mock(return_value=None)
+        fake_redis.scan_iter = Mock(return_value=[])
+        fake_redis.set = Mock()
+        fake_redis.__bool__ = Mock(return_value=True)
+        fake_config = SimpleNamespace(
+            redis_config=SimpleNamespace(redis_connection_string="redis://test")
+        )
+
+        with patch(
+            "src.services.orgs.users.get_learnhouse_config", return_value=fake_config
+        ), patch(
+            "src.services.orgs.users.redis.Redis.from_url", return_value=fake_redis
+        ), patch(
+            "src.services.orgs.users.rbac_check", new_callable=AsyncMock
+        ), patch(
+            "src.services.orgs.users.check_members_limit_with_pending", new_callable=AsyncMock
+        ), patch(
+            "src.services.orgs.users.enforce_free_tier_age_gate", new_callable=AsyncMock
+        ), patch(
+            "src.services.orgs.users.enforce_invite_rate_limit"
+        ), patch(
+            "src.services.orgs.users.send_invite_email", new_callable=AsyncMock,
+            return_value=True,
+        ), patch(
+            "src.services.orgs.users.dispatch_webhooks", new_callable=AsyncMock
+        ) as mock_webhooks:
+            result = await invite_batch_users(
+                mock_request, org.id, "new-learner@example.test", "invite_uuid", db, admin_user
+            )
+
+        assert result["summary"]["sent"] == 1
+        mock_webhooks.assert_not_awaited()
 
     @pytest.mark.asyncio
     async def test_invite_batch_users_rejects_malformed_and_oversized(

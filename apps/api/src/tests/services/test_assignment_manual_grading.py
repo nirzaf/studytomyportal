@@ -34,6 +34,7 @@ from src.db.courses.assignments import (
     GradingTypeEnum,
 )
 from src.db.studytomy.governance import StudyBusinessEvent
+from src.db.studytomy.family import StudyLearnerProfile
 from src.services.courses.activities.assignments import (
     _apply_grade_and_finalize,
     handle_assignment_task_submission,
@@ -209,6 +210,35 @@ class TestManualGradeOverridePreserved:
         assert computed["percentage"] == 100.0
         assert submission.submission_status == AssignmentUserSubmissionStatus.GRADED
         assert submission.overall_feedback == "Credit for reasoning"
+
+    async def test_protected_learner_grade_is_not_sent_to_generic_webhooks(
+        self, db, org, course, chapter, activity, regular_user, admin_user
+    ):
+        db.add(StudyLearnerProfile(
+            org_id=org.id,
+            user_id=regular_user.id,
+            created_by_user_id=admin_user.id,
+            status="active",
+            control_mode="dependent",
+        ))
+        await db.commit()
+        assignment, submission = await _setup(
+            db, org, course, chapter, activity, regular_user,
+            student_answer="4", stored_grade=100, manually_graded=True,
+        )
+
+        with patch(_PATCH_DISPATCH, new_callable=AsyncMock) as mock_dispatch:
+            result = await _apply_grade_and_finalize(
+                assignment=assignment,
+                course=course,
+                user_id=regular_user.id,
+                assignment_user_submission=submission,
+                db_session=db,
+                auto_graded=False,
+            )
+
+        assert result["grade"] == 100
+        mock_dispatch.assert_not_awaited()
 
 
 class TestGradeNotifiesEE:
@@ -412,7 +442,7 @@ class TestQuizManualOverride:
             db, org, course, chapter, activity, regular_user,
             stored_grade=100, manually_graded=False,
         )
-        with patch(_PATCH_DISPATCH, new_callable=AsyncMock), patch(
+        with patch(_PATCH_DISPATCH, new_callable=AsyncMock) as mock_dispatch, patch(
             "src.services.courses.activities.assignments.track", new_callable=AsyncMock
         ) as mock_track:
             computed = await _apply_grade_and_finalize(
@@ -440,6 +470,7 @@ class TestQuizManualOverride:
             "max_score": 100,
             "passed": computed["tasks"][0]["passed"],
         }
+        mock_dispatch.assert_awaited_once()
 
 
 # ---------------------------------------------------------------------------

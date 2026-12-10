@@ -58,6 +58,8 @@ from src.services.webhooks.dispatch import dispatch_webhooks
 from src.services.studytomy.privacy import (
     is_protected_studytomy_learner,
     project_org_member_user,
+    should_suppress_studytomy_signup_webhook,
+    should_suppress_studytomy_learner_webhook,
 )
 from src.security.auth import create_access_token
 from src.security.org_auth import org_owns_account
@@ -1381,20 +1383,25 @@ async def provision_user(
         user_id=user.id if user.id else 0,
         properties={"join_method": "admin_api"},
     )
-    await dispatch_webhooks(
-        event_name=analytics_events.USER_SIGNED_UP,
+    if not await should_suppress_studytomy_signup_webhook(
+        db_session,
         org_id=token_user.org_id,
-        data={
-            "user": {
-                "user_uuid": user.user_uuid,
-                "email": user.email,
-                "username": user.username,
-                "first_name": user.first_name,
-                "last_name": user.last_name,
+        user_id=user.id if user.id else 0,
+    ):
+        await dispatch_webhooks(
+            event_name=analytics_events.USER_SIGNED_UP,
+            org_id=token_user.org_id,
+            data={
+                "user": {
+                    "user_uuid": user.user_uuid,
+                    "email": user.email,
+                    "username": user.username,
+                    "first_name": user.first_name,
+                    "last_name": user.last_name,
+                },
+                "signup_method": "admin_api",
             },
-            "signup_method": "admin_api",
-        },
-    )
+        )
 
     # Admin-provisioned accounts skip the signup flow entirely, so this is the
     # only mail they get: it tells them the org exists and where to log in.
@@ -1458,11 +1465,12 @@ async def remove_user_from_org_admin(
         org_id=token_user.org_id,
         user_id=user_id,
     )
-    await dispatch_webhooks(
-        event_name=analytics_events.USER_REMOVED_FROM_ORG,
-        org_id=token_user.org_id,
-        data={"user_id": user_id, "org_id": token_user.org_id},
-    )
+    if not await should_suppress_studytomy_learner_webhook(db_session, user_id):
+        await dispatch_webhooks(
+            event_name=analytics_events.USER_REMOVED_FROM_ORG,
+            org_id=token_user.org_id,
+            data={"user_id": user_id, "org_id": token_user.org_id},
+        )
 
     return {"detail": "User removed from org"}
 
@@ -2141,15 +2149,16 @@ async def revoke_certificate(
         user_id=user_id,
         properties={"course_uuid": course.course_uuid},
     )
-    await dispatch_webhooks(
-        event_name=analytics_events.CERTIFICATE_REVOKED,
-        org_id=token_user.org_id,
-        data={
-            "user_id": user_id,
-            "user_certification_uuid": user_certification_uuid,
-            "course_uuid": course.course_uuid,
-        },
-    )
+    if not await should_suppress_studytomy_learner_webhook(db_session, user_id):
+        await dispatch_webhooks(
+            event_name=analytics_events.CERTIFICATE_REVOKED,
+            org_id=token_user.org_id,
+            data={
+                "user_id": user_id,
+                "user_certification_uuid": user_certification_uuid,
+                "course_uuid": course.course_uuid,
+            },
+        )
 
     return {
         "detail": "Certificate revoked",
@@ -2208,15 +2217,16 @@ async def add_usergroup_member(
     db_session.add(member)
     await db_session.commit()
 
-    await dispatch_webhooks(
-        event_name="usergroup_users_added",
-        org_id=token_user.org_id,
-        data={
-            "usergroup_id": group.id,
-            "usergroup_uuid": group.usergroup_uuid,
-            "user_ids": [user_id],
-        },
-    )
+    if not await should_suppress_studytomy_learner_webhook(db_session, user_id):
+        await dispatch_webhooks(
+            event_name="usergroup_users_added",
+            org_id=token_user.org_id,
+            data={
+                "usergroup_id": group.id,
+                "usergroup_uuid": group.usergroup_uuid,
+                "user_ids": [user_id],
+            },
+        )
 
     return {
         "detail": "User added to group",
@@ -2249,15 +2259,16 @@ async def remove_usergroup_member(
     await db_session.delete(member)
     await db_session.commit()
 
-    await dispatch_webhooks(
-        event_name="usergroup_users_removed",
-        org_id=token_user.org_id,
-        data={
-            "usergroup_id": group.id,
-            "usergroup_uuid": group.usergroup_uuid,
-            "user_ids": [user_id],
-        },
-    )
+    if not await should_suppress_studytomy_learner_webhook(db_session, user_id):
+        await dispatch_webhooks(
+            event_name="usergroup_users_removed",
+            org_id=token_user.org_id,
+            data={
+                "usergroup_id": group.id,
+                "usergroup_uuid": group.usergroup_uuid,
+                "user_ids": [user_id],
+            },
+        )
 
     return {
         "detail": "User removed from group",

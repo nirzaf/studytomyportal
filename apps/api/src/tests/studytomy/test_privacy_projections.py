@@ -1,9 +1,13 @@
 """Regression tests for default-private Studytomy learner projections."""
 
+from datetime import UTC, datetime
+from unittest.mock import AsyncMock, patch
+
 import pytest
 from fastapi import HTTPException
 from sqlalchemy import select
 
+from src.db.studytomy.governance import StudyPolicyVersion
 from src.db.studytomy.family import StudyLearnerProfile
 from src.db.users import PublicUser, User
 from src.services.studytomy.privacy import (
@@ -11,6 +15,8 @@ from src.services.studytomy.privacy import (
     project_org_member_user,
     project_public_author,
     project_public_user,
+    should_suppress_studytomy_learner_webhook,
+    should_suppress_studytomy_signup_webhook,
 )
 from src.services.users.users import (
     read_user_by_id,
@@ -130,6 +136,60 @@ class TestProtectedLearnerProfileLookup:
 
 
 class TestProtectedLearnerProjections:
+    @pytest.mark.asyncio
+    async def test_signup_webhook_is_suppressed_when_org_has_studytomy_policy(
+        self, db, org, admin_user, regular_user
+    ):
+        db.add(
+            StudyPolicyVersion(
+                org_id=org.id,
+                policy_key="D-02",
+                scope_uuid=org.org_uuid,
+                evidence_reference="Synthetic policy-context fixture",
+                effective_from=datetime.now(UTC),
+                created_by_user_id=admin_user.id,
+            )
+        )
+        await db.commit()
+
+        assert await should_suppress_studytomy_signup_webhook(
+            db,
+            org_id=org.id,
+            user_id=regular_user.id,
+        )
+
+    @pytest.mark.asyncio
+    async def test_signup_webhook_is_preserved_for_native_org(
+        self, db, org, regular_user
+    ):
+        assert not await should_suppress_studytomy_signup_webhook(
+            db,
+            org_id=org.id,
+            user_id=regular_user.id,
+        )
+
+    @pytest.mark.asyncio
+    async def test_signup_webhook_classification_failure_suppresses_disclosure(self, db):
+        with patch(
+            "src.services.studytomy.privacy.is_protected_studytomy_learner",
+            new_callable=AsyncMock,
+            side_effect=RuntimeError("synthetic database failure"),
+        ):
+            assert await should_suppress_studytomy_signup_webhook(
+                db,
+                org_id=1,
+                user_id=123,
+            )
+
+    @pytest.mark.asyncio
+    async def test_webhook_classification_failure_suppresses_external_disclosure(self, db):
+        with patch(
+            "src.services.studytomy.privacy.is_protected_studytomy_learner",
+            new_callable=AsyncMock,
+            side_effect=RuntimeError("synthetic database failure"),
+        ):
+            assert await should_suppress_studytomy_learner_webhook(db, 123)
+
     @pytest.mark.asyncio
     async def test_public_user_projection_strips_free_form_learner_fields(
         self, db, org, admin_user, regular_user

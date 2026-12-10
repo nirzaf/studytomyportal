@@ -183,7 +183,9 @@ def build_triangle_area_project(
     base_y = 200
     apex_x = left + width_px // 2
     apex_y = base_y - height_px
-    rect_top = 18
+    # Keep the maximum-height rectangle clear of its SVG label and the
+    # persistent caption while preserving the existing diagram scale.
+    rect_top = 6
     rect_bottom = rect_top + height_px
     html = Template(
         Path(__file__).with_name("triangle_area.html").read_text(encoding="utf-8")

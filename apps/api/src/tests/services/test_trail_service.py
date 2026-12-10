@@ -9,6 +9,7 @@ from fastapi import HTTPException
 
 from src.db.courses.activities import Activity, ActivitySubTypeEnum, ActivityTypeEnum
 from src.db.courses.courses import Course
+from src.db.studytomy.family import StudyLearnerProfile
 from src.db.trail_runs import TrailRun
 from src.db.trail_steps import TrailStep
 from src.db.trails import Trail, TrailCreate
@@ -278,6 +279,32 @@ class TestTrailService:
         assert (await db.execute(TrailStep.__table__.select())).all()
 
     @pytest.mark.asyncio
+    async def test_protected_learner_activity_progress_is_not_sent_to_generic_webhooks(
+        self, db, org, admin_user, mock_request, activity
+    ):
+        db.add(StudyLearnerProfile(
+            org_id=org.id,
+            user_id=admin_user.id,
+            created_by_user_id=admin_user.id,
+            status="active",
+            control_mode="dependent",
+        ))
+        await db.commit()
+
+        with patch(
+            "src.services.trail.trail.track", new_callable=AsyncMock
+        ) as mock_track, patch(
+            "src.services.trail.trail.dispatch_webhooks", new_callable=AsyncMock
+        ) as mock_webhooks:
+            result = await add_activity_to_trail(
+                mock_request, admin_user, activity.activity_uuid, db
+            )
+
+        assert result.runs[0].steps[0].complete is True
+        assert mock_track.await_count >= 1
+        mock_webhooks.assert_not_awaited()
+
+    @pytest.mark.asyncio
     async def test_progress_changes_notify_ee_once(
         self, db, org, admin_user, mock_request, activity, course
     ):
@@ -438,6 +465,33 @@ class TestTrailService:
         assert len(result.runs) == 2
         assert mock_track.await_count == 1
         assert mock_webhooks.await_count == 1
+
+    @pytest.mark.asyncio
+    async def test_protected_learner_course_enrollment_is_not_sent_to_generic_webhooks(
+        self, db, org, admin_user, mock_request, course
+    ):
+        trail = await _make_trail(db, org, admin_user)
+        db.add(StudyLearnerProfile(
+            org_id=org.id,
+            user_id=admin_user.id,
+            created_by_user_id=admin_user.id,
+            status="active",
+            control_mode="dependent",
+        ))
+        await db.commit()
+
+        with patch(
+            "src.services.trail.trail.track", new_callable=AsyncMock
+        ) as mock_track, patch(
+            "src.services.trail.trail.dispatch_webhooks", new_callable=AsyncMock
+        ) as mock_webhooks:
+            result = await add_course_to_trail(
+                mock_request, admin_user, course.course_uuid, db
+            )
+
+        assert result.id == trail.id
+        mock_track.assert_awaited_once()
+        mock_webhooks.assert_not_awaited()
 
     @pytest.mark.asyncio
     async def test_add_course_to_trail_rejects_missing_trail(

@@ -10,6 +10,7 @@ import pytest
 from fastapi import HTTPException, UploadFile
 from sqlmodel import select
 
+from src.db.courses.courses import Course
 from src.db.organizations import Organization
 from src.db.roles import RoleRead
 from src.db.user_organizations import UserOrganization
@@ -316,6 +317,57 @@ class TestDeleteUserById:
 
 class TestCreateAndUpdateUser:
     @pytest.mark.asyncio
+    async def test_create_user_does_not_disclose_signup_identity_from_managed_org(
+        self, mock_request, db, admin_user, org, act_as_superadmin
+    ):
+        db.add(
+            Course(
+                org_id=org.id,
+                course_uuid="course_signup_privacy",
+                name="Synthetic managed course",
+                public=False,
+                published=False,
+                open_to_contributors=False,
+                studytomy_managed=True,
+            )
+        )
+        await db.commit()
+
+        with patch(
+            "src.services.users.users.validate_password_complexity",
+            return_value=Mock(is_valid=True),
+        ), patch("src.services.users.users.check_limits_with_usage"), patch(
+            "src.services.users.users.increase_feature_usage"
+        ), patch(
+            "src.services.users.users.track", new_callable=AsyncMock
+        ), patch(
+            "src.services.users.users.dispatch_webhooks", new_callable=AsyncMock
+        ) as dispatch, patch(
+            "src.services.users.users.send_account_creation_email"
+        ), patch(
+            "src.services.users.email_verification.send_verification_email",
+            new_callable=AsyncMock,
+        ), patch(
+            "src.services.users.users.get_deployment_mode", return_value="oss"
+        ), patch(
+            "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
+            new_callable=AsyncMock,
+        ):
+            created = await create_user(
+                mock_request,
+                db,
+                admin_user,
+                _user_create("managed-signup", "managed-signup@test.com"),
+                org.id,
+            )
+
+        assert created.id is not None
+        assert not any(
+            call.kwargs.get("event_name") == "user_signed_up"
+            for call in dispatch.await_args_list
+        )
+
+    @pytest.mark.asyncio
     async def test_create_user_and_update_flows(
         self, mock_request, db, admin_user, org, act_as_superadmin
     ):
@@ -332,7 +384,7 @@ class TestCreateAndUpdateUser:
         ) as mock_track, patch(
             "src.services.users.users.dispatch_webhooks",
             new_callable=AsyncMock,
-        ), patch(
+        ) as mock_dispatch, patch(
             "src.services.users.users.send_account_creation_email"
         ), patch(
             "src.services.users.email_verification.send_verification_email",
@@ -388,6 +440,10 @@ class TestCreateAndUpdateUser:
             org_id=org.id,
             user_id=created.id,
             properties={"join_method": "signup"},
+        )
+        assert any(
+            call.kwargs.get("event_name") == "user_signed_up"
+            for call in mock_dispatch.await_args_list
         )
 
     @pytest.mark.asyncio

@@ -511,7 +511,8 @@ jobs:
             features/studytomy/tests/03-lesson-practice.spec.ts \
             features/studytomy/tests/04-adaptive-attempt.spec.ts \
             features/studytomy/tests/24-trail-progress-recovery.spec.ts \
-            features/studytomy/tests/25-course-catalog-recovery.spec.ts
+            features/studytomy/tests/25-course-catalog-recovery.spec.ts \
+            features/studytomy/tests/26-login-form-accessibility.spec.ts
 
       - name: Print browser failure context
         if: failure()

@@ -231,20 +231,28 @@ def main() -> None:
             },
         )
 
-    def policy(key_text: str, specified: dict) -> dict:
+    def policy(
+        key_text: str,
+        specified: dict,
+        *,
+        supersedes_policy_uuid: str | None = None,
+    ) -> dict:
         key = StudyPolicyKey(key_text)
         current = datetime.now(UTC)
+        proposal = {
+            "policy_key": key_text,
+            "body": {"decision_items": synthetic_policy_items(key, specified)},
+            "evidence_reference": f"SYNTHETIC/local-vlab/{key_text}",
+            "effective_from": (current - timedelta(minutes=2)).isoformat(),
+            "effective_to": (current + timedelta(hours=8)).isoformat(),
+        }
+        if supersedes_policy_uuid is not None:
+            proposal["supersedes_policy_uuid"] = supersedes_policy_uuid
         version = post(
             "admin",
             f"{ids['org_path']}/policies",
             expected=201,
-            json={
-                "policy_key": key_text,
-                "body": {"decision_items": synthetic_policy_items(key, specified)},
-                "evidence_reference": f"SYNTHETIC/local-vlab/{key_text}",
-                "effective_from": (current - timedelta(minutes=2)).isoformat(),
-                "effective_to": (current + timedelta(hours=8)).isoformat(),
-            },
+            json=proposal,
         )
         for responsibility in sorted(POLICY_REQUIRED_RESPONSIBILITIES[key], key=lambda item: item.value):
             post(
@@ -327,6 +335,20 @@ def main() -> None:
             expected=200,
         )
 
+        teacher_rights = copy.deepcopy(ids["teacher_role"]["rights"])
+        teacher_rights["studytomy"]["adaptive_curriculum_author"] = True
+        curriculum_author_role = post(
+            "admin",
+            f"{API_PREFIX}/roles/org/{fixture['org_id']}",
+            json={"name": "Synthetic local curriculum author", "rights": teacher_rights},
+        )
+        call(
+            "admin",
+            "put",
+            f"{API_PREFIX}/orgs/{fixture['org_id']}/users/{ids['teacher']['id']}/role/{curriculum_author_role['role_uuid']}",
+            expected=200,
+        )
+
         # Author creates a private course and lab/assignment activities through native REST routes.
         course = call(
             "teacher",
@@ -335,7 +357,7 @@ def main() -> None:
             expected=200,
             params={"org_id": fixture["org_id"]},
             data={
-                "name": "Synthetic Grade 12 Physics — Conservation of Momentum",
+                "name": "Synthetic Grade 12 Science — Conservation of Momentum",
                 "description": "Synthetic local managed lab acceptance fixture.",
                 "public": "false",
                 "about": "Synthetic test content; no syllabus certification claimed.",
@@ -390,6 +412,24 @@ def main() -> None:
         scope(owners["education"]["owner_uuid"], "content_release_review", "course", ids["course_uuid"])
         scope(owners["education"]["owner_uuid"], "assessment_moderation", "course", ids["course_uuid"])
         scope(owners["family_services"]["owner_uuid"], "learner_eligibility_review", "function", "learner_intake")
+        curriculum_author_owner = post(
+            "admin",
+            f"{ids['org_path']}/service-owners",
+            expected=201,
+            json={
+                "user_uuid": ids["teacher"]["user_uuid"],
+                "responsibility": "education",
+                "evidence_reference": "SYNTHETIC/local-vlab-curriculum-author",
+                "effective_from": roles_effective_from.isoformat(),
+                "effective_to": roles_effective_to.isoformat(),
+            },
+        )
+        scope(
+            curriculum_author_owner["owner_uuid"],
+            "adaptive_curriculum_author",
+            "course",
+            ids["course_uuid"],
+        )
 
         policy_specs = {
             "D-01": {
@@ -399,10 +439,13 @@ def main() -> None:
                 "independent_purchasing": {"fixture": "synthetic only"},
             },
             "D-02": {
-                "subjects": ["Physics"],
+                "subjects": ["Science"],
                 "learner_levels": ["Grade 12 (synthetic fixture)"],
                 "languages": ["en"],
-                "curriculum_claims": {"status": "not educator validated"},
+                "curriculum_claims": {
+                    "status": "synthetic local curriculum fixture; not educator validated",
+                    "adaptive_curriculum_keys": ["synthetic_momentum_lab"],
+                },
             },
             "D-03": {
                 "guardian_authority": {"verification": "human decision required"},
@@ -683,7 +726,7 @@ def main() -> None:
             call("teacher", "put", f"{API_PREFIX}/assignments/{assignment_row['assignment_uuid']}", json={"published": True})
 
         award_name = "Synthetic Momentum Lab Completion"
-        policies["D-16"] = policy("D-16", {
+        d16_spec = {
             "content_rights": {"fixture": "synthetic evidence only; no legal clearance claimed"},
             "review_approvals": {"independent_reviewer": "synthetic account"},
             "certificate_presentation": {"managed_certificates_by_course": {ids["course_uuid"]: {
@@ -693,7 +736,8 @@ def main() -> None:
                 "issuance": "reviewed",
                 "required_assessment_uuids": [current_assignment["assignment_uuid"]],
             }}},
-        })
+        }
+        policies["D-16"] = policy("D-16", d16_spec)
         call("reviewer", "put", f"{ids['org_path']}/courses/{ids['course_uuid']}/managed-draft", expected=204)
         authored = run_browser_phase(
             web_origin, "author", accounts["teacher"],
@@ -704,14 +748,101 @@ def main() -> None:
         if any(descriptor.get(key) != value for key, value in pilot_build.items()):
             raise RuntimeError("Browser saved an unexpected momentum lab descriptor")
         # Linked assessment data is fixture setup. The descriptor itself is saved in the browser.
-        call("teacher", "put", f"{API_PREFIX}/activities/{ids['lab_activity_uuid']}", json={
-            "content": {"virtual_lab": {
-                **descriptor,
-                "linked_assignment_activity_uuid": asg_activity["activity_uuid"],
-                "submission_formats_note": "Synthetic report: export and include the SI CSV in PDF or ZIP.",
-            }},
+        current_descriptor = {
+            **descriptor,
+            "linked_assignment_activity_uuid": asg_activity["activity_uuid"],
+            "submission_formats_note": "Synthetic report: export and include the SI CSV in PDF or ZIP.",
+        }
+        current_draft = call("teacher", "put", f"{API_PREFIX}/activities/{ids['lab_activity_uuid']}", json={
+            "content": {"virtual_lab": current_descriptor},
             "expected_current_version": authored["current_version"],
         })
+
+        # Give the learner release a real, reviewed synthetic curriculum binding.
+        # These records exercise the normal curriculum authorization contracts;
+        # their source, rights, metadata, and approvals make no official claim.
+        curriculum = post(
+            "teacher",
+            f"{API_PREFIX}/studytomy/adaptive/orgs/{org['org_uuid']}/curriculum-revisions",
+            expected=201,
+            json={
+                "owner_course_uuid": ids["course_uuid"],
+                "curriculum_key": "synthetic_momentum_lab",
+                "revision": 1,
+                "subject": "Science",
+                "level": "Grade 12 (synthetic fixture)",
+                "language": "en",
+                "jurisdiction": "Synthetic local fixture",
+                "source_reference": "SYNTHETIC/local-vlab/momentum-lesson",
+                "rights_reference": "SYNTHETIC/local-vlab/momentum-curriculum-rights",
+            },
+        )
+        graph = call(
+            "teacher",
+            "put",
+            f"{API_PREFIX}/studytomy/adaptive/orgs/{org['org_uuid']}/curriculum-revisions/{curriculum['uuid']}/concepts",
+            json={
+                "expected_version": curriculum["version"],
+                "concepts": [{
+                    "code": "synthetic_conservation_of_momentum",
+                    "title": "Conservation of momentum",
+                    "objective": "Use conservation of linear momentum in the synthetic experiment.",
+                    "sequence": 0,
+                }],
+                "prerequisites": [],
+            },
+        )
+        concept = graph["concepts"][0]
+        mapped = call(
+            "teacher",
+            "put",
+            f"{API_PREFIX}/studytomy/adaptive/orgs/{org['org_uuid']}/concepts/{concept['uuid']}/activities",
+            json={
+                "expected_version": graph["curriculum"]["version"],
+                "mappings": [{
+                    "course_uuid": ids["course_uuid"],
+                    "activity_uuid": ids["lab_activity_uuid"],
+                    "activity_version": current_draft["current_version"],
+                    "usage": "teach",
+                }],
+            },
+        )
+        curriculum_snapshot = call(
+            "teacher",
+            "get",
+            f"{API_PREFIX}/studytomy/adaptive/orgs/{org['org_uuid']}/curriculum-revisions/{curriculum['uuid']}/review",
+        )
+        curriculum_review_evidence = "SYNTHETIC/local-vlab/curriculum-review"
+        revised_d16_spec = copy.deepcopy(d16_spec)
+        revised_d16_spec["content_rights"]["adaptive_curriculum_rights"] = [
+            curriculum_snapshot["rights_reference"],
+        ]
+        revised_d16_spec["review_approvals"]["adaptive_curriculum_reviews"] = [{
+            "revision_uuid": curriculum["uuid"],
+            "digest": curriculum_snapshot["content_digest"],
+            "rights_reference": curriculum_snapshot["rights_reference"],
+            "evidence_reference": curriculum_review_evidence,
+        }]
+        previous_d16_uuid = policies["D-16"]["policy_uuid"]
+        policies["D-16"] = policy(
+            "D-16",
+            revised_d16_spec,
+            supersedes_policy_uuid=previous_d16_uuid,
+        )
+        published_curriculum = post(
+            "reviewer",
+            f"{API_PREFIX}/studytomy/adaptive/orgs/{org['org_uuid']}/definitions/curriculum/{curriculum['uuid']}/publish",
+            json={
+                "expected_version": mapped["curriculum"]["version"],
+                "expected_digest": curriculum_snapshot["content_digest"],
+                "review_evidence": curriculum_review_evidence,
+            },
+        )
+        if (
+            published_curriculum["status"] != "published"
+            or published_curriculum["content_digest"] != curriculum_snapshot["content_digest"]
+        ):
+            raise RuntimeError("The synthetic curriculum did not publish its reviewed snapshot")
 
         # The course review is separate from authoring and carries synthetic evidence receipts.
         cp = f"{ids['org_path']}/courses/{ids['course_uuid']}"
@@ -749,6 +880,8 @@ def main() -> None:
             web_origin, "review", accounts["reviewer"], courseUuid=ids["course_uuid"],
             rights=evidence["content_rights"], accessibility=evidence["content_accessibility"],
             oldDigest=candidate["revision_sha256"],
+            apiOrigin=api_origin, currentVersion=current_draft["current_version"],
+            descriptor=current_descriptor,
             teacher={key: accounts["teacher"][key] for key in ("email", "password")},
             activityUuid=ids["lab_activity_uuid"], buildVersion=pilot_build["build_version"],
             labHost=urlsplit(lab_origin).netloc,

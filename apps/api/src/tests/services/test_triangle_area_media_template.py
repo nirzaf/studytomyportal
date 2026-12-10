@@ -1,4 +1,5 @@
 import json
+import re
 from io import BytesIO
 from zipfile import ZipFile
 
@@ -79,6 +80,31 @@ def test_triangle_area_visual_scale_keeps_minimum_measurements_readable():
         html = archive.read("index.html").decode()
 
     assert 'points="128,200 512,200 320,8"' in html
+
+
+@pytest.mark.parametrize(("base", "height"), [(2, 2), (5, 4), (3, 3), (12, 12)])
+def test_triangle_area_rectangle_label_clears_maximum_height_diagram(base, height):
+    project = build_triangle_area_project(
+        TriangleAreaParameters(base=base, perpendicular_height=height),
+        activity_uuid="activity_fixture",
+        activity_version=3,
+    )
+    with ZipFile(BytesIO(project)) as archive:
+        html = archive.read("index.html").decode()
+
+    rectangle = re.search(
+        r'<polygon class="bottom-triangle" points="\d+,\d+ \d+,\d+ (\d+),(\d+)"',
+        html,
+    )
+    label = re.search(
+        r'<text class="dimension" x="320" y="(\d+)" text-anchor="middle">'
+        r"same base and perpendicular height</text>",
+        html,
+    )
+    assert rectangle is not None and label is not None
+    rectangle_bottom = int(rectangle.group(2))
+    label_baseline = int(label.group(1))
+    assert rectangle_bottom + 20 <= label_baseline
 
 
 def test_template_discriminator_and_profile_keep_fraction_contract_and_triangle_files_separate():

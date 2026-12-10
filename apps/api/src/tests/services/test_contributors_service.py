@@ -19,6 +19,7 @@ from src.db.resource_authors import (
     ResourceAuthorshipEnum,
     ResourceAuthorshipStatusEnum,
 )
+from src.db.studytomy.family import StudyLearnerProfile
 from src.db.user_organizations import UserOrganization
 from src.db.users import User
 from src.services.courses.contributors import (
@@ -338,6 +339,38 @@ class TestGetCourseContributors:
 
 
 class TestAddBulkCourseContributors:
+    @pytest.mark.asyncio
+    async def test_protected_learner_identity_is_not_sent_to_contributor_webhook(
+        self, db, course, admin_user, mock_request
+    ):
+        learner = await _make_user(db, user_id=46, username="protected_contributor")
+        await _join_org(db, learner.id, course.org_id)
+        db.add(StudyLearnerProfile(
+            org_id=course.org_id,
+            user_id=learner.id,
+            created_by_user_id=admin_user.id,
+            status="active",
+            control_mode="dependent",
+        ))
+        await db.commit()
+
+        with patch(
+            "src.services.courses.contributors.authorization_verify_if_user_is_anon",
+            new_callable=AsyncMock,
+        ), patch(
+            "src.services.courses.contributors.check_resource_access",
+            new_callable=AsyncMock,
+        ), patch(
+            "src.services.courses.contributors.dispatch_webhooks",
+            new_callable=AsyncMock,
+        ) as mock_webhook:
+            result = await add_bulk_course_contributors(
+                mock_request, course.course_uuid, [learner.username], admin_user, db
+            )
+
+        assert result["successful"] == [{"username": learner.username, "user_id": learner.id}]
+        mock_webhook.assert_not_awaited()
+
     @pytest.mark.asyncio
     async def test_add_bulk_course_contributors_missing_course_raises(
         self, db, admin_user, mock_request

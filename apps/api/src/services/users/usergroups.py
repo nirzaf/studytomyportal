@@ -25,7 +25,7 @@ from src.db.usergroups import UserGroup, UserGroupCreate, UserGroupRead, UserGro
 from src.db.users import AnonymousUser, APITokenUser, InternalUser, PublicUser, User, UserReadPublic
 from src.services.webhooks.dispatch import dispatch_webhooks
 from src.services.security.rate_limiting import enforce_batch_size_limit
-from src.services.studytomy.privacy import project_public_user
+from src.services.studytomy.privacy import project_public_user, protected_studytomy_user_ids
 
 
 async def _validate_resource_exists_and_belongs_to_org(
@@ -603,15 +603,23 @@ async def add_users_to_usergroup(
 
     await db_session.commit()
 
-    await dispatch_webhooks(
-        event_name="usergroup_users_added",
-        org_id=usergroup.org_id,
-        data={
-            "usergroup_id": usergroup_id,
-            "usergroup_uuid": usergroup.usergroup_uuid,
-            "user_ids": user_ids_array,
-        },
-    )
+    try:
+        protected_user_ids = await protected_studytomy_user_ids(db_session)
+    except Exception:
+        # Membership changes are already committed. Keep the generic outbound
+        # integration fail-closed if privacy classification is unavailable.
+        logging.warning("Unable to classify learner privacy for user-group webhook")
+    else:
+        if not protected_user_ids.intersection(user_ids_array):
+            await dispatch_webhooks(
+                event_name="usergroup_users_added",
+                org_id=usergroup.org_id,
+                data={
+                    "usergroup_id": usergroup_id,
+                    "usergroup_uuid": usergroup.usergroup_uuid,
+                    "user_ids": user_ids_array,
+                },
+            )
 
     return "Users added to UserGroup successfully"
 

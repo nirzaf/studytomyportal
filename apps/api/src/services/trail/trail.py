@@ -26,6 +26,7 @@ from src.core.ee_hooks import notify_ee_learner_progress
 from src.security.rbac import check_resource_access, AccessAction
 from src.security.org_auth import require_org_membership
 from src.services.courses.activities.access import verify_activity_reader_access
+from src.services.studytomy.privacy import should_suppress_studytomy_learner_webhook
 
 
 async def _build_trail_read(
@@ -330,7 +331,12 @@ async def add_activity_to_trail(
         await db_session.commit()
 
     # Only track on first completion to avoid duplicates on re-visits
+    allow_external_progress_webhooks = False
     if is_new_completion:
+        allow_external_progress_webhooks = (
+            not course.studytomy_managed
+            and not await should_suppress_studytomy_learner_webhook(db_session, user.id)
+        )
         await track(
             event_name=analytics_events.ACTIVITY_COMPLETED,
             org_id=course.org_id,
@@ -352,15 +358,16 @@ async def add_activity_to_trail(
                 "activity_type": activity.activity_type or "",
             },
         )
-        await dispatch_webhooks(
-            event_name=analytics_events.ACTIVITY_COMPLETED,
-            org_id=course.org_id,
-            data={
-                "user": {"user_uuid": user.user_uuid, "email": user.email, "username": user.username},
-                "activity": {"activity_uuid": activity_uuid, "activity_type": activity.activity_type or ""},
-                "course": {"course_uuid": course.course_uuid, "name": course.name},
-            },
-        )
+        if allow_external_progress_webhooks:
+            await dispatch_webhooks(
+                event_name=analytics_events.ACTIVITY_COMPLETED,
+                org_id=course.org_id,
+                data={
+                    "user": {"user_uuid": user.user_uuid, "email": user.email, "username": user.username},
+                    "activity": {"activity_uuid": activity_uuid, "activity_type": activity.activity_type or ""},
+                    "course": {"course_uuid": course.course_uuid, "name": course.name},
+                },
+            )
 
     # Fire COURSE_COMPLETED when this specific activity completion pushed the
     # course over the finish line. Two conditions:
@@ -410,14 +417,15 @@ async def add_activity_to_trail(
             target_uuid=course.course_uuid,
             metadata={"course_name": course.name},
         )
-        await dispatch_webhooks(
-            event_name=analytics_events.COURSE_COMPLETED,
-            org_id=course.org_id,
-            data={
-                "user": {"user_uuid": user.user_uuid, "email": user.email, "username": user.username},
-                "course": {"course_uuid": course.course_uuid, "name": course.name},
-            },
-        )
+        if allow_external_progress_webhooks:
+            await dispatch_webhooks(
+                event_name=analytics_events.COURSE_COMPLETED,
+                org_id=course.org_id,
+                data={
+                    "user": {"user_uuid": user.user_uuid, "email": user.email, "username": user.username},
+                    "course": {"course_uuid": course.course_uuid, "name": course.name},
+                },
+            )
 
     statement = select(TrailRun).where(TrailRun.trail_id == trail.id, TrailRun.user_id == user.id)
     trail_runs_raw = (await db_session.execute(statement)).scalars().all()
@@ -569,14 +577,17 @@ async def add_course_to_trail(
         target_uuid=course.course_uuid,
         metadata={"course_name": course.name},
     )
-    await dispatch_webhooks(
-        event_name=analytics_events.COURSE_ENROLLED,
-        org_id=course.org_id,
-        data={
-            "user": {"user_uuid": user.user_uuid, "email": user.email, "username": user.username},
-            "course": {"course_uuid": course.course_uuid, "name": course.name},
-        },
-    )
+    if not course.studytomy_managed and not await should_suppress_studytomy_learner_webhook(
+        db_session, user.id
+    ):
+        await dispatch_webhooks(
+            event_name=analytics_events.COURSE_ENROLLED,
+            org_id=course.org_id,
+            data={
+                "user": {"user_uuid": user.user_uuid, "email": user.email, "username": user.username},
+                "course": {"course_uuid": course.course_uuid, "name": course.name},
+            },
+        )
 
     statement = select(TrailRun).where(TrailRun.trail_id == trail.id, TrailRun.user_id == user.id)
     trail_runs_raw = (await db_session.execute(statement)).scalars().all()

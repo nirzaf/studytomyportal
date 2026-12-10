@@ -11,6 +11,7 @@ from fastapi import HTTPException
 from sqlmodel import select
 
 from src.db.users import User
+from src.db.studytomy.family import StudyLearnerProfile
 from src.services.users.email_verification import (
     NO_ORG_UUID,
     TOKEN_TTL_SECONDS,
@@ -391,6 +392,48 @@ class TestEmailVerificationService:
         assert (await db.execute(
             select(User).where(User.user_uuid == user.user_uuid)
         )).scalars().first().email_verified is True
+
+    @pytest.mark.asyncio
+    async def test_email_verification_webhook_suppresses_protected_learner_identity(
+        self, mock_request, db, org, regular_user, admin_user
+    ):
+        user = (await db.execute(
+            select(User).where(User.email == regular_user.email)
+        )).scalars().first()
+        assert user is not None
+        db.add(StudyLearnerProfile(
+            org_id=org.id,
+            user_id=user.id,
+            created_by_user_id=admin_user.id,
+            status="active",
+            control_mode="dependent",
+        ))
+        await db.commit()
+
+        token = "protected-verify-token"
+        fake_redis = Mock()
+        fake_redis.get.return_value = json.dumps({
+            "token": token,
+            "user_uuid": user.user_uuid,
+            "org_uuid": org.org_uuid,
+            "email": user.email,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "expires_at": datetime.now(timezone.utc).timestamp() + TOKEN_TTL_SECONDS,
+        })
+        fake_redis.scan_iter.return_value = []
+
+        with patch(
+            "src.services.users.email_verification.get_redis_connection",
+            return_value=fake_redis,
+        ), patch(
+            "src.services.users.email_verification.dispatch_webhooks",
+            new_callable=AsyncMock,
+        ) as mock_dispatch:
+            await verify_email_token(
+                mock_request, db, token, user.user_uuid, org.org_uuid
+            )
+
+        mock_dispatch.assert_not_awaited()
 
     @pytest.mark.asyncio
     async def test_verify_email_token_already_verified_and_user_missing(

@@ -91,3 +91,12 @@ Virtual-lab interfaces remain subject to the existing scientific validation and 
 ## Rollback
 
 The organization-entry slice has no migration or runtime configuration change. Revert its implementation commit to restore the prior component, translations, tests, design note and screenshots. Keep the separately requested design-skill installations intact.
+
+
+## Login accessibility acceptance (6 December 2026)
+
+A source-matched browser audit reproduced two login issues: the email identifier lacked username autocomplete, and the alternate-method divider used low-contrast gray text. The login now exposes `autocomplete="username"` and uses the existing `text-muted-foreground` design token. The open-signup and invitation signup dividers use the same existing token. No layout, color token, framework or broader design-system change was made.
+
+The new `26-login-form-accessibility.spec.ts` checks the login identifier and calculates the divider contrast in the browser against the WCAG AA 4.5:1 normal-text threshold. The source-matched six-spec Chromium selection passed. A fresh Lighthouse snapshot of the login page scored accessibility 100 with 34 audits passed and zero failures. The web suite passed 919 tests; lint had zero errors and 976 existing warnings; the production build and existing JavaScript route budgets passed. These results do not establish site-wide responsive acceptance or a performance improvement.
+
+The six existing recovery slices remain intact. The broader ST-16 acceptance is still partial: keyboard navigation, overflow and contrast at 320, 390, 768, 1024 and 1440 CSS pixels, and the remaining learner assessment/tutor, teacher review/marking and guardian journeys still need their route-specific acceptance runs. See [Local Verification](LOCAL-VERIFICATION.md#close-remaining-engineering-and-launch-acceptance-gaps-6-december-2026).
