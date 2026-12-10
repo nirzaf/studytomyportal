@@ -63,6 +63,25 @@ def test_quiz_contents_promotes_a_mislabelled_single_with_two_correct_options():
     assert ag._quiz_contents(t)["questions"][0]["response_type"] == "multiple"
 
 
+def test_quiz_contents_rejects_duplicate_prompts_with_conflicting_answer_keys():
+    def question(text, correct_option):
+        return AIQuizQuestion(question_text=text, options=[
+            AIQuizOption(text="A", is_correct=correct_option == "A"),
+            AIQuizOption(text="B", is_correct=correct_option == "B"),
+            AIQuizOption(text="C", is_correct=False),
+        ])
+
+    task = AITask(
+        title="t", description="d", assignment_type="QUIZ",
+        quiz=AIQuizContents(questions=[
+            question("Which is correct?", "A"),
+            question(" Which   is correct? ", "B"),
+        ]),
+    )
+
+    assert ag._quiz_contents(task)["questions"] == []
+
+
 def test_form_contents_shape():
     t = AITask(title="t", description="d", assignment_type="FORM",
                form=AIFormContents(questions=[AIFormQuestion(question_text="F", blanks=[
@@ -291,6 +310,8 @@ async def test_assignment_preview_reports_questions_rejected_by_validation():
             question("Choose an answer", [("x", True), (" x ", False), ("y", False)]),
             question("Choose a value", [(" ", True), ("1", False)]),
             question("Find the result", [("0", False), ("1", False)]),
+            question("What is 2 + 2?", [("4", True), ("3", False)]),
+            question(" What is 2 + 2? ", [("3", True), ("4 ", False)]),
         ])),
         AITask(title="Blanks", description="", assignment_type="FORM", form=AIFormContents(questions=[
             AIFormQuestion(question_text="Two blanks", blanks=[
@@ -309,5 +330,5 @@ async def test_assignment_preview_reports_questions_rejected_by_validation():
 
     assert [task.assignment_type for task in generated.tasks] == ["QUIZ"]
     assert [q["questionText"] for q in generated.tasks[0].contents["questions"]] == ["State the unit"]
-    assert generated.discarded_question_count == 5
+    assert generated.discarded_question_count == 7
     assert generated.requested_task_count == 2

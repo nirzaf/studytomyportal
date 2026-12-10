@@ -9,12 +9,12 @@ from __future__ import annotations
 
 import json
 import logging
-from unicodedata import normalize
 from uuid import uuid4
 
 from src.services.ai.llm import generate, model_for_tier
+from src.services.ai.quiz_validation import consistent_quiz_questions, question_text_key
 from src.services.ai.rag.content_extraction import extract_text_from_prosemirror
-from src.services.ai.schemas.quiz import GeneratedQuiz, GenQuizAnswer
+from src.services.ai.schemas.quiz import GeneratedQuiz, GenQuizAnswer, GenQuizQuestion
 
 logger = logging.getLogger(__name__)
 
@@ -49,15 +49,10 @@ def _build_prompt(prompt: str, num_questions: int, difficulty: str | None, conte
     return "\n".join(parts)
 
 
-def _text_key(text: str) -> str:
-    # Preserve case and mathematical symbols, which can distinguish answers.
-    return " ".join(normalize("NFC", text).split())
-
-
 def _distinct_answers(answers: list[GenQuizAnswer]) -> list[GenQuizAnswer]:
     distinct: dict[str, GenQuizAnswer] = {}
     for answer in answers:
-        key = _text_key(answer.answer)
+        key = question_text_key(answer.answer)
         if not key:
             continue
         previous = distinct.setdefault(key, answer)
@@ -68,17 +63,22 @@ def _distinct_answers(answers: list[GenQuizAnswer]) -> list[GenQuizAnswer]:
 
 def _to_block_quiz(generated: GeneratedQuiz, limit: int = MAX_QUESTIONS) -> dict:
     """Keep usable, distinct questions and stamp editor ids."""
-    questions = []
-    seen: set[str] = set()
+    candidates: list[
+        tuple[str, dict[str, bool], tuple[GenQuizQuestion, list[GenQuizAnswer], int]]
+    ] = []
     for question in generated.questions:
-        key = _text_key(question.question)
-        if not key or key in seen:
+        key = question_text_key(question.question)
+        if not key:
             continue
         answers = _distinct_answers(question.answers)
         correct_count = sum(answer.correct for answer in answers)
         if not 3 <= len(answers) <= 5 or correct_count == 0:
             continue
-        seen.add(key)
+        flags = {question_text_key(answer.answer): answer.correct for answer in answers}
+        candidates.append((key, flags, (question, answers, correct_count)))
+
+    questions = []
+    for question, answers, correct_count in consistent_quiz_questions(candidates)[:limit]:
         questions.append({
             "question_id": f"question_{uuid4()}",
             "question": question.question.strip(),
@@ -89,8 +89,6 @@ def _to_block_quiz(generated: GeneratedQuiz, limit: int = MAX_QUESTIONS) -> dict
                 for answer in answers
             ],
         })
-        if len(questions) >= limit:
-            break
     return {"quizId": f"quiz_{uuid4()}", "questions": questions}
 
 

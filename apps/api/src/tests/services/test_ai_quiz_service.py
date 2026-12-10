@@ -52,6 +52,23 @@ def test_to_block_quiz_promotes_a_mislabelled_single_with_two_correct_answers():
     assert quizsvc._to_block_quiz(generated)["questions"][0]["response_type"] == "multiple"
 
 
+def test_to_block_quiz_rejects_duplicate_prompts_with_conflicting_answer_keys():
+    generated = GeneratedQuiz(questions=[
+        GenQuizQuestion(question="Which is correct?", answers=[
+            GenQuizAnswer(answer="A", correct=True),
+            GenQuizAnswer(answer="B", correct=False),
+            GenQuizAnswer(answer="C", correct=False),
+        ]),
+        GenQuizQuestion(question=" Which   is correct? ", answers=[
+            GenQuizAnswer(answer="A", correct=False),
+            GenQuizAnswer(answer="B", correct=True),
+            GenQuizAnswer(answer="C", correct=False),
+        ]),
+    ])
+
+    assert quizsvc._to_block_quiz(generated)["questions"] == []
+
+
 @pytest.mark.parametrize("option_count", [2, 6])
 def test_to_block_quiz_rejects_option_counts_outside_requested_contract(option_count):
     generated = GeneratedQuiz(questions=[GenQuizQuestion(

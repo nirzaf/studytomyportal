@@ -13,12 +13,12 @@ from __future__ import annotations
 import logging
 from contextlib import aclosing
 from math import isfinite
-from unicodedata import normalize
 from uuid import uuid4
 
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.services.ai.llm import generate, model_for_tier
+from src.services.ai.quiz_validation import consistent_quiz_questions, question_text_key
 from src.services.ai.rag.content_extraction import iter_course_content
 from src.services.ai.schemas.assignment import (
     AIAssignmentPlan,
@@ -94,27 +94,21 @@ async def _course_context(course_id: int, org_id: int, db_session: AsyncSession)
     return "\n\n".join(parts)
 
 
-def _question_key(text: str) -> str:
-    # Case can distinguish scientific units and mathematical symbols.
-    return " ".join(normalize("NFC", text).split())
-
-
 def _quiz_contents(task: AITask) -> dict:
-    questions = []
-    seen: set[str] = set()
+    candidates: list[tuple[str, dict[str, bool], AIQuizQuestion]] = []
     for question in (task.quiz.questions if task.quiz else []):
-        key = _question_key(question.question_text)
-        option_keys = [_question_key(option.text) for option in question.options]
+        key = question_text_key(question.question_text)
+        option_keys = [question_text_key(option.text) for option in question.options]
         if (
-            not key or key in seen or len(option_keys) < 2
+            not key or len(option_keys) < 2
             or "" in option_keys or len(set(option_keys)) != len(option_keys)
             or not any(option.is_correct for option in question.options)
         ):
             continue
-        seen.add(key)
-        mode = "multiple" if sum(option.is_correct for option in question.options) > 1 else "single"
-        questions.append(question.model_copy(update={"response_type": mode}))
-    return native_quiz_contents(questions)
+        flags = dict(zip(option_keys, (option.is_correct for option in question.options), strict=True))
+        mode = "multiple" if sum(flags.values()) > 1 else "single"
+        candidates.append((key, flags, question.model_copy(update={"response_type": mode})))
+    return native_quiz_contents(consistent_quiz_questions(candidates))
 
 
 def native_quiz_contents(quiz_questions: list[AIQuizQuestion]) -> dict:
@@ -153,7 +147,7 @@ def _form_contents(task: AITask) -> dict:
     questions = []
     seen: set[str] = set()
     for q in (task.form.questions if task.form else []):
-        key = _question_key(q.question_text)
+        key = question_text_key(q.question_text)
         if not key or key in seen or not q.blanks or any(not b.correct_answer.strip() for b in q.blanks):
             continue
         seen.add(key)
