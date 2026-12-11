@@ -307,7 +307,9 @@ jobs:
 
   test-e2e-guards:
     name: Typecheck E2E and test safety guards
-    runs-on: ubuntu-latest
+    # Playwright --with-deps runs apt update; pin this job while the newer
+    # runner image's configured Microsoft feed returns 403 for Ubuntu 26.04.
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: apps/e2e
