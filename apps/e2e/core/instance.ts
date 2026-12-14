@@ -50,7 +50,8 @@ export function makeStudent(label: string) {
     // validator rejects them. A normal .com domain validates fine.
     email: `student-${label}-${suffix}@e2e-tests.com`,
     username: `student_${label}_${suffix}`.replace(/-/g, '_'),
-    password: `Test-${suffix}-Pass!`,
+    // A base-36 suffix can consist entirely of letters.
+    password: `Test-${suffix}-Pass7!`,
     firstName: 'Stu',
     lastName: label,
   }
