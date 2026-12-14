@@ -508,7 +508,8 @@ async def get_activityby_id(
 
 
 _SERVER_OWNED_METADATA_KEYS = (
-    "captions", "chapters", "hls", "studytomy_pdf_creator_uuid", "studytomy_exam_paper", "studytomy_rendered_media",
+    "captions", "chapters", "hls", "studytomy_pdf_creator_uuid", "studytomy_exam_paper",
+    "studytomy_rendered_media", "studytomy_video_thumbnail",
 )
 
 

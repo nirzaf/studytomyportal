@@ -328,6 +328,30 @@ export async function uploadVideoCaptionTrack(
   return getResponseMetadata(result)
 }
 
+/** Upload a validated, private poster for a hosted video activity. */
+export async function uploadVideoThumbnail(
+  activityUuid: string,
+  file: File,
+  accessToken: string,
+) {
+  const formData = new FormData()
+  formData.append('thumbnail_file', file)
+  const result = await fetch(
+    `${getAPIUrl()}activities/video/${activityUuid}/thumbnail`,
+    RequestBodyFormWithAuthHeader('POST', formData, null, accessToken),
+  )
+  return getResponseMetadata(result)
+}
+
+/** Remove the private poster associated with a hosted video activity. */
+export async function removeVideoThumbnail(activityUuid: string, accessToken: string) {
+  const result = await fetch(
+    `${getAPIUrl()}activities/video/${activityUuid}/thumbnail`,
+    RequestBodyWithAuthHeader('DELETE', {}, null, accessToken),
+  )
+  return getResponseMetadata(result)
+}
+
 export interface VideoChapterPayload {
   start: number
   title: string

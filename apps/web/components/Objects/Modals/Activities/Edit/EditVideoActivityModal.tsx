@@ -15,6 +15,8 @@ import {
   updateExternalVideoActivity,
   updateVideoCaptions,
   uploadVideoCaptionTrack,
+  uploadVideoThumbnail,
+  removeVideoThumbnail,
 } from '@services/courses/activities'
 import {
   makeInteractiveVideoManifest,
@@ -54,6 +56,7 @@ function EditVideoActivityModal({ activity, onClose }: EditVideoActivityModalPro
   const session = useLHSession() as any
   const access_token = session?.data?.tokens?.access_token
   const isYouTube = activity.activity_sub_type === 'SUBTYPE_VIDEO_YOUTUBE'
+  const isHostedVideo = activity.activity_sub_type === 'SUBTYPE_VIDEO_HOSTED'
 
   const [name, setName] = useState(activity.name || '')
   const [youtubeUrl, setYoutubeUrl] = useState('')
@@ -80,6 +83,10 @@ function EditVideoActivityModal({ activity, onClose }: EditVideoActivityModalPro
   const [captionFile, setCaptionFile] = useState<File | null>(null)
   const [isUploadingCaption, setIsUploadingCaption] = useState(false)
   const captionInput = useRef<HTMLInputElement>(null)
+  const [thumbnailFile, setThumbnailFile] = useState<File | null>(null)
+  const [thumbnailFilename, setThumbnailFilename] = useState<string | null>(null)
+  const [isSavingThumbnail, setIsSavingThumbnail] = useState(false)
+  const thumbnailInput = useRef<HTMLInputElement>(null)
   const [interactiveCheckpoints, setInteractiveCheckpoints] = useState<InteractiveVideoCheckpoint[]>([])
   const [checkpointSnapshot, setCheckpointSnapshot] = useState('[]')
   const [checkpointConfigValid, setCheckpointConfigValid] = useState(true)
@@ -101,6 +108,8 @@ function EditVideoActivityModal({ activity, onClose }: EditVideoActivityModalPro
         setYoutubeUrl(data.content.uri)
       }
       setChaptersMeta(data?.extra_metadata?.chapters || null)
+      const savedThumbnail = data?.extra_metadata?.studytomy_video_thumbnail?.filename
+      setThumbnailFilename(typeof savedThumbnail === 'string' ? savedThumbnail : null)
       const savedCheckpoints = readInteractiveVideoCheckpoints(data?.content?.interactive_checkpoints)
       setCheckpointConfigValid(savedCheckpoints !== null)
       setInteractiveCheckpoints(savedCheckpoints ?? [])
@@ -181,6 +190,48 @@ function EditVideoActivityModal({ activity, onClose }: EditVideoActivityModalPro
       toast.error(t('activities.edit_modal.caption_upload_failed'))
     } finally {
       setIsUploadingCaption(false)
+    }
+  }
+
+  const uploadThumbnail = async () => {
+    if (!thumbnailFile || !access_token) return
+    setIsSavingThumbnail(true)
+    try {
+      const result = await uploadVideoThumbnail(activity.activity_uuid, thumbnailFile, access_token)
+      if (!result.success || typeof result.data?.filename !== 'string') {
+        toast.error(result.data?.detail || t('activities.edit_modal.thumbnail_upload_failed', 'Could not save the video poster.'))
+        return
+      }
+      setThumbnailFilename(result.data.filename)
+      setThumbnailFile(null)
+      if (thumbnailInput.current) thumbnailInput.current.value = ''
+      toast.success(t('activities.edit_modal.thumbnail_uploaded', 'Video poster saved.'))
+      mutate((key: unknown) => typeof key === 'string' && key.includes('/courses/org_slug/'))
+    } catch {
+      toast.error(t('activities.edit_modal.thumbnail_upload_failed', 'Could not save the video poster.'))
+    } finally {
+      setIsSavingThumbnail(false)
+    }
+  }
+
+  const removeThumbnail = async () => {
+    if (!access_token || !thumbnailFilename) return
+    setIsSavingThumbnail(true)
+    try {
+      const result = await removeVideoThumbnail(activity.activity_uuid, access_token)
+      if (!result.success) {
+        toast.error(result.data?.detail || t('activities.edit_modal.thumbnail_remove_failed', 'Could not remove the video poster.'))
+        return
+      }
+      setThumbnailFilename(null)
+      setThumbnailFile(null)
+      if (thumbnailInput.current) thumbnailInput.current.value = ''
+      toast.success(t('activities.edit_modal.thumbnail_removed', 'Video poster removed.'))
+      mutate((key: unknown) => typeof key === 'string' && key.includes('/courses/org_slug/'))
+    } catch {
+      toast.error(t('activities.edit_modal.thumbnail_remove_failed', 'Could not remove the video poster.'))
+    } finally {
+      setIsSavingThumbnail(false)
     }
   }
 
@@ -465,6 +516,53 @@ function EditVideoActivityModal({ activity, onClose }: EditVideoActivityModalPro
         </div>
       </div>
 
+      {isHostedVideo && (
+        <fieldset disabled={isSavingThumbnail || isSubmitting || !!videoFile} className="rounded-xl nice-shadow p-4 space-y-3">
+          <legend className="px-1 text-sm font-medium text-gray-700">
+            {t('activities.edit_modal.video_poster', 'Video poster')}
+          </legend>
+          <p className="text-xs text-gray-600">
+            {t('activities.edit_modal.video_poster_help', 'Choose a JPEG, PNG, or WebP image up to 10 MiB. The poster follows this lesson’s access rules.')}
+          </p>
+          {thumbnailFilename && (
+            <p className="text-xs text-gray-600" role="status">
+              {t('activities.edit_modal.current_video_poster', 'Current poster: {{filename}}', { filename: thumbnailFilename })}
+            </p>
+          )}
+          <label className="block text-xs font-medium text-gray-600">
+            {t('activities.edit_modal.choose_video_poster', 'Choose poster image')}
+            <input
+              ref={thumbnailInput}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(event) => {
+                const selected = event.target.files?.[0] ?? null
+                if (selected && selected.size > 10 * 1024 * 1024) {
+                  setThumbnailFile(null)
+                  event.target.value = ''
+                  toast.error(t('activities.edit_modal.thumbnail_too_large', 'Choose an image smaller than 10 MiB.'))
+                  return
+                }
+                setThumbnailFile(selected)
+              }}
+              className="mt-1 block w-full text-sm"
+            />
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => void uploadThumbnail()} disabled={!thumbnailFile || isSavingThumbnail}
+              className="min-h-9 rounded-lg bg-black px-3 text-xs font-medium text-white disabled:opacity-50">
+              {isSavingThumbnail ? t('common.saving', 'Saving…') : t('activities.edit_modal.save_video_poster', 'Save poster')}
+            </button>
+            {thumbnailFilename && (
+              <button type="button" onClick={() => void removeThumbnail()} disabled={isSavingThumbnail}
+                className="min-h-9 rounded-lg border border-gray-300 px-3 text-xs font-medium text-gray-700 disabled:opacity-50">
+                {t('activities.edit_modal.remove_video_poster', 'Remove poster')}
+              </button>
+            )}
+          </div>
+        </fieldset>
+      )}
+
       {!isYouTube && (
         <div className="space-y-2">
           {(!isPublished || uploadedTracks.length > 0) && (
@@ -603,7 +701,7 @@ function EditVideoActivityModal({ activity, onClose }: EditVideoActivityModalPro
       <div className="flex justify-end">
         <button
           type="submit"
-          disabled={isSubmitting || isUploadingCaption || isSavingCaptions}
+          disabled={isSubmitting || isUploadingCaption || isSavingCaptions || isSavingThumbnail}
           className="inline-flex items-center justify-center h-9 px-5 text-sm font-medium text-white bg-black rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
         >
           {isSubmitting ? (

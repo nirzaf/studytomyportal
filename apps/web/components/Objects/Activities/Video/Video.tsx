@@ -46,6 +46,7 @@ interface NeighborActivity {
   activity_uuid?: string
   name?: string
   published?: boolean
+  is_locked?: boolean
   activity_type?: string
   extra_metadata?: VideoActivityProps['activity']['extra_metadata']
 }
@@ -306,7 +307,13 @@ function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
         label,
         title: a.name || '',
         previewStyle: sprite ? spriteFrameStyle(sprite) : null,
-        imageUrl: courseThumb,
+        imageUrl: a.published === true && a.is_locked === false
+          ? resolveRenderedVideoPoster(a, {
+              orgUuid: resolvedOrgUuid,
+              courseUuid: course?.course_uuid || '',
+              activityUuid: a.activity_uuid || '',
+            }) || courseThumb
+          : courseThumb,
         onSelect: () => router.push(base + (a.activity_uuid || '').replace('activity_', '')),
       }
     }

@@ -1,8 +1,10 @@
 from typing import Literal, Optional
 import asyncio
+from io import BytesIO
 import json
 import logging
 import re
+import warnings
 from src.db.courses.courses import Course
 from src.db.organizations import Organization
 
@@ -29,6 +31,58 @@ from src.services.ai.rag.queue import index_activity
 from src.services.courses.activities.utils import track_activity_created
 
 logger = logging.getLogger(__name__)
+
+MAX_VIDEO_THUMBNAIL_BYTES = 10 * 1024 * 1024
+MAX_VIDEO_THUMBNAIL_DIMENSION = 4096
+MAX_VIDEO_THUMBNAIL_PIXELS = 16_000_000
+_VIDEO_THUMBNAIL_FILENAME_RE = re.compile(r"^thumbnail-[0-9a-f]{32}\.(?:jpg|png)$")
+
+
+def normalize_video_thumbnail(raw: bytes) -> tuple[bytes, str]:
+    """Decode and re-encode one bounded raster poster, dropping source metadata."""
+    from PIL import Image, ImageOps, UnidentifiedImageError
+
+    if not raw or len(raw) > MAX_VIDEO_THUMBNAIL_BYTES:
+        raise ValueError("Thumbnail must be between 1 byte and 10 MiB")
+
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            with Image.open(BytesIO(raw)) as source:
+                if source.format not in {"JPEG", "PNG", "WEBP"}:
+                    raise ValueError("Use a JPEG, PNG, or WebP thumbnail")
+                if getattr(source, "n_frames", 1) != 1:
+                    raise ValueError("Animated thumbnails are not supported")
+                if (
+                    source.width < 1
+                    or source.height < 1
+                    or source.width > MAX_VIDEO_THUMBNAIL_DIMENSION
+                    or source.height > MAX_VIDEO_THUMBNAIL_DIMENSION
+                    or source.width * source.height > MAX_VIDEO_THUMBNAIL_PIXELS
+                ):
+                    raise ValueError("Thumbnail dimensions exceed the supported limit")
+                source.load()
+                oriented = ImageOps.exif_transpose(source)
+                has_alpha = "A" in oriented.getbands() or "transparency" in oriented.info
+                mode = "RGBA" if has_alpha else "RGB"
+                pixels = oriented.convert(mode)
+                # Create a fresh image so EXIF, ICC, comments, and other untrusted
+                # source metadata are not copied into the stored poster.
+                clean = Image.new(mode, pixels.size)
+                clean.paste(pixels)
+                output = BytesIO()
+                if has_alpha:
+                    clean.save(output, format="PNG", optimize=True)
+                    extension = "png"
+                else:
+                    clean.save(output, format="JPEG", quality=86, optimize=True)
+                    extension = "jpg"
+                normalized = output.getvalue()
+                if len(normalized) > MAX_VIDEO_THUMBNAIL_BYTES:
+                    raise ValueError("Normalized thumbnail exceeds the 10 MiB limit")
+                return normalized, extension
+    except (Image.DecompressionBombError, Image.DecompressionBombWarning, UnidentifiedImageError, OSError) as error:
+        raise ValueError("Thumbnail is not a safe, readable raster image") from error
 
 
 async def create_video_activity(
@@ -313,6 +367,7 @@ async def update_video_activity(
         request, db_session, current_user, course.course_uuid, AccessAction.UPDATE
     )
 
+    replaced_thumbnail_filename = None
     if name is not None:
         activity.name = name
 
@@ -341,6 +396,14 @@ async def update_video_activity(
                 from src.services.courses.activities.caption_storage import invalidate_replaced_video_captions
 
                 activity.extra_metadata = invalidate_replaced_video_captions(activity.extra_metadata)
+                thumbnail_meta = dict(activity.extra_metadata or {})
+                stored_thumbnail = thumbnail_meta.pop("studytomy_video_thumbnail", None)
+                if isinstance(stored_thumbnail, dict):
+                    replaced_thumbnail_filename = stored_thumbnail.get("filename")
+                activity.extra_metadata = thumbnail_meta or None
+                from sqlalchemy.orm.attributes import flag_modified
+
+                flag_modified(activity, "extra_metadata")
             new_content["filename"] = saved_filename
             activity.content = new_content
             from sqlalchemy.orm.attributes import flag_modified
@@ -351,6 +414,17 @@ async def update_video_activity(
     db_session.add(activity)
     await db_session.commit()
     await db_session.refresh(activity)
+    if isinstance(replaced_thumbnail_filename, str):
+        try:
+            from src.services.courses.transfer.storage_utils import delete_storage_file
+
+            key = _video_thumbnail_asset_key(
+                organization.org_uuid, course.course_uuid, activity_uuid,
+                replaced_thumbnail_filename,
+            )
+            await asyncio.to_thread(delete_storage_file, key)
+        except Exception:
+            logger.exception("Replaced private video thumbnail cleanup failed")
     index_activity(activity.id, transcribe=video_file is not None)
 
     return ActivityRead.model_validate(activity)
@@ -505,7 +579,7 @@ async def _load_video_for_update(
     if not activity:
         raise HTTPException(status_code=404, detail="Activity not found")
     if activity.activity_sub_type != ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED:
-        raise HTTPException(status_code=400, detail="Chapters are only available for hosted videos")
+        raise HTTPException(status_code=400, detail="This action is only available for hosted videos")
     course = (
         await db_session.execute(select(Course).where(Course.id == activity.course_id))
     ).scalars().first()
@@ -515,6 +589,151 @@ async def _load_video_for_update(
         request, db_session, current_user, course.course_uuid, AccessAction.UPDATE
     )
     return activity
+
+
+def _video_thumbnail_asset_key(org_uuid: str, course_uuid: str, activity_uuid: str, filename: str) -> str:
+    if not _VIDEO_THUMBNAIL_FILENAME_RE.fullmatch(filename):
+        raise HTTPException(status_code=409, detail="Stored video thumbnail metadata is invalid")
+    return (
+        f"content/orgs/{org_uuid}/courses/{course_uuid}/activities/{activity_uuid}"
+        f"/video/{filename}"
+    )
+
+
+async def upload_video_thumbnail(
+    request: Request,
+    activity_uuid: str,
+    current_user: PublicUser,
+    db_session: AsyncSession,
+    thumbnail_file: UploadFile,
+) -> dict:
+    """Replace the private poster for a hosted video after a revision recheck."""
+    from sqlalchemy.orm.attributes import flag_modified
+    from src.services.courses.transfer.storage_utils import delete_storage_file, write_file_content
+
+    activity = await _load_video_for_update(request, activity_uuid, current_user, db_session)
+    if not (activity.content or {}).get("filename"):
+        raise HTTPException(status_code=409, detail="Upload the video before adding a thumbnail")
+    course = await db_session.get(Course, activity.course_id)
+    organization = await db_session.get(Organization, activity.org_id)
+    if course is None or organization is None or course.org_id != organization.id:
+        raise HTTPException(status_code=404, detail="Video scope not found")
+
+    snapshot = (
+        activity.id,
+        activity.course_id,
+        activity.org_id,
+        activity.current_version or 1,
+        (activity.content or {}).get("filename"),
+        course.course_uuid,
+        organization.org_uuid,
+    )
+    await db_session.rollback()
+    try:
+        raw = await thumbnail_file.read(MAX_VIDEO_THUMBNAIL_BYTES + 1)
+        normalized, extension = await asyncio.to_thread(normalize_video_thumbnail, raw)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+    generation = uuid4().hex
+    filename = f"thumbnail-{generation}.{extension}"
+    asset_key = _video_thumbnail_asset_key(
+        snapshot[6], snapshot[5], activity_uuid, filename
+    )
+    if not await asyncio.to_thread(write_file_content, asset_key, normalized):
+        await asyncio.to_thread(delete_storage_file, asset_key)
+        raise HTTPException(status_code=503, detail="Private file storage is unavailable")
+
+    try:
+        activity = await _load_video_for_update(
+            request, activity_uuid, current_user, db_session, for_update=True
+        )
+        current_course = await db_session.get(Course, activity.course_id)
+        current_org = await db_session.get(Organization, activity.org_id)
+        current_video = (activity.content or {}).get("filename")
+        if (
+            activity.id != snapshot[0]
+            or activity.course_id != snapshot[1]
+            or activity.org_id != snapshot[2]
+            or (activity.current_version or 1) != snapshot[3]
+            or current_video != snapshot[4]
+            or current_course is None
+            or current_org is None
+            or current_course.course_uuid != snapshot[5]
+            or current_org.org_uuid != snapshot[6]
+            or current_course.org_id != current_org.id
+        ):
+            raise HTTPException(status_code=409, detail="The video changed during thumbnail upload. Retry.")
+
+        metadata = dict(activity.extra_metadata or {})
+        previous_meta = metadata.get("studytomy_video_thumbnail")
+        previous = previous_meta.get("filename") if isinstance(previous_meta, dict) else None
+        metadata["studytomy_video_thumbnail"] = {"filename": filename}
+        activity.extra_metadata = metadata
+        activity.update_date = str(datetime.now())
+        flag_modified(activity, "extra_metadata")
+        db_session.add(activity)
+    except HTTPException:
+        await db_session.rollback()
+        await asyncio.to_thread(delete_storage_file, asset_key)
+        raise
+    except Exception:
+        await db_session.rollback()
+        await asyncio.to_thread(delete_storage_file, asset_key)
+        raise
+
+    # A commit error can be an acknowledgement failure after the database has
+    # committed. Keep the new object in that uncertain case rather than risk
+    # deleting the poster now referenced by the row.
+    await db_session.commit()
+
+    if isinstance(previous, str) and previous != filename:
+        try:
+            previous_key = _video_thumbnail_asset_key(
+                snapshot[6], snapshot[5], activity_uuid, previous
+            )
+            await asyncio.to_thread(delete_storage_file, previous_key)
+        except Exception:
+            logger.exception("Old private video thumbnail cleanup failed")
+    return {"filename": filename}
+
+
+async def remove_video_thumbnail(
+    request: Request,
+    activity_uuid: str,
+    current_user: PublicUser,
+    db_session: AsyncSession,
+) -> dict:
+    """Remove the metadata reference before deleting the private poster object."""
+    from sqlalchemy.orm.attributes import flag_modified
+    from src.services.courses.transfer.storage_utils import delete_storage_file
+
+    activity = await _load_video_for_update(
+        request, activity_uuid, current_user, db_session, for_update=True
+    )
+    course = await db_session.get(Course, activity.course_id)
+    organization = await db_session.get(Organization, activity.org_id)
+    if course is None or organization is None or course.org_id != organization.id:
+        raise HTTPException(status_code=404, detail="Video scope not found")
+
+    metadata = dict(activity.extra_metadata or {})
+    existing = metadata.pop("studytomy_video_thumbnail", None)
+    filename = existing.get("filename") if isinstance(existing, dict) else None
+    activity.extra_metadata = metadata or None
+    activity.update_date = str(datetime.now())
+    flag_modified(activity, "extra_metadata")
+    db_session.add(activity)
+    await db_session.commit()
+
+    if isinstance(filename, str):
+        try:
+            key = _video_thumbnail_asset_key(
+                organization.org_uuid, course.course_uuid, activity_uuid, filename
+            )
+            await asyncio.to_thread(delete_storage_file, key)
+        except Exception:
+            logger.exception("Private video thumbnail cleanup failed")
+    return {"removed": True}
 
 
 async def upload_caption_track(
