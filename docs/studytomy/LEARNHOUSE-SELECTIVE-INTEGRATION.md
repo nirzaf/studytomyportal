@@ -1006,3 +1006,63 @@ Verification on this local branch:
 No web code, API contract, migration, database data, learner records, syllabus package or vector was changed. Web build/browser acceptance was not run because no frontend code or behavior changed. No real curriculum PDF or database was accessed for this update. Existing AGPL notices remain; no LearnHouse Enterprise or embed SDK code was copied.
 
 **Disposition: PARTIAL selective 1.4.5 adaptation; not a full 1.4.5 upgrade.** The compatible PDF parser hardening is adopted. The externally embedded learner product and its bearer-session security changes are deferred pending an approved use case and scoped-role, consent, origin and cross-tenant acceptance. AI/WorkOS/i18n dependency changes are also deferred. No migrations are needed. Roll back the parser update by reverting the isolated dependency commit, which restores only `apps/api/pyproject.toml` and `apps/api/uv.lock`; revert this review addendum separately if needed. The adopted upstream baseline remains unchanged.
+
+## Local candidate verification (14 December 2026)
+
+Studytomy Portal branch `codex/learnhouse-2.0-english-features` starts at `38ae36e428afd1297fe1fa3ff9cb4e0b4cd18481`. The [1.4.5 comparison point](https://github.com/learnhouse/learnhouse/tree/6e5f3d20e6c058db3356110fcc6cbdd8fcb07a1d) and [stable 2.0.0 reference](https://github.com/learnhouse/learnhouse/tree/c6d3ed7099af7235036c45581ee5bb4eaf615a5a) were checked using the peeled tag objects. The recorded adoption commit `144c843b4a7910a3340b73e17f0f576afec4cb87` is an ancestor. The adopted release tag remains unverified. Neither the baseline nor the 1.4.4 manifests changed.
+
+### Selected behavior and compatibility
+
+- `8efd803cd` ensures that a synthetic password in `apps/e2e/core/instance.ts` contains a digit even if the generated suffix contains only letters. Production password validation is unchanged.
+- `c1f922cdc` completes a private hosted-video path related to [#1404](https://github.com/learnhouse/learnhouse/pull/1404). In `apps/api/src/services/courses/activities/video.py`, the locked read in `_load_video_for_update` clears session membership cache entries and avoids reusing the pre-upload request decision. A revocation during storage must deny the write and compensate for the staged file. No public thumbnail classification, new API or permission grant was added.
+- `afa3b6e89` selectively adapts [flashcard study](https://github.com/learnhouse/learnhouse/commit/119e50e7661e50f6bb61054b1980937fc95ad5db) in the existing web editor’s `Extensions/Flipcard` directory. `FlipcardGridExtension.tsx` keeps the existing TipTap document and editor. `FlashcardStudy.tsx` mounts only in the learner study view. This also prevents the React SDK reader from rendering duplicate questions. `flashcardStudyModel.ts` repeats cards marked Again or Hard, advances on Got it and supports a missed-card round. Self-ratings disappear on close or reload. They do not affect grades, completion, recommendation or mastery data. Existing collaboration, transfer and RAG formats remain unchanged.
+- `342a6b5b8` extends `src/tests/core/test_learnhouse_checkin_exclusion.py` in the API. The real startup hook is exercised with known service starters and database calls isolated. A controlled clock advances 144 ten-minute intervals. The test checks that only the expected cleanup task was queued and that the monitored HTTP, DNS and socket paths were unused. It complements the static guard against [#1406](https://github.com/learnhouse/learnhouse/pull/1406). This is a simulated startup check, not a production network audit.
+
+### Reproduction and observations
+
+Use the isolation settings in `.github/workflows/ci-build.yml`, synthetic identities and distinct loopback databases ending in `_test`. All services were local. The signed browser runs used the matching working sources before commit, with web and API identity `bb907f96e6a00d709c27386d6e5c11102a6ef18e7b378f55decd4da533d5a104`. The later startup test and documentation did not change those application sources.
+
+| Location | Commands and observed result |
+|---|---|
+| apps/web | `bun run lint` exited 0 with 976 warnings. `bun run test` passed 929 tests in 132 files. `bun ./node_modules/next/dist/bin/next typegen`, `bun ./node_modules/typescript/bin/tsc --noEmit`, `NODE_OPTIONS=--max-old-space-size=6144 bun run build` and `bun run check:js-budget` passed. |
+| packages | `bun run build && bun run check && bun run test` passed after removing duplicate question rendering. SDK 118, React 28 and Vue 10 tests passed. |
+| apps/collab | `bun run test && bun run build` passed with 48 tests. |
+| apps/e2e | `bun run typecheck`, `bun run test:database-guard`, `bun run test:browser-egress`, `bun run test:identity` passed. The guards ran 3, 1 and 4 tests respectively. |
+| apps/api | `uv run --no-sync ruff check src --exclude src/tests`, focused Ruff on both changed tests and `uv run --no-sync python -m compileall -q src` passed. `uv run --no-sync pytest -q src/tests/core/test_learnhouse_checkin_exclusion.py src/tests/core/test_core_events_runtime.py --tb=short` passed 14 tests. |
+| apps/api, PostgreSQL | With the CI schema bootstrap and `STUDYTOMY_TEST_PG_TOOLS_CONTAINER` set, `uv run --no-sync pytest -q src/tests/core/test_migrations_postgres.py -m studytomy_postgres --tb=short` passed 6 tests. `uv run --no-sync pytest -q src/tests/studytomy -m studytomy_postgres --tb=short` passed 123 tests, 578 deselected and zero skipped. |
+| Repository | Pinned OSV-Scanner from `.github/workflows/repository-security.yml` checked all nine lockfile inputs, including the 140-package benchmark inventory. It exited 0 with no issues reported. This scan alone cannot establish absence of vulnerabilities. No upgrade or lockfile change resulted. |
+
+For browser reproduction use the repository identity script before booting both servers, the documented authenticated `E2E_SKIP_BOOT=1` configuration and the local Playwright binary. Run `./node_modules/.bin/playwright test features/studytomy/tests/{27-video-thumbnail-live,28-flashcard-study-live}.spec.ts --workers=1 --project=chromium --reporter=list` in Bash. Both passed. The current CI browser selections 03, 04, 18, 24, 25 and 26 also passed in two invocations. The intercepted practice and recovery tests do not verify real AI providers.
+
+The poster test uploaded a synthetic locally recorded WebM and a JPEG. A private course without a linked group admits organization members by design. The test attached a restricted group before publication, observed anonymous 401 and nonmember 403, then authorized playback, image decode and HTTP 403 on the same URL after group removal. The author removed the poster. The mobile flashcard test used a signed-in learner at 390 CSS pixels, keyboard reveal, missed-card retry, session reset and an API content and revision comparison. These tests do not cover external providers, object-store expiry, all captions or HLS combinations.
+
+### Restore evidence and limits
+
+The synthetic CLI bootstrap and a second populated database with three courses were independently dumped with `pg_dump -Fc` and restored with `pg_restore --single-transaction --exit-on-error` into fresh databases. PostgreSQL 19.0, pgvector 0.8.7 and Alembic head `e91a6f4c2b7d` matched. The libc locale was `en_US.utf8`, recorded and installed versions both 2.36. No invalid index or mismatched versioned collation was observed. No reindex or version refresh was justified. This does not establish production compatibility or recovery of external storage.
+
+The first restored run had 117 passes and six failures. Four synthetic role inserts collided with fixed installer IDs, a catalog test rejected the async driver URL, and a concurrent RAG test underfilled once. A separate migration invocation lacked matching dump tools and skipped one test. The six failures passed on focused retry using the synchronous loopback PostgreSQL URL after the role sequence had advanced. The second populated restore used the disposable role-sequence alignment from `src/tests/studytomy/provision_live_e2e.py` before fixture inserts. Those six cases and both poster cases in `test_video_thumbnail_postgres.py` passed together. The RAG result warrants monitoring. No ranker, authorization or installer change was made.
+
+### Dependency and scope decisions
+
+`uv pip check --python .venv/bin/python` verified 115 installed packages in the API environment. WorkOS 10.7.0 declares `cryptography~=50.0` and 50.0.2 is installed. FastAPI 0.162.0, SQLModel 0.0.44, Sentry SDK 2.74.0 and pypdf 7.3.1 remain pinned. The web installation uses Next.js 16.4.6 and TypeScript 6.0.3. The existing Bun override resolves both react-katex and rehype-katex to KaTeX 0.19.1 despite their declared 0.16 ranges. A local React server-rendered inline formula produced the same `katex-base` class as the installed stylesheet without a render error. The Renovate cap below 0.17 conflicts with the current web override. Review all workspaces before changing that automation rule. A single formula is insufficient evidence for a dependency change.
+
+| Area | Disposition |
+|---|---|
+| Adaptive learning, quizzes, labs, tutoring, retrieval, paths, chapter release, interactive video and transcripts | Preserve the existing implementations. No new AI handoff, model, assessment authority, data retention or retrieval behavior. The synthetic browser suite does not certify every workflow. |
+| Other Experiences blocks | Partial. No new serialized nodes. Require schema, reader, version history, extraction, import/export, SDK and collaborative editor round trips before admitting additional types. |
+| Learner edit suggestions | Deferred. The upstream contribution model requires new persistence. Define private reviewer scope, retention, source-version conflict behavior and approved publication through the existing educator review process. |
+| Reports, blocks and visible reply counts | [#1416](https://github.com/learnhouse/learnhouse/pull/1416) and [#1420](https://github.com/learnhouse/learnhouse/pull/1420) remain separate from the stable release. Require safeguarding escalation, evidence and retention decisions and specific additive migration approval. Proprietary messaging remains outside Community scope. |
+| Manual translations | Deferred. Confirm instructional locales and translation rights, independent equivalence review, source-version invalidation and local schema approval. English remains the learner default. |
+| Proprietary services, new integrations, automated grading and upstream instance telemetry | Excluded. Existing AGPL notices and attribution remain intact. No new external runtime or media dependency. |
+
+### Local rollback
+
+Revert the feature commits separately on the local review branch. Revert `afa3b6e89` for grid-only reading. Existing saved cards need no conversion. Reverting `c1f922cdc` restores the old cached authorization risk, so keep poster writes unavailable if that protection must be rolled back. Retain private media and metadata. Revert `8efd803cd` only for the synthetic fixture, and `342a6b5b8` only for the startup test. The prohibition on instance telemetry remains. There is no database downgrade, feature activation, lockfile restore or change of upstream baseline.
+
+### Security scan boundaries
+
+The workflow-pinned Gitleaks image scanned the tracked archive at `342a6b5b8` and passed. An initial broad local history run from an empty working directory omitted the tracked fingerprint file. That run failed with 119 redacted findings. Commit ancestry and the existing exact fingerprints accounted for 65 baseline entries, one owner-reviewed baseline entry and 53 entries outside this branch. None were introduced by the four local commits. The separate `git --log-opts=HEAD` Gitleaks run with the tracked `.gitleaksignore` and `scripts/check_gitleaks_history.py` exited 0 with the repository's existing rotation warning. No ignore rule was added. The candidate result does not certify all local refs or the hosted check. No credential was rotated in this work.
+
+### Final API regression
+
+From `apps/api`, the CI-isolated command `uv run --no-sync pytest -n auto -q -m "not studytomy_postgres and not ollama" --tb=short` ran with four workers. Two earlier runs timed out in one and then both subprocess-based Sentry startup cases during concurrent checks. The three tests in `src/tests/test_sentry_startup.py` passed separately. The final full selection including the additional startup guard exited 0 with **11,083 passed, 22 skipped and 209 warnings**. No timeouts, markers or assertions were relaxed. PostgreSQL results are recorded separately above. No live model was exercised.
