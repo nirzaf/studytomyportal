@@ -10,6 +10,8 @@ Documentation navigation: [task-oriented index](docs/studytomy/README.md). Read 
 - **Project status**: Modernization is in local development only. GitHub Actions builds the application components and runs repository security checks. There is no application deployment workflow. Do not represent any proposed Studytomy feature, migration, integration, or deployment as implemented without verifying the actual target repository.
 - **Priority**: Apply this root file together with more specific repository instructions (including upstream `apps/web/AGENTS.md`); the more specific instructions govern their respective paths, except where they conflict with the project's approval, security, or licensing requirements.
 
+- **Upstream updateability**: Build Studytomy improvements as narrow, documented compatibility layers over identified LearnHouse Community Edition components. Preserve upstream interfaces and behavior where practical; avoid duplicating or rewriting upstream functionality. Record the upstream SHA and the Studytomy delta, and add compatibility tests that support future selective adoption without weakening Studytomy policy. Treat updateability as a design goal and validate it against each named upstream baseline; do not promise that arbitrary future upstream changes will apply without reconciliation.
+
 ---
 
 ## 1. Mission and success criteria
