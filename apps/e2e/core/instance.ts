@@ -6,6 +6,8 @@
  *  - an already-running instance (set E2E_BASE_URL to skip the boot).
  */
 
+import { randomBytes } from 'node:crypto'
+
 const PORT = process.env.E2E_PORT || '8080'
 const DOMAIN = process.env.E2E_DOMAIN || 'localhost'
 
@@ -50,8 +52,8 @@ export function makeStudent(label: string) {
     // validator rejects them. A normal .com domain validates fine.
     email: `student-${label}-${suffix}@e2e-tests.com`,
     username: `student_${label}_${suffix}`.replace(/-/g, '_'),
-    // A base-36 suffix can consist entirely of letters.
-    password: `Test-${suffix}-Pass7!`,
+    // Keep credentials independent of the public username and guarantee all four classes.
+    password: randomBytes(18).toString('hex') + 'Aa7!',
     firstName: 'Stu',
     lastName: label,
   }
