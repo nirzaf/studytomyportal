@@ -5,6 +5,8 @@ import { cn } from '@/lib/utils'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'
 import { useTranslation } from 'react-i18next'
 import { isCompactFlipcardGrid } from './compactGrid'
+import { FlashcardStudy } from './FlashcardStudy'
+import { toStudyCards } from './flashcardStudyModel'
 
 const COLUMN_OPTIONS: { value: number; Icon: any; labelKey: string }[] = [
   { value: 2, Icon: Columns2, labelKey: 'activities.grid_columns_2' },
@@ -17,6 +19,13 @@ const FlipcardGridExtension: React.FC = (props: any) => {
   const editorState = useEditorProvider() as any
   const isEditable = editorState.isEditable
   const columns: number = props.node.attrs.columns || 2
+  const studyCards = React.useMemo(() => {
+    const cards: { question?: unknown; answer?: unknown }[] = []
+    props.node.forEach((card: any) => cards.push(card.attrs || {}))
+    return toStudyCards(cards)
+  }, [props.node])
+  const [learnerView, setLearnerView] = React.useState<'grid' | 'study'>('grid')
+  const studying = !isEditable && studyCards.length >= 2 && learnerView === 'study'
 
   const setColumns = (value: number) => {
     props.updateAttributes({ columns: value })
@@ -70,7 +79,36 @@ const FlipcardGridExtension: React.FC = (props: any) => {
       {/* The column count rides a CSS variable rather than a Tailwind class:
           Tiptap injects its own content holder inside this element, so the grid
           has to be declared in CSS where that holder can be dissolved. */}
-      <NodeViewContent className="flipcard-grid-content" />
+      {!isEditable && studyCards.length >= 2 && (
+        <div className="mb-3 flex justify-end" contentEditable={false} role="group" aria-label={t('activities.experiences.flashcards.view', 'Flashcard view')}>
+          <button
+            type="button"
+            aria-pressed={learnerView === 'grid'}
+            onClick={() => setLearnerView('grid')}
+            className={cn('min-h-11 rounded-s-md border border-border px-3 text-sm font-medium focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus', learnerView === 'grid' ? 'bg-primary text-primary-foreground' : 'bg-background text-foreground hover:bg-muted')}
+          >
+            {t('activities.experiences.flashcards.grid', 'Cards')}
+          </button>
+          <button
+            type="button"
+            aria-pressed={learnerView === 'study'}
+            onClick={() => setLearnerView('study')}
+            className={cn('min-h-11 rounded-e-md border border-s-0 border-border px-3 text-sm font-medium focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus', learnerView === 'study' ? 'bg-primary text-primary-foreground' : 'bg-background text-foreground hover:bg-muted')}
+          >
+            {t('activities.experiences.flashcards.study', 'Study')}
+          </button>
+        </div>
+      )}
+
+      <div hidden={studying}>
+        <NodeViewContent className="flipcard-grid-content" />
+      </div>
+
+      {studying && (
+        <div contentEditable={false}>
+          <FlashcardStudy key={JSON.stringify(studyCards)} cards={studyCards} />
+        </div>
+      )}
 
       {isEditable && (
         <div

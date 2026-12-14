@@ -585,8 +585,25 @@ async def _load_video_for_update(
     ).scalars().first()
     if not course:
         raise HTTPException(status_code=404, detail="Course not found")
+    if for_update:
+        # upload_video_thumbnail releases the transaction during storage I/O.
+        # The org-auth helper memoizes positive membership rows on the session;
+        # rollback expires ORM instances, and a mid-upload revocation must not
+        # reuse that cached membership for the post-I/O authorization check.
+        membership_cache = getattr(db_session, "_user_org_cache", None)
+        if membership_cache is not None:
+            membership_cache.clear()
     await check_resource_access(
-        request, db_session, current_user, course.course_uuid, AccessAction.UPDATE
+        request,
+        db_session,
+        current_user,
+        course.course_uuid,
+        AccessAction.UPDATE,
+        # Thumbnail storage runs outside the database transaction. The locked
+        # read after that I/O must observe membership changes that happened
+        # during the upload, so it cannot reuse the request's earlier RBAC
+        # decision cache.
+        reuse_request_cache=not for_update,
     )
     return activity
 
