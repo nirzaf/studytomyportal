@@ -9357,6 +9357,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/activities/video/{activity_uuid}/thumbnail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a private poster image for a hosted video activity */
+        post: operations["api_upload_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_post"];
+        /** Remove a private poster image from a hosted video activity */
+        delete: operations["api_remove_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/activities/video/{activity_uuid}/captions": {
         parameters: {
             query?: never;
@@ -14985,6 +15003,11 @@ export interface components {
              * @default
              */
             label?: string;
+        };
+        /** Body_api_upload_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_post */
+        Body_api_upload_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_post: {
+            /** Thumbnail File */
+            thumbnail_file: string;
         };
         /** Body_attach_case_evidence_api_v1_studytomy_orgs__org_uuid__safeguarding_cases__case_uuid__evidence_post */
         Body_attach_case_evidence_api_v1_studytomy_orgs__org_uuid__safeguarding_cases__case_uuid__evidence_post: {
@@ -25996,6 +26019,16 @@ export interface components {
             org_uuid: string;
             /** Email */
             email?: string | null;
+        };
+        /** VideoThumbnailRemovedResponse */
+        VideoThumbnailRemovedResponse: {
+            /** Removed */
+            removed: boolean;
+        };
+        /** VideoThumbnailResponse */
+        VideoThumbnailResponse: {
+            /** Filename */
+            filename: string;
         };
         /** WebhookDeliveryLogRead */
         WebhookDeliveryLogRead: {
@@ -49937,6 +49970,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActivityRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_upload_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                activity_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_api_upload_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoThumbnailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_remove_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                activity_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoThumbnailRemovedResponse"];
                 };
             };
             /** @description Validation Error */
