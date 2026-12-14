@@ -28,6 +28,16 @@ test("only the server-owned rendered poster resolves to the activity media path"
   expect(resolveRenderedVideoPoster({}, ids)).toBeUndefined();
 });
 
+test("uploaded video posters require a server-generated private filename", () => {
+  const ids = { orgUuid: "org_1", courseUuid: "course_1", activityUuid: "activity_1" };
+  const poster = filename => ({ extra_metadata: { studytomy_video_thumbnail: { filename } } });
+  expect(resolveRenderedVideoPoster(poster(`thumbnail-${"a".repeat(32)}.jpg`), ids))
+    .toEndWith(`/activities/activity_1/video/thumbnail-${"a".repeat(32)}.jpg`);
+  expect(resolveRenderedVideoPoster(poster("https://example.test/poster.jpg"), ids)).toBeUndefined();
+  expect(resolveRenderedVideoPoster(poster("../private.png"), ids)).toBeUndefined();
+  expect(resolveRenderedVideoPoster(poster("thumbnail-123.png"), ids)).toBeUndefined();
+});
+
 describe("resolveActivityCaptions", () => {
   const ids = { orgUuid: "org_1", courseUuid: "course_1", activityUuid: "activity_1" };
 

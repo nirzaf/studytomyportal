@@ -50,6 +50,8 @@ from src.services.courses.activities.video import (
     create_video_activity,
     update_video_activity,
     update_external_video_activity,
+    upload_video_thumbnail,
+    remove_video_thumbnail,
 )
 from src.services.courses.lock_usergroups import (
     add_usergroup_to_activity,
@@ -67,6 +69,14 @@ class ExternalVideoUpdateBody(BaseModel):
     endTime: Optional[int] = None
     autoplay: Optional[bool] = None
     muted: Optional[bool] = None
+
+
+class VideoThumbnailResponse(BaseModel):
+    filename: str
+
+
+class VideoThumbnailRemovedResponse(BaseModel):
+    removed: bool
 
 
 def _parse_extra_metadata(raw: Optional[str]) -> Optional[dict]:
@@ -636,6 +646,37 @@ async def api_update_video_activity(
     return await update_video_activity(
         request, activity_uuid, current_user, db_session, name, video_file, details_str
     )
+
+
+@router.post(
+    "/video/{activity_uuid}/thumbnail",
+    response_model=VideoThumbnailResponse,
+    summary="Upload a private poster image for a hosted video activity",
+)
+async def api_upload_video_thumbnail(
+    request: Request,
+    activity_uuid: str,
+    thumbnail_file: UploadFile,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session=Depends(get_db_session),
+) -> VideoThumbnailResponse:
+    return await upload_video_thumbnail(
+        request, activity_uuid, current_user, db_session, thumbnail_file
+    )
+
+
+@router.delete(
+    "/video/{activity_uuid}/thumbnail",
+    response_model=VideoThumbnailRemovedResponse,
+    summary="Remove a private poster image from a hosted video activity",
+)
+async def api_remove_video_thumbnail(
+    request: Request,
+    activity_uuid: str,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session=Depends(get_db_session),
+) -> VideoThumbnailRemovedResponse:
+    return await remove_video_thumbnail(request, activity_uuid, current_user, db_session)
 
 
 @router.post(

@@ -98,6 +98,7 @@ export interface ThumbnailArgs {
 export interface RenderedVideoMeta {
   extra_metadata?: {
     studytomy_rendered_media?: { poster_filename?: unknown } | null
+    studytomy_video_thumbnail?: { filename?: unknown } | null
   } | null
 }
 
@@ -105,10 +106,21 @@ export function resolveRenderedVideoPoster(
   activity: RenderedVideoMeta,
   ids: ThumbnailArgs
 ): string | undefined {
-  const poster = activity.extra_metadata?.studytomy_rendered_media?.poster_filename
-  if (poster !== 'equivalent-fractions-thumb.png') return undefined
   if (!ids.orgUuid || !ids.courseUuid || !ids.activityUuid) return undefined
-  return getActivityMediaDirectory(ids.orgUuid, ids.courseUuid, ids.activityUuid, poster, 'video')
+  const uploadedPoster = activity.extra_metadata?.studytomy_video_thumbnail?.filename
+  if (
+    typeof uploadedPoster === 'string'
+    && /^thumbnail-[0-9a-f]{32}\.(?:jpg|png)$/.test(uploadedPoster)
+  ) {
+    return getActivityMediaDirectory(
+      ids.orgUuid, ids.courseUuid, ids.activityUuid, uploadedPoster, 'video'
+    )
+  }
+  const renderedPoster = activity.extra_metadata?.studytomy_rendered_media?.poster_filename
+  if (renderedPoster !== 'equivalent-fractions-thumb.png') return undefined
+  return getActivityMediaDirectory(
+    ids.orgUuid, ids.courseUuid, ids.activityUuid, renderedPoster, 'video'
+  )
 }
 
 /**

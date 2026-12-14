@@ -35110,6 +35110,98 @@
         }
       }
     },
+    "/api/v1/activities/video/{activity_uuid}/thumbnail": {
+      "post": {
+        "tags": [
+          "activities"
+        ],
+        "summary": "Upload a private poster image for a hosted video activity",
+        "operationId": "api_upload_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_post",
+        "parameters": [
+          {
+            "name": "activity_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Activity Uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_api_upload_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoThumbnailResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "activities"
+        ],
+        "summary": "Remove a private poster image from a hosted video activity",
+        "operationId": "api_remove_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_delete",
+        "parameters": [
+          {
+            "name": "activity_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Activity Uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoThumbnailRemovedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/activities/video/{activity_uuid}/captions": {
       "post": {
         "tags": [
@@ -53260,6 +53352,20 @@
           "language"
         ],
         "title": "Body_api_upload_video_captions_api_v1_activities_video__activity_uuid__captions_upload_post"
+      },
+      "Body_api_upload_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_post": {
+        "properties": {
+          "thumbnail_file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Thumbnail File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "thumbnail_file"
+        ],
+        "title": "Body_api_upload_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_post"
       },
       "Body_attach_case_evidence_api_v1_studytomy_orgs__org_uuid__safeguarding_cases__case_uuid__evidence_post": {
         "properties": {
@@ -82553,6 +82659,32 @@
           "org_uuid"
         ],
         "title": "VerifyEmailRequest"
+      },
+      "VideoThumbnailRemovedResponse": {
+        "properties": {
+          "removed": {
+            "type": "boolean",
+            "title": "Removed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "removed"
+        ],
+        "title": "VideoThumbnailRemovedResponse"
+      },
+      "VideoThumbnailResponse": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          }
+        },
+        "type": "object",
+        "required": [
+          "filename"
+        ],
+        "title": "VideoThumbnailResponse"
       },
       "WebhookDeliveryLogRead": {
         "properties": {

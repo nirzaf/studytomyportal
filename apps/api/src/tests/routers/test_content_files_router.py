@@ -247,6 +247,21 @@ class TestContentFilesRouter:
             db,
         )
 
+        private_poster_is_public = await content_files._check_content_access(
+            f"orgs/{org.org_uuid}/courses/{private_course.course_uuid}/activities/act_private/video/thumbnail-{'a' * 32}.jpg",
+            admin_user,
+            db,
+        )
+        assert private_poster_is_public is False
+
+        with pytest.raises(HTTPException) as anonymous_poster:
+            await content_files._check_content_access(
+                f"orgs/{org.org_uuid}/courses/{private_course.course_uuid}/activities/act_private/video/thumbnail-{'a' * 32}.jpg",
+                AnonymousUser(),
+                db,
+            )
+        assert anonymous_poster.value.status_code == 401
+
         await content_files._check_content_access(
             f"orgs/{org.org_uuid}/courses/{private_course.course_uuid}/thumb.png",
             AnonymousUser(),

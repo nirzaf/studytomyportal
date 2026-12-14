@@ -240,6 +240,55 @@ async def test_update_video_replaces_file(mock_request, db, org, course, admin_u
     assert rag_dispatch.call_args.args[2] is True
 
 
+async def test_replacing_video_clears_its_thumbnail_after_the_commit(
+    mock_request, db, org, course, admin_user, rag_dispatch
+):
+    activity = await _add_video(db, org, course, "vid_poster_replace")
+    org_uuid, course_uuid = org.org_uuid, course.course_uuid
+    activity.extra_metadata = {
+        "studytomy_video_thumbnail": {"filename": f"thumbnail-{'a' * 32}.jpg"},
+        "chapters": {"status": "ready", "items": []},
+    }
+    db.add(activity)
+    await db.commit()
+    storage_events = []
+    original_commit = db.commit
+
+    async def record_commit():
+        await original_commit()
+        storage_events.append(("commit", ()))
+
+    async def record_storage(function, *args):
+        storage_events.append(("delete_storage_file", args))
+
+    with patch.object(db, "commit", new=record_commit), patch(
+        f"{MOD}.check_resource_access", new=AsyncMock()
+    ), patch(
+        f"{MOD}.upload_video", new=AsyncMock(return_value="video_replacement.mp4")
+    ), patch(f"{MOD}.asyncio.to_thread", new=record_storage), patch(
+        "src.services.courses.transfer.storage_utils.delete_storage_file"
+    ):
+        result = await update_video_activity(
+            mock_request, "vid_poster_replace", admin_user, db,
+            video_file=_video_file(filename="replacement.mp4"),
+        )
+
+    stored = await _reload(db, "vid_poster_replace")
+    assert result.content["filename"] == "video_replacement.mp4"
+    assert "studytomy_video_thumbnail" not in (stored.extra_metadata or {})
+    assert stored.extra_metadata["chapters"] == {"status": "ready", "items": []}
+    assert storage_events == [
+        ("commit", ()),
+        (
+            "delete_storage_file",
+            (
+                f"content/orgs/{org_uuid}/courses/{course_uuid}"
+                f"/activities/vid_poster_replace/video/thumbnail-{'a' * 32}.jpg",
+            ),
+        ),
+    ]
+
+
 async def test_update_video_file_on_empty_content(mock_request, db, org, course, admin_user, rag_dispatch):
     await _add_video(db, org, course, "vid_empty", content={})
     with patch(f"{MOD}.check_resource_access", new=AsyncMock()), patch(
