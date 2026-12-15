@@ -18,6 +18,7 @@ Read only the documents needed for the task. Source, mounted routes and tests ar
 | Interactive lesson UI | [Generative UI implementation](GENUI-IMPLEMENTATION.md) | AI learning surface contracts and lesson components |
 | Grounded authoring or retrieval | [MCP draft authoring](MCP-DRAFT-AUTHORING.md), [grounded retrieval evaluation](GROUNDED-RETRIEVAL-EVALUATION.md) | `services/studytomy/grounding.py`, RAG authorization tests |
 | PDF syllabus sources, knowledge packages or Explore Topics | [Syllabus Knowledge Library](SYLLABUS-KNOWLEDGE-LIBRARY.md) | `scripts/studytomy_syllabus_packages.py`, private source and Explore routes, source review and consent gates |
+| Staff PDF parser comparison | [LlamaParse pilot](LLAMAPARSE-PILOT.md) | [Offline RAG benchmark](RAG-BENCHMARK.md) and source rights review |
 | Virtual laboratory work | [Momentum pilot specification](VIRTUAL-LAB-MOMENTUM-PILOT-SPEC.md), [repository research and adoption reference](VIRTUAL-LAB-REPOSITORY-RESEARCH.md) | `apps/labs/momentum-pilot`, `services/studytomy/virtual_labs.py`, managed lab specs |
 | Support, safeguarding or privacy casework | [Support configuration](SUPPORT-CONFIGURATION.md), [safeguarding configuration](SAFEGUARDING-CONFIGURATION.md) | `services/studytomy/support.py`, `cases.py`, `safeguarding_retention.py` and their policy keys |
 | Access-path or entitlement work | [Managed-course access inventory](../../Studytomy-ACCESS-PATH-INVENTORY.md) | `services/studytomy/access_policy.py`, `entitlements.py`, route-level tests |
