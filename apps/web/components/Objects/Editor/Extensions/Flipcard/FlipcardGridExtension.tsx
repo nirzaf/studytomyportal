@@ -8,6 +8,9 @@ import { isCompactFlipcardGrid } from './compactGrid'
 import { FlashcardStudy } from './FlashcardStudy'
 import { toStudyCards } from './flashcardStudyModel'
 
+import { canPractice } from './practiceRoundModel'
+import { PracticeRound } from './PracticeRound'
+
 const COLUMN_OPTIONS: { value: number; Icon: any; labelKey: string }[] = [
   { value: 2, Icon: Columns2, labelKey: 'activities.grid_columns_2' },
   { value: 3, Icon: Columns3, labelKey: 'activities.grid_columns_3' },
@@ -24,7 +27,9 @@ const FlipcardGridExtension: React.FC = (props: any) => {
     props.node.forEach((card: any) => cards.push(card.attrs || {}))
     return toStudyCards(cards)
   }, [props.node])
-  const [learnerView, setLearnerView] = React.useState<'grid' | 'study'>('grid')
+  const [learnerView, setLearnerView] = React.useState<'grid' | 'study' | 'Match' | 'Memory' | 'Speed'>('grid')
+  const practice = !isEditable && canPractice(studyCards)
+  const mode = practice && learnerView !== 'grid' && learnerView !== 'study' ? learnerView : null
   const studying = !isEditable && studyCards.length >= 2 && learnerView === 'study'
 
   const setColumns = (value: number) => {
@@ -80,12 +85,12 @@ const FlipcardGridExtension: React.FC = (props: any) => {
           Tiptap injects its own content holder inside this element, so the grid
           has to be declared in CSS where that holder can be dissolved. */}
       {!isEditable && studyCards.length >= 2 && (
-        <div className="mb-3 flex justify-end" contentEditable={false} role="group" aria-label={t('activities.experiences.flashcards.view', 'Flashcard view')}>
+        <div className="mb-3 flex flex-wrap justify-end gap-y-2" contentEditable={false} role="group" aria-label={t('activities.experiences.flashcards.view', 'Flashcard view')}>
           <button
             type="button"
-            aria-pressed={learnerView === 'grid'}
+            aria-pressed={!studying && !mode}
             onClick={() => setLearnerView('grid')}
-            className={cn('min-h-11 rounded-s-md border border-border px-3 text-sm font-medium focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus', learnerView === 'grid' ? 'bg-primary text-primary-foreground' : 'bg-background text-foreground hover:bg-muted')}
+            className={cn('min-h-11 rounded-s-md border border-border px-3 text-sm font-medium focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus', !studying && !mode ? 'bg-primary text-primary-foreground' : 'bg-background text-foreground hover:bg-muted')}
           >
             {t('activities.experiences.flashcards.grid', 'Cards')}
           </button>
@@ -97,10 +102,20 @@ const FlipcardGridExtension: React.FC = (props: any) => {
           >
             {t('activities.experiences.flashcards.study', 'Study')}
           </button>
+          {practice && (['Match', 'Memory', 'Speed'] as const).map(view => (
+            <button type="button" key={view} aria-pressed={mode === view} onClick={() => setLearnerView(view)}
+              className={cn('min-h-11 rounded-md border border-border px-3 text-sm font-medium focus-visible:ring-2 focus-visible:ring-focus',
+                mode === view ? 'bg-primary text-primary-foreground' : 'bg-background text-foreground hover:bg-muted')}>
+              {view}
+            </button>
+          ))}
         </div>
       )}
 
-      <div hidden={studying}>
+      {mode && <div contentEditable={false}>
+        <PracticeRound key={mode + JSON.stringify(studyCards)} cards={studyCards} mode={mode} />
+      </div>}
+      <div hidden={studying || !!mode}>
         <NodeViewContent className="flipcard-grid-content" />
       </div>
 
