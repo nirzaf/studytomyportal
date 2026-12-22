@@ -78,8 +78,14 @@ export async function deleteChapter(coursechapter_id: any, access_token: any) {
     `${getAPIUrl()}chapters/${coursechapter_id}`,
     RequestBodyWithAuthHeader('DELETE', null, null, access_token)
   )
-  const res = await errorHandling(result)
-  return res
+  try {
+    return await errorHandling(result)
+  } catch (error) {
+    // A second editor may have removed this chapter while this view was open.
+    if (error instanceof Error && 'status' in error && error.status === 404 &&
+        error.message === 'Chapter does not exist') return
+    throw error
+  }
 }
 
 export async function getChapterUserGroups(

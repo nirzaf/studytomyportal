@@ -123,13 +123,20 @@ export function getAudioBlockStreamUrl(
   return `${getApiUrl()}api/v1/stream/block/audio/${orgUUID}/${courseUUID}/${activityUUID}/${blockUUID}/${filename}`
 }
 
+// Keep unresolved IDs out of media URLs while organization and content are loading.
+function hasThumbnailParts(...parts: unknown[]) {
+  return parts.every((part) =>
+    typeof part === 'string' && !['', 'undefined', 'null'].includes(part.trim())
+  )
+}
+
 export function getCourseThumbnailMediaDirectory(
   orgUUID: string,
   courseUUID: string,
   fileId: string
 ) {
-  let uri = `${getMediaUrl()}content/orgs/${orgUUID}/courses/${courseUUID}/thumbnails/${fileId}`
-  return uri
+  if (!hasThumbnailParts(orgUUID, courseUUID, fileId)) return ''
+  return `${getMediaUrl()}content/orgs/${orgUUID}/courses/${courseUUID}/thumbnails/${fileId}`
 }
 
 /**
@@ -145,8 +152,8 @@ export function getFolderThumbnailMediaDirectory(
   folderUUID: string,
   fileId: string
 ) {
-  let uri = `${getMediaUrl()}content/orgs/${orgUUID}/folders/${folderUUID}/thumbnails/${fileId}`
-  return uri
+  if (!hasThumbnailParts(orgUUID, folderUUID, fileId)) return ''
+  return `${getMediaUrl()}content/orgs/${orgUUID}/folders/${folderUUID}/thumbnails/${fileId}`
 }
 
 export function getPathThumbnailMediaDirectory(
@@ -154,6 +161,7 @@ export function getPathThumbnailMediaDirectory(
   pathUUID: string,
   fileId: string
 ) {
+  if (!hasThumbnailParts(orgUUID, pathUUID, fileId)) return ''
   return `${getMediaUrl()}content/orgs/${orgUUID}/paths/${pathUUID}/thumbnails/${fileId}`
 }
 
