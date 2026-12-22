@@ -291,7 +291,13 @@ async def generate_activity_captions(activity_uuid: str) -> bool:
                     return False
                 audio_dir = os.path.join(td, "audio")
                 os.makedirs(audio_dir, exist_ok=True)
-                chunks = await cap.extract_audio_chunks(local_src, audio_dir)
+                try:
+                    chunks = await cap.extract_audio_chunks(local_src, audio_dir)
+                except cap.NoAudioTrack:
+                    # A video-only upload has nothing to caption. No credits were reserved.
+                    logger.info("Captions: no audio track for %s", activity_uuid)
+                    await patch_current(status="failed", error="no_audio")
+                    return False
                 if not chunks:
                     await patch_current(status="failed", error="audio_extract_failed")
                     return False

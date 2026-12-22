@@ -324,6 +324,20 @@ class TestRun:
         assert await pipeline.run(ContentRef.activity(404)) == 0
         embed.assert_not_awaited()
 
+    async def test_deleted_during_embedding_is_a_no_op(self, session, embed, org, course, chapter):
+        activity = await _page_activity(session, org, course, chapter, 19, "Draft to be deleted")
+        activity_id = activity.id
+
+        async def provider(texts):
+            await session.delete(activity)
+            await session.commit()
+            return await _fake_embeddings(texts)
+
+        embed.side_effect = provider
+        assert await pipeline.run(ContentRef.activity(activity_id)) == 0
+        embed.assert_awaited_once()
+        assert await _rows(session, activity_id=activity_id) == []
+
     async def test_run_course_indexes_everything(self, session, embed, org, course, chapter):
         await _page_activity(session, org, course, chapter, 17, "One")
         await _page_activity(session, org, course, chapter, 18, "Two")

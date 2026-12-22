@@ -4,6 +4,7 @@ Read only the documents needed for the task. Source, mounted routes and tests ar
 
 | Task | Start with | Then inspect |
 |---|---|---|
+| Recent user-visible changes | [Release notes](RELEASE-NOTES.md) | [Verification and rollback](LEARNHOUSE-2.0.1-SELECTIVE.md#verification-and-rollback) for the latest candidate |
 | Any code change | Root `AGENTS.md` and applicable scoped instructions | Current HEAD, worktree/index, actual callers and tests |
 | Architecture or ownership | [Agent architecture guide](AGENT-ARCHITECTURE-GUIDE.md) | Referenced models, services and contracts |
 | Client or stakeholder walkthrough | [Client process overview](architecture/client-process-overview.html) | [Implementation status](IMPLEMENTATION-STATUS.md) and [Sri Lankan decision baseline](SRI-LANKA-DECISION-BASELINE.md) |
@@ -24,7 +25,7 @@ Read only the documents needed for the task. Source, mounted routes and tests ar
 | Access-path or entitlement work | [Managed-course access inventory](../../Studytomy-ACCESS-PATH-INVENTORY.md) | `services/studytomy/access_policy.py`, `entitlements.py`, route-level tests |
 | Migration, rollback or database version | [Migration and rollback notes](MIGRATION-AND-ROLLBACK.md), [PostgreSQL 19 upgrade note](POSTGRESQL-19-UPGRADE.md) | Actual Alembic graph and schema/bootstrap code; no implied production authorization |
 | Operations or incident response | [Operations record](OPERATIONS.md) | Configured schedulers, workers, retention jobs and their enablement flags |
-| Upstream security or feature review | [LearnHouse monitoring runbook](UPSTREAM-MONITORING.md) | Stable upstream source at the named commit and this fork's equivalent path. The [PR #1192 review](UPSTREAM-PR-1192-SECURITY-REVIEW.md) is a dated example. |
+| Upstream security or feature review | [LearnHouse monitoring runbook](UPSTREAM-MONITORING.md) | Stable upstream source at the named commit and this fork's equivalent path. See the [2.0.1 selective integration](LEARNHOUSE-2.0.1-SELECTIVE.md) for the latest scoped work and [PR #1192](UPSTREAM-PR-1192-SECURITY-REVIEW.md) for an earlier security review. |
 | Learner login design | [Credential ADR](ADR-LEARNER-CREDENTIALS.md) | Existing identity/auth contracts and explicit decisions |
 | UI/UX implementation progress | [UI/UX implementation log](UI-UX-IMPLEMENTATION.md) | `DESIGN.md`, current route evidence and component tests |
 | SDK or embedded renderer | `packages/sdk/README.md`, `packages/react/README.md`, `packages/vue/README.md` | Local manifests/generated contracts; published upstream packages are not unpublished fork code. Build each package before running its tests |

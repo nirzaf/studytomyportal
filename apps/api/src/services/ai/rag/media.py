@@ -45,6 +45,7 @@ class TranscriptStatus:
     FAILED = "failed"
     DISABLED = "disabled"
     NO_CREDITS = "skipped_no_credits"
+    NO_AUDIO = "no_audio"
 
 
 @dataclass(frozen=True)
@@ -158,7 +159,12 @@ async def transcribe(media: Media) -> bool:
                 return False
             audio_dir = os.path.join(td, "audio")
             os.makedirs(audio_dir)
-            chunks = await cap.extract_audio_chunks(local, audio_dir)
+            try:
+                chunks = await cap.extract_audio_chunks(local, audio_dir)
+            except cap.NoAudioTrack:
+                # Final for this upload only. A replacement file can be transcribed.
+                await _set_status(media, TranscriptStatus.NO_AUDIO)
+                return False
             if not chunks:
                 await _set_status(media, TranscriptStatus.FAILED, error="no_audio")
                 return False

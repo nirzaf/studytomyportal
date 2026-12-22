@@ -1,6 +1,6 @@
 # Studytomy
 
-Documentation navigation: [task-oriented index](docs/studytomy/README.md). Read the relevant source and scoped guidance rather than every historical document.
+Documentation navigation: [task-oriented index](docs/studytomy/README.md) · [Release notes](docs/studytomy/RELEASE-NOTES.md). Read the relevant source and scoped guidance rather than every historical document.
 
 **AI-assisted learning, trusted tutoring, and measurable progress.**
 

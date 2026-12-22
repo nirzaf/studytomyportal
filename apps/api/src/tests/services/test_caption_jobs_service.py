@@ -337,6 +337,26 @@ async def test_generate_captions_audio_failure(monkeypatch, db, org, course, cha
     assert await cj.generate_activity_captions("capB") is False
 
 
+async def test_generate_captions_classifies_no_audio_before_charging(monkeypatch, db, org, course):
+    _bind_session(monkeypatch, db)
+    _mock_engine(monkeypatch)
+    from unittest.mock import AsyncMock
+    import src.security.features_utils.usage as usage
+
+    reserve = AsyncMock()
+    monkeypatch.setattr(usage, "reserve_ai_credit", reserve)
+    monkeypatch.setattr(cj.cap, "extract_audio_chunks", AsyncMock(side_effect=cj.cap.NoAudioTrack()))
+    video = await _add_caption_activity(
+        db, org, course, "capNoAudio",
+        captions={"enabled": True, "source_language": "auto",
+                  "languages": [{"code": "fr", "label": "French", "status": "queued"}]},
+    )
+    assert await cj.generate_activity_captions("capNoAudio") is False
+    await db.refresh(video)
+    assert video.extra_metadata["captions"]["error"] == "no_audio"
+    reserve.assert_not_awaited()
+
+
 # --- reuse of the AI search transcript ---------------------------------------
 
 async def test_generate_captions_reuses_existing_transcript(monkeypatch, db, org, course, chapter, activity):

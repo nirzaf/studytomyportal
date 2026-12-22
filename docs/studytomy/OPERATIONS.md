@@ -1,5 +1,11 @@
 # Studytomy operations
 
+## Hosted video caption and transcode reliability
+
+A video-only source is recorded without generating captions or an AI transcript. Check whether the uploaded file actually contains an audio track before investigating the AI provider. An extraction error or an uncertain provider response is distinct and retains existing failure handling. Do not modify the caption record directly or broaden media access as a repair.
+
+For a timed-out live conversion, check the existing video job and source first. The automatic HLS reconciliation and the scheduled HLS backfill no longer requeue timed-out jobs. An authorized operator can still use the existing `transcode-backfill` CLI in a scoped test environment; it queues existing hosted videos that are not ready, may include multiple videos, and is not a read-only command. Do not invoke it as a production retry without separate approval. See the [release notes](RELEASE-NOTES.md) and [rollback guidance](MIGRATION-AND-ROLLBACK.md#22-december-2026-reliability-update).
+
 ## Report delivery recovery
 
 The report scheduler is off by default. Enable `LEARNHOUSE_STUDYTOMY_REPORT_DELIVERY_ENABLED=true` only in the isolated test API for a synthetic rehearsal. Live operation requires named owners, approved disclosure policies, and service targets under TASK-069. No availability, response, or recovery target has been approved in this record.

@@ -12,6 +12,8 @@ The [Repository security checks workflow](.github/workflows/repository-security.
 
 The `main` ruleset requires **Secret history and source scan** and **Dependency vulnerability scan** from GitHub Actions. The secret check fails on any source finding, any unresolved history finding, or any scan error. Maintainers review genuine findings through the private incident process.
 
+The [current release notes](docs/studytomy/RELEASE-NOTES.md) record the latest confirmed dependency fixes and outstanding public advisory gates.
+
 On 23 November 2026, the repository owner confirmed rotation of one exposed historical signing key. The history scan still detects that occurrence and records a warning. The check matches only its exact fingerprint, without recording the credential value in the disposition. The legacy commits remain in history.
 
 ## Scope and support

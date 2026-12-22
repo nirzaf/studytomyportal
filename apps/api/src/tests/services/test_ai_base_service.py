@@ -13,6 +13,7 @@ by the requesting user. Documented behavior (read from the source):
 - Redis raises -> returns False (fail-closed on unexpected errors).
 """
 import json
+from unittest.mock import AsyncMock
 
 from src.services.ai import base
 
@@ -79,3 +80,14 @@ def test_returns_false_when_redis_raises(monkeypatch):
 
     monkeypatch.setattr(base, "_get_redis", lambda: _Boom())
     assert base.chat_session_belongs_to_user("abc-uuid", 7) is False
+
+
+async def test_follow_up_questions_have_model_headroom_and_stay_bounded(monkeypatch):
+    generate = AsyncMock(return_value="1. Why?\n2. How?\n3. What next?\n4. More?")
+    monkeypatch.setattr(base, "generate", generate)
+    monkeypatch.setattr(base, "model_for_tier", lambda _: "test-model")
+
+    suggestions = await base.generate_follow_up_suggestions("An explanation", "", "ignored", "My question")
+
+    assert suggestions == ["Why?", "How?", "What next?"]
+    assert generate.await_args.kwargs["max_tokens"] == 512
