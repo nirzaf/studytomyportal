@@ -16,6 +16,8 @@
 
 ---
 
+For the maintained Studytomy Portal rather than the documentation app itself, see the [Studytomy documentation index](studytomy/README.md) and [release notes](studytomy/RELEASE-NOTES.md).
+
 ## Local Development
 
 This site lives under `docs/` in the Studytomy monorepo. Run commands from that directory. For the LMS runtime rather than this documentation site, follow the [root README](../README.md) and [local-only guidance](../LOCAL-ONLY.md).

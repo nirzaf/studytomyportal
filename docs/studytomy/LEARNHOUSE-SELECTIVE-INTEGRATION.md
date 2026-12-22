@@ -1,5 +1,7 @@
 # LearnHouse selective integration
 
+For the later 22 December 2026 update, see the [LearnHouse 2.0.1 selective record](LEARNHOUSE-2.0.1-SELECTIVE.md) and [release notes](RELEASE-NOTES.md). The dated measurements and decisions below remain historical.
+
 ## Review checkpoint
 
 Reviewed on 3 December 2026. The local integration worktree starts at Studytomy `origin/main` commit `ac748ef2522941679af73269250fff710a6dd703`. The recorded adoption point is `144c843b4a7910a3340b73e17f0f576afec4cb87`. The latest stable release was 1.4.5. LearnHouse stable was `6e5f3d20e6c058db3356110fcc6cbdd8fcb07a1d` and development was `6153e4dd748678f9a3670beac8b350d277fc14a1`. All listed PR merge commits are ancestors of that development revision. None are ancestors of the reviewed stable branch. The integration branch starts from Studytomy source. The existing dirty main worktree is separate.

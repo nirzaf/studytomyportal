@@ -1,5 +1,9 @@
 # AUD-18 local verification record
 
+## Selective LearnHouse 2.0.1 reliability checks (22 December 2026)
+
+The [exact verification record](LEARNHOUSE-2.0.1-SELECTIVE.md#verification-and-rollback) covers the web build and tests, the focused API tests, the isolated browser fixture, FFmpeg, and why the 34 wider API failures were also present on the unchanged baseline. These checks did not repeat prior signed-in PostgreSQL or production rehearsals.
+
 ## Synthetic managed Virtual Lab Chromium journey (21 November 2026)
 
 The live Playwright case `17-managed-virtual-lab-live.spec.ts` passed once against a fresh synthetic scenario on PostgreSQL `19.0`, pgvector `0.8.7`, Alembic head `b7c2e9a4d1f0`. It used the named-volume loopback service documented in [the PG19 completion record](POSTGRESQL-19-UPGRADE.md), the real FastAPI and Next.js apps, and the static lab build. The synthetic scenario was prepared through ordinary API routes with a separate author/reviewer, course-scoped authority, synthetic policy decisions, review evidence, release, learner consent and first-use access grant.

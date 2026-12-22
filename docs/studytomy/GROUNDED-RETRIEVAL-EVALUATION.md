@@ -1,5 +1,9 @@
 # Grounded-materials retrieval evaluation
 
+## Native follow-ups and indexing reliability
+
+The existing suggested-question path gives the model up to 512 output tokens and still returns no more than three questions. This does not add scope to either the model prompt or governed retrieval. The focused deletion regression verifies that if an activity is removed during embedding generation, the current source verification prevents stale vectors from being written. A source with no audio track has no automatic transcript; the normal learner and content access checks remain in place. Neither this regression nor the FFmpeg smoke measures provider-backed retrieval accuracy. See [LearnHouse integration evidence](LEARNHOUSE-2.0.1-SELECTIVE.md).
+
 ## Draft source intake
 
 For synthetic local testing, set `LEARNHOUSE_STUDYTOMY_GROUNDED_DRAFTS_ENABLED=true` and send a multipart `file` to `POST /api/v1/studytomy/orgs/{org_uuid}/courses/{course_uuid}/lessons/{lesson_uuid}/draft-sources`. It requires an authenticated organization member, native course update permission, and an unpublished lesson in that exact private managed course. The current limit is 4 MiB, 200 PDF pages, and 100,000 extracted characters. Image-only scans need OCR before upload. The receipt lists pages with extracted text and, for newly ingested files, pages without readable text. Both lists preserve the original page numbers. Unreadable pages supply no draft context, and a file with no readable pages is rejected. Earlier immutable source revisions retain only the page metadata captured at intake.

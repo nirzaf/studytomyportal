@@ -2,6 +2,8 @@
 
 ## Current source summary
 
+The 22 December reliability slice updates thumbnail loading, native course-editor stale deletion, AI follow-up completion, and media jobs. The application behavior is verified with focused synthetic tests; there is no claim of provider-backed or production acceptance. No curriculum, guardian, assessment, review, or learner-access rule was changed. See the [release notes](RELEASE-NOTES.md) and [exact upstream and test evidence](LEARNHOUSE-2.0.1-SELECTIVE.md).
+
 The local managed-PDF acceptance exercise covered teacher authoring, independent review and publication, learner draft recovery, an assisted fractions recheck, and a scoped staff timeline. The managed Momentum Lab exercise covered the reviewed release, simulation, practical submission, manual grading, learner feedback and private certificate issuance. A third journey verified dependent learner consent, a diagnostic followed by a study sequence and reassessment, concept progress, staff review, and guardian report access and revocation. The exercises used synthetic identities and disposable PostgreSQL. [Topic learning loop](TOPIC-LEARNING-LOOP.md) · [Local verification](LOCAL-VERIFICATION.md)
 
 This summary reflects the local checkout. Dated checkpoints below retain their original baselines, test results, and approval status.
