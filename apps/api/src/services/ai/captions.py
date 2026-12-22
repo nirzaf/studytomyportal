@@ -75,11 +75,17 @@ async def probe_duration(src_path: str) -> float:
         return 0.0
 
 
+class NoAudioTrack(ValueError):
+    # ffmpeg confirmed the video was readable but had no audio stream.
+    pass
+
+
 async def extract_audio_chunks(src_path: str, out_dir: str) -> list[str]:
     """Extract mono 16 kHz MP3 audio and split it into CHUNK_SECONDS segments.
 
     Returns the ordered list of chunk file paths (chunk N covers
-    [N*CHUNK_SECONDS, (N+1)*CHUNK_SECONDS)). Empty list on failure.
+    [N*CHUNK_SECONDS, (N+1)*CHUNK_SECONDS)). Empty list on failure; raises
+    NoAudioTrack when ffmpeg confirms the source has no audio stream.
     """
     pattern = os.path.join(out_dir, "chunk_%04d.mp3")
     rc, _, stderr = await asyncio.to_thread(
@@ -90,7 +96,10 @@ async def extract_audio_chunks(src_path: str, out_dir: str) -> list[str]:
         AUDIO_EXTRACT_TIMEOUT_S,
     )
     if rc != 0:
-        logger.error("Caption audio extraction failed (rc=%s): %s", rc, (stderr or b"").decode()[:400])
+        detail = (stderr or b"").decode(errors="replace")
+        if "does not contain any stream" in detail:
+            raise NoAudioTrack("no audio track")
+        logger.error("Caption audio extraction failed (rc=%s): %s", rc, detail[:400])
         return []
     chunks = sorted(
         os.path.join(out_dir, f) for f in os.listdir(out_dir)

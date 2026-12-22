@@ -52,6 +52,12 @@ REDIS_QUEUE_KEY = "learnhouse:hls:queue"
 TERMINAL_STATUSES = frozenset({"ready", "unsupported"})
 
 
+def is_settled(hls: dict) -> bool:
+    """Do not automatically repeat a transcode that exhausted its time budget."""
+    status = hls.get("status")
+    return status in TERMINAL_STATUSES or (status == "failed" and hls.get("error") == "timeout")
+
+
 @contextlib.contextmanager
 def scratch_dir():
     """A temp directory whose cleanup can never fail the job.
@@ -612,7 +618,7 @@ async def reconcile_unfinished(max_retries: Optional[int] = None) -> dict:
     the clean auto-retry system that replaces manual re-triggering.
 
     Per video it:
-      * skips ones that are `ready`, already queued, or actively transcoding
+      * skips settled jobs (including timeouts), queued jobs, and actively transcoding jobs
         (a live heartbeated processing lease exists);
       * otherwise (re)queues it, whether interrupted `processing`, `failed`, a lost
         `queued`, or never-started (no hls), bumping a Redis retry counter;
@@ -645,7 +651,7 @@ async def reconcile_unfinished(max_retries: Optional[int] = None) -> dict:
             if not (a.content or {}).get("filename"):
                 continue
             hls = (a.extra_metadata or {}).get("hls") or {}
-            if hls.get("status") in TERMINAL_STATUSES:
+            if is_settled(hls):
                 continue
             uuid = a.activity_uuid
             if uuid in pending:
@@ -691,7 +697,7 @@ async def reconcile_unfinished(max_retries: Optional[int] = None) -> dict:
             if not content.get("file_id"):
                 continue
             hls = content.get("hls") or {}
-            if hls.get("status") in TERMINAL_STATUSES:
+            if is_settled(hls):
                 continue
             activity_uuid = content.get("activity_uuid")
             if not activity_uuid:
@@ -791,7 +797,7 @@ async def stop_consumer() -> None:
 
 
 async def _pending_targets(limit: int = 0) -> list[str]:
-    """UUIDs of hosted-video activities that aren't `ready` and have a file."""
+    """UUIDs eligible for an explicit CLI backfill, including timed-out videos."""
     async with _async_session_factory() as db:
         activities = (
             await db.execute(

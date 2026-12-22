@@ -20,7 +20,7 @@ class _FactoryCtx:
         return False
 
 
-async def _add_video(db, org, course, uuid, *, hls_status=None, filename="v.mp4"):
+async def _add_video(db, org, course, uuid, *, hls_status=None, hls_error=None, filename="v.mp4"):
     a = Activity(
         name="V",
         activity_type=ActivityTypeEnum.TYPE_VIDEO,
@@ -30,7 +30,7 @@ async def _add_video(db, org, course, uuid, *, hls_status=None, filename="v.mp4"
         org_id=org.id,
         course_id=course.id,
         activity_uuid=uuid,
-        extra_metadata={"hls": {"status": hls_status}} if hls_status else None,
+        extra_metadata={"hls": {"status": hls_status, "error": hls_error}} if hls_status else None,
         creation_date=str(datetime.now()),
         update_date=str(datetime.now()),
     )
@@ -49,6 +49,7 @@ async def test_hls_job_queues_only_unstarted_videos_up_to_the_cap(monkeypatch, d
     monkeypatch.setattr(hls_jobs, "enqueue", lambda uuid: queued.append(uuid))
     await _add_video(db, org, course, "new1")
     await _add_video(db, org, course, "failed1", hls_status="failed")
+    await _add_video(db, org, course, "timedout1", hls_status="failed", hls_error="timeout")
     await _add_video(db, org, course, "ready1", hls_status="ready")
     await _add_video(db, org, course, "busy1", hls_status="processing")
     await _add_video(db, org, course, "queued1", hls_status="queued")

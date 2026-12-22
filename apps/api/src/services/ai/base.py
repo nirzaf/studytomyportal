@@ -230,7 +230,8 @@ Questions:"""
         text = await generate(
             model_name=model_for_tier("fast"),
             user_prompt=prompt,
-            max_tokens=150,
+            # Give the provider room to complete all three short questions.
+            max_tokens=512,
             temperature=0.7,
         )
 

@@ -77,6 +77,17 @@ def test_estimate_credits():
 
 # --- transcription / translation (mocked model) ----------------------------
 
+async def test_extract_audio_distinguishes_no_track_from_decode_error(monkeypatch, tmp_path):
+    import pytest
+
+    monkeypatch.setattr(cap, "_run", lambda *args: (234, b"", b"Output file does not contain any stream"))
+    with pytest.raises(cap.NoAudioTrack):
+        await cap.extract_audio_chunks("silent.mp4", str(tmp_path))
+
+    monkeypatch.setattr(cap, "_run", lambda *args: (1, b"", b"Invalid data found when processing input"))
+    assert await cap.extract_audio_chunks("damaged.mp4", str(tmp_path)) == []
+
+
 async def test_transcribe_stitches_chunks(monkeypatch, tmp_path):
     calls = {"n": 0}
 
