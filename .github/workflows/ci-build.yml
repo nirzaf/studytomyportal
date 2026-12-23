@@ -458,6 +458,7 @@ jobs:
         working-directory: apps/api
         run: |
           uv run --no-sync uvicorn app:app --host 127.0.0.1 --port 8000 > "$RUNNER_TEMP/studytomy-api.log" 2>&1 &
+          echo "$!" > "$RUNNER_TEMP/studytomy-api.pid"
           api_attempt=0
           until curl --fail --silent http://127.0.0.1:8000/api/v1/health > /dev/null; do
             api_attempt=$((api_attempt + 1))
@@ -495,6 +496,7 @@ jobs:
         working-directory: apps/web
         run: |
           bun ./node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000 > "$RUNNER_TEMP/studytomy-web.log" 2>&1 &
+          echo "$!" > "$RUNNER_TEMP/studytomy-web.pid"
           web_attempt=0
           until curl --fail --silent http://127.0.0.1:3000/login > /dev/null; do
             web_attempt=$((web_attempt + 1))
@@ -547,6 +549,30 @@ jobs:
           console.log(`Browser diagnostic text: ${(await page.locator('body').innerText()).slice(0, 2500)}`)
           await browser.close()
           JS
+
+      # setup-uv's post step runs `uv cache prune --ci` whenever the uv cache
+      # missed (any PR that changes a uv.lock or requirements file). A uvicorn
+      # still running under `uv run` holds the cache lock, so the prune fails
+      # with exit code 2 after every test has passed. Stop both servers first.
+      - name: Stop API and web servers
+        if: always()
+        shell: bash
+        run: |
+          for name in web api; do
+            pid_file="$RUNNER_TEMP/studytomy-$name.pid"
+            [ -s "$pid_file" ] || continue
+            pid=$(cat "$pid_file")
+            kill "$pid" 2>/dev/null || true
+            for _ in $(seq 1 30); do
+              kill -0 "$pid" 2>/dev/null || break
+              sleep 1
+            done
+            if kill -0 "$pid" 2>/dev/null; then
+              echo "::warning::$name server (pid $pid) did not stop after SIGTERM; sending SIGKILL."
+              kill -9 "$pid" 2>/dev/null || true
+            fi
+          done
+          pkill -f 'uvicorn app:app' 2>/dev/null || true
 
   test-container-images:
     name: Build and smoke-test ${{ matrix.image }} image
