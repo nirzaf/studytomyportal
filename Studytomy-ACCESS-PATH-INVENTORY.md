@@ -48,4 +48,21 @@ These paths are not certified by the primary reader gate and need route/service-
 4. Add route-level regression cases for mismatched parent/course/activity IDs, direct file URLs and Range/HEAD, grant revocation during cache/stream use, token submit-on-behalf, and alternate exports/tools.
 5. Verify ordinary unmanaged public/published Community courses retain their current behavior. No production activation while the applicable D-01/D-03/D-05/D-07/D-09/D-10/D-11/D-12 gates remain open.
 
+## Criterion 4 evidence map (23 December 2026)
+
+Checked at `main` `20e5f2aac`. Each row names the focused tests that exercise the path for a managed course. These are in-process API tests with synthetic rows, not a signed-in browser journey, so they support TASK-026 but do not accept it.
+
+| Criterion 4 case | Focused tests |
+|---|---|
+| Mismatched parent, course and activity IDs | `tests/services/test_activity_reader_gates.py` (activity UUID under the wrong course is 404); `tests/security/test_content_access.py::test_activity_path_with_foreign_org_segment_is_404`; `tests/security/test_content_authz_round3.py::test_managed_course_files_require_staff_and_private_cache` (forged organization segment is 404, upper-cased course UUID is refused) |
+| Direct file URLs, Range and HEAD | `test_managed_course_files_require_staff_and_private_cache` (S3 and local routers: anonymous and learner refused, private cache only); `tests/routers/test_managed_content_stream_revocation.py` (full and Range responses on both routers) |
+| Grant revocation during a stream | `tests/routers/test_managed_content_stream_revocation.py`: a failed per-chunk recheck ends the body before the next chunk is fetched or sent, and the first chunk is rechecked too; `tests/routers/test_media_stream_db_release.py` (request session released before streaming) |
+| Grant revocation and caches | Course metadata is cached only for anonymous readers of published, undripped courses (`services/courses/courses.py:get_course_meta`), and anonymous readers cannot read a managed course; `tests/services/test_courses_service.py` and `tests/services/test_courses_cache_service.py` cover the cache conditions |
+| Token submit-on-behalf | `tests/services/test_assignment_api_token_access.py::test_assignment_token_cannot_read_or_write_managed_assessment`; `tests/security/test_resource_access.py::test_managed_course_resources_deny_tokens_before_permission_bypass` |
+| Alternate exports and tools | `tests/services/test_export_service.py::test_batch_export_denies_managed_course_before_serialization`; `tests/services/ai_tools/test_course_copy.py::test_copy_rejects_managed_source_and_destination_before_writes`; `tests/services/ai_tools/test_grading.py`; `tests/security/test_rag_access_scope.py::test_managed_course_is_excluded_from_native_ai_search`; `tests/services/test_rag_query_service.py` |
+| Search and calendar projections | `tests/security/test_content_authz_round3.py::test_managed_draft_hidden_from_group_listing_and_count`; `tests/services/test_calendar_sources.py::test_sources_respect_the_feature_toggle` (managed deadlines come from the released projection) |
+| Library media referenced by a managed course | `tests/security/test_media_file_access.py` (managed references and immutable release references block native media access; unmanaged references do not) |
+
+Still open for TASK-026: collaborative boards (no managed-course binding was found for board rooms, so whether a board can carry managed content needs a decision before tests can be written), and the live grant-revocation journey against PostgreSQL and a browser.
+
 This is a static inventory, not a complete access review or runtime acceptance result. Unreviewed surfaces above remain open work.
