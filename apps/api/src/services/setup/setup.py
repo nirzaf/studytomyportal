@@ -3,6 +3,7 @@ from datetime import datetime
 import json
 from uuid import uuid4
 from fastapi import HTTPException
+from sqlalchemy import text
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from src.db.organization_config import (
@@ -527,8 +528,41 @@ async def install_default_elements(db_session: AsyncSession):
             logger.info(f"Created new global role: {desired.name} (id={desired.id})")
 
     await db_session.commit()
+    await _advance_role_id_sequence(db_session)
 
     return True
+
+
+async def _advance_role_id_sequence(db_session: AsyncSession) -> None:
+    """Move PostgreSQL's role ID sequence past the explicit global role IDs.
+
+    The global roles are written with fixed IDs 1-4. PostgreSQL does not
+    advance a serial or identity sequence for explicit IDs, so on a fresh
+    database the next ordinary ``Role`` insert would draw ID 1 and fail on
+    ``role_pkey``. ``GREATEST`` keeps the sequence from moving backwards when
+    other sessions have already drawn higher values. Other dialects allocate
+    integer keys from the table itself and need no adjustment.
+    """
+    if db_session.get_bind().dialect.name != "postgresql":
+        return
+    await db_session.execute(
+        text(
+            """
+            SELECT setval(
+                seq.name,
+                GREATEST(
+                    COALESCE((SELECT MAX(id) FROM role), 1),
+                    COALESCE(pg_sequence_last_value(seq.name), 1)
+                )
+            )
+            FROM (
+                SELECT pg_get_serial_sequence('role', 'id')::regclass AS name
+            ) AS seq
+            WHERE seq.name IS NOT NULL
+            """
+        )
+    )
+    await db_session.commit()
 
 
 # Organization creation
