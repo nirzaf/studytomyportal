@@ -12,7 +12,7 @@
 # Locations: apps/api/uv.lock and
 # apps/api/scripts/requirements-rag-benchmark.lock.txt (pillow 13.0.0).
 id = "GHSA-rr9w-vmjp-9cg9"
-ignoreUntil = 2027-01-31T00:00:00Z
+effectiveUntil = 2027-01-31T00:00:00Z
 reason = """\
 No fixed Pillow release exists yet: 13.0.0 is the newest version on PyPI and \
 the upstream fix (python-pillow/Pillow PR #10641) is merged but unreleased. \
