@@ -1,5 +1,5 @@
 'use client'
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { apiFetch } from '@services/utils/ts/requests'
 import React, { createContext, useContext, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -14,14 +14,14 @@ export function AssignmentProvider({ children, assignment_uuid }: { children: Re
 
     const { data: assignment, error: assignmentError } = useQuery({
         queryKey: queryKeys.assignments.detail(assignment_uuid),
-        queryFn: () => apiFetch(`${getAPIUrl()}assignments/${assignment_uuid}`, accessToken),
+        queryFn: () => apiFetch(portalApi.apiReadAssignment.url({ assignment_uuid }), accessToken),
         enabled: !!(assignment_uuid && accessToken),
         staleTime: 60_000,
     })
 
     const { data: assignment_tasks, error: assignmentTasksError } = useQuery({
         queryKey: queryKeys.assignments.tasks(assignment_uuid),
-        queryFn: () => apiFetch(`${getAPIUrl()}assignments/${assignment_uuid}/tasks`, accessToken),
+        queryFn: () => apiFetch(portalApi.apiReadAssignmentTasks.url({ assignment_uuid }), accessToken),
         enabled: !!(assignment_uuid && accessToken),
         staleTime: 60_000,
     })

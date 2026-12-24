@@ -1,4 +1,4 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBodyWithAuthHeader, errorHandling } from '@services/utils/ts/requests'
 
 /**
@@ -18,9 +18,9 @@ import { RequestBodyWithAuthHeader, errorHandling } from '@services/utils/ts/req
  * SECURITY: Requires authentication. The access_token is required.
  */
 export async function deleteAccount(user_id: string | number, access_token: string) {
-  const result = await fetch(
-    `${getAPIUrl()}users/user_id/${user_id}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result = await portalApi.apiDeleteUser(
+    { user_id },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   const res = await errorHandling(result)
   return res

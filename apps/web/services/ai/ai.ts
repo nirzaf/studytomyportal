@@ -1,4 +1,5 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import { RequestBodyWithAuthHeader, detailMessage } from '@services/utils/ts/requests'
 import type { CopilotSource } from '@/lib/copilot/sources'
 import {
@@ -12,12 +13,7 @@ export class LearningRequestError extends Error {
   }
 }
 
-export type ActivityLearningAvailability = {
-  available: boolean
-  surface: LearningSurface | null
-  allow_explore: boolean
-  allow_practice: boolean
-}
+export type ActivityLearningAvailability = Omit<Required<Api.LearningAvailability>, 'surface'> & { surface: LearningSurface | null }
 
 function learningRequestError(response: Response, result: unknown): LearningRequestError {
   const detail = result && typeof result === 'object' && 'detail' in result ? result.detail : null
@@ -29,8 +25,9 @@ function learningRequestError(response: Response, result: unknown): LearningRequ
 export async function getActivityLearningAvailability(
   activityUuid: string, accessToken: string, signal: AbortSignal,
 ): Promise<ActivityLearningAvailability> {
-  const response = await fetch(
-    `${getAPIUrl()}ai/activity/${encodeURIComponent(activityUuid)}/learning_surface`, {
+  const response = await portalApi.apiLearningAvailability(
+    { activity_uuid: activityUuid },
+    {
       headers: { Authorization: `Bearer ${accessToken}` },
       signal,
       cache: 'no-store',
@@ -73,7 +70,9 @@ export async function startActivityLearningSurface(
   accessToken: string,
   signal: AbortSignal,
 ) {
-  const response = await fetch(`${getAPIUrl()}ai/stream/start/learning_surface`, {
+  const response = await portalApi.apiStartLearningSurface(
+    {},
+    {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -82,7 +81,8 @@ export async function startActivityLearningSurface(
     body: JSON.stringify(request),
     signal,
     cache: 'no-store',
-  })
+  },
+  )
   if (!response.ok) {
     const error = await response.json().catch(() => null)
     throw learningRequestError(response, error)
@@ -96,8 +96,9 @@ export async function sendActivityLearningAction(
   accessToken: string,
   signal: AbortSignal,
 ) {
-  const response = await fetch(
-    `${getAPIUrl()}ai/activity/${encodeURIComponent(activityUuid)}/learning_surface/actions`, {
+  const response = await portalApi.apiApplyLearningAction(
+    { activity_uuid: activityUuid },
+    {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
       body: JSON.stringify(request),
@@ -118,8 +119,9 @@ export async function recoverActivityLearningSurface(
   accessToken: string,
   signal: AbortSignal,
 ) {
-  const response = await fetch(
-    `${getAPIUrl()}ai/activity/${encodeURIComponent(activityUuid)}/learning_surface/${encodeURIComponent(surfaceId)}`, {
+  const response = await portalApi.apiRecoverLearningSurface(
+    { activity_uuid: activityUuid, surface_id: surfaceId },
+    {
       headers: { Authorization: `Bearer ${accessToken}` },
       signal,
       cache: 'no-store',
@@ -148,9 +150,9 @@ export async function startActivityAIChatSession(
     message,
     activity_uuid,
   }
-  const result = await fetch(
-    `${getAPIUrl()}ai/start/activity_chat_session`,
-    RequestBodyWithAuthHeader('POST', data, null, access_token)
+  const result = await portalApi.apiAiStartActivityChatSession(
+    {},
+    RequestBodyWithAuthHeader('POST', data, null, access_token),
   )
   const json = await result.json()
   if (result.status === 200) {
@@ -181,9 +183,9 @@ export async function sendActivityAIChatMessage(
     message,
     activity_uuid,
   }
-  const result = await fetch(
-    `${getAPIUrl()}ai/send/activity_chat_message`,
-    RequestBodyWithAuthHeader('POST', data, null, access_token)
+  const result = await portalApi.apiAiSendActivityChatMessage(
+    {},
+    RequestBodyWithAuthHeader('POST', data, null, access_token),
   )
 
   const json = await result.json()
@@ -373,8 +375,8 @@ export async function startActivityAIChatSessionStream(
   }
 
   try {
-    const response = await fetch(
-      `${getAPIUrl()}ai/stream/start/activity_chat_session`,
+    const response = await portalApi.apiAiStartActivityChatSessionStream(
+      {},
       {
         method: 'POST',
         headers: {
@@ -383,7 +385,7 @@ export async function startActivityAIChatSessionStream(
         },
         body: JSON.stringify(data),
         signal,
-      }
+      },
     )
 
     if (signal?.aborted) return
@@ -417,8 +419,8 @@ export async function sendActivityAIChatMessageStream(
   }
 
   try {
-    const response = await fetch(
-      `${getAPIUrl()}ai/stream/send/activity_chat_message`,
+    const response = await portalApi.apiAiSendActivityChatMessageStream(
+      {},
       {
         method: 'POST',
         headers: {
@@ -427,7 +429,7 @@ export async function sendActivityAIChatMessageStream(
         },
         body: JSON.stringify(data),
         signal,
-      }
+      },
     )
 
     if (signal?.aborted) return
@@ -444,14 +446,7 @@ export async function sendActivityAIChatMessageStream(
 }
 
 // Editor AI Types and Functions
-export interface EditorModifyRequest {
-  message: string
-  activity_uuid: string
-  current_content: any // TipTap JSON
-  selected_text?: string
-  aichat_uuid?: string
-  cursor_position?: number
-}
+export type EditorModifyRequest = Omit<Api.SendEditorAiChatMessage, 'aichat_uuid'> & { aichat_uuid?: string }
 
 export interface EditorStreamCallbacks {
   onStart?: (data: { aichat_uuid: string }) => void
@@ -561,8 +556,8 @@ export async function startEditorAIChatSessionStream(
   }
 
   try {
-    const response = await fetch(
-      `${getAPIUrl()}ai/stream/editor/start`,
+    const response = await portalApi.apiEditorAiStartChatSessionStream(
+      {},
       {
         method: 'POST',
         headers: {
@@ -570,7 +565,7 @@ export async function startEditorAIChatSessionStream(
           Authorization: `Bearer ${access_token}`,
         },
         body: JSON.stringify(data),
-      }
+      },
     )
 
     if (!response.ok) {
@@ -602,8 +597,8 @@ export async function sendEditorAIChatMessageStream(
   }
 
   try {
-    const response = await fetch(
-      `${getAPIUrl()}ai/stream/editor/message`,
+    const response = await portalApi.apiEditorAiSendMessageStream(
+      {},
       {
         method: 'POST',
         headers: {
@@ -611,7 +606,7 @@ export async function sendEditorAIChatMessageStream(
           Authorization: `Bearer ${access_token}`,
         },
         body: JSON.stringify(data),
-      }
+      },
     )
 
     if (!response.ok) {

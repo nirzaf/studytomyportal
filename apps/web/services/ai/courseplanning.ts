@@ -1,4 +1,5 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 
 // Feature flag: Enable activity content generation (disabled for now)
 export const ENABLE_ACTIVITY_CONTENT_GENERATION = true
@@ -12,47 +13,19 @@ export interface Attachment {
   preview?: string
 }
 
-export interface AttachmentData {
-  type: 'image' | 'video' | 'file' | 'youtube'
-  name: string
-  url?: string
-  content_base64?: string
-  mime_type?: string
-}
+export type AttachmentData = Api.AttachmentData
 
-export interface ActivityPlan {
-  name: string
-  type: string
-  description: string
-  suggested_blocks: string[]
-}
+export type ActivityPlan = Required<Api.ActivityPlan>
 
-export interface ChapterPlan {
-  name: string
-  description: string
-  activities: ActivityPlan[]
-}
+export type ChapterPlan = Omit<Api.ChapterPlan, 'activities'> & { activities: ActivityPlan[] }
 
-export interface CoursePlan {
-  name: string
-  description: string
-  learnings: string
-  tags: string[]
-  chapters: ChapterPlan[]
-}
+export type CoursePlan = Omit<Required<Api.CoursePlan>, 'chapters'> & { chapters: ChapterPlan[] }
 
-export interface CoursePlanningMessage {
-  role: 'user' | 'model'
-  content: string
-}
+export type CoursePlanningMessage = Api.CoursePlanningMessage & { role: 'user' | 'model' }
 
-export interface CoursePlanningSession {
-  session_uuid: string
-  planning_iteration_count: number
-  max_planning_iterations: number
+export type CoursePlanningSession = Omit<Required<Api.CoursePlanningSessionResponse>, 'current_plan' | 'message_history'> & {
   current_plan: CoursePlan | null
   message_history: CoursePlanningMessage[]
-  course_id: number | null
 }
 
 export interface CreatedChapter {
@@ -68,11 +41,7 @@ export interface CreatedChapter {
   }[]
 }
 
-export interface FinalizeCoursePlanResponse {
-  course_uuid: string
-  course_id: number
-  chapters: CreatedChapter[]
-}
+export type FinalizeCoursePlanResponse = Omit<Api.FinalizeCoursePlanResponse, 'chapters'> & { chapters: CreatedChapter[] }
 
 interface StreamChunk {
   type: 'chunk' | 'done' | 'error'
@@ -155,14 +124,17 @@ export async function startCoursePlanningSession(
   }
 
   try {
-    const response = await fetch(`${getAPIUrl()}ai/courseplanning/start`, {
+    const response = await portalApi.startCoursePlanningSession(
+      {},
+      {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${accessToken}`,
       },
       body: JSON.stringify(data),
-    })
+    },
+    )
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}))
@@ -205,14 +177,17 @@ export async function iterateCoursePlanning(
   }
 
   try {
-    const response = await fetch(`${getAPIUrl()}ai/courseplanning/iterate`, {
+    const response = await portalApi.iterateCoursePlanningSession(
+      {},
+      {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${accessToken}`,
       },
       body: JSON.stringify(data),
-    })
+    },
+    )
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}))
@@ -234,7 +209,9 @@ export async function finalizeCoursePlan(
   accessToken: string
 ): Promise<{ success: boolean; data?: FinalizeCoursePlanResponse; error?: string }> {
   try {
-    const response = await fetch(`${getAPIUrl()}ai/courseplanning/finalize`, {
+    const response = await portalApi.finalizeCoursePlan(
+      {},
+      {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -244,7 +221,8 @@ export async function finalizeCoursePlan(
         session_uuid: sessionUuid,
         plan,
       }),
-    })
+    },
+    )
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}))
@@ -293,14 +271,17 @@ export async function generateActivityContent(
   }
 
   try {
-    const response = await fetch(`${getAPIUrl()}ai/courseplanning/generate-activity`, {
+    const response = await portalApi.generateActivityContent(
+      {},
+      {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${accessToken}`,
       },
       body: JSON.stringify(data),
-    })
+    },
+    )
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}))
@@ -322,7 +303,9 @@ export async function saveActivityContent(
   accessToken: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    const response = await fetch(`${getAPIUrl()}ai/courseplanning/save-activity-content`, {
+    const response = await portalApi.saveActivityContent(
+      {},
+      {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -332,7 +315,8 @@ export async function saveActivityContent(
         activity_uuid: activityUuid,
         content: content,
       }),
-    })
+    },
+    )
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}))
@@ -363,14 +347,14 @@ export async function getCoursePlanningSession(
   accessToken: string
 ): Promise<{ success: boolean; data?: CoursePlanningSession; error?: string }> {
   try {
-    const response = await fetch(
-      `${getAPIUrl()}ai/courseplanning/session/${sessionUuid}`,
+    const response = await portalApi.getSessionStateApiV1AiCourseplanningSessionSessionUuidGet(
+      { session_uuid: sessionUuid },
       {
         method: 'GET',
         headers: {
           Authorization: `Bearer ${accessToken}`,
         },
-      }
+      },
     )
 
     if (!response.ok) {

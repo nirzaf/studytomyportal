@@ -1,40 +1,16 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import i18n from '@/lib/i18n'
 
-export interface UploadedFileInfo {
-  file_id: string
-  filename: string
-  file_type: string
-  size: number
-  extension: string
-}
+export type UploadedFileInfo = Api.UploadedFileInfo
 
-export interface MigrationActivityNode {
-  name: string
-  activity_type: string
-  activity_sub_type: string
-  file_ids: string[]
-}
+export type MigrationActivityNode = Api.MigrationActivityNode
 
-export interface MigrationChapterNode {
-  name: string
-  activities: MigrationActivityNode[]
-}
+export type MigrationChapterNode = Api.MigrationChapterNode
 
-export interface MigrationTreeStructure {
-  course_name: string
-  course_description?: string
-  chapters: MigrationChapterNode[]
-}
+export type MigrationTreeStructure = Api.MigrationTreeStructure
 
-export interface MigrationCreateResult {
-  course_uuid: string
-  course_name: string
-  chapters_created: number
-  activities_created: number
-  success: boolean
-  error?: string
-}
+export type MigrationCreateResult = Api.MigrationCreateResult
 
 export type UploadProgressCallback = (
   uploaded: number,
@@ -42,11 +18,7 @@ export type UploadProgressCallback = (
   currentFile: string
 ) => void
 
-export interface MigrationUploadResponse {
-  temp_id: string
-  files: UploadedFileInfo[]
-  skipped: string[]
-}
+export type MigrationUploadResponse = Required<Api.MigrationUploadResponse>
 
 // Batch ceiling: keep each request under ~200MB to avoid gateway timeouts.
 // Large files (>100MB) are sent individually.
@@ -104,13 +76,14 @@ export async function uploadMigrationFiles(
     }
 
     const tempIdParam = tempId ? `&temp_id=${tempId}` : ''
-    const response = await fetch(
-      `${getAPIUrl()}courses/migrate/upload?org_id=${org_id}${tempIdParam}`,
+    const response = await portalApi.apiUploadMigrationFiles(
+      {},
       {
         method: 'POST',
         headers: { Authorization: `Bearer ${access_token}` },
         body: formData,
-      }
+      },
+      `?org_id=${org_id}${tempIdParam}`,
     )
 
     if (!response.ok) {
@@ -142,8 +115,8 @@ export async function suggestStructure(
   org_id: number,
   access_token: string
 ): Promise<MigrationTreeStructure> {
-  const response = await fetch(
-    `${getAPIUrl()}courses/migrate/suggest?org_id=${org_id}`,
+  const response = await portalApi.apiSuggestStructure(
+    {},
     {
       method: 'POST',
       headers: {
@@ -151,7 +124,8 @@ export async function suggestStructure(
         Authorization: `Bearer ${access_token}`,
       },
       body: JSON.stringify({ temp_id, course_name, description }),
-    }
+    },
+    `?org_id=${org_id}`,
   )
 
   if (!response.ok) {
@@ -167,8 +141,8 @@ export async function createFromMigration(
   org_id: number,
   access_token: string
 ): Promise<MigrationCreateResult> {
-  const response = await fetch(
-    `${getAPIUrl()}courses/migrate/create?org_id=${org_id}`,
+  const response = await portalApi.apiCreateFromMigration(
+    {},
     {
       method: 'POST',
       headers: {
@@ -176,7 +150,8 @@ export async function createFromMigration(
         Authorization: `Bearer ${access_token}`,
       },
       body: JSON.stringify({ temp_id, structure }),
-    }
+    },
+    `?org_id=${org_id}`,
   )
 
   if (!response.ok) {

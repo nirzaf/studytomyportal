@@ -1,4 +1,5 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React from 'react'
 import Link from 'next/link'
 import {
@@ -13,7 +14,6 @@ import { queryKeys } from '@/lib/query/keys'
 import { useTranslation } from 'react-i18next'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
-import { getAPIUrl } from '@services/config/config'
 import { OrgUsageResponse, orgUsageFetcher } from '@services/orgs/usage'
 import AdminAuthorization from '@components/Security/AdminAuthorization'
 import { usePlan } from '@components/Hooks/usePlan'
@@ -45,7 +45,7 @@ export default function DashboardHome() {
   // TanStack Query will dedupe with UsageOverview's identical call via shared queryKey
   const { data: usageData } = useQuery<OrgUsageResponse>({
     queryKey: queryKeys.org.usage(orgId),
-    queryFn: () => orgUsageFetcher(`${getAPIUrl()}orgs/${orgId}/usage`, token),
+    queryFn: () => orgUsageFetcher(portalApi.apiGetOrgUsage.url({ org_id: orgId }), token),
     enabled: !!token && !!orgId,
     staleTime: 60_000,
   })

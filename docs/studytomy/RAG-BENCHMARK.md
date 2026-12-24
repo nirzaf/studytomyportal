@@ -9,7 +9,7 @@ The benchmark CLI lives in `apps/api/scripts/studytomy_rag_benchmark.py`. It con
 | Candidate | Decision | Basis and remaining gate |
 |---|---|---|
 | Existing sealed-package/native selective-OCR path | **ADOPT FOR OFFLINE PREPARATION** | Use as the baseline. The package schema, OCR provenance and original page mapping remain unchanged. |
-| Text-only pypdf 6.21.4 | **BLOCKED** | It remains a control arm only; no same-page human-reference fidelity run has been completed. |
+| Text-only pypdf 7.3.1 | **BLOCKED** | It remains a control arm only; no same-page human-reference fidelity run has been completed. |
 | MarkItDown 0.1.10 | **BLOCKED** | Local per-page adapter is prepared, but no parser run or human-reference fidelity score exists. |
 | LiteParse 2.22.0 | **BLOCKED** | Local adapter is prepared; its beta page/block mapping has not passed the frozen source checks. |
 | Docling 2.156.0 | **BLOCKED** | Package license is MIT, but every exact local model and its license/artifact digest must be separately supplied and audited. |
@@ -18,7 +18,7 @@ The benchmark CLI lives in `apps/api/scripts/studytomy_rag_benchmark.py`. It con
 | DeepTutor v1.7.5 | **ADAPT AS ENGINEERING REFERENCE ONLY** | Resolved tag: `a3bbcc70b34bd19d603fd1c702cc40c5936105a7`. Only the content-addressed cache, durable progress journal, validation and recoverable indexing patterns informed this offline tool. No application or source code was imported. Its Apache-2.0 license does not grant rights to curriculum content. |
 | SQLite, PocketBase, FAISS, LlamaIndex, GraphRAG, LightRAG, PageIndex, external parsers | **REJECT** | They add unneeded persistence, services, runtime behavior or disclosure risk and are outside the approved architecture. |
 
-The parser dependency manifest is benchmark-only and does not modify `pyproject.toml`, `uv.lock`, or the syllabus-tool requirements. It directly pins pypdf 6.21.4, MarkItDown 0.1.10, LiteParse 2.22.0 and Docling 2.156.0. A follow-up resolved a hash-locked Linux/Python 3.14.7 worker closure with uv 0.12.13; the exact lock, installation result and incomplete license evidence are recorded below. A fresh isolated worker installed all 140 locked distributions with hash checking and passed `uv pip check`. A complete per-wheel license/SBOM review, Docling model inventory, and the pinned OSV scan remain required before any real parser worker can run. The existing repository security job was not changed or marked clean.
+The parser dependency manifest is benchmark-only and does not modify `pyproject.toml`, `uv.lock`, or the syllabus-tool requirements. It directly pins pypdf 7.3.1, MarkItDown 0.1.10, LiteParse 2.22.0 and Docling 2.156.0. A follow-up resolved a hash-locked Linux/Python 3.14.7 worker closure with uv 0.12.13; the exact lock, installation result and incomplete license evidence are recorded below. A fresh isolated worker installed all 140 locked distributions with hash checking and passed `uv pip check`. A complete per-wheel license/SBOM review, Docling model inventory, and the pinned OSV scan remain required before any real parser worker can run. The existing repository security job was not changed or marked clean.
 
 ## Safety and data contracts
 
@@ -185,7 +185,19 @@ env -u STUDYTOMY_TEST_DATABASE_URL uv run --no-sync pytest -q -m studytomy_postg
 
 The historical OSV job at [run 47799516319, job 146561665839](https://github.com/nirzaf/studytomyportal/actions/runs/47799516319/job/146561665839) failed resolving `torchvision==0.4.1.post2` from the direct benchmark requirements and resolved **zero ecosystems/packages**. This is a scanner-resolution failure, not a vulnerability finding and not a clean scan. Docker access was unavailable locally, so the exact pinned scanner container command could not be rerun. No CI scanner exclusion or ignore rule was added.
 
-The direct parser pins remain unchanged. `requirements-rag-benchmark.lock.txt` resolves the Linux x86_64 CPython 3.14.7 closure using uv 0.12.13: 140 distributions, lock SHA-256 `0e944cbe0f1ac61fffc0365ac0c46b320ba602340a4592b4c52419fcb78f28e6`; direct manifest SHA-256 `307da621a3a8027ad58d44d6d0c253863ae3dc6c6e322986b0b4cca35cbf0652`. A fresh isolated hash-required install and `uv pip check` passed. Nineteen distributions still need complete authoritative license-file/metadata evidence: `Jinja2`, `pdfplumber`, `tree-sitter`, `langcodes`, `tokenizers`, `pypdfium2`, `omegaconf`, `latex2mathml`, `markdown-it-py`, `kernels`, `flatbuffers`, `cuda-toolkit`, `markdownify`, `docling`, `safetensors`, `magika`, `markitdown`, `mdurl`, and `liteparse`. No parser model artifact was installed. Thus the closure is reproducible but its license/SBOM and OSV acceptance is **BLOCKED**.
+Historical verification, before the pypdf 7.3.1 refresh. `requirements-rag-benchmark.lock.txt` resolves the Linux x86_64 CPython 3.14.7 closure using uv 0.12.13: 140 distributions, lock SHA-256 `0e944cbe0f1ac61fffc0365ac0c46b320ba602340a4592b4c52419fcb78f28e6`; direct manifest SHA-256 `307da621a3a8027ad58d44d6d0c253863ae3dc6c6e322986b0b4cca35cbf0652`. A fresh isolated hash-required install and `uv pip check` passed. Nineteen distributions still need complete authoritative license-file/metadata evidence: `Jinja2`, `pdfplumber`, `tree-sitter`, `langcodes`, `tokenizers`, `pypdfium2`, `omegaconf`, `latex2mathml`, `markdown-it-py`, `kernels`, `flatbuffers`, `cuda-toolkit`, `markdownify`, `docling`, `safetensors`, `magika`, `markitdown`, `mdurl`, and `liteparse`. No parser model artifact was installed. Thus the closure is reproducible but its license/SBOM and OSV acceptance is **BLOCKED**.
+
+### 24 December 2026 worker pin refresh
+
+The isolated control now uses the API's pypdf 7.3.1 version. The parser, cache identity and worker audit share `PARSER_PINS`. Regenerating the Linux x86_64 lock with uv 0.12.13 and CPython 3.14.7 changed only pypdf and its two artifact hashes. The LF-normalized lock SHA-256 is `72129b74d684f241cae03730f78742858be79504e20c4d60763448585a123dde` and the direct manifest SHA-256 is `7b893f402a0075bd73d83a0af000f3cd01fd5c1ded4b8f52f5ff6acf473c054e`. Regenerate from the existing lock in `apps/api` to preserve unrelated pins.
+
+```sh
+uv pip compile --python 3.14.7 --python-platform x86_64-unknown-linux-gnu \
+  --no-annotate --no-header --generate-hashes \
+  --output-file scripts/requirements-rag-benchmark.lock.txt scripts/requirements-rag-benchmark.txt
+```
+
+Keep the two provenance comment lines when regenerating. Refresh the owner-provided audit for the new hashes. Previous benchmark results, artifacts and reviews cannot establish acceptance of this worker. The parser requires Linux process isolation and POSIX file locks. No benchmark run or model download is implied by dependency checks.
 
 Recreate the isolated worker install with an explicit CPython 3.14.7 interpreter; do not install this closure into the API environment:
 

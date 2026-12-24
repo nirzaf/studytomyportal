@@ -1,9 +1,7 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 
-interface BoardsPlaygroundContext {
-  board_name: string
-  board_description: string
-}
+type BoardsPlaygroundContext = Api.BoardsPlaygroundContext
 
 interface StreamChunk {
   type: 'chunk' | 'done' | 'error'
@@ -23,7 +21,9 @@ export async function startBoardsPlaygroundSession(
   onError: (error: string) => void
 ): Promise<void> {
   try {
-    const response = await fetch(`${getAPIUrl()}boards/playground/start`, {
+    const response = await portalApi.startBoardsPlaygroundSession(
+      {},
+      {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -35,7 +35,8 @@ export async function startBoardsPlaygroundSession(
         prompt,
         context,
       }),
-    })
+    },
+    )
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}))
@@ -60,7 +61,9 @@ export async function iterateBoardsPlayground(
   currentHtml?: string | null
 ): Promise<void> {
   try {
-    const response = await fetch(`${getAPIUrl()}boards/playground/iterate`, {
+    const response = await portalApi.iterateBoardsPlaygroundSession(
+      {},
+      {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -73,7 +76,8 @@ export async function iterateBoardsPlayground(
         message,
         current_html: currentHtml || undefined,
       }),
-    })
+    },
+    )
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}))

@@ -1,30 +1,15 @@
 'use client'
-import { getAPIUrl } from '@services/config/config'
+import type * as Api from '@services/api-sdk/types.gen'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { apiFetch } from '@services/utils/ts/requests'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useCallback, useRef, useState } from 'react'
 
-export interface ActivityVersion {
-  id: number
-  activity_id: number
-  org_id: number
-  version_number: number
-  content: any
-  created_by_id: number | null
-  created_at: string
-  created_by_username: string | null
-  created_by_avatar: string | null
-}
+export type ActivityVersion = Required<Api.ActivityVersionRead>
 
-export interface ActivityState {
-  activity_uuid: string
-  update_date: string
-  current_version: number
-  last_modified_by_id: number | null
-  last_modified_by_username: string | null
-}
+export type ActivityState = Required<Api.ActivityStateRead>
 
 /**
  * Hook to fetch activity version history.
@@ -43,7 +28,7 @@ export function useActivityVersions(
   const queryClient = useQueryClient()
   const { data: versions, error, isLoading } = useQuery<ActivityVersion[]>({
     queryKey: queryKeys.activity.versions(activityUuid),
-    queryFn: () => apiFetch(`${getAPIUrl()}activities/${activityUuid}/versions?limit=${limit}`, access_token),
+    queryFn: () => apiFetch(portalApi.apiGetActivityVersions.url({ activity_uuid: activityUuid }, `?limit=${limit}`), access_token),
     enabled: enabled && !!activityUuid && !!access_token,
     staleTime: 30_000,
     refetchOnWindowFocus: false,
@@ -71,7 +56,7 @@ export function useActivityState(activityUuid: string, enabled: boolean = true) 
   const queryClient = useQueryClient()
   const { data: state, error, isLoading } = useQuery<ActivityState>({
     queryKey: queryKeys.activity.state(activityUuid),
-    queryFn: () => apiFetch(`${getAPIUrl()}activities/${activityUuid}/state`, access_token),
+    queryFn: () => apiFetch(portalApi.apiGetActivityState.url({ activity_uuid: activityUuid }), access_token),
     enabled: enabled && !!activityUuid && !!access_token,
     staleTime: 30_000,
     refetchOnWindowFocus: false,
@@ -127,14 +112,14 @@ export function useActivityConflictDetection(
 
     setIsChecking(true)
     try {
-      const response = await fetch(
-        `${getAPIUrl()}activities/${activityUuid}/state`,
+      const response = await portalApi.apiGetActivityState(
+        { activity_uuid: activityUuid },
         {
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${access_token}`,
           },
-        }
+        },
       )
 
       if (!response.ok) {

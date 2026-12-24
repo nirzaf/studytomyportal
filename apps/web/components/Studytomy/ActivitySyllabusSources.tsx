@@ -1,33 +1,19 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { useEffect, useId, useState } from 'react'
 import { BookOpenText, ExternalLink } from 'lucide-react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { Button } from '@components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@components/ui/dialog'
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 import SyllabusFigurePreview from './SyllabusFigurePreview'
 import SyllabusPdfDialog from './SyllabusPdfDialog'
 import type { SyllabusPdf } from './SyllabusPdfDialog'
 
-type Source = {
-  mapping_uuid: string
-  source_uuid: string
-  version_uuid: string
-  title: string
-  publisher: string
-  source_type: string
-  syllabus_edition: string
-  page_start: number
-  page_end: number
-  evidence_kind: 'official' | 'supplementary'
-  evidence_quote: string
-  curriculum_label: string
-  pdf_url: string | null
-  cited_page_image?: { page: number; figure_id: string; curriculum_uuid: string } | null
-}
+type Source = Api.ActivitySyllabusSourceRead
 
 type EvidenceProps = { orgUuid: string; activityUuid: string; token: string; version?: number }
 
@@ -58,8 +44,7 @@ function ActivitySyllabusEvidence({ orgUuid, activityUuid, token, version }: Evi
   const [load, setLoad] = useState<{ endpoint: string; token: string; attempt: number; result: Source[] | 'stale' | 'unavailable' }>()
   const [message, setMessage] = useState('')
   const [pdf, setPdf] = useState<(SyllabusPdf & { lessonEndpoint: string }) | null>(null)
-  const orgPath = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}`
-  const endpoint = `${orgPath}/course-activities/${encodeURIComponent(activityUuid)}/syllabus-sources`
+  const endpoint = portalApi.apiListActivitySyllabusSources.url({ org_uuid: orgUuid, activity_uuid: activityUuid })
     + (version === undefined ? '' : `?activity_version=${version}`)
   const result = load?.endpoint === endpoint && load.token === token && load.attempt === attempt ? load.result : undefined
   const sources = Array.isArray(result) ? result : []
@@ -110,13 +95,15 @@ function ActivitySyllabusEvidence({ orgUuid, activityUuid, token, version }: Evi
               {source.pdf_url && <Button type="button" variant="outline" size="sm" onClick={() => {
                 setMessage('')
                 setPdf({ title: source.title, page: source.page_start, lessonEndpoint: endpoint,
-                  endpoint: `${orgPath}/syllabus-sources/${encodeURIComponent(source.version_uuid)}/pdf` })
+                  endpoint: portalApi.apiReadSyllabusPdf.url({ org_uuid: orgUuid, version_uuid: source.version_uuid }) })
               }}>
                 <ExternalLink size={14} aria-hidden /> Open PDF · p. {source.page_start}
               </Button>}
             </div>
             {source.cited_page_image && <SyllabusFigurePreview
-              endpoint={`${orgPath}/syllabus-sources/${encodeURIComponent(source.version_uuid)}/figures/${encodeURIComponent(source.cited_page_image.figure_id)}?curriculum_uuid=${encodeURIComponent(source.cited_page_image.curriculum_uuid)}`}
+              endpoint={portalApi.apiReadSyllabusPackageFigure.url({
+                org_uuid: orgUuid, version_uuid: source.version_uuid, figure_id: source.cited_page_image.figure_id,
+              }, `?curriculum_uuid=${encodeURIComponent(source.cited_page_image.curriculum_uuid)}`)}
               token={token} label={`Inspect cited PDF page ${source.cited_page_image.page}`}
               alt={`Original rendering of PDF page ${source.cited_page_image.page}`} />}
           </li>)}

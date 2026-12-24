@@ -1,4 +1,4 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import {
   RequestBodyWithAuthHeader,
   errorHandling,
@@ -9,25 +9,26 @@ export async function createBoard(
   data: { name: string; description?: string; thumbnail_image?: string },
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}boards/?org_id=${orgId}`,
-    RequestBodyWithAuthHeader('POST', data, null, access_token)
+  const result = await portalApi.apiCreateBoard(
+    {},
+    RequestBodyWithAuthHeader('POST', data, null, access_token),
+    `?org_id=${orgId}`,
   )
   return errorHandling(result)
 }
 
 export async function getBoards(orgId: number, access_token: string) {
-  const result = await fetch(
-    `${getAPIUrl()}boards/org/${orgId}`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result = await portalApi.apiGetBoardsByOrg(
+    { org_id: orgId },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
   )
   return errorHandling(result)
 }
 
 export async function getBoard(boardUuid: string, access_token: string) {
-  const result = await fetch(
-    `${getAPIUrl()}boards/${boardUuid}`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result = await portalApi.apiGetBoard(
+    { board_uuid: boardUuid },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
   )
   return errorHandling(result)
 }
@@ -37,25 +38,25 @@ export async function updateBoard(
   data: { name?: string; description?: string; thumbnail_image?: string; public?: boolean },
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}boards/${boardUuid}`,
-    RequestBodyWithAuthHeader('PUT', data, null, access_token)
+  const result = await portalApi.apiUpdateBoard(
+    { board_uuid: boardUuid },
+    RequestBodyWithAuthHeader('PUT', data, null, access_token),
   )
   return errorHandling(result)
 }
 
 export async function duplicateBoard(boardUuid: string, access_token: string) {
-  const result = await fetch(
-    `${getAPIUrl()}boards/${boardUuid}/duplicate`,
-    RequestBodyWithAuthHeader('POST', null, null, access_token)
+  const result = await portalApi.apiDuplicateBoard(
+    { board_uuid: boardUuid },
+    RequestBodyWithAuthHeader('POST', null, null, access_token),
   )
   return errorHandling(result)
 }
 
 export async function deleteBoard(boardUuid: string, access_token: string) {
-  const result = await fetch(
-    `${getAPIUrl()}boards/${boardUuid}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result = await portalApi.apiDeleteBoard(
+    { board_uuid: boardUuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   return errorHandling(result)
 }
@@ -65,9 +66,9 @@ export async function addBoardMember(
   data: { user_id: number; role?: string },
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}boards/${boardUuid}/members`,
-    RequestBodyWithAuthHeader('POST', data, null, access_token)
+  const result = await portalApi.apiAddBoardMember(
+    { board_uuid: boardUuid },
+    RequestBodyWithAuthHeader('POST', data, null, access_token),
   )
   return errorHandling(result)
 }
@@ -77,9 +78,9 @@ export async function addBoardMembersBatch(
   members: { user_id: number; role: string }[],
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}boards/${boardUuid}/members/batch`,
-    RequestBodyWithAuthHeader('POST', { members }, null, access_token)
+  const result = await portalApi.apiAddBoardMembersBatch(
+    { board_uuid: boardUuid },
+    RequestBodyWithAuthHeader('POST', { members }, null, access_token),
   )
   return errorHandling(result)
 }
@@ -89,9 +90,9 @@ export async function removeBoardMember(
   userId: number,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}boards/${boardUuid}/members/${userId}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result = await portalApi.apiRemoveBoardMember(
+    { board_uuid: boardUuid, user_id: userId },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   return errorHandling(result)
 }
@@ -100,9 +101,9 @@ export async function getBoardMembers(
   boardUuid: string,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}boards/${boardUuid}/members`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result = await portalApi.apiGetBoardMembers(
+    { board_uuid: boardUuid },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
   )
   return errorHandling(result)
 }
@@ -114,15 +115,15 @@ export async function updateBoardThumbnail(
 ) {
   const formData = new FormData()
   formData.append('thumbnail', file)
-  const result = await fetch(
-    `${getAPIUrl()}boards/${boardUuid}/thumbnail`,
+  const result = await portalApi.apiUpdateBoardThumbnail(
+    { board_uuid: boardUuid },
     {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${access_token}`,
       },
       body: formData,
-    }
+    },
   )
   return errorHandling(result)
 }

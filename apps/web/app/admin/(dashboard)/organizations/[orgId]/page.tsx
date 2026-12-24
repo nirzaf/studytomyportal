@@ -1,4 +1,5 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React, { useState, useMemo, useCallback } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
@@ -1051,7 +1052,7 @@ function AICreditsSection({ orgId, accessToken }: { orgId: string; accessToken: 
   const aiCreditsKey = ['superadmin', 'org', orgId, 'ai-credits'] as const
   const { data: summary, isLoading } = useQuery({
     queryKey: aiCreditsKey,
-    queryFn: () => apiFetch(`${getAPIUrl()}orgs/${orgId}/ai-credits`, accessToken),
+    queryFn: () => apiFetch(portalApi.getOrgAiCredits.url({ org_id: orgId }), accessToken),
     enabled: !!accessToken,
     staleTime: 60_000,
   })
@@ -1080,14 +1081,17 @@ function AICreditsSection({ orgId, accessToken }: { orgId: string; accessToken: 
     setError('')
     setSaved('')
     try {
-      const res = await fetch(`${getAPIUrl()}orgs/${orgId}/ai-credits/set`, {
+      const res = await portalApi.setOrgAiCredits(
+        { org_id: orgId },
+        {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${accessToken}`,
         },
         body: JSON.stringify({ amount: parsed }),
-      })
+      },
+      )
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
         setError(data.detail || t('admin.org_detail.failed_set_credits', { status: res.status }))
@@ -1109,10 +1113,13 @@ function AICreditsSection({ orgId, accessToken }: { orgId: string; accessToken: 
     setError('')
     setSaved('')
     try {
-      const res = await fetch(`${getAPIUrl()}orgs/${orgId}/ai-credits/reset`, {
+      const res = await portalApi.resetOrgAiCredits(
+        { org_id: orgId },
+        {
         method: 'POST',
         headers: { Authorization: `Bearer ${accessToken}` },
-      })
+      },
+      )
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
         setError(data.detail || t('admin.org_detail.failed_reset_usage', { status: res.status }))

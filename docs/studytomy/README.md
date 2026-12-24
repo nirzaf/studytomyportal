@@ -6,6 +6,8 @@ Read only the documents needed for the task. Source, mounted routes and tests ar
 |---|---|---|
 | Recent user-visible changes | [Release notes](RELEASE-NOTES.md) | [Verification and rollback](LEARNHOUSE-2.0.1-SELECTIVE.md#verification-and-rollback) for the latest candidate |
 | Any code change | Root `AGENTS.md` and applicable scoped instructions | Current HEAD, worktree/index, actual callers and tests |
+| Local development and CI | [Developer workflow](DEVELOPER-WORKFLOW.md) | [Python tooling and service boundaries](API-PRODUCTIVITY.md) |
+| API contracts and web services | [Portal SDK guide](../../packages/api-sdk/README.md) | [Migration evidence and rollback](PORTAL-SDK-MIGRATION.md) and [type coverage](SDK-TYPES.md) |
 | Architecture or ownership | [Agent architecture guide](AGENT-ARCHITECTURE-GUIDE.md) | Referenced models, services and contracts |
 | Client or stakeholder walkthrough | [Client process overview](architecture/client-process-overview.html) | [Implementation status](IMPLEMENTATION-STATUS.md) and [Sri Lankan decision baseline](SRI-LANKA-DECISION-BASELINE.md) |
 | Current vs. planned status | [Implementation status](IMPLEMENTATION-STATUS.md) | [Dated documentation review](DOCUMENTATION-REVIEW.md), [architecture inventory](ARCHITECTURE-IMPLEMENTATION-INVENTORY.md), and current source |

@@ -1,4 +1,5 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React, { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { usePathname } from 'next/navigation'
@@ -8,7 +9,7 @@ import { useOrgMembership } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { signOut } from '@components/Contexts/AuthContext'
 import i18n from '@/lib/i18n'
-import { getAPIUrl, getUriWithOrg, getUriWithoutOrg } from '@services/config/config'
+import { getUriWithOrg, getUriWithoutOrg } from '@services/config/config'
 import { RequestBodyWithAuthHeader } from '@services/utils/ts/requests'
 
 /**
@@ -68,9 +69,9 @@ async function getOrgMFACompliance(
   org_id: number,
   access_token?: string
 ): Promise<OrgPolicyState> {
-  const result = await fetch(
-    `${getAPIUrl()}auth/mfa/org-policy/${org_id}`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result = await portalApi.apiOrgMfaCompliance(
+    { org_id },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
   )
   // Fail open on purpose: this endpoint only drives an advisory banner/blocker,
   // and `errorHandling()` would additionally force a sign-out on a spurious 401.

@@ -1,5 +1,5 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { NextRequest, NextResponse } from "next/server";
-import { getServerAPIUrl } from "@services/config/config";
 import { cancelSubscriptionsNow, listChargeableOrgSubscriptions } from "@services/billing/stripe";
 import { guardBilling, badRequest, requireOrgBillingAccess } from "../_lib";
 
@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const res = await fetch(`${getServerAPIUrl()}orgs/${orgId}`, {
+  const res = await fetch(portalApi.apiDeleteOrg.serverUrl({ org_id: orgId }), {
     method: "DELETE",
     headers: { Authorization: `Bearer ${access.user.token}` },
     cache: "no-store",

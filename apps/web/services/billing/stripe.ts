@@ -1,3 +1,4 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import "server-only";
 // SaaS subscription billing service layer (server-only).
 //
@@ -7,7 +8,7 @@ import "server-only";
 // caller (see app/api/billing/_lib.ts). The `server-only` import hard-fails the
 // build if any client bundle imports this module. Pure decision logic lives in
 // ./subscriptionUtils; static price/type config in ./plans.
-import { getServerAPIUrl, getLEARNHOUSE_HTTP_PROTOCOL_VAL, getLEARNHOUSE_DOMAIN_VAL } from "@services/config/config";
+import { getLEARNHOUSE_HTTP_PROTOCOL_VAL, getLEARNHOUSE_DOMAIN_VAL } from "@services/config/config";
 import {
   PRICE_IDS,
   PACK_PRICE_IDS,
@@ -1007,7 +1008,7 @@ export async function fetchPlanLimits(): Promise<PlanLimits> {
   // gracefully: serve the last good value (even if stale), else an empty map.
   // Callers already fall back to hardcoded limits when the map is empty.
   try {
-    const res = await fetch(`${getServerAPIUrl()}plans`, { next: { revalidate: 300 } });
+    const res = await fetch(portalApi.apiGetPlanLimits.serverUrl({}), { next: { revalidate: 300 } });
     if (!res.ok) {
       console.warn(`[fetchPlanLimits] /plans returned ${res.status}; serving ${_planLimitsCache ? "stale cache" : "empty"}`);
       return _planLimitsCache?.data ?? {};

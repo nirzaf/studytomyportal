@@ -1,6 +1,6 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
-import { getAPIUrl } from '@services/config/config'
 import { linkUsersToUserGroup, unlinkUsersFromUserGroup } from '@services/usergroups/usergroups'
 import { apiFetch } from '@services/utils/ts/requests'
 import LearnHouseSpinner from '@components/Objects/Loaders/LearnHouseSpinner'
@@ -63,7 +63,7 @@ function ManageUsers(props: ManageUsersProps) {
     return params.toString()
   }, [page, debouncedSearch, activeTab, props.usergroup_id])
 
-  const usersUrl = org && access_token ? `${getAPIUrl()}orgs/${org?.id}/users?${buildQuery()}` : null
+  const usersUrl = org?.id && access_token ? portalApi.apiGetOrgUsers.url({ org_id: org.id }, `?${buildQuery()}`) : null
   const { data: usersData, isLoading: isInitialLoading, isFetching } = useQuery({
     queryKey: ['org', org?.id, 'users', page, debouncedSearch, activeTab, props.usergroup_id],
     queryFn: () => apiFetch(usersUrl!, access_token),
