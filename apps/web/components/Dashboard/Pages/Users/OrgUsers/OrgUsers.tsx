@@ -9,7 +9,6 @@ import ConfirmationModal from '@components/Objects/StyledElements/ConfirmationMo
 import Toast from '@components/Objects/StyledElements/Toast/Toast'
 import UserAvatar from '@components/Objects/UserAvatar'
 import ToolTip from '@components/Objects/StyledElements/Tooltip/Tooltip'
-import { getAPIUrl } from '@services/config/config'
 import { getUserAvatarMediaDirectory } from '@services/media/media'
 import { removeUserFromOrg, removeUsersFromOrg, updateUserRole } from '@services/organizations/orgs'
 import { apiFetch, asArray } from '@services/utils/ts/requests'
@@ -110,7 +109,7 @@ function OrgUsers() {
 
   const { data, isFetching } = useQuery({
     queryKey: usersQueryKey,
-    queryFn: () => apiFetch(`${getAPIUrl()}orgs/${org?.id}/users?${buildQuery()}`, access_token),
+    queryFn: () => apiFetch(portalApi.apiGetOrgUsers.url({ org_id: org.id }, `?${buildQuery()}`), access_token),
     enabled: !!org?.id && !!access_token,
     staleTime: 60_000,
     placeholderData: (prev) => prev,

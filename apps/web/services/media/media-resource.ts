@@ -1,5 +1,4 @@
 import * as portalApi from '@services/api-sdk/operations.gen'
-import { getAPIUrl } from '@services/config/config'
 import {
   RequestBodyFormWithAuthHeader,
   RequestBodyWithAuthHeader,
@@ -36,7 +35,8 @@ export function getMediaFileDirectory(
 ) {
   // _orgUuid/_fileId are accepted for backward-compatible call sites but no
   // longer used: media is served via the authed endpoint keyed by media_uuid.
-  const base = `${getAPIUrl()}media/${mediaUuid}/file`
+  if (!mediaUuid) return ''
+  const base = portalApi.apiServeMediaFile.url({ media_uuid: mediaUuid })
   return options?.download ? `${base}?download=true` : base
 }
 
@@ -55,7 +55,7 @@ export async function createMediaShareLink(media_uuid: string, access_token: str
 
 /** Build the shareable, token-based file URL (random + unique every time). */
 export function getMediaShareFileUrl(token: string, options?: { download?: boolean }) {
-  const base = `${getAPIUrl()}media/shared/${token}/file`
+  const base = portalApi.apiServeSharedMedia.url({ token })
   return options?.download ? `${base}?download=true` : base
 }
 

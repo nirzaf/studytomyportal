@@ -1,6 +1,5 @@
 import * as portalApi from '@services/api-sdk/operations.gen'
 import type * as Api from '@services/api-sdk/types.gen'
-import { getAPIUrl } from '@services/config/config'
 import { uploadFormWithProgress } from '@services/utils/ts/requests'
 
 /**
@@ -351,7 +350,7 @@ export async function startLmsImport(
   })
 
   return uploadFormWithProgress<LmsImportStatus>(
-    `${getAPIUrl()}courses/import/lms/analyze?${params.toString()}`,
+    portalApi.apiStartLmsImport.url({}, `?${params.toString()}`),
     formData,
     access_token,
     onProgress,

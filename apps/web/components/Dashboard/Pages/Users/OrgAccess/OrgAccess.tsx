@@ -1,7 +1,8 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { useOrg } from '@components/Contexts/OrgContext'
 import PageLoading from '@components/Objects/Loaders/PageLoading'
 import ConfirmationModal from '@components/Objects/StyledElements/ConfirmationModal/ConfirmationModal'
-import { getAPIUrl, getAbsoluteUriWithOrg } from '@services/config/config'
+import { getAbsoluteUriWithOrg } from '@services/config/config'
 import { apiFetch } from '@services/utils/ts/requests'
 import { Check, Copy, Globe, Ticket, UserSquare, Users, X } from 'lucide-react'
 import Link from 'next/link'
@@ -57,7 +58,7 @@ function OrgAccess() {
 
   const { data: invites, isLoading: isInvitesLoading } = useQuery({
     queryKey: queryKeys.org.inviteCodes(org?.id),
-    queryFn: () => apiFetch(`${getAPIUrl()}orgs/${org?.id}/invites`, access_token),
+    queryFn: () => apiFetch(portalApi.apiGetInviteCodes.url({ org_id: org.id }), access_token),
     enabled: !!org?.id && !!access_token,
     staleTime: 60_000,
   })

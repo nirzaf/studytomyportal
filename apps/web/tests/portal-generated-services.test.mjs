@@ -1,10 +1,12 @@
 import { afterEach, expect, mock, test } from 'bun:test'
-import { getAPIUrl } from '@services/config/config'
+import { getAPIUrl, getServerAPIUrl } from '@services/config/config'
+import { getMediaFileDirectory, getMediaShareFileUrl } from '@services/media/media-resource'
+import { listMessages, markRead } from '@services/messaging/messaging'
 import { getCourse, searchOrgCourses, updateCourseThumbnail } from '@services/courses/courses'
 import { getNewAccessTokenUsingRefreshToken, getUserSession } from '@services/auth/auth'
 import { createInviteCode } from '@services/organizations/invites'
 import { startActivityAIChatSessionStream } from '@services/ai/ai'
-import { apiGetCourse, apiGetCourseByOrgslug } from '@services/api-sdk/operations.gen'
+import { apiGetCourse, apiGetCourseByOrgslug, apiResolveDomain } from '@services/api-sdk/operations.gen'
 import { fetchCourseDraftThumbnail } from '@services/courses/courseDrafts'
 
 const original = globalThis.fetch
@@ -53,6 +55,24 @@ test('POST and multipart wrappers retain method, payload and browser boundary ge
   expect(init.headers.has('content-type')).toBeFalse()
   globalThis.fetch = async () => new Response('bytes', { headers: { 'content-type': 'image/png' } })
   expect(await (await fetchCourseDraftThumbnail(7, 'test-access')).text()).toBe('bytes')
+})
+
+test('server requests, private downloads and messaging use scoped, encoded paths', async () => {
+  expect(apiResolveDomain.serverUrl({ domain: 'school.test' })).toBe(getServerAPIUrl() + 'orgs/resolve/domain/school.test')
+  expect(getMediaFileDirectory(undefined, 'media/a', undefined, { download: true }))
+    .toBe(getAPIUrl() + 'media/media%2Fa/file?download=true')
+  expect(getMediaFileDirectory()).toBe('')
+  expect(getMediaShareFileUrl('test/key')).toBe(getAPIUrl() + 'media/shared/test%2Fkey/file')
+  const send = mock(async () => Response.json({ ok: true }))
+  globalThis.fetch = send
+  await listMessages('conversation/a', 'test-access', 3)
+  await markRead('conversation/a', 'test-access')
+  expect(send).toHaveBeenCalledTimes(2)
+  const base = getAPIUrl() + 'messaging/conversations/conversation%2Fa/'
+  expect(send.mock.calls[0][0]).toBe(base + 'messages?before_id=3&limit=50')
+  expect(send.mock.calls[1][0]).toBe(base + 'read')
+  expect(send.mock.calls[1][1]).toMatchObject({ method: 'POST', credentials: 'include' })
+  expect(JSON.parse(send.mock.calls[1][1].body)).toEqual({ message_uuid: null })
 })
 
 test('AI events can span chunks without buffering the entire stream or losing cancellation', async () => {

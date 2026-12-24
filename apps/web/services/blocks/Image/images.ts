@@ -1,5 +1,4 @@
 import * as portalApi from '@services/api-sdk/operations.gen'
-import { getAPIUrl } from '@services/config/config'
 import {
   RequestBodyWithAuthHeader,
   uploadFormWithProgress,
@@ -17,7 +16,7 @@ export async function uploadNewImageFile(
   formData.append('activity_uuid', activity_uuid)
 
   return uploadFormWithProgress(
-    `${getAPIUrl()}blocks/image`,
+    portalApi.apiCreateImageFileBlock.url({}),
     formData,
     access_token,
     onProgress

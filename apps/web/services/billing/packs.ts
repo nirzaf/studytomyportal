@@ -1,10 +1,10 @@
+import * as portalApi from '@services/api-sdk/server.gen'
 import "server-only";
 // Internal pack (add-on) lifecycle calls to the backend.
 //
 // These hit the backend's /internal/packs/* endpoints with the
 // `x-platform-key` header, a DIFFERENT key + header than the plan endpoint
 // (orgPlan.ts uses `CloudInternalKey`). Both internal auth schemes must coexist.
-import { getServerAPIUrl } from "@services/config/config";
 
 // Resolve the platform key, failing loud when it is absent.
 //
@@ -33,7 +33,7 @@ function platformHeaders() {
 }
 
 export async function activatePackInternally(orgId: string, packId: string, platformSubscriptionId: string) {
-  const res = await fetch(`${getServerAPIUrl()}internal/packs/${orgId}/activate`, {
+  const res = await fetch(portalApi.apiActivatePack.serverUrl({ org_id: orgId }), {
     method: "POST",
     headers: platformHeaders(),
     body: JSON.stringify({
@@ -51,7 +51,7 @@ export async function activatePackInternally(orgId: string, packId: string, plat
 }
 
 export async function markPackCancelingInternally(orgId: string, platformSubscriptionId: string) {
-  const res = await fetch(`${getServerAPIUrl()}internal/packs/${orgId}/mark-canceling`, {
+  const res = await fetch(portalApi.apiMarkPackCanceling.serverUrl({ org_id: orgId }), {
     method: "PATCH",
     headers: platformHeaders(),
     body: JSON.stringify({
@@ -68,7 +68,7 @@ export async function markPackCancelingInternally(orgId: string, platformSubscri
 }
 
 export async function deactivateAllPacksInternally(orgId: string) {
-  const res = await fetch(`${getServerAPIUrl()}internal/packs/${orgId}/deactivate-all`, {
+  const res = await fetch(portalApi.apiDeactivateAllPacks.serverUrl({ org_id: orgId }), {
     method: "DELETE",
     headers: platformHeaders(),
   });
@@ -82,7 +82,7 @@ export async function deactivateAllPacksInternally(orgId: string) {
 }
 
 export async function deactivatePackInternally(orgId: string, platformSubscriptionId: string) {
-  const res = await fetch(`${getServerAPIUrl()}internal/packs/${orgId}/deactivate`, {
+  const res = await fetch(portalApi.apiDeactivatePack.serverUrl({ org_id: orgId }), {
     method: "DELETE",
     headers: platformHeaders(),
     body: JSON.stringify({

@@ -1,6 +1,5 @@
 import * as portalApi from '@services/api-sdk/operations.gen'
 import type * as Api from '@services/api-sdk/types.gen'
-import { getAPIUrl } from '@services/config/config'
 import i18n from '@/lib/i18n'
 import {
   RequestBodyFormWithAuthHeader,
@@ -56,7 +55,7 @@ export function createVideoActivityWithProgress(
   }
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
-    xhr.open('POST', `${getAPIUrl()}activities/video`)
+    xhr.open('POST', portalApi.apiCreateVideoActivity.url({}))
     xhr.withCredentials = true
     xhr.setRequestHeader('Authorization', `Bearer ${access_token}`)
     xhr.upload.onprogress = (e) => {
@@ -112,11 +111,11 @@ export async function createFileActivity(
         muted: data.details.muted || false
       }))
     }
-    endpoint = `${getAPIUrl()}activities/video`
+    endpoint = portalApi.apiCreateVideoActivity.url({})
   } else if (type === 'documentpdf') {
     formData.append('pdf_file', file)
     formData.append('name', data.name)
-    endpoint = `${getAPIUrl()}activities/documentpdf`
+    endpoint = portalApi.apiCreateDocumentpdfActivity.url({})
   } else {
     // Handle other file types here
   }

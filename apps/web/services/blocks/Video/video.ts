@@ -1,5 +1,4 @@
 import * as portalApi from '@services/api-sdk/operations.gen'
-import { getAPIUrl } from '@services/config/config'
 import {
   RequestBodyFormWithAuthHeader,
   RequestBodyWithAuthHeader,
@@ -51,7 +50,7 @@ export function uploadNewVideoFileWithProgress(
   formData.append('file_object', file)
   formData.append('activity_uuid', activity_uuid)
   return uploadFormWithProgress(
-    `${getAPIUrl()}blocks/video`,
+    portalApi.apiCreateVideoFileBlock.url({}),
     formData,
     access_token,
     onProgress

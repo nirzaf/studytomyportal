@@ -1,8 +1,7 @@
 import * as portalApi from '@services/api-sdk/operations.gen'
-import { getAPIUrl } from '@services/config/config'
 
 /* ------------------------------------------------------------------------ */
-/* Types (mirror apps/api/src/services/messaging)                            */
+/* Display and stream projections for the existing messaging adapter.        */
 /* ------------------------------------------------------------------------ */
 
 export type UserSummary = {
@@ -242,8 +241,8 @@ export class MessagingError extends Error {
   }
 }
 
-async function call<T>(path: string, token: string, init: { method?: string; body?: any } = {}): Promise<T> {
-  const res = await fetch(`${getAPIUrl()}messaging/${path}`, {
+async function call<T>(url: string, token: string, init: { method?: string; body?: any } = {}): Promise<T> {
+  const res = await fetch(url, {
     method: init.method || 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -268,31 +267,31 @@ const q = (params: Record<string, string | number | undefined | null>) =>
 
 // Conversations
 export const listConversations = (orgId: number, token: string) =>
-  call<Conversation[]>(`conversations?${q({ org_id: orgId })}`, token)
+  call<Conversation[]>(portalApi.apiListConversations.url({}, `?${q({ org_id: orgId })}`), token)
 
 export const getConversation = (uuid: string, token: string) =>
-  call<Conversation>(`conversations/${uuid}`, token)
+  call<Conversation>(portalApi.apiGetConversation.url({ conversation_uuid: uuid }), token)
 
 export const createConversation = (
   body: { org_id: number; kind: 'dm' | 'group'; user_uuids: string[]; title?: string; emoji?: string },
   token: string
-) => call<Conversation>('conversations', token, { method: 'POST', body })
+) => call<Conversation>(portalApi.apiCreateConversation.url({}), token, { method: 'POST', body })
 
 export const updateConversation = (
   uuid: string,
   body: Partial<{ title: string; emoji: string; muted: boolean; pinned: boolean; archived: boolean }>,
   token: string
-) => call<Conversation>(`conversations/${uuid}`, token, { method: 'PATCH', body })
+) => call<Conversation>(portalApi.apiUpdateConversation.url({ conversation_uuid: uuid }), token, { method: 'PATCH', body })
 
 export const addMembers = (uuid: string, userUuids: string[], token: string) =>
-  call<Conversation>(`conversations/${uuid}/members`, token, { method: 'POST', body: { user_uuids: userUuids } })
+  call<Conversation>(portalApi.apiAddMembers.url({ conversation_uuid: uuid }), token, { method: 'POST', body: { user_uuids: userUuids } })
 
 export const leaveConversation = (uuid: string, token: string) =>
-  call<{ left: boolean }>(`conversations/${uuid}/members/me`, token, { method: 'DELETE' })
+  call<{ left: boolean }>(portalApi.apiLeave.url({ conversation_uuid: uuid }), token, { method: 'DELETE' })
 
 export const listMessages = (uuid: string, token: string, beforeId?: number, limit = 50) =>
   call<{ messages: ChatMessage[]; has_more: boolean }>(
-    `conversations/${uuid}/messages?${q({ before_id: beforeId, limit })}`,
+    portalApi.apiListMessages.url({ conversation_uuid: uuid }, `?${q({ before_id: beforeId, limit })}`),
     token
   )
 
@@ -315,91 +314,91 @@ export const sendMessage = (
   uuid: string,
   body: { content: string; course_uuid?: string; reply_to_uuid?: string; agent_uuids?: string[] },
   token: string
-) => call<SendResult>(`conversations/${uuid}/messages`, token, { method: 'POST', body: { ...body, tz: localTimeZone() } })
+) => call<SendResult>(portalApi.apiSendMessage.url({ conversation_uuid: uuid }), token, { method: 'POST', body: { ...body, tz: localTimeZone() } })
 
 export const sendTyping = (uuid: string, isTyping: boolean, token: string) =>
-  call<{ ok: boolean }>(`conversations/${uuid}/typing`, token, { method: 'POST', body: { is_typing: isTyping } })
+  call<{ ok: boolean }>(portalApi.apiTyping.url({ conversation_uuid: uuid }), token, { method: 'POST', body: { is_typing: isTyping } })
 
 export const markRead = (uuid: string, token: string, messageUuid?: string) =>
-  call<{ last_read_message_id: number }>(`conversations/${uuid}/read`, token, {
+  call<{ last_read_message_id: number }>(portalApi.apiRead.url({ conversation_uuid: uuid }), token, {
     method: 'POST',
     body: { message_uuid: messageUuid ?? null },
   })
 
 // Messages
 export const editMessage = (uuid: string, content: string, token: string) =>
-  call<ChatMessage>(`messages/${uuid}`, token, { method: 'PATCH', body: { content } })
+  call<ChatMessage>(portalApi.apiEditMessage.url({ message_uuid: uuid }), token, { method: 'PATCH', body: { content } })
 
 export const deleteMessage = (uuid: string, token: string) =>
-  call<{ deleted: boolean }>(`messages/${uuid}`, token, { method: 'DELETE' })
+  call<{ deleted: boolean }>(portalApi.apiDeleteMessage.url({ message_uuid: uuid }), token, { method: 'DELETE' })
 
 export const toggleReaction = (uuid: string, emoji: string, token: string) =>
-  call<{ reactions: Reaction[] }>(`messages/${uuid}/reactions`, token, { method: 'POST', body: { emoji } })
+  call<{ reactions: Reaction[] }>(portalApi.apiReact.url({ message_uuid: uuid }), token, { method: 'POST', body: { emoji } })
 
 export const searchMessages = (orgId: number, query: string, token: string) =>
-  call<ChatMessage[]>(`search?${q({ org_id: orgId, q: query })}`, token)
+  call<ChatMessage[]>(portalApi.apiSearch.url({}, `?${q({ org_id: orgId, q: query })}`), token)
 
 export const getUnread = (orgId: number, token: string) =>
-  call<{ unread: number; conversations: number }>(`unread?${q({ org_id: orgId })}`, token)
+  call<{ unread: number; conversations: number }>(portalApi.apiUnread.url({}, `?${q({ org_id: orgId })}`), token)
 
 // People
 export const getDirectory = (orgId: number, query: string, token: string, limit = 40) =>
-  call<DirectoryPerson[]>(`directory?${q({ org_id: orgId, q: query, limit })}`, token)
+  call<DirectoryPerson[]>(portalApi.apiDirectory.url({}, `?${q({ org_id: orgId, q: query, limit })}`), token)
 
 export const getPresence = (orgId: number, userIds: number[], token: string) =>
-  call<Presence[]>(`presence?${q({ org_id: orgId, user_ids: userIds.join(',') })}`, token)
+  call<Presence[]>(portalApi.apiPresence.url({}, `?${q({ org_id: orgId, user_ids: userIds.join(',') })}`), token)
 
-export const getMe = (orgId: number, token: string) => call<MyStatus>(`me?${q({ org_id: orgId })}`, token)
+export const getMe = (orgId: number, token: string) => call<MyStatus>(portalApi.apiGetMe.url({}, `?${q({ org_id: orgId })}`), token)
 
 export const updateMe = (orgId: number, body: Partial<MyStatus>, token: string) =>
-  call<MyStatus>(`me?${q({ org_id: orgId })}`, token, { method: 'PUT', body })
+  call<MyStatus>(portalApi.apiSetMe.url({}, `?${q({ org_id: orgId })}`), token, { method: 'PUT', body })
 
 // Broadcasts
 export const getBroadcastTargets = (orgId: number, token: string) =>
-  call<BroadcastTarget[]>(`broadcast/targets?${q({ org_id: orgId })}`, token)
+  call<BroadcastTarget[]>(portalApi.apiBroadcastTargets.url({}, `?${q({ org_id: orgId })}`), token)
 
 export const sendBroadcast = (
   body: { org_id: number; course_uuid: string | null; content: string; share_course?: boolean },
   token: string
 ) =>
-  call<{ conversation: Conversation; message: ChatMessage; recipients: number }>('broadcast', token, {
+  call<{ conversation: Conversation; message: ChatMessage; recipients: number }>(portalApi.apiBroadcast.url({}), token, {
     method: 'POST',
     body,
   })
 
 // Reminders
 export const listReminders = (orgId: number, token: string) =>
-  call<Reminder[]>(`reminders?${q({ org_id: orgId })}`, token)
+  call<Reminder[]>(portalApi.apiListReminders.url({}, `?${q({ org_id: orgId })}`), token)
 
 export const createReminder = (
   orgId: number,
   body: { text: string; due_at: string; message_uuid?: string },
   token: string
 ) =>
-  call<Reminder>('reminders', token, {
+  call<Reminder>(portalApi.apiCreateReminder.url({}), token, {
     method: 'POST',
     body: { ...body, org_id: orgId, tz: localTimeZone() },
   })
 
 export const cancelReminder = (uuid: string, token: string) =>
-  call<Reminder>(`reminders/${uuid}`, token, { method: 'DELETE' })
+  call<Reminder>(portalApi.apiCancelReminder.url({ reminder_uuid: uuid }), token, { method: 'DELETE' })
 
 // Agents
-export const listAgents = (orgId: number, token: string) => call<Agent[]>(`agents?${q({ org_id: orgId })}`, token)
+export const listAgents = (orgId: number, token: string) => call<Agent[]>(portalApi.apiListAgents.url({}, `?${q({ org_id: orgId })}`), token)
 
-export const getAgent = (uuid: string, token: string) => call<Agent>(`agents/${uuid}`, token)
+export const getAgent = (uuid: string, token: string) => call<Agent>(portalApi.apiGetAgent.url({ agent_uuid: uuid }), token)
 
 export const createAgent = (orgId: number, body: AgentInput, token: string) =>
-  call<Agent>('agents', token, { method: 'POST', body: { ...body, org_id: orgId } })
+  call<Agent>(portalApi.apiCreateAgent.url({}), token, { method: 'POST', body: { ...body, org_id: orgId } })
 
 export const updateAgent = (uuid: string, body: AgentInput, token: string) =>
-  call<Agent>(`agents/${uuid}`, token, { method: 'PATCH', body })
+  call<Agent>(portalApi.apiUpdateAgent.url({ agent_uuid: uuid }), token, { method: 'PATCH', body })
 
 export const deleteAgent = (uuid: string, token: string) =>
-  call<{ deleted: boolean }>(`agents/${uuid}`, token, { method: 'DELETE' })
+  call<{ deleted: boolean }>(portalApi.apiDeleteAgent.url({ agent_uuid: uuid }), token, { method: 'DELETE' })
 
 export const openAgentChat = (uuid: string, token: string, fresh = false) =>
-  call<Conversation>(`agents/${uuid}/chat`, token, { method: 'POST', body: { new: fresh } })
+  call<Conversation>(portalApi.apiOpenAgentChat.url({ agent_uuid: uuid }), token, { method: 'POST', body: { new: fresh } })
 
 /* ------------------------------------------------------------------------ */
 /* Live stream                                                              */

@@ -1,3 +1,4 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import "server-only";
 // Billing availability guard (server-only).
 //
@@ -11,7 +12,6 @@ import "server-only";
 // `BillingUnavailableError` into a 404 (billing endpoints simply don't exist on
 // OSS / EE / unconfigured deployments). `isSaaSBillingEnabled()` is the
 // non-throwing variant for places that prefer a boolean.
-import { getServerAPIUrl } from "@services/config/config";
 import { getStripeSecretKey } from "./stripe";
 
 /** Thrown by assertSaaSBilling() when billing is not available on this deploy. */
@@ -38,7 +38,7 @@ async function getInstanceInfo(): Promise<InstanceInfo> {
     return _instanceCache.data;
   }
   try {
-    const res = await fetch(`${getServerAPIUrl()}instance/info`, {
+    const res = await fetch(portalApi.getInstanceInfo.serverUrl({}), {
       signal: AbortSignal.timeout(3000),
     });
     if (res.ok) {
