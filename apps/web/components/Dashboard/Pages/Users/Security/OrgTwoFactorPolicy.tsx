@@ -1,4 +1,5 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -107,8 +108,8 @@ const OrgTwoFactorPolicy: React.FC = () => {
     setLoadError(null)
     try {
       const [complianceRes, selfRes] = await Promise.all([
-        mfaFetch(`/org-compliance/${orgId}`, 'GET'),
-        mfaFetch(`/org-policy/${orgId}`, 'GET'),
+        mfaFetch(portalApi.apiOrgMfaComplianceList.url({ org_id: orgId }), 'GET'),
+        mfaFetch(portalApi.apiOrgMfaCompliance.url({ org_id: orgId }), 'GET'),
       ])
 
       if (complianceRes.success) {
@@ -148,6 +149,7 @@ const OrgTwoFactorPolicy: React.FC = () => {
   // rejects self-reset; use the code-gated disable flow instead).
   const handleResetMember = React.useCallback(
     async (userId: number) => {
+      if (!orgId) return
       if (confirmResetId !== userId) {
         setConfirmResetId(userId)
         setResetError(null)
@@ -156,7 +158,7 @@ const OrgTwoFactorPolicy: React.FC = () => {
       setResettingId(userId)
       setResetError(null)
       try {
-        const res = await mfaFetch(`/org-reset/${orgId}/${userId}`, 'POST')
+        const res = await mfaFetch(portalApi.apiOrgResetMemberMfa.url({ org_id: orgId, user_id: userId }), 'POST')
         if (!res.success) {
           setResetError(
             getErrorMessage(res.data?.detail, t('dashboard.organization.security.reset_error', {

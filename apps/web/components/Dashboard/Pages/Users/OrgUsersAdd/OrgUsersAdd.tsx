@@ -1,9 +1,9 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import ConfirmationModal from '@components/Objects/StyledElements/ConfirmationModal/ConfirmationModal'
 import Toast from '@components/Objects/StyledElements/Toast/Toast'
 import ToolTip from '@components/Objects/StyledElements/Tooltip/Tooltip'
-import { getAPIUrl } from '@services/config/config'
 import { inviteBatchUsers, removeInvitedUser } from '@services/organizations/invites'
 import { apiFetch } from '@services/utils/ts/requests'
 import { getErrorMessage } from '@services/utils/ts/errorMessage'
@@ -67,14 +67,14 @@ function OrgUsersAdd() {
 
   const { data: invites } = useQuery({
     queryKey: queryKeys.org.inviteCodes(org?.id),
-    queryFn: () => apiFetch(`${getAPIUrl()}orgs/${org?.id}/invites`, access_token),
+    queryFn: () => apiFetch(portalApi.apiGetInviteCodes.url({ org_id: org.id }), access_token),
     enabled: !!org?.id && !!access_token,
     staleTime: 60_000,
   })
 
   const { data: invited_users, isLoading: isInvitedUsersLoading } = useQuery({
     queryKey: invitedUsersKey(org?.id),
-    queryFn: () => apiFetch(`${getAPIUrl()}orgs/${org?.id}/invites/users`, access_token),
+    queryFn: () => apiFetch(portalApi.apiGetOrgUsersInvites.url({ org_id: org.id }), access_token),
     enabled: !!org?.id && !!access_token,
     staleTime: 60_000,
   })

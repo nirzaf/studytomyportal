@@ -1,4 +1,5 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React, { Suspense, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -8,7 +9,6 @@ import { ArrowLeft, ChevronRight, CreditCard, TentTree } from 'lucide-react'
 import { Toaster, toast } from 'react-hot-toast'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import UserAvatar from '@components/Objects/UserAvatar'
-import { getAPIUrl } from '@services/config/config'
 import OrgSquareLogo from '@components/Objects/Org/OrgSquareLogo'
 import { apiFetch } from '@services/utils/ts/requests'
 import { billingPortal, fetchSubscription } from '../billing/_lib/billingClient'
@@ -154,7 +154,7 @@ function SubscriptionsClient() {
 
   const { data: orgs, isLoading: orgsLoading } = useQuery({
     queryKey: ['orgs', 'user'],
-    queryFn: () => apiFetch(`${getAPIUrl()}orgs/user/page/1/limit/50`, access_token),
+    queryFn: () => apiFetch(portalApi.apiUserOrgs.url({ page: `1`, limit: `50` }), access_token),
     enabled: isAuthenticated,
     staleTime: 60_000,
   })

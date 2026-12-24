@@ -999,8 +999,10 @@ function LearnerLifecyclePanel({
               if (busy) return
               const form = event.currentTarget
               const fd = new FormData(form)
-              const eligibility_kind = String(fd.get('eligibility_kind')) as 'participation_eligibility' | 'independent_control_eligibility'
-              const outcome = String(fd.get('outcome')) as 'eligible' | 'ineligible' | 'renewal_required'
+              const eligibility_kind = fd.get('eligibility_kind')
+              const outcome = fd.get('outcome')
+              if (eligibility_kind !== 'learning' && eligibility_kind !== 'independent_participation') return
+              if (outcome !== 'eligible' && outcome !== 'ineligible' && outcome !== 'review_required') return
               const evidence_reference = selectedEligibilityEvidence
               const control_mode_raw = String(fd.get('control_mode') ?? '').trim()
               const control_mode = control_mode_raw === 'dependent' || control_mode_raw === 'independent' ? control_mode_raw : null
@@ -1039,15 +1041,15 @@ function LearnerLifecyclePanel({
             <label className="text-xs font-medium text-gray-700">
               Eligibility kind
               <select name="eligibility_kind" className="mt-1 block w-full rounded border border-gray-300 bg-white px-2 py-1.5 text-sm">
-                <option value="participation_eligibility">Participation eligibility</option>
-                <option value="independent_control_eligibility">Independent control eligibility</option>
+                <option value="learning">Participation eligibility</option>
+                <option value="independent_participation">Independent control eligibility</option>
               </select>
             </label>
             <label className="text-xs font-medium text-gray-700">
               Outcome
               <select name="outcome" className="mt-1 block w-full rounded border border-gray-300 bg-white px-2 py-1.5 text-sm">
                 <option value="eligible">Eligible</option>
-                <option value="renewal_required">Renewal required</option>
+                <option value="review_required">Renewal required</option>
                 <option value="ineligible">Ineligible</option>
               </select>
             </label>

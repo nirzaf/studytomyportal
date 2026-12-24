@@ -1,3 +1,4 @@
+import type * as Api from '@services/api-sdk/types.gen'
 /**
  * Drip content helpers shared by the schedule editor and the learner views.
  *
@@ -8,26 +9,13 @@
  * completed, and close again a number of days after it opens.
  */
 
-export type DripAnchor = 'enrollment' | 'fixed_date'
-export type DripReleaseMode = 'immediate' | 'delay' | 'date'
+export type DripAnchor = Api.DripAnchor
+export type DripReleaseMode = Api.DripReleaseMode
 export type DripLockReason = 'schedule' | 'enrollment' | 'previous' | 'prerequisites' | 'closed'
 
-export interface DripSettings {
-  enabled: boolean
-  anchor: DripAnchor
-  start_date: string | null
-  early_access_usergroups: string[]
-  notify_email: boolean
-}
+export type DripSettings = Required<Api.CourseDripSettings>
 
-export interface DripRule {
-  mode: DripReleaseMode
-  delay_days: number
-  release_at: string | null
-  require_previous: boolean
-  require_chapters: string[]
-  available_days: number | null
-}
+export type DripRule = Required<Api.ChapterDripRule>
 
 export const DEFAULT_DRIP_SETTINGS: DripSettings = {
   enabled: false,

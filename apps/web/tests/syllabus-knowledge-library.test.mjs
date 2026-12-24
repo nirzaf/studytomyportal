@@ -96,7 +96,7 @@ test('source explanation keeps the submitted question and binds just the chosen 
   expect(request.source_version_uuids).toEqual(['version-a', 'version-b'])
 })
 
-test('Educator source manager waits for server authorization before showing controls', () => {
+test('Educator source manager waits for server authorization before showing controls', async () => {
   const markup = render(createElement(SyllabusLibraryManager))
 
   expect(markup).toContain('Syllabus source library')
@@ -104,7 +104,9 @@ test('Educator source manager waits for server authorization before showing cont
   expect(markup).not.toContain('Approve for student retrieval')
 
   const source = readFileSync(new URL('../components/Studytomy/SyllabusLibraryManager.tsx', import.meta.url), 'utf8')
-  expect(source).toContain('/syllabus-library/access')
+  expect(source).toContain('portalApi.apiSyllabusLibraryAccess.url(')
+  const { apiSyllabusLibraryAccess } = await import('../services/api-sdk/operations.gen')
+  expect(apiSyllabusLibraryAccess.url({ org_uuid: 'org_a' })).toEndWith('/studytomy/orgs/org_a/syllabus-library/access')
   expect(source).toMatch(/access\?\.can_author && <div[^>]*>\s*<SyllabusPackageStaging/)
   expect(source).toContain('access?.can_review && mapping.status')
   expect(source).toContain('Independently verified license / permission reference')

@@ -1,6 +1,7 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '@components/ui/button'
-import { getAPIUrl } from '@services/config/config'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
 const statuses = {
@@ -12,13 +13,7 @@ const statuses = {
   resolved: 'The external outcome has been recorded.',
 }
 
-type Collection = {
-  attempt_reference: string
-  status: keyof typeof statuses
-  order_amount_minor: number
-  order_currency: string
-  evidence: { amount_minor: number; currency: string; settled_at: string; record_sha256: string } | null
-}
+type Collection = Required<Api.ManualCollectionStatus>
 
 const uuidPattern = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}'
 const inputStyle = 'min-h-11 w-full rounded-md border bg-background px-3'
@@ -65,14 +60,19 @@ export default function ManualCollection({ orgUuid, token, initialReferences, on
   async function request(action?: '' | '/bank-evidence' | '/confirmation', body?: object) {
     if (active.current) return
     const refs = { order: order.trim().toLowerCase(), attempt: attempt.trim().toLowerCase() }
-    const path = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/collections/${encodeURIComponent(refs.order)}/manual-attempts/${encodeURIComponent(refs.attempt)}`
+    const scope = { org_uuid: orgUuid, customer_ref: refs.order, attempt_reference: refs.attempt }
     const controller = new AbortController()
     active.current = controller
     setError(undefined)
     setBusy(true)
     try {
       if (action !== undefined) {
-        const write = await secureFetch(path + action, {
+        const operation = {
+          '': portalApi.putManualAttempt,
+          '/bank-evidence': portalApi.putManualEvidence,
+          '/confirmation': portalApi.putManualConfirmation,
+        }[action]
+        const write = await secureFetch(operation.url(scope), {
           ...RequestBodyWithAuthHeader('PUT', body ?? null, null, token),
           cache: 'no-store', signal: controller.signal,
         })
@@ -88,7 +88,7 @@ export default function ManualCollection({ orgUuid, token, initialReferences, on
           setError('The current collection state or policy prevented this action. Check the updated status below.')
         }
       }
-      const response = await secureFetch(path, {
+      const response = await secureFetch(portalApi.getManualAttempt.url(scope), {
         ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', signal: controller.signal,
       })
       if (controller.signal.aborted) return

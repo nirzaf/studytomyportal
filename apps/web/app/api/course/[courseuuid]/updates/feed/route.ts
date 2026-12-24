@@ -1,7 +1,8 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { NextRequest, NextResponse } from 'next/server'
 import { getCourseMetadata } from '@services/courses/courses'
 import { getOrganizationContextInfo } from '@services/organizations/orgs'
-import { getAPIUrl, getUriWithOrg } from '@services/config/config'
+import { getUriWithOrg } from '@services/config/config'
 import { getCourseThumbnailMediaDirectory } from '@services/media/media'
 
 /**
@@ -28,10 +29,13 @@ export async function GET(
       return NextResponse.json({ error: 'Course not found' }, { status: 404 })
     }
 
-    const updatesRes = await fetch(`${getAPIUrl()}courses/${course.course_uuid}/updates`, {
+    const updatesRes = await portalApi.apiGetCourseUpdates(
+      { course_uuid: course.course_uuid },
+      {
       headers: { 'Content-Type': 'application/json' },
       cache: 'no-store',
-    })
+    },
+    )
     if (!updatesRes.ok) {
       return NextResponse.json({ error: 'Course not found' }, { status: 404 })
     }

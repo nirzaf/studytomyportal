@@ -1,3 +1,4 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { PencilLine, Rss, TentTree } from 'lucide-react'
 import React, { useEffect } from 'react'
 import { motion } from 'motion/react'
@@ -12,7 +13,6 @@ import FormLayout, {
 import { useCourse } from '@components/Contexts/CourseContext'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
-import { getAPIUrl } from '@services/config/config'
 import { apiFetch } from '@services/utils/ts/requests'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { useOrg } from '@components/Contexts/OrgContext'
@@ -33,7 +33,7 @@ function CourseUpdates() {
   const access_token = session?.data?.tokens?.access_token;
   const { data: updates } = useQuery({
     queryKey: queryKeys.courses.updates(course?.courseStructure?.course_uuid ?? ''),
-    queryFn: () => apiFetch(`${getAPIUrl()}courses/${course?.courseStructure.course_uuid}/updates`, access_token),
+    queryFn: () => apiFetch(portalApi.apiGetCourseUpdates.url({ course_uuid: course.courseStructure.course_uuid }), access_token),
     enabled: !!(course?.courseStructure?.course_uuid && access_token),
     staleTime: 60_000,
   })
@@ -212,7 +212,7 @@ const UpdatesListView = () => {
   const access_token = session?.data?.tokens?.access_token;
   const { data: updates } = useQuery({
     queryKey: queryKeys.courses.updates(course?.courseStructure?.course_uuid ?? ''),
-    queryFn: () => apiFetch(`${getAPIUrl()}courses/${course?.courseStructure?.course_uuid}/updates`, access_token),
+    queryFn: () => apiFetch(portalApi.apiGetCourseUpdates.url({ course_uuid: course.courseStructure.course_uuid }), access_token),
     enabled: !!(course?.courseStructure?.course_uuid && access_token),
     staleTime: 60_000,
   })

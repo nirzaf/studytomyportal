@@ -1,4 +1,6 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { getAPIUrl } from '@services/config/config'
+import type * as Api from '@services/api-sdk/types.gen'
 import {
   RequestBodyWithAuthHeader,
   getResponseMetadata,
@@ -85,39 +87,13 @@ export interface APITokenRights {
   }
 }
 
-export interface APIToken {
-  id: number
-  token_uuid: string
-  name: string
-  description: string | null
-  token_prefix: string
-  org_id: number
-  rights: APITokenRights | null
-  created_by_user_id: number
-  creation_date: string
-  update_date: string
-  last_used_at: string | null
-  expires_at: string | null
-  is_active: boolean
-}
+export type APIToken = Omit<Required<Api.ApiTokenRead>, 'rights'> & { rights: APITokenRights | null }
 
-export interface APITokenCreateRequest {
-  name: string
-  description?: string | null
-  rights?: APITokenRights | null
-  expires_at?: string | null
-}
+export type APITokenCreateRequest = Omit<Api.ApiTokenCreate, 'rights'> & { rights?: APITokenRights | null }
 
-export interface APITokenUpdateRequest {
-  name?: string
-  description?: string | null
-  rights?: APITokenRights | null
-  expires_at?: string | null
-}
+export type APITokenUpdateRequest = Omit<Api.ApiTokenUpdate, 'rights'> & { rights?: APITokenRights | null }
 
-export interface APITokenCreatedResponse extends APIToken {
-  token: string // The full token (only shown once!)
-}
+export type APITokenCreatedResponse = APIToken & Pick<Api.ApiTokenCreatedResponse, 'token'>
 
 // Default rights template with all permissions disabled
 export const getDefaultRights = (): APITokenRights => ({
@@ -354,7 +330,7 @@ export async function listAPITokens(
   orgId: number,
   accessToken: string
 ): Promise<APIToken[]> {
-  const url = `${getAPIUrl()}orgs/${orgId}/api-tokens`
+  const url = portalApi.apiListApiTokens.url({ org_id: orgId })
   return apiFetch(url, accessToken)
 }
 
@@ -366,7 +342,7 @@ export async function getAPIToken(
   tokenUuid: string,
   accessToken: string
 ): Promise<APIToken> {
-  const url = `${getAPIUrl()}orgs/${orgId}/api-tokens/${tokenUuid}`
+  const url = portalApi.apiGetApiToken.url({ org_id: orgId, token_uuid: tokenUuid })
   return apiFetch(url, accessToken)
 }
 
@@ -379,9 +355,9 @@ export async function createAPIToken(
   data: APITokenCreateRequest,
   accessToken: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${orgId}/api-tokens`,
-    RequestBodyWithAuthHeader('POST', data, null, accessToken)
+  const result = await portalApi.apiCreateApiToken(
+    { org_id: orgId },
+    RequestBodyWithAuthHeader('POST', data, null, accessToken),
   )
   const res = await getResponseMetadata(result)
   return res
@@ -396,9 +372,9 @@ export async function updateAPIToken(
   data: APITokenUpdateRequest,
   accessToken: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${orgId}/api-tokens/${tokenUuid}`,
-    RequestBodyWithAuthHeader('PUT', data, null, accessToken)
+  const result = await portalApi.apiUpdateApiToken(
+    { org_id: orgId, token_uuid: tokenUuid },
+    RequestBodyWithAuthHeader('PUT', data, null, accessToken),
   )
   const res = await getResponseMetadata(result)
   return res
@@ -412,9 +388,9 @@ export async function revokeAPIToken(
   tokenUuid: string,
   accessToken: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${orgId}/api-tokens/${tokenUuid}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, accessToken)
+  const result = await portalApi.apiRevokeApiToken(
+    { org_id: orgId, token_uuid: tokenUuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, accessToken),
   )
   const res = await getResponseMetadata(result)
   return res
@@ -429,9 +405,9 @@ export async function regenerateAPIToken(
   tokenUuid: string,
   accessToken: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${orgId}/api-tokens/${tokenUuid}/regenerate`,
-    RequestBodyWithAuthHeader('POST', null, null, accessToken)
+  const result = await portalApi.apiRegenerateApiToken(
+    { org_id: orgId, token_uuid: tokenUuid },
+    RequestBodyWithAuthHeader('POST', null, null, accessToken),
   )
   const res = await getResponseMetadata(result)
   return res
@@ -442,9 +418,10 @@ export async function regenerateAPIToken(
  * The public /openapi.json only exists in development mode.
  */
 export async function fetchOpenAPISpec(orgId: number, accessToken: string) {
+  // The authenticated schema download deliberately has include_in_schema=False.
   const response = await fetch(
     `${getAPIUrl()}orgs/${orgId}/api-tokens/openapi.json`,
-    RequestBodyWithAuthHeader('GET', null, null, accessToken)
+    RequestBodyWithAuthHeader('GET', null, null, accessToken),
   )
 
   if (!response.ok) {

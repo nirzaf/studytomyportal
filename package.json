@@ -1,0 +1,17 @@
+{
+  "name": "@studytomy/portal",
+  "private": true,
+  "scripts": {
+    "dev": "bun run --no-orphans --parallel sdk:watch dev:web",
+    "dev:web": "bun run --cwd apps/web dev --hostname 127.0.0.1",
+    "sdk:generate": "bun run --cwd packages/api-sdk generate",
+    "sdk:watch": "bun run --cwd packages/api-sdk watch",
+    "sdk:check": "bun run --cwd packages/api-sdk generate:check && bun run --cwd packages/api-sdk typecheck",
+    "typecheck": "bun --no-env-file scripts/developer.mjs typecheck",
+    "lint": "bun --no-env-file scripts/developer.mjs lint",
+    "test:affected": "bun --no-env-file scripts/developer.mjs affected",
+    "test:api": "bun --no-env-file scripts/developer.mjs api",
+    "test:web": "bun --no-env-file scripts/developer.mjs web",
+    "verify": "bun --no-env-file scripts/developer.mjs verify"
+  }
+}

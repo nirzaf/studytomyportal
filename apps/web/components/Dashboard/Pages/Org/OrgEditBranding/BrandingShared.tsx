@@ -1,4 +1,5 @@
 'use client'
+import type * as Api from '@services/api-sdk/types.gen'
 import React, { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
@@ -331,15 +332,7 @@ export function isLightHex(hex: string): boolean {
 /* Sign-in page branding                                                     */
 /* ------------------------------------------------------------------------ */
 
-export interface AuthBrandingState {
-  welcome_message: string
-  background_type: 'gradient' | 'custom' | 'unsplash'
-  background_image: string
-  text_color: 'light' | 'dark'
-  unsplash_photographer_name: string
-  unsplash_photographer_url: string
-  unsplash_photo_url: string
-}
+export type AuthBrandingState = Required<Api.AuthBrandingConfig>
 
 export const AUTH_GRADIENT = 'linear-gradient(041.61deg, #202020 7.15%, #000000 90.96%)'
 

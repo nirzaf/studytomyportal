@@ -1,5 +1,8 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@components/ui/button'
@@ -7,40 +10,14 @@ import { Input } from '@components/ui/input'
 import { Textarea } from '@components/ui/textarea'
 import { AdaptiveRequestError, type AdaptiveRequest, type Definition, type ReportNextStep } from '@services/studytomy/adaptive'
 
-type ReportReview = {
-  course_uuid: string
-  review_state: 'current' | 'stale' | 'correction_pending' | 'withdrawn'
-  report: {
-    uuid: string
-    version: number
-    status: 'draft' | 'approved' | 'published' | 'withdrawn'
-    commentary: string | null
+type ReportReview = Omit<Api.StaffReportReview, 'report'> & {
+  report: Omit<Api.ReportDraftRead, 'next_steps' | 'summary'> & {
     next_steps?: ReportNextStep[]
-    approved_at: string | null
-    digest: string
-    period_from: string
-    period_to: string
-    evidence_watermark: number
-    summary: {
-      native_completions: number
-      reviewed_release_completions?: number
-      concepts: {
-        concept_uuid: string; title: string; independent_correct: number; independent_incorrect: number
-        supported_practice: number; unknown: number; pending: number; missing_independent_evidence: boolean
-      }[]
-    }
+    summary: Omit<Api.ReportSummary, 'concepts'> & { concepts: Required<Api.ConceptObservation>[] }
   }
-  review_requests: { report_version: number; reason: string; count: number }[]
-  previous_published_version?: number
-  lesson_options?: ReportLessonOption[]
-  intervention_suggestions?: ReportInterventionSuggestion[]
-  study_action_acknowledgements?: string[]
 }
 
-type ReportInterventionSuggestion = {
-  concept_uuid: string
-  reason: 'independent_error' | 'independence_unverified'
-}
+type ReportInterventionSuggestion = Api.ReportInterventionSuggestion
 
 const interventionCopy = {
   independent_error: {
@@ -53,9 +30,7 @@ const interventionCopy = {
   },
 }
 
-type ReportLessonOption = NonNullable<ReportNextStep['target']> & {
-  concept_uuid: string; title: string; released_at: string
-}
+type ReportLessonOption = Api.ReportStudyOption
 
 const targetKey = (target: ReportNextStep['target']) => target ? `${target.release_uuid}/${target.activity_uuid}` : ''
 
@@ -103,7 +78,9 @@ export default function StaffReportReview({ client, courseUuid, curricula }: {
     }
   }, [client, courseUuid])
 
-  async function run(uuid: string, mutation?: { method: 'PUT' | 'POST'; suffix: string; body?: object }) {
+  async function run(uuid: string, mutation?: {
+    method: 'PUT' | 'POST'; operation: typeof portalApi.apiEditReport; query?: string; body?: object
+  }) {
     if (active.current) return
     const running = new AbortController()
     active.current = running
@@ -111,12 +88,12 @@ export default function StaffReportReview({ client, courseUuid, curricula }: {
     setError('')
     setNotice('')
     if (!mutation) setLoaded(undefined)
-    const path = `staff/reports/${encodeURIComponent(uuid)}`
+    const path = { report_uuid: uuid }
     try {
       const receipt = mutation && await client<{ deliveries?: { status: string; recipient_count: number }[] }>(
-        path + mutation.suffix, mutation.method, mutation.body, undefined, running.signal,
+        mutation.operation.adaptive(path, mutation.query), mutation.method, mutation.body, undefined, running.signal,
       )
-      const next = await client<ReportReview>(path, 'GET', undefined, undefined, running.signal)
+      const next = await client<ReportReview>(portalApi.apiReadStaffReportReview.adaptive(path), 'GET', undefined, undefined, running.signal)
       if (running.signal.aborted) return
       if (next.course_uuid !== courseUuid || next.report.uuid !== uuid) {
         setLoaded(undefined)
@@ -212,10 +189,10 @@ export default function StaffReportReview({ client, courseUuid, curricula }: {
         <ReportEditor report={report} busy={busy} lessonOptions={review.lesson_options ?? []}
           suggestions={review.intervention_suggestions ?? []}
           save={(commentary, next_steps) => void run(report.uuid, {
-            method: 'PUT', suffix: '', body: { expected_version: report.version, commentary, next_steps },
+            method: 'PUT', operation: portalApi.apiEditReport, body: { expected_version: report.version, commentary, next_steps },
           })}
           approve={() => void run(report.uuid, {
-            method: 'POST', suffix: '/approve', body: { expected_version: report.version, expected_digest: report.digest },
+            method: 'POST', operation: portalApi.apiApproveReport, body: { expected_version: report.version, expected_digest: report.digest },
           })}
           showError={setError} />
       ) : !!report.next_steps?.length && <section className="space-y-1">
@@ -241,7 +218,7 @@ export default function StaffReportReview({ client, courseUuid, curricula }: {
       </section>}
       {review.review_state === 'current' && report.status === 'approved' && (
         <Button type="button" variant="outline" disabled={busy} onClick={() => void run(report.uuid, {
-          method: 'PUT', suffix: '', body: { expected_version: report.version, commentary: report.commentary },
+          method: 'PUT', operation: portalApi.apiEditReport, body: { expected_version: report.version, commentary: report.commentary },
         })}>Return to draft</Button>
       )}
       {review.review_state === 'current' && report.status === 'approved' && <RecipientRelease
@@ -251,7 +228,7 @@ export default function StaffReportReview({ client, courseUuid, curricula }: {
           const sharingUuids = grants.filter(id => !id.startsWith('rel_'))
           void run(report.uuid, {
             method: 'POST',
-            suffix: '/publish',
+            operation: portalApi.apiPublishReport,
             body: {
               expected_version: report.version,
               ...(guardianUuids.length ? { guardian_relationship_uuids: guardianUuids } : {}),
@@ -262,7 +239,7 @@ export default function StaffReportReview({ client, courseUuid, curricula }: {
       />}
       {review.review_state === 'current' && report.status === 'published' && (
         <Button type="button" variant="outline" disabled={busy} className="min-h-11" onClick={() => {
-          void run(report.uuid, { method: 'POST', suffix: `/notify?expected_version=${report.version}` })
+          void run(report.uuid, { method: 'POST', operation: portalApi.apiNotifyReport, query: `?expected_version=${report.version}` })
         }}>{t('adaptive.staffReport.notify', 'Request report email notices')}</Button>
       )}
       {['published', 'withdrawn'].includes(report.status) && <form className="space-y-2" onSubmit={event => {
@@ -270,7 +247,8 @@ export default function StaffReportReview({ client, courseUuid, curricula }: {
         const action = (event.nativeEvent as SubmitEvent).submitter?.getAttribute('value')
         const reason = new FormData(event.currentTarget).get('reason')
         if (action !== 'withdraw' && action !== 'supersede') return
-        void run(report.uuid, { method: 'POST', suffix: `/${action}`, body: { expected_version: report.version, reason } })
+        const operation = action === 'withdraw' ? portalApi.apiWithdrawReport : portalApi.apiSupersedeReport
+        void run(report.uuid, { method: 'POST', operation, body: { expected_version: report.version, reason } })
       }}>
         <label className="grid gap-1">{t('adaptive.staffReport.reason', 'Reason for change')}
           <select name="reason" required defaultValue="" disabled={busy} className="min-h-11 rounded-md border bg-background px-3">
@@ -288,20 +266,9 @@ export default function StaffReportReview({ client, courseUuid, curricula }: {
   </details>
 }
 
-type OutboxReconciliationItem = {
-  uuid: string
-  resource_uuid: string
-  resource_version: number | null
-  version: number
-  status: string
-  attempt_count: number
-  last_error_code: string | null
-}
+type OutboxReconciliationItem = Api.OutboxReconciliationItem
 
-type OutboxReconciliationPage = {
-  deliveries: OutboxReconciliationItem[]
-  next_cursor: string | null
-}
+type OutboxReconciliationPage = Required<Api.OutboxReconciliationPage>
 
 function DeliveryReconciliationPanel({ client }: { client: AdaptiveRequest }) {
   const { t } = useTranslation()
@@ -317,7 +284,7 @@ function DeliveryReconciliationPanel({ client }: { client: AdaptiveRequest }) {
       const params = new URLSearchParams({ limit: '25' })
       if (after) params.set('after', after)
       const next = await client<OutboxReconciliationPage>(
-        `staff/report-deliveries/reconciliation?${params}`,
+        portalApi.apiListReportDeliveryReconciliation.adaptive({}, `?${params}`),
         'GET',
       )
       setPage(next)
@@ -338,7 +305,7 @@ function DeliveryReconciliationPanel({ client }: { client: AdaptiveRequest }) {
     setStatus('')
     try {
       const result = await client<{ uuid: string; status: string; version: number }>(
-        `staff/report-deliveries/${encodeURIComponent(item.uuid)}/reconciliation`,
+        portalApi.apiReconcileReportDelivery.adaptive({ record_uuid: item.uuid }),
         'POST',
         {
           expected_version: item.version,
@@ -404,7 +371,6 @@ function DeliveryReconciliationPanel({ client }: { client: AdaptiveRequest }) {
     ))}
   </div>
 }
-
 
 function ReportEditor({ report, busy, save, approve, showError, lessonOptions, suggestions }: {
   report: ReportReview['report']; busy: boolean; lessonOptions: ReportLessonOption[]
@@ -548,10 +514,9 @@ function ReportEditor({ report, busy, save, approve, showError, lessonOptions, s
 }
 
 type ReportSummary = ReportReview['report']['summary']
-type RecipientPreview = {
-  uuid: string; version: number; learner_name: string; course_title: string; curriculum_title: string
-  period_from: string; period_to: string; evidence_cutoff: string; summary: ReportSummary
-}
+type RecipientPreview = Pick<Api.PublishedReportRead,
+  'uuid' | 'version' | 'learner_name' | 'course_title' | 'curriculum_title' | 'period_from' | 'period_to' | 'evidence_cutoff'
+> & { summary: ReportSummary }
 
 function ReportEvidence({ summary }: { summary: ReportSummary }) {
   const { t } = useTranslation()
@@ -572,10 +537,7 @@ function ReportEvidence({ summary }: { summary: ReportSummary }) {
   </>
 }
 
-type RecipientOptions = {
-  items: { grant_uuid: string; first_name: string; included_in_previous_publication?: boolean }[]
-  next_offset: number | null
-}
+type RecipientOptions = Api.ReportRecipientPage
 
 function RecipientRelease({ client, report, busy, publish }: {
   client: AdaptiveRequest; report: ReportReview['report']; busy: boolean; publish: (_grants: string[]) => void
@@ -601,7 +563,7 @@ function RecipientRelease({ client, report, busy, publish }: {
     try {
       const params = new URLSearchParams({ expected_version: String(report.version), offset: String(offset) })
       const page = await client<RecipientOptions>(
-        `staff/reports/${encodeURIComponent(report.uuid)}/recipients?${params}`, 'GET',
+        portalApi.apiListReportRecipients.adaptive({ report_uuid: report.uuid }, `?${params}`), 'GET',
         undefined, undefined, running.signal,
       )
       if (!running.signal.aborted) {
@@ -634,7 +596,7 @@ function RecipientRelease({ client, report, busy, publish }: {
     setChecking(true)
     try {
       const candidate = await client<RecipientPreview>(
-        `staff/reports/${encodeURIComponent(report.uuid)}/recipient-preview`, 'POST',
+        portalApi.apiPreviewReportRecipient.adaptive({ report_uuid: report.uuid }), 'POST',
         { expected_version: report.version, recipient_grant_uuid: grant }, undefined, running.signal,
       )
       if (running.signal.aborted) return
@@ -710,13 +672,9 @@ function RecipientRelease({ client, report, busy, publish }: {
   </section>
 }
 
-
-type ReportDirectoryPage = {
-  items: { uuid: string; version: number; status: ReportReview['report']['status']; period_from: string; period_to: string; review_request_count?: number }[]
-  next_cursor: string | null
-}
+type ReportDirectoryPage = Api.StaffReportList
 type ReportScope = { learner: string; revision: string }
-type ReportLearnerPage = { items: { learner_uuid: string; first_name: string }[]; next_offset: number | null }
+type ReportLearnerPage = Api.ReportLearnerPage
 
 function StaffReportDirectory({ client, courseUuid, curricula, disabled, open }: {
   client: AdaptiveRequest; courseUuid: string; curricula: Definition[]; disabled: boolean; open: (_uuid: string) => void
@@ -734,7 +692,7 @@ function StaffReportDirectory({ client, courseUuid, curricula, disabled, open }:
   const page = result?.client === client && result.learner === learner && result.revision === revision ? result.page : undefined
   const learnerPage = assigned?.client === client && assigned.course === courseUuid && assigned.revision === revision
     ? assigned.page : undefined
-  const path = `staff/learners/${encodeURIComponent(learner)}/reports`
+  const path = { learner_uuid: learner }
 
   useEffect(() => {
     const clear = () => {
@@ -769,7 +727,7 @@ function StaffReportDirectory({ client, courseUuid, curricula, disabled, open }:
       if (action === 'learners') {
         const params = new URLSearchParams({ curriculum_revision_uuid: revision, offset: typeof value === 'string' ? value : '0' })
         const next = await client<ReportLearnerPage>(
-          `staff/courses/${encodeURIComponent(courseUuid)}/report-learners?${params}`, 'GET',
+          portalApi.apiListReportLearners.adaptive({ course_uuid: courseUuid }, `?${params}`), 'GET',
           undefined, undefined, controller.signal,
         )
         if (!controller.signal.aborted) setAssigned({ client, course: courseUuid, revision, page: next })
@@ -782,7 +740,7 @@ function StaffReportDirectory({ client, courseUuid, curricula, disabled, open }:
         }
         const input = JSON.stringify([learner, revision, from, to])
         if (operation.current?.input !== input) operation.current = { input, uuid: crypto.randomUUID() }
-        const draft = await client<{ uuid: string }>(path, 'POST', {
+        const draft = await client<{ uuid: string }>(portalApi.apiCreateReportDraft.adaptive(path), 'POST', {
           operation_uuid: operation.current.uuid, curriculum_revision_uuid: revision,
           period_from: `${from}T00:00:00Z`, period_to: `${to}T00:00:00Z`,
         }, undefined, controller.signal)
@@ -793,7 +751,7 @@ function StaffReportDirectory({ client, courseUuid, curricula, disabled, open }:
       } else {
         const params = new URLSearchParams({ curriculum_revision_uuid: revision, limit: '10' })
         if (typeof value === 'string') params.set('cursor', value)
-        const next = await client<ReportDirectoryPage>(`${path}?${params}`, 'GET', undefined, undefined, controller.signal)
+        const next = await client<ReportDirectoryPage>(portalApi.apiListStaffReports.adaptive(path, `?${params}`), 'GET', undefined, undefined, controller.signal)
         if (!controller.signal.aborted) setResult({ client, learner, revision, page: next })
       }
     } catch (failure) {

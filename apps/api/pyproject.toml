@@ -60,6 +60,21 @@ dependencies = [
 lint.select = ["E4", "E7", "E9", "F"]
 lint.ignore = ["E501", "E712"]
 
+[tool.basedpyright]
+pythonVersion = "3.14"
+typeCheckingMode = "standard"
+venvPath = "."
+venv = ".venv"
+# Add complete modules as they pass. Ruff formatting uses this same list.
+include = [
+    "scripts/check_api_format.py",
+    "scripts/new_studytomy_domain.py",
+    "src/routers/studytomy/dependencies.py",
+    "src/routers/studytomy/private_route.py",
+    "src/routers/studytomy/consents.py",
+    "src/services/studytomy/errors.py",
+]
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
@@ -97,5 +112,6 @@ exclude_lines = [
 
 [dependency-groups]
 dev = [
+    "basedpyright==1.40.3",
     "ruff==0.17.6",
 ]

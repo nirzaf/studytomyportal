@@ -3,7 +3,7 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '@components/ui/button'
 import { Input } from '@components/ui/input'
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
 const evidenceReference = 'ev_[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
@@ -16,7 +16,7 @@ export default function SafeguardingCaseEvidence({ orgUuid, token, caseUuid, can
   const pending = useRef<AbortController | null>(null)
   const uploadKey = useRef<string | null>(null)
   const urls = useRef(new Set<string>())
-  const path = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/safeguarding/cases/${encodeURIComponent(caseUuid)}/evidence`
+  const scope = { org_uuid: orgUuid, case_uuid: caseUuid }
 
   useEffect(() => {
     const downloads = urls.current
@@ -26,7 +26,7 @@ export default function SafeguardingCaseEvidence({ orgUuid, token, caseUuid, can
       for (const url of downloads) URL.revokeObjectURL(url)
       downloads.clear()
     }
-  }, [path, token])
+  }, [orgUuid, caseUuid, token])
 
   async function run(operation: (_signal: AbortSignal) => Promise<string>) {
     if (pending.current) return
@@ -56,7 +56,7 @@ export default function SafeguardingCaseEvidence({ orgUuid, token, caseUuid, can
     if (!(file instanceof File) || !file.size) return
     const key = uploadKey.current ??= crypto.randomUUID()
     void run(async (signal) => {
-      const response = await secureFetch(path, {
+      const response = await secureFetch(portalApi.attachCaseEvidence.url(scope), {
         method: 'POST', body, signal, cache: 'no-store', redirect: 'error',
         headers: { Authorization: `Bearer ${token}`, 'Idempotency-Key': key },
       })
@@ -76,7 +76,7 @@ export default function SafeguardingCaseEvidence({ orgUuid, token, caseUuid, can
     const reference = String(new FormData(event.currentTarget).get('reference') ?? '').trim()
     if (!new RegExp(`^${evidenceReference}$`).test(reference)) return
     void run(async (signal) => {
-      const response = await secureFetch(`${path}/${encodeURIComponent(reference)}`, {
+      const response = await secureFetch(portalApi.downloadCaseEvidence.url({ ...scope, evidence_uuid: reference }), {
         ...RequestBodyWithAuthHeader('GET', null, null, token),
         signal, redirect: 'error',
       })

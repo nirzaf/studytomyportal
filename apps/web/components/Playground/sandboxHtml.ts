@@ -3,6 +3,7 @@ import {
   MAX_ADAPTATION_LABEL_LENGTH,
   MAX_LEARNER_LEVELS,
   MAX_TARGET_SKILLS,
+  type PlaygroundLearnerAdaptation,
 } from '@services/playgrounds/generator'
 
 /**
@@ -332,11 +333,7 @@ export function stripUnsafeMarkup(rawHtml: string): string {
   return parts.join('')
 }
 
-export interface AdaptivePreviewSettings {
-  enabled: boolean
-  levels: string[]
-  target_skills: string[]
-}
+export type AdaptivePreviewSettings = PlaygroundLearnerAdaptation
 
 export interface AdaptivePreviewSelection {
   level: string

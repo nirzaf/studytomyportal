@@ -1,5 +1,7 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@components/ui/button'
@@ -56,8 +58,7 @@ function Preview({ question }: { question: Question }) {
   </div>
 }
 
-function mappingKey(mapping: Pick<CurriculumReview['mappings'][number],
-  'concept_uuid' | 'course_uuid' | 'activity_uuid' | 'usage'>) {
+function mappingKey(mapping: import('@services/api-sdk/types.gen').CurriculumMappingReference) {
   return JSON.stringify([mapping.concept_uuid, mapping.course_uuid, mapping.activity_uuid, mapping.usage])
 }
 
@@ -188,7 +189,7 @@ function CurriculumEditor({ snapshot, catalog, courseUuid, busy, save }: {
     <form key={revision.version} className={card} onSubmit={event => {
       event.preventDefault()
       const values = new FormData(event.currentTarget)
-      save(`curriculum-revisions/${revision.uuid}`, 'PUT', {
+      save(portalApi.apiUpdateCurriculumDraft.adaptive({ revision_uuid: revision.uuid }), 'PUT', {
         expected_version: revision.version,
         subject: values.get('subject'), level: values.get('level'), language: values.get('language'),
         jurisdiction: String(values.get('jurisdiction') ?? '').trim() || null,
@@ -215,7 +216,7 @@ function CurriculumEditor({ snapshot, catalog, courseUuid, busy, save }: {
       const values = new FormData(event.currentTarget)
       const code = String(values.get('code')).trim()
       const prior = String(values.get('prerequisite'))
-      save(`curriculum-revisions/${snapshot.curriculum.uuid}/concepts`, 'PUT', {
+      save(portalApi.apiReplaceCurriculumGraph.adaptive({ revision_uuid: snapshot.curriculum.uuid }), 'PUT', {
         expected_version: snapshot.curriculum.version,
         concepts: [...concepts.map(({ code, title, objective, sequence }) => ({ code, title, objective, sequence })), {
           code, title: values.get('title'), objective: values.get('objective'),
@@ -242,7 +243,7 @@ function CurriculumEditor({ snapshot, catalog, courseUuid, busy, save }: {
       const activity = catalog.activities.find(row => row.uuid === values.get('activity'))
       if (!mappingConcept || !activity) return
       const usage = values.get('usage')
-      save(`concepts/${mappingConcept}/activities`, 'PUT', {
+      save(portalApi.apiReplaceConceptMappings.adaptive({ concept_uuid: mappingConcept }), 'PUT', {
         expected_version: snapshot.curriculum.version,
         mappings: [
           ...mappings.filter(row => row.activity_uuid !== activity.uuid || row.usage !== usage)
@@ -309,7 +310,9 @@ function ItemEditor({ choices, busy, client, save, reportError }: {
         setNative(undefined)
         setLoading(true)
         try {
-          const preview = await client<NativePreview>(`item-sources/${encodeURIComponent(task)}${question ? `?question_uuid=${encodeURIComponent(question)}` : ''}`)
+          const preview = await client<NativePreview>(portalApi.apiItemSourcePreview.adaptive(
+            { task_uuid: task }, question ? `?question_uuid=${encodeURIComponent(question)}` : '',
+          ))
           setNative({ preview, concept: String(values.get('concept')), task, question })
         } catch (error) {
           reportError(error)
@@ -326,7 +329,7 @@ function ItemEditor({ choices, busy, client, save, reportError }: {
       </form>
       {native && <>
         <Preview question={native.preview.question} />
-        <Button onClick={() => save('item-revisions', 'POST', {
+        <Button onClick={() => save(portalApi.apiCreateItemRevision.adaptive({}), 'POST', {
           concept_uuid: native.concept, source_task_uuid: native.task,
           source_question_uuid: native.question || null, expected_source_digest: native.preview.source_digest,
           difficulty: 1,
@@ -341,7 +344,7 @@ function ItemEditor({ choices, busy, client, save, reportError }: {
         event.preventDefault()
         const form = event.currentTarget
         const values = new FormData(form)
-        save('item-revisions', 'POST', {
+        save(portalApi.apiCreateItemRevision.adaptive({}), 'POST', {
           concept_uuid: values.get('concept'), difficulty: Number(values.get('difficulty')),
           original_question: { kind: 'number', prompt: values.get('prompt'), unit: values.get('unit') },
           original_answer: { kind: 'number', expected: values.get('expected'), tolerance: values.get('tolerance') },
@@ -370,7 +373,7 @@ function DiagnosticEditor({ concepts, pool, curriculum, busy, save }: {
   return <form className={card} onSubmit={event => {
     event.preventDefault()
     const values = new FormData(event.currentTarget)
-    save('diagnostic-revisions', 'POST', {
+    save(portalApi.apiCreateDiagnostic.adaptive({}), 'POST', {
       curriculum_uuid: curriculum.uuid, name: values.get('name'),
       required_concepts: values.getAll('required_concepts'), item_uuids: values.getAll('items'),
       selector_version: 'adaptive_coverage_v1', mastery_policy_uuid: values.get('mastery_policy_uuid'),
@@ -456,7 +459,7 @@ export default function AdaptiveConfiguration({ orgUuid, courseUuid, accessToken
   useEffect(() => {
     if (!curriculumUuid || !draftVersion) return
     const controller = new AbortController()
-    client<CurriculumReview>(`curriculum-revisions/${curriculumUuid}/review`, 'GET', undefined, undefined, controller.signal)
+    client<CurriculumReview>(portalApi.apiCurriculumReviewSnapshot.adaptive({ revision_uuid: curriculumUuid }), 'GET', undefined, undefined, controller.signal)
       .then(value => { if (!controller.signal.aborted) setSnapshot(value) })
       .catch(error => { if (!controller.signal.aborted) setError(error.message) })
     return () => controller.abort()
@@ -475,7 +478,7 @@ export default function AdaptiveConfiguration({ orgUuid, courseUuid, accessToken
       retry.current = null
       setReview(undefined)
       setStatus(message)
-      setCatalog(await client<Catalog>(`courses/${encodeURIComponent(courseUuid)}/configuration`))
+      setCatalog(await client<Catalog>(portalApi.apiAdaptiveConfiguration.adaptive({ course_uuid: courseUuid })))
       after?.(result)
     } catch (reason) {
       reportError(reason)
@@ -493,13 +496,16 @@ export default function AdaptiveConfiguration({ orgUuid, courseUuid, accessToken
     setReview(undefined)
     try {
       if (kind === 'diagnostic') {
-        const diagnostic = await client<DiagnosticReview>(`diagnostic-revisions/${row.uuid}`)
+        const diagnostic = await client<DiagnosticReview>(portalApi.apiReadDiagnostic.adaptive({ revision_uuid: row.uuid }))
         setReview({ kind, row, digest: diagnostic.content_digest, diagnostic })
       } else if (kind === 'item' && row.status === 'draft') {
-        const preview = await client<ItemReview>(`item-revisions/${row.uuid}/${catalog.can_review ? 'grading-review' : 'review'}`)
+        const preview = await client<ItemReview>(
+          (catalog.can_review ? portalApi.apiItemGradingReviewSnapshot : portalApi.apiItemReviewSnapshot)
+            .adaptive({ item_uuid: row.uuid }),
+        )
         setReview({ kind, row, digest: preview.content_digest, item: preview })
       } else if (kind === 'curriculum' && row.status === 'draft') {
-        const preview = await client<CurriculumReview>(`curriculum-revisions/${row.uuid}/review`)
+        const preview = await client<CurriculumReview>(portalApi.apiCurriculumReviewSnapshot.adaptive({ revision_uuid: row.uuid }))
         setReview({ kind, row, digest: preview.content_digest, curriculum: preview })
       } else if (row.content_digest) {
         setReview({ kind, row, digest: row.content_digest })
@@ -518,7 +524,7 @@ export default function AdaptiveConfiguration({ orgUuid, courseUuid, accessToken
     const values = new FormData(form)
     const fields = Object.fromEntries(values)
     const programme_metadata = programmeValues(values)
-    save('curriculum-revisions', 'POST', {
+    save(portalApi.apiCreateCurriculumDraft.adaptive({}), 'POST', {
       curriculum_key: fields.curriculum_key,
       revision: Number(fields.revision),
       subject: fields.subject,
@@ -623,7 +629,7 @@ export default function AdaptiveConfiguration({ orgUuid, courseUuid, accessToken
                 reportError(new Error('Enter up to five hints, each 500 characters or fewer.'))
                 return
               }
-              save(`item-revisions/${review.row.uuid}`, 'PUT', {
+              save(portalApi.apiUpdateItemRevision.adaptive({ item_uuid: review.row.uuid }), 'PUT', {
                 expected_version: item.version,
                 difficulty: Number(values.get('difficulty')),
                 hint_ladder: hintLadder,
@@ -686,7 +692,8 @@ export default function AdaptiveConfiguration({ orgUuid, courseUuid, accessToken
           if (staleCurriculum) return
           const values = new FormData(event.currentTarget)
           const publish = review.row.status === 'draft'
-          save(`definitions/${review.kind}/${review.row.uuid}/${publish ? 'publish' : 'retire'}`, 'POST', publish ? {
+          const operation = publish ? portalApi.apiPublishDefinition : portalApi.apiRetireDefinition
+          save(operation.adaptive({ kind: review.kind, revision_uuid: review.row.uuid }), 'POST', publish ? {
             expected_version: review.curriculum?.curriculum.version ?? review.row.version,
             expected_digest: review.digest, review_evidence: values.get('review_evidence'),
           } : { expected_version: review.row.version, reason: values.get('reason') }, publish

@@ -1,13 +1,13 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { useQuery } from '@tanstack/react-query'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { queryKeys } from '@lib/query/keys'
-import { getAPIUrl } from '@services/config/config'
 import { apiFetch } from '@services/utils/ts/requests'
 
 async function fetchTrail(orgId: number, accessToken?: string) {
-  const url = `${getAPIUrl()}trail/org/${orgId}/trail`
+  const url = portalApi.apiGetTrailByOrgId.url({ org_id: orgId })
   return apiFetch(url, accessToken)
 }
 

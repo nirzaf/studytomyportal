@@ -187,6 +187,7 @@ This inventory describes the checked-out source and committed dependency declara
 | Tests | Bun test, pytest 9.2.0, Playwright 1.65.1, CLI Vitest 5.1.1 | Per-component manifests below |
 | Documentation | Next.js 16.4.5, Fumadocs Core 16.18.1 / MDX 15.5.0 | `docs/package.json`, `docs/bun.lock` |
 | Headless clients | `@learnhouse/sdk`, `@learnhouse/react`, `@learnhouse/vue` 1.4.4 | `packages/*/package.json`; separate from portal runtime |
+| Internal client | `@studytomy/api-sdk` 0.1.0 generated with `@hey-api/openapi-ts` 0.99.0 | [Offline SDK and web adapters](packages/api-sdk/README.md) |
 
 The CLI's default application image is `ghcr.io/learnhouse/app:latest` (development: `:dev`), an upstream runtime that does not include changes from this repository; it is not a verified Studytomy build. The CLI prints this identity during setup and updates. For source development, build the CLI from this checkout and run its `dev` command as shown in [Quickstart](docs/content/getting-started/quickstart.mdx). The Python pgvector client version (0.5.1) is not the database extension version. Optional integrations and Enterprise-related packages in manifests do not prove that their associated features are licensed, enabled or deployed. No Supabase dependency is declared in these manifests.
 
@@ -444,6 +445,19 @@ Workspace orchestration only; no direct dependencies declared.
 </details>
 
 <details>
+<summary>packages/api-sdk: 3 direct declarations</summary>
+
+See [packages/api-sdk/package.json](packages/api-sdk/package.json) and [packages/bun.lock](packages/bun.lock). The workspace pins the transitive tools `cross-spawn` 7.1.1, `js-yaml` 4.3.2 and `semver` 7.8.6.
+
+| Library | Manifest group | Declared | Locked |
+|---|---|---|---|
+| `@hey-api/openapi-ts` | devDependencies | `0.99.0` | `0.99.0` |
+| `@types/node` | devDependencies | `26.6.6` | `26.6.6` |
+| `typescript` | devDependencies | `6.0.3` | `6.0.3` |
+
+</details>
+
+<details>
 <summary>packages/sdk: 4 direct declarations</summary>
 
 Source: [packages/sdk/package.json](packages/sdk/package.json); lock: [packages/bun.lock](packages/bun.lock).
@@ -593,6 +607,7 @@ Source: [pyproject.toml](apps/api/pyproject.toml), [uv.lock](apps/api/uv.lock). 
 | `alembic-postgresql-enum` | `==1.11.1` | `1.11.1` |
 | `alembic` | `==1.20.1` | `1.20.1` |
 | `asyncpg` | `==0.32.0` | `0.32.0` |
+| `basedpyright` (dev group) | `==1.40.3` | `1.40.3` |
 | `beautifulsoup4` | `==4.15.0` | `4.15.0` |
 | `boto3` | `==1.43.124` | `1.43.124` |
 | `botocore` | `==1.43.124` | `1.43.124` |
@@ -648,8 +663,8 @@ The tables above enumerate direct declarations, not the entire transitive depend
 | apps/cli | [apps/cli/bun.lock](apps/cli/bun.lock) | 187 |
 | apps/e2e | [apps/e2e/bun.lock](apps/e2e/bun.lock) | 6 |
 | docs | [docs/bun.lock](docs/bun.lock) | 383 |
-| packages | [packages/bun.lock](packages/bun.lock) | 622 |
-| API | [apps/api/uv.lock](apps/api/uv.lock) | 119 (includes local project) |
+| packages | [packages/bun.lock](packages/bun.lock) | 700 |
+| API | [apps/api/uv.lock](apps/api/uv.lock) | 122 (includes local project) |
 
 Use frozen lockfile installs (`bun install --frozen-lockfile`, `uv sync --frozen`) instead of silently resolving newer versions. Regenerate this inventory when dependency declarations or locks change. External AI model names, container tag digests and deployment-specific service versions must be recorded separately in a release receipt.
 
@@ -754,7 +769,7 @@ bun install --frozen-lockfile
 uv sync --frozen
 ```
 
-Run commands in the component directory indicated, not as a single root script. Start required PostgreSQL/Redis services and configure supported environment variables before starting the API. To use the local development CLI from this checkout, build it with `bun --cwd apps/cli run build` and run `node apps/cli/dist/bin/learnhouse.js dev`. `npx learnhouse@latest setup` configures the published upstream runtime image; it does not build or deploy this checkout. The combined Dockerfile and CLI-generated Compose templates support local builds and runtime tests; they do not configure a hosted environment or deploy this project.
+Install dependencies in each component as described in the [developer workflow](docs/studytomy/DEVELOPER-WORKFLOW.md). Start required PostgreSQL/Redis services and configure supported environment variables before starting the API. To use the local development CLI from this checkout, build it with `bun --cwd apps/cli run build` and run `node apps/cli/dist/bin/learnhouse.js dev`. The published `npx learnhouse@latest setup` command uses the upstream runtime image. The combined Dockerfile and CLI-generated Compose templates support local builds and runtime tests. This repository has no hosted deployment workflow.
 
 For local container builds, run `docker build -t studytomy-local .` or
 `docker build -f apps/api/Dockerfile -t studytomy-api-local .` from the repository
@@ -762,6 +777,8 @@ root. Both images run as UID/GID 1001. Provision existing writable mounts for
 that identity before starting a container.
 
 ### 2. Development commands
+
+At the root, use `bun run dev` for Next.js and contract watching, `bun run test:affected` for local feedback and `bun run verify` for the full local selection. Regenerate the [private client](packages/api-sdk/README.md) with `bun run sdk:generate` after changing an endpoint. Use `bun run sdk:check` to verify the result. Component commands remain available below.
 
 - Web (`apps/web`): `bun run dev`, `bun run build`, `bun run test`, `bun run lint:strict`.
 - API (`apps/api`): `uv run pytest`; use focused paths under `src/tests` while developing. PostgreSQL-marked tests require an isolated `STUDYTOMY_TEST_DATABASE_URL`; never point them at production.

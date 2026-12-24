@@ -1,25 +1,22 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import {
   RequestBodyWithAuthHeader,
   getResponseMetadata,
 } from '@services/utils/ts/requests'
 import type { DripRule, DripSettings } from '@/lib/drip'
 
-export interface DripSchedule {
-  course_uuid: string
+export type DripSchedule = Omit<Api.DripScheduleRead, 'settings' | 'chapters'> & {
   settings: DripSettings
-  chapters: { chapter_uuid: string; name: string; rule: DripRule }[]
+  chapters: (Omit<Api.ChapterDripRead, 'rule'> & { rule: DripRule })[]
 }
 
-export interface DripScheduleUpdate {
-  settings: DripSettings
-  chapters: { chapter_uuid: string; rule: DripRule }[]
-}
+export type DripScheduleUpdate = Api.DripScheduleUpdate & { settings: DripSettings; chapters: Api.ChapterDripRuleUpdate[] }
 
 export async function getDripSchedule(course_uuid: string, access_token: string) {
-  const result = await fetch(
-    `${getAPIUrl()}courses/${course_uuid}/drip`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result = await portalApi.apiGetCourseDripSchedule(
+    { course_uuid },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
   )
   return getResponseMetadata(result)
 }
@@ -29,9 +26,9 @@ export async function updateDripSchedule(
   data: DripScheduleUpdate,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}courses/${course_uuid}/drip`,
-    RequestBodyWithAuthHeader('PUT', data, null, access_token)
+  const result = await portalApi.apiUpdateCourseDripSchedule(
+    { course_uuid },
+    RequestBodyWithAuthHeader('PUT', data, null, access_token),
   )
   return getResponseMetadata(result)
 }

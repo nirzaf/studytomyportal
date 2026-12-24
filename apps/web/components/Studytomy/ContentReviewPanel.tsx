@@ -146,7 +146,7 @@ export default function ContentReviewPanel({ client, initial }: {
     const decision = button?.value
     if (decision !== 'approved' && decision !== 'changes_requested') return
     if (decision === 'approved' && reviewBlocked) return
-    const body = {
+    const body: Parameters<CourseReviewClient['decide']>[0] = {
       revision_sha256: candidate.revision_sha256,
       rights_evidence_uuid: rights,
       accessibility_evidence_uuid: accessibility,

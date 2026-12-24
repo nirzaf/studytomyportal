@@ -1,4 +1,5 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React, { useState, useEffect, useCallback } from 'react'
 import {
   CheckCircle,
@@ -11,7 +12,6 @@ import {
   CaretLeft,
 } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
-import { getAPIUrl } from '@services/config/config'
 
 interface Submission {
   id: string
@@ -57,10 +57,14 @@ export default function SubmissionHistory({
     setLoading(true)
     setError(null)
     try {
-      const url = `${getAPIUrl()}code/submissions/history?activity_uuid=${encodeURIComponent(activityUuid)}&block_id=${encodeURIComponent(blockId)}&page=${page}&limit=${limit}`
-      const resp = await fetch(url, {
+
+      const resp = await portalApi.getSubmissionHistory(
+        {},
+        {
         headers: { Authorization: `Bearer ${accessToken}` },
-      })
+      },
+        `?activity_uuid=${encodeURIComponent(activityUuid)}&block_id=${encodeURIComponent(blockId)}&page=${page}&limit=${limit}`,
+      )
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
       const json = await resp.json()
       setData(json)

@@ -42,13 +42,40 @@ from src.services.studytomy.idempotency import claim_idempotency, complete_idemp
 from src.services.studytomy.syllabus_packages import SyllabusPackageUse
 
 
+async def _user_uuids(db_session: AsyncSession, ids: set[int]) -> dict[int, str]:
+    """Resolve only identities referenced by the tenant-scoped page."""
+    if not ids:
+        return {}
+    rows = await db_session.execute(select(User.id, User.user_uuid).where(User.id.in_(ids)))
+    return {user_id: uuid for user_id, uuid in rows}
+
+
 async def _owner_assignment_read(
     db_session: AsyncSession, assignment: StudyOwnerAssignment
 ) -> StudyOwnerAssignmentRead:
-    owner = await db_session.get(User, assignment.user_id)
-    assigned_by = await db_session.get(User, assignment.assigned_by_user_id)
+    return (await _owner_assignment_reads(db_session, [assignment]))[0]
+
+
+async def _owner_assignment_reads(
+    db_session: AsyncSession, assignments: list[StudyOwnerAssignment]
+) -> list[StudyOwnerAssignmentRead]:
+    user_ids = {
+        user_id
+        for item in assignments
+        for user_id in (item.user_id, item.assigned_by_user_id, item.ended_by_user_id)
+        if user_id is not None
+    }
+    identities = await _user_uuids(db_session, user_ids)
+    return [_project_owner_assignment(item, identities) for item in assignments]
+
+
+def _project_owner_assignment(
+    assignment: StudyOwnerAssignment, identities: dict[int, str]
+) -> StudyOwnerAssignmentRead:
+    owner = identities.get(assignment.user_id)
+    assigned_by = identities.get(assignment.assigned_by_user_id)
     ended_by = (
-        await db_session.get(User, assignment.ended_by_user_id)
+        identities.get(assignment.ended_by_user_id)
         if assignment.ended_by_user_id is not None
         else None
     )
@@ -56,7 +83,7 @@ async def _owner_assignment_read(
         raise HTTPException(status_code=409, detail="Service-owner identity is unavailable")
     return StudyOwnerAssignmentRead(
         owner_uuid=assignment.owner_uuid,
-        user_uuid=owner.user_uuid,
+        user_uuid=owner,
         responsibility=StudyOwnerFunction(assignment.responsibility),
         scope_kind=assignment.scope_kind,
         scope_uuid=assignment.scope_uuid,
@@ -64,8 +91,8 @@ async def _owner_assignment_read(
         evidence_reference=assignment.evidence_reference,
         effective_from=assignment.effective_from,
         effective_to=assignment.effective_to,
-        assigned_by_user_uuid=assigned_by.user_uuid,
-        ended_by_user_uuid=ended_by.user_uuid if ended_by else None,
+        assigned_by_user_uuid=assigned_by,
+        ended_by_user_uuid=ended_by,
         ended_at=assignment.ended_at,
         end_evidence_reference=assignment.end_evidence_reference,
         created_at=assignment.created_at,
@@ -322,39 +349,7 @@ async def list_owner_assignments(
         .order_by(StudyOwnerAssignment.created_at.desc(), StudyOwnerAssignment.id.desc())
         .limit(limit)
     )
-    assignments = list(result.scalars().all())
-    reads: list[StudyOwnerAssignmentRead] = []
-    for assignment in assignments:
-        owner = await db_session.get(User, assignment.user_id)
-        assigned_by = await db_session.get(User, assignment.assigned_by_user_id)
-        ended_by = (
-            await db_session.get(User, assignment.ended_by_user_id)
-            if assignment.ended_by_user_id is not None
-            else None
-        )
-        if owner is None or assigned_by is None:
-            # RESTRICT foreign keys make this a data-integrity problem, not an
-            # invitation to expose a partial or misleading owner record.
-            raise HTTPException(status_code=409, detail="Service-owner identity is unavailable")
-        reads.append(
-            StudyOwnerAssignmentRead(
-                owner_uuid=assignment.owner_uuid,
-                user_uuid=owner.user_uuid,
-                responsibility=StudyOwnerFunction(assignment.responsibility),
-                scope_kind=assignment.scope_kind,
-                scope_uuid=assignment.scope_uuid,
-                status=StudyOwnerStatus(assignment.status),
-                evidence_reference=assignment.evidence_reference,
-                effective_from=assignment.effective_from,
-                effective_to=assignment.effective_to,
-                assigned_by_user_uuid=assigned_by.user_uuid,
-                ended_by_user_uuid=ended_by.user_uuid if ended_by else None,
-                ended_at=assignment.ended_at,
-                end_evidence_reference=assignment.end_evidence_reference,
-                created_at=assignment.created_at,
-            )
-        )
-    return reads
+    return await _owner_assignment_reads(db_session, list(result.scalars().all()))
 
 
 async def end_owner_assignments_for_removed_members(
@@ -713,9 +708,10 @@ async def list_staff_scopes(
         .limit(limit)
     )
     scopes = list(result.scalars().all())
+    creators = await _user_uuids(db_session, {scope.created_by_user_id for scope in scopes})
     reads: list[StudyStaffScopeRead] = []
     for scope in scopes:
-        creator = await db_session.get(User, scope.created_by_user_id)
+        creator = creators.get(scope.created_by_user_id)
         if creator is None:
             raise HTTPException(status_code=409, detail="Scope creator identity is unavailable")
         reads.append(
@@ -728,7 +724,7 @@ async def list_staff_scopes(
                 is_exclusion=scope.is_exclusion,
                 status=scope.status,
                 evidence_reference=scope.evidence_reference,
-                created_by_user_uuid=creator.user_uuid,
+                created_by_user_uuid=creator,
                 created_at=scope.created_at,
             )
         )

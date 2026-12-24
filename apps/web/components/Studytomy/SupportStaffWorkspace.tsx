@@ -1,5 +1,7 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -7,17 +9,10 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import { Button } from '@components/ui/button'
 import SupportOperatingReport from '@components/Studytomy/SupportOperatingReport'
 import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope'
-import { getAPIUrl } from '@services/config/config'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
-type StaffCase = {
-  case_uuid: string
-  topic: string
-  status: string
-  version: number
-  allowed_transitions: string[]
-}
-type Queue = { cases: StaffCase[]; next_cursor: string | null }
+type StaffCase = Api.StaffSupportCase
+type Queue = Api.StaffSupportQueue
 type QueueView = 'assigned' | 'recoverable'
 
 const labels = new Map([
@@ -37,14 +32,13 @@ export default function SupportStaffWorkspace() {
     return <p role="status">Sign in with an authorized support account.</p>
   }
   const identity = getAuthenticatedSessionIdentity(user?.id ?? user?.user_uuid, session.data)
-  const url = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(org.org_uuid)}/support/staff/cases`
   return <div key={JSON.stringify([org.org_uuid, identity])} className="space-y-5">
-    <StaffQueue url={url} token={token} />
+    <StaffQueue orgUuid={org.org_uuid} token={token} />
     <SupportOperatingReport orgUuid={org.org_uuid} token={token} />
   </div>
 }
 
-function StaffQueue({ url, token }: { url: string; token: string }) {
+function StaffQueue({ orgUuid, token }: { orgUuid: string; token: string }) {
   const [queue, setQueue] = useState<Queue | null>(null)
   const [view, setView] = useState<QueueView>('assigned')
   const [cursor, setCursor] = useState<string | null>(null)
@@ -55,7 +49,7 @@ function StaffQueue({ url, token }: { url: string; token: string }) {
     const controller = new AbortController()
     const query = new URLSearchParams({ view })
     if (cursor) query.set('after', cursor)
-    const path = `${url}?${query}`
+    const path = portalApi.staffSupportQueue.url({ org_uuid: orgUuid }, `?${query}`)
     secureFetch(path, { ...RequestBodyWithAuthHeader('GET', null, null, token), redirect: 'error', signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error('Unavailable')
@@ -69,7 +63,7 @@ function StaffQueue({ url, token }: { url: string; token: string }) {
         }
       })
     return () => controller.abort()
-  }, [url, token, cursor, reload, view])
+  }, [orgUuid, token, cursor, reload, view])
 
   function load(after: string | null) {
     setQueue(null)
@@ -91,7 +85,7 @@ function StaffQueue({ url, token }: { url: string; token: string }) {
       <p role="status">{message || (queue?.cases.length === 0 ? (view === 'assigned' ? 'No open cases assigned to you.' : 'No cases need a new owner.') : '')}</p>
       <ul className="divide-y divide-slate-200">
         {queue?.cases.map((item) => (
-          <SupportCaseRow key={`${view}:${item.case_uuid}`} item={item} url={url} token={token} view={view} onUpdated={(updated, action) => {
+          <SupportCaseRow key={`${view}:${item.case_uuid}`} item={item} orgUuid={orgUuid} token={token} view={view} onUpdated={(updated, action) => {
             setQueue((current) => current && {
               ...current,
               cases: current.cases.flatMap((entry) => entry.case_uuid === updated.case_uuid
@@ -113,8 +107,8 @@ function StaffQueue({ url, token }: { url: string; token: string }) {
   )
 }
 
-function SupportCaseRow({ item, url, token, view, onUpdated, onHandedOff }: {
-  item: StaffCase; url: string; token: string; view: QueueView;
+function SupportCaseRow({ item, orgUuid, token, view, onUpdated, onHandedOff }: {
+  item: StaffCase; orgUuid: string; token: string; view: QueueView;
   onUpdated: (_item: StaffCase, _action?: 'read') => void; onHandedOff: (_reference: string) => void
 }) {
   const [detail, setDetail] = useState<StaffCase>()
@@ -136,7 +130,7 @@ function SupportCaseRow({ item, url, token, view, onUpdated, onHandedOff }: {
     setBusy(true)
     setError('')
     try {
-      const response = await secureFetch(`${url}/${encodeURIComponent(item.case_uuid)}`, {
+      const response = await secureFetch(portalApi.staffSupportCase.url({ org_uuid: orgUuid, case_uuid: item.case_uuid }), {
         ...RequestBodyWithAuthHeader('GET', null, null, token),
         redirect: 'error', signal: controller.signal,
       })
@@ -166,7 +160,12 @@ function SupportCaseRow({ item, url, token, view, onUpdated, onHandedOff }: {
       const payload = action === 'transition'
         ? { expected_version: current?.version, next_status: choice }
         : { expected_version: current?.version ?? item.version }
-      const response = await secureFetch(`${url}/${encodeURIComponent(item.case_uuid)}/${action}`, {
+      const operation = {
+        transition: portalApi.staffSupportTransition,
+        handoff: portalApi.staffSupportHandoff,
+        recover: portalApi.staffSupportRecovery,
+      }[action]
+      const response = await secureFetch(operation.url({ org_uuid: orgUuid, case_uuid: item.case_uuid }), {
         ...RequestBodyWithAuthHeader('POST', payload, null, token),
         redirect: 'error', signal: controller.signal,
       })

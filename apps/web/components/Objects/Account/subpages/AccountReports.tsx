@@ -1,5 +1,7 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import Link from 'next/link'
 import { type FormEvent, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -7,41 +9,18 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { Button } from '@components/ui/button'
 import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope'
 import { getUriWithOrg } from '@services/config/config'
-import { type AdaptiveRequest, type ManagedLessonTarget, type ReportNextStep, AdaptiveRequestError, adaptiveRequest } from '@services/studytomy/adaptive'
+import { type AdaptiveRequest, type ReportNextStep, AdaptiveRequestError, adaptiveRequest } from '@services/studytomy/adaptive'
 
-type ReportMetadata = {
-  uuid: string
-  version: number
-  period_from: string
-  period_to: string
-  curriculum_title: string
-  course_title: string
-  replaces_published_version?: number
-}
+type ReportMetadata = Api.ReportMetadata
 
-type Observation = {
-  concept_uuid: string
-  title: string
-  independent_correct: number
-  independent_incorrect: number
-  supported_practice: number
-  unknown: number
-  pending: number
-  missing_independent_evidence: boolean
-}
+type Observation = Required<Api.ConceptObservation>
 
-type Report = ReportMetadata & {
-  learner_name: string
-  can_request_review: boolean
-  requested_review_reasons?: string[]
-  evidence_cutoff: string
-  commentary: string | null
+type Report = Omit<Api.PublishedReportRead, 'next_steps' | 'summary'> & {
   next_steps?: ReportNextStep[]
-  next_step_lessons?: Record<string, ManagedLessonTarget & { title: string }>
-  summary: { native_completions: number; reviewed_release_completions?: number; concepts: Observation[] }
+  summary: Omit<Api.ReportSummary, 'concepts'> & { concepts: Observation[] }
 }
 
-type Page = { items: ReportMetadata[]; next_cursor: string | null }
+type Page = Api.MyReportsPage
 type Load =
   | { kind: 'loading' | 'unavailable' | 'error' }
   | { kind: 'list'; page: Page }
@@ -108,7 +87,7 @@ function ReportsView({ orgUuid, orgSlug, selected, token }: {
             setLoad({ kind: 'unavailable' })
             return
           }
-          const result = await client<Report>(`reports/${encodeURIComponent(selected)}`, 'GET', undefined, undefined, running.signal)
+          const result = await client<Report>(portalApi.apiReadReport.adaptive({ report_uuid: selected }), 'GET', undefined, undefined, running.signal)
           if (!running.signal.aborted) {
             replacementChecksRemaining = 0
             reportVisible = result.uuid === selected && typeof result.learner_name === 'string'
@@ -117,7 +96,7 @@ function ReportsView({ orgUuid, orgSlug, selected, token }: {
           }
         } else {
           const params = new URLSearchParams({ limit: '10', ...(cursor ? { cursor } : {}) })
-          const page = await client<Page>(`me/reports?${params}`, 'GET', undefined, undefined, running.signal)
+          const page = await client<Page>(portalApi.apiListMyReports.adaptive({}, `?${params}`), 'GET', undefined, undefined, running.signal)
           if (!running.signal.aborted) setLoad({ kind: 'list', page })
         }
       } catch (error) {
@@ -283,7 +262,7 @@ function ReportReviewForm({ report, client, reload }: {
   const reasonId = useId()
   const [state, setState] = useState<ReviewState>('ready')
   const request = useRef<AbortController | null>(null)
-  const requested = new Set(report.requested_review_reasons)
+  const requested = new Set<string>(report.requested_review_reasons)
   const reasons = [
     ['evidence_error', t('account.report_review_evidence', 'Incorrect learning evidence')],
     ['report_inaccurate', t('account.report_review_inaccurate', 'Inaccurate report')],
@@ -310,7 +289,7 @@ function ReportReviewForm({ report, client, reload }: {
     setState('sending')
     try {
       const receipt = await client<{ status: string; report_version: number }>(
-        `reports/${encodeURIComponent(report.uuid)}/review-requests`, 'POST',
+        portalApi.apiRequestReportReview.adaptive({ report_uuid: report.uuid }), 'POST',
         { reason, expected_version: report.version }, undefined, running.signal,
       )
       if (!running.signal.aborted) {

@@ -1,10 +1,11 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React, { useState, useEffect } from 'react'
 import { Globe, Users, X, SquareUserRound } from 'lucide-react'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { getAPIUrl, getUriWithOrg } from '@services/config/config'
+import { getUriWithOrg } from '@services/config/config'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import { apiFetch, asArray } from '@services/utils/ts/requests'
@@ -44,7 +45,7 @@ function BoardAccessTab({ board, boardUuid, orgId, boardKey }: BoardAccessTabPro
 
   const { data: usergroups } = useQuery({
     queryKey: boardResourceUserGroupsKey(boardUuid, org?.id),
-    queryFn: () => apiFetch(`${getAPIUrl()}usergroups/resource/${boardUuid}?org_id=${org.id}`, access_token),
+    queryFn: () => apiFetch(portalApi.apiGetUsergroupsbyResource.url({ resource_uuid: boardUuid }, `?org_id=${org.id}`), access_token),
     enabled: !isPublic && !!boardUuid && !!org?.id && !!access_token,
     staleTime: 60_000,
   })

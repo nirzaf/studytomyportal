@@ -1,8 +1,8 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { useCourseFieldSync, useCourse } from '@components/Contexts/CourseContext'
 import LinkToUserGroup from '@components/Objects/Modals/Dash/EditCourseAccess/LinkToUserGroup'
 import ConfirmationModal from '@components/Objects/StyledElements/ConfirmationModal/ConfirmationModal'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
-import { getAPIUrl } from '@services/config/config'
 import { unLinkResourcesToUserGroup } from '@services/usergroups/usergroups'
 import { apiFetch } from '@services/utils/ts/requests'
 import { Check, Globe, SquareUserRound, Users, X } from 'lucide-react'
@@ -107,7 +107,7 @@ function EditCourseAccess(_props: EditCourseAccessProps) {
     const { data: usergroups } = useQuery({
         queryKey: queryKeys.courseUsergroups.resources(courseStructure?.course_uuid ?? '', org?.id ?? 0),
         queryFn: () => apiFetch(
-            `${getAPIUrl()}usergroups/resource/${courseStructure!.course_uuid}?org_id=${org.id}`,
+            portalApi.apiGetUsergroupsbyResource.url({ resource_uuid: courseStructure!.course_uuid }, `?org_id=${org.id}`),
             access_token
         ),
         enabled: !!(courseStructure?.course_uuid && org?.id && access_token),

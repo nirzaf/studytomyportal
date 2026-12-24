@@ -1,10 +1,11 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import { useEffect, useState } from 'react'
 import AssessmentAppeal from '@components/Studytomy/AssessmentAppeal'
 import { Button } from '@components/ui/button'
 import type { RubricCriterion } from '@services/studytomy/contentReview'
-import { getAPIUrl } from '@services/config/config'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
 type QuizResponse = { questionUUID: string; optionUUID: string; answer: boolean }
@@ -15,23 +16,10 @@ type QuizQuestion = {
   options: { optionUUID: string; text: string; assigned_right_answer?: boolean }[]
 }
 
-type ExamTiming = {
-  duration_minutes: number
-  server_now: string
-  startable: boolean
-  started_at: string | null
-  expires_at: string | null
-}
+type ExamTiming = Required<Api.ManagedExamTiming>
 
-export type LinkedAssignmentTask = {
-  assignment_task_uuid: string
-  title: string
-  description: string
-  assignment_type: string
-  max_grade_value: number | null
+export type LinkedAssignmentTask = Omit<Required<Api.ManagedAssignmentTaskSummary>, 'contents' | 'submitted_answer' | 'rubric'> & {
   rubric?: { criteria: RubricCriterion[]; scores: Record<string, number> | null }
-  student_grade: number | null
-  teacher_feedback: string | null
   contents?: {
     prompt?: string
     question?: string
@@ -53,41 +41,11 @@ export type LinkedAssignmentTask = {
   } | null
 }
 
-export type LinkedAssignment = {
-  course_uuid: string
-  release_uuid: string
-  name: string
-  activity_uuid: string
-  assignment_uuid: string
-  submission_uuid?: string | null
-  result_uuid?: string
-  grade_corrected_by_review?: boolean
-  grade_before_review?: number
-  title: string
-  description: string
-  due_date: string | null
-  grading_type: string
-  submission_status: string | null
-  grade: number | null
-  max_grade?: number
-  overall_feedback: string | null
-  attempt_number: number | null
-  previous_results?: {
-    attempt_number: number
-    score_points: number
-    maximum_points: number
-    corrected_by_review: boolean
-  }[]
-  past_due?: boolean
-  can_submit?: boolean
-  can_retry?: boolean
-  allow_retries?: boolean
-  max_retries?: number
-  release_conflict_uuid?: string | null
-  exam_timing?: ExamTiming
+export type LinkedAssignment = Omit<Api.ManagedLinkedAssignment, 'tasks' | 'exam_timing'> & Required<Pick<Api.ManagedLinkedAssignment,
+  'due_date' | 'submission_status' | 'grade' | 'overall_feedback' | 'attempt_number' | 'accepted_file_formats' | 'manual_review_note'
+>> & {
   tasks: LinkedAssignmentTask[]
-  accepted_file_formats: string[]
-  manual_review_note: string
+  exam_timing?: ExamTiming
 }
 
 function makeIdempotencyKey(): string {
@@ -181,7 +139,11 @@ export function ManagedLinkedAssignmentPanel({
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
-  const basePath = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/learning/courses/${encodeURIComponent(assignment.course_uuid)}/releases/${encodeURIComponent(assignment.release_uuid)}/assignments/${encodeURIComponent(assignment.activity_uuid)}`
+  const scope = {
+    org_uuid: orgUuid, course_uuid: assignment.course_uuid,
+    release_uuid: assignment.release_uuid, activity_uuid: assignment.activity_uuid,
+  }
+  const basePath = portalApi.getManagedLinkedAssignment.url(scope)
 
   const draftOpen = assignment.submission_status === null ||
     assignment.submission_status === 'PENDING' || assignment.submission_status === 'NOT_SUBMITTED'
@@ -202,7 +164,7 @@ export function ManagedLinkedAssignmentPanel({
     const fallback = start ? 'The exam could not be started.' : 'The exam deadline could not be refreshed.'
     try {
       const request = RequestBodyWithAuthHeader(start ? 'POST' : 'GET', null, null, token)
-      const response = await secureFetch(start ? `${basePath}/start` : basePath, { ...request, cache: 'no-store' })
+      const response = await secureFetch(start ? portalApi.startManagedTimedExam.url(scope) : basePath, { ...request, cache: 'no-store' })
       if (!start && [401, 403, 404].includes(response.status)) {
         onAssignmentAccessLost()
         return
@@ -228,7 +190,7 @@ export function ManagedLinkedAssignmentPanel({
     const headers = new Headers(reqInit.headers)
     headers.set('Idempotency-Key', makeIdempotencyKey())
     const response = await secureFetch(
-      `${basePath}/tasks/${encodeURIComponent(taskUuid)}/draft`,
+      portalApi.putManagedAssignmentTaskDraft.url({ ...scope, task_uuid: taskUuid }),
       { ...reqInit, headers, cache: 'no-store' },
     )
     if (!response.ok) {
@@ -315,7 +277,7 @@ export function ManagedLinkedAssignmentPanel({
       const formData = new FormData()
       formData.append('sub_file', file)
       const uploadResponse = await secureFetch(
-        `${basePath}/tasks/${encodeURIComponent(taskUuid)}/files`,
+        portalApi.uploadManagedAssignmentFile.url({ ...scope, task_uuid: taskUuid }),
         {
           method: 'POST',
           headers: {
@@ -355,7 +317,7 @@ export function ManagedLinkedAssignmentPanel({
       const headers = new Headers(reqInit.headers)
       headers.set('Idempotency-Key', makeIdempotencyKey())
       const response = await secureFetch(
-        `${basePath}/submit`,
+        portalApi.postManagedLinkedAssignmentSubmit.url(scope),
         { ...reqInit, headers, cache: 'no-store' },
       )
       if (!response.ok) {
@@ -384,7 +346,7 @@ export function ManagedLinkedAssignmentPanel({
     try {
       const reqInit = RequestBodyWithAuthHeader('POST', null, null, token)
       const response = await secureFetch(
-        `${basePath}/retry`,
+        portalApi.postManagedLinkedAssignmentRetry.url(scope),
         { ...reqInit, cache: 'no-store' },
       )
       if (!response.ok) {
@@ -407,7 +369,7 @@ export function ManagedLinkedAssignmentPanel({
     setDownloadingTaskUuid(taskUuid)
     try {
       const response = await secureFetch(
-        `${basePath}/tasks/${encodeURIComponent(taskUuid)}/files/${encodeURIComponent(filename)}`,
+        portalApi.downloadManagedAssignmentFile.url({ ...scope, task_uuid: taskUuid, filename }),
         {
           method: 'GET',
           headers: { Authorization: `Bearer ${token}` },

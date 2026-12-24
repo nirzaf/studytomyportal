@@ -1,18 +1,14 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '@components/ui/button'
 import { Input } from '@components/ui/input'
 import { AdaptiveRequestError, type AdaptiveRequest, type Definition } from '@services/studytomy/adaptive'
 
-type Mastery = {
-  mastery_policy_uuid: string
-  next_offset: number | null
-  concepts: { concept_uuid: string; title: string; state: string; independent_family_count: number }[]
-  observed_errors?: Record<string, {
-    code: string; independent_count: number; assisted_count: number; unknown_count: number
-  }[]>
-}
+type Mastery = Pick<Api.StaffMasteryPage, 'mastery_policy_uuid' | 'next_offset' | 'concepts' | 'observed_errors'>
 type Integrity = {
   status: 'current' | 'missing' | 'mismatch' | 'repaired'
   evidence_watermark: number
@@ -80,7 +76,7 @@ export default function StaffMasteryReview({ client, curricula }: {
 
   async function fetchPage(lookup: Lookup, signal: AbortSignal) {
     const query = new URLSearchParams({ curriculum_revision_uuid: lookup.curriculum, offset: String(lookup.offset) })
-    const data = await client<Mastery>(`staff/learners/${encodeURIComponent(lookup.learner)}/mastery?${query}`,
+    const data = await client<Mastery>(portalApi.apiReadStaffMastery.adaptive({ learner_uuid: lookup.learner }, `?${query}`),
       'GET', undefined, undefined, signal)
     if (!signal.aborted) setPage({ lookup, data, client })
   }
@@ -98,12 +94,12 @@ export default function StaffMasteryReview({ client, curricula }: {
 
   function preview(concept: string) {
     if (!visible) return
-    const path = `staff/learners/${encodeURIComponent(visible.lookup.learner)}/concepts/${encodeURIComponent(concept)}/mastery-reconciliation`
+    const path = { learner_uuid: visible.lookup.learner, concept_uuid: concept }
     const query = new URLSearchParams({ policy_uuid: visible.data.mastery_policy_uuid })
     setReview(undefined)
     void run(async (signal) => {
-      const snapshot = await client<Integrity>(`${path}?${query}`, 'GET', undefined, undefined, signal)
-      if (!signal.aborted) setReview({ concept, snapshot, path: `${path}/repair?${query}`, key: crypto.randomUUID() })
+      const snapshot = await client<Integrity>(portalApi.apiPreviewMasteryReconciliation.adaptive(path, `?${query}`), 'GET', undefined, undefined, signal)
+      if (!signal.aborted) setReview({ concept, snapshot, path: portalApi.apiRepairMasteryProjection.adaptive(path, `?${query}`), key: crypto.randomUUID() })
     })
   }
 

@@ -1,4 +1,4 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import {
   RequestBodyWithAuthHeader,
   getResponseMetadata,
@@ -14,9 +14,9 @@ export async function updateProfile(
   user_id: number,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}users/` + user_id,
-    RequestBodyWithAuthHeader('PUT', data, null, access_token)
+  const result: any = await portalApi.apiUpdateUser(
+    { user_id },
+    RequestBodyWithAuthHeader('PUT', data, null, access_token),
   )
   const res = await getResponseMetadata(result)
   return res

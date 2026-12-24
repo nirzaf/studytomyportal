@@ -1,5 +1,7 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import { v4 as uuidv4 } from 'uuid'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
@@ -9,7 +11,6 @@ import { Check, CircleNotch, Clock, ClockCounterClockwise, FileArrowUp, Hash, Li
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { queryKeys } from '@/lib/query/keys'
-import { getAPIUrl } from '@services/config/config'
 import { apiFetch } from '@services/utils/ts/requests'
 import { createAssignmentTask } from '@services/courses/assignments'
 import {
@@ -36,13 +37,15 @@ type AssignmentTypeValue =
   | 'NUMBER_ANSWER'
   | 'FILE_SUBMISSION'
 
-interface GeneratedTask {
-  title: string
-  description: string
-  hint: string
+type GeneratedTask = Omit<Required<Api.GeneratedTask>, 'assignment_type'> & {
   assignment_type: AssignmentTypeValue
-  contents: any
-  max_grade_value: number
+  contents: {
+    prompt?: string
+    match_mode?: string
+    correct_value?: number
+    tolerance?: number
+    unit?: string
+  }
 }
 
 type DraftTask = GeneratedTask & { saveKey: string; saveUnconfirmed?: boolean }
@@ -51,22 +54,9 @@ function prepareDraftTasks(tasks: GeneratedTask[]): DraftTask[] {
   return tasks.map(task => ({ ...clone(task), saveKey: uuidv4() }))
 }
 
-interface AIPlan {
-  title?: string
-  description?: string
-  grading_type?: string
-  tasks: GeneratedTask[]
-  requested_task_count?: number | null
-  discarded_question_count?: number
-}
+type AIPlan = Omit<Partial<Api.GeneratedAssignmentPlan>, 'tasks'> & { tasks: GeneratedTask[] }
 
-interface HistoryItem {
-  ai_generation_uuid: string
-  session_uuid?: string
-  prompt: string
-  plan: AIPlan
-  creation_date?: string
-}
+type HistoryItem = Omit<Api.AiAssignmentHistoryItem, 'plan'> & { plan: AIPlan }
 
 const TYPE_META: Record<
   string,
@@ -111,7 +101,7 @@ function GenerateTasksAIModal({
   const { data: assignment } = useQuery({
     queryKey: queryKeys.assignments.detail(assignment_uuid),
     queryFn: () =>
-      apiFetch(`${getAPIUrl()}assignments/${assignment_uuid}`, access_token),
+      apiFetch(portalApi.apiReadAssignment.url({ assignment_uuid }), access_token),
     enabled: !!(assignment_uuid && access_token),
     staleTime: 60_000,
   })
@@ -204,7 +194,7 @@ function GenerateTasksAIModal({
 
   function loadFromHistory(item: HistoryItem) {
     setPrompt(item.prompt || '')
-    setSessionUuid(item.session_uuid)
+    setSessionUuid(item.session_uuid ?? undefined)
     setPlan(item.plan)
     setTasks(prepareDraftTasks(item.plan?.tasks ?? []))
     setTab('generate')

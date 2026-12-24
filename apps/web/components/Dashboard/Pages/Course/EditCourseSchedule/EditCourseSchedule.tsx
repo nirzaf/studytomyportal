@@ -51,7 +51,7 @@ type EditCourseScheduleProps = {
   orgslug: string
 }
 
-type ChapterRow = { chapter_uuid: string; name: string; rule: DripRule }
+type ChapterRow = DripSchedule['chapters'][number]
 
 function formatDate(date: Date, locale: string) {
   return date.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' })

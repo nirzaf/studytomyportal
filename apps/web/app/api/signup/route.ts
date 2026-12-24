@@ -1,5 +1,5 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { NextRequest, NextResponse } from 'next/server'
-import { getServerAPIUrl } from '@services/config/config'
 import { isSaaSMode, getCustomDomainOrgId } from '@lib/saas'
 import { verifyTurnstile, clientIpFromHeaders } from '@lib/turnstile'
 import { validateSignupEmail } from '@services/emails/disposableEmail'
@@ -96,8 +96,6 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const base = getServerAPIUrl()
-
   // The backend UserCreate body: account fields only; the org (if any) is in
   // the URL path, never the body.
   //
@@ -126,14 +124,14 @@ export async function POST(request: NextRequest) {
     if (!org_id) {
       return NextResponse.json({ detail: 'Invite signups require an organization.' }, { status: 400 })
     }
-    url = `${base}users/${org_id}/invite/${encodeURIComponent(inviteCode)}`
+    url = portalApi.apiCreateUserWithOrgidAndInvite.serverUrl({ org_id, invite_code: inviteCode })
   } else if (org_id) {
     // Org subdomain: create the account and join that org.
-    url = `${base}users/${org_id}`
+    url = portalApi.apiCreateUserWithOrgid.serverUrl({ org_id })
   } else {
     // Org-less apex: create a standalone account (POST /users/), unattached to
     // any org, exactly like the platform. The user creates their org next.
-    url = `${base}users/`
+    url = portalApi.apiCreateUserWithoutOrg.serverUrl({})
   }
 
   // Relay the caller's IP. This is a server-to-server call, so without it the

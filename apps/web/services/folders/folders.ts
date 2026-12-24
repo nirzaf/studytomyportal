@@ -1,3 +1,4 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { getAPIUrl } from '../config/config'
 import {
   RequestBodyWithAuthHeader,
@@ -28,9 +29,10 @@ export async function getOrgFolders(
   const query = parentFolderUuid
     ? `?parent_folder_uuid=${parentFolderUuid}`
     : ''
-  const result: any = await fetch(
-    `${getAPIUrl()}folders/org/${org_id}/page/1/limit/100${query}`,
-    RequestBodyWithAuthHeader('GET', null, next, access_token)
+  const result: any = await portalApi.apiGetFoldersBy(
+    { org_id, page: `1`, limit: `100` },
+    RequestBodyWithAuthHeader('GET', null, next, access_token),
+    query,
   )
   const res = await errorHandling(result)
   return res
@@ -42,9 +44,10 @@ export async function searchLibrary(
   access_token?: string,
   next?: any
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}folders/org/${org_id}/search?q=${encodeURIComponent(q)}`,
-    RequestBodyWithAuthHeader('GET', null, next, access_token)
+  const result: any = await portalApi.apiSearchLibrary(
+    { org_id },
+    RequestBodyWithAuthHeader('GET', null, next, access_token),
+    `?q=${encodeURIComponent(q)}`,
   )
   const res = await errorHandling(result)
   return res
@@ -55,18 +58,18 @@ export async function getFolderById(
   access_token?: string,
   next?: any
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}folders/${folder_uuid}`,
-    RequestBodyWithAuthHeader('GET', null, next, access_token)
+  const result: any = await portalApi.apiGetFolder(
+    { folder_uuid },
+    RequestBodyWithAuthHeader('GET', null, next, access_token),
   )
   const res = await errorHandling(result)
   return res
 }
 
 export async function createFolder(folder: any, access_token: any) {
-  const result: any = await fetch(
-    `${getAPIUrl()}folders/`,
-    RequestBodyWithAuthHeader('POST', folder, null, access_token)
+  const result: any = await portalApi.apiCreateFolder(
+    {},
+    RequestBodyWithAuthHeader('POST', folder, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -77,9 +80,9 @@ export async function updateFolder(
   body: any,
   access_token: any
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}folders/${folder_uuid}`,
-    RequestBodyWithAuthHeader('PUT', body, null, access_token)
+  const result: any = await portalApi.apiUpdateFolder(
+    { folder_uuid },
+    RequestBodyWithAuthHeader('PUT', body, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -92,18 +95,18 @@ export async function updateFolderThumbnail(
 ) {
   const formData = new FormData()
   formData.append('thumbnail', file)
-  const result: any = await fetch(
-    `${getAPIUrl()}folders/${folder_uuid}/thumbnail`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+  const result: any = await portalApi.apiUploadFolderThumbnail(
+    { folder_uuid },
+    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token),
   )
   const res = await errorHandling(result)
   return res
 }
 
 export async function deleteFolder(folder_uuid: string, access_token: any) {
-  const result: any = await fetch(
-    `${getAPIUrl()}folders/${folder_uuid}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result: any = await portalApi.apiDeleteFolder(
+    { folder_uuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -115,9 +118,10 @@ export async function addFolderContent(
   access_token: any,
   position: number = 0
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}folders/${folder_uuid}/content?resource_uuid=${resource_uuid}&position=${position}`,
-    RequestBodyWithAuthHeader('POST', null, null, access_token)
+  const result: any = await portalApi.apiAddFolderContent(
+    { folder_uuid },
+    RequestBodyWithAuthHeader('POST', null, null, access_token),
+    `?resource_uuid=${resource_uuid}&position=${position}`,
   )
   const res = await errorHandling(result)
   return res
@@ -128,9 +132,10 @@ export async function removeFolderContent(
   resource_uuid: string,
   access_token: any
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}folders/${folder_uuid}/content?resource_uuid=${resource_uuid}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result: any = await portalApi.apiRemoveFolderContent(
+    { folder_uuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
+    `?resource_uuid=${resource_uuid}`,
   )
   const res = await errorHandling(result)
   return res
@@ -143,9 +148,9 @@ export async function getOrgRootItems(
   access_token?: string,
   next?: any
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}folders/org/${org_id}/root`,
-    RequestBodyWithAuthHeader('GET', null, next, access_token)
+  const result: any = await portalApi.apiGetOrgRootItems(
+    { org_id },
+    RequestBodyWithAuthHeader('GET', null, next, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -157,9 +162,10 @@ export async function addOrgRootContent(
   access_token: any,
   position: number = 0
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}folders/org/${org_id}/content?resource_uuid=${resource_uuid}&position=${position}`,
-    RequestBodyWithAuthHeader('POST', null, null, access_token)
+  const result: any = await portalApi.apiAddOrgRootContent(
+    { org_id },
+    RequestBodyWithAuthHeader('POST', null, null, access_token),
+    `?resource_uuid=${resource_uuid}&position=${position}`,
   )
   const res = await errorHandling(result)
   return res
@@ -170,9 +176,10 @@ export async function removeOrgRootContent(
   resource_uuid: string,
   access_token: any
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}folders/org/${org_id}/content?resource_uuid=${resource_uuid}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result: any = await portalApi.apiRemoveOrgRootContent(
+    { org_id },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
+    `?resource_uuid=${resource_uuid}`,
   )
   const res = await errorHandling(result)
   return res
@@ -194,14 +201,15 @@ export async function reorderFolders(
   const query = parentFolderUuid
     ? `?parent_folder_uuid=${parentFolderUuid}`
     : ''
-  const result: any = await fetch(
-    `${getAPIUrl()}folders/org/${org_id}/order${query}`,
+  const result: any = await portalApi.apiReorderFolders(
+    { org_id },
     RequestBodyWithAuthHeader(
       'PUT',
       { folder_order_by_ids: folderOrderByIds },
       null,
       access_token
-    )
+    ),
+    query,
   )
   const res = await errorHandling(result)
   return res
@@ -217,14 +225,14 @@ export async function reorderFolderContent(
   resourceUuidsOrdered: string[],
   access_token: any
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}folders/${folder_uuid}/content/order`,
+  const result: any = await portalApi.apiReorderFolderContent(
+    { folder_uuid },
     RequestBodyWithAuthHeader(
       'PUT',
       { resource_uuids: resourceUuidsOrdered },
       null,
       access_token
-    )
+    ),
   )
   const res = await errorHandling(result)
   return res
@@ -236,9 +244,10 @@ export async function moveFolderContent(
   resource_uuid: string,
   access_token: any
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}folders/${folder_uuid}/content/move?target_folder_uuid=${target_folder_uuid}&resource_uuid=${resource_uuid}`,
-    RequestBodyWithAuthHeader('POST', null, null, access_token)
+  const result: any = await portalApi.apiMoveFolderContent(
+    { folder_uuid },
+    RequestBodyWithAuthHeader('POST', null, null, access_token),
+    `?target_folder_uuid=${target_folder_uuid}&resource_uuid=${resource_uuid}`,
   )
   const res = await errorHandling(result)
   return res

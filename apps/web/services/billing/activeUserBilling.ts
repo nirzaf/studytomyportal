@@ -1,3 +1,4 @@
+import * as portalApi from '@services/api-sdk/server.gen'
 import "server-only";
 /**
  * Active-user overage billing.
@@ -12,7 +13,6 @@ import "server-only";
  * reconciles every complete month it covers, so a missed webhook is caught up
  * on the next one. Idempotent per (org, year, month).
  */
-import { getServerAPIUrl } from "@services/config/config";
 import { getStripeSecretKey } from "@services/billing/stripe";
 import { platformApiKey } from "@services/billing/packs";
 import {
@@ -38,7 +38,7 @@ const stripe: any = new Proxy(
   },
 );
 
-// $1 / €1 per active user over the included limit (one minor-unit-hundred).
+// $1 / â‚¬1 per active user over the included limit (one minor-unit-hundred).
 const OVERAGE_UNIT_AMOUNT = 100;
 // Only these plans carry active-user overage.
 const BILLABLE_PLANS = new Set(["standard", "pro"]);
@@ -69,7 +69,7 @@ export async function fetchActiveUserOverage(
   year: number,
   month: number,
 ): Promise<OverageSummary | null> {
-  const url = `${getServerAPIUrl()}internal/packs/${orgId}/active-user-overage?year=${year}&month=${month}`;
+  const url = portalApi.apiGetActiveUserOverage.serverUrl({ org_id: orgId }, `?year=${year}&month=${month}`);
   const res = await fetch(url, {
     method: "GET",
     headers: { "x-platform-key": platformApiKey() },

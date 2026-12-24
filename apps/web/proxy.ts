@@ -1,4 +1,4 @@
-import { getAPIUrl } from './services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { isLocalhost as isLocalhostCheck } from './services/utils/ts/hostUtils'
@@ -58,8 +58,7 @@ function fetchInstanceInfo(): Promise<InstanceInfo> {
   if (_instanceFetch) return _instanceFetch
   _instanceFetch = (async () => {
     try {
-      const apiUrl = getAPIUrl()
-      const res = await fetch(`${apiUrl}instance/info`, { signal: AbortSignal.timeout(3000) })
+      const res = await fetch(portalApi.getInstanceInfo.url({}), { signal: AbortSignal.timeout(3000) })
       if (res.ok) {
         const raw = await res.json()
         // Older backends only return `multi_org_enabled`; derive `tenancy`.
