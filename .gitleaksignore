@@ -100,3 +100,6 @@ d5588df6c3068303138e6deb192305b47de50dd7:docs/public/llms-full.txt:curl-auth-hea
 d5588df6c3068303138e6deb192305b47de50dd7:docs/public/llms-full.txt:curl-auth-header:2590
 d5588df6c3068303138e6deb192305b47de50dd7:docs/public/llms-full.txt:curl-auth-header:2599
 d5588df6c3068303138e6deb192305b47de50dd7:docs/public/llms-full.txt:curl-auth-header:690
+
+# Verified historical generated re-export of SDK identifiers only. The redundant file is no longer emitted.
+397908294b0e49fc5393adbbadf2dab6c42e425b:packages/api-sdk/generated/index.ts:generic-api-key:3

@@ -24,6 +24,9 @@ try {
     plugins: ['@hey-api/typescript', '@hey-api/sdk', '@hey-api/client-fetch'],
   })
   const files = new Map(list(out).map(name => [join(generated, name), read(join(out, name))]))
+  // The package has its own entry point. Omit the redundant root re-export
+  // list (thousands of symbols on one line) while retaining the client module.
+  files.delete(join(generated, 'index.ts'))
   const bindings = browserBindings(JSON.parse(snapshot), files.get(join(generated, 'sdk.gen.ts')))
   files.set(join(root, 'openapi.json'), snapshot)
   // apps/web is also a standalone Docker build context. Only type declarations
