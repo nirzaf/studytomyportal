@@ -55,8 +55,9 @@ function RubricForm({ task, assignmentUuid, token, onMarked }: {
     setSaving(true)
     setStatus(undefined)
     try {
-      const path = portalApi.apiReadAssignmentTaskSubmissions.url({ assignment_uuid: assignmentUuid, assignment_task_uuid: task.task_uuid })
-      const response = await secureFetch(path, {
+      const response = await portalApi.apiHandleAssignmentTaskSubmissions({
+        assignment_uuid: assignmentUuid, assignment_task_uuid: task.task_uuid,
+      }, {
         ...RequestBodyWithAuthHeader('PUT', {
           rubric_scores,
           assignment_task_submission_uuid: task.submission_uuid,
@@ -64,7 +65,7 @@ function RubricForm({ task, assignmentUuid, token, onMarked }: {
           task_submission_grade_feedback: values.get('feedback') ?? '',
         }, null, token),
         cache: 'no-store',
-      })
+      }, '', secureFetch)
       if (!response.ok) {
         const problem = await response.json().catch(() => null)
         throw new Error(typeof problem?.detail === 'string' ? problem.detail : 'The rubric mark could not be recorded.')

@@ -26,7 +26,7 @@ import { exportCoursesBatch, downloadBlob, ExportStatus } from '@services/course
 import { exportToast } from '@components/Objects/StyledElements/Toast/ExportToast'
 import { RequestBodyWithAuthHeader, asArray } from '@services/utils/ts/requests'
 import { getUserGroups, getUserGroupResources } from '@services/usergroups/usergroups'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import toast from 'react-hot-toast'
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'
@@ -92,7 +92,7 @@ function CoursesHome(params: CourseProps) {
   // Fetch usage limits from backend
   const { data: usageData } = useQuery<OrgUsageResponse>({
     queryKey: queryKeys.org.usage(orgId!),
-    queryFn: () => orgUsageFetcher(portalApi.apiGetOrgUsage.url({ org_id: orgId }), access_token),
+    queryFn: !orgId ? skipToken : () => orgUsageFetcher(portalApi.apiGetOrgUsage.url({ org_id: orgId }), access_token),
     enabled: !!access_token && !!orgId,
     staleTime: 60_000,
   })
