@@ -1,5 +1,14 @@
 # Studytomy Portal release notes
 
+## 24 December 2026 — API contracts and developer tooling
+
+- The family eligibility form now submits the server's accepted decision and review values. Existing eligibility and access checks still run on the server.
+- The web app uses generated FastAPI operations and models across learning, assessment, reports, content, account and administration workflows. The existing public LearnHouse SDK keeps its own release and filtering rules.
+- Owner and staff directory lookups batch identities within the selected organization. API startup defers loading installation commands until bootstrap needs them.
+- The [developer commands](DEVELOPER-WORKFLOW.md) regenerate contracts offline, select affected tests and run verification. CI checks client drift, compatibility and the full regression suite.
+
+This source change requires no database migration. The public Studytomy website is unchanged. See the [migration report](PORTAL-SDK-MIGRATION.md) for scope, measurements, limitations and recovery.
+
 ## 22 December 2026 — Course, AI, and media reliability
 
 This entry describes a selective update for [Studytomy Portal](https://github.com/nirzaf/studytomyportal) based on [LearnHouse Community Edition 2.0.1](https://github.com/learnhouse/learnhouse/releases/tag/2.0.1). It is not a full LearnHouse upgrade. This source update does not itself deploy the Portal or change the public Studytomy website.

@@ -92,6 +92,7 @@ For every substantive change:
 ### Additional constraints
 
 - Follow upstream `apps/web/AGENTS.md`; check the installed Next.js documentation before writing Next.js code when required by its instructions.
+- Whenever an API route, operation ID, parameter, request, response, enum or security contract changes, run `bun run sdk:generate` from the root. Review and commit the snapshot and generated clients with the change. Never hand-edit generated files. Run `bun run sdk:check`, `bun run --cwd packages/api-sdk compatibility --base origin/main`, `bun run typecheck` and the affected tests. For public changes also run `bun run --cwd packages/sdk generate` and its `generate:check`. Preserve authentication and tenant boundaries in adapters. See the [SDK guide](packages/api-sdk/README.md).
 - Prefer additive Alembic migrations. Assess live data, indexes, backfills, rollback and backward compatibility before changing schemas.
 - Treat external AI responses and imported content as untrusted. Do not allow model output to set final grades or permissions without validated controls.
 - For children/minors, validate consent, minimization, retention, AI-provider transfers and cross-border access. Never print personal data or secrets in reports or logs.
