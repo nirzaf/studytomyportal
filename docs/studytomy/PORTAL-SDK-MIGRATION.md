@@ -68,9 +68,27 @@ The [backend measurements](API-PRODUCTIVITY.md) include the import procedure and
 | Windows TypeScript with fresh incremental metadata | 87.56 s, 10 missing image-type errors | 57.19 s, passed after Next.js declarations were available | Run type generation first on a clean checkout. |
 | Windows public production build | 358.38 s | 217.31 s | Second run had a warm Next.js cache. |
 | CI Build including queue | [328 s on main](https://github.com/nirzaf/studytomyportal/actions/runs/51332620266) | [296 s on the first green candidate](https://github.com/nirzaf/studytomyportal/actions/runs/51564401244) | Different events, hosted runner load, additional contract job and browser coverage. |
+| CI Build with all adapters including queue | 328 s | [389 s](https://github.com/nirzaf/studytomyportal/actions/runs/51566900844) | The API job started 114 s after workflow creation and took 266 s. The suite reported 11,111 passes and 22 skips. |
 | CI web build and browser job | 91 s and 219 s | 47 s and 208 s | Job durations include setup. The candidate ran 11 browser cases. |
 
-The first green candidate's ten route bundles increased by 7.62–7.75 KiB gzip compared with the main build. These routes share the generated operation factories and path strings. Type-only imports disappear at build time. All ten routes passed the existing size budgets. The deployed effect on load time and hydration is unknown. The elapsed-time targets require repeated runs on comparable runners with the same cache state and successful test selection. No general local or CI speedup is claimed.
+### Matched web tests and bundle measurements
+
+The [complete adapter revision](https://github.com/nirzaf/studytomyportal/actions/runs/51566900844) at `e9bb9cdc` passed 950 web tests locally in 43.01 s including locale preparation. Web CI also passed all 950. On the same Windows host, 131 byte-identical test files were selected by comparing file hashes from the baseline and candidate. Bun 1.4.5 ran `bun test --isolate` with those paths, the same frozen web dependencies and the same 5 s timeout. Each successful run executed 912 tests with 19,279 assertions.
+
+| Run order | Baseline seconds | Candidate seconds |
+| --- | ---: | ---: |
+| First successful pair, candidate then baseline | 37.65 | 44.01 |
+| Repeated, baseline then candidate | 29.12 | 20.90 |
+| Repeated, candidate then baseline | 21.33 | 23.07 |
+| Mean of three completed runs each | 29.37 | 29.33 |
+
+The initial baseline archive lacked generated locales. The initial candidate also had three timeouts under load. Both failed attempts are excluded from the means. After preparing locales, the matched runs used separate source directories on the same VM with variable competing load. The variation between runs exceeded the mean difference. There is no evidence for a 30–50% overall local improvement.
+
+Compared with main, the ten route bundles on `e9bb9cdc` increased by 10.61–10.73 KiB gzip. These routes share the generated operation factories and path strings. Type-only imports disappear at build time. All ten routes passed the existing size budgets. The deployed effect on load time and hydration is unknown. Hosted job queue times and build caches varied. Use the linked runs for individual job results. No general CI speedup is claimed.
+
+### Platform limits
+
+The broad Windows API run overlapped implementation. A subsequent rerun of its 24 affected files on the finished backend had 533 passes, 96 failures and two collection errors. Repeating with a shorter temporary directory gave 579 passes, 50 failures and the same collection errors. The two modules require POSIX `resource`. The remaining failures included course conversion, copy and migration paths, three file-permission checks and a provider cache timestamp check. Some logs explicitly reported Windows path limits. The cause of every conversion failure is unresolved. All 17 files with remaining failed assertions were unchanged from the baseline. Use Linux CI for the full supported run. Keep the Windows failures visible when reproducing the suite.
 
 Use the latest checks on [PR 76](https://github.com/nirzaf/studytomyportal/pull/76) for the final revision. The earlier green run exercised API, database persistence and migration checks, public packages, web builds, synthetic teacher, learner and staff browser journeys, and container smoke tests. Separate scans cover dependencies and secrets. The Windows API suite also encountered POSIX-only imports and path-length failures. Live model calls, payment-provider transactions and a private-data guardian browser journey are outside the synthetic fixtures. These results do not establish production readiness.
 

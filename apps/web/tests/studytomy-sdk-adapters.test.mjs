@@ -109,4 +109,3 @@ describe('Studytomy generated service adapters', () => {
       expect(mock.mock.calls[2][1].signal).toBe(signal)
     }))
 })
-
