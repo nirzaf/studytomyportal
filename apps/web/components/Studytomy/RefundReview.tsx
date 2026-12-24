@@ -7,7 +7,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { Button } from '@components/ui/button'
 import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope'
 import { formatCurrency } from '@/lib/format'
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
 // A reservation can enter second approval before the review endpoint refreshes.
@@ -32,7 +32,6 @@ function ReviewForm({ orgUuid, token }: { orgUuid: string; token: string }) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string>()
   const pending = useRef<AbortController | null>(null)
-  const base = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/collections`
 
   useEffect(() => {
     function clear() {
@@ -61,7 +60,7 @@ function ReviewForm({ orgUuid, token }: { orgUuid: string; token: string }) {
     setMessage(undefined)
     setBusy(true)
     try {
-      const result = await secureFetch(`${base}/${path}`, {
+      const result = await secureFetch(path, {
         ...RequestBodyWithAuthHeader(body ? 'PUT' : 'GET', body, null, token),
         signal: controller.signal, cache: 'no-store',
       })
@@ -91,7 +90,7 @@ function ReviewForm({ orgUuid, token }: { orgUuid: string; token: string }) {
     const order = String(fields.get('order') ?? '').toLowerCase()
     const refund = String(fields.get('refund') ?? '').toLowerCase()
     setReview(undefined)
-    return send(`${encodeURIComponent(order)}/refund-requests/${encodeURIComponent(refund)}`, async (response, signal) => {
+    return send(portalApi.getRefundRequestReview.url({ org_uuid: orgUuid, customer_ref: order, refund_reference: refund }), async (response, signal) => {
       const request: RequestReview = await response.json()
       if (signal.aborted) return
       if (request.refund_reference !== refund) throw new Error('Refund reference mismatch')
@@ -103,7 +102,9 @@ function ReviewForm({ orgUuid, token }: { orgUuid: string; token: string }) {
     if (!review || review.request.status !== 'requested') return
     const { order, request } = review
     const { amount_minor, currency, reason_code, attempt_reference, refund_reference } = request
-    const path = `${encodeURIComponent(order)}/manual-attempts/${encodeURIComponent(attempt_reference)}/refund-reservations/${encodeURIComponent(refund_reference)}`
+    const path = portalApi.putRefundReservation.url({
+      org_uuid: orgUuid, customer_ref: order, attempt_reference, refund_reference,
+    })
     return send(path, async (response, signal) => {
       const receipt: Pick<RequestReview, 'refund_reference' | 'status'> = await response.json()
       if (signal.aborted) return

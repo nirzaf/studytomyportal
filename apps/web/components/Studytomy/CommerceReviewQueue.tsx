@@ -7,7 +7,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { Button } from '@components/ui/button'
 import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope'
 import { formatDateTime } from '@/lib/format'
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 import ManualCollection from '@components/Studytomy/ManualCollection'
 
@@ -82,7 +82,6 @@ function Queue({ orgUuid, token, mode, onOpenCollection }: {
   const [selected, setSelected] = useState<string>()
   const [refresh, setRefresh] = useState(0)
   const [resolved, setResolved] = useState(false)
-  const base = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/collections`
   const isAllocation = mode === 'pending-allocations'
   const copy = queueCopy[mode]
 
@@ -100,7 +99,12 @@ function Queue({ orgUuid, token, mode, onOpenCollection }: {
       active = controller
       const query = new URLSearchParams({ limit: '20', ...(cursor ? { after: cursor } : {}) })
       try {
-        const response = await secureFetch(`${base}/${mode}?${query}`, {
+        const operation = {
+          reviews: portalApi.getManualReviews,
+          'pending-collections': portalApi.getPendingManualCollections,
+          'pending-allocations': portalApi.getPendingManualAllocations,
+        }[mode]
+        const response = await secureFetch(operation.url({ org_uuid: orgUuid }, `?${query}`), {
           ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', signal: controller.signal,
         })
         if (!response.ok) {
@@ -125,7 +129,7 @@ function Queue({ orgUuid, token, mode, onOpenCollection }: {
       window.removeEventListener('pagehide', clear)
       window.removeEventListener('pageshow', read)
     }
-  }, [base, cursor, mode, refresh, token])
+  }, [orgUuid, cursor, mode, refresh, token])
 
   const activeReview = load.kind === 'ready' ? load.page.cases.find(
     (item): item is Review | PendingAllocation =>
@@ -182,8 +186,8 @@ function Queue({ orgUuid, token, mode, onOpenCollection }: {
             </ul>
           )}
           {activeReview && ('reason' in activeReview
-            ? <ResolutionForm key={activeReview.attempt_reference} review={activeReview} base={base} token={token} onResolved={recorded} />
-            : <AllocationForm key={activeReview.attempt_reference} allocation={activeReview} base={base} token={token} onAllocated={recorded} />)}
+            ? <ResolutionForm key={activeReview.attempt_reference} review={activeReview} orgUuid={orgUuid} token={token} onResolved={recorded} />
+            : <AllocationForm key={activeReview.attempt_reference} allocation={activeReview} orgUuid={orgUuid} token={token} onAllocated={recorded} />)}
           <div className="flex flex-wrap gap-2">
             {cursor && <Button type="button" variant="outline" onClick={() => setCursor(undefined)}>First page</Button>}
             {load.page.next_cursor && <Button type="button" variant="outline"
@@ -195,8 +199,8 @@ function Queue({ orgUuid, token, mode, onOpenCollection }: {
   )
 }
 
-function AllocationForm({ allocation, base, token, onAllocated }: {
-  allocation: PendingAllocation; base: string; token: string; onAllocated: () => void
+function AllocationForm({ allocation, orgUuid, token, onAllocated }: {
+  allocation: PendingAllocation; orgUuid: string; token: string; onAllocated: () => void
 }) {
   const active = useRef<AbortController | null>(null)
   const [pending, setPending] = useState(false)
@@ -210,9 +214,10 @@ function AllocationForm({ allocation, base, token, onAllocated }: {
     setPending(true)
     setError(undefined)
     try {
-      const order = encodeURIComponent(allocation.customer_ref)
-      const attempt = encodeURIComponent(allocation.attempt_reference)
-      const response = await secureFetch(`${base}/${order}/manual-attempts/${attempt}/allocation`, {
+      const path = portalApi.putManualAllocation.url({
+        org_uuid: orgUuid, customer_ref: allocation.customer_ref, attempt_reference: allocation.attempt_reference,
+      })
+      const response = await secureFetch(path, {
         ...RequestBodyWithAuthHeader('PUT', null, null, token), cache: 'no-store', signal: controller.signal,
       })
       if (controller.signal.aborted) return
@@ -250,8 +255,8 @@ function AllocationForm({ allocation, base, token, onAllocated }: {
   </section>
 }
 
-function ResolutionForm({ review, base, token, onResolved }: {
-  review: Review; base: string; token: string; onResolved: () => void
+function ResolutionForm({ review, orgUuid, token, onResolved }: {
+  review: Review; orgUuid: string; token: string; onResolved: () => void
 }) {
   const active = useRef<AbortController | null>(null)
   const [pending, setPending] = useState(false)
@@ -272,9 +277,10 @@ function ResolutionForm({ review, base, token, onResolved }: {
     setError(undefined)
     setPending(true)
     try {
-      const order = encodeURIComponent(review.customer_ref)
-      const attempt = encodeURIComponent(review.attempt_reference)
-      const response = await secureFetch(`${base}/${order}/manual-attempts/${attempt}/resolution`, {
+      const path = portalApi.putManualResolution.url({
+        org_uuid: orgUuid, customer_ref: review.customer_ref, attempt_reference: review.attempt_reference,
+      })
+      const response = await secureFetch(path, {
         ...RequestBodyWithAuthHeader('PUT', {
           outcome: input.get('outcome'),
           evidence_reference: evidenceReference,

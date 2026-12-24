@@ -6,7 +6,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { Button } from '@components/ui/button'
 import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope'
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
 type Receipt = Api.SupportCaseReceipt
@@ -47,7 +47,6 @@ function GuestSupportVerification({ orgUuid, topics }: Pick<SupportProps, 'orgUu
   const [message, setMessage] = useState<{ text: string; error?: boolean }>()
   const pending = useRef<AbortController | null>(null)
   useEffect(() => () => pending.current?.abort(), [])
-  const path = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/support/guest-challenges`
 
   async function submit(event: FormEvent<HTMLFormElement>, redeem: boolean) {
     event.preventDefault()
@@ -63,7 +62,8 @@ function GuestSupportVerification({ orgUuid, topics }: Pick<SupportProps, 'orgUu
     setBusy(true)
     setMessage(undefined)
     try {
-      const response = await secureFetch(path + (redeem ? '/redeem' : ''), {
+      const operation = redeem ? portalApi.redeemGuestSupport : portalApi.requestGuestSupportChallenge
+      const response = await secureFetch(operation.url({ org_uuid: orgUuid }), {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(redeem ? { token } : { email, topic }),
         credentials: 'omit', redirect: 'error', cache: 'no-store', signal: control.signal,
@@ -118,7 +118,6 @@ function SupportForms({ orgUuid, topics, intakeAvailable, token }: SupportProps 
   const pending = useRef<AbortController | null>(null)
   const attempt = useRef<string | null>(null)
   useEffect(() => () => pending.current?.abort(), [])
-  const url = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/support/cases`
 
   async function request(event: FormEvent<HTMLFormElement>, mode: 'open' | 'lookup') {
     event.preventDefault()
@@ -143,7 +142,9 @@ function SupportForms({ orgUuid, topics, intakeAvailable, token }: SupportProps 
     try {
       if (mode === 'open') attempt.current ??= crypto.randomUUID()
       const response = await secureFetch(
-        mode === 'open' ? url : `${url}/${encodeURIComponent(caseReference)}`,
+        mode === 'open'
+          ? portalApi.submitSupportCase.url({ org_uuid: orgUuid })
+          : portalApi.readSupportCase.url({ org_uuid: orgUuid, case_uuid: caseReference }),
         {
           ...RequestBodyWithAuthHeader(
             mode === 'open' ? 'POST' : 'GET',

@@ -1,5 +1,7 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+
 import type * as Api from '@services/api-sdk/types.gen'
 import Link from 'next/link'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
@@ -81,7 +83,7 @@ export function ExamPaperDetails({ paper }: { paper: ExamPaperPreview }) {
 export default function ExamPaperBuilder({ client, courseUuid, curriculumUuid }: {
   client: AdaptiveRequest; courseUuid: string; curriculumUuid: string
 }) {
-  const path = `courses/${encodeURIComponent(courseUuid)}/exam-papers`
+  const path = { course_uuid: courseUuid }
   const [options, setOptions] = useState<BuilderOptions>()
   const [assignment, setAssignment] = useState('')
   const [blueprint, setBlueprint] = useState('')
@@ -128,7 +130,7 @@ export default function ExamPaperBuilder({ client, courseUuid, curriculumUuid }:
   function load() {
     return run(async signal => {
       setPaper(undefined)
-      const result = await client<BuilderOptions>(path, 'GET', undefined, undefined, signal)
+      const result = await client<BuilderOptions>(portalApi.apiExamBuilderOptions.adaptive(path), 'GET', undefined, undefined, signal)
       if (signal.aborted) return
       setOptions(result)
       setAssignment(current => result.drafts.some(row => row.assignment_uuid === current) ? current : '')
@@ -143,7 +145,7 @@ export default function ExamPaperBuilder({ client, courseUuid, curriculumUuid }:
     setPaper(undefined)
     setReceipt(undefined)
     return run(async signal => {
-      const result = await client<ExamPaperPreview>(`${path}/preview`, 'POST', {
+      const result = await client<ExamPaperPreview>(portalApi.apiPreviewExamPaper.adaptive(path), 'POST', {
         assignment_uuid: assignment, blueprint_key: blueprint,
       }, undefined, signal)
       if (!signal.aborted) setPaper(result)
@@ -156,7 +158,7 @@ export default function ExamPaperBuilder({ client, courseUuid, curriculumUuid }:
       if (operation.current?.digest !== paper.digest) {
         operation.current = { digest: paper.digest, key: crypto.randomUUID() }
       }
-      const result = await client<Receipt>(path, 'POST', {
+      const result = await client<Receipt>(portalApi.apiAssembleExamPaper.adaptive(path), 'POST', {
         assignment_uuid: assignment, blueprint_key: blueprint, expected_digest: paper.digest,
       }, operation.current.key, signal)
       if (signal.aborted) return

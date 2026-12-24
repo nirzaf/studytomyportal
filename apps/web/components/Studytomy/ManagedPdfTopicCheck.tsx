@@ -1,5 +1,7 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+
 import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Button } from '@components/ui/button'
@@ -93,7 +95,7 @@ export default function ManagedPdfTopicCheck({ orgUuid, token, learnerUuid, cour
         auth.current = draftKey ? await beginTopicDraft() : undefined
         if (controller.signal.aborted) return
         try {
-          const result = await client<Check>(`me/topic-check?${new URLSearchParams(scope)}`, 'GET', undefined, undefined, controller.signal)
+          const result = await client<Check>(portalApi.apiReadTopicCheck.adaptive({}, `?${new URLSearchParams(scope)}`), 'GET', undefined, undefined, controller.signal)
           if (!controller.signal.aborted) await reconcile(result, controller, true)
         } catch (error) {
           if (controller.signal.aborted) return
@@ -147,7 +149,7 @@ export default function ManagedPdfTopicCheck({ orgUuid, token, learnerUuid, cour
     try {
       auth.current = draftKey ? await beginTopicDraft() : undefined
       if (controller.signal.aborted) return
-      const result = await client<Check>('me/topic-check', 'POST', request, undefined, controller.signal)
+      const result = await client<Check>(portalApi.apiSubmitTopicCheck.adaptive({}), 'POST', request, undefined, controller.signal)
       if (controller.signal.aborted) return
       pending.current = null
       await reconcile(result, controller, false)
@@ -159,7 +161,7 @@ export default function ManagedPdfTopicCheck({ orgUuid, token, learnerUuid, cour
         await reconcile(null, controller, false)
       } else if (status === 409) {
         try {
-          const latest = await client<Check>(`me/topic-check?${new URLSearchParams(scope)}`, 'GET', undefined, undefined, controller.signal)
+          const latest = await client<Check>(portalApi.apiReadTopicCheck.adaptive({}, `?${new URLSearchParams(scope)}`), 'GET', undefined, undefined, controller.signal)
           if (!controller.signal.aborted) {
             pending.current = null
             await reconcile(latest, controller, true)
@@ -237,7 +239,7 @@ export function StaffTopicTimeline({ client, courseUuid }: { client: AdaptiveReq
     setStatus('loading')
     setResult(null)
     try {
-      const value = await client<Timeline>(`staff/learners/${encodeURIComponent(learner)}/topic-check?${query}`, 'GET', undefined, undefined, operation.signal)
+      const value = await client<Timeline>(portalApi.apiReadTopicTimeline.adaptive({ learner_uuid: learner }, `?${query}`), 'GET', undefined, undefined, operation.signal)
       if (!operation.signal.aborted) {
         setResult(value)
         setStatus('idle')

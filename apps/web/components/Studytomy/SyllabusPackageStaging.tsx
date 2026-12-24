@@ -1,5 +1,7 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+
 import type * as Api from '@services/api-sdk/types.gen'
 import { useEffect, useRef, useState } from 'react'
 import { FileArchive } from 'lucide-react'
@@ -36,8 +38,8 @@ export function PackageReviewRequirements({ blockers, staged = false }: { blocke
   </div>
 }
 
-export default function SyllabusPackageStaging({ base, token, disabled, onStaged }: {
-  base: string
+export default function SyllabusPackageStaging({ orgUuid, token, disabled, onStaged }: {
+  orgUuid: string
   token: string
   disabled: boolean
   onStaged: (_version: SourceVersion) => void
@@ -48,7 +50,7 @@ export default function SyllabusPackageStaging({ base, token, disabled, onStaged
   const [error, setError] = useState('')
   const [staged, setStaged] = useState<SourceVersion>()
   const request = useRef<AbortController | null>(null)
-  useEffect(() => () => request.current?.abort(), [base, token])
+  useEffect(() => () => request.current?.abort(), [orgUuid, token])
 
   async function send(mode: 'preflight' | 'stage') {
     if (!file || request.current || disabled || (mode === 'stage' && !preflight)) return
@@ -61,11 +63,12 @@ export default function SyllabusPackageStaging({ base, token, disabled, onStaged
       setStaged(undefined)
     }
     try {
-      const suffix = mode === 'preflight' ? '/preflight'
-        : `?${new URLSearchParams({ expected_fingerprint: preflight!.fingerprint })}`
+      const endpoint = mode === 'preflight'
+        ? portalApi.apiSyllabusPackagePreflight.url({ org_uuid: orgUuid })
+        : portalApi.apiImportSyllabusPackage.url({ org_uuid: orgUuid }, `?${new URLSearchParams({ expected_fingerprint: preflight!.fingerprint })}`)
       const body = new FormData()
       body.append('file', file)
-      const response = await secureFetch(`${base}/syllabus-packages${suffix}`, {
+      const response = await secureFetch(endpoint, {
         method: 'POST', headers: { Authorization: `Bearer ${token}` }, body,
         signal: controller.signal, cache: 'no-store', redirect: 'error',
       })

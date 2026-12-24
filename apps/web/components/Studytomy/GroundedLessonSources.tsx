@@ -4,7 +4,7 @@ import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '@components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@components/ui/dialog'
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 import GroundedLessonDraftForm from './GroundedLessonDraftForm'
 import GroundedQuizDraftForm, { type QuizDestination } from './GroundedQuizDraftForm'
@@ -18,7 +18,8 @@ type Props = { orgUuid: string; courseUuid: string; activityUuid: string; versio
 export default function GroundedLessonSources({ orgUuid, courseUuid, activityUuid, version, token, quiz }: Props) {
   const [open, setOpen] = useState(false)
   const [citationRevision, setCitationRevision] = useState(0)
-  const route = `studytomy/orgs/${encodeURIComponent(orgUuid)}/courses/${encodeURIComponent(courseUuid)}/lessons/${encodeURIComponent(activityUuid)}`
+  const scope = { org_uuid: orgUuid, course_uuid: courseUuid, lesson_uuid: activityUuid }
+  const route = JSON.stringify(scope)
   const title = quiz ? 'Grounded quiz sources' : 'Lesson sources'
 
   return (
@@ -29,11 +30,11 @@ export default function GroundedLessonSources({ orgUuid, courseUuid, activityUui
         <DialogDescription>{quiz ? 'Manage assignment PDFs and review citations for quiz drafts.' : 'Manage PDF sources for this lesson and check saved citations before review.'}</DialogDescription>
         {open && (
           <>
-            <DraftMaterials key={quiz ? `${route}:${version}` : route} route={route} token={token} version={version} quiz={quiz}
+            <DraftMaterials key={quiz ? `${route}:${version}` : route} scope={scope} token={token} version={version} quiz={quiz}
               onSourceRevoked={() => setCitationRevision((value) => value + 1)} />
             {!quiz && <section className="space-y-2 border-t pt-4" aria-label="Saved citations">
               <h3 className="text-sm font-medium">Saved citations</h3>
-              <SourceList key={`${route}:${version}:${citationRevision}`} route={route + '/grounded-lesson-sources'} token={token} version={version} />
+              <SourceList key={`${route}:${version}:${citationRevision}`} route={portalApi.lessonSources.url(scope)} token={token} version={version} />
             </section>}
           </>
         )}
@@ -42,10 +43,10 @@ export default function GroundedLessonSources({ orgUuid, courseUuid, activityUui
   )
 }
 
-function DraftMaterials({ route, token, version, onSourceRevoked, quiz }: {
-  route: string; token: string; version: number; onSourceRevoked: () => void; quiz?: QuizDestination
+function DraftMaterials({ scope, token, version, onSourceRevoked, quiz }: {
+  scope: Parameters<typeof portalApi.listSources.url>[0]; token: string; version: number; onSourceRevoked: () => void; quiz?: QuizDestination
 }) {
-  const materialRoute = route + '/draft-sources'
+  const materialRoute = portalApi.listSources.url(scope)
   const [cursor, setCursor] = useState<string>()
   const [revision, setRevision] = useState(0)
   const [loaded, setLoaded] = useState<{ token: string; page: DraftSourcePage | 'error' }>()
@@ -62,7 +63,7 @@ function DraftMaterials({ route, token, version, onSourceRevoked, quiz }: {
     const suffix = cursor ? `?after=${encodeURIComponent(cursor)}` : ''
     async function load() {
       try {
-        const response = await secureFetch(getAPIUrl() + materialRoute + suffix, {
+        const response = await secureFetch(materialRoute + suffix, {
           ...RequestBodyWithAuthHeader('GET', null, null, token),
           redirect: 'error',
           signal: controller.signal,
@@ -108,7 +109,7 @@ function DraftMaterials({ route, token, version, onSourceRevoked, quiz }: {
     upload.current = controller
     setUploadState({ token, busy: true })
     try {
-      const response = await secureFetch(getAPIUrl() + materialRoute, {
+      const response = await secureFetch(portalApi.uploadSource.url(scope), {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
         body: data,
@@ -147,7 +148,7 @@ function DraftMaterials({ route, token, version, onSourceRevoked, quiz }: {
     upload.current = controller
     setUploadState({ token, busy: true, message: 'Revoking PDF source…' })
     try {
-      const response = await secureFetch(`${getAPIUrl()}${materialRoute}/${encodeURIComponent(uuid)}/revoke`, {
+      const response = await secureFetch(portalApi.revokeSource.url({ ...scope, source_uuid: uuid }), {
         ...RequestBodyWithAuthHeader('POST', null, null, token),
         cache: 'no-store',
         redirect: 'error',
@@ -294,8 +295,8 @@ function DraftMaterials({ route, token, version, onSourceRevoked, quiz }: {
       )}
       <p className="text-sm">{selected.length} of 5 sources selected</p>
       {quiz
-        ? <GroundedQuizDraftForm key={`${revision}:${selected.join(':')}`} route={route} token={token} selected={selected} destination={quiz} />
-        : <GroundedLessonDraftForm route={route} token={token} version={version} selected={selected} />}
+        ? <GroundedQuizDraftForm key={`${revision}:${selected.join(':')}`} scope={scope} token={token} selected={selected} destination={quiz} />
+        : <GroundedLessonDraftForm scope={scope} token={token} version={version} selected={selected} />}
     </section>
   )
 }
@@ -307,7 +308,7 @@ function SourceList({ route, token, version }: { route: string; token: string; v
     const controller = new AbortController()
     async function load() {
       try {
-        const response = await secureFetch(getAPIUrl() + route, {
+        const response = await secureFetch(route, {
           ...RequestBodyWithAuthHeader('GET', null, null, token),
           redirect: 'error',
           signal: controller.signal,

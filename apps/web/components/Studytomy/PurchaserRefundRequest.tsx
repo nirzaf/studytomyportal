@@ -5,7 +5,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@components/ui/button'
 import { formatCurrency } from '@/lib/format'
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
 type Options = Api.RefundRequestOptions
@@ -31,13 +31,12 @@ export default function PurchaserRefundRequest({ orgUuid, orderRef, token }: {
   const [cursor, setCursor] = useState<string>()
   const [refreshHistory, setRefreshHistory] = useState(0)
   const pending = useRef<AbortController | null>(null)
-  const base = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/checkout/orders/${encodeURIComponent(orderRef)}`
 
   useEffect(() => {
     const controller = new AbortController()
     async function load() {
       try {
-        const response = await secureFetch(`${base}/refund-options`, {
+        const response = await secureFetch(portalApi.getPurchaserRefundOptions.url({ org_uuid: orgUuid, customer_ref: orderRef }), {
           ...RequestBodyWithAuthHeader('GET', null, null, token),
           signal: controller.signal, cache: 'no-store',
         })
@@ -53,14 +52,14 @@ export default function PurchaserRefundRequest({ orgUuid, orderRef, token }: {
       controller.abort()
       pending.current?.abort()
     }
-  }, [base, token])
+  }, [orgUuid, orderRef, token])
 
   useEffect(() => {
     const controller = new AbortController()
     async function load() {
       const query = cursor ? `?${new URLSearchParams({ after: cursor })}` : ''
       try {
-        const response = await secureFetch(`${base}/refund-requests${query}`, {
+        const response = await secureFetch(portalApi.getPurchaserRefundStatus.url({ org_uuid: orgUuid, customer_ref: orderRef }, query), {
           ...RequestBodyWithAuthHeader('GET', null, null, token),
           signal: controller.signal, cache: 'no-store',
         })
@@ -72,7 +71,7 @@ export default function PurchaserRefundRequest({ orgUuid, orderRef, token }: {
     }
     void load()
     return () => controller.abort()
-  }, [base, token, cursor, refreshHistory])
+  }, [orgUuid, orderRef, token, cursor, refreshHistory])
 
   const digits = options ? new Intl.NumberFormat(i18n.language, { style: 'currency', currency: options.currency })
     .resolvedOptions().maximumFractionDigits ?? 2 : 2
@@ -104,7 +103,9 @@ export default function PurchaserRefundRequest({ orgUuid, orderRef, token }: {
     setSubmitting(true)
     setError(undefined)
     try {
-      const result = await secureFetch(`${base}/refund-requests/${attempt.reference}`, {
+      const result = await secureFetch(portalApi.putPurchaserRefundRequest.url({
+        org_uuid: orgUuid, customer_ref: orderRef, refund_reference: attempt.reference,
+      }), {
         ...RequestBodyWithAuthHeader('PUT', attempt.terms, null, token),
         signal: controller.signal, cache: 'no-store',
       })

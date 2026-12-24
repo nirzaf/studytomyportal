@@ -23,7 +23,9 @@ export default function AssessmentRubrics({ orgUuid, token, courseUuid, assignme
   const [tasks, setTasks] = useState<RubricTask[]>([])
   useEffect(() => {
     const controller = new AbortController()
-    const path = `courses/${encodeURIComponent(courseUuid)}/assignments/${encodeURIComponent(assignmentUuid)}/submissions/${encodeURIComponent(submissionUuid)}/rubrics`
+    const path = portalApi.apiReadRubricTasks.adaptive({
+      course_uuid: courseUuid, assignment_uuid: assignmentUuid, submission_uuid: submissionUuid,
+    })
     client<RubricTask[]>(path, 'GET', undefined, undefined, controller.signal).then(result => {
       if (!controller.signal.aborted) setTasks(result)
     }).catch(() => {

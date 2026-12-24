@@ -1,7 +1,7 @@
 'use client'
 
 import type * as Api from '@services/api-sdk/types.gen'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { BookOpenText, BookMarked, Compass, ExternalLink, LoaderCircle, Search, ShieldCheck } from 'lucide-react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -9,7 +9,7 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import { Button } from '@components/ui/button'
 import { Textarea } from '@components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@components/ui/select'
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 import { buildExploreTopicsPayload, buildSourceExplanationPayload } from './exploreTopicsRequest'
 import type { FollowUpContext } from './exploreTopicsRequest'
@@ -57,12 +57,11 @@ export default function ExploreTopics() {
   const [followUpContext, setFollowUpContext] = useState<FollowUpContext | null>(null)
   const [pdf, setPdf] = useState<SyllabusPdf | null>(null)
   const topicRequest = useRef<AbortController | null>(null)
-  const base = useMemo(() => orgUuid ? `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}` : '', [orgUuid])
 
   useEffect(() => {
-    if (!base || !token) return
+    if (!orgUuid || !token) return
     const controller = new AbortController()
-    secureFetch(`${base}/explore/curricula`, {
+    secureFetch(portalApi.apiExploreCurricula.url({ org_uuid: orgUuid }), {
       ...RequestBodyWithAuthHeader('GET', null, null, token),
       cache: 'no-store',
       redirect: 'error',
@@ -77,9 +76,9 @@ export default function ExploreTopics() {
       if (!controller.signal.aborted) setCurriculaState('Published syllabuses are temporarily unavailable. You can still search approved PDFs.')
     })
     return () => controller.abort()
-  }, [base, token])
+  }, [orgUuid, token])
 
-  useEffect(() => () => topicRequest.current?.abort(), [base, token])
+  useEffect(() => () => topicRequest.current?.abort(), [orgUuid, token])
 
   function clearSearchResult() {
     topicRequest.current?.abort()
@@ -91,14 +90,14 @@ export default function ExploreTopics() {
   }
 
   async function runTopicRequest(payload: TopicRequest, loading: string, clearResult = false) {
-    if (!base || !token || topicRequest.current) return false
+    if (!orgUuid || !token || topicRequest.current) return false
     const controller = new AbortController()
     topicRequest.current = controller
     setBusy(true)
     setMessage(loading)
     if (clearResult) setResult(null)
     try {
-      const response = await secureFetch(`${base}/explore/topics`, {
+      const response = await secureFetch(portalApi.apiExploreTopic.url({ org_uuid: orgUuid }), {
         ...RequestBodyWithAuthHeader('POST', payload, null, token),
         cache: 'no-store',
         redirect: 'error',
@@ -293,14 +292,16 @@ export default function ExploreTopics() {
                         </Button>}
                       {citation.pdf_url && <Button type="button" variant="outline" size="sm"
                         onClick={() => setPdf({ title: citation.title, page: citation.page,
-                          endpoint: `${base}/syllabus-sources/${encodeURIComponent(citation.version_uuid)}/pdf` })}>
+                          endpoint: portalApi.apiReadSyllabusPdf.url({ org_uuid: orgUuid, version_uuid: citation.version_uuid }) })}>
                         <ExternalLink size={14} aria-hidden /> Open PDF · p. {citation.page}
                       </Button>}
                     </div>
                   </div>
                   <blockquote className="mt-4 border-s-2 border-teal-600 ps-4 text-sm leading-6 text-slate-700">{citation.excerpt}</blockquote>
                   {result.selected_curriculum_uuid && token && citation.figures?.map((figure) => <SyllabusFigurePreview
-                    key={figure.id} endpoint={`${base}/syllabus-sources/${encodeURIComponent(citation.version_uuid)}/figures/${encodeURIComponent(figure.id)}?curriculum_uuid=${encodeURIComponent(result.selected_curriculum_uuid || '')}`}
+                    key={figure.id} endpoint={portalApi.apiReadSyllabusPackageFigure.url({
+                      org_uuid: orgUuid, version_uuid: citation.version_uuid, figure_id: figure.id,
+                    }, `?curriculum_uuid=${encodeURIComponent(result.selected_curriculum_uuid || '')}`)}
                     token={token} label={figure.id.startsWith('page-') ? 'View original page' : `View ${figure.id}`} alt={figure.alt_text}
                   />)}
                   <p className="mt-3 text-xs font-medium text-slate-500">{coverageLabels[citation.coverage] || coverageLabels.unverified}</p>

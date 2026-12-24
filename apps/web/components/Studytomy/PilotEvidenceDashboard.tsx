@@ -7,7 +7,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { Button } from '@components/ui/button'
 import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope'
 import { formatCurrency, formatDateTime } from '@/lib/format'
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
 type Offer = Api.PilotCashOffer
@@ -41,7 +41,6 @@ function CashReport({ orgUuid, token }: { orgUuid: string; token: string }) {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const pending = useRef<AbortController | null>(null)
-  const base = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/pilot`
 
   useEffect(() => {
     let loading: AbortController | undefined
@@ -60,7 +59,7 @@ function CashReport({ orgUuid, token }: { orgUuid: string; token: string }) {
       const controller = new AbortController()
       loading = controller
       try {
-        const response = await secureFetch(`${base}/cash-report-offers`, {
+        const response = await secureFetch(portalApi.getPilotCashOffers.url({ org_uuid: orgUuid }), {
           ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', signal: controller.signal,
         })
         if (!response.ok) return
@@ -81,7 +80,7 @@ function CashReport({ orgUuid, token }: { orgUuid: string; token: string }) {
       window.removeEventListener('pagehide', clear)
       window.removeEventListener('pageshow', refresh)
     }
-  }, [base, token])
+  }, [orgUuid, token])
 
   async function loadReport(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -100,8 +99,10 @@ function CashReport({ orgUuid, token }: { orgUuid: string; token: string }) {
     pending.current = controller
     setBusy(true)
     try {
-      const path = `offers/${encodeURIComponent(offer.offer_uuid)}/versions/${encodeURIComponent(offer.offer_version_uuid)}/confirmed-cash`
-      const response = await secureFetch(`${base}/${path}?${new URLSearchParams({ start, end })}`, {
+      const path = portalApi.getPilotCashReport.url({
+        org_uuid: orgUuid, offer_uuid: offer.offer_uuid, offer_version_uuid: offer.offer_version_uuid,
+      }, `?${new URLSearchParams({ start, end })}`)
+      const response = await secureFetch(path, {
         ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', signal: controller.signal,
       })
       if (!response.ok) throw new Error('Report unavailable')
