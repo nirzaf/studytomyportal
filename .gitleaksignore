@@ -1,4 +1,4 @@
-# Exact historical documentation placeholders and synthetic test fixtures only.
+# Exact historical documentation placeholders, synthetic fixtures and a generated identifier list.
 # Do not add a production credential finding here. Re-evaluate after approved history remediation.
 056f2f666acdd44fe1cfc5df1a3c648d439218e8:docs/content/developers/api/headless-assignments.mdx:curl-auth-header:115
 056f2f666acdd44fe1cfc5df1a3c648d439218e8:docs/content/developers/api/headless-assignments.mdx:curl-auth-header:121
