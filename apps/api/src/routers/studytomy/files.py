@@ -8,20 +8,18 @@ from fastapi import (
     File,
     Form,
     Header,
-    HTTPException,
     Query,
     Response,
     UploadFile,
     status,
 )
 from fastapi.responses import StreamingResponse
-from sqlalchemy import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.core.events.database import get_db_session
-from src.db.organizations import Organization
 from src.db.studytomy.operations import StudyEvidenceFileRead
 from src.db.users import PublicUser
+from src.routers.studytomy.dependencies import resolve_organization as _organization
 from src.security.api_token_utils import get_authenticated_non_api_token_user
 from src.services.studytomy.content_evidence import (
     ContentEvidencePurpose,
@@ -58,16 +56,6 @@ from src.services.studytomy.publication import (
 )
 
 router = APIRouter()
-
-
-async def _organization(org_uuid: str, db_session: AsyncSession) -> Organization:
-    result = await db_session.execute(
-        select(Organization).where(Organization.org_uuid == org_uuid)
-    )
-    organization = result.scalars().first()
-    if organization is None:
-        raise HTTPException(status_code=404, detail="Organization not found")
-    return organization
 
 
 @router.put(
