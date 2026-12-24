@@ -1,3 +1,4 @@
+import type * as Api from '@services/api-sdk/types.gen'
 import React, { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowElbowDownLeft, ArrowRight, CircleNotch, ClockCounterClockwise, GitBranch, MagicWand, Sparkle, Trash } from '@phosphor-icons/react'
@@ -37,13 +38,7 @@ interface AIScenarioGeneratorModalProps {
   activityUuid?: string
 }
 
-interface ScenarioHistoryItem {
-  ai_generation_uuid: string
-  session_uuid?: string
-  prompt: string
-  scenario: ScenarioBlock
-  creation_date?: string
-}
+type ScenarioHistoryItem = Omit<Api.AiScenarioHistoryItem, 'scenario'> & { scenario: ScenarioBlock }
 
 const AIScenarioGeneratorModal: React.FC<AIScenarioGeneratorModalProps> = ({
   isOpen,
@@ -279,7 +274,7 @@ const AIScenarioGeneratorModal: React.FC<AIScenarioGeneratorModalProps> = ({
                   <button
                     onClick={() => {
                       setBlock(h.scenario)
-                      setSessionUuid(h.session_uuid)
+                      setSessionUuid(h.session_uuid ?? undefined)
                       setTab('generate')
                     }}
                     className="px-3 py-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-sm text-neutral-700"

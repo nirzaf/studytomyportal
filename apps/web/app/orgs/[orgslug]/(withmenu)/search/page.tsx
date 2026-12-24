@@ -1,5 +1,6 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -61,17 +62,7 @@ interface ApiCourse {
   authors?: ApiAuthor[]
 }
 
-interface ApiActivity {
-  activity_uuid: string
-  name: string
-  activity_type: string
-  activity_sub_type: string
-  course_uuid: string
-  course_name: string
-  course_thumbnail_image?: string | null
-  chapter_uuid?: string
-  chapter_name?: string
-}
+type ApiActivity = Api.SearchActivityRead
 
 interface ApiFolder {
   name: string
@@ -112,7 +103,7 @@ interface ApiPodcast {
   podcast_uuid: string
 }
 
-interface SearchResults {
+type SearchResults = Pick<Required<Api.SearchResult>, `total_${string}` & keyof Api.SearchResult> & {
   courses: ApiCourse[]
   activities: ApiActivity[]
   folders: ApiFolder[]
@@ -121,14 +112,6 @@ interface SearchResults {
   discussions: ApiDiscussion[]
   playgrounds: ApiPlayground[]
   podcasts: ApiPodcast[]
-  total_courses: number
-  total_activities: number
-  total_folders: number
-  total_users: number
-  total_communities: number
-  total_discussions: number
-  total_playgrounds: number
-  total_podcasts: number
 }
 
 const EMPTY_RESULTS: SearchResults = {

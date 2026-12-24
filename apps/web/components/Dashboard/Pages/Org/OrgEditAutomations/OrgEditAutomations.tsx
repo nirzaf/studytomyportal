@@ -1,11 +1,11 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { toast } from 'react-hot-toast'
 import { Button } from '@components/ui/button'
-import { getAPIUrl } from '@services/config/config'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import { apiFetch } from '@services/utils/ts/requests'
@@ -102,7 +102,7 @@ const OrgEditAutomations: React.FC = () => {
   // Fetch event registry from API
   const { data: eventsData } = useQuery<{ events: Record<string, EventInfo> }>({
     queryKey: org?.id ? ['org', org.id, 'webhooks-events'] : ['webhooks-events-disabled'],
-    queryFn: () => apiFetch(`${getAPIUrl()}orgs/${org.id}/webhooks/events`, access_token),
+    queryFn: () => apiFetch(portalApi.apiListWebhookEvents.url({ org_id: org.id }), access_token),
     enabled: !!(org?.id && access_token),
     staleTime: 60_000,
   })
@@ -138,7 +138,7 @@ const OrgEditAutomations: React.FC = () => {
   // Fetch webhooks
   const { data: webhooks, isLoading } = useQuery<WebhookEndpoint[]>({
     queryKey: org?.id ? queryKeys.org.automations(org.id) : ['automations-disabled'],
-    queryFn: () => apiFetch(`${getAPIUrl()}orgs/${org.id}/webhooks`, access_token),
+    queryFn: () => apiFetch(portalApi.apiListWebhookEndpoints.url({ org_id: org.id }), access_token),
     enabled: !!(org?.id && access_token),
     staleTime: 60_000,
   })

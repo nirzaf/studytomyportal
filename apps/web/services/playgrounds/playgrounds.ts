@@ -1,4 +1,5 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import type { PlaygroundLearnerAdaptation } from '@services/playgrounds/generator'
 import {
   RequestBodyWithAuthHeader,
@@ -6,62 +7,25 @@ import {
   secureFetch,
 } from '@services/utils/ts/requests'
 
-export type PlaygroundAccessType = 'public' | 'authenticated' | 'restricted'
+export type PlaygroundAccessType = Api.PlaygroundAccessType
 
-export interface Playground {
-  id: number
-  org_id: number
-  org_uuid?: string | null
-  org_slug?: string | null
-  playground_uuid: string
-  name: string
-  description?: string | null
-  thumbnail_image?: string | null
-  access_type: PlaygroundAccessType
-  published: boolean
-  course_uuid?: string | null
-  course_id?: number | null
-  html_content?: string | null
+export type Playground = Omit<Api.PlaygroundRead, 'learner_adaptation'> & Required<Pick<Api.PlaygroundRead, 'access_type' | 'published'>> & {
   learner_adaptation?: PlaygroundLearnerAdaptation | null
-  created_by?: number | null
-  author_username?: string | null
-  author_first_name?: string | null
-  author_last_name?: string | null
-  author_user_uuid?: string | null
-  author_avatar_image?: string | null
-  creation_date: string
-  update_date: string
 }
 
-export interface PlaygroundCreate {
-  name: string
-  description?: string
-  thumbnail_image?: string
-  access_type?: PlaygroundAccessType
-  course_uuid?: string
-  html_content?: string
-  learner_adaptation?: PlaygroundLearnerAdaptation
-}
+export type PlaygroundCreate = Api.PlaygroundCreate & { learner_adaptation?: PlaygroundLearnerAdaptation }
 
-export interface PlaygroundUpdate {
-  name?: string
-  description?: string
-  thumbnail_image?: string
-  access_type?: PlaygroundAccessType
-  published?: boolean
-  course_uuid?: string
-  html_content?: string
-  learner_adaptation?: PlaygroundLearnerAdaptation
-}
+export type PlaygroundUpdate = Api.PlaygroundUpdate & { learner_adaptation?: PlaygroundLearnerAdaptation }
 
 export async function createPlayground(
   orgId: number,
   data: PlaygroundCreate,
   access_token: string
 ): Promise<Playground> {
-  const result = await fetch(
-    `${getAPIUrl()}playgrounds/?org_id=${orgId}`,
-    RequestBodyWithAuthHeader('POST', data, null, access_token)
+  const result = await portalApi.apiCreatePlayground(
+    {},
+    RequestBodyWithAuthHeader('POST', data, null, access_token),
+    `?org_id=${orgId}`,
   )
   return errorHandling(result)
 }
@@ -70,9 +34,9 @@ export async function getPlayground(
   playgroundUuid: string,
   access_token?: string
 ): Promise<Playground> {
-  const result = await fetch(
-    `${getAPIUrl()}playgrounds/${playgroundUuid}`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result = await portalApi.apiGetPlayground(
+    { playground_uuid: playgroundUuid },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
   )
   return errorHandling(result)
 }
@@ -81,9 +45,9 @@ export async function getOrgPlaygrounds(
   orgId: number,
   access_token?: string
 ): Promise<Playground[]> {
-  const result = await fetch(
-    `${getAPIUrl()}playgrounds/org/${orgId}`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result = await portalApi.apiListOrgPlaygrounds(
+    { org_id: orgId },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
   )
   return errorHandling(result)
 }
@@ -93,9 +57,9 @@ export async function updatePlayground(
   data: PlaygroundUpdate,
   access_token: string
 ): Promise<Playground> {
-  const result = await fetch(
-    `${getAPIUrl()}playgrounds/${playgroundUuid}`,
-    RequestBodyWithAuthHeader('PUT', data, null, access_token)
+  const result = await portalApi.apiUpdatePlayground(
+    { playground_uuid: playgroundUuid },
+    RequestBodyWithAuthHeader('PUT', data, null, access_token),
   )
   return errorHandling(result)
 }
@@ -104,9 +68,9 @@ export async function deletePlayground(
   playgroundUuid: string,
   access_token: string
 ): Promise<void> {
-  const result = await fetch(
-    `${getAPIUrl()}playgrounds/${playgroundUuid}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result = await portalApi.apiDeletePlayground(
+    { playground_uuid: playgroundUuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   return errorHandling(result)
 }
@@ -115,9 +79,9 @@ export async function duplicatePlayground(
   playgroundUuid: string,
   access_token: string
 ): Promise<Playground> {
-  const result = await fetch(
-    `${getAPIUrl()}playgrounds/${playgroundUuid}/duplicate`,
-    RequestBodyWithAuthHeader('POST', null, null, access_token)
+  const result = await portalApi.apiDuplicatePlayground(
+    { playground_uuid: playgroundUuid },
+    RequestBodyWithAuthHeader('POST', null, null, access_token),
   )
   return errorHandling(result)
 }
@@ -129,15 +93,15 @@ export async function updatePlaygroundThumbnail(
 ): Promise<Playground> {
   const formData = new FormData()
   formData.append('thumbnail', file)
-  const result = await fetch(
-    `${getAPIUrl()}playgrounds/${playgroundUuid}/thumbnail`,
+  const result = await portalApi.apiUpdatePlaygroundThumbnail(
+    { playground_uuid: playgroundUuid },
     {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${access_token}`,
       },
       body: formData,
-    }
+    },
   )
   return errorHandling(result)
 }
@@ -147,9 +111,9 @@ export async function addUserGroupToPlayground(
   usergroupUuid: string,
   access_token: string
 ): Promise<void> {
-  const result = await fetch(
-    `${getAPIUrl()}playgrounds/${playgroundUuid}/usergroups/${usergroupUuid}`,
-    RequestBodyWithAuthHeader('POST', null, null, access_token)
+  const result = await portalApi.apiAddUsergroupToPlayground(
+    { playground_uuid: playgroundUuid, usergroup_uuid: usergroupUuid },
+    RequestBodyWithAuthHeader('POST', null, null, access_token),
   )
   return errorHandling(result)
 }
@@ -159,38 +123,26 @@ export async function removeUserGroupFromPlayground(
   usergroupUuid: string,
   access_token: string
 ): Promise<void> {
-  const result = await fetch(
-    `${getAPIUrl()}playgrounds/${playgroundUuid}/usergroups/${usergroupUuid}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result = await portalApi.apiRemoveUsergroupFromPlayground(
+    { playground_uuid: playgroundUuid, usergroup_uuid: usergroupUuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   return errorHandling(result)
 }
 
 // ── Reactions ────────────────────────────────────────────────────────────────
 
-export interface PlaygroundReactionUser {
-  id: number
-  user_uuid: string
-  username: string
-  first_name: string | null
-  last_name: string | null
-  avatar_image: string | null
-}
+export type PlaygroundReactionUser = Required<Api.PlaygroundReactionSummary['users'][number]>
 
-export interface PlaygroundReactionSummary {
-  emoji: string
-  count: number
-  users: PlaygroundReactionUser[]
-  has_reacted: boolean
-}
+export type PlaygroundReactionSummary = Omit<Api.PlaygroundReactionSummary, 'users'> & { users: PlaygroundReactionUser[] }
 
 export async function getPlaygroundReactions(
   playgroundUuid: string,
   access_token?: string
 ): Promise<PlaygroundReactionSummary[]> {
-  const result = await fetch(
-    `${getAPIUrl()}playgrounds/${playgroundUuid}/reactions`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result = await portalApi.apiGetPlaygroundReactions(
+    { playground_uuid: playgroundUuid },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
   )
   return errorHandling(result)
 }
@@ -200,43 +152,20 @@ export async function togglePlaygroundReaction(
   emoji: string,
   access_token: string
 ): Promise<{ action: 'added' | 'removed'; emoji: string }> {
-  const result = await fetch(
-    `${getAPIUrl()}playgrounds/${playgroundUuid}/reactions`,
-    RequestBodyWithAuthHeader('POST', { emoji }, null, access_token)
+  const result = await portalApi.apiTogglePlaygroundReaction(
+    { playground_uuid: playgroundUuid },
+    RequestBodyWithAuthHeader('POST', { emoji }, null, access_token),
   )
   return errorHandling(result)
 }
 
 // ── Studytomy independent content review ────────────────────────────────────
 
-export interface PlaygroundReviewStatus {
-  playground_uuid: string
-  governed: boolean
-  published: boolean
-  deliverable: boolean
-  content_digest: string
-  latest_decision: 'approved' | 'rejected' | null
-  latest_reviewed_digest: string | null
-  current_revision_approved: boolean
-  can_review: boolean
-  is_creator: boolean
-}
+export type PlaygroundReviewStatus = Required<Api.PlaygroundReviewStatusRead>
 
-export interface PlaygroundReviewDecisionRequest {
-  expected_digest: string
-  decision: 'approved' | 'rejected'
-  rights_confirmed: boolean
-  accessibility_confirmed: boolean
-  age_suitability_confirmed: boolean
-  evidence_reference: string
-}
+export type PlaygroundReviewDecisionRequest = Api.PlaygroundReviewCommand
 
-export interface PlaygroundReviewReceipt {
-  review_event_uuid: string
-  playground_uuid: string
-  decision: 'approved' | 'rejected'
-  content_digest: string
-}
+export type PlaygroundReviewReceipt = Api.PlaygroundReviewReceipt
 
 export class PlaygroundReviewError extends Error {
   readonly status: number
@@ -255,9 +184,9 @@ export async function getPlaygroundReviewStatus(
   playgroundUuid: string,
   accessToken: string
 ): Promise<PlaygroundReviewStatus> {
-  const response = await secureFetch(
-    `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/playgrounds/${encodeURIComponent(playgroundUuid)}/content-review-status`,
-    { ...RequestBodyWithAuthHeader('GET', null, null, accessToken), cache: 'no-store' }
+  const response = await portalApi.apiGetPlaygroundReviewStatus(
+    { org_uuid: orgUuid, playground_uuid: playgroundUuid },
+    { ...RequestBodyWithAuthHeader('GET', null, null, accessToken), cache: 'no-store' }, '', secureFetch,
   )
   if (!response.ok) {
     const body = await response.json().catch(() => null)
@@ -280,12 +209,13 @@ export async function submitPlaygroundReviewDecision(
   accessToken: string,
   idempotencyKey: string
 ): Promise<PlaygroundReviewReceipt> {
-  const url = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/playgrounds/${encodeURIComponent(playgroundUuid)}/content-review-decisions`
   const options = RequestBodyWithAuthHeader('POST', command, null, accessToken)
   const headers = new Headers(options.headers)
   headers.set('Idempotency-Key', idempotencyKey)
   options.headers = headers
-  const response = await secureFetch(url, options)
+  const response = await portalApi.apiRecordPlaygroundReview(
+    { org_uuid: orgUuid, playground_uuid: playgroundUuid }, options, '', secureFetch,
+  )
   if (!response.ok) {
     const body = await response.json().catch(() => null)
     const detail = body?.detail

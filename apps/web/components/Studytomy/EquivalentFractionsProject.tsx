@@ -4,7 +4,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@components/ui/dialog'
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
 type ProjectScope = {
@@ -90,13 +90,16 @@ function ProjectDownloadForm({ orgUuid, courseUuid, activityUuid, version, token
     setBusy(attach ? 'attach' : render ? 'render' : 'project')
 
     try {
-      const route = `studytomy/orgs/${encodeURIComponent(orgUuid)}/courses/${encodeURIComponent(courseUuid)}/lessons/${encodeURIComponent(activityUuid)}/media-templates/equivalent-fractions`
+      const scope = { org_uuid: orgUuid, course_uuid: courseUuid, lesson_uuid: activityUuid }
       const query = render ? (narrate ? '?render=true&narrate=true' : '?render=true') : ''
       const payload = { numerator, denominator, scale, expected_current_version: version }
       const request = RequestBodyWithAuthHeader('POST', attach ? { ...payload, title, narrate } : payload, null, token)
       const headers = new Headers(request.headers)
-      if (attach) headers.set('Idempotency-Key', attachmentKey(route + request.body))
-      const response = await secureFetch(getAPIUrl() + route + (attach ? '/attach' : query), {
+      const endpoint = attach
+        ? portalApi.attachEquivalentFractionsVideo.url(scope)
+        : portalApi.downloadEquivalentFractionsProject.url(scope, query)
+      if (attach) headers.set('Idempotency-Key', attachmentKey(endpoint + request.body))
+      const response = await secureFetch(endpoint, {
         ...request,
         headers,
         redirect: 'error',

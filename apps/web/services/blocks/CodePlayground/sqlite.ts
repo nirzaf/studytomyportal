@@ -1,4 +1,4 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBodyFormWithAuthHeader } from '@services/utils/ts/requests'
 
 export async function uploadSqliteDb(
@@ -16,9 +16,9 @@ export async function uploadSqliteDb(
   formData.append('org_uuid', org_uuid)
   formData.append('course_uuid', course_uuid)
 
-  const result = await fetch(
-    `${getAPIUrl()}code/upload-sqlite`,
-    RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
+  const result = await portalApi.uploadSqliteDb(
+    {},
+    RequestBodyFormWithAuthHeader('POST', formData, null, access_token),
   )
 
   const data = await result.json()

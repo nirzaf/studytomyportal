@@ -1,12 +1,13 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '@components/ui/button'
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
-type Citation = { source_uuid: string; sha256: string; label: string; page: number; quote: string }
-type Option = { text: string; is_correct: boolean }
+type Citation = Api.DraftCitation
+type Option = Api.SaveGroundedQuizRequest['questions'][number]['options'][number]
 type Draft = { title: string; questions: { question: string; options: Option[]; citation: Citation }[] }
 type Preview = {
   title: string
@@ -17,7 +18,7 @@ type Preview = {
   citations: Record<string, Citation>
   matching_pages_omitted: number
 }
-type CitationResult = { status: 'current' | 'stale' | 'none'; citations: Record<string, Citation> }
+type CitationResult = Required<Api.GroundedQuizSources>
 
 export type QuizDestination = {
   assignmentUuid: string
@@ -26,8 +27,8 @@ export type QuizDestination = {
   onSaved: () => void
 }
 
-export default function GroundedQuizDraftForm({ route, token, selected, destination }: {
-  route: string; token: string; selected: string[]; destination: QuizDestination
+export default function GroundedQuizDraftForm({ scope, token, selected, destination }: {
+  scope: Parameters<typeof portalApi.previewQuiz.url>[0]; token: string; selected: string[]; destination: QuizDestination
 }) {
   const [draft, setDraft] = useState<Draft>()
   const [omitted, setOmitted] = useState(0)
@@ -50,7 +51,7 @@ export default function GroundedQuizDraftForm({ route, token, selected, destinat
     setBusy(true)
     setMessage(undefined)
     try {
-      const response = await secureFetch(`${getAPIUrl()}${route}/${path}`, {
+      const response = await secureFetch(path, {
         ...RequestBodyWithAuthHeader(body ? 'POST' : 'GET', body, null, token),
         redirect: 'error',
         signal: controller.signal,
@@ -76,7 +77,7 @@ export default function GroundedQuizDraftForm({ route, token, selected, destinat
     if (topic.length < 3 || !selected.length || !destination.canAddTask) return
     setDraft(undefined)
     setOmitted(0)
-    void request<Preview>('grounded-quiz-preview', { source_uuids: selected, topic }, (result) => {
+    void request<Preview>(portalApi.previewQuiz.url(scope), { source_uuids: selected, topic }, (result) => {
       const questions = result.contents.questions.map((question) => {
         const citation = result.citations[question.questionUUID]
         if (!citation) throw new Error('The quiz preview did not include a citation for every question.')
@@ -107,7 +108,7 @@ export default function GroundedQuizDraftForm({ route, token, selected, destinat
       saveAttempt.current = { signature, id: crypto.randomUUID() }
     }
     void request<{ assignment_task_uuid: string }>(
-      'grounded-quiz-draft', { ...body, request_id: saveAttempt.current.id }, (receipt) => {
+      portalApi.saveQuiz.url(scope), { ...body, request_id: saveAttempt.current.id }, (receipt) => {
         saveAttempt.current = null
         setSavedTask({ uuid: receipt.assignment_task_uuid, title: body.title })
         setDraft(undefined)
@@ -123,7 +124,7 @@ export default function GroundedQuizDraftForm({ route, token, selected, destinat
     if (!task) return
     setCitations(undefined)
     void request<CitationResult>(
-      `assignments/${encodeURIComponent(destination.assignmentUuid)}/tasks/${encodeURIComponent(task)}/grounded-quiz-sources`,
+      portalApi.quizSources.url({ ...scope, assignment_uuid: destination.assignmentUuid, task_uuid: task }),
       null, setCitations,
     )
   }

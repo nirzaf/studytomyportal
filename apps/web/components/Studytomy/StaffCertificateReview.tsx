@@ -1,26 +1,20 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '@components/ui/button'
 import { Input } from '@components/ui/input'
 import { AdaptiveRequestError, type AdaptiveRequest } from '@services/studytomy/adaptive'
 
-type Eligibility = {
-  award_name: string
-  issuer_name: string
-  eligible: boolean
-  completion_event_uuid: string | null
-  assessment_result_uuids: Record<string, string>
-  missing_assessment_uuids: string[]
-  issuance_enabled: boolean
-  evidence_sha256: string
-}
+type Eligibility = Omit<Api.ManagedCertificateEligibility, 'course_uuid' | 'release_uuid'>
 
 export default function StaffCertificateReview({ client, courseUuid }: {
   client: AdaptiveRequest
   courseUuid: string
 }) {
-  const [loaded, setPreview] = useState<{ client: AdaptiveRequest; courseUuid: string; path: string; evidence: Eligibility }>()
+  const [loaded, setPreview] = useState<{ client: AdaptiveRequest; courseUuid: string; path: ReturnType<typeof pathFor>; evidence: Eligibility }>()
   const preview = loaded?.client === client && loaded.courseUuid === courseUuid ? loaded : undefined
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -63,22 +57,24 @@ export default function StaffCertificateReview({ client, courseUuid }: {
     setPreview(undefined)
     const path = pathFor(event.currentTarget)
     void run(async signal => {
-      const evidence = await client<Eligibility>(`${path}/award-eligibility`, 'GET', undefined, undefined, signal)
+      const evidence = await client<Eligibility>(portalApi.apiManagedCertificateEligibility.adaptive(path), 'GET', undefined, undefined, signal)
       if (!signal.aborted) setPreview({ client, courseUuid, path, evidence })
     }, 'Certificate evidence could not be loaded.')
   }
 
   function pathFor(scope: HTMLFormElement) {
     const form = new FormData(scope)
-    const release = encodeURIComponent(String(form.get('release') ?? '').trim())
-    const learner = encodeURIComponent(String(form.get('learner') ?? '').trim())
-    return `courses/${encodeURIComponent(courseUuid)}/releases/${release}/learners/${learner}`
+    return {
+      course_uuid: courseUuid,
+      release_uuid: String(form.get('release') ?? '').trim(),
+      learner_uuid: String(form.get('learner') ?? '').trim(),
+    }
   }
 
   function issue() {
     if (!preview?.evidence.eligible || !preview.evidence.issuance_enabled) return
     void run(async signal => {
-      const receipt = await client<{ award_uuid: string }>(`${preview.path}/awards`, 'POST', {
+      const receipt = await client<{ award_uuid: string }>(portalApi.apiIssueManagedCertificate.adaptive(preview.path), 'POST', {
         evidence_sha256: preview.evidence.evidence_sha256,
       }, undefined, signal)
       if (!signal.aborted) {
@@ -94,11 +90,11 @@ export default function StaffCertificateReview({ client, courseUuid }: {
     if (!scope || !scope.reportValidity()) return
     const path = pathFor(scope)
     const form = new FormData(event.currentTarget)
-    const award = encodeURIComponent(String(form.get('award') ?? '').trim())
+    const award = String(form.get('award') ?? '').trim()
     const result = String(form.get('result') ?? '').trim()
     void run(async signal => {
       const reply = await client<{ status: 'corrected' | 'withdrawn'; version: number }>(
-        `${path}/awards/${award}/review`, 'POST', { corrected_result_uuid: result }, undefined, signal,
+        portalApi.apiReviewManagedCertificateChange.adaptive({ ...path, award_uuid: award }), 'POST', { corrected_result_uuid: result }, undefined, signal,
       )
       if (!signal.aborted) {
         setPreview(undefined)

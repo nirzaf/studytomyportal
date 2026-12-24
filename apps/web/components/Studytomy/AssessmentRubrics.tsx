@@ -1,22 +1,15 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import { useEffect, useId, useMemo, useState, type FormEvent } from 'react'
 import { Button } from '@components/ui/button'
 import { Input } from '@components/ui/input'
 import { Textarea } from '@components/ui/textarea'
-import { getAPIUrl } from '@services/config/config'
 import { adaptiveRequest } from '@services/studytomy/adaptive'
-import type { RubricCriterion } from '@services/studytomy/contentReview'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
-type RubricTask = {
-  task_uuid: string
-  submission_uuid: string
-  title: string
-  criteria: RubricCriterion[]
-  scores: Record<string, number> | null
-  feedback: string
-}
+type RubricTask = Required<Api.RubricTaskRead>
 
 export default function AssessmentRubrics({ orgUuid, token, courseUuid, assignmentUuid, submissionUuid, onMarked }: {
   orgUuid: string
@@ -30,7 +23,9 @@ export default function AssessmentRubrics({ orgUuid, token, courseUuid, assignme
   const [tasks, setTasks] = useState<RubricTask[]>([])
   useEffect(() => {
     const controller = new AbortController()
-    const path = `courses/${encodeURIComponent(courseUuid)}/assignments/${encodeURIComponent(assignmentUuid)}/submissions/${encodeURIComponent(submissionUuid)}/rubrics`
+    const path = portalApi.apiReadRubricTasks.adaptive({
+      course_uuid: courseUuid, assignment_uuid: assignmentUuid, submission_uuid: submissionUuid,
+    })
     client<RubricTask[]>(path, 'GET', undefined, undefined, controller.signal).then(result => {
       if (!controller.signal.aborted) setTasks(result)
     }).catch(() => {
@@ -62,8 +57,9 @@ function RubricForm({ task, assignmentUuid, token, onMarked }: {
     setSaving(true)
     setStatus(undefined)
     try {
-      const path = `${getAPIUrl()}assignments/${encodeURIComponent(assignmentUuid)}/tasks/${encodeURIComponent(task.task_uuid)}/submissions`
-      const response = await secureFetch(path, {
+      const response = await portalApi.apiHandleAssignmentTaskSubmissions({
+        assignment_uuid: assignmentUuid, assignment_task_uuid: task.task_uuid,
+      }, {
         ...RequestBodyWithAuthHeader('PUT', {
           rubric_scores,
           assignment_task_submission_uuid: task.submission_uuid,
@@ -71,7 +67,7 @@ function RubricForm({ task, assignmentUuid, token, onMarked }: {
           task_submission_grade_feedback: values.get('feedback') ?? '',
         }, null, token),
         cache: 'no-store',
-      })
+      }, '', secureFetch)
       if (!response.ok) {
         const problem = await response.json().catch(() => null)
         throw new Error(typeof problem?.detail === 'string' ? problem.detail : 'The rubric mark could not be recorded.')

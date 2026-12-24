@@ -1,4 +1,4 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import {
   RequestBody,
   getResponseMetadata,
@@ -6,11 +6,8 @@ import {
 
 export async function checkHealth() {
   try {
-    const result = await fetch(
-      `${getAPIUrl()}health`,
-      RequestBody('GET', null, null)
-    )
-    
+    const result = await portalApi.health({}, RequestBody('GET', null, null))
+
     if (!result.ok) {
       return {
         success: false,
@@ -19,7 +16,7 @@ export async function checkHealth() {
         data: null
       }
     }
-    
+
     const res = await getResponseMetadata(result)
     return res
   } catch (error) {

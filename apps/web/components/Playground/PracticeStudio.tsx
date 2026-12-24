@@ -1,9 +1,10 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { ArrowRight, Grid3X3, RectangleHorizontal, Rows3 } from 'lucide-react'
-import { getAPIUrl, getUriWithOrg } from '@services/config/config'
+import { getUriWithOrg } from '@services/config/config'
 import { useTranslation } from 'react-i18next'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -52,7 +53,7 @@ export default function PracticeStudio({ orgslug }: { orgslug: string }) {
     setRecallTopic('')
     try {
       const response = await secureFetch(
-        `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/explore/topics`,
+        portalApi.apiExploreTopic.url({ org_uuid: orgUuid }),
         {
           ...RequestBodyWithAuthHeader('POST', { query: input, sources_only: true }, null, token),
           cache: 'no-store',

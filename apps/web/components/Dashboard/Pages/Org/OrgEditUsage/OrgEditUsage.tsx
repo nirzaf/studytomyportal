@@ -1,4 +1,6 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
@@ -16,23 +18,14 @@ import {
 } from '@phosphor-icons/react'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { getAPIUrl, getDeploymentMode, getMainDomainUri, getUpgradeUrl } from '@services/config/config'
+import { getDeploymentMode, getMainDomainUri, getUpgradeUrl } from '@services/config/config'
 import { OrgUsageResponse, getOrgUsage } from '@services/orgs/usage'
 import { apiFetch } from '@services/utils/ts/requests'
 import { usePlan } from '@components/Hooks/usePlan'
 import { OrgPacksResponse } from '@services/packs/packs'
 import { GENERAL_PLANS, type Plan } from '@/app/(hub)/_billing/plans'
 
-
-interface AICreditsSummary {
-  plan: string
-  base_credits: number | string
-  purchased_credits: number
-  total_credits: number | string
-  used_credits: number
-  remaining_credits: number | string
-  mode?: string | null
-}
+type AICreditsSummary = Api.AiCreditsSummary
 
 const PLAN_COLORS: Record<string, { bg: string; text: string }> = {
   free: { bg: 'bg-gray-100', text: 'text-gray-600' },
@@ -77,14 +70,14 @@ export default function OrgEditUsage() {
 
   const { data: aiCredits } = useQuery<AICreditsSummary>({
     queryKey: orgId ? ['org', orgId, 'ai-credits'] : ['ai-credits-disabled'],
-    queryFn: () => apiFetch(`${getAPIUrl()}orgs/${orgId}/ai-credits`, token),
+    queryFn: () => apiFetch(portalApi.getOrgAiCredits.url({ org_id: orgId }), token),
     enabled: !!(token && orgId),
     staleTime: 60_000,
   })
 
   const { data: packsData } = useQuery<OrgPacksResponse>({
     queryKey: orgId ? ['org', orgId, 'packs'] : ['packs-disabled'],
-    queryFn: () => apiFetch(`${getAPIUrl()}orgs/${orgId}/packs`, token),
+    queryFn: () => apiFetch(portalApi.apiGetOrgPacks.url({ org_id: orgId }), token),
     enabled: !!(token && orgId),
     staleTime: 60_000,
   })

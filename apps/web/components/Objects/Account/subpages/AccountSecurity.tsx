@@ -1,4 +1,5 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { updatePassword } from '@services/settings/password'
 import { Formik, Form } from 'formik'
@@ -25,7 +26,7 @@ import { Label } from "@components/ui/label"
 import { Checkbox } from "@components/ui/checkbox"
 import { toast } from 'react-hot-toast'
 import { signOut } from '@components/Contexts/AuthContext'
-import { getUriWithoutOrg, getAPIUrl } from '@services/config/config'
+import { getUriWithoutOrg } from '@services/config/config'
 import { RequestBodyWithAuthHeader, getResponseMetadata } from '@services/utils/ts/requests'
 import * as Yup from 'yup'
 import { useTranslation } from 'react-i18next'
@@ -109,13 +110,17 @@ function TwoFactorAuthSection() {
   // /mfa/setup answers a wrong password with a 401, which would sign the user
   // out mid-enrolment.
   const mfaFetch = React.useCallback(
-    async (path: string, method: 'GET' | 'POST', body?: any) => {
+    async (path: '/confirm' | '/disable' | '/status' | '/setup' | '/backup-codes/regenerate', method: 'GET' | 'POST', body?: any) => {
       // Turning 2FA on or off signs out every session, this one included, and
       // returns a fresh pair. Those calls go through the auth proxy so the new
       // pair lands in this site's cookies (the handlers then reload the session).
-      const rotates = path === '/confirm' || path === '/disable'
+      const target = path === '/confirm' || path === '/disable'
+        ? `/api/auth/mfa${path}`
+        : path === '/status' ? portalApi.apiMfaStatus.url({})
+        : path === '/setup' ? portalApi.apiMfaSetup.url({})
+        : portalApi.apiMfaRegenerateBackupCodes.url({})
       const result = await fetch(
-        rotates ? `/api/auth/mfa${path}` : `${getAPIUrl()}auth/mfa${path}`,
+        target,
         RequestBodyWithAuthHeader(method, body ?? null, null, access_token)
       )
       return getResponseMetadata(result)

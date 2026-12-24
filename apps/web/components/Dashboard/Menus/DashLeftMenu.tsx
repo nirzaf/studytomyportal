@@ -1,4 +1,5 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useStudytomyStaffWorkspaces } from '@components/Hooks/useStudytomyStaffWorkspaces'
 import { signOut } from '@components/Contexts/AuthContext'
@@ -59,7 +60,7 @@ import React, { useEffect, useState } from 'react'
 import UserAvatar from '../../Objects/UserAvatar'
 import AdminAuthorization from '@components/Security/AdminAuthorization'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { getUriWithOrg, getAPIUrl, getMainDomainUri, isMultiOrgModeEnabled } from '@services/config/config'
+import { getUriWithOrg, getMainDomainUri, isMultiOrgModeEnabled } from '@services/config/config'
 import { useTranslation } from 'react-i18next'
 import {
   Tooltip,
@@ -145,8 +146,11 @@ function DashLeftMenu() {
   const { data: coursesData } = useQuery({
     queryKey: [...queryKeys.courses.list(org?.slug || ''), 'recent', 8],
     queryFn: async () => {
-      const url = `${getAPIUrl()}courses/org_slug/${org.slug}/page/1/limit/8`
-      const res = await fetch(url, RequestBodyWithAuthHeader('GET', null, null, access_token))
+
+      const res = await portalApi.apiGetCourseByOrgslug(
+        { org_slug: org.slug, page: `1`, limit: `8` },
+        RequestBodyWithAuthHeader('GET', null, null, access_token),
+      )
       if (!res.ok) throw new Error('Failed to fetch courses')
       return res.json()
     },

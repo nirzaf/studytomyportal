@@ -1,15 +1,12 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 
 export const DEFAULT_LEARNER_LEVELS = ['Foundation', 'Core', 'Extension'] as const
 export const MAX_LEARNER_LEVELS = 5
 export const MAX_TARGET_SKILLS = 8
 export const MAX_ADAPTATION_LABEL_LENGTH = 80
 
-export interface PlaygroundLearnerAdaptation {
-  enabled: boolean
-  levels: string[]
-  target_skills: string[]
-}
+export type PlaygroundLearnerAdaptation = Required<Api.LearnerAdaptationContext>
 
 export function learnerAdaptationForPlayground(playground: {
   html_content?: string | null
@@ -25,13 +22,7 @@ export function learnerAdaptationForPlayground(playground: {
   }
 }
 
-interface PlaygroundContext {
-  playground_name: string
-  playground_description: string
-  course_uuid?: string
-  course_name?: string
-  learner_adaptation: PlaygroundLearnerAdaptation
-}
+type PlaygroundContext = Omit<Api.PlaygroundContext, 'learner_adaptation'> & { learner_adaptation: PlaygroundLearnerAdaptation }
 
 interface StreamChunk {
   type: 'chunk' | 'done' | 'error'
@@ -50,7 +41,9 @@ export async function startPlaygroundSession(
   onError: (error: string) => void
 ): Promise<void> {
   try {
-    const response = await fetch(`${getAPIUrl()}playgrounds/generate/start`, {
+    const response = await portalApi.startPlaygroundSession(
+      {},
+      {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -61,7 +54,8 @@ export async function startPlaygroundSession(
         prompt,
         context,
       }),
-    })
+    },
+    )
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}))
@@ -86,7 +80,9 @@ export async function iteratePlayground(
   learnerAdaptation?: PlaygroundLearnerAdaptation
 ): Promise<void> {
   try {
-    const response = await fetch(`${getAPIUrl()}playgrounds/generate/iterate`, {
+    const response = await portalApi.iteratePlaygroundSession(
+      {},
+      {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -99,7 +95,8 @@ export async function iteratePlayground(
         current_html: currentHtml || undefined,
         learner_adaptation: learnerAdaptation,
       }),
-    })
+    },
+    )
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}))

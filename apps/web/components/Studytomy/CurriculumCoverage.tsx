@@ -1,19 +1,13 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+
+import type * as Api from '@services/api-sdk/types.gen'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Button } from '@components/ui/button'
 import type { AdaptiveRequest } from '@services/studytomy/adaptive'
 
-type ConceptCoverage = {
-  concept_uuid: string
-  title: string
-  teaching_lessons: number
-  practice_lessons: number
-  review_lessons: number
-  changed_mappings: number
-  published_question_families: number
-  reviewed_exam_questions: number | null
-}
+type ConceptCoverage = Api.ConceptCoverage
 
 export default function CurriculumCoverage({ client, revisionUuid }: {
   client: AdaptiveRequest
@@ -35,7 +29,7 @@ export default function CurriculumCoverage({ client, revisionUuid }: {
     setConcepts(undefined)
     try {
       const result = await client<{ concepts: ConceptCoverage[] }>(
-        `curriculum-revisions/${encodeURIComponent(revisionUuid)}/coverage`,
+        portalApi.apiCurriculumCoverage.adaptive({ revision_uuid: revisionUuid }),
         'GET', undefined, undefined, request.signal,
       )
       if (!request.signal.aborted) setConcepts(result.concepts)

@@ -1,22 +1,14 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@components/ui/button'
-import { AdaptiveRequestError, adaptiveRequest, type AssessmentAppealReason } from '@services/studytomy/adaptive'
+import { AdaptiveRequestError, adaptiveRequest } from '@services/studytomy/adaptive'
 
-type Evidence = {
-  round_uuid: string
-  result_uuid: string
-  score_points: number
-  maximum_points: number
-  version: number
-  appeal: {
-    appeal_uuid: string; status: string; decision_uuid: string | null
-    appealed_result_uuid: string; result_uuid: string
-    reason?: AssessmentAppealReason
-  } | null
-}
+type Evidence = Omit<Required<Api.AssessmentReviewEvidence>, 'passed' | 'evaluator_version'>
 
 type Props = {
   orgUuid: string
@@ -51,13 +43,13 @@ export default function AssessmentModeration({
   const [message, setMessage] = useState<{ text: string; error?: boolean }>()
   const [busy, setBusy] = useState(false)
   const active = useRef<AbortController | null>(null)
-  const base = `courses/${encodeURIComponent(courseUuid)}/assignments/${encodeURIComponent(assignmentUuid)}/submissions/${encodeURIComponent(submissionUuid)}`
+  const submission = { course_uuid: courseUuid, assignment_uuid: assignmentUuid, submission_uuid: submissionUuid }
   const query = `?attempt_number=${attempt}`
 
   useEffect(() => () => {
     active.current?.abort()
     active.current = null
-  }, [token, orgUuid, base, query])
+  }, [token, orgUuid, courseUuid, assignmentUuid, submissionUuid, query])
 
   async function load(decision?: {
     action: 'confirm' | 'correct' | 'reopen' | 'retry-grants' | 'deadline-adjustments'; body?: object
@@ -67,15 +59,17 @@ export default function AssessmentModeration({
     active.current = controller
     setBusy(true)
     setMessage(undefined)
-    const deadlineAction = decision?.action === 'retry-grants' || decision?.action === 'deadline-adjustments'
+    const action = decision?.action
+    const deadlineAction = action === 'retry-grants' || action === 'deadline-adjustments'
     if (!deadlineAction) setEvidence(undefined)
     const request = adaptiveRequest(orgUuid, token)
     let recorded = false
     try {
       if (deadlineAction) {
         const receipt = await request<{ adjustment_uuid: string; expires_at: string }>(
-          `${base}/${decision.action}?expected_attempt_number=${attempt}`,
-          'POST', decision.body, undefined, controller.signal,
+          (action === 'retry-grants' ? portalApi.apiAssessmentRetryGrant : portalApi.apiAssessmentDeadlineAdjustment)
+            .adaptive(submission, `?expected_attempt_number=${attempt}`),
+          'POST', decision?.body, undefined, controller.signal,
         )
         if (controller.signal.aborted) return
         recorded = true
@@ -83,24 +77,29 @@ export default function AssessmentModeration({
         setMessage({ text: `Recorded until ${new Date(receipt.expires_at).toLocaleString()}. Receipt ${receipt.adjustment_uuid}` })
         return
       }
-      if (decision && evidence?.appeal) {
+      if (action && evidence?.appeal) {
         const appeal = evidence.appeal
         const expected = appeal.status === 'reopened' && appeal.decision_uuid &&
-          (decision.action === 'confirm' || decision.action === 'correct')
+          (action === 'confirm' || action === 'correct')
           ? `&expected_decision_uuid=${encodeURIComponent(appeal.decision_uuid)}` : ''
+        const operation = {
+          confirm: portalApi.apiConfirmAssessmentAppeal,
+          correct: portalApi.apiCorrectAssessmentAppeal,
+          reopen: portalApi.apiReopenAssessmentAppeal,
+        }[action]
         await request(
-          `${base}/appeals/${encodeURIComponent(appeal.appeal_uuid)}/${decision.action}${query}${expected}`,
-          'POST', decision.body, undefined, controller.signal,
+          operation.adaptive({ ...submission, appeal_uuid: appeal.appeal_uuid }, query + expected),
+          'POST', decision?.body, undefined, controller.signal,
         )
         if (controller.signal.aborted) return
         recorded = true
         onDecision()
-        if (decision.action === 'correct') {
+        if (action === 'correct') {
           setMessage({ text: 'Score correction recorded.' })
           return
         }
       }
-      const current = await request<Evidence>(base + '/review-evidence' + query, 'GET', undefined, undefined, controller.signal)
+      const current = await request<Evidence>(portalApi.apiAssessmentReviewEvidence.adaptive(submission, query), 'GET', undefined, undefined, controller.signal)
       if (!controller.signal.aborted) {
         setEvidence(current)
         if (recorded) setMessage({ text: 'Appeal decision recorded.' })

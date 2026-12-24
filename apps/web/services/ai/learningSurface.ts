@@ -1,4 +1,6 @@
-export type LearningAction = 'submit_answer' | 'request_hint' | 'retry_practice' | 'next_question'
+// Also imported by the standalone Playwright workspace without Next.js aliases.
+import type * as Api from '../api-sdk/types.gen'
+export type LearningAction = Api.LearningSurface['actions'][number]
 
 export type LearningOperation =
   | { action: 'submit_answer'; answer: string }
@@ -10,37 +12,14 @@ export type LearningActionRequest = LearningOperation & {
   expected_revision: number
 }
 
-type Choice = { id: string; label: string }
-export type LearningQuestion =
-  | { kind: 'rational'; id: string; prompt: string }
-  | { kind: 'single_choice'; id: string; prompt: string; choices: Choice[] }
+type Choice = Api.Choice
+export type LearningQuestion = Api.QuestionCard['question']
 
-export type LearningComponent =
-  | { kind: 'explanation' | 'hint'; id: string; text: string }
-  | { kind: 'fraction_explorer'; id: string; parts: number; selected: number }
-  | { kind: 'number_line'; id: string; first_mark: number; last_mark: number; divisions_per_unit: number }
-  | { kind: 'question'; id: string; question: LearningQuestion }
-  | { kind: 'feedback'; id: string; outcome: 'correct' | 'incorrect'; attempt_id: string; text: string }
+export type LearningComponent = Api.LearningSurface['components'][number]
 
-export type LearningSurface = {
-  schema_version: 1
-  surface_id: string
-  turn_id: string
-  request_id: string
-  revision: number
-  activity_id: string
-  source_identity: string
-  mode: 'explore' | 'practice'
-  components: LearningComponent[]
-  actions: LearningAction[]
-}
+export type LearningSurface = Api.LearningSurface & { schema_version: 1 }
 
-export type LearningSurfaceRequest = {
-  schema_version: 1
-  request_id: string
-  activity_uuid: string
-  mode: LearningSurface['mode']
-}
+export type LearningSurfaceRequest = Api.StartLearningSurface & { schema_version: 1 }
 
 type JsonObject = Record<string, unknown>
 

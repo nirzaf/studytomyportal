@@ -1,4 +1,5 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -9,7 +10,6 @@ import { unLinkResourcesToUserGroup } from '@services/usergroups/usergroups'
 import { revalidateTags, RequestBodyWithAuthHeader } from '@services/utils/ts/requests'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
-import { getAPIUrl } from '@services/config/config'
 import { Globe, Users, SquareUserRound, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import ConfirmationModal from '@components/Objects/StyledElements/ConfirmationModal/ConfirmationModal'
@@ -29,8 +29,12 @@ const CommunityEditAccess: React.FC = () => {
   const { data: usergroups, isLoading: isLoadingUsergroups } = useQuery({
     queryKey: ['usergroups', 'resource', community?.community_uuid, org?.id],
     queryFn: async () => {
-      const url = `${getAPIUrl()}usergroups/resource/${community!.community_uuid}?org_id=${org.id}`
-      const res = await fetch(url, RequestBodyWithAuthHeader('GET', null, null, accessToken))
+
+      const res = await portalApi.apiGetUsergroupsbyResource(
+        { resource_uuid: community!.community_uuid },
+        RequestBodyWithAuthHeader('GET', null, null, accessToken),
+        `?org_id=${org.id}`,
+      )
       if (!res.ok) throw new Error('Failed to fetch usergroups')
       return res.json()
     },
