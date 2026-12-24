@@ -22,6 +22,12 @@ from scripts.studytomy_rag_benchmark_state import canonical_json_bytes, digest_f
 
 
 PARSER_SCHEMA_REVISION = 2
+PARSER_CANDIDATE_VERSIONS = {
+    "text_only": ("pypdf", "7.3.1"),
+    "markitdown": ("markitdown", "0.1.10"),
+    "liteparse": ("liteparse", "2.22.0"),
+    "docling": ("docling", "2.156.0"),
+}
 MAX_PARSER_RESULT_BYTES = 64 * 1024 * 1024
 MAX_PAGE_TEXT_CHARS = 60_000
 
@@ -477,8 +483,7 @@ def run_adapter(name: str, pdf_path: Path, pages: list[int], *, page_count: int,
         raise ValueError("BENCHMARK_INPUT_MISSING: parser adapter is not supported.")
     started = time.perf_counter()
     _before_rss, before_cpu = _resource_snapshot()
-    expected_versions = {"text_only": "6.21.4", "markitdown": "0.1.10", "liteparse": "2.22.0", "docling": "2.156.0"}
-    if name in expected_versions and adapter.version != expected_versions[name]:
+    if name in PARSER_CANDIDATE_VERSIONS and adapter.version != PARSER_CANDIDATE_VERSIONS[name][1]:
         raise ValueError("BENCHMARK_ENV_UNAVAILABLE: worker parser version differs from its pinned candidate.")
     rows, processed = adapter.parse(pdf_path, pages, page_count=page_count)
     rss_after, cpu_after = _resource_snapshot()

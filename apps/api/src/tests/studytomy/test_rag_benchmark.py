@@ -9,7 +9,13 @@ import pytest
 from pydantic import ValidationError
 
 from scripts import studytomy_rag_benchmark as benchmark
-from scripts.studytomy_rag_benchmark_parsers import ParseBlock, PageParseResult, ParseRun, validate_page_results
+from scripts.studytomy_rag_benchmark_parsers import (
+    PARSER_CANDIDATE_VERSIONS,
+    ParseBlock,
+    PageParseResult,
+    ParseRun,
+    validate_page_results,
+)
 from scripts.studytomy_rag_benchmark_retrieval import (
     ChunkRecord,
     apply_gates,
@@ -41,6 +47,21 @@ def _page(number: int, *, status: str = "success") -> PageParseResult:
 def _call_cli(capsys, *args: str) -> dict:
     assert benchmark.main(list(args)) == 0
     return json.loads(capsys.readouterr().out)
+
+
+def test_parser_candidate_versions_match_direct_requirements():
+    requirement_path = Path(benchmark.__file__).with_name("requirements-rag-benchmark.txt")
+    pins = {}
+    for raw in requirement_path.read_text().splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if not line:
+            continue
+        requirement, version = line.split("==", 1)
+        distribution = requirement.split("[", 1)[0].replace("_", "-").lower()
+        pins[distribution] = version
+
+    for distribution, version in PARSER_CANDIDATE_VERSIONS.values():
+        assert pins[distribution] == version
 
 
 def test_private_work_directory_and_cache_key_fail_closed(tmp_path):
