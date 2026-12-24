@@ -31,6 +31,14 @@ from scripts.studytomy_rag_benchmark_state import (
 )
 
 
+def test_worker_and_cache_identities_match_the_hash_lock():
+    root = Path(benchmark.__file__).parent
+    lock = benchmark._parse_hash_locked_requirements(root / "requirements-rag-benchmark.lock.txt")
+    assert set(benchmark.PARSER_PINS) == {"text_only", "markitdown", "liteparse", "docling"}
+    for package, version in benchmark.PARSER_PINS.values():
+        assert lock[package][0] == version
+
+
 def _page(number: int, *, status: str = "success") -> PageParseResult:
     return PageParseResult(
         parser_name="test", parser_version="1", parser_signature="a" * 64,
