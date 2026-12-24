@@ -27,7 +27,7 @@ The last command installs the Chromium revision required by the browser guard te
 | `bun run sdk:generate` | Export Community Edition OpenAPI offline and update the portal package and web bindings. |
 | `bun run sdk:watch` | Regenerate on contract changes without starting a web server. |
 | `bun run sdk:check` | Check committed output for drift, then type-check the package. |
-| `bun run typecheck` | Run BasedPyright, SDK, web, CLI, collaboration and E2E checks. Next.js generates route declarations before incremental TypeScript checking. |
+| `bun run typecheck` | Run BasedPyright, SDK, web, CLI, collaboration and E2E checks. Next.js generates route declarations before Node runs the installed web TypeScript compiler in incremental mode. |
 | `bun run lint` | Run web ESLint, API Ruff checks and the progressive Python formatting gate. |
 | `bun run test:affected` | Select isolated test groups from the diff against `origin/main`. |
 | `bun run test:api` | Run isolated API tests with SQLite. PostgreSQL and live Ollama tests have separate prerequisites. |

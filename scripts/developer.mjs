@@ -17,8 +17,12 @@ const lint = {
 const typecheck = {
   api: [api('basedpyright')],
   sdk: [run(sdk, 'typecheck')],
-  web: [bun(web, './node_modules/next/dist/bin/next', 'typegen'),
-    bun(web, './node_modules/typescript/bin/tsc', '--noEmit', '--incremental')],
+  // Run the web compiler with its native Node entry point. Executing tsc
+  // directly in Bun was particularly slow on the large Windows web tree.
+  web: [
+    bun(web, './node_modules/next/dist/bin/next', 'typegen'),
+    { cwd: web, argv: ['node', './node_modules/typescript/bin/tsc', '--noEmit', '--incremental'] },
+  ],
   cli: [run('apps/cli', 'typecheck')],
   collab: [bun('apps/collab', './node_modules/typescript/bin/tsc', '--noEmit')],
   e2e: [run('apps/e2e', 'typecheck')],
