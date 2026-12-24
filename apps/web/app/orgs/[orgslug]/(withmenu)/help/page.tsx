@@ -1,24 +1,22 @@
+import type * as Api from '@services/api-sdk/types.gen'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import Link from 'next/link'
 import SupportCase from '@components/Studytomy/SupportCase'
-import { getAPIUrl } from '@services/config/config'
 import { getOrganizationContextInfoWithoutCredentials } from '@services/organizations/orgs'
 import { secureFetch } from '@services/utils/ts/requests'
 
 export const metadata = { title: 'Get help', robots: { index: false, follow: false } }
 
-type SupportGuidance = {
-  categories: string[]
-  contact_instructions: string
-  monitored_hours: string
-  service_limits: string
-  response_expectations: string | null
-  intake_available: boolean
-  guest_verification_available?: boolean
-}
+type SupportGuidance = Api.PublicSupportGuidance
 
 async function getGuidance(orgUuid: string): Promise<SupportGuidance | null> {
-  const url = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/support/public-contact`
-  const response = await secureFetch(url, { cache: 'no-store', redirect: 'error' })
+
+  const response = await portalApi.supportContact(
+    { org_uuid: orgUuid },
+    { cache: 'no-store', redirect: 'error' },
+    '',
+    secureFetch,
+  )
   return response.ok ? response.json() : null
 }
 

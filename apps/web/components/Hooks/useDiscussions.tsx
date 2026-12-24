@@ -1,5 +1,5 @@
 'use client'
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -19,7 +19,7 @@ export interface UseDiscussionsOptions {
 
 export function getDiscussionsKey(options: UseDiscussionsOptions) {
   const { communityUuid, sortBy = 'recent', page = 1, limit = 10, label } = options
-  let url = `${getAPIUrl()}communities/${communityUuid}/discussions?sort_by=${sortBy}&page=${page}&limit=${limit}`
+  let url = portalApi.apiGetDiscussionsByCommunity.url({ community_uuid: communityUuid }, `?sort_by=${sortBy}&page=${page}&limit=${limit}`)
   if (label) {
     url += `&label=${label}`
   }

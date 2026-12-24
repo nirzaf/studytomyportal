@@ -1,5 +1,5 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBodyWithAuthHeader, errorHandling, detailMessage } from '@services/utils/ts/requests'
-import { getAPIUrl } from '@services/config/config'
 
 /*
  This file includes only POST, PUT, DELETE requests
@@ -7,18 +7,18 @@ import { getAPIUrl } from '@services/config/config'
 */
 
 export async function startCourse(course_uuid: string, org_slug: string,access_token:any) {
-  const result: any = await fetch(
-    `${getAPIUrl()}trail/add_course/${course_uuid}`,
-    RequestBodyWithAuthHeader('POST', null, null,access_token)
+  const result: any = await portalApi.apiAddCourseToTrail(
+    { course_uuid },
+    RequestBodyWithAuthHeader('POST', null, null,access_token),
   )
   const res = await errorHandling(result)
   return res
 }
 
 export async function removeCourse(course_uuid: string, org_slug: string,access_token:any) {
-  const result: any = await fetch(
-    `${getAPIUrl()}trail/remove_course/${course_uuid}`,
-    RequestBodyWithAuthHeader('DELETE', null, null,access_token)
+  const result: any = await portalApi.apiRemoveCourseToTrail(
+    { course_uuid },
+    RequestBodyWithAuthHeader('DELETE', null, null,access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -29,9 +29,9 @@ export async function markActivityAsComplete(
   course_uuid: string,
   activity_uuid: string,access_token:any
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}trail/add_activity/${activity_uuid}`,
-    RequestBodyWithAuthHeader('POST', null, null,access_token)
+  const result: any = await portalApi.apiAddActivityToTrail(
+    { activity_uuid },
+    RequestBodyWithAuthHeader('POST', null, null,access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -43,9 +43,9 @@ export async function unmarkActivityAsComplete(
   activity_uuid: string,
   access_token: any
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}trail/remove_activity/${activity_uuid}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result: any = await portalApi.apiRemoveActivityFromTrail(
+    { activity_uuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -57,9 +57,9 @@ export async function updateActivityContent(
   access_token: string
 ): Promise<{ success: boolean; data?: any; error?: string }> {
   try {
-    const result = await fetch(
-      `${getAPIUrl()}activities/${activity_uuid}`,
-      RequestBodyWithAuthHeader('PUT', { content }, null, access_token)
+    const result = await portalApi.apiUpdateActivity(
+      { activity_uuid },
+      RequestBodyWithAuthHeader('PUT', { content }, null, access_token),
     )
 
     if (!result.ok) {

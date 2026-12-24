@@ -1,15 +1,13 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+
+import type * as Api from '@services/api-sdk/types.gen'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AdaptiveRequestError, adaptiveRequest, assessmentAppealReasons, type AssessmentAppealReason } from '@services/studytomy/adaptive'
 
-type Receipt = {
-  appealed_result_uuid: string
-  result_uuid: string
-  status: 'received' | 'reopened' | 'result_confirmed' | 'result_corrected'
-  reason?: AssessmentAppealReason
-}
+type Receipt = Pick<Api.AssessmentAppealReceipt, 'appealed_result_uuid' | 'result_uuid' | 'status' | 'reason'>
 
 type Props = {
   orgUuid: string
@@ -33,7 +31,8 @@ export default function AssessmentAppeal({
   orgUuid, courseUuid, assignmentUuid, submissionUuid, resultUuid, accessToken, onRefreshGrade,
 }: Props) {
   const { t } = useTranslation()
-  const path = `courses/${encodeURIComponent(courseUuid)}/assignments/${encodeURIComponent(assignmentUuid)}/submissions/${encodeURIComponent(submissionUuid)}/appeals`
+  const submission = { course_uuid: courseUuid, assignment_uuid: assignmentUuid, submission_uuid: submissionUuid }
+  const path = portalApi.apiLatestAssessmentAppeal.adaptive(submission)
   const [receipt, setReceipt] = useState<Receipt | null>(null)
   const [loading, setLoading] = useState(true)
   const [available, setAvailable] = useState(false)
@@ -68,7 +67,7 @@ export default function AssessmentAppeal({
     setGradeRefreshFailed(false)
     try {
       const response = await adaptiveRequest(orgUuid, accessToken)<Receipt>(
-        path, 'POST', { result_uuid: resultUuid, ...(reason && { reason }) },
+        portalApi.apiRequestAssessmentAppeal.adaptive(submission), 'POST', { result_uuid: resultUuid, ...(reason && { reason }) },
       )
       setReceipt(response)
     } catch (failure) {

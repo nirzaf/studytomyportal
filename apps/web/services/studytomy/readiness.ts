@@ -1,4 +1,5 @@
-import { getAPIUrl } from '@services/config/config'
+import type * as Api from '@services/api-sdk/types.gen'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 import type {
   StudyCourseReadiness,
@@ -6,9 +7,6 @@ import type {
   StudyOfferDraftRead,
   StudyOfferKind,
   StudyOwnerAssignmentRead,
-  StudyOwnerFunction,
-  StudyPolicyBody,
-  StudyPolicyKey,
   StudyPolicyVersionRead,
   StudyPolicyWorkspace,
   StudyStaffScopeCreate,
@@ -16,9 +14,8 @@ import type {
 } from '@/types/studytomy'
 
 async function governanceRequest<T>(
-  orgUuid: string,
   accessToken: string,
-  path: string,
+  url: string,
   method = 'GET',
   body?: unknown,
   idempotent = false,
@@ -28,7 +25,7 @@ async function governanceRequest<T>(
   if (body !== undefined) headers.set('Content-Type', 'application/json')
   if (idempotent) headers.set('Idempotency-Key', crypto.randomUUID())
   const response = await secureFetch(
-    `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/${path}`,
+    url,
     {
       method,
       headers,
@@ -54,9 +51,10 @@ export async function getCourseOfferReadiness(
   offerKind: StudyOfferKind = 'course'
 ): Promise<StudyCourseReadiness> {
   const query = new URLSearchParams({ offer_kind: offerKind })
-  const response = await fetch(
-    `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/courses/${encodeURIComponent(courseUuid)}/readiness?${query}`,
-    RequestBodyWithAuthHeader('GET', null, null, accessToken)
+  const response = await portalApi.apiCourseOfferReadiness(
+    { org_uuid: orgUuid, course_uuid: courseUuid },
+    RequestBodyWithAuthHeader('GET', null, null, accessToken),
+    `?${query}`,
   )
   const body = await response.json().catch(() => null)
   if (!response.ok) {
@@ -67,35 +65,35 @@ export async function getCourseOfferReadiness(
 }
 
 export const getPolicyWorkspace = (org: string, token: string, signal?: AbortSignal) =>
-  governanceRequest<StudyPolicyWorkspace>(org, token, 'policy-workspace', 'GET', undefined, false, signal)
+  governanceRequest<StudyPolicyWorkspace>(token, portalApi.apiPolicyWorkspace.url({ org_uuid: org }), 'GET', undefined, false, signal)
 
 export const proposeStudyPolicy = (
   org: string,
   token: string,
-  proposal: { policy_key: StudyPolicyKey; body: StudyPolicyBody; evidence_reference: string; effective_from: string; effective_to?: string | null; supersedes_policy_uuid?: string },
-) => governanceRequest<StudyPolicyVersionRead>(org, token, 'policies', 'POST', proposal, true)
+  proposal: Api.StudyPolicyProposal,
+) => governanceRequest<StudyPolicyVersionRead>(token, portalApi.apiProposePolicy.url({ org_uuid: org }), 'POST', proposal, true)
 
 export const approveStudyPolicy = (
   org: string,
   token: string,
   policyUuid: string,
-  approval: { responsibility: StudyOwnerFunction; evidence_reference: string; rationale: string },
+  approval: Api.StudyPolicyApprovalRequest,
 ) => governanceRequest<StudyPolicyVersionRead>(
-  org, token, `policies/${encodeURIComponent(policyUuid)}/approvals`, 'POST', approval, true,
+  token, portalApi.apiApprovePolicy.url({ org_uuid: org, policy_uuid: policyUuid }), 'POST', approval, true,
 )
 
 export const listServiceOwners = (org: string, token: string) =>
-  governanceRequest<StudyOwnerAssignmentRead[]>(org, token, 'service-owners?limit=100')
+  governanceRequest<StudyOwnerAssignmentRead[]>(token, portalApi.apiListServiceOwners.url({ org_uuid: org }, '?limit=100'))
 
 export const createServiceOwner = (
   org: string,
   token: string,
-  assignment: { user_uuid: string; responsibility: StudyOwnerFunction; evidence_reference: string; effective_from: string; effective_to?: string | null },
-) => governanceRequest<StudyOwnerAssignmentRead>(org, token, 'service-owners', 'POST', assignment, true)
+  assignment: Api.StudyOwnerAssignmentCreate,
+) => governanceRequest<StudyOwnerAssignmentRead>(token, portalApi.apiCreateServiceOwner.url({ org_uuid: org }), 'POST', assignment, true)
 
 export const listServiceOwnerScopes = (org: string, token: string, ownerUuid: string) =>
   governanceRequest<StudyStaffScopeRead[]>(
-    org, token, `service-owners/${encodeURIComponent(ownerUuid)}/scopes?limit=200`,
+    token, portalApi.apiListStaffScopes.url({ org_uuid: org, owner_uuid: ownerUuid }, '?limit=200'),
   )
 
 export const grantServiceOwnerScope = (
@@ -104,20 +102,17 @@ export const grantServiceOwnerScope = (
   ownerUuid: string,
   scope: StudyStaffScopeCreate,
 ) => governanceRequest<StudyStaffScopeRead>(
-  org, token, `service-owners/${encodeURIComponent(ownerUuid)}/scopes`, 'POST', scope, true,
+  token, portalApi.apiCreateStaffScope.url({ org_uuid: org, owner_uuid: ownerUuid }), 'POST', scope, true,
 )
 
-export type CollectionAssignmentPage = {
-  orders: { customer_ref: string; total_minor: number; currency: string }[]
-  next_cursor: string | null
-}
+export type CollectionAssignmentPage = Api.CollectionAssignmentPage
 
 export function listCollectionAssignmentCandidates(
   org: string, token: string, course: string, owner: string, after?: string, signal?: AbortSignal,
 ) {
   const query = new URLSearchParams({ owner_uuid: owner, ...(after ? { after } : {}) })
   return governanceRequest<CollectionAssignmentPage>(
-    org, token, `courses/${encodeURIComponent(course)}/collection-assignment-candidates?${query}`,
+    token, portalApi.apiCollectionAssignmentCandidates.url({ org_uuid: org, course_uuid: course }, `?${query}`),
     'GET', undefined, false, signal,
   )
 }
@@ -128,26 +123,26 @@ export const revokeServiceOwnerScope = (
   scopeRecordUuid: string,
   evidence_reference: string,
 ) => governanceRequest<void>(
-  org, token, `staff-scopes/${encodeURIComponent(scopeRecordUuid)}/revoke`, 'POST', { evidence_reference }, true,
+  token, portalApi.apiRevokeStaffScope.url({ org_uuid: org, scope_record_uuid: scopeRecordUuid }), 'POST', { evidence_reference }, true,
 )
 
 export const setFinancialDelegation = (
   org: string,
   token: string,
   ownerUuid: string,
-  delegation: { policy_uuid: string; currency: string; max_amount_minor: number; evidence_reference: string },
+  delegation: Api.StudyFinancialDelegationCreate,
 ) => governanceRequest<StudyFinancialDelegationRead>(
-  org, token, `service-owners/${encodeURIComponent(ownerUuid)}/financial-delegation`, 'PUT', delegation, true,
+  token, portalApi.apiSetFinancialDelegation.url({ org_uuid: org, owner_uuid: ownerUuid }), 'PUT', delegation, true,
 )
 
 export const createStudyOfferDraft = (
   org: string,
   token: string,
   draft: { offer_uuid: string; offer_kind: StudyOfferKind; terms: Record<string, unknown> },
-) => governanceRequest<StudyOfferDraftRead>(org, token, 'offers/drafts', 'POST', draft, true)
+) => governanceRequest<StudyOfferDraftRead>(token, portalApi.apiCreateOfferDraft.url({ org_uuid: org }), 'POST', draft, true)
 
 export const getStudyOfferDraft = (org: string, token: string, offerUuid: string) =>
-  governanceRequest<StudyOfferDraftRead>(org, token, `offers/${encodeURIComponent(offerUuid)}/draft`)
+  governanceRequest<StudyOfferDraftRead>(token, portalApi.apiGetOfferDraft.url({ org_uuid: org, offer_uuid: offerUuid }))
 
 export const reviseStudyOfferDraft = (
   org: string,
@@ -156,9 +151,7 @@ export const reviseStudyOfferDraft = (
   expectedVersion: number,
   terms: Record<string, unknown>,
 ) => governanceRequest<StudyOfferDraftRead>(
-  org,
-  token,
-  `offers/${encodeURIComponent(offerUuid)}/draft`,
+  token, portalApi.apiReviseOfferDraft.url({ org_uuid: org, offer_uuid: offerUuid }),
   'PUT',
   { expected_version: expectedVersion, terms },
   true,

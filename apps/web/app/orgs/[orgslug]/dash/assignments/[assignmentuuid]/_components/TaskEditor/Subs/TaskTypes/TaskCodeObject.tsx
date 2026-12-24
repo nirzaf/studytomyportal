@@ -1,4 +1,5 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { useAssignments } from '@components/Contexts/Assignments/AssignmentContext'
 import {
   useAssignmentSubmission,
@@ -16,7 +17,6 @@ import {
   handleAssignmentTaskSubmission,
   updateAssignmentTask,
 } from '@services/courses/assignments'
-import { getAPIUrl } from '@services/config/config'
 import {
   PLAYGROUND_LANGUAGES,
   getLanguageById,
@@ -509,7 +509,9 @@ function TaskCodeObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskCod
     setIsRunning(true)
     setShowResults(true)
     try {
-      const resp = await fetch(`${getAPIUrl()}code/execute-batch`, {
+      const resp = await portalApi.executeBatch(
+        {},
+        {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -526,7 +528,8 @@ function TaskCodeObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskCod
             expected_stdout: tc.expectedStdout,
           })),
         }),
-      })
+      },
+      )
 
       if (!resp.ok) {
         const errText = await resp.text().catch(() => '')
@@ -584,7 +587,9 @@ function TaskCodeObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskCod
     if (!assignmentTaskUUID || !userSubmissions) return
     setIsRunning(true)
     try {
-      const resp = await fetch(`${getAPIUrl()}code/execute-batch`, {
+      const resp = await portalApi.executeBatch(
+        {},
+        {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -604,7 +609,8 @@ function TaskCodeObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskCod
             expected_stdout: tc.expectedStdout,
           })),
         }),
-      })
+      },
+      )
 
       if (!resp.ok) {
         toast.error(t('dashboard.assignments.editor.task_editor.code_object.exec_failed_grading'))

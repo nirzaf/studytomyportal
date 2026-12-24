@@ -1,6 +1,6 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import 'server-only'
 import { headers } from 'next/headers'
-import { getServerAPIUrl } from '@services/config/config'
 import { fetchInstanceMode, type InstanceMode } from '@lib/eeGate'
 
 // Server-side deployment-mode check. The consolidated "bells and whistles"
@@ -67,7 +67,7 @@ export async function getCustomDomainOrgId(): Promise<number | null> {
     // Otherwise only trust it if the backend resolves it to a registered custom
     // domain (200). Prevents a forged Host from turning off Turnstile.
     const res = await fetch(
-      `${getServerAPIUrl()}orgs/resolve/domain/${encodeURIComponent(host)}`,
+      portalApi.apiResolveDomain.serverUrl({ domain: host }),
       { signal: AbortSignal.timeout(3000) },
     )
     if (!res.ok) return null

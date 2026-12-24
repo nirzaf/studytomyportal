@@ -1,4 +1,4 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBody, getResponseMetadata } from '@services/utils/ts/requests'
 import { getErrorMessage } from '@services/utils/ts/errorMessage'
 
@@ -35,7 +35,7 @@ export async function loginAndGetToken(
   }
 
   // fetch using await and async
-  const response = await fetch(`${getAPIUrl()}auth/login`, requestOptions)
+  const response = await portalApi.login({}, requestOptions)
   return response
 }
 
@@ -67,12 +67,9 @@ export async function loginWithOAuthToken(
   }
 
   // Add org_id as query parameter if provided
-  const url = orgId
-    ? `${getAPIUrl()}auth/oauth?org_id=${orgId}`
-    : `${getAPIUrl()}auth/oauth`;
 
   // fetch using await and async
-  const response = await fetch(url, requestOptions)
+  const response = await portalApi.thirdPartyLogin({}, requestOptions, orgId ? `?org_id=${orgId}` : '')
   return response
 }
 
@@ -80,10 +77,7 @@ export async function loginWithOAuthToken(
 // email, so no org_id is needed, matching how the platform worked and working
 // for org-less accounts created on the apex.
 export async function sendResetLink(email: string) {
-  const result = await fetch(
-    `${getAPIUrl()}users/reset_password/platform/send_reset_code`,
-    RequestBody('POST', { email }, null)
-  )
+  const result = await portalApi.apiSendPasswordResetEmailPlatformV2({}, RequestBody('POST', { email }, null))
   const res = await getResponseMetadata(result)
   return res
 }
@@ -93,9 +87,9 @@ export async function resetPassword(
   new_password: string,
   reset_code: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}users/reset_password/platform/change_password`,
-    RequestBody('POST', { email, new_password, reset_code }, null)
+  const result = await portalApi.apiChangePasswordWithResetCodePlatformV2(
+    {},
+    RequestBody('POST', { email, new_password, reset_code }, null),
   )
   const res = await getResponseMetadata(result)
   return res
@@ -119,7 +113,7 @@ export async function logout(): Promise<any> {
   }
 
   // fetch using await and async
-  const response = await fetch(`${getAPIUrl()}auth/logout`, requestOptions)
+  const response = await portalApi.logout({}, requestOptions)
   return response
 }
 
@@ -137,7 +131,7 @@ export async function getUserInfo(token: string): Promise<any> {
     credentials: 'include',
   }
 
-  return fetch(`${getAPIUrl()}users/profile`, requestOptions)
+  return portalApi.apiGetCurrentUser({}, requestOptions)
     .then((result) => result.json())
     .catch((error) => console.log('error', error))
 }
@@ -155,7 +149,7 @@ export async function getUserSession(token: string): Promise<any> {
   }
 
   try {
-    const response = await fetch(`${getAPIUrl()}users/session`, requestOptions);
+    const response = await portalApi.apiGetCurrentUserSession({}, requestOptions);
     if (!response.ok) {
         console.error(`Session fetch failed with status: ${response.status}`);
         return null;
@@ -174,7 +168,7 @@ export async function getNewAccessTokenUsingRefreshToken(): Promise<any> {
     credentials: 'include',
   }
 
-  return fetch(`${getAPIUrl()}auth/refresh`, requestOptions)
+  return portalApi.refresh({}, requestOptions)
     .then((result) => result.json())
     .catch((error) => console.log('error', error))
 }
@@ -279,7 +273,7 @@ export async function resendVerificationEmail(
       body: JSON.stringify(orgId != null ? { email, org_id: orgId } : { email }),
     }
 
-    const response = await fetch(`${getAPIUrl()}auth/resend-verification`, requestOptions)
+    const response = await portalApi.apiResendVerificationEmail({}, requestOptions)
     const data = await response.json()
 
     if (response.ok) {

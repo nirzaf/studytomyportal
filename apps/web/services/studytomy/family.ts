@@ -1,4 +1,6 @@
+import type * as Api from '@services/api-sdk/types.gen'
 import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 import type {
   StudyFamilyReviewQueueItem,
@@ -21,59 +23,71 @@ async function parseResponse<T>(response: Response, fallback: string): Promise<T
 }
 
 export function guardianRequestClient(org: string, token: string) {
-  const base = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(org)}`
-  return async function request<T>(path: string, signal: AbortSignal, body?: object, key?: string): Promise<T> {
+  const scope = { org_uuid: org }
+
+  async function send<T>(url: string, signal: AbortSignal, body?: object, key?: string): Promise<T> {
     const options = RequestBodyWithAuthHeader(body ? 'POST' : 'GET', body ?? null, null, token)
     const headers = new Headers(options.headers)
     if (key) headers.set('Idempotency-Key', key)
-    const response = await secureFetch(base + path, { ...options, headers, signal, cache: 'no-store' })
+    const response = await secureFetch(url, { ...options, headers, signal, cache: 'no-store' })
     return parseResponse(response, 'Unable to complete the guardian request.')
   }
+
+  // Retain the original callable shape for consumers of organization-relative paths.
+  function request<T>(path: string, signal: AbortSignal, body?: object, key?: string) {
+    const base = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(org)}`
+    return send<T>(base + path, signal, body, key)
+  }
+
+  return Object.assign(request, {
+    studyPaths(params: URLSearchParams, signal: AbortSignal) {
+      return send<GuardianStudyPathPage>(portalApi.apiMyGuardianStudyPaths.url(scope, `?${params}`), signal)
+    },
+    requestEmail(report_uuid: string, signal: AbortSignal, body: Api.StudyGuardianWelcomeEmailCreate) {
+      const url = portalApi.apiRequestGuardianStudyPathEmail.url({ ...scope, report_uuid })
+      return send<GuardianStudyPathEmailReceipt>(url, signal, body)
+    },
+    relationships(signal: AbortSignal) {
+      return send<StudyRelationshipRead[]>(portalApi.apiListMyRelationshipRequests.url(scope), signal)
+    },
+    relationshipOptions(signal: AbortSignal) {
+      return send<Api.StudyRelationshipRequestOptions>(portalApi.apiMyRelationshipRequestOptions.url(scope), signal)
+    },
+    createRelationship(learner_uuid: string, signal: AbortSignal, body: Api.StudyRelationshipRequestCreate, key: string) {
+      const url = portalApi.apiCreateRelationshipRequest.url({ ...scope, learner_uuid })
+      return send<StudyRelationshipRead>(url, signal, body, key)
+    },
+    withdrawRelationship(
+      learner_uuid: string, relationship_uuid: string, signal: AbortSignal,
+      body: Api.StudyRelationshipWithdrawalCreate, key: string,
+    ) {
+      const url = portalApi.apiWithdrawMyRelationshipRequest.url({ ...scope, learner_uuid, relationship_uuid })
+      return send<StudyRelationshipRead>(url, signal, body, key)
+    },
+  })
 }
 
-export type GuardianStudyPathStep = {
-  concept_title: string
-  action: string
-}
+export type GuardianStudyPathStep = Api.StudyGuardianStudyPathStep
 
-export type GuardianStudyPath = {
-  report_uuid: string
-  report_version: number
-  learner_first_name: string
-  course_title: string
-  period_from: string
-  period_to: string
-  steps: GuardianStudyPathStep[]
-  email_status: 'not_available' | 'not_requested' | 'queued' | 'provider_accepted' | 'needs_review'
-  can_request_email: boolean
-}
+export type GuardianStudyPath = Api.StudyGuardianStudyPath
 
-export type GuardianStudyPathPage = {
-  items: GuardianStudyPath[]
-  next_offset: number | null
-}
+export type GuardianStudyPathPage = Api.StudyGuardianStudyPathPage
 
-export type GuardianStudyPathEmailReceipt = {
-  report_uuid: string
-  report_version: number
-  status: 'queued' | 'already_requested'
-}
+export type GuardianStudyPathEmailReceipt = Api.StudyGuardianWelcomeEmailRead
 
 export async function getFamilyReviewQueue(
   orgUuid: string,
   accessToken: string
 ): Promise<StudyFamilyReviewQueueItem[]> {
-  const response = await secureFetch(
-    `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/family-review-queue`,
-    { ...RequestBodyWithAuthHeader('GET', null, null, accessToken), cache: 'no-store' }
+  const response = await portalApi.apiListFamilyReviewQueue(
+    { org_uuid: orgUuid },
+    { ...RequestBodyWithAuthHeader('GET', null, null, accessToken), cache: 'no-store' },
+    '', secureFetch,
   )
   return parseResponse(response, 'Unable to load the family review queue.')
 }
 
-export type AllocationPreflight = {
-  status: 'used' | 'unstarted' | 'evidence_unavailable'
-  reason_codes: string[]
-}
+export type AllocationPreflight = Required<Api.AllocationCorrectionReview>
 
 export async function reviewAllocation(
   orgUuid: string,
@@ -81,10 +95,10 @@ export async function reviewAllocation(
   orderRef: string,
   accessToken: string
 ): Promise<AllocationPreflight> {
-  const url = allocationUrl(orgUuid, learnerUuid, orderRef)
-  const response = await secureFetch(
-    `${url}/correction-review`,
-    { ...RequestBodyWithAuthHeader('GET', null, null, accessToken), cache: 'no-store' }
+  const response = await portalApi.getAllocationCorrectionReview(
+    { org_uuid: orgUuid, learner_uuid: learnerUuid, customer_ref: orderRef },
+    { ...RequestBodyWithAuthHeader('GET', null, null, accessToken), cache: 'no-store' },
+    '', secureFetch,
   )
   return parseResponse(response, 'Unable to review this allocation.')
 }
@@ -94,18 +108,14 @@ export async function correctAllocation(
   learnerUuid: string,
   orderRef: string,
   accessToken: string,
-  command: { replacement_learner_uuid: string; reason_code: string }
-): Promise<{ correction_uuid: string; status: 'corrected' }> {
-  const url = allocationUrl(orgUuid, learnerUuid, orderRef)
-  const response = await secureFetch(
-    `${url}/correction`,
-    RequestBodyWithAuthHeader('PUT', command, null, accessToken)
+  command: Api.AllocationCorrectionCommand
+): Promise<Api.AllocationCorrectionReceipt> {
+  const response = await portalApi.putAllocationCorrection(
+    { org_uuid: orgUuid, learner_uuid: learnerUuid, customer_ref: orderRef },
+    RequestBodyWithAuthHeader('PUT', command, null, accessToken),
+    '', secureFetch,
   )
   return parseResponse(response, 'Unable to correct this allocation.')
-}
-
-function allocationUrl(orgUuid: string, learnerUuid: string, orderRef: string): string {
-  return `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/learners/${encodeURIComponent(learnerUuid)}/allocations/${encodeURIComponent(orderRef)}`
 }
 
 export async function getRelationshipForReview(
@@ -114,36 +124,25 @@ export async function getRelationshipForReview(
   relationshipUuid: string,
   accessToken: string
 ): Promise<StudyRelationshipReview> {
-  const response = await secureFetch(
-    `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/learners/${encodeURIComponent(learnerUuid)}/relationships/${encodeURIComponent(relationshipUuid)}`,
-    { ...RequestBodyWithAuthHeader('GET', null, null, accessToken), cache: 'no-store' }
+  const response = await portalApi.apiGetRelationshipForReview(
+    { org_uuid: orgUuid, learner_uuid: learnerUuid, relationship_uuid: relationshipUuid },
+    { ...RequestBodyWithAuthHeader('GET', null, null, accessToken), cache: 'no-store' },
+    '', secureFetch,
   )
   return parseResponse(response, 'Unable to load this assigned review.')
 }
 
-export interface StudyEvidenceFileItem {
-  evidence_uuid: string
-  learner_uuid: string
-  purpose: string
-  content_sha256: string
-  policy_version_ids: number[]
-  media_type: string
-  size_bytes: number
-  retention_category: string
-  upload_status: string
-  created_at: string
-  updated_at: string
-  verified_at?: string | null
-}
+export type StudyEvidenceFileItem = Api.StudyEvidenceFileRead
 
 export async function listRelationshipEvidence(
   orgUuid: string,
   relationshipUuid: string,
   accessToken: string
 ): Promise<StudyEvidenceFileItem[]> {
-  const response = await secureFetch(
-    `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/relationships/${encodeURIComponent(relationshipUuid)}/evidence-files`,
-    { ...RequestBodyWithAuthHeader('GET', null, null, accessToken), cache: 'no-store' }
+  const response = await portalApi.apiListRelationshipEvidence(
+    { org_uuid: orgUuid, relationship_uuid: relationshipUuid },
+    { ...RequestBodyWithAuthHeader('GET', null, null, accessToken), cache: 'no-store' },
+    '', secureFetch,
   )
   return parseResponse(response, 'Unable to load bound relationship evidence.')
 }
@@ -157,8 +156,8 @@ export async function uploadRelationshipEvidence(
 ): Promise<StudyEvidenceFileItem> {
   const form = new FormData()
   form.append('file', file)
-  const response = await secureFetch(
-    `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/relationships/${encodeURIComponent(relationshipUuid)}/evidence-files`,
+  const response = await portalApi.apiUploadRelationshipEvidence(
+    { org_uuid: orgUuid, relationship_uuid: relationshipUuid },
     {
       method: 'POST',
       headers: {
@@ -166,7 +165,8 @@ export async function uploadRelationshipEvidence(
         'Idempotency-Key': idempotencyKey,
       },
       body: form,
-    }
+    },
+    '', secureFetch,
   )
   return parseResponse(response, 'Unable to upload guardian-authority evidence.')
 }
@@ -177,13 +177,14 @@ export async function fetchRelationshipEvidenceContent(
   evidenceUuid: string,
   accessToken: string
 ): Promise<{ blob: Blob; mediaType: string }> {
-  const response = await secureFetch(
-    `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/relationships/${encodeURIComponent(relationshipUuid)}/evidence-files/${encodeURIComponent(evidenceUuid)}/content`,
+  const response = await portalApi.apiDownloadRelationshipEvidence(
+    { org_uuid: orgUuid, relationship_uuid: relationshipUuid, evidence_uuid: evidenceUuid },
     {
       method: 'GET',
       headers: { Authorization: `Bearer ${accessToken}` },
       cache: 'no-store',
-    }
+    },
+    '', secureFetch,
   )
   if (!response.ok) {
     const payload = await response.json().catch(() => null)
@@ -199,9 +200,10 @@ export async function listEligibilityEvidence(
   learnerUuid: string,
   accessToken: string
 ): Promise<StudyEvidenceFileItem[]> {
-  const response = await secureFetch(
-    `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/learners/${encodeURIComponent(learnerUuid)}/evidence-files`,
-    { ...RequestBodyWithAuthHeader('GET', null, null, accessToken), cache: 'no-store' }
+  const response = await portalApi.apiListEligibilityEvidence(
+    { org_uuid: orgUuid, learner_uuid: learnerUuid },
+    { ...RequestBodyWithAuthHeader('GET', null, null, accessToken), cache: 'no-store' },
+    '', secureFetch,
   )
   return parseResponse(response, 'Unable to load current learner eligibility evidence.')
 }
@@ -215,8 +217,8 @@ export async function uploadEligibilityEvidence(
 ): Promise<StudyEvidenceFileItem> {
   const form = new FormData()
   form.append('file', file)
-  const response = await secureFetch(
-    `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/learners/${encodeURIComponent(learnerUuid)}/evidence-files`,
+  const response = await portalApi.apiUploadEligibilityEvidence(
+    { org_uuid: orgUuid, learner_uuid: learnerUuid },
     {
       method: 'POST',
       headers: {
@@ -224,7 +226,8 @@ export async function uploadEligibilityEvidence(
         'Idempotency-Key': idempotencyKey,
       },
       body: form,
-    }
+    },
+    '', secureFetch,
   )
   return parseResponse(response, 'Unable to upload private learner eligibility evidence.')
 }
@@ -235,13 +238,14 @@ export async function fetchEligibilityEvidenceContent(
   evidenceUuid: string,
   accessToken: string
 ): Promise<{ blob: Blob; mediaType: string }> {
-  const response = await secureFetch(
-    `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/learners/${encodeURIComponent(learnerUuid)}/evidence-files/${encodeURIComponent(evidenceUuid)}/content`,
+  const response = await portalApi.apiDownloadEligibilityEvidence(
+    { org_uuid: orgUuid, learner_uuid: learnerUuid, evidence_uuid: evidenceUuid },
     {
       method: 'GET',
       headers: { Authorization: `Bearer ${accessToken}` },
       cache: 'no-store',
-    }
+    },
+    '', secureFetch,
   )
   if (!response.ok) {
     const payload = await response.json().catch(() => null)
@@ -252,44 +256,21 @@ export async function fetchEligibilityEvidenceContent(
   return { blob, mediaType: response.headers.get('content-type') || blob.type || 'application/octet-stream' }
 }
 
-export interface StudyEligibilityDecisionItem {
-  decision_uuid: string
-  eligibility_kind: 'participation_eligibility' | 'independent_control_eligibility'
-  outcome: 'eligible' | 'ineligible' | 'renewal_required'
-  policy_version_ids: number[]
-  evidence_reference: string
-  effective_from: string
-  effective_to: string | null
-  review_due_at: string | null
-  policy_current: boolean
-  currently_eligible: boolean
-  created_at: string
-}
+export type StudyEligibilityDecisionItem = Api.StudyEligibilityDecisionRead
 
-export interface StudyLearnerProfileItem {
-  learner_uuid: string
-  user_uuid: string
-  status: string
-  control_mode: 'pending_review' | 'dependent' | 'independent'
-  time_zone: string | null
-  access_version: number
-  eligibility_decisions: StudyEligibilityDecisionItem[]
-  created_at: string
-  updated_at: string
-}
+export type StudyLearnerProfileItem = Api.StudyLearnerProfileRead
 
 export async function createLearnerProfile(
   orgUuid: string,
   accessToken: string,
   idempotencyKey: string,
-  command: { user_uuid: string; time_zone?: string | null }
+  command: Api.StudyLearnerProfileCreate
 ): Promise<StudyLearnerProfileItem> {
-  const url = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/learners`
   const options = RequestBodyWithAuthHeader('POST', command, null, accessToken)
   const headers = new Headers(options.headers)
   headers.set('Idempotency-Key', idempotencyKey)
   options.headers = headers
-  const response = await secureFetch(url, options)
+  const response = await portalApi.apiCreateLearnerProfile({ org_uuid: orgUuid }, options, '', secureFetch)
   return parseResponse(response, 'Unable to create a pending learner profile.')
 }
 
@@ -298,9 +279,10 @@ export async function getLearnerProfile(
   learnerUuid: string,
   accessToken: string
 ): Promise<StudyLearnerProfileItem> {
-  const response = await secureFetch(
-    `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/learners/${encodeURIComponent(learnerUuid)}`,
-    { ...RequestBodyWithAuthHeader('GET', null, null, accessToken), cache: 'no-store' }
+  const response = await portalApi.apiGetLearnerProfile(
+    { org_uuid: orgUuid, learner_uuid: learnerUuid },
+    { ...RequestBodyWithAuthHeader('GET', null, null, accessToken), cache: 'no-store' },
+    '', secureFetch,
   )
   return parseResponse(response, 'Unable to load this learner profile.')
 }
@@ -310,21 +292,17 @@ export async function recordLearnerEligibilityDecision(
   learnerUuid: string,
   accessToken: string,
   idempotencyKey: string,
-  command: {
-    eligibility_kind: 'participation_eligibility' | 'independent_control_eligibility'
-    outcome: 'eligible' | 'ineligible' | 'renewal_required'
-    evidence_reference: string
-    effective_to?: string | null
-    review_due_at?: string | null
-    control_mode?: 'dependent' | 'independent' | null
-  }
+  command: Api.StudyEligibilityDecisionCreate
 ): Promise<StudyEligibilityDecisionItem> {
-  const url = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/learners/${encodeURIComponent(learnerUuid)}/eligibility-decisions`
   const options = RequestBodyWithAuthHeader('POST', command, null, accessToken)
   const headers = new Headers(options.headers)
   headers.set('Idempotency-Key', idempotencyKey)
   options.headers = headers
-  const response = await secureFetch(url, options)
+  const response = await portalApi.apiRecordEligibilityDecision(
+    { org_uuid: orgUuid, learner_uuid: learnerUuid },
+    options,
+    '', secureFetch,
+  )
   return parseResponse(response, 'Unable to record this learner eligibility decision.')
 }
 
@@ -333,14 +311,17 @@ export async function activateLearnerProfile(
   learnerUuid: string,
   accessToken: string,
   idempotencyKey: string,
-  command: { expected_access_version: number; reason_code: string }
+  command: Api.StudyLearnerActivationCreate
 ): Promise<StudyLearnerProfileItem> {
-  const url = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/learners/${encodeURIComponent(learnerUuid)}/activate`
   const options = RequestBodyWithAuthHeader('POST', command, null, accessToken)
   const headers = new Headers(options.headers)
   headers.set('Idempotency-Key', idempotencyKey)
   options.headers = headers
-  const response = await secureFetch(url, options)
+  const response = await portalApi.apiActivateLearnerProfile(
+    { org_uuid: orgUuid, learner_uuid: learnerUuid },
+    options,
+    '', secureFetch,
+  )
   return parseResponse(response, 'Unable to activate this learner profile.')
 }
 
@@ -352,16 +333,19 @@ export async function decideRelationship(
   idempotencyKey: string,
   decision: StudyRelationshipDecisionCreate
 ): Promise<StudyRelationshipRead> {
-  const url = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/learners/${encodeURIComponent(learnerUuid)}/relationships/${encodeURIComponent(relationshipUuid)}/decisions`
   const options = RequestBodyWithAuthHeader('POST', decision, null, accessToken)
   const headers = new Headers(options.headers)
   headers.set('Idempotency-Key', idempotencyKey)
   options.headers = headers
-  const response = await secureFetch(url, options)
+  const response = await portalApi.apiDecideRelationshipRequest(
+    { org_uuid: orgUuid, learner_uuid: learnerUuid, relationship_uuid: relationshipUuid },
+    options,
+    '', secureFetch,
+  )
   return parseResponse(response, 'Unable to record this family authority decision.')
 }
 
-export type RelationshipRestrictionAction = 'restrict' | 'dispute' | 'revoke'
+export type RelationshipRestrictionAction = Api.StudyRelationshipRestrictionAction
 
 export async function restrictRelationshipAuthority(
   orgUuid: string,
@@ -369,18 +353,16 @@ export async function restrictRelationshipAuthority(
   relationshipUuid: string,
   accessToken: string,
   idempotencyKey: string,
-  command: {
-    action: RelationshipRestrictionAction
-    expected_version: number
-    evidence_reference: string
-    reason_code: string
-  }
+  command: Api.StudyRelationshipRestrictionCreate
 ): Promise<StudyRelationshipRead> {
-  const url = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/learners/${encodeURIComponent(learnerUuid)}/relationships/${encodeURIComponent(relationshipUuid)}/restrictions`
   const options = RequestBodyWithAuthHeader('POST', command, null, accessToken)
   const headers = new Headers(options.headers)
   headers.set('Idempotency-Key', idempotencyKey)
   options.headers = headers
-  const response = await secureFetch(url, options)
+  const response = await portalApi.apiRestrictRelationshipAuthority(
+    { org_uuid: orgUuid, learner_uuid: learnerUuid, relationship_uuid: relationshipUuid },
+    options,
+    '', secureFetch,
+  )
   return parseResponse(response, 'Unable to record the relationship restriction.')
 }

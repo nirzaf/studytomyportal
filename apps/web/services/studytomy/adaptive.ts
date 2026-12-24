@@ -1,3 +1,5 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import { getAPIUrl } from '@services/config/config'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
@@ -5,87 +7,34 @@ export const assessmentAppealReasons = ['marking', 'submitted_response', 'assess
 export type AssessmentAppealReason = typeof assessmentAppealReasons[number]
 
 export type DefinitionKind = 'curriculum' | 'item' | 'diagnostic'
-export type Definition = {
-  uuid: string
-  label: string
-  status: 'draft' | 'published' | 'retired'
-  version: number
-  curriculum_uuid: string
-  concept_uuid: string | null
-  independent: boolean
-  content_digest: string | null
-}
+export type Definition = Required<Api.DefinitionChoice>
 
-export type AdaptiveConfiguration = {
-  can_author: boolean
-  can_review: boolean
-  can_view_topic_timeline: boolean
-  can_view_staff_mastery: boolean
-  can_review_reports: boolean
+export type AdaptiveConfiguration = Omit<Api.AdaptiveConfiguration, 'curricula' | 'items' | 'diagnostics'> & {
   curricula: Definition[]
-  concepts: { uuid: string; title: string; curriculum_uuid: string }[]
   items: Definition[]
   diagnostics: Definition[]
-  activities: { uuid: string; name: string; version: number }[]
 }
 
-export type Mapping = {
-  activity_uuid: string
-  activity_version: number
-  course_uuid: string
-  usage: 'teach' | 'practice' | 'review'
-}
+export type Mapping = Api.LessonMappingInput
 
-type ConceptDraft = { code: string; title: string; objective: string; sequence: number }
-type Prerequisite = { concept_code: string; prerequisite_code: string }
-type MappingReference = Pick<Mapping, 'course_uuid' | 'activity_uuid' | 'usage'> & { concept_uuid: string }
-
-export type CurriculumReview = {
-  curriculum: {
-    uuid: string; version: number; subject: string; level: string; language: string
-    jurisdiction: string | null; programme_metadata: Record<string, unknown> | null
-  }
-  source_reference: string
-  rights_reference: string
-  concepts: (ConceptDraft & { uuid: string; archived: boolean })[]
-  prerequisites: Prerequisite[]
-  mappings: (Mapping & { concept_uuid: string; archived: boolean })[]
-  content_digest: string
-  mapping_validation?: {
-    active_concepts: number
-    concepts_with_current_mappings: number
-    stale_mappings: MappingReference[]
-  } | null
+export type CurriculumReview = Omit<Api.CurriculumReviewSnapshot, 'mappings'> & {
+  mappings: (Mapping & Pick<Api.CurriculumMappingSnapshot, 'concept_uuid' | 'archived'>)[]
 }
 
 export type Question = {
-  prompt: string
-  kind: 'number' | 'single_choice'
-  unit?: string
-  options?: { option_uuid: string; text: string }[]
+  prompt: Api.IssuedQuestion['question']['prompt']
+  kind: NonNullable<Api.IssuedQuestion['question']['kind']>
+  unit?: Api.NumberQuestion['unit']
+  options?: Api.PublicOption[]
 }
 
-export type AttemptPurpose = 'diagnostic' | 'practice'
-export type ReportNextStep = {
-  concept_uuid: string
-  action: string
-  target?: { release_uuid: string; activity_uuid: string }
-}
-export type ManagedLessonTarget = { course_uuid: string; release_uuid: string; activity_uuid: string }
-export type AdaptiveReleaseScope = { course_uuid: string; course_release_uuid: string }
-export type IssuedQuestion = {
-  uuid: string
-  ordinal: number
-  question: Question
-  allowed_actions: ('answer' | 'skip')[]
-}
-export type AdaptiveAttempt = {
-  uuid: string
+export type AttemptPurpose = NonNullable<Api.AttemptRead['purpose']>
+export type ReportNextStep = Omit<Api.ReportNextStep, 'target'> & { target?: Api.ReportStudyTarget }
+export type ManagedLessonTarget = Omit<Api.ReportLessonLink, 'title'>
+export type AdaptiveReleaseScope = Pick<Api.TopicScope, 'course_uuid' | 'course_release_uuid'>
+export type IssuedQuestion = Omit<Required<Api.IssuedQuestion>, 'question'> & { question: Question }
+export type AdaptiveAttempt = Pick<Api.AttemptRead, 'uuid' | 'status' | 'version' | 'answered_count' | 'skipped_count'> & {
   purpose: AttemptPurpose
-  status: 'active' | 'completed' | 'abandoned' | 'expired' | 'invalidated'
-  version: number
-  answered_count: number
-  skipped_count: number
   current_item: IssuedQuestion | null
 }
 
@@ -94,31 +43,18 @@ export function getCurrentAdaptiveAttempt(
 ): Promise<AdaptiveAttempt | null> {
   const params = new URLSearchParams({ source_activity_uuid: activityUuid, purpose })
   if (releaseUuid) params.set('course_release_uuid', releaseUuid)
-  return request<AdaptiveAttempt | null>(`me/attempts/current?${params}`, 'GET', undefined, undefined, signal)
+  return request<AdaptiveAttempt | null>(portalApi.apiReadCurrentAttempt.adaptive({}, `?${params}`), 'GET', undefined, undefined, signal)
 }
 
-export type NativePreview = {
-  source_digest: string
-  question: Question
-}
+export type NativePreview = Pick<Api.NativeItemSourceRead, 'source_digest'> & { question: Question }
 
-export type ItemReview = {
-  item: { question: Question; version: number; difficulty: number; hint_ladder: string[]; error_codes: Record<string, string> }
-  content_digest: string
-  rights_reference: string
-  allowed_use: 'practice_only' | 'independent_diagnostic'
-  item_version?: number
-  evaluator_version?: string
+export type ItemReview = Pick<Api.ItemReviewSnapshot, 'content_digest' | 'rights_reference' | 'allowed_use'> & {
+  item: Pick<Api.ItemRevisionStaffRead, 'version' | 'difficulty' | 'hint_ladder' | 'error_codes'> & { question: Question }
+  item_version?: Api.ItemGradingReviewSnapshot['item_version']
+  evaluator_version?: Api.ItemGradingReviewSnapshot['evaluator_version']
   private_answer?: Record<string, string>
 }
-export type DiagnosticReview = {
-  content_digest: string
-  manifest: {
-    required_concepts: string[]
-    pool: { uuid: string; concept_uuid: string }[]
-    limits: { minimum_scored_per_concept: number }
-  }
-}
+export type DiagnosticReview = Pick<Api.DiagnosticStaffRead, 'content_digest' | 'manifest'>
 
 export class AdaptiveRequestError extends Error {
   constructor(readonly status: number, readonly code: string | undefined, message: string) {

@@ -1,3 +1,4 @@
+import type * as Api from '@services/api-sdk/types.gen'
 // Framework-free autosave controller for the Create Course draft.
 //
 // It owns the only copy of the draft's optimistic-concurrency `revision`,
@@ -5,19 +6,7 @@
 // unsaved edits queued across failures, and stops on a conflict instead of
 // overwriting another tab's work. The React component just feeds it values.
 
-export type CourseDraft = {
-  draft_uuid: string
-  name: string
-  description: string
-  learnings: string
-  tags: string
-  public: boolean
-  has_thumbnail: boolean
-  thumbnail_content_type: string | null
-  revision: number
-  created_at: string
-  updated_at: string
-}
+export type CourseDraft = Required<Api.CourseDraftRead>
 
 export type DraftFields = {
   name: string

@@ -1,4 +1,5 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import FormLayout, {
@@ -11,7 +12,6 @@ import * as Form from '@radix-ui/react-form'
 import { FormMessage } from '@radix-ui/react-form'
 import { updateUserRole } from '@services/organizations/orgs'
 import { apiFetch } from '@services/utils/ts/requests'
-import { getAPIUrl } from '@services/config/config'
 import React, { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
@@ -42,7 +42,7 @@ function RolesUpdate(props: Props) {
   // Fetch available roles for the organization
   const { data: roles, error: rolesError } = useQuery({
     queryKey: queryKeys.org.roles(org?.id),
-    queryFn: () => apiFetch(`${getAPIUrl()}roles/org/${org.id}`, access_token),
+    queryFn: () => apiFetch(portalApi.apiGetRolesByOrganization.url({ org_id: org.id }), access_token),
     enabled: !!(org?.id && access_token),
     staleTime: 60_000,
   })

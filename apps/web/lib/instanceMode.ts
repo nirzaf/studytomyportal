@@ -1,4 +1,4 @@
-import { getServerAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 
 export type InstanceMode = 'saas' | 'oss' | 'ee'
 
@@ -11,7 +11,7 @@ export type InstanceMode = 'saas' | 'oss' | 'ee'
  */
 export async function fetchInstanceMode(): Promise<InstanceMode | null> {
   try {
-    const res = await fetch(`${getServerAPIUrl()}instance/info`, {
+    const res = await fetch(portalApi.getInstanceInfo.serverUrl({}), {
       cache: 'no-store',
       signal: AbortSignal.timeout(4000),
     })

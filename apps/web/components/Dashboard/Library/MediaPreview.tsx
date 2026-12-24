@@ -1,8 +1,8 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React from 'react'
 import { getMediaFileDirectory } from '@services/media/media-resource'
-import { getAPIUrl } from '@services/config/config'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import {
   LinkSimple,
@@ -131,9 +131,13 @@ function EmbedPreview({ url, video }: { url: string; video?: boolean }) {
   React.useEffect(() => {
     let cancelled = false
     if (!token) { setOg(null); return } // anonymous → skip straight to fallback
-    fetch(`${getAPIUrl()}utils/link-preview?url=${encodeURIComponent(url)}`, {
+    portalApi.linkPreview(
+      {},
+      {
       headers: { Authorization: `Bearer ${token}` },
-    })
+    },
+      `?url=${encodeURIComponent(url)}`,
+    )
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => { if (!cancelled) setOg(d?.og_image || null) })
       .catch(() => { if (!cancelled) setOg(null) })

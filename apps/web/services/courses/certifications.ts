@@ -1,4 +1,4 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import {
   RequestBodyWithAuthHeader,
   errorHandling,
@@ -16,9 +16,10 @@ export async function getCourseCertifications(
   next: any,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}certifications/course/${course_uuid}?org_id=${org_id}`,
-    RequestBodyWithAuthHeader('GET', null, next, access_token)
+  const result = await portalApi.apiGetCertificationsByCourse(
+    { course_uuid },
+    RequestBodyWithAuthHeader('GET', null, next, access_token),
+    `?org_id=${org_id}`,
   )
   const res = await getResponseMetadata(result)
   return res
@@ -30,9 +31,10 @@ export async function createCertification(
   org_id: number,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}certifications/?org_id=${org_id}`,
-    RequestBodyWithAuthHeader('POST', { course_id, config }, null, access_token)
+  const result = await portalApi.apiCreateCertification(
+    {},
+    RequestBodyWithAuthHeader('POST', { course_id, config }, null, access_token),
+    `?org_id=${org_id}`,
   )
   const res = await errorHandling(result)
   return res
@@ -44,9 +46,10 @@ export async function updateCertification(
   org_id: number,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}certifications/${certification_uuid}?org_id=${org_id}`,
-    RequestBodyWithAuthHeader('PUT', { config }, null, access_token)
+  const result = await portalApi.apiUpdateCertification(
+    { certification_uuid },
+    RequestBodyWithAuthHeader('PUT', { config }, null, access_token),
+    `?org_id=${org_id}`,
   )
   const res = await errorHandling(result)
   return res
@@ -57,9 +60,10 @@ export async function deleteCertification(
   org_id: number,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}certifications/${certification_uuid}?org_id=${org_id}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result = await portalApi.apiDeleteCertification(
+    { certification_uuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
+    `?org_id=${org_id}`,
   )
   const res = await errorHandling(result)
   return res
@@ -70,9 +74,10 @@ export async function getUserCertificates(
   org_id: number,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}certifications/user/course/${course_uuid}?org_id=${org_id}`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result = await portalApi.apiGetUserCertificatesForCourse(
+    { course_uuid },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
+    `?org_id=${org_id}`,
   )
   const res = await getResponseMetadata(result)
   return res
@@ -82,14 +87,15 @@ export async function getCertificateByUuid(
   user_certification_uuid: string,
   org_id: number
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}certifications/certificate/${user_certification_uuid}?org_id=${org_id}`,
+  const result = await portalApi.apiGetCertificateByUserCertificationUuid(
+    { user_certification_uuid },
     {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
       },
-    }
+    },
+    `?org_id=${org_id}`,
   )
   const res = await getResponseMetadata(result)
   return res
@@ -99,9 +105,10 @@ export async function getAllUserCertificates(
   org_id: number,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}certifications/user/all?org_id=${org_id}`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result = await portalApi.apiGetAllUserCertificates(
+    {},
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
+    `?org_id=${org_id}`,
   )
   const res = await getResponseMetadata(result)
   return res

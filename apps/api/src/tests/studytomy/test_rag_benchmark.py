@@ -9,13 +9,7 @@ import pytest
 from pydantic import ValidationError
 
 from scripts import studytomy_rag_benchmark as benchmark
-from scripts.studytomy_rag_benchmark_parsers import (
-    PARSER_CANDIDATE_VERSIONS,
-    ParseBlock,
-    PageParseResult,
-    ParseRun,
-    validate_page_results,
-)
+from scripts.studytomy_rag_benchmark_parsers import ParseBlock, PageParseResult, ParseRun, validate_page_results
 from scripts.studytomy_rag_benchmark_retrieval import (
     ChunkRecord,
     apply_gates,
@@ -37,6 +31,14 @@ from scripts.studytomy_rag_benchmark_state import (
 )
 
 
+def test_worker_and_cache_identities_match_the_hash_lock():
+    root = Path(benchmark.__file__).parent
+    lock = benchmark._parse_hash_locked_requirements(root / "requirements-rag-benchmark.lock.txt")
+    assert set(benchmark.PARSER_PINS) == {"text_only", "markitdown", "liteparse", "docling"}
+    for package, version in benchmark.PARSER_PINS.values():
+        assert lock[package][0] == version
+
+
 def _page(number: int, *, status: str = "success") -> PageParseResult:
     return PageParseResult(
         parser_name="test", parser_version="1", parser_signature="a" * 64,
@@ -49,7 +51,7 @@ def _call_cli(capsys, *args: str) -> dict:
     return json.loads(capsys.readouterr().out)
 
 
-def test_parser_candidate_versions_match_direct_requirements():
+def test_parser_pins_match_direct_requirements():
     requirement_path = Path(benchmark.__file__).with_name("requirements-rag-benchmark.txt")
     pins = {}
     for raw in requirement_path.read_text().splitlines():
@@ -60,7 +62,7 @@ def test_parser_candidate_versions_match_direct_requirements():
         distribution = requirement.split("[", 1)[0].replace("_", "-").lower()
         pins[distribution] = version
 
-    for distribution, version in PARSER_CANDIDATE_VERSIONS.values():
+    for distribution, version in benchmark.PARSER_PINS.values():
         assert pins[distribution] == version
 
 

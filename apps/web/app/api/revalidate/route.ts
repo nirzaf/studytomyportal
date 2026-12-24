@@ -1,7 +1,7 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { NextRequest, NextResponse } from 'next/server'
 import { revalidateTag } from 'next/cache'
 import { ACCESS_TOKEN_COOKIE } from '@services/auth/cookies'
-import { getServerAPIUrl } from '@services/config/config'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,7 +20,7 @@ async function hasValidSession(request: NextRequest): Promise<boolean> {
   const token = request.cookies.get(ACCESS_TOKEN_COOKIE)?.value
   if (!token) return false
   try {
-    const res = await fetch(`${getServerAPIUrl()}users/session`, {
+    const res = await fetch(portalApi.apiGetCurrentUserSession.serverUrl({}), {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
       signal: AbortSignal.timeout(3000),

@@ -1,22 +1,24 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import {
   RequestBodyWithAuthHeader,
   getResponseMetadata,
 } from '@services/utils/ts/requests'
 
 export async function getUserGroups(org_id: any, access_token: string) {
-  const result: any = await fetch(
-    `${getAPIUrl()}usergroups/org/${org_id}?org_id=${org_id}`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result: any = await portalApi.apiGetUsergroups(
+    { org_id },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
+    `?org_id=${org_id}`,
   )
   const res = await getResponseMetadata(result)
   return res
 }
 
 export async function createUserGroup(body: any, access_token: string) {
-  const result: any = await fetch(
-    `${getAPIUrl()}usergroups/?org_id=${body.org_id}`,
-    RequestBodyWithAuthHeader('POST', body, null, access_token)
+  const result: any = await portalApi.apiCreateUsergroup(
+    {},
+    RequestBodyWithAuthHeader('POST', body, null, access_token),
+    `?org_id=${body.org_id}`,
   )
   const res = await getResponseMetadata(result)
   return res
@@ -28,9 +30,10 @@ export async function linkUserToUserGroup(
   org_id: any,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}usergroups/${usergroup_id}/add_users?user_ids=${user_id}&org_id=${org_id}`,
-    RequestBodyWithAuthHeader('POST', null, null, access_token)
+  const result: any = await portalApi.apiAddUsersToUsergroup(
+    { usergroup_id },
+    RequestBodyWithAuthHeader('POST', null, null, access_token),
+    `?user_ids=${user_id}&org_id=${org_id}`,
   )
   const res = await getResponseMetadata(result)
   return res
@@ -43,9 +46,10 @@ export async function linkUsersToUserGroup(
   access_token: string
 ) {
   const userIdsParam = user_ids.join(',')
-  const result: any = await fetch(
-    `${getAPIUrl()}usergroups/${usergroup_id}/add_users?user_ids=${userIdsParam}&org_id=${org_id}`,
-    RequestBodyWithAuthHeader('POST', null, null, access_token)
+  const result: any = await portalApi.apiAddUsersToUsergroup(
+    { usergroup_id },
+    RequestBodyWithAuthHeader('POST', null, null, access_token),
+    `?user_ids=${userIdsParam}&org_id=${org_id}`,
   )
   const res = await getResponseMetadata(result)
   return res
@@ -57,9 +61,10 @@ export async function unLinkUserToUserGroup(
   org_id: any,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}usergroups/${usergroup_id}/remove_users?user_ids=${user_id}&org_id=${org_id}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result: any = await portalApi.apiDeleteUsersFromUsergroup(
+    { usergroup_id },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
+    `?user_ids=${user_id}&org_id=${org_id}`,
   )
   const res = await getResponseMetadata(result)
   return res
@@ -72,9 +77,10 @@ export async function unlinkUsersFromUserGroup(
   access_token: string
 ) {
   const userIdsParam = user_ids.join(',')
-  const result: any = await fetch(
-    `${getAPIUrl()}usergroups/${usergroup_id}/remove_users?user_ids=${userIdsParam}&org_id=${org_id}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result: any = await portalApi.apiDeleteUsersFromUsergroup(
+    { usergroup_id },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
+    `?user_ids=${userIdsParam}&org_id=${org_id}`,
   )
   const res = await getResponseMetadata(result)
   return res
@@ -86,9 +92,10 @@ export async function updateUserGroup(
   access_token: string,
   data: any
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}usergroups/${usergroup_id}?org_id=${org_id}`,
-    RequestBodyWithAuthHeader('PUT', data, null, access_token)
+  const result: any = await portalApi.apiUpdateUsergroup(
+    { usergroup_id },
+    RequestBodyWithAuthHeader('PUT', data, null, access_token),
+    `?org_id=${org_id}`,
   )
   const res = await getResponseMetadata(result)
   return res
@@ -99,9 +106,10 @@ export async function deleteUserGroup(
   org_id: any,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}usergroups/${usergroup_id}?org_id=${org_id}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result: any = await portalApi.apiDeleteUsergroup(
+    { usergroup_id },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
+    `?org_id=${org_id}`,
   )
   const res = await getResponseMetadata(result)
   return res
@@ -112,9 +120,10 @@ export async function getUserGroupResources(
   org_id: any,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}usergroups/${usergroup_id}/resources?org_id=${org_id}`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result: any = await portalApi.apiGetResourcesLinkedToUsergroup(
+    { usergroup_id },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
+    `?org_id=${org_id}`,
   )
   const res = await getResponseMetadata(result)
   return res
@@ -126,9 +135,10 @@ export async function linkResourcesToUserGroup(
   org_id: any,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}usergroups/${usergroup_id}/add_resources?resource_uuids=${resource_uuids}&org_id=${org_id}`,
-    RequestBodyWithAuthHeader('POST', null, null, access_token)
+  const result: any = await portalApi.apiAddResourcesToUsergroup(
+    { usergroup_id },
+    RequestBodyWithAuthHeader('POST', null, null, access_token),
+    `?resource_uuids=${resource_uuids}&org_id=${org_id}`,
   )
   const res = await getResponseMetadata(result)
   return res
@@ -140,9 +150,10 @@ export async function unLinkResourcesToUserGroup(
   org_id: any,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}usergroups/${usergroup_id}/remove_resources?resource_uuids=${resource_uuids}&org_id=${org_id}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result: any = await portalApi.apiDeleteResourcesFromUsergroup(
+    { usergroup_id },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
+    `?resource_uuids=${resource_uuids}&org_id=${org_id}`,
   )
   const res = await getResponseMetadata(result)
   return res

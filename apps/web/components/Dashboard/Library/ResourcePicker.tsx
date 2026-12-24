@@ -1,7 +1,7 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { getAPIUrl } from '@services/config/config'
 import { apiFetch } from '@services/utils/ts/requests'
 import { addFolderContent, addOrgRootContent } from '@services/folders/folders'
 import {
@@ -45,17 +45,17 @@ export function endpointFor(tab: TabKey, orgslug: string, org_id: any): string {
   switch (tab) {
     case 'courses':
       // include_unpublished so drafts show too (this is an admin/editor context).
-      return `${getAPIUrl()}courses/org_slug/${orgslug}/page/1/limit/100?include_unpublished=true`
+      return portalApi.apiGetCourseByOrgslug.url({ org_slug: orgslug, page: `1`, limit: `100` }, `?include_unpublished=true`)
     case 'media':
-      return `${getAPIUrl()}media/org/${org_id}/page/1/limit/100`
+      return portalApi.apiGetMediaList.url({ org_id, page: `1`, limit: `100` })
     case 'podcasts':
-      return `${getAPIUrl()}podcasts/org_slug/${orgslug}/page/1/limit/100`
+      return portalApi.apiGetPodcastsOrgslug.url({ org_slug: orgslug, page: `1`, limit: `100` })
     case 'communities':
-      return `${getAPIUrl()}communities/org/${org_id}/page/1/limit/100`
+      return portalApi.apiGetCommunitiesByOrg.url({ org_id, page: `1`, limit: `100` })
     case 'boards':
-      return `${getAPIUrl()}boards/org/${org_id}`
+      return portalApi.apiGetBoardsByOrg.url({ org_id })
     case 'playgrounds':
-      return `${getAPIUrl()}playgrounds/org/${org_id}`
+      return portalApi.apiListOrgPlaygrounds.url({ org_id })
   }
 }
 

@@ -1,5 +1,7 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import Link from 'next/link'
 import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -7,15 +9,8 @@ import { Button } from '@components/ui/button'
 import { getUriWithOrg } from '@services/config/config'
 import { AdaptiveRequestError, type AdaptiveReleaseScope, type AdaptiveRequest } from '@services/studytomy/adaptive'
 
-type Concept = {
-  concept_uuid: string
-  title: string
-  state: 'not_assessed' | 'insufficient_evidence' | 'developing' | 'mastered'
-  independent_family_count: number
-  assisted_count: number
-  review_due: boolean
-}
-type MasteryPage = { curriculum_revision_uuid?: string; concepts: Concept[]; next_offset: number | null }
+type Concept = Pick<Api.MasteryRead, 'concept_uuid' | 'title' | 'state' | 'independent_family_count' | 'assisted_count' | 'review_due'>
+type MasteryPage = Pick<Api.MasteryPage, 'next_offset'> & { curriculum_revision_uuid?: string; concepts: Concept[] }
 type MasteryFailure = 'disabled' | 'approval' | 'no_record' | 'temporary'
 
 function masteryFailure(error: unknown): MasteryFailure {
@@ -26,13 +21,7 @@ function masteryFailure(error: unknown): MasteryFailure {
   }
   return 'temporary'
 }
-export type LessonRecommendation = {
-  activity_uuid: string
-  course_uuid: string
-  course_release_uuid: string
-  activity_title: string
-  reason: 'prerequisite_gap' | 'practice_needed' | 'not_yet_assessed' | 'review_due'
-}
+export type LessonRecommendation = Omit<Api.Recommendation, 'concept_uuid'> & { course_release_uuid: string }
 type Recommendation = LessonRecommendation | { reason: 'no_accessible_activity'; support_action: 'return_to_lesson' | null }
 
 export default function AdaptiveLessonProgress({ client, activityUuid, orgSlug, release, refreshKey = 0, onOpenRecommendation }: {
@@ -86,8 +75,8 @@ export default function AdaptiveLessonProgress({ client, activityUuid, orgSlug, 
     const params = curriculumRevision
       ? new URLSearchParams({ curriculum_revision_uuid: curriculumRevision, offset: String(offset) })
       : new URLSearchParams({ activity_uuid: activityUuid, offset: String(offset), ...release })
-    const endpoint = curriculumRevision ? 'me/mastery' : 'me/lesson-mastery'
-    client<MasteryPage>(`${endpoint}?${params}`, 'GET', undefined, undefined, controller.signal)
+    const endpoint = curriculumRevision ? portalApi.apiReadLearnerMastery : portalApi.apiReadLessonMastery
+    client<MasteryPage>(endpoint.adaptive({}, `?${params}`), 'GET', undefined, undefined, controller.signal)
       .then(result => {
         if (controller.signal.aborted) return
         if (curriculumRevision && result.curriculum_revision_uuid !== curriculumRevision) {
@@ -109,7 +98,7 @@ export default function AdaptiveLessonProgress({ client, activityUuid, orgSlug, 
     if (!open || !available || setupUnavailable || (!release && !orgSlug)) return
     const controller = new AbortController()
     const params = new URLSearchParams({ activity_uuid: activityUuid, ...release })
-    client<Recommendation[]>(`me/recommendations?${params}`, 'GET', undefined, undefined, controller.signal)
+    client<Recommendation[]>(portalApi.apiReadLearnerRecommendations.adaptive({}, `?${params}`), 'GET', undefined, undefined, controller.signal)
       .then(result => {
         if (controller.signal.aborted) return
         setRecommendationResult({ queryKey: recommendationQueryKey, recommendations: result })
