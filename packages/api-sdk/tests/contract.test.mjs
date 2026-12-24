@@ -6,6 +6,8 @@ import { breakingChanges } from '../scripts/compatibility.mjs'
 import { createPortalClient } from '../client-config'
 import {
   apiReadCurrentAttemptApiV1StudytomyAdaptiveOrgsOrgUuidMeAttemptsCurrentGet as attempt,
+  apiCreateMySharingGrantApiV1StudytomyOrgsOrgUuidMySharingGrantsPost as share,
+  apiSaveVideoChaptersApiV1ActivitiesVideoActivityUuidChaptersPut as chapters,
   apiUploadCourseEvidenceApiV1StudytomyOrgsOrgUuidCoursesCourseUuidEvidenceFilesPost as upload,
 } from '../generated/sdk.gen'
 
@@ -21,6 +23,12 @@ test('every operation has a client, browser bindings reproduce exactly and exclu
   const bindings = browserBindings(spec, sdk)
   expect(bindings).toBe(read(join(web, 'operations.gen.ts')))
   expect(bindings).not.toMatch(/, '(internal|cloud_internal|ee|admin|dev|demo)\//)
+  const server = browserBindings(spec, sdk, { serverOnly: true })
+  expect(server).toBe(read(join(web, 'server.gen.ts')))
+  expect(server).toContain("import 'server-only'")
+  expect(server).toContain('internal/packs/{org_id}/activate')
+  expect((bindings + server).match(/^export const /gm).length)
+    .toBe(Array.from(operations(spec).keys()).filter(key => key.includes(' /api/v1/')).length)
   expect(read(join(web, 'types.gen.ts'))).toBe(read(join(root, 'generated/types.gen.ts')))
 })
 
@@ -53,6 +61,43 @@ test('compatibility rejects removals, parameter and schema changes, duplicate na
   expect(breakingChanges(base, next)).toContain('GET /me removed')
   next.components.schemas.Profile = { $ref: '#/components/schemas/Missing' }
   expect(() => operations(next)).toThrow(/reference/)
+})
+
+test('compatibility checks nested wire keys, security, shared components and path parameters', () => {
+  const base = {
+    openapi: '3.1.0',
+    paths: { '/me': { get: {
+      operationId: 'me', security: [{ title: [] }],
+      requestBody: { content: { 'application/json': { schema: { properties: { title: { type: 'string' } } } } } },
+      responses: { 200: { $ref: '#/components/responses/Ok' } },
+    } } },
+    components: { responses: { Ok: { description: 'Success' } } },
+  }
+  const next = structuredClone(base)
+  next.components.responses.Ok.description = 'Updated documentation'
+  expect(breakingChanges(base, next)).toEqual([])
+  next.components.responses.Ok.content = { 'application/json': { schema: { type: 'object' } } }
+  next.paths['/me'].parameters = [{ in: 'query', name: 'limit', required: true }]
+  next.paths['/me'].get.security = [{}]
+  delete next.paths['/me'].get.requestBody.content['application/json'].schema.properties.title
+  expect(breakingChanges(base, next)).toHaveLength(4)
+})
+
+test('JSON preserves fractional seconds, UUID strings, ISO dates and enum values', async () => {
+  const id = '60cef43b-f17d-4c33-8284-d770a90d0c67'
+  const grant = { recipient_user_uuid: id, valid_to: '2027-04-04T10:15:00.000Z', scope_codes: ['adaptive_report_summary'] }
+  const items = [{ start: 12.375, title: 'Example' }]
+  const bodies = []
+  const client = createPortalClient(origin, { transport: async request => {
+    const data = await request.json()
+    bodies.push(data)
+    return Response.json(data)
+  } })
+  const result = await share({ client, path, body: grant, headers: { 'Idempotency-Key': id } })
+  expect(result.data).toEqual(grant)
+  const video = await chapters({ client, path: { activity_uuid: id }, body: { items } })
+  expect(video.data).toEqual({ items })
+  expect(bodies).toEqual([grant, { items }])
 })
 
 test('concurrent SSR requests keep separate auth and tenant, preserving nulls and cancellation', async () => {

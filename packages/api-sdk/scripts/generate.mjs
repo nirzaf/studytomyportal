@@ -28,11 +28,13 @@ try {
   // list (thousands of symbols on one line) while retaining the client module.
   files.delete(join(generated, 'index.ts'))
   const bindings = browserBindings(JSON.parse(snapshot), files.get(join(generated, 'sdk.gen.ts')))
+  const server = browserBindings(JSON.parse(snapshot), files.get(join(generated, 'sdk.gen.ts')), { serverOnly: true })
   files.set(join(root, 'openapi.json'), snapshot)
   // apps/web is also a standalone Docker build context. Only type declarations
   // and tree-shakable bindings cross the boundary, never a configured client.
   files.set(join(web, 'types.gen.ts'), files.get(join(generated, 'types.gen.ts')))
   files.set(join(web, 'operations.gen.ts'), bindings)
+  files.set(join(web, 'server.gen.ts'), server)
   const drift = []
   for (const [path, content] of files) {
     if (existsSync(path) && read(path) === content) continue

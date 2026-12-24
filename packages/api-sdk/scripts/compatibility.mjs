@@ -6,14 +6,17 @@ import { operations, root } from './contract.mjs'
 
 // Conservative source-compatibility policy. Treat an ambiguous wire change
 // as review-required. Ignore documentation, ordering and additive operations.
-function shape(value) {
-  if (Array.isArray(value)) return value.map(shape)
+function shape(value, dictionary = false) {
+  if (Array.isArray(value)) return value.map(item => shape(item))
   if (!value || typeof value !== 'object') return value
+  // Property names (including "title" or "description") and named security
+  // requirements are wire data even when they match a documentation keyword.
   return Object.fromEntries(Object.keys(value).sort().filter(k =>
-    !['title', 'description', 'examples', 'example', 'summary', 'externalDocs'].includes(k)
-  ).map(k => [k, shape(value[k])]))
+    dictionary || !['title', 'description', 'examples', 'example', 'summary', 'externalDocs'].includes(k)
+  ).map(k => [k, shape(value[k], !dictionary && ['properties', 'headers', 'mapping'].includes(k))]))
 }
 const equal = (a, b) => JSON.stringify(shape(a)) === JSON.stringify(shape(b))
+const sameSecurity = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 
 function compareSchema(before, after, at, errors) {
   if (!before || !after) {
@@ -32,18 +35,26 @@ function compareSchema(before, after, at, errors) {
 export function breakingChanges(before, after) {
   const errors = []
   const next = operations(after)
-  if (!equal(before.security, after.security) || !equal(before.components?.securitySchemes, after.components?.securitySchemes)) {
+  if (!sameSecurity(before.security, after.security) ||
+      !sameSecurity(before.components?.securitySchemes, after.components?.securitySchemes)) {
     errors.push('Authentication requirements changed')
+  }
+  for (const kind of ['parameters', 'requestBodies', 'responses', 'headers', 'pathItems']) {
+    for (const [name, component] of Object.entries(before.components?.[kind] ?? {})) {
+      if (!equal(component, after.components?.[kind]?.[name])) errors.push(kind + '.' + name + ' changed')
+    }
   }
   for (const [key, op] of operations(before)) {
     const current = next.get(key)
     if (!current) { errors.push(key + ' removed'); continue }
-    for (const field of ['operationId', 'security', 'requestBody']) {
+    if (!sameSecurity(op.security, current.security)) errors.push(key + ' changed security')
+    for (const field of ['operationId', 'requestBody']) {
       if (!equal(op[field], current[field])) errors.push(key + ' changed ' + field)
     }
     const params = items => new Map((items ?? []).map(p => [p.$ref ?? p.in + ':' + p.name, p]))
-    const previous = params(op.parameters)
-    const actual = params(current.parameters)
+    const path = key.slice(key.indexOf(' ') + 1)
+    const previous = params([...(before.paths[path].parameters ?? []), ...(op.parameters ?? [])])
+    const actual = params([...(after.paths[path].parameters ?? []), ...(current.parameters ?? [])])
     for (const [name, param] of previous) {
       if (!equal(param, actual.get(name))) errors.push(key + ' changed parameter ' + name)
     }

@@ -1,4 +1,4 @@
-import { getAPIUrl } from '@services/config/config'
+import * as config from '@services/config/config'
 
 type Transport = (url: string, init: RequestInit) => Promise<Response>
 type Params<Data extends { path?: unknown }> = Data extends { path: infer P }
@@ -25,7 +25,11 @@ export function operation<Data extends { path?: unknown }>(method: string, templ
   }
 
   function url(path: Params<Data>, suffix = '') {
-    return getAPIUrl() + render(template, path, suffix)
+    return config.getAPIUrl() + render(template, path, suffix)
+  }
+
+  function serverUrl(path: Params<Data>, suffix = '') {
+    return config.getServerAPIUrl() + render(template, path, suffix)
   }
 
   // AdaptiveRequest supplies the organization and preserves its own typed
@@ -45,6 +49,7 @@ export function operation<Data extends { path?: unknown }>(method: string, templ
     return transport ? transport(target, init) : fetch(target, init)
   }
   request.url = url
+  request.serverUrl = serverUrl
   request.adaptive = adaptive
   return request
 }
