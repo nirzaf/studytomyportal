@@ -8,8 +8,6 @@ import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope'
 import {
   guardianRequestClient,
   type GuardianStudyPath,
-  type GuardianStudyPathEmailReceipt,
-  type GuardianStudyPathPage,
 } from '@services/studytomy/family'
 
 type LoadState =
@@ -63,10 +61,7 @@ function FamilyLearningView({ orgUuid, token }: { orgUuid: string; token: string
       setLoad({ kind: 'loading' })
       try {
         const params = new URLSearchParams({ offset: '0', limit: String(PAGE_SIZE) })
-        const page = await client<GuardianStudyPathPage>(
-          `/my-guardian-study-paths?${params}`,
-          request.signal
-        )
+        const page = await client.studyPaths(params, request.signal)
         if (!disposed && !request.signal.aborted) {
           setLoad({ kind: 'ready', items: page.items, nextOffset: page.next_offset })
           setEmailErrors({})
@@ -117,10 +112,7 @@ function FamilyLearningView({ orgUuid, token }: { orgUuid: string; token: string
     setLoadMoreError(false)
     try {
       const params = new URLSearchParams({ offset: String(load.nextOffset), limit: String(PAGE_SIZE) })
-      const page = await client<GuardianStudyPathPage>(
-        `/my-guardian-study-paths?${params}`,
-        request.signal
-      )
+      const page = await client.studyPaths(params, request.signal)
       if (request.signal.aborted) return
       setLoad(previous => previous.kind === 'ready'
         ? { kind: 'ready', items: [...previous.items, ...page.items], nextOffset: page.next_offset }
@@ -141,8 +133,8 @@ function FamilyLearningView({ orgUuid, token }: { orgUuid: string; token: string
     setBusyEmail(item.report_uuid)
     setEmailErrors(current => ({ ...current, [item.report_uuid]: '' }))
     try {
-      const receipt = await client<GuardianStudyPathEmailReceipt>(
-        `/my-guardian-study-paths/${encodeURIComponent(item.report_uuid)}/welcome-email`,
+      const receipt = await client.requestEmail(
+        item.report_uuid,
         request.signal,
         { expected_version: item.report_version }
       )

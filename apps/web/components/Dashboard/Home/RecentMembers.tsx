@@ -1,4 +1,5 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { roleLabel } from '@/lib/role-label'
 import React from 'react'
 import Link from 'next/link'
@@ -8,7 +9,6 @@ import { useTranslation } from 'react-i18next'
 import { formatDate } from '@/lib/format'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { getAPIUrl } from '@services/config/config'
 import { apiFetch } from '@services/utils/ts/requests'
 import { Users, ShieldCheck, Clock, EnvelopeSimple } from '@phosphor-icons/react'
 
@@ -21,7 +21,7 @@ export default function RecentMembers() {
 
   const { data: membersData, isLoading } = useQuery({
     queryKey: [...queryKeys.org.users(orgId), 1, 'recent', 8],
-    queryFn: () => apiFetch(`${getAPIUrl()}orgs/${orgId}/users?page=1&limit=8&sort_order=desc`, token),
+    queryFn: () => apiFetch(portalApi.apiGetOrgUsers.url({ org_id: orgId }, `?page=1&limit=8&sort_order=desc`), token),
     enabled: !!token && !!orgId,
     staleTime: 60_000,
   })

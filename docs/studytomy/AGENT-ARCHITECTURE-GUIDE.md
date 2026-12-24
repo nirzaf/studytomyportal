@@ -50,7 +50,7 @@ Versions below are manifest declarations unless explicitly marked observed runti
 | API | Python `>=3.14.7,<3.14.8`, FastAPI `0.162.0`, Pydantic `2.14.3`, SQLModel `0.0.44`, Uvicorn `0.54.0`; `apps/api/pyproject.toml` |
 | Database/migrations | PostgreSQL **16.16 observed in earlier local checks** and **19.0 observed in an isolated 2026-11-21 upgrade test**; Alembic `1.20.1`, asyncpg `0.32.0`, psycopg2-binary `2.9.13` declared |
 | Vector retrieval | PostgreSQL vector extension **0.8.7 observed locally**; Python pgvector `0.5.1`; `Vector(768)` and cosine HNSW |
-| AI/source processing | Pydantic AI slim `2.66.0`, google-genai `2.34.0`, pypdf `6.21.4`, tiktoken `0.14.0` |
+| AI/source processing | Pydantic AI slim `2.66.0`, google-genai `2.34.0`, pypdf `7.3.1`, tiktoken `0.14.0` |
 | MCP | SDK `mcp==2.3.0`; existing native MCP service, not a greenfield server |
 | Cache/storage | Redis client `8.1.0`; local dev Redis image `8.6.1-alpine` observed. boto3/botocore `1.43.124`; configured file/object storage. Test Redis versions can differ. |
 | Test tooling | pytest `9.2.0`, pytest-asyncio `1.4.1.post1`, pytest-xdist `3.8.0`; Bun tests and Chromium browser tests |

@@ -1,5 +1,6 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React, { useState, useEffect, useRef } from 'react'
 import {
   Globe,
@@ -16,7 +17,7 @@ import {
 } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { getAPIUrl, getUriWithOrg } from '@services/config/config'
+import { getUriWithOrg } from '@services/config/config'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import { apiFetch, asArray } from '@services/utils/ts/requests'
@@ -232,7 +233,7 @@ function AccessTab({
   // Correct endpoint: GET /playgrounds/{uuid}/usergroups
   const { data: usergroups } = useQuery({
     queryKey: [...queryKeys.playgrounds.detail(playground.playground_uuid), 'usergroups'],
-    queryFn: () => apiFetch(`${getAPIUrl()}playgrounds/${playground.playground_uuid}/usergroups`, access_token),
+    queryFn: () => apiFetch(portalApi.apiGetPlaygroundUsergroups.url({ playground_uuid: playground.playground_uuid }), access_token),
     enabled: !!access_token && accessType === 'restricted',
     staleTime: 60_000,
   })

@@ -1,41 +1,14 @@
-import { getAPIUrl } from '@services/config/config'
+import type * as Api from '@services/api-sdk/types.gen'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
-export type CheckoutOffer = {
-  offer_uuid: string
-  offer_version_uuid: string
-  title: string
-}
+export type CheckoutOffer = Api.CheckoutOfferChoice
 
-export type CheckoutLearner = {
-  learner_uuid: string
-  label: string
-}
+export type CheckoutLearner = Api.CheckoutLearnerChoice
 
-export type CheckoutQuote = {
-  offer_version_uuid: string
-  offer_sha256: string
-  price_per_learner: {
-    currency: string | null
-    total_minor: number | null
-    lines: { kind: 'charge' | 'tax' | 'discount'; label: string; amount_minor: number }[]
-  }
-  learner_count: number
-  total_minor: number
-  learner_uuids: string[]
-  learners_with_overlap: string[]
-  customer_terms: string
-  confirmation_sha256: string
-}
+export type CheckoutQuote = Omit<Api.NamedOrderQuote, 'price_per_learner'> & { price_per_learner: Required<Api.StudyOfferPriceTerms> }
 
-export type CheckoutSelection = {
-  offer_uuid: string
-  offer_version_uuid: string
-  learner_uuids: string[]
-}
-
-const base = (orgUuid: string) =>
-  `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/checkout`
+export type CheckoutSelection = Api.CheckoutSelection
 
 export class CheckoutRequestError extends Error {
   readonly status: number
@@ -62,14 +35,21 @@ async function read<T>(response: Response, fallback: string): Promise<T> {
 }
 
 export async function loadCheckoutOptions(orgUuid: string, token: string, signal?: AbortSignal) {
-  const root = base(orgUuid)
   const [offersResponse, learnersResponse] = await Promise.all([
-    secureFetch(`${root}/offers`, {
-      ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', signal,
-    }),
-    secureFetch(`${root}/learners`, {
-      ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', signal,
-    }),
+    portalApi.getCheckoutOffers(
+      { org_uuid: orgUuid },
+      {
+        ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', signal,
+      },
+      '', secureFetch,
+    ),
+    portalApi.getCheckoutLearners(
+      { org_uuid: orgUuid },
+      {
+        ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', signal,
+      },
+      '', secureFetch,
+    ),
   ])
   const [offers, learners] = await Promise.all([
     read<CheckoutOffer[]>(offersResponse, 'Checkout offers are unavailable.'),
@@ -81,9 +61,10 @@ export async function loadCheckoutOptions(orgUuid: string, token: string, signal
 export async function getCheckoutQuote(
   orgUuid: string, token: string, selection: CheckoutSelection, signal?: AbortSignal,
 ) {
-  const response = await secureFetch(
-    `${base(orgUuid)}/quote`,
+  const response = await portalApi.quoteOrder(
+    { org_uuid: orgUuid },
     { ...RequestBodyWithAuthHeader('POST', selection, null, token), cache: 'no-store', signal },
+    '', secureFetch,
   )
   return read<CheckoutQuote>(response, 'A current checkout quote is unavailable.')
 }
@@ -91,10 +72,7 @@ export async function getCheckoutQuote(
 export async function createCheckoutDraft(
   orgUuid: string,
   token: string,
-  confirmation: CheckoutSelection & {
-    confirmation_sha256: string
-    acknowledged_overlap: boolean
-  },
+  confirmation: Api.CheckoutConfirmation,
   idempotencyKey: string,
   signal?: AbortSignal,
 ) {
@@ -102,23 +80,25 @@ export async function createCheckoutDraft(
   const headers = new Headers(options.headers)
   headers.set('Idempotency-Key', idempotencyKey)
   options.headers = headers
-  const response = await secureFetch(`${base(orgUuid)}/orders`, { ...options, cache: 'no-store', signal })
-  return read<{ customer_ref: string }>(response, 'The order draft could not be saved.')
+  const response = await portalApi.draftOrder(
+    { org_uuid: orgUuid },
+    { ...options, cache: 'no-store', signal },
+    '', secureFetch,
+  )
+  return read<Api.CheckoutReceipt>(response, 'The order draft could not be saved.')
 }
 
 export async function acceptCheckoutDraft(
   orgUuid: string,
   token: string,
   customerRef: string,
-  confirmation: CheckoutSelection & {
-    confirmation_sha256: string
-    acknowledged_overlap: boolean
-  },
+  confirmation: Api.CheckoutConfirmation,
   signal?: AbortSignal,
 ) {
-  const response = await secureFetch(
-    `${base(orgUuid)}/orders/${encodeURIComponent(customerRef)}/accept`,
+  const response = await portalApi.acceptOrder(
+    { org_uuid: orgUuid, customer_ref: customerRef },
     { ...RequestBodyWithAuthHeader('POST', confirmation, null, token), cache: 'no-store', signal },
+    '', secureFetch,
   )
-  return read<{ customer_ref: string }>(response, 'The order confirmation is unavailable.')
+  return read<Api.CheckoutReceipt>(response, 'The order confirmation is unavailable.')
 }

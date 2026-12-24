@@ -1,63 +1,19 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import {
   RequestBodyWithAuthHeader,
   getResponseMetadata,
 } from '@services/utils/ts/requests'
 
-export interface WebhookEndpoint {
-  id: number
-  webhook_uuid: string
-  org_id: number
-  url: string
-  description: string | null
-  events: string[]
-  is_active: boolean
-  has_secret: boolean
-  source: 'manual' | 'zapier'
-  zap_name: string | null
-  zap_id: string | null
-  created_by_user_id: number
-  creation_date: string
-  update_date: string
-}
+export type WebhookEndpoint = Required<Api.WebhookEndpointRead> & { source: 'manual' | 'zapier' }
 
-export interface WebhookEndpointCreated {
-  webhook_uuid: string
-  url: string
-  description: string | null
-  events: string[]
-  is_active: boolean
-  secret: string
-  created_by_user_id: number
-  creation_date: string
-}
+export type WebhookEndpointCreated = Required<Api.WebhookEndpointCreatedResponse>
 
-export interface WebhookCreateRequest {
-  url: string
-  description?: string | null
-  events: string[]
-}
+export type WebhookCreateRequest = Api.WebhookEndpointCreate
 
-export interface WebhookUpdateRequest {
-  url?: string | null
-  description?: string | null
-  events?: string[] | null
-  is_active?: boolean | null
-}
+export type WebhookUpdateRequest = Api.WebhookEndpointUpdate
 
-export interface WebhookDeliveryLog {
-  id: number
-  webhook_id: number
-  event_name: string
-  delivery_uuid: string
-  request_payload: any
-  response_status: number | null
-  response_body: string | null
-  success: boolean
-  attempt: number
-  error_message: string | null
-  created_at: string
-}
+export type WebhookDeliveryLog = Required<Api.WebhookDeliveryLogRead>
 
 export interface WebhookEvent {
   [key: string]: string
@@ -67,9 +23,9 @@ export async function getWebhookEvents(
   org_id: number,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/webhooks/events`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result = await portalApi.apiListWebhookEvents(
+    { org_id },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
   )
   return getResponseMetadata(result)
 }
@@ -78,9 +34,9 @@ export async function getWebhookEndpoints(
   org_id: number,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/webhooks`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result = await portalApi.apiListWebhookEndpoints(
+    { org_id },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
   )
   return getResponseMetadata(result)
 }
@@ -90,9 +46,9 @@ export async function createWebhookEndpoint(
   data: WebhookCreateRequest,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/webhooks`,
-    RequestBodyWithAuthHeader('POST', data, null, access_token)
+  const result = await portalApi.apiCreateWebhookEndpoint(
+    { org_id },
+    RequestBodyWithAuthHeader('POST', data, null, access_token),
   )
   return getResponseMetadata(result)
 }
@@ -103,9 +59,9 @@ export async function updateWebhookEndpoint(
   data: WebhookUpdateRequest,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/webhooks/${webhook_uuid}`,
-    RequestBodyWithAuthHeader('PUT', data, null, access_token)
+  const result = await portalApi.apiUpdateWebhookEndpoint(
+    { org_id, webhook_uuid },
+    RequestBodyWithAuthHeader('PUT', data, null, access_token),
   )
   return getResponseMetadata(result)
 }
@@ -115,9 +71,9 @@ export async function deleteWebhookEndpoint(
   webhook_uuid: string,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/webhooks/${webhook_uuid}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result = await portalApi.apiDeleteWebhookEndpoint(
+    { org_id, webhook_uuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   return getResponseMetadata(result)
 }
@@ -127,9 +83,9 @@ export async function regenerateWebhookSecret(
   webhook_uuid: string,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/webhooks/${webhook_uuid}/regenerate-secret`,
-    RequestBodyWithAuthHeader('POST', null, null, access_token)
+  const result = await portalApi.apiRegenerateWebhookSecret(
+    { org_id, webhook_uuid },
+    RequestBodyWithAuthHeader('POST', null, null, access_token),
   )
   return getResponseMetadata(result)
 }
@@ -139,9 +95,9 @@ export async function sendTestEvent(
   webhook_uuid: string,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/webhooks/${webhook_uuid}/test`,
-    RequestBodyWithAuthHeader('POST', null, null, access_token)
+  const result = await portalApi.apiSendTestEvent(
+    { org_id, webhook_uuid },
+    RequestBodyWithAuthHeader('POST', null, null, access_token),
   )
   return getResponseMetadata(result)
 }
@@ -152,9 +108,10 @@ export async function getWebhookDeliveryLogs(
   access_token: string,
   limit: number = 50
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/webhooks/${webhook_uuid}/deliveries?limit=${limit}`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result = await portalApi.apiGetWebhookDeliveries(
+    { org_id, webhook_uuid },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
+    `?limit=${limit}`,
   )
   return getResponseMetadata(result)
 }

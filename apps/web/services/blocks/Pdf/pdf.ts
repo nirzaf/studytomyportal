@@ -1,4 +1,4 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import {
   RequestBodyWithAuthHeader,
   uploadFormWithProgress,
@@ -16,7 +16,7 @@ export async function uploadNewPDFFile(
   formData.append('activity_uuid', activity_uuid)
 
   return uploadFormWithProgress(
-    `${getAPIUrl()}blocks/pdf`,
+    portalApi.apiCreatePdfFileBlock.url({}),
     formData,
     access_token,
     onProgress
@@ -25,9 +25,10 @@ export async function uploadNewPDFFile(
 
 export async function getPDFFile(file_id: string, access_token: string) {
   // todo : add course id to url
-  const result = await fetch(
-    `${getAPIUrl()}blocks/pdf?file_id=${file_id}`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result = await portalApi.apiGetPdfFileBlock(
+    {},
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
+    `?file_id=${file_id}`,
   )
 
   const data = await result.json()

@@ -1,4 +1,5 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import {
   RequestBodyFormWithAuthHeader,
   RequestBodyWithAuthHeader,
@@ -36,75 +37,21 @@ export interface PathCourseCard {
   restricted?: boolean
 }
 
-export interface PathCourseItem {
-  course_uuid: string
-  position: number
-  required: boolean
-  course: PathCourseCard
-  completed: boolean
-  progress: number
-  started: boolean
-  locked: boolean
-}
+export type PathCourseItem = Omit<Required<Api.PathCourseRead>, 'course'> & { course: PathCourseCard }
 
-export interface PathProgress {
-  enrolled: boolean
-  enrolled_at: string | null
-  completed: boolean
-  completed_at: string | null
-  required_total: number
-  required_done: number
-  electives_done: number
-  courses_needed: number
-  courses_done: number
-  percent: number
-  certificate_uuid: string | null
-  certificate_revoked: boolean
-}
+export type PathProgress = Required<Api.PathProgress>
 
-export interface Path {
-  id: number
-  org_id: number
-  path_uuid: string
-  name: string
+export type Path = Omit<Required<Api.PathRead>, 'courses' | 'certificate_config' | 'progress'> & {
+  level: PathLevel
   description: string
   about: string
   thumbnail_image: string
-  level: PathLevel
-  public: boolean
-  published: boolean
-  sequential: boolean
-  electives_required: number
-  certificate_enabled: boolean
   certificate_config: PathCertificateConfig
-  creation_date: string
-  update_date: string
-  course_count: number
-  enrollment_count: number
   courses: PathCourseItem[]
   progress: PathProgress | null
 }
 
-export interface PathLearner {
-  user: {
-    id: number
-    user_uuid: string
-    username: string
-    first_name: string
-    last_name: string
-    email: string
-    avatar_image: string
-  }
-  enrolled_at: string
-  completed_at: string | null
-  required_done: number
-  required_total: number
-  courses_needed: number
-  courses_done: number
-  percent: number
-  certificate_uuid: string | null
-  certificate_revoked: boolean
-}
+export type PathLearner = Omit<Required<Api.PathLearnerRead>, 'user'> & { user: Required<Api.UserReadAuthor> & { email: string; avatar_image: string } }
 
 export interface PathCertificateRecord {
   certificate: { certificate_uuid: string; created_at: string }
@@ -126,33 +73,35 @@ export function removePathPrefix(pathUuid: string) {
 }
 
 export async function getOrgPaths(orgId: number, accessToken?: string, next: any = null): Promise<Path[]> {
-  const res = await fetch(
-    `${getAPIUrl()}paths/org/${orgId}?org_id=${orgId}`,
-    RequestBodyWithAuthHeader('GET', null, next, accessToken)
+  const res = await portalApi.apiListOrgPaths(
+    { org_id: orgId },
+    RequestBodyWithAuthHeader('GET', null, next, accessToken),
+    `?org_id=${orgId}`,
   )
   return errorHandling(res)
 }
 
 export async function getPath(pathUuid: string, accessToken?: string, next: any = null): Promise<Path> {
-  const res = await fetch(
-    `${getAPIUrl()}paths/${pathUuid}`,
-    RequestBodyWithAuthHeader('GET', null, next, accessToken)
+  const res = await portalApi.apiGetPath(
+    { path_uuid: pathUuid },
+    RequestBodyWithAuthHeader('GET', null, next, accessToken),
   )
   return errorHandling(res)
 }
 
 export async function getMyPaths(orgId: number, accessToken: string): Promise<Path[]> {
-  const res = await fetch(
-    `${getAPIUrl()}paths/me/org/${orgId}?org_id=${orgId}`,
-    RequestBodyWithAuthHeader('GET', null, null, accessToken)
+  const res = await portalApi.apiGetMyPaths(
+    { org_id: orgId },
+    RequestBodyWithAuthHeader('GET', null, null, accessToken),
+    `?org_id=${orgId}`,
   )
   return errorHandling(res)
 }
 
 export async function getPathsForCourse(courseUuid: string, accessToken?: string): Promise<Path[]> {
-  const res = await fetch(
-    `${getAPIUrl()}paths/course/${courseUuid}`,
-    RequestBodyWithAuthHeader('GET', null, null, accessToken)
+  const res = await portalApi.apiGetPathsForCourse(
+    { course_uuid: courseUuid },
+    RequestBodyWithAuthHeader('GET', null, null, accessToken),
   )
   return errorHandling(res)
 }
@@ -163,9 +112,10 @@ export async function createPath(
   body: { name: string; description?: string; public?: boolean },
   accessToken: string
 ) {
-  const res = await fetch(
-    `${getAPIUrl()}paths/?org_id=${orgId}`,
-    RequestBodyWithAuthHeader('POST', { org_id: orgId, ...body }, null, accessToken)
+  const res = await portalApi.apiCreatePath(
+    {},
+    RequestBodyWithAuthHeader('POST', { org_id: orgId, ...body }, null, accessToken),
+    `?org_id=${orgId}`,
   )
   return getResponseMetadata(res)
 }
@@ -175,9 +125,9 @@ export async function updatePath(
   body: Partial<Omit<Path, 'courses' | 'progress'>>,
   accessToken: string
 ): Promise<Path> {
-  const res = await fetch(
-    `${getAPIUrl()}paths/${pathUuid}`,
-    RequestBodyWithAuthHeader('PUT', body, null, accessToken)
+  const res = await portalApi.apiUpdatePath(
+    { path_uuid: pathUuid },
+    RequestBodyWithAuthHeader('PUT', body, null, accessToken),
   )
   return errorHandling(res)
 }
@@ -187,9 +137,9 @@ export async function setPathCourses(
   courses: { course_uuid: string; required: boolean }[],
   accessToken: string
 ): Promise<Path> {
-  const res = await fetch(
-    `${getAPIUrl()}paths/${pathUuid}/courses`,
-    RequestBodyWithAuthHeader('PUT', { courses }, null, accessToken)
+  const res = await portalApi.apiSetPathCourses(
+    { path_uuid: pathUuid },
+    RequestBodyWithAuthHeader('PUT', { courses }, null, accessToken),
   )
   return errorHandling(res)
 }
@@ -197,73 +147,73 @@ export async function setPathCourses(
 export async function updatePathThumbnail(pathUuid: string, file: File, accessToken: string) {
   const formData = new FormData()
   formData.append('thumbnail', file)
-  const res = await fetch(
-    `${getAPIUrl()}paths/${pathUuid}/thumbnail`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, accessToken)
+  const res = await portalApi.apiUploadPathThumbnail(
+    { path_uuid: pathUuid },
+    RequestBodyFormWithAuthHeader('PUT', formData, null, accessToken),
   )
   return errorHandling(res)
 }
 
 export async function deletePath(pathUuid: string, accessToken: string) {
-  const res = await fetch(
-    `${getAPIUrl()}paths/${pathUuid}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, accessToken)
+  const res = await portalApi.apiDeletePath(
+    { path_uuid: pathUuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, accessToken),
   )
   return errorHandling(res)
 }
 
 export async function enrollInPath(pathUuid: string, accessToken: string): Promise<Path> {
-  const res = await fetch(
-    `${getAPIUrl()}paths/${pathUuid}/enroll`,
-    RequestBodyWithAuthHeader('POST', null, null, accessToken)
+  const res = await portalApi.apiEnrollInPath(
+    { path_uuid: pathUuid },
+    RequestBodyWithAuthHeader('POST', null, null, accessToken),
   )
   return errorHandling(res)
 }
 
 export async function leavePath(pathUuid: string, accessToken: string) {
-  const res = await fetch(
-    `${getAPIUrl()}paths/${pathUuid}/enroll`,
-    RequestBodyWithAuthHeader('DELETE', null, null, accessToken)
+  const res = await portalApi.apiLeavePath(
+    { path_uuid: pathUuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, accessToken),
   )
   return errorHandling(res)
 }
 
 export async function getPathLearners(pathUuid: string, accessToken: string): Promise<PathLearner[]> {
-  const res = await fetch(
-    `${getAPIUrl()}paths/${pathUuid}/learners`,
-    RequestBodyWithAuthHeader('GET', null, null, accessToken)
+  const res = await portalApi.apiGetPathLearners(
+    { path_uuid: pathUuid },
+    RequestBodyWithAuthHeader('GET', null, null, accessToken),
   )
   return errorHandling(res)
 }
 
 export async function revokePathCertificate(pathUuid: string, certificateUuid: string, accessToken: string) {
-  const res = await fetch(
-    `${getAPIUrl()}paths/${pathUuid}/certificates/${certificateUuid}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, accessToken)
+  const res = await portalApi.apiRevokePathCertificate(
+    { path_uuid: pathUuid, certificate_uuid: certificateUuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, accessToken),
   )
   return errorHandling(res)
 }
 
 export async function reinstatePathCertificate(pathUuid: string, certificateUuid: string, accessToken: string) {
-  const res = await fetch(
-    `${getAPIUrl()}paths/${pathUuid}/certificates/${certificateUuid}/reinstate`,
-    RequestBodyWithAuthHeader('POST', null, null, accessToken)
+  const res = await portalApi.apiReinstatePathCertificate(
+    { path_uuid: pathUuid, certificate_uuid: certificateUuid },
+    RequestBodyWithAuthHeader('POST', null, null, accessToken),
   )
   return errorHandling(res)
 }
 
 export async function getPathCertificate(certificateUuid: string): Promise<PathCertificateRecord> {
-  const res = await fetch(
-    `${getAPIUrl()}paths/certificates/${certificateUuid}`,
-    RequestBodyWithAuthHeader('GET', null, null)
+  const res = await portalApi.apiGetPathCertificate(
+    { certificate_uuid: certificateUuid },
+    RequestBodyWithAuthHeader('GET', null, null),
   )
   return errorHandling(res)
 }
 
 export async function getMyPathCertificates(accessToken: string): Promise<PathCertificateRecord[]> {
-  const res = await fetch(
-    `${getAPIUrl()}paths/certificates/me`,
-    RequestBodyWithAuthHeader('GET', null, null, accessToken)
+  const res = await portalApi.apiGetMyPathCertificates(
+    {},
+    RequestBodyWithAuthHeader('GET', null, null, accessToken),
   )
   return errorHandling(res)
 }

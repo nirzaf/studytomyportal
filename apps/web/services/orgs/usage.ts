@@ -1,4 +1,4 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 
 export interface FeatureUsage {
   usage: number
@@ -57,13 +57,16 @@ export async function getOrgUsage(
   orgId: number | string,
   accessToken: string
 ): Promise<OrgUsageResponse> {
-  const response = await fetch(`${getAPIUrl()}orgs/${orgId}/usage`, {
+  const response = await portalApi.apiGetOrgUsage(
+    { org_id: orgId },
+    {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${accessToken}`,
     },
-  })
+  },
+  )
 
   if (!response.ok) {
     throw new Error('Failed to fetch organization usage')

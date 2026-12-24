@@ -1,4 +1,5 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { useCourse, useCourseDispatch } from '@components/Contexts/CourseContext'
 import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs'
 import SaveState from './SaveState'
@@ -15,7 +16,6 @@ import AtlasToggleButton from '@ee/components/Atlas/AtlasToggleButton'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@components/ui/tooltip'
 import { useTranslation } from 'react-i18next'
 import { updateCourse } from '@services/courses/courses'
-import { getAPIUrl } from '@services/config/config'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { revalidateTags } from '@services/utils/ts/requests'
 import { useQueryClient } from '@tanstack/react-query'
@@ -66,14 +66,17 @@ export function CourseOverviewTop({
     const toastId = toast.loading(t('dashboard.courses.ai_index.indexing_toast'))
 
     try {
-      const response = await fetch(`${getAPIUrl()}ai/rag/index`, {
+      const response = await portalApi.apiRagIndex(
+        {},
+        {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${session.data?.tokens?.access_token}`,
         },
         body: JSON.stringify({ course_uuid: courseStructure.course_uuid }),
-      })
+      },
+      )
 
       if (!response.ok) {
         const error = await response.json().catch(() => ({ detail: 'Unknown error' }))

@@ -1,4 +1,5 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
@@ -7,9 +8,9 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { toast } from 'react-hot-toast'
 import { useQueryClient } from '@tanstack/react-query'
-import { getAPIUrl } from '@services/config/config'
 import {
   RequestBodyWithAuthHeader,
+  secureFetch,
   getResponseMetadata,
   revalidateTags,
 } from '@services/utils/ts/requests'
@@ -224,9 +225,9 @@ export function useOrgSecurityPolicy() {
   // its errorHandling() turns a 401 into a global "session expired" event, and
   // we want to read the structured `detail.code` on 403 ourselves.
   const mfaFetch = React.useCallback(
-    async (path: string, method: 'GET' | 'PUT' | 'POST', body?: any) => {
-      const result = await fetch(
-        `${getAPIUrl()}auth/mfa${path}`,
+    async (url: string, method: 'GET' | 'PUT' | 'POST', body?: any) => {
+      const result = await secureFetch(
+        url,
         RequestBodyWithAuthHeader(method, body ?? null, null, access_token)
       )
       return getResponseMetadata(result)
@@ -243,7 +244,7 @@ export function useOrgSecurityPolicy() {
     if (!orgId || !access_token) return
     ;(async () => {
       try {
-        const res = await mfaFetch(`/org-policy/${orgId}/settings`, 'GET')
+        const res = await mfaFetch(portalApi.apiGetOrgSecurityPolicy.url({ org_id: orgId }), 'GET')
         if (cancelled) return
         if (res.success) {
           setPolicy(normalizePolicy(res.data))
@@ -276,7 +277,7 @@ export function useOrgSecurityPolicy() {
         t('dashboard.organization.security.saving', { defaultValue: 'Saving security policy…' })
       )
       try {
-        const res = await mfaFetch(`/org-policy/${orgId}`, 'PUT', patch)
+        const res = await mfaFetch(portalApi.apiSetOrgMfaPolicy.url({ org_id: orgId }), 'PUT', patch)
 
         if (!res.success) {
           const code = res.data?.detail?.code

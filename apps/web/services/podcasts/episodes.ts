@@ -1,4 +1,5 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import {
   RequestBodyFormWithAuthHeader,
   RequestBodyWithAuthHeader,
@@ -6,22 +7,7 @@ import {
   getResponseMetadata,
 } from '@services/utils/ts/requests'
 
-export interface PodcastEpisode {
-  id: number
-  podcast_id: number
-  org_id: number
-  episode_uuid: string
-  title: string
-  description: string
-  audio_file: string
-  duration_seconds: number
-  episode_number: number
-  thumbnail_image: string
-  published: boolean
-  order: number
-  creation_date: string
-  update_date: string
-}
+export type PodcastEpisode = { [K in keyof Api.PodcastEpisodeRead]-?: NonNullable<Api.PodcastEpisodeRead[K]> }
 
 export async function getEpisodes(
   podcast_uuid: string,
@@ -29,10 +15,11 @@ export async function getEpisodes(
   access_token?: string,
   include_unpublished: boolean = false
 ) {
-  const url = `${getAPIUrl()}podcasts/${podcast_uuid}/episodes${include_unpublished ? '?include_unpublished=true' : ''}`
-  const result: any = await fetch(
-    url,
-    RequestBodyWithAuthHeader('GET', null, next, access_token)
+
+  const result: any = await portalApi.apiGetPodcastEpisodes(
+    { podcast_uuid },
+    RequestBodyWithAuthHeader('GET', null, next, access_token),
+    include_unpublished ? '?include_unpublished=true' : '',
   )
   const res = await errorHandling(result)
   return res
@@ -43,9 +30,9 @@ export async function getEpisode(
   next: any,
   access_token?: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}podcasts/episodes/${episode_uuid}`,
-    RequestBodyWithAuthHeader('GET', null, next, access_token)
+  const result: any = await portalApi.apiGetEpisode(
+    { episode_uuid },
+    RequestBodyWithAuthHeader('GET', null, next, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -77,11 +64,11 @@ export async function createEpisode(
     formData.append('thumbnail', thumbnail)
   }
 
-  const url = `${getAPIUrl()}podcasts/${podcast_uuid}/episodes`
 
-  const result = await fetch(
-    url,
-    RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
+
+  const result = await portalApi.apiCreateEpisode(
+    { podcast_uuid },
+    RequestBodyFormWithAuthHeader('POST', formData, null, access_token),
   )
 
   const res = await getResponseMetadata(result)
@@ -93,9 +80,9 @@ export async function updateEpisode(
   data: any,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}podcasts/episodes/${episode_uuid}`,
-    RequestBodyWithAuthHeader('PUT', data, null, access_token)
+  const result: any = await portalApi.apiUpdateEpisode(
+    { episode_uuid },
+    RequestBodyWithAuthHeader('PUT', data, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -105,9 +92,9 @@ export async function deleteEpisode(
   episode_uuid: string,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}podcasts/episodes/${episode_uuid}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result: any = await portalApi.apiDeleteEpisode(
+    { episode_uuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -118,9 +105,9 @@ export async function uploadEpisodeAudio(
   formData: FormData,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}podcasts/episodes/${episode_uuid}/audio`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+  const result: any = await portalApi.apiUploadEpisodeAudio(
+    { episode_uuid },
+    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token),
   )
   const res = await getResponseMetadata(result)
   return res
@@ -131,9 +118,9 @@ export async function uploadEpisodeThumbnail(
   formData: FormData,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}podcasts/episodes/${episode_uuid}/thumbnail`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+  const result: any = await portalApi.apiUploadEpisodeThumbnail(
+    { episode_uuid },
+    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token),
   )
   const res = await getResponseMetadata(result)
   return res
@@ -144,9 +131,9 @@ export async function reorderEpisodes(
   episode_orders: Array<{ episode_uuid: string; order: number }>,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}podcasts/${podcast_uuid}/episodes/reorder`,
-    RequestBodyWithAuthHeader('PUT', episode_orders, null, access_token)
+  const result: any = await portalApi.apiReorderEpisodes(
+    { podcast_uuid },
+    RequestBodyWithAuthHeader('PUT', episode_orders, null, access_token),
   )
   const res = await errorHandling(result)
   return res

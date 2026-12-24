@@ -1,11 +1,14 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '@components/ui/button'
 import { Input } from '@components/ui/input'
 import { AdaptiveRequestError, adaptiveRequest } from '@services/studytomy/adaptive'
 
-type Receipt = { reference: string; round_uuid: string }
+type Receipt = Api.ArchiveRemovalReceipt
 type Stage = 'approval' | 'execution'
 
 export default function AssessmentArchiveRetention({ orgUuid, token }: { orgUuid: string; token: string }) {
@@ -35,10 +38,11 @@ export default function AssessmentArchiveRetention({ orgUuid, token }: { orgUuid
     setError('')
     const controller = new AbortController()
     active.current = controller
-    const base = `assessment-archives/${encodeURIComponent(round)}/removal-approvals`
     try {
       const result = await adaptiveRequest(orgUuid, token)<Receipt>(
-        execute ? `${base}/${encodeURIComponent(approval)}/execute` : base,
+        execute
+          ? portalApi.apiExecuteAssessmentArchiveRemoval.adaptive({ round_uuid: round, approval_uuid: approval })
+          : portalApi.apiApproveAssessmentArchiveRemoval.adaptive({ round_uuid: round }),
         'POST', undefined, undefined, controller.signal,
       )
       if (controller.signal.aborted) return

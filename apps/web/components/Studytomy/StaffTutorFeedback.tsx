@@ -1,18 +1,14 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '@components/ui/button'
 import { Input } from '@components/ui/input'
 import { AdaptiveRequestError, type AdaptiveRequest } from '@services/studytomy/adaptive'
 
-type Feedback = {
-  turn_uuid: string
-  session_uuid: string
-  issue_code: 'inaccurate' | 'unclear' | 'unsafe'
-  received_at: string
-  disposition: 'confirmed' | 'dismissed' | 'escalated' | null
-  review_reference: string | null
-}
+type Feedback = Required<Api.TutorFeedbackReviewRead>
 
 const issueLabels = { inaccurate: 'Inaccurate', unclear: 'Unclear', unsafe: 'Unsafe' }
 const dispositions = { confirmed: 'Confirmed', dismissed: 'Dismissed', escalated: 'Escalated' }
@@ -66,13 +62,13 @@ export default function StaffTutorFeedback({ client, courseUuid }: {
     setError('')
     setNotice('')
     if (!review) setLoaded(undefined)
-    const path = `staff/learners/${encodeURIComponent(learner)}/courses/${encodeURIComponent(courseUuid)}/tutor-feedback`
+    const path = { learner_uuid: learner, course_uuid: courseUuid }
     try {
       const rows = review && page
-        ? await client<Feedback>(path, 'POST', review, undefined, pending.signal).then((receipt) =>
+        ? await client<Feedback>(portalApi.apiReviewTutorFeedback.adaptive(path), 'POST', review, undefined, pending.signal).then((receipt) =>
           page.rows.map((entry) => entry.turn_uuid === review.turn_uuid && entry.session_uuid === review.session_uuid
             ? receipt : entry))
-        : await client<Feedback[]>(`${path}?offset=${offset}`, 'GET', undefined, undefined, pending.signal)
+        : await client<Feedback[]>(portalApi.apiListTutorFeedback.adaptive(path, `?offset=${offset}`), 'GET', undefined, undefined, pending.signal)
       if (pending.signal.aborted) return
       setLoaded({ client, courseUuid, learner, offset, rows })
       if (review) setNotice('Review recorded.')

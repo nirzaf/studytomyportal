@@ -1,15 +1,14 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+
+import type * as Api from '@services/api-sdk/types.gen'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@components/ui/button'
 import { AdaptiveRequestError, adaptiveRequest } from '@services/studytomy/adaptive'
 
-type Review = {
-  reference: string
-  status: 'awaiting_review' | 'response_received' | 'dismissed'
-  response: 'dispute_concern' | 'request_staff_contact' | null
-}
+type Review = Api.IntegrityReviewReceipt
 type DismissalReason = 'insufficient_evidence' | 'concern_resolved'
 
 export default function AssessmentIntegrityReview({ orgUuid, token, courseUuid, assignmentUuid, submissionUuid, attempt }: {
@@ -27,14 +26,16 @@ export default function AssessmentIntegrityReview({ orgUuid, token, courseUuid, 
   const [reason, setReason] = useState<DismissalReason | ''>('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
-  const submissionPath = `courses/${encodeURIComponent(courseUuid)}/assignments/${encodeURIComponent(assignmentUuid)}/submissions/${encodeURIComponent(submissionUuid)}`
-  const base = `${submissionPath}/integrity-cases`
+  const submission = { course_uuid: courseUuid, assignment_uuid: assignmentUuid, submission_uuid: submissionUuid }
   const query = `?attempt_number=${attempt}`
+  const casesPath = portalApi.apiReadAssessmentIntegrityReviewApiV1StudytomyAdaptiveOrgsOrgUuidCoursesCourseUuidAssignmentsAssignmentUuidSubmissionsSubmissionUuidIntegrityCasesGet
+    .adaptive(submission, query)
+  const intakePath = portalApi.apiReadIntegrityIntakeAvailability.adaptive(submission, query)
 
   useEffect(() => {
     const controller = new AbortController()
     const request = adaptiveRequest(orgUuid, token)
-    request<Review>(base + query, 'GET', undefined, undefined, controller.signal)
+    request<Review>(casesPath, 'GET', undefined, undefined, controller.signal)
       .then((result) => {
         if (controller.signal.aborted) return
         setReview(result)
@@ -45,7 +46,7 @@ export default function AssessmentIntegrityReview({ orgUuid, token, courseUuid, 
         if (failure instanceof AdaptiveRequestError && failure.status === 404) {
           try {
             const availability = await request<{ can_record: boolean }>(
-              `${submissionPath}/integrity-intake${query}`, 'GET', undefined, undefined, controller.signal,
+              intakePath, 'GET', undefined, undefined, controller.signal,
             )
             if (!controller.signal.aborted) setCanRecord(availability.can_record)
             return
@@ -58,13 +59,13 @@ export default function AssessmentIntegrityReview({ orgUuid, token, courseUuid, 
         }
       })
     return () => controller.abort()
-  }, [orgUuid, token, base, query, submissionPath])
+  }, [orgUuid, token, casesPath, intakePath])
 
   async function recordConcern() {
     setBusy(true)
     setError(false)
     try {
-      await adaptiveRequest(orgUuid, token)(base + query, 'POST', { source: 'staff_observation' })
+      await adaptiveRequest(orgUuid, token)(portalApi.apiRecordAssessmentIntegrityConcern.adaptive(submission, query), 'POST', { source: 'staff_observation' })
       setCanRecord(false)
       setRecorded(true)
     } catch (failure) {
@@ -83,7 +84,7 @@ export default function AssessmentIntegrityReview({ orgUuid, token, courseUuid, 
     setError(false)
     try {
       const result = await adaptiveRequest(orgUuid, token)<Pick<Review, 'reference' | 'status'>>(
-        `${base}/${encodeURIComponent(review.reference)}/dismissal${query}`, 'PUT', { reason },
+        portalApi.apiDismissAssessmentIntegrityConcern.adaptive({ ...submission, reference: review.reference }, query), 'PUT', { reason },
       )
       setReview({ ...review, ...result })
     } catch {

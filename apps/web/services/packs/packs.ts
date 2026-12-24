@@ -1,45 +1,28 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 
-export interface OrgPackRead {
-  id: number
-  org_id: number
-  pack_type: string
-  pack_id: string
-  quantity: number
-  status: string
-  activated_at: string
-  cancelled_at: string | null
-  platform_subscription_id: string
-}
+export type OrgPackRead = Omit<Api.OrgPackRead, 'cancel_at_period_end'>
 
-export interface PackCatalogItem {
-  pack_id: string
-  type: string
-  quantity: number
-  label: string
-}
+export type PackCatalogItem = Api.PackCatalogItem
 
-export interface OrgPacksResponse {
-  active_packs: OrgPackRead[]
-  available_packs: PackCatalogItem[]
-}
+export type OrgPacksResponse = Omit<Api.OrgPacksResponse, 'active_packs'> & { active_packs: OrgPackRead[] }
 
-export interface PackSummaryResponse {
-  ai_credits: number
-  active_pack_count: number
-}
+export type PackSummaryResponse = Api.PackSummaryResponse
 
 export async function getOrgPacks(
   orgId: number | string,
   accessToken: string
 ): Promise<OrgPacksResponse> {
-  const response = await fetch(`${getAPIUrl()}orgs/${orgId}/packs`, {
+  const response = await portalApi.apiGetOrgPacks(
+    { org_id: orgId },
+    {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${accessToken}`,
     },
-  })
+  },
+  )
 
   if (!response.ok) {
     throw new Error('Failed to fetch organization packs')
@@ -52,13 +35,16 @@ export async function getPacksSummary(
   orgId: number | string,
   accessToken: string
 ): Promise<PackSummaryResponse> {
-  const response = await fetch(`${getAPIUrl()}orgs/${orgId}/packs/summary`, {
+  const response = await portalApi.apiGetOrgPackSummary(
+    { org_id: orgId },
+    {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${accessToken}`,
     },
-  })
+  },
+  )
 
   if (!response.ok) {
     throw new Error('Failed to fetch pack summary')

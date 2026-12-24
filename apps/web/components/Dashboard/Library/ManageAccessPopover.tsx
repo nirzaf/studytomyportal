@@ -1,8 +1,9 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import ConfirmationModal from '@components/Objects/StyledElements/ConfirmationModal/ConfirmationModal'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
-import { getAPIUrl, getUriWithOrg } from '@services/config/config'
+import { getUriWithOrg } from '@services/config/config'
 import {
   getUserGroups,
   linkResourcesToUserGroup,
@@ -188,7 +189,7 @@ function ManageAccessPopover({ resource_uuid, resourceType }: Props) {
   const org = useOrg() as any
 
   // Linked usergroups for this resource
-  const linkedKey = org?.id && resource_uuid ? `${getAPIUrl()}usergroups/resource/${resource_uuid}?org_id=${org.id}` : null
+  const linkedKey = org?.id && resource_uuid ? portalApi.apiGetUsergroupsbyResource.url({ resource_uuid }, `?org_id=${org.id}`) : null
   const { data: usergroups, mutate: mutateGroups } = useSWR(linkedKey, (url: string) =>
     apiFetch(url, access_token)
   )

@@ -1,5 +1,6 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import useSWR from 'swr'
@@ -9,41 +10,22 @@ import SyllabusFigurePreview from '@components/Studytomy/SyllabusFigurePreview'
 import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope'
 import { AdaptiveRequestError, adaptiveRequest, type AdaptiveRequest } from '@services/studytomy/adaptive'
 
-type Action = 'explain' | 'hint' | 'check_understanding' | 'deepen_topic'
-type Options = {
-  mode: 'legacy' | 'guided' | 'unavailable'
-  actions: Action[]
-  reason: 'assessment_in_progress' | 'guidance_unavailable' | null
-  practice_attempt_uuid: string | null
-  remaining_turns?: number | null
-  assistance_status?: 'available' | 'reviewed_only' | 'unavailable' | 'exhausted' | null
-  resume_session_uuid?: string
-}
-type Session = { uuid: string; activity_uuid: string; version: number; closed_at: string | null }
-type Operation = { operation_uuid: string; expected_version: number; action: Action }
+type Action = Api.TutorTurnCreate['action']
+type Options = Api.TutorOptions & Required<Pick<Api.TutorOptions, 'actions' | 'reason' | 'practice_attempt_uuid'>>
+type Session = Pick<Api.TutorSessionRead, 'uuid' | 'activity_uuid' | 'version' | 'closed_at'>
+type Operation = Pick<Api.TutorTurnCreate, 'operation_uuid' | 'expected_version' | 'action'>
 type Stored = { session: Session; operation?: Operation }
 const feedbackIssues = ['inaccurate', 'unclear', 'unsafe'] as const
 type FeedbackIssue = typeof feedbackIssues[number]
-type FeedbackReceipt = { turn_uuid: string; issue_code: FeedbackIssue; received_at: string }
-type ReleaseScope = { course_uuid: string; course_release_uuid: string }
+type FeedbackReceipt = Api.TutorFeedbackReceipt
+type ReleaseScope = Pick<Api.TopicScope, 'course_uuid' | 'course_release_uuid'>
 type SyllabusEvidence = { endpoint: string; token: string }
 
-type Turn = {
-  operation_uuid: string
-  state: 'running' | 'completed' | 'failed' | 'reconciliation_required' | 'cancelled'
-  session_version: number
-  result: {
-    message: string
-    check_prompt: string | null
-    fallback_used: boolean
-    context_limited: boolean
-    hint_level: number | null
-    source_quote?: string
-    syllabus_citation?: { title: string; page_start: number; page_end: number; mapping_uuid?: string; original_page?: number }
-  } | null
+type Turn = Omit<Api.TutorTurnRead, 'result'> & {
+  result: (Api.TeachingResult & Required<Pick<Api.TeachingResult, 'check_prompt' | 'context_limited' | 'hint_level'>>) | null
 }
 
-type Resume = { session: Session; latest_turn: Turn | null }
+type Resume = Omit<Api.TutorSessionResume, 'latest_turn' | 'session'> & { session: Session; latest_turn: Turn | null }
 
 export function useLessonTutor(
   orgUuid: string | undefined,

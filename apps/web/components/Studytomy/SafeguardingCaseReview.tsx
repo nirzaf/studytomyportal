@@ -1,20 +1,14 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '@components/ui/button'
 import { Input } from '@components/ui/input'
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 import SafeguardingCaseEvidence from './SafeguardingCaseEvidence'
 
-type Summary = {
-  case_uuid: string
-  status: string
-  version: number
-  assigned_to_me: boolean
-  can_assign: boolean
-  allowed_transitions: string[]
-}
+type Summary = Api.SafeguardingCaseSummary
 const referencePattern = '[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}'
 
 export default function SafeguardingCaseReview({ orgUuid, token }: { orgUuid: string; token: string }) {
@@ -48,15 +42,20 @@ export default function SafeguardingCaseReview({ orgUuid, token }: { orgUuid: st
     }
   }, [orgUuid, token])
 
-  async function request<T>(caseUuid: string, suffix: string, payload: object | null, show: (_result: T) => void) {
+  async function request<T>(caseUuid: string, suffix: '' | '/narrative' | '/assignment' | '/transition', payload: object | null, show: (_result: T) => void) {
     if (active.current) return
     const pending = new AbortController()
     active.current = pending
     setBusy(true)
     setMessage(undefined)
     try {
-      const path = `studytomy/orgs/${encodeURIComponent(orgUuid)}/safeguarding/cases/${encodeURIComponent(caseUuid)}`
-      const response = await secureFetch(getAPIUrl() + path + suffix, {
+      const operation = {
+        '': portalApi.caseSummary,
+        '/narrative': portalApi.caseNarrative,
+        '/assignment': portalApi.assignCase,
+        '/transition': portalApi.transitionCase,
+      }[suffix]
+      const response = await secureFetch(operation.url({ org_uuid: orgUuid, case_uuid: caseUuid }), {
         ...RequestBodyWithAuthHeader(payload ? 'POST' : 'GET', payload, null, token),
         redirect: 'error', signal: pending.signal,
       })

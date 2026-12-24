@@ -1,5 +1,6 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React, { useState, useRef } from 'react'
 import {
   ChatCircleDots,
@@ -22,7 +23,6 @@ import {
 import { cn } from '@/lib/utils'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import { useTranslation } from 'react-i18next'
-import { getAPIUrl } from '@services/config/config'
 
 interface FeedbackModalProps {
   open: boolean
@@ -102,11 +102,14 @@ export function FeedbackModal({
         formData.append('attachments', img.file, img.file.name)
       }
 
-      const response = await fetch(`${getAPIUrl()}monitoring/feedback`, {
+      const response = await portalApi.submitFeedback(
+        {},
+        {
         method: 'POST',
         credentials: 'include',
         body: formData,
-      })
+      },
+      )
 
       if (!response.ok) {
         throw new Error(`Feedback submission failed: ${response.status}`)
