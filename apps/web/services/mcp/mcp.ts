@@ -1,4 +1,4 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import {
   RequestBodyWithAuthHeader,
   getResponseMetadata,
@@ -70,9 +70,10 @@ export async function getConsentRequest(
   accessToken: string
 ): Promise<MCPConsentRequest> {
   const res = await getResponseMetadata(
-    await fetch(
-      `${getAPIUrl()}mcp/oauth/authorize?request=${encodeURIComponent(request)}`,
-      RequestBodyWithAuthHeader('GET', null, null, accessToken)
+    await portalApi.getAuthorizationRequest(
+      {},
+      RequestBodyWithAuthHeader('GET', null, null, accessToken),
+      `?request=${encodeURIComponent(request)}`,
     )
   )
   if (!res.success) throw new Error(detailOf(res, 'This request could not be loaded'))
@@ -84,9 +85,9 @@ export async function submitConsent(
   accessToken: string
 ): Promise<string> {
   const res = await getResponseMetadata(
-    await fetch(
-      `${getAPIUrl()}mcp/oauth/authorize`,
-      RequestBodyWithAuthHeader('POST', body, null, accessToken)
+    await portalApi.postAuthorizationDecision(
+      {},
+      RequestBodyWithAuthHeader('POST', body, null, accessToken),
     )
   )
   if (!res.success) throw new Error(detailOf(res, 'Your answer could not be saved'))
@@ -95,9 +96,9 @@ export async function submitConsent(
 
 export async function getMCPSettings(orgId: number, accessToken: string): Promise<MCPSettings> {
   const res = await getResponseMetadata(
-    await fetch(
-      `${getAPIUrl()}mcp/orgs/${orgId}/settings`,
-      RequestBodyWithAuthHeader('GET', null, null, accessToken)
+    await portalApi.getSettings(
+      { org_id: orgId },
+      RequestBodyWithAuthHeader('GET', null, null, accessToken),
     )
   )
   if (!res.success) throw new Error(detailOf(res, 'Could not load AI app settings'))
@@ -110,9 +111,9 @@ export async function updateMCPSettings(
   accessToken: string
 ): Promise<MCPSettings> {
   const res = await getResponseMetadata(
-    await fetch(
-      `${getAPIUrl()}mcp/orgs/${orgId}/settings`,
-      RequestBodyWithAuthHeader('PUT', { enabled }, null, accessToken)
+    await portalApi.putSettings(
+      { org_id: orgId },
+      RequestBodyWithAuthHeader('PUT', { enabled }, null, accessToken),
     )
   )
   if (!res.success) throw new Error(detailOf(res, 'Could not update AI app settings'))
@@ -125,9 +126,10 @@ export async function listMCPConnections(
   accessToken: string
 ): Promise<MCPConnection[]> {
   const res = await getResponseMetadata(
-    await fetch(
-      `${getAPIUrl()}mcp/orgs/${orgId}/connections?scope=${scope}`,
-      RequestBodyWithAuthHeader('GET', null, null, accessToken)
+    await portalApi.listConnections(
+      { org_id: orgId },
+      RequestBodyWithAuthHeader('GET', null, null, accessToken),
+      `?scope=${scope}`,
     )
   )
   if (!res.success) throw new Error(detailOf(res, 'Could not load connected apps'))
@@ -140,9 +142,9 @@ export async function disconnectMCPConnection(
   accessToken: string
 ): Promise<void> {
   const res = await getResponseMetadata(
-    await fetch(
-      `${getAPIUrl()}mcp/orgs/${orgId}/connections/${encodeURIComponent(grantUuid)}`,
-      RequestBodyWithAuthHeader('DELETE', null, null, accessToken)
+    await portalApi.deleteConnection(
+      { org_id: orgId, grant_uuid: grantUuid },
+      RequestBodyWithAuthHeader('DELETE', null, null, accessToken),
     )
   )
   if (!res.success) throw new Error(detailOf(res, 'Could not disconnect the app'))
@@ -161,9 +163,9 @@ export interface MCPApproval {
 
 export async function getApproval(id: string, accessToken: string): Promise<MCPApproval> {
   const res = await getResponseMetadata(
-    await fetch(
-      `${getAPIUrl()}mcp/approvals/${encodeURIComponent(id)}`,
-      RequestBodyWithAuthHeader('GET', null, null, accessToken)
+    await portalApi.getApproval(
+      { approval_id: id },
+      RequestBodyWithAuthHeader('GET', null, null, accessToken),
     )
   )
   if (!res.success) throw new Error(detailOf(res, 'This request could not be loaded'))
@@ -176,9 +178,9 @@ export async function decideApproval(
   accessToken: string
 ): Promise<MCPApproval['status']> {
   const res = await getResponseMetadata(
-    await fetch(
-      `${getAPIUrl()}mcp/approvals/${encodeURIComponent(id)}`,
-      RequestBodyWithAuthHeader('POST', { approve }, null, accessToken)
+    await portalApi.decideApproval(
+      { approval_id: id },
+      RequestBodyWithAuthHeader('POST', { approve }, null, accessToken),
     )
   )
   if (!res.success) throw new Error(detailOf(res, 'Your answer could not be saved'))

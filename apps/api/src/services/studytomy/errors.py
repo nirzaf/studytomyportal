@@ -6,21 +6,29 @@ applied globally. A Studytomy failure always carries a stable machine-readable
 safe ``next_action`` where the source rules require one.
 """
 
-from typing import Any, Optional
+from typing import NotRequired, TypedDict
 
 from fastapi import HTTPException
+
+
+class StudytomyErrorDetail(TypedDict):
+    code: str
+    message: str
+    correlation_id: NotRequired[str]
+    field_errors: NotRequired[dict[str, str]]
+    next_action: NotRequired[str]
 
 
 def studytomy_error_body(
     code: str,
     message: str,
     *,
-    correlation_id: Optional[str] = None,
-    field_errors: Optional[dict[str, str]] = None,
-    next_action: Optional[str] = None,
-) -> dict[str, Any]:
+    correlation_id: str | None = None,
+    field_errors: dict[str, str] | None = None,
+    next_action: str | None = None,
+) -> StudytomyErrorDetail:
     """Build the response detail. Only a real correlation id is emitted."""
-    body: dict[str, Any] = {"code": code, "message": message}
+    body: StudytomyErrorDetail = {"code": code, "message": message}
     if correlation_id:
         body["correlation_id"] = correlation_id
     if field_errors:
@@ -35,9 +43,9 @@ def studytomy_http_error(
     code: str,
     message: str,
     *,
-    correlation_id: Optional[str] = None,
-    field_errors: Optional[dict[str, str]] = None,
-    next_action: Optional[str] = None,
+    correlation_id: str | None = None,
+    field_errors: dict[str, str] | None = None,
+    next_action: str | None = None,
 ) -> HTTPException:
     return HTTPException(
         status_code=status_code,

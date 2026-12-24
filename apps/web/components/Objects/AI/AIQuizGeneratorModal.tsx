@@ -1,3 +1,4 @@
+import type * as Api from '@services/api-sdk/types.gen'
 import React, { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowElbowDownLeft, Check, CircleNotch, ClockCounterClockwise, MagicWand, Sparkle, Trash } from '@phosphor-icons/react'
@@ -52,13 +53,7 @@ interface AIQuizGeneratorModalProps {
   activityUuid?: string
 }
 
-interface QuizHistoryItem {
-  ai_generation_uuid: string
-  session_uuid?: string
-  prompt: string
-  quiz: BlockQuiz
-  creation_date?: string
-}
+type QuizHistoryItem = Omit<Api.AiQuizHistoryItem, 'quiz'> & { quiz: BlockQuiz }
 
 const AIQuizGeneratorModal: React.FC<AIQuizGeneratorModalProps> = ({
   isOpen,
@@ -369,7 +364,7 @@ const AIQuizGeneratorModal: React.FC<AIQuizGeneratorModalProps> = ({
                       setQuiz(h.quiz)
                       setError(null)
                       setRequestedCount(null)
-                      setSessionUuid(h.session_uuid)
+                      setSessionUuid(h.session_uuid ?? undefined)
                       setTab('generate')
                     }}
                     className="px-3 py-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-sm text-neutral-700"

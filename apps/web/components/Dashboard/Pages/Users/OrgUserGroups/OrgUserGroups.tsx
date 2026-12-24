@@ -1,4 +1,5 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import AddUserGroup from '@components/Objects/Modals/Dash/OrgUserGroups/AddUserGroup'
@@ -7,7 +8,6 @@ import ManageUsers from '@components/Objects/Modals/Dash/OrgUserGroups/ManageUse
 import ConfirmationModal from '@components/Objects/StyledElements/ConfirmationModal/ConfirmationModal'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'
-import { getAPIUrl } from '@services/config/config'
 import { searchMatchesAny } from '@/lib/search/normalize'
 import { deleteUserGroup } from '@services/usergroups/usergroups'
 import { apiFetch, asArray } from '@services/utils/ts/requests'
@@ -33,7 +33,7 @@ function OrgUserGroups() {
 
     const { data: usergroups, isLoading: isUsergroupsLoading } = useQuery({
         queryKey: queryKeys.usergroups.list(org?.id),
-        queryFn: () => apiFetch(`${getAPIUrl()}usergroups/org/${org.id}?org_id=${org.id}`, access_token),
+        queryFn: () => apiFetch(portalApi.apiGetUsergroups.url({ org_id: org.id }, `?org_id=${org.id}`), access_token),
         select: (res: any) => asArray<any>(res),
         enabled: !!org?.id && !!access_token,
         staleTime: 60_000,
@@ -270,7 +270,7 @@ function MemberCountBadge({ usergroup_id, org_id, access_token }: { usergroup_id
     const { t } = useTranslation()
     const { data: users } = useQuery({
         queryKey: ['usergroup', usergroup_id, 'users', org_id],
-        queryFn: () => apiFetch(`${getAPIUrl()}usergroups/${usergroup_id}/users?org_id=${org_id}`, access_token),
+        queryFn: () => apiFetch(portalApi.apiGetUsersLinkedToUsergroup.url({ usergroup_id }, `?org_id=${org_id}`), access_token),
         enabled: !!access_token,
         staleTime: 60_000,
     })

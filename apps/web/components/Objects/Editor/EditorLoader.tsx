@@ -1,9 +1,9 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
-import { getAPIUrl } from '@services/config/config'
 import { apiFetch } from '@services/utils/ts/requests'
 import { useAuth } from '@components/Contexts/AuthContext'
 import EditorSkeleton from './EditorSkeleton'
@@ -35,7 +35,7 @@ export default function EditorLoader({ courseid: _courseid, activityuuid }: Edit
 
   const { data: bootstrap, error: bootstrapError } = useQuery({
     queryKey: queryKeys.activity.editorBootstrap(activityuuid),
-    queryFn: () => apiFetch(`${getAPIUrl()}activities/activity_${activityuuid}/editor-bootstrap`, access_token ?? undefined),
+    queryFn: () => apiFetch(portalApi.apiGetEditorBootstrap.url({ activity_uuid: `activity_${activityuuid}` }), access_token ?? undefined),
     enabled: !!access_token && !!activityuuid,
     staleTime: 60_000,
   })

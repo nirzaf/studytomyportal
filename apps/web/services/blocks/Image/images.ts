@@ -1,4 +1,4 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import {
   RequestBodyWithAuthHeader,
   uploadFormWithProgress,
@@ -16,7 +16,7 @@ export async function uploadNewImageFile(
   formData.append('activity_uuid', activity_uuid)
 
   return uploadFormWithProgress(
-    `${getAPIUrl()}blocks/image`,
+    portalApi.apiCreateImageFileBlock.url({}),
     formData,
     access_token,
     onProgress
@@ -25,9 +25,10 @@ export async function uploadNewImageFile(
 
 export async function getImageFile(file_id: string, access_token: string) {
   // todo : add course id to url
-  const result = await fetch(
-    `${getAPIUrl()}blocks/image?file_id=${file_id}`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result = await portalApi.apiGetImageFileBlock(
+    {},
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
+    `?file_id=${file_id}`,
   )
 
   const data = await result.json()

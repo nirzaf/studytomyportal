@@ -31,7 +31,7 @@ from zipfile import BadZipFile, ZipFile
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from scripts.studytomy_rag_benchmark_parsers import (
-    PARSER_SCHEMA_REVISION, PageParseResult, ParseRun, validate_page_results,
+    PARSER_PINS, PARSER_SCHEMA_REVISION, PageParseResult, ParseRun, validate_page_results,
 )
 from scripts.studytomy_rag_benchmark_retrieval import (
     BASELINE_OVERLAP, MAX_TOKEN_WINDOW, ChunkRecord, apply_gates, rank_fixture, score_rankings,
@@ -301,12 +301,10 @@ def _validate_worker_audit(audit_path: Path, worker_info: dict, *, model_root: P
         _audit_file(audit_path.parent, package.wheel_file, package.wheel_sha256)
         _audit_file(audit_path.parent, package.license_evidence_file, package.license_evidence_sha256)
     _audit_file(audit_path.parent, audit.sbom_file, audit.sbom_sha256)
-    required_versions = {"text_only": ("pypdf", "6.21.4"), "markitdown": ("markitdown", "0.1.10"),
-                         "liteparse": ("liteparse", "2.22.0"), "docling": ("docling", "2.156.0")}
     for parser_name in parser_names:
-        if parser_name not in required_versions:
+        if parser_name not in PARSER_PINS:
             continue
-        name, version = required_versions[parser_name]
+        name, version = PARSER_PINS[parser_name]
         if name not in audited or audited[name].version != version:
             raise BenchmarkFailure("BENCHMARK_ENV_UNAVAILABLE", "blocked", "A parser candidate is missing its pinned, licensed worker artifact.")
     if "docling" in parser_names:
@@ -1006,8 +1004,7 @@ def _real_parse(lock: RunLock, manifest: BenchmarkManifest, source_root: Path, p
             if parser_name == "native_selective_ocr_baseline":
                 version = current_package.manifest.extraction_provenance.get("parser", "sealed-package-v1")
             else:
-                version = {"text_only": "6.21.4", "markitdown": "0.1.10",
-                           "liteparse": "2.22.0", "docling": "2.156.0"}[parser_name]
+                version = PARSER_PINS[parser_name][1]
             parser_signature = digest_json({"adapter_schema_revision": PARSER_SCHEMA_REVISION, "config": config,
                                             "name": parser_name, "version": version})
             key = cache_key(org_scope=org_scope, source_sha256=source.source_sha256, parser=parser_name,

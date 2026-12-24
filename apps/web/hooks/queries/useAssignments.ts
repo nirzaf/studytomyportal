@@ -1,5 +1,6 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { useQuery } from '@tanstack/react-query'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { queryKeys } from '@lib/query/keys'
@@ -30,7 +31,7 @@ export function useAssignmentSubmission(assignmentUuid: string) {
     queryKey: queryKeys.assignments.submission(assignmentUuid),
     queryFn: () =>
       apiFetch(
-        `${getAPIUrl()}assignments/${assignmentUuid}/submissions/me`,
+        portalApi.apiReadUserAssignmentSubmissionMe.url({ assignment_uuid: assignmentUuid }),
         accessToken
       ),
     enabled: !!assignmentUuid && !!accessToken,
@@ -46,7 +47,7 @@ export function useAssignmentTaskSubmission(assignmentUuid: string) {
     queryKey: queryKeys.assignments.taskSubmission(assignmentUuid),
     queryFn: () =>
       apiFetch(
-        `${getAPIUrl()}assignments/${assignmentUuid}/tasks/submissions/me`,
+        portalApi.apiReadUserAssignmentTaskSubmissionsMeBatch.url({ assignment_uuid: assignmentUuid }),
         accessToken
       ),
     enabled: !!assignmentUuid && !!accessToken,
@@ -62,7 +63,7 @@ export function useAllSubmissions(assignmentUuid: string) {
     queryKey: queryKeys.assignments.allSubmissions(assignmentUuid),
     queryFn: () =>
       apiFetch(
-        `${getAPIUrl()}assignments/assignment_${assignmentUuid}/submissions`,
+        portalApi.apiReadAssignmentSubmissions.url({ assignment_uuid: `assignment_${assignmentUuid}` }),
         accessToken
       ),
     enabled: !!assignmentUuid && !!accessToken,
@@ -78,7 +79,7 @@ export function useAssignmentAnalytics(assignmentUuid: string) {
     queryKey: queryKeys.assignments.analytics(assignmentUuid),
     queryFn: () =>
       apiFetch(
-        `${getAPIUrl()}assignments/assignment_${assignmentUuid}/submissions`,
+        portalApi.apiReadAssignmentSubmissions.url({ assignment_uuid: `assignment_${assignmentUuid}` }),
         accessToken
       ),
     enabled: !!assignmentUuid && !!accessToken,

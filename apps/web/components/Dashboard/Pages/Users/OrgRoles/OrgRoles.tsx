@@ -1,4 +1,5 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { roleLabel } from '@/lib/role-label'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
@@ -8,7 +9,6 @@ import ConfirmationModal from '@components/Objects/StyledElements/ConfirmationMo
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import PlanBadge from '@components/Dashboard/Shared/PlanRestricted/PlanBadge'
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'
-import { getAPIUrl } from '@services/config/config'
 import { deleteRole } from '@services/roles/roles'
 import { apiFetch } from '@services/utils/ts/requests'
 import { PlanLevel } from '@services/plans/plans'
@@ -36,7 +36,7 @@ function OrgRoles() {
 
     const { data: roles, isLoading: isRolesLoading } = useQuery({
         queryKey: queryKeys.org.roles(org?.id),
-        queryFn: () => apiFetch(`${getAPIUrl()}roles/org/${org.id}`, access_token),
+        queryFn: () => apiFetch(portalApi.apiGetRolesByOrganization.url({ org_id: org.id }), access_token),
         enabled: !!org?.id && !!access_token,
         staleTime: 60_000,
     })

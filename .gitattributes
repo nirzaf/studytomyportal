@@ -1,1 +1,4 @@
 scripts/lockfiles.sh text eol=lf
+packages/api-sdk/generated/** text eol=lf linguist-generated=true
+packages/api-sdk/openapi.json text eol=lf linguist-generated=true
+apps/web/services/api-sdk/*.gen.ts text eol=lf linguist-generated=true

@@ -1,15 +1,16 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { Button } from '@components/ui/button'
 import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope'
 import { formatCurrency, formatDateTime } from '@/lib/format'
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
-type Offer = { offer_uuid: string; offer_version_uuid: string; title: string; version: number }
+type Offer = Api.PilotCashOffer
 type Cash = {
   currency: string
   collected_minor: number
@@ -22,24 +23,7 @@ type Cash = {
   chargeback_count: number
   chargeback_reversal_count: number
 }
-type Report = {
-  org_uuid: string
-  offer_uuid: string
-  offer_version_uuid: string
-  period_start: string
-  period_end: string
-  observed_at: string
-  query_version: string
-  population: string
-  exclusions: string
-  confirmed_cash: Cash[]
-  settled_refunds_by_reason?: {
-    currency: string
-    reason_code: string
-    settlement_count: number
-    refunded_minor: number
-  }[]
-}
+type Report = Omit<Required<Api.PilotCashReport>, 'policy_version_ids' | 'confirmed_cash'> & { confirmed_cash: Cash[] }
 
 export default function PilotEvidenceDashboard({ orgUuid }: { orgUuid: string }) {
   const session = useLHSession()
@@ -57,7 +41,6 @@ function CashReport({ orgUuid, token }: { orgUuid: string; token: string }) {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const pending = useRef<AbortController | null>(null)
-  const base = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/pilot`
 
   useEffect(() => {
     let loading: AbortController | undefined
@@ -76,7 +59,7 @@ function CashReport({ orgUuid, token }: { orgUuid: string; token: string }) {
       const controller = new AbortController()
       loading = controller
       try {
-        const response = await secureFetch(`${base}/cash-report-offers`, {
+        const response = await secureFetch(portalApi.getPilotCashOffers.url({ org_uuid: orgUuid }), {
           ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', signal: controller.signal,
         })
         if (!response.ok) return
@@ -97,7 +80,7 @@ function CashReport({ orgUuid, token }: { orgUuid: string; token: string }) {
       window.removeEventListener('pagehide', clear)
       window.removeEventListener('pageshow', refresh)
     }
-  }, [base, token])
+  }, [orgUuid, token])
 
   async function loadReport(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -116,8 +99,10 @@ function CashReport({ orgUuid, token }: { orgUuid: string; token: string }) {
     pending.current = controller
     setBusy(true)
     try {
-      const path = `offers/${encodeURIComponent(offer.offer_uuid)}/versions/${encodeURIComponent(offer.offer_version_uuid)}/confirmed-cash`
-      const response = await secureFetch(`${base}/${path}?${new URLSearchParams({ start, end })}`, {
+      const path = portalApi.getPilotCashReport.url({
+        org_uuid: orgUuid, offer_uuid: offer.offer_uuid, offer_version_uuid: offer.offer_version_uuid,
+      }, `?${new URLSearchParams({ start, end })}`)
+      const response = await secureFetch(path, {
         ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', signal: controller.signal,
       })
       if (!response.ok) throw new Error('Report unavailable')

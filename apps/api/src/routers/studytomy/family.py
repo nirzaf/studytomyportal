@@ -1,11 +1,9 @@
 """Authenticated endpoints for individual learner identity and eligibility."""
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response, status
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, Header, Query, Response, status
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.core.events.database import get_db_session
-from src.db.organizations import Organization
 from src.db.studytomy.family import (
     StudyEligibilityDecisionCreate,
     StudyEligibilityDecisionRead,
@@ -29,6 +27,7 @@ from src.db.studytomy.family import (
     StudySharingOptions,
 )
 from src.db.users import PublicUser
+from src.routers.studytomy.dependencies import resolve_organization as _organization
 from src.routers.studytomy.private_route import PRIVATE_HEADERS, PrivateStudytomyRoute
 from src.security.api_token_utils import get_authenticated_non_api_token_user
 from src.services.studytomy.authority import (
@@ -61,16 +60,6 @@ def _mark_private(response: Response) -> None:
 
 
 router = APIRouter(route_class=PrivateStudytomyRoute, dependencies=[Depends(_mark_private)])
-
-
-async def _organization(org_uuid: str, db_session: AsyncSession) -> Organization:
-    result = await db_session.execute(
-        select(Organization).where(Organization.org_uuid == org_uuid)
-    )
-    organization = result.scalars().first()
-    if organization is None:
-        raise HTTPException(status_code=404, detail="Organization not found")
-    return organization
 
 
 @router.post(

@@ -3,6 +3,7 @@ import logging
 import os
 import importlib
 import time
+from collections.abc import AsyncIterator
 from config.config import get_learnhouse_config
 from fastapi import FastAPI
 from sqlmodel import SQLModel, Session
@@ -457,7 +458,8 @@ async def connect_to_db(app: FastAPI):
     logging.info("Studytomy Portal database has been started.")
 
 
-async def get_db_session() -> AsyncSession:  # type: ignore[override]
+async def get_db_session() -> AsyncIterator[AsyncSession]:
+    """Yield a request-scoped session. The service owns commit boundaries."""
     async with _async_session_factory() as session:
         yield session
 

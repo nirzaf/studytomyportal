@@ -1,11 +1,11 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React, { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { getAPIUrl } from '@services/config/config'
 import { apiFetch, RequestBodyWithAuthHeader } from '@services/utils/ts/requests'
 import { Dialog, DialogContent, DialogTitle } from '@components/ui/dialog'
 import type { SignupFieldItem } from '@services/settings/org'
@@ -43,7 +43,7 @@ export default function CompleteSignupFields() {
   const { data } = useQuery({
     queryKey: ['org', orgId, 'signup-fields', 'pending'],
     queryFn: () =>
-      apiFetch(`${getAPIUrl()}orgs/${orgId}/signup-fields/pending`, access_token),
+      apiFetch(portalApi.apiGetPendingSignupFields.url({ org_id: orgId }), access_token),
     enabled: isAuthenticated && !!orgId && !!access_token,
     staleTime: 5 * 60_000,
   })
@@ -77,8 +77,8 @@ export default function CompleteSignupFields() {
 
     setSaving(true)
     try {
-      const res = await fetch(
-        `${getAPIUrl()}orgs/${orgId}/signup-fields/complete`,
+      const res = await portalApi.apiCompleteSignupFields(
+        { org_id: orgId },
         RequestBodyWithAuthHeader('POST', answers, null, access_token),
       )
       if (!res.ok) {

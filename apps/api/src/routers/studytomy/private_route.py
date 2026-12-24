@@ -1,6 +1,6 @@
 """Cache policy for authenticated Studytomy routes."""
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Callable, Coroutine
 
 from fastapi import Request, Response
 from fastapi.routing import APIRoute
@@ -10,7 +10,9 @@ PRIVATE_HEADERS = {"Cache-Control": "private, no-store"}
 
 
 class PrivateStudytomyRoute(APIRoute):
-    def get_route_handler(self) -> Callable[[Request], Awaitable[Response]]:
+    def get_route_handler(
+        self,
+    ) -> Callable[[Request], Coroutine[object, None, Response]]:
         handler = super().get_route_handler()
 
         async def handle(request: Request) -> Response:

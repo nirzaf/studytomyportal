@@ -1,5 +1,5 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { detailMessage } from '@services/utils/ts/requests'
-import { getAPIUrl } from '@services/config/config'
 import type {
   MagicBlockContext,
   MagicBlockSession,
@@ -29,14 +29,17 @@ export async function startMagicBlockSession(
   if (styleReference) data.style_reference = styleReference
 
   try {
-    const response = await fetch(`${getAPIUrl()}ai/magicblocks/start`, {
+    const response = await portalApi.startMagicblockSession(
+      {},
+      {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${accessToken}`,
       },
       body: JSON.stringify(data),
-    })
+    },
+    )
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}))
@@ -74,14 +77,17 @@ export async function iterateMagicBlock(
   if (styleReference) data.style_reference = styleReference
 
   try {
-    const response = await fetch(`${getAPIUrl()}ai/magicblocks/iterate`, {
+    const response = await portalApi.iterateMagicblockSession(
+      {},
+      {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${accessToken}`,
       },
       body: JSON.stringify(data),
-    })
+    },
+    )
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}))
@@ -102,14 +108,14 @@ export async function getMagicBlockSession(
   accessToken: string
 ): Promise<{ success: boolean; data?: MagicBlockSession; error?: string }> {
   try {
-    const response = await fetch(
-      `${getAPIUrl()}ai/magicblocks/session/${sessionUuid}`,
+    const response = await portalApi.getSessionStateApiV1AiMagicblocksSessionSessionUuidGet(
+      { session_uuid: sessionUuid },
       {
         method: 'GET',
         headers: {
           Authorization: `Bearer ${accessToken}`,
         },
-      }
+      },
     )
 
     if (!response.ok) {

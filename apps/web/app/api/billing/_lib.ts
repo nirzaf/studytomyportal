@@ -3,10 +3,10 @@
 // Files prefixed with `_` are private modules: the Next.js App Router never
 // treats them as routes, so this is a safe place for code shared across the
 // sibling route.ts handlers.
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { ACCESS_TOKEN_COOKIE } from "@services/auth/cookies";
-import { getServerAPIUrl } from "@services/config/config";
 import { assertSaaSBilling, BillingUnavailableError } from "@services/billing/guard";
 
 /**
@@ -65,7 +65,7 @@ export async function authenticateUser(
 
   let session: any;
   try {
-    const res = await fetch(`${getServerAPIUrl()}users/session`, {
+    const res = await fetch(portalApi.apiGetCurrentUserSession.serverUrl({}), {
       headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
     });

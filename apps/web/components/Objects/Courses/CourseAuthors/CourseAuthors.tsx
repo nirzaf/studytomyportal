@@ -1,3 +1,4 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React from 'react'
 import UserAvatar from '../../UserAvatar'
 import { getUserAvatarMediaDirectory } from '@services/media/media'
@@ -7,7 +8,6 @@ import { useCourse } from '@components/Contexts/CourseContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@lib/query/keys'
-import { getAPIUrl } from '@services/config/config'
 import { apiFetch } from '@services/utils/ts/requests'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { useOrg } from '@components/Contexts/OrgContext'
@@ -52,7 +52,7 @@ const MultipleAuthors = ({ authors, isMobile }: { authors: Author[], isMobile: b
   const displayedAvatars = authors.slice(0, 3)
   const displayedNames = authors.slice(0, 2)
   const remainingCount = Math.max(0, authors.length - 3)
-  
+
   // Consistent sizes for both avatars and badge
   const avatarSize = isMobile ? 72 : 86
   const borderSize = "border-4"
@@ -60,7 +60,7 @@ const MultipleAuthors = ({ authors, isMobile }: { authors: Author[], isMobile: b
   return (
     <div className="flex flex-col items-center space-y-4 px-2 py-2">
       <div className="text-[12px] text-neutral-400 font-semibold self-start">{t('courses.authors_and_updates')} </div>
-      
+
       {/* Avatars row */}
       <div className="flex justify-center -space-x-6 relative">
         {displayedAvatars.map((author, index) => (
@@ -162,7 +162,7 @@ const UpdatesSection = () => {
   )
   const { data: updates } = useQuery({
     queryKey: queryKeys.courses.updates(courseUuid),
-    queryFn: () => apiFetch(`${getAPIUrl()}courses/${courseUuid}/updates`, access_token),
+    queryFn: () => apiFetch(portalApi.apiGetCourseUpdates.url({ course_uuid: courseUuid }), access_token),
     // Updates of a readable course are public; wait only for the session to settle.
     enabled: !!courseUuid && session?.status !== 'loading',
     staleTime: 60_000,
@@ -213,7 +213,7 @@ const UpdatesSection = () => {
           </button>
         )}
       </div>
-      
+
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -325,7 +325,7 @@ const UpdatesListView = () => {
   const courseUuid = course?.courseStructure?.course_uuid
   const { data: updates } = useQuery({
     queryKey: queryKeys.courses.updates(courseUuid),
-    queryFn: () => apiFetch(`${getAPIUrl()}courses/${courseUuid}/updates`, access_token),
+    queryFn: () => apiFetch(portalApi.apiGetCourseUpdates.url({ course_uuid: courseUuid }), access_token),
     // Updates of a readable course are public; wait only for the session to settle.
     enabled: !!courseUuid && session?.status !== 'loading',
     staleTime: 60_000,
@@ -390,7 +390,7 @@ const DeleteUpdateButton = ({ update }: any) => {
       update.courseupdate_uuid,
       session.data?.tokens?.access_token
     )
-    
+
     if (res.status === 200) {
       toast.dismiss(toast_loading)
       toast.success(t('courses.update_deleted_success'))

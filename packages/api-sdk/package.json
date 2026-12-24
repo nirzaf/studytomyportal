@@ -1,0 +1,25 @@
+{
+  "name": "@studytomy/api-sdk",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "sideEffects": false,
+  "exports": {
+    ".": "./index.ts",
+    "./types": "./generated/types.gen.ts"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "generate:check": "node scripts/generate.mjs --check",
+    "watch": "node scripts/watch.mjs",
+    "compatibility": "node scripts/compatibility.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test tests"
+  },
+  "devDependencies": {
+    "@hey-api/openapi-ts": "0.99.0",
+    "@types/node": "26.6.6",
+    "typescript": "6.0.3"
+  }
+}

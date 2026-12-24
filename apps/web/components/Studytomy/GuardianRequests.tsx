@@ -78,11 +78,11 @@ export default function GuardianRequests({ org, token }: { org: string; token: s
     setSelected(undefined)
     setWithdrawal(undefined)
     return run(async signal => {
-      const saved = await request<StudyRelationshipRead[]>('/my-relationships', signal)
+      const saved = await request.relationships(signal)
       if (signal.aborted) return
       setRequests(saved)
       try {
-        const result = await request<{ scope_codes: string[] }>('/my-relationships/request-options', signal)
+        const result = await request.relationshipOptions(signal)
         if (!signal.aborted) setOptions(result.scope_codes.filter(code => Object.hasOwn(scopeLabels, code)))
       } catch {
         if (!signal.aborted) setOptions([])
@@ -116,8 +116,8 @@ export default function GuardianRequests({ org, token }: { org: string; token: s
   function submit() {
     if (!draft) return
     return run(async signal => {
-      const receipt = await request<StudyRelationshipRead>(
-        `/learners/${encodeURIComponent(draft.learner)}/relationships`, signal,
+      const receipt = await request.createRelationship(
+        draft.learner, signal,
         { requested_scopes: draft.scopes, evidence_reference: draft.evidence }, draft.key,
       )
       if (signal.aborted) return
@@ -138,8 +138,8 @@ export default function GuardianRequests({ org, token }: { org: string; token: s
     setWithdrawal(command)
     const record = command.relationship
     return run(async signal => {
-      const receipt = await request<StudyRelationshipRead>(
-        `/learners/${encodeURIComponent(record.learner_uuid)}/relationships/${encodeURIComponent(record.relationship_uuid)}/withdrawals`,
+      const receipt = await request.withdrawRelationship(
+        record.learner_uuid, record.relationship_uuid,
         signal, { expected_version: record.authority_version, evidence_reference: command.evidence, reason_code: 'REQUEST_WITHDRAWN' },
         command.key,
       )

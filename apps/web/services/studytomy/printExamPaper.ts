@@ -14,7 +14,7 @@ function renderQuestion(question: ExamPaperPreview['sections'][number]['question
   const header = `<p class="prompt">${escape(question.prompt)}</p><p class="marks">${escape(question.marks)} marks</p>`
   if (copy === 'marking') {
     const answers = question.key.map(answer => `<li>${escape(answer)}</li>`).join('')
-    const tolerance = question.tolerance !== undefined && question.tolerance > 0
+    const tolerance = question.tolerance != null && question.tolerance > 0
       ? `<p>Accepted tolerance ±${escape(question.tolerance)}${question.unit ? ` ${escape(question.unit)}` : ''}</p>` : ''
     const description = question.response_type === 'multiple' ? 'All required selections' : 'Accepted answer'
     return `<li>${header}<p>${description}</p><ul>${answers}</ul>${tolerance}</li>`

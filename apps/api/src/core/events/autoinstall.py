@@ -1,7 +1,6 @@
 import logging
 from sqlmodel import select
 
-from cli import _install_async
 from src.core.events.database import _async_session_factory
 from src.db.organizations import Organization
 from src.db.user_activity import UserActivityDay  # noqa: F401 (register table on SQLModel.metadata)
@@ -9,6 +8,14 @@ from src.db.organization_plan_history import OrganizationPlanHistory  # noqa: F4
 from src.services.setup.setup import install_default_elements
 
 logger = logging.getLogger(__name__)
+
+
+async def _install_async(short: bool) -> None:
+    # Loading the CLI registers migration tools and reconfigures stdout.
+    # Only a brand-new organization needs this bootstrap path.
+    from cli import _install_async as install
+
+    await install(short=short)
 
 
 async def auto_install():

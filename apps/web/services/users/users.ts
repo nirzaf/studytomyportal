@@ -1,4 +1,4 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import {
   RequestBodyFormWithAuthHeader,
   RequestBodyWithAuthHeader,
@@ -13,9 +13,9 @@ import {
  * The access_token parameter is required.
  */
 export async function getUser(user_id: string, access_token: string) {
-  const result = await fetch(
-    `${getAPIUrl()}users/id/${user_id}`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result = await portalApi.apiGetUserById(
+    { user_id },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -28,9 +28,9 @@ export async function getUser(user_id: string, access_token: string) {
  * The access_token parameter is required.
  */
 export async function getUserByUsername(username: string, access_token: string) {
-  const result = await fetch(
-    `${getAPIUrl()}users/username/${username}`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result = await portalApi.apiGetUserByUsername(
+    { username },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -43,9 +43,9 @@ export async function getUserByUsername(username: string, access_token: string) 
  * The access_token parameter is required.
  */
 export async function getCoursesByUser(user_id: string, access_token: string) {
-  const result = await fetch(
-    `${getAPIUrl()}users/${user_id}/courses`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result = await portalApi.apiGetUserCourses(
+    { user_id },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
   )
   const res = await getResponseMetadata(result)
   return res
@@ -57,9 +57,9 @@ export async function updateUserAvatar(
 ) {
   const formData = new FormData()
   formData.append('avatar_file', avatar_file)
-  const result: any = await fetch(
-    `${getAPIUrl()}users/update_avatar/${user_uuid}`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+  const result: any = await portalApi.apiUpdateAvatarUser(
+    { user_id: user_uuid },
+    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token),
   )
   const res = await getResponseMetadata(result)
   return res

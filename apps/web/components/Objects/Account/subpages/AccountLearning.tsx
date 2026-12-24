@@ -1,5 +1,7 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import Link from 'next/link'
 import { type ReactNode, useCallback, useEffect, useEffectEvent, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -23,50 +25,14 @@ import {
 } from '@components/Objects/Account/subpages/ManagedLinkedAssignmentPanel'
 import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope'
 import { formatDateTime } from '@/lib/format'
-import { getAPIUrl } from '@services/config/config'
 import { AdaptiveRequestError, adaptiveRequest, type ManagedLessonTarget } from '@services/studytomy/adaptive'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
-type Release = { course_uuid: string; release_uuid: string; name: string }
-type Lesson = {
-  activity_uuid: string
-  name: string
-  position: number
-  format: 'text' | 'pdf' | 'video' | 'virtual_lab' | 'unsupported'
-  media_type: string | null
-  available: boolean
-  caption_codes?: string[]
-  has_poster?: boolean
-  linked_assignment_activity_uuid?: string | null
-  unavailable_reason: string | null
-  completion?: Completion
-}
-type Catalog = { releases: Release[]; next_cursor: string | null }
-type ManagedPath = {
-  path_uuid: string
-  title: string
-  courses: { required: boolean; completed: boolean; locked: boolean; release: Release | null }[]
-  required_done: number
-  required_total: number
-  electives_done: number
-  electives_required: number
-  completed: boolean
-}
-type Index = {
-  learning_goals?: string[]
-  lessons: Lesson[]
-  assessments?: {
-    activity_uuid: string
-    title: string
-    availability?: 'ready' | 'in_progress' | 'closed' | 'unavailable'
-    deadline?: string
-    deadline_kind?: 'scheduled' | 'adjusted' | 'attempt' | 'adjusted_attempt'
-    duration_minutes?: number
-    submission_status?: 'submitted' | 'graded'
-    published_result?: { score_points: number; maximum_points: number; corrected_by_review?: boolean }
-  }[]
-  requires_first_use: boolean
-}
+type Release = Api.ManagedReleaseOverview
+type Lesson = Api.ManagedLessonSummary
+type Catalog = Api.ManagedReleaseCatalog
+type ManagedPath = Api.ManagedPathRead
+type Index = Api.ManagedLessonIndex
 const assessmentDeadlineLabels = {
   scheduled: 'Due',
   adjusted: 'Adjusted deadline',
@@ -80,45 +46,14 @@ const assessmentAvailabilityLabels = {
   unavailable: 'Submission unavailable',
 }
 const ASSESSMENT_DEADLINE_REFRESH_GRACE_MS = 250
-type ReviewedStudyAction = {
-  concept_uuid: string
-  concept_title: string
-  action: string
-  lesson: { activity_uuid: string } | null
-  report_uuid: string
-  report_version: number
-  can_acknowledge: boolean
-  acknowledged: boolean
-}
-type StudySequence = {
-  status: 'awaiting_diagnostic' | 'ready'
+type ReviewedStudyAction = Api.ReviewedStudyStep & Required<Pick<Api.ReviewedStudyStep, 'lesson'>>
+type StudySequence = Omit<Api.ReleaseStudySequence, 'reviewed_steps'> & Required<Pick<Api.ReleaseStudySequence, 'steps'>> & {
   reviewed_steps?: ReviewedStudyAction[]
-  steps: {
-    lesson: Lesson
-    concept_title: string
-    reason: 'prerequisite_gap' | 'practice_needed' | 'more_evidence_needed' | 'not_yet_assessed' | 'review_due'
-  }[]
 }
-type Completion = { activity_uuid: string; activity_completed: boolean; course_completed: boolean }
-type SyllabusCitation = {
-  mapping_uuid: string
-  title: string
-  publisher: string
-  syllabus_edition: string
-  concept_title: string
-  page_start: number
-  page_end: number
-  evidence_kind: 'official' | 'supplementary'
-  evidence_quote: string
-  original_page?: number | null
-  pdf_available?: boolean
-}
+type Completion = Api.ManagedCompletionReceipt
+type SyllabusCitation = Api.LearnerSyllabusCitation
 type TextLesson = Lesson & { paragraphs: string[]; completion?: Completion; syllabus_citations?: SyllabusCitation[] }
-type LinkedAssignmentSummary = {
-  activity_uuid: string
-  assignment_uuid: string
-  title: string
-}
+type LinkedAssignmentSummary = Api.ManagedLinkedAssignmentSummary
 type VirtualLabLesson = Release & {
   activity_uuid: string
   lab_id: string
@@ -130,17 +65,7 @@ type VirtualLabLesson = Release & {
   submission_formats_note?: string | null
   linked_assignment?: LinkedAssignmentSummary | null
 }
-type CertificatePage = {
-  awards: {
-    award_uuid: string
-    award_name: string
-    issuer_name: string
-    course_name: string
-    issued_at: string
-    status: 'issued' | 'corrected' | 'withdrawn'
-  }[]
-  next_cursor: string | null
-}
+type CertificatePage = Api.ManagedCertificatePage
 type AccessWindow = Release & {
   status: 'active' | 'first_use_pending' | 'scheduled' | 'expired' | 'revoked'
   start_basis: 'after_purchase' | 'after_first_access' | 'fixed_period'
@@ -196,8 +121,14 @@ function isApprovedLabEntryUrl(url: string): boolean {
   }
 }
 
-function pathFor(release: Pick<Release, 'course_uuid' | 'release_uuid'>) {
-  return `courses/${encodeURIComponent(release.course_uuid)}/releases/${encodeURIComponent(release.release_uuid)}`
+type ReleaseRef = Pick<Release, 'course_uuid' | 'release_uuid'>
+
+function releaseScope(org_uuid: string, { course_uuid, release_uuid }: ReleaseRef) {
+  return { org_uuid, course_uuid, release_uuid }
+}
+
+function activityScope(orgUuid: string, release: ReleaseRef, activity_uuid: string) {
+  return { ...releaseScope(orgUuid, release), activity_uuid }
 }
 
 export default function AccountLearning({ orgUuid, initialLesson }: { orgUuid: string; initialLesson?: ManagedLessonTarget }) {
@@ -258,7 +189,7 @@ function LearningView({
   })
 
   async function load<T>(
-    path: string, project: (_data: T) => View, method = 'GET', unavailableSection?: 'certificates' | 'paths',
+    url: string, project: (_data: T) => View, method = 'GET', unavailableSection?: 'certificates' | 'paths',
     retainedAccess?: Extract<View, { kind: 'access' }>,
   ) {
     pending.current?.abort()
@@ -267,7 +198,7 @@ function LearningView({
     setView(retainedAccess ? { ...retainedAccess, refresh: 'checking' } : { kind: 'loading' })
     try {
       const response = await secureFetch(
-        `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/learning/${path}`,
+        url,
         { ...RequestBodyWithAuthHeader(method, null, null, token), cache: 'no-store', signal: controller.signal },
       )
       if (!response.ok) {
@@ -288,26 +219,23 @@ function LearningView({
 
   function showCatalog(after?: string, history = false) {
     const query = after ? `?${new URLSearchParams({ after })}` : ''
-    return load<Catalog>(`${history ? 'access-history' : 'releases'}${query}`, page => ({ kind: 'catalog', page, after, history }))
+    const catalog = history ? portalApi.getMyManagedAccessHistory : portalApi.getMyManagedReleases
+    return load<Catalog>(catalog.url({ org_uuid: orgUuid }, query), page => ({ kind: 'catalog', page, after, history }))
   }
 
   function showCertificates(after?: string) {
     const query = after ? `?${new URLSearchParams({ after })}` : ''
     return load<CertificatePage>(
-      `awards${query}`, page => ({ kind: 'certificates', page, after }), 'GET', 'certificates',
+      portalApi.getMyManagedCertificates.url({ org_uuid: orgUuid }, query), page => ({ kind: 'certificates', page, after }), 'GET', 'certificates',
     )
   }
 
   function showPaths() {
-    return load<ManagedPath[]>('paths', paths => ({ kind: 'paths', paths }), 'GET', 'paths')
-  }
-
-  function syllabusPathFor(release: Release, activityUuid: string) {
-    return `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/learning/${pathFor(release)}/lessons/${encodeURIComponent(activityUuid)}/syllabus-citations`
+    return load<ManagedPath[]>(portalApi.getMyManagedPaths.url({ org_uuid: orgUuid }), paths => ({ kind: 'paths', paths }), 'GET', 'paths')
   }
 
   function showLessons(release: Release, fromPath = view.fromPath) {
-    return load<Index>(`${pathFor(release)}/lessons`, index => ({ kind: 'lessons', release, index, fromPath }))
+    return load<Index>(portalApi.getManagedLessonIndex.url(releaseScope(orgUuid, release)), index => ({ kind: 'lessons', release, index, fromPath }))
   }
 
   const refreshAssessmentStatus = useCallback(async (current: LessonIndexView, requestStarted: number) => {
@@ -318,7 +246,7 @@ function LearningView({
     setView({ ...current, assessmentRefresh: 'checking' })
     try {
       const result = await secureFetch(
-        `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/learning/${pathFor(current.release)}/lessons`,
+        portalApi.getManagedLessonIndex.url(releaseScope(orgUuid, current.release)),
         { ...RequestBodyWithAuthHeader('GET', null, null, token), signal: controller.signal },
       )
       if (controller.signal.aborted) return
@@ -341,24 +269,24 @@ function LearningView({
 
   function showAccess(release: Release, retainedAccess?: Extract<View, { kind: 'access' }>) {
     return load<AccessWindow>(
-      `${pathFor(release)}/access-history`, window => ({ kind: 'access', window }),
+      portalApi.getManagedAccessHistory.url(releaseScope(orgUuid, release)), window => ({ kind: 'access', window }),
       'GET', undefined, retainedAccess,
     )
   }
 
   function showLesson(release: Release, lesson: Lesson, firstUse: boolean) {
-    const path = `${pathFor(release)}/lessons/${encodeURIComponent(lesson.activity_uuid)}`
+    const scope = activityScope(orgUuid, release, lesson.activity_uuid)
     return load<TextLesson>(
-      firstUse ? `${path}/open` : path,
+      firstUse ? portalApi.openManagedTextLesson.url(scope) : portalApi.getManagedTextLesson.url(scope),
       data => ({ kind: 'lesson', release, lesson: data, fromPath: view.fromPath }),
       firstUse ? 'POST' : 'GET',
     )
   }
 
   function showVirtualLab(release: Release, lesson: Lesson, firstUse: boolean) {
-    const path = `${pathFor(release)}/labs/${encodeURIComponent(lesson.activity_uuid)}`
+    const scope = activityScope(orgUuid, release, lesson.activity_uuid)
     return load<VirtualLabLesson>(
-      firstUse ? `${path}/open` : path,
+      firstUse ? portalApi.openManagedVirtualLab.url(scope) : portalApi.getManagedVirtualLab.url(scope),
       data => ({ kind: 'virtual_lab', release, lab: data, fromPath: view.fromPath }),
       firstUse ? 'POST' : 'GET',
     )
@@ -371,9 +299,9 @@ function LearningView({
   }
 
   function showAssignment(release: Release, activityUuid: string, returnLab?: VirtualLabLesson) {
-    const path = `${pathFor(release)}/assignments/${encodeURIComponent(activityUuid)}`
+    const scope = activityScope(orgUuid, release, activityUuid)
     return load<LinkedAssignment>(
-      returnLab ? path : `${path}/open`,
+      returnLab ? portalApi.getManagedLinkedAssignment.url(scope) : portalApi.openManagedScheduledAssignment.url(scope),
       data => ({
         kind: 'assignment', panelId: Symbol(), release, assignment: data, returnLab, fromPath: view.fromPath,
       }),
@@ -391,9 +319,8 @@ function LearningView({
     const controller = new AbortController()
     pending.current = controller
     try {
-      const base = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/learning/${pathFor(release)}`
       const indexResponse = await secureFetch(
-        `${base}/lessons`,
+        portalApi.getManagedLessonIndex.url(releaseScope(orgUuid, release)),
         { ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', signal: controller.signal },
       )
       if (!indexResponse.ok) return false
@@ -406,7 +333,7 @@ function LearningView({
       }
       if (target.format !== 'text') return false
       const response = await secureFetch(
-        `${base}/lessons/${encodeURIComponent(recommendation.activity_uuid)}`,
+        portalApi.getManagedTextLesson.url(activityScope(orgUuid, release, recommendation.activity_uuid)),
         { ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', signal: controller.signal },
       )
       if (!response.ok) return false
@@ -429,9 +356,8 @@ function LearningView({
     pending.current = controller
     setView({ ...lessonView, completionRequest: 'saving' })
     try {
-      const path = `${pathFor(release)}/lessons/${encodeURIComponent(lesson.activity_uuid)}/completion`
       const response = await secureFetch(
-        `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/learning/${path}`,
+        portalApi.completeManagedLesson.url(activityScope(orgUuid, release, lesson.activity_uuid)),
         { ...RequestBodyWithAuthHeader('POST', null, null, token), cache: 'no-store', signal: controller.signal },
       )
       if (!response.ok) throw new Error('Completion could not be recorded')
@@ -456,7 +382,7 @@ function LearningView({
     setView({ kind: 'loading' })
     try {
       if (firstUse) {
-        const path = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/learning/courses/${encodeURIComponent(release.course_uuid)}/releases/${encodeURIComponent(release.release_uuid)}/activities/${encodeURIComponent(lesson.activity_uuid)}/media/open`
+        const path = portalApi.openManagedActivityMedia.url(activityScope(orgUuid, release, lesson.activity_uuid))
         const request = RequestBodyWithAuthHeader('POST', null, null, token)
         const headers = new Headers(request.headers)
         headers.set('Range', 'bytes=0-0')
@@ -480,13 +406,14 @@ function LearningView({
       const request = new AbortController()
       pending.current = request
       try {
-        const path = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/learning/${pathFor(target)}`
+        const scope = releaseScope(orgUuid, target)
         const options = {
           ...RequestBodyWithAuthHeader('GET', null, null, token),
           cache: 'no-store' as const, signal: request.signal,
         }
         const [releaseResponse, indexResponse] = await Promise.all([
-          secureFetch(path, options), secureFetch(`${path}/lessons`, options),
+          secureFetch(portalApi.getManagedReleaseOverview.url(scope), options),
+          secureFetch(portalApi.getManagedLessonIndex.url(scope), options),
         ])
         if (!releaseResponse.ok || !indexResponse.ok) throw new Error('Lesson unavailable')
         const release = await releaseResponse.json() as Release
@@ -519,7 +446,8 @@ function LearningView({
       if (document.visibilityState === 'hidden') return
       if (returnTarget?.kind === 'exam') {
         const { release, activityUuid, fromPath } = returnTarget
-        void load<LinkedAssignment>(`${pathFor(release)}/assignments/${encodeURIComponent(activityUuid)}`, assignment => {
+        const url = portalApi.getManagedLinkedAssignment.url(activityScope(orgUuid, release, activityUuid))
+        void load<LinkedAssignment>(url, assignment => {
           if (assignment.activity_uuid !== activityUuid || assignment.course_uuid !== release.course_uuid ||
               assignment.release_uuid !== release.release_uuid) return { kind: 'unavailable' }
           return { kind: 'assignment', panelId: Symbol(), release, assignment, fromPath }
@@ -841,24 +769,27 @@ function LearningView({
           {view.lesson.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
         </article>
         {token && <ManagedLessonSyllabusEvidence
-          endpoint={syllabusPathFor(view.release, view.lesson.activity_uuid)}
+          scope={activityScope(orgUuid, view.release, view.lesson.activity_uuid)}
           token={token} citations={view.lesson.syllabus_citations ?? []} />}
         {adaptiveRelease && <ManagedLessonTutor
           orgUuid={orgUuid}
           activityUuid={view.lesson.activity_uuid}
           release={adaptiveRelease}
-          syllabusEvidence={token ? { endpoint: syllabusPathFor(view.release, view.lesson.activity_uuid), token } : undefined}
+          syllabusEvidence={token ? {
+            endpoint: portalApi.getManagedLessonSyllabusCitations.url(activityScope(orgUuid, view.release, view.lesson.activity_uuid)),
+            token,
+          } : undefined}
         />}
         {adaptiveRelease && <AdaptiveAttemptPanel orgUuid={orgUuid} activityUuid={view.lesson.activity_uuid}
           release={adaptiveRelease} onOpenRecommendation={openManagedRecommendation}
           onViewStudySequence={() => act(() => showLessons(view.release))} />}
-        <LessonCompletion receipt={view.lesson.completion} request={view.completionRequest}
+        <LessonCompletion receipt={view.lesson.completion ?? undefined} request={view.completionRequest}
           onComplete={() => void completeLesson(view)} />
       </>
       break
     case 'media': {
       title = view.lesson.name
-      const mediaUrl = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/learning/courses/${encodeURIComponent(view.release.course_uuid)}/releases/${encodeURIComponent(view.release.release_uuid)}/activities/${encodeURIComponent(view.lesson.activity_uuid)}/media`
+      const mediaUrl = portalApi.getManagedActivityMedia.url(activityScope(orgUuid, view.release, view.lesson.activity_uuid))
       content = <>
         <Button variant="outline" className="min-h-11" onClick={() => act(() => showLessons(view.release))}>Back to lessons</Button>
         <ManagedReleaseMedia
@@ -870,9 +801,9 @@ function LearningView({
           mediaUrl={mediaUrl}
           refreshSession={refreshSession}
         />
-        <LessonCompletion receipt={view.lesson.completion} request={view.completionRequest}
+        <LessonCompletion receipt={view.lesson.completion ?? undefined} request={view.completionRequest}
           onComplete={() => void completeLesson(view)} media />
-        {token && <ManagedLessonSyllabusEvidence endpoint={syllabusPathFor(view.release, view.lesson.activity_uuid)} token={token} />}
+        {token && <ManagedLessonSyllabusEvidence scope={activityScope(orgUuid, view.release, view.lesson.activity_uuid)} token={token} />}
         {view.lesson.format === 'pdf' && <ManagedPdfTopicCheck key={mediaUrl} orgUuid={orgUuid} token={token} learnerUuid={learnerUuid}
           courseUuid={view.release.course_uuid} releaseUuid={view.release.release_uuid} activityUuid={view.lesson.activity_uuid} />}
         {adaptiveRelease && <AdaptiveAttemptPanel orgUuid={orgUuid} activityUuid={view.lesson.activity_uuid}
@@ -1002,7 +933,7 @@ function ReleaseStudySequence({ orgUuid, token, release, lessons, onOpen }: {
   const [result, setResult] = useState<{ client: typeof client; query: string; sequence?: StudySequence; failed?: boolean }>()
   useEffect(() => {
     const controller = new AbortController()
-    client<StudySequence>(`me/study-sequence?${query}`, 'GET', undefined, undefined, controller.signal)
+    client<StudySequence>(portalApi.apiReadReleaseStudySequence.adaptive({}, `?${query}`), 'GET', undefined, undefined, controller.signal)
       .then(sequence => {
         if (!controller.signal.aborted) setResult({ client, query, sequence })
       })
@@ -1026,7 +957,7 @@ function ReleaseStudySequence({ orgUuid, token, release, lessons, onOpen }: {
     setCompletion({ ...operation, status: 'saving' })
     try {
       const receipt = await client<Pick<ReviewedStudyAction, 'report_uuid' | 'report_version' | 'concept_uuid' | 'acknowledged'>>(
-        `me/study-sequence/actions/${encodeURIComponent(step.concept_uuid)}/completion`, 'POST', {
+        portalApi.apiCompleteReviewedStudyAction.adaptive({ concept_uuid: step.concept_uuid }), 'POST', {
           course_uuid, course_release_uuid: release_uuid, report_uuid: step.report_uuid, report_version: step.report_version,
         }, undefined, controller.signal,
       )
@@ -1133,11 +1064,12 @@ function ManagedLessonTutor({
   return <LessonTutorContent tutor={tutor} activityUuid={activityUuid} syllabusEvidence={syllabusEvidence} />
 }
 
-function ManagedLessonSyllabusEvidence({ endpoint, token, citations }: {
-  endpoint: string
+function ManagedLessonSyllabusEvidence({ scope, token, citations }: {
+  scope: ReturnType<typeof activityScope>
   token: string
   citations?: SyllabusCitation[]
 }) {
+  const endpoint = portalApi.getManagedLessonSyllabusCitations.url(scope)
   const [attempt, setAttempt] = useState(0)
   const [pdf, setPdf] = useState<(SyllabusPdf & { lessonEndpoint: string }) | null>(null)
   const [pdfUnavailable, setPdfUnavailable] = useState(false)
@@ -1187,10 +1119,10 @@ function ManagedLessonSyllabusEvidence({ endpoint, token, citations }: {
       {citation.pdf_available && <Button type="button" size="sm" variant="outline" className="mt-2" onClick={() => {
         setPdfUnavailable(false)
         setPdf({ title: citation.title, page: citation.original_page ?? citation.page_start, lessonEndpoint: endpoint,
-          endpoint: `${endpoint}/${encodeURIComponent(citation.mapping_uuid)}/pdf` })
+          endpoint: portalApi.getManagedLessonSyllabusPdf.url({ ...scope, mapping_uuid: citation.mapping_uuid }) })
       }}>Open PDF · p. {citation.original_page ?? citation.page_start}</Button>}
       {citation.original_page != null && <SyllabusFigurePreview
-        endpoint={`${endpoint}/${encodeURIComponent(citation.mapping_uuid)}/page`}
+        endpoint={portalApi.getManagedLessonSyllabusPage.url({ ...scope, mapping_uuid: citation.mapping_uuid })}
         token={token} label={`Inspect cited PDF page ${citation.original_page}`}
         alt={`Original rendering of PDF page ${citation.original_page}`} />}
     </details>)}
@@ -1253,6 +1185,7 @@ function ManagedReleaseMedia({
     setRetry(value => value + 1)
   }
 
+  const scope = activityScope(orgUuid, release, lesson.activity_uuid)
   const activity = {
     activity_uuid: lesson.activity_uuid,
     name: lesson.name,
@@ -1282,9 +1215,9 @@ function ManagedReleaseMedia({
           playbackPreferenceKey={preferenceKey}
           onVideoElement={setVideo}
           onTranscriptTracks={setTracks}
-          poster={lesson.has_poster ? `${mediaUrl}/poster` : undefined}
+          poster={lesson.has_poster ? portalApi.getManagedActivityPoster.url(scope) : undefined}
           captions={lesson.caption_codes?.map(code => ({
-            code, label: code, url: `${mediaUrl}/captions/${encodeURIComponent(code)}`,
+            code, label: code, url: portalApi.getManagedActivityCaption.url({ ...scope, caption_code: code }),
           }))}
           onCaptionsUnavailable={() => setFailed(true)}
           onMediaError={() => setFailed(true)}

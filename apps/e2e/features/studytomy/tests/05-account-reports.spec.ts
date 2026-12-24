@@ -131,8 +131,18 @@ test('discard a pending private report across a shared browser account switch', 
   const reportId = `report_${randomUUID()}`
   const privateTitle = 'Account A private measurement report'
   const api = '**/studytomy/adaptive/orgs/*/'
-  const identity = (tab: typeof page, username: string) =>
-    tab.locator('button[aria-haspopup="menu"]').filter({ hasText: username })
+  const profile = (tab: typeof page) => tab.getByRole('button', { name: 'Profile', exact: true })
+  async function verifyAccount(tab: typeof page, username: string, keepOpen = false) {
+    // The header shows only an avatar. The account name is inside the menu.
+    await expect(profile(tab)).toBeVisible({ timeout: 60_000 })
+    await profile(tab).click()
+    const menu = tab.getByRole('menu')
+    await expect(menu.getByText(username, { exact: true })).toBeVisible()
+    if (!keepOpen) {
+      await tab.keyboard.press('Escape')
+      await expect(menu).toBeHidden()
+    }
+  }
   let detailReads = 0
   let releaseDetail = () => {}
   const holdDetail = new Promise<void>(resolve => { releaseDetail = resolve })
@@ -169,22 +179,23 @@ test('discard a pending private report across a shared browser account switch', 
   }
   try {
     await signIn(accountA)
-    await expect(identity(controls, accountA.username)).toBeVisible({ timeout: 60_000 })
+    await verifyAccount(controls, accountA.username)
     await page.goto(reportUrl, { waitUntil: 'domcontentloaded' })
     await expect.poll(() => detailReads, { timeout: 60_000 }).toBe(1)
 
-    await identity(controls, accountA.username).click()
+    await verifyAccount(controls, accountA.username, true)
     const signOut = controls.getByRole('menuitem', { name: /sign out/i })
     await expect(signOut).toBeVisible()
     await signOut.click()
-    await expect(identity(page, accountA.username)).toHaveCount(0)
+    await expect(controls.getByRole('link', { name: /log ?in/i }).first()).toBeVisible()
+    await expect(profile(page)).toHaveCount(0)
 
     await signIn(accountB)
-    await expect(identity(controls, accountB.username)).toBeVisible({ timeout: 60_000 })
-    await expect(identity(page, accountB.username)).toBeVisible({ timeout: 30_000 })
+    await verifyAccount(controls, accountB.username)
+    await verifyAccount(page, accountB.username)
     releaseDetail()
     await detailFinished
-    await expect(identity(page, accountB.username)).toBeVisible()
+    await verifyAccount(page, accountB.username)
     await expect(page.getByText(privateTitle)).toHaveCount(0)
 
     await page.goto(reportUrl, { waitUntil: 'domcontentloaded' })

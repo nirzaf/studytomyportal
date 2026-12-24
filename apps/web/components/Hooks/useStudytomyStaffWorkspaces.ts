@@ -5,7 +5,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope'
 import { STUDYTOMY_STAFF_WORKSPACES } from '@/lib/dashboard-menu-items'
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
 export function useStudytomyStaffWorkspaces(canOpenDashboard: boolean) {
@@ -18,10 +18,9 @@ export function useStudytomyStaffWorkspaces(canOpenDashboard: boolean) {
     orgUuid && token ? ['studytomy-staff-workspaces', orgUuid, identity] : null,
     async () => {
       if (!orgUuid || !token) return []
-      const url = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/me/staff-workspaces`
-      const response = await secureFetch(url, {
+      const response = await portalApi.apiMyStaffWorkspaces({ org_uuid: orgUuid }, {
         ...RequestBodyWithAuthHeader('GET', null, null, token), redirect: 'error',
-      })
+      }, '', secureFetch)
       if (!response.ok) return []
       const result: unknown = await response.json()
       return Array.isArray(result) ? result.filter((entry): entry is string => typeof entry === 'string') : []
