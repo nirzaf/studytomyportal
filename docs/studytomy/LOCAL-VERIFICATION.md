@@ -1,5 +1,24 @@
 # AUD-18 local verification record
 
+## Test re-run on PostgreSQL 16 (23 December 2026)
+
+**Source:** `main` at `20e5f2aac63f36fbe38fea1074d04dc945d6e468`, fresh shallow clone, clean tree.
+
+**Environment.** Linux x86_64 cloud container, Python 3.14.7 from the locked `uv` environment (`uv sync --frozen`). PostgreSQL 16.16 from the distribution packages with pgvector 0.6.0, listening only on `127.0.0.1`, database `studytomy_t_test`, bootstrapped with `ensure_schema()` to the single Alembic head `e91a6f4c2b7d` and an ephemeral generated `LEARNHOUSE_AUTH_JWT_SECRET_KEY`. The container's network blocks the tokenizer download host used by `tiktoken`. No Redis, AI provider, object storage, web app or browser ran. This differs from the pinned PostgreSQL 19 / pgvector 0.8.7 runtime, so it is not evidence for that runtime.
+
+| Check | Result |
+|---|---|
+| `pytest src/tests/studytomy` (serial; a parallel run against one shared database causes unrelated collisions) | 683 passed, 26 failed in 179 s |
+| `pytest src/tests --ignore=src/tests/studytomy -n 4` | 10,478 passed, 49 failed, 24 skipped in 201 s |
+
+**Studytomy failures, by cause.** 19 need the blocked tokenizer download (syllabus library, syllabus packages, grounded PDF indexing and the RAG benchmark chunker and CLI). 4 need PostgreSQL 19 or pgvector 0.8.7 (`hnsw.iterative_scan` and the benchmark environment check). 1 needs `LEARNHOUSE_SQL_CONNECTION_STRING` for the catalog audit. 1, `test_adaptive_curriculum_drafts_round_trip_on_postgres`, passes alone and failed only after `test_checkout_router.py` seeded the global roles: the installer wrote fixed IDs 1 to 4 without advancing the role ID sequence. That is a real bug on any fresh PostgreSQL database and has a separate fix. 1, `test_slow_index_job_releases_connection_and_cannot_replace_newer_vectors`, timed out here and was not diagnosed further.
+
+**Other API failures.** All 49 fail on the same blocked tokenizer download (`test_rag_pipeline.py`, `test_rag_scheduler.py`, `test_text_chunking.py` and one indexing case in `test_ai_quota_errors.py`). The logout, link-preview and Bedrock failures recorded in November did not recur.
+
+**Earlier open failures.** The two adaptive-retention checks and the TASK-052 service-case routing check recorded on 20 and 21 November now pass. The retention tests were changed after 21 November to assert that course deletion reports `MANAGED_ASSESSMENT_SOURCE_RETAINED` first and account deletion reports `ADAPTIVE_RETENTION_REVIEW_REQUIRED`; no named approval of that precedence was found. The head contract tests pin `e91a6f4c2b7d`, the only head computed from all 147 revision files, and pass.
+
+Not run: the PostgreSQL 19 runtime, live Playwright journeys, web, CLI and collab suites, and any provider-backed check.
+
 ## Selective LearnHouse 2.0.1 reliability checks (22 December 2026)
 
 The [exact verification record](LEARNHOUSE-2.0.1-SELECTIVE.md#verification-and-rollback) covers the web build and tests, the focused API tests, the isolated browser fixture, FFmpeg, and why the 34 wider API failures were also present on the unchanged baseline. These checks did not repeat prior signed-in PostgreSQL or production rehearsals.
