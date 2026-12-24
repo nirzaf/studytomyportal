@@ -21,7 +21,7 @@ const familyPage = readFileSync(
 test('family study steps are reachable through the authenticated account route', () => {
   expect(route).toContain("'family'")
   expect(familyPage).toContain('useLHSession')
-  expect(familyPage).toContain('my-guardian-study-paths')
+  expect(familyPage).toContain('client.studyPaths(')
   expect(familyPage).toContain('visibilitychange')
   expect(familyPage).toContain('pagehide')
   expect(familyPage).not.toContain('next_step_lessons')
@@ -122,6 +122,9 @@ test('family page shows only shared actions, queues a generic email, and clears 
     ))
     expect(container.textContent).toContain('Compare two equivalent fractions.')
     expect(container.textContent).not.toContain('Last name')
+    expect(calls).toHaveLength(1)
+    expect(calls[0].method).toBe('GET')
+    expect(calls[0].url).toEndWith('/orgs/org_fixture/my-guardian-study-paths?offset=0&limit=10')
     const requestButton = [...container.querySelectorAll('button')]
       .find(button => button.textContent === 'Email me a sign-in link')
     expect(requestButton).toBeTruthy()
@@ -130,7 +133,7 @@ test('family page shows only shared actions, queues a generic email, and clears 
     expect(container.textContent).toContain('A sign-in link email was queued.')
     const post = calls.find(call => call.method === 'POST')
     expect(JSON.parse(post.body)).toEqual({ expected_version: 3 })
-    expect(post.url).toContain('/welcome-email')
+    expect(post.url).toEndWith(`/orgs/org_fixture/my-guardian-study-paths/${item.report_uuid}/welcome-email`)
     expect(post.cache).toBe('no-store')
     expect(container.textContent).not.toContain('Score')
 

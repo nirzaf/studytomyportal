@@ -87,7 +87,7 @@ function ReportsView({ orgUuid, orgSlug, selected, token }: {
             setLoad({ kind: 'unavailable' })
             return
           }
-          const result = await client<Report>(`reports/${encodeURIComponent(selected)}`, 'GET', undefined, undefined, running.signal)
+          const result = await client<Report>(portalApi.apiReadReport.adaptive({ report_uuid: selected }), 'GET', undefined, undefined, running.signal)
           if (!running.signal.aborted) {
             replacementChecksRemaining = 0
             reportVisible = result.uuid === selected && typeof result.learner_name === 'string'
@@ -289,7 +289,7 @@ function ReportReviewForm({ report, client, reload }: {
     setState('sending')
     try {
       const receipt = await client<{ status: string; report_version: number }>(
-        `reports/${encodeURIComponent(report.uuid)}/review-requests`, 'POST',
+        portalApi.apiRequestReportReview.adaptive({ report_uuid: report.uuid }), 'POST',
         { reason, expected_version: report.version }, undefined, running.signal,
       )
       if (!running.signal.aborted) {

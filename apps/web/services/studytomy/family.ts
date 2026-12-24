@@ -23,14 +23,48 @@ async function parseResponse<T>(response: Response, fallback: string): Promise<T
 }
 
 export function guardianRequestClient(org: string, token: string) {
-  const base = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(org)}`
-  return async function request<T>(path: string, signal: AbortSignal, body?: object, key?: string): Promise<T> {
+  const scope = { org_uuid: org }
+
+  async function send<T>(url: string, signal: AbortSignal, body?: object, key?: string): Promise<T> {
     const options = RequestBodyWithAuthHeader(body ? 'POST' : 'GET', body ?? null, null, token)
     const headers = new Headers(options.headers)
     if (key) headers.set('Idempotency-Key', key)
-    const response = await secureFetch(base + path, { ...options, headers, signal, cache: 'no-store' })
+    const response = await secureFetch(url, { ...options, headers, signal, cache: 'no-store' })
     return parseResponse(response, 'Unable to complete the guardian request.')
   }
+
+  // Retain the original callable shape for consumers of organization-relative paths.
+  function request<T>(path: string, signal: AbortSignal, body?: object, key?: string) {
+    const base = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(org)}`
+    return send<T>(base + path, signal, body, key)
+  }
+
+  return Object.assign(request, {
+    studyPaths(params: URLSearchParams, signal: AbortSignal) {
+      return send<GuardianStudyPathPage>(portalApi.apiMyGuardianStudyPaths.url(scope, `?${params}`), signal)
+    },
+    requestEmail(report_uuid: string, signal: AbortSignal, body: Api.StudyGuardianWelcomeEmailCreate) {
+      const url = portalApi.apiRequestGuardianStudyPathEmail.url({ ...scope, report_uuid })
+      return send<GuardianStudyPathEmailReceipt>(url, signal, body)
+    },
+    relationships(signal: AbortSignal) {
+      return send<StudyRelationshipRead[]>(portalApi.apiListMyRelationshipRequests.url(scope), signal)
+    },
+    relationshipOptions(signal: AbortSignal) {
+      return send<Api.StudyRelationshipRequestOptions>(portalApi.apiMyRelationshipRequestOptions.url(scope), signal)
+    },
+    createRelationship(learner_uuid: string, signal: AbortSignal, body: Api.StudyRelationshipRequestCreate, key: string) {
+      const url = portalApi.apiCreateRelationshipRequest.url({ ...scope, learner_uuid })
+      return send<StudyRelationshipRead>(url, signal, body, key)
+    },
+    withdrawRelationship(
+      learner_uuid: string, relationship_uuid: string, signal: AbortSignal,
+      body: Api.StudyRelationshipWithdrawalCreate, key: string,
+    ) {
+      const url = portalApi.apiWithdrawMyRelationshipRequest.url({ ...scope, learner_uuid, relationship_uuid })
+      return send<StudyRelationshipRead>(url, signal, body, key)
+    },
+  })
 }
 
 export type GuardianStudyPathStep = Api.StudyGuardianStudyPathStep

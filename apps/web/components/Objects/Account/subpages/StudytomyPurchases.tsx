@@ -8,7 +8,8 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { Button } from '@components/ui/button'
 import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope'
 import { formatCurrency, formatDateTime } from '@/lib/format'
-import { getAPIUrl, getUriWithOrg } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
+import { getUriWithOrg } from '@services/config/config'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 import PurchaserRefundRequest from '@components/Studytomy/PurchaserRefundRequest'
 import StudytomyCheckout from '@components/Studytomy/StudytomyCheckout'
@@ -97,10 +98,12 @@ function PurchasesView({ orgUuid, orgSlug, orderRef, token, sessionIdentity }: P
       const request = new AbortController()
       active = request
       const query = new URLSearchParams({ limit: '25', ...(after ? { after } : {}) })
-      const path = orderRef === undefined ? `purchases?${query}` : `checkout/orders/${orderRef}/receipt`
       try {
+        const url = orderRef === undefined
+          ? portalApi.getMyPurchases.url({ org_uuid: orgUuid }, `?${query}`)
+          : portalApi.getOrderReceipt.url({ org_uuid: orgUuid, customer_ref: orderRef })
         const response = await secureFetch(
-          `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/${path}`,
+          url,
           { ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', signal: request.signal },
         )
         if (!response.ok) {
