@@ -56,8 +56,7 @@ function Preview({ question }: { question: Question }) {
   </div>
 }
 
-function mappingKey(mapping: Pick<CurriculumReview['mappings'][number],
-  'concept_uuid' | 'course_uuid' | 'activity_uuid' | 'usage'>) {
+function mappingKey(mapping: import('@services/api-sdk/types.gen').CurriculumMappingReference) {
   return JSON.stringify([mapping.concept_uuid, mapping.course_uuid, mapping.activity_uuid, mapping.usage])
 }
 

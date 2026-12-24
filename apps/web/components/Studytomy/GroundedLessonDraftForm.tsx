@@ -1,16 +1,12 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '@components/ui/button'
 import { getAPIUrl } from '@services/config/config'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
-type Citation = { source_uuid: string; sha256: string; label: string; page: number; quote: string }
-type Draft = {
-  title: string
-  blocks: { text: string; citation: Citation }[]
-  matching_pages_omitted?: number
-}
+type Draft = Api.GroundedLessonPreview
 type Props = { route: string; token: string; version: number; selected: string[] }
 
 export default function GroundedLessonDraftForm({ route, token, version, selected }: Props) {

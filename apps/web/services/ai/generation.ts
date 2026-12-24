@@ -1,4 +1,5 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import { RequestBodyWithAuthHeader } from '@services/utils/ts/requests'
 import { getAIImageMediaDirectory } from '@services/media/media'
 
@@ -9,27 +10,27 @@ import { getAIImageMediaDirectory } from '@services/media/media'
 // quiz,assignment_gen}.py.
 // ---------------------------------------------------------------------------
 
-async function postJSON(path: string, data: any, access_token: string) {
-  const res = await fetch(
-    `${getAPIUrl()}${path}`,
+async function postJSON(send: typeof portalApi.apiGenerateImage, data: unknown, access_token: string) {
+  const res = await send(
+    {},
     RequestBodyWithAuthHeader('POST', data, null, access_token)
   )
   const json = await res.json().catch(() => ({}))
   return { success: res.status === 200, status: res.status, data: json }
 }
 
-async function getJSON(path: string, access_token: string) {
-  const res = await fetch(`${getAPIUrl()}${path}`, {
+async function getJSON(send: typeof portalApi.apiListImageHistory, suffix: string, access_token: string) {
+  const res = await send({}, {
     method: 'GET',
     headers: { Authorization: `Bearer ${access_token}` },
     cache: 'no-store',
-  })
+  }, suffix)
   const json = await res.json().catch(() => ([]))
   return { success: res.status === 200, status: res.status, data: json }
 }
 
-async function del(path: string, access_token: string) {
-  const res = await fetch(`${getAPIUrl()}${path}`, {
+async function del(send: typeof portalApi.apiDeleteImageHistory, uuid: string, access_token: string) {
+  const res = await send({ ai_generation_uuid: uuid }, {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${access_token}` },
     cache: 'no-store',
@@ -39,22 +40,9 @@ async function del(path: string, access_token: string) {
 
 // --- Types ---
 
-export interface AIImageResult {
-  ai_generation_uuid: string
-  session_uuid: string
-  file_id: string
-  media_url: string // relative content path; use getAIImageMediaDirectory for absolute
-  prompt: string
-}
+export type AIImageResult = Api.GenerateImageResponse
 
-export interface AIImageHistoryItem {
-  ai_generation_uuid: string
-  session_uuid?: string
-  prompt: string
-  file_id: string
-  media_url: string
-  creation_date?: string
-}
+export type AIImageHistoryItem = Api.AiImageHistoryItem
 
 // --- Image generation ---
 
@@ -71,7 +59,7 @@ export async function generateAIImage(
   },
   access_token: string
 ) {
-  return postJSON('ai/images/generate', params, access_token)
+  return postJSON(portalApi.apiGenerateImage, params, access_token)
 }
 
 export async function fetchAIImageHistory(
@@ -79,11 +67,11 @@ export async function fetchAIImageHistory(
   access_token: string,
   limit = 30
 ) {
-  return getJSON(`ai/images/history?org_id=${org_id}&limit=${limit}`, access_token)
+  return getJSON(portalApi.apiListImageHistory, `?org_id=${org_id}&limit=${limit}`, access_token)
 }
 
 export async function deleteAIImageHistory(uuid: string, access_token: string) {
-  return del(`ai/images/history/${uuid}`, access_token)
+  return del(portalApi.apiDeleteImageHistory, uuid, access_token)
 }
 
 /** Build the absolute URL for a generated image from its file_id (for <img> display). */
@@ -102,13 +90,13 @@ export async function fetchAIImageFile(
   fileId: string,
   access_token: string
 ): Promise<File> {
-  const res = await fetch(
-    `${getAPIUrl()}ai/images/${orgId}/${encodeURIComponent(fileId)}/bytes`,
+  const res = await portalApi.apiGetImageBytes(
+    { org_id: orgId, file_id: fileId },
     {
       method: 'GET',
       headers: { Authorization: `Bearer ${access_token}` },
       cache: 'no-store',
-    }
+    },
   )
   if (!res.ok) throw new Error(`Failed to load AI image (${res.status})`)
   const blob = await res.blob()
@@ -128,15 +116,15 @@ export async function generateAIQuiz(
   },
   access_token: string
 ) {
-  return postJSON('ai/quiz/generate', params, access_token)
+  return postJSON(portalApi.apiGenerateQuiz, params, access_token)
 }
 
 export async function fetchAIQuizHistory(org_id: number, access_token: string, limit = 30) {
-  return getJSON(`ai/quiz/history?org_id=${org_id}&limit=${limit}`, access_token)
+  return getJSON(portalApi.apiListQuizHistory, `?org_id=${org_id}&limit=${limit}`, access_token)
 }
 
 export async function deleteAIQuizHistory(uuid: string, access_token: string) {
-  return del(`ai/quiz/history/${uuid}`, access_token)
+  return del(portalApi.apiDeleteQuizHistory, uuid, access_token)
 }
 
 // --- Scenario generation (editor scenarios block) ---
@@ -151,15 +139,15 @@ export async function generateAIScenario(
   },
   access_token: string
 ) {
-  return postJSON('ai/scenario/generate', params, access_token)
+  return postJSON(portalApi.apiGenerateScenario, params, access_token)
 }
 
 export async function fetchAIScenarioHistory(org_id: number, access_token: string, limit = 30) {
-  return getJSON(`ai/scenario/history?org_id=${org_id}&limit=${limit}`, access_token)
+  return getJSON(portalApi.apiListScenarioHistory, `?org_id=${org_id}&limit=${limit}`, access_token)
 }
 
 export async function deleteAIScenarioHistory(uuid: string, access_token: string) {
-  return del(`ai/scenario/history/${uuid}`, access_token)
+  return del(portalApi.apiDeleteScenarioHistory, uuid, access_token)
 }
 
 // --- Assignment generation ---
@@ -175,7 +163,7 @@ export async function generateAIAssignment(
   },
   access_token: string
 ) {
-  return postJSON('ai/assignments/generate', params, access_token)
+  return postJSON(portalApi.apiGenerateAssignment, params, access_token)
 }
 
 export async function fetchAIAssignmentHistory(
@@ -186,9 +174,9 @@ export async function fetchAIAssignmentHistory(
 ) {
   const params = new URLSearchParams({ org_id: String(orgId), limit: String(limit) })
   if (courseUuid) params.set('course_uuid', courseUuid)
-  return getJSON(`ai/assignments/history?${params}`, accessToken)
+  return getJSON(portalApi.apiListAssignmentHistory, `?${params}`, accessToken)
 }
 
 export async function deleteAIAssignmentHistory(uuid: string, access_token: string) {
-  return del(`ai/assignments/history/${uuid}`, access_token)
+  return del(portalApi.apiDeleteAssignmentHistory, uuid, access_token)
 }

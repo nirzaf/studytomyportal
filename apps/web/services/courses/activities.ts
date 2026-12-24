@@ -1,3 +1,5 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import { getAPIUrl } from '@services/config/config'
 import i18n from '@/lib/i18n'
 import {
@@ -16,9 +18,10 @@ export async function createActivity(
   // remove chapter_id from data
   delete data.chapterId
 
-  const result = await fetch(
-    `${getAPIUrl()}activities/?coursechapter_id=${chapter_id}&org_id=${org_id}`,
-    RequestBodyWithAuthHeader('POST', data, null, access_token)
+  const result = await portalApi.apiCreateActivity(
+    {},
+    RequestBodyWithAuthHeader('POST', data, null, access_token),
+    `?coursechapter_id=${chapter_id}&org_id=${org_id}`,
   )
   const res = await result.json()
   return res
@@ -145,7 +148,7 @@ export async function createExternalVideoActivity(
   // add coursechapter_id to data
   data.chapter_id = String(chapter_id)
   data.activity_id = activity.id
-  
+
   // Add video details with null checking
   const defaultDetails = {
     startTime: 0,
@@ -163,9 +166,9 @@ export async function createExternalVideoActivity(
 
   data.details = JSON.stringify(videoDetails)
 
-  const result = await fetch(
-    `${getAPIUrl()}activities/external_video`,
-    RequestBodyWithAuthHeader('POST', data, null, access_token)
+  const result = await portalApi.apiCreateExternalVideoActivity(
+    {},
+    RequestBodyWithAuthHeader('POST', data, null, access_token),
   )
   const res = await result.json()
   return res
@@ -176,9 +179,9 @@ export async function getActivity(
   next: any,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}activities/${activity_uuid}`,
-    RequestBodyWithAuthHeader('GET', null, next, access_token)
+  const result = await portalApi.apiGetActivity(
+    { activity_uuid },
+    RequestBodyWithAuthHeader('GET', null, next, access_token),
   )
   const res = await result.json()
   return res
@@ -189,18 +192,18 @@ export async function getActivityByID(
   next: any,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}activities/id/${activity_id}`,
-    RequestBodyWithAuthHeader('GET', null, next, access_token)
+  const result = await portalApi.apiGetActivitybyId(
+    { activity_id },
+    RequestBodyWithAuthHeader('GET', null, next, access_token),
   )
   const res = await result.json()
   return res
 }
 
 export async function deleteActivity(activity_uuid: any, access_token: string) {
-  const result = await fetch(
-    `${getAPIUrl()}activities/${activity_uuid}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result = await portalApi.apiDeleteActivity(
+    { activity_uuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   const res = await result.json()
   return res
@@ -211,9 +214,9 @@ export async function getActivityWithAuthHeader(
   next: any,
   access_token: string | null | undefined
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}activities/activity_${activity_uuid}`,
-    RequestBodyWithAuthHeader('GET', null, next, access_token || undefined)
+  const result = await portalApi.apiGetActivity(
+    { activity_uuid: `activity_${activity_uuid}` },
+    RequestBodyWithAuthHeader('GET', null, next, access_token || undefined),
   )
   if (!result.ok) {
     throw Object.assign(new Error(`Activity request failed with status ${result.status}`), {
@@ -229,9 +232,9 @@ export async function updateActivity(
   activity_uuid: string,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}activities/${activity_uuid}`,
-    RequestBodyWithAuthHeader('PUT', data, null, access_token)
+  const result = await portalApi.apiUpdateActivity(
+    { activity_uuid },
+    RequestBodyWithAuthHeader('PUT', data, null, access_token),
   )
   const res = await getResponseMetadata(result)
   return res
@@ -241,9 +244,9 @@ export async function getActivityUserGroups(
   activity_uuid: string,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}activities/${activity_uuid}/usergroups`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result = await portalApi.apiListActivityUsergroups(
+    { activity_uuid },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
   )
   return result.json()
 }
@@ -253,9 +256,9 @@ export async function addUserGroupToActivity(
   usergroup_uuid: string,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}activities/${activity_uuid}/usergroups/${usergroup_uuid}`,
-    RequestBodyWithAuthHeader('POST', null, null, access_token)
+  const result = await portalApi.apiAddActivityUsergroup(
+    { activity_uuid, usergroup_uuid },
+    RequestBodyWithAuthHeader('POST', null, null, access_token),
   )
   return result.json()
 }
@@ -265,9 +268,9 @@ export async function removeUserGroupFromActivity(
   usergroup_uuid: string,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}activities/${activity_uuid}/usergroups/${usergroup_uuid}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result = await portalApi.apiRemoveActivityUsergroup(
+    { activity_uuid, usergroup_uuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   return result.json()
 }
@@ -286,18 +289,14 @@ export async function updateHostedVideoActivity(
   formData.append('autoplay', String(videoDetails.autoplay))
   formData.append('muted', String(videoDetails.muted))
   if (videoFile) formData.append('video_file', videoFile)
-  const result = await fetch(
-    `${getAPIUrl()}activities/video/${activityUuid}`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+  const result = await portalApi.apiUpdateVideoActivity(
+    { activity_uuid: activityUuid },
+    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token),
   )
   return getResponseMetadata(result)
 }
 
-export interface CaptionsConfigPayload {
-  enabled: boolean
-  source_language: string
-  languages: { code: string; label?: string }[]
-}
+export type CaptionsConfigPayload = Required<Api.CaptionsConfigIn>
 
 /** Enable/disable AI captions + choose target languages (queues generation). */
 export async function updateVideoCaptions(
@@ -305,9 +304,9 @@ export async function updateVideoCaptions(
   config: CaptionsConfigPayload,
   access_token: string,
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}activities/video/${activityUuid}/captions`,
-    RequestBodyWithAuthHeader('POST', config, null, access_token)
+  const result = await portalApi.apiConfigureVideoCaptions(
+    { activity_uuid: activityUuid },
+    RequestBodyWithAuthHeader('POST', config, null, access_token),
   )
   return getResponseMetadata(result)
 }
@@ -321,8 +320,8 @@ export async function uploadVideoCaptionTrack(
   formData.append('caption_file', track.file)
   formData.append('language', track.language)
   formData.append('label', track.label)
-  const result = await fetch(
-    `${getAPIUrl()}activities/video/${activityUuid}/captions/upload`,
+  const result = await portalApi.apiUploadVideoCaptions(
+    { activity_uuid: activityUuid },
     RequestBodyFormWithAuthHeader('POST', formData, null, accessToken),
   )
   return getResponseMetadata(result)
@@ -336,8 +335,8 @@ export async function uploadVideoThumbnail(
 ) {
   const formData = new FormData()
   formData.append('thumbnail_file', file)
-  const result = await fetch(
-    `${getAPIUrl()}activities/video/${activityUuid}/thumbnail`,
+  const result = await portalApi.apiUploadVideoThumbnail(
+    { activity_uuid: activityUuid },
     RequestBodyFormWithAuthHeader('POST', formData, null, accessToken),
   )
   return getResponseMetadata(result)
@@ -345,23 +344,20 @@ export async function uploadVideoThumbnail(
 
 /** Remove the private poster associated with a hosted video activity. */
 export async function removeVideoThumbnail(activityUuid: string, accessToken: string) {
-  const result = await fetch(
-    `${getAPIUrl()}activities/video/${activityUuid}/thumbnail`,
+  const result = await portalApi.apiRemoveVideoThumbnail(
+    { activity_uuid: activityUuid },
     RequestBodyWithAuthHeader('DELETE', {}, null, accessToken),
   )
   return getResponseMetadata(result)
 }
 
-export interface VideoChapterPayload {
-  start: number
-  title: string
-}
+export type VideoChapterPayload = Api.ChapterIn
 
 /** Generate chapters from the video's ready captions (runs in the background). */
 export async function generateVideoChapters(activityUuid: string, access_token: string) {
-  const result = await fetch(
-    `${getAPIUrl()}activities/video/${activityUuid}/chapters`,
-    RequestBodyWithAuthHeader('POST', {}, null, access_token)
+  const result = await portalApi.apiGenerateVideoChapters(
+    { activity_uuid: activityUuid },
+    RequestBodyWithAuthHeader('POST', {}, null, access_token),
   )
   return getResponseMetadata(result)
 }
@@ -372,9 +368,9 @@ export async function saveVideoChapters(
   items: VideoChapterPayload[],
   access_token: string,
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}activities/video/${activityUuid}/chapters`,
-    RequestBodyWithAuthHeader('PUT', { items }, null, access_token)
+  const result = await portalApi.apiSaveVideoChapters(
+    { activity_uuid: activityUuid },
+    RequestBodyWithAuthHeader('PUT', { items }, null, access_token),
   )
   return getResponseMetadata(result)
 }
@@ -386,8 +382,8 @@ export async function updateExternalVideoActivity(
   access_token: string,
   name?: string,
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}activities/external_video/${activityUuid}`,
+  const result = await portalApi.apiUpdateExternalVideoActivity(
+    { activity_uuid: activityUuid },
     RequestBodyWithAuthHeader(
       'PUT',
       {
@@ -400,15 +396,16 @@ export async function updateExternalVideoActivity(
       },
       null,
       access_token
-    )
+    ),
   )
   return getResponseMetadata(result)
 }
 
 export async function getUrlPreview(url: string) {
-  const result = await fetch(
-    `${getAPIUrl()}utils/link-preview?url=${encodeURIComponent(url)}`,
-    RequestBodyWithAuthHeader('GET', null, null, undefined)
+  const result = await portalApi.linkPreview(
+    {},
+    RequestBodyWithAuthHeader('GET', null, null, undefined),
+    `?url=${encodeURIComponent(url)}`,
   )
   const res = await result.json()
   return res
@@ -422,9 +419,10 @@ export async function getActivityVersions(
   limit: number = 20,
   offset: number = 0
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}activities/${activity_uuid}/versions?limit=${limit}&offset=${offset}`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result = await portalApi.apiGetActivityVersions(
+    { activity_uuid },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
+    `?limit=${limit}&offset=${offset}`,
   )
   const res = await result.json()
   return res
@@ -435,9 +433,9 @@ export async function getActivityVersion(
   version_number: number,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}activities/${activity_uuid}/versions/${version_number}`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result = await portalApi.apiGetActivityVersion(
+    { activity_uuid, version_number },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
   )
   const res = await result.json()
   return res
@@ -447,9 +445,9 @@ export async function getActivityState(
   activity_uuid: string,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}activities/${activity_uuid}/state`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result = await portalApi.apiGetActivityState(
+    { activity_uuid },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
   )
   const res = await result.json()
   return res
@@ -461,13 +459,12 @@ export async function restoreActivityVersion(
   access_token: string,
   expectedCurrentVersion?: number
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}activities/${activity_uuid}/versions/${version_number}/restore${
-      expectedCurrentVersion === undefined
+  const result = await portalApi.apiRestoreActivityVersion(
+    { activity_uuid, version_number },
+    RequestBodyWithAuthHeader('POST', null, null, access_token),
+    expectedCurrentVersion === undefined
         ? ''
-        : `?expected_current_version=${encodeURIComponent(expectedCurrentVersion)}`
-    }`,
-    RequestBodyWithAuthHeader('POST', null, null, access_token)
+        : `?expected_current_version=${encodeURIComponent(expectedCurrentVersion)}`,
   )
   const res = await getResponseMetadata(result)
   return res
@@ -482,9 +479,9 @@ export async function updateDocumentActivity(
   const formData = new FormData()
   if (name) formData.append('name', name)
   if (pdfFile) formData.append('pdf_file', pdfFile)
-  const result = await fetch(
-    `${getAPIUrl()}activities/documentpdf/${activityUuid}`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+  const result = await portalApi.apiUpdateDocumentpdfActivity(
+    { activity_uuid: activityUuid },
+    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token),
   )
   return getResponseMetadata(result)
 }

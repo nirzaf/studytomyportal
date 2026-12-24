@@ -1,5 +1,6 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '@components/ui/button'
 import { Input } from '@components/ui/input'
@@ -7,14 +8,7 @@ import { getAPIUrl } from '@services/config/config'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 import SafeguardingCaseEvidence from './SafeguardingCaseEvidence'
 
-type Summary = {
-  case_uuid: string
-  status: string
-  version: number
-  assigned_to_me: boolean
-  can_assign: boolean
-  allowed_transitions: string[]
-}
+type Summary = Api.SafeguardingCaseSummary
 const referencePattern = '[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}'
 
 export default function SafeguardingCaseReview({ orgUuid, token }: { orgUuid: string; token: string }) {

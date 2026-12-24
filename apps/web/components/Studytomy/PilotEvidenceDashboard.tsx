@@ -1,5 +1,6 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -9,7 +10,7 @@ import { formatCurrency, formatDateTime } from '@/lib/format'
 import { getAPIUrl } from '@services/config/config'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
-type Offer = { offer_uuid: string; offer_version_uuid: string; title: string; version: number }
+type Offer = Api.PilotCashOffer
 type Cash = {
   currency: string
   collected_minor: number
@@ -22,24 +23,7 @@ type Cash = {
   chargeback_count: number
   chargeback_reversal_count: number
 }
-type Report = {
-  org_uuid: string
-  offer_uuid: string
-  offer_version_uuid: string
-  period_start: string
-  period_end: string
-  observed_at: string
-  query_version: string
-  population: string
-  exclusions: string
-  confirmed_cash: Cash[]
-  settled_refunds_by_reason?: {
-    currency: string
-    reason_code: string
-    settlement_count: number
-    refunded_minor: number
-  }[]
-}
+type Report = Omit<Required<Api.PilotCashReport>, 'policy_version_ids' | 'confirmed_cash'> & { confirmed_cash: Cash[] }
 
 export default function PilotEvidenceDashboard({ orgUuid }: { orgUuid: string }) {
   const session = useLHSession()

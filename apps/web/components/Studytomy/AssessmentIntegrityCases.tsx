@@ -1,13 +1,14 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@components/ui/button'
 import { AdaptiveRequestError, adaptiveRequest } from '@services/studytomy/adaptive'
 
-type CaseReceipt = { reference: string; status: 'awaiting_review' | 'response_received' | 'dismissed' }
-type LearnerCase = CaseReceipt & { assessment_title?: string | null; attempt_number?: number | null }
-type ResponseChoice = 'dispute_concern' | 'request_staff_contact'
+type CaseReceipt = Api.IntegrityReceipt
+type LearnerCase = Api.LearnerIntegrityReceipt
+type ResponseChoice = NonNullable<Api.IntegrityReviewReceipt['response']>
 const casesPath = 'me/assessment-integrity-cases'
 
 export default function AssessmentIntegrityCases({ orgUuid, token }: { orgUuid: string; token: string }) {

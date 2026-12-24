@@ -1,5 +1,6 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -9,13 +10,9 @@ import { formatCurrency } from '@/lib/format'
 import { getAPIUrl } from '@services/config/config'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
-type RequestReview = {
-  refund_reference: string
-  attempt_reference: string
-  amount_minor: number
-  currency: string
-  reason_code: string
-  status: 'requested' | 'awaiting_second_approval' | 'reserved' | 'settled'
+// A reservation can enter second approval before the review endpoint refreshes.
+type RequestReview = Omit<Api.RefundRequestReview, 'status'> & {
+  status: Api.RefundRequestReview['status'] | NonNullable<Api.RefundReservationReceipt['status']>
 }
 
 const referencePattern = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}'

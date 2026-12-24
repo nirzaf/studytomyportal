@@ -1,17 +1,12 @@
+import type * as Api from '@services/api-sdk/types.gen'
 import { getAPIUrl } from '@services/config/config'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
-export type SharingChoice = {
-  recipient_user_uuid: string
-  scope_codes: string[]
-  valid_to: string
-}
+export type SharingChoice = Api.StudySharingGrantCreate
 
-export type SharingGrant = SharingChoice & {
-  grant_uuid: string
-  status: 'active' | 'withdrawn'
-  authority_version: number
-}
+export type SharingGrant = Pick<Api.StudySharingGrantRead,
+  'recipient_user_uuid' | 'scope_codes' | 'valid_to' | 'grant_uuid' | 'status' | 'authority_version'
+>
 
 export class SharingError extends Error {
   readonly status: number

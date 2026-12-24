@@ -1,4 +1,5 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import {
   errorHandling,
   RequestBodyWithAuthHeader,
@@ -15,9 +16,9 @@ export async function updateOrganization(
   data: any,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}orgs/` + org_id,
-    RequestBodyWithAuthHeader('PUT', data, null, access_token)
+  const result: any = await portalApi.apiUpdateOrg(
+    { org_id },
+    RequestBodyWithAuthHeader('PUT', data, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -31,9 +32,9 @@ export async function uploadOrganizationLogo(
   // Send file thumbnail as form data
   const formData = new FormData()
   formData.append('logo_file', logo_file)
-  const result: any = await fetch(
-    `${getAPIUrl()}orgs/` + org_id + '/logo',
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+  const result: any = await portalApi.apiUpdateOrgLogo(
+    { org_id },
+    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -46,9 +47,9 @@ export async function uploadOrganizationSquareLogo(
 ) {
   const formData = new FormData()
   formData.append('square_logo_file', square_logo_file)
-  const result: any = await fetch(
-    `${getAPIUrl()}orgs/` + org_id + '/square_logo',
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+  const result: any = await portalApi.apiUpdateOrgSquareLogo(
+    { org_id },
+    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -62,9 +63,9 @@ export async function uploadOrganizationThumbnail(
   // Send file thumbnail as form data
   const formData = new FormData()
   formData.append('thumbnail_file', thumbnail_file)
-  const result: any = await fetch(
-    `${getAPIUrl()}orgs/` + org_id + '/thumbnail',
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+  const result: any = await portalApi.apiUpdateOrgThumbnail(
+    { org_id },
+    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -74,9 +75,9 @@ export const uploadOrganizationPreview = async (orgId: string, file: File, acces
   const formData = new FormData();
   formData.append('preview_file', file);
 
-  const result: any = await fetch(
-    `${getAPIUrl()}orgs/` + orgId + '/preview',
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+  const result: any = await portalApi.apiUpdateOrgPreview(
+    { org_id: orgId },
+    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -89,9 +90,10 @@ export async function updateOrgFeatureToggle(
   enabled: boolean,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/config/features/${encodeURIComponent(feature)}?enabled=${enabled}`,
-    RequestBodyWithAuthHeader('PUT', null, null, access_token)
+  const result: any = await portalApi.apiUpdateOrgFeatureToggle(
+    { org_id, feature },
+    RequestBodyWithAuthHeader('PUT', null, null, access_token),
+    `?enabled=${enabled}`,
   )
   const res = await errorHandling(result)
   return res
@@ -102,9 +104,10 @@ export async function updateOrgCommunitiesConfig(
   communities_enabled: boolean,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/config/communities?communities_enabled=${communities_enabled}`,
-    RequestBodyWithAuthHeader('PUT', null, null, access_token)
+  const result: any = await portalApi.apiUpdateOrgCommunitiesConfig(
+    { org_id },
+    RequestBodyWithAuthHeader('PUT', null, null, access_token),
+    `?communities_enabled=${communities_enabled}`,
   )
   const res = await errorHandling(result)
   return res
@@ -115,9 +118,10 @@ export async function updateOrgColorConfig(
   color: string,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/config/color?color=${encodeURIComponent(color)}`,
-    RequestBodyWithAuthHeader('PUT', null, null, access_token)
+  const result: any = await portalApi.apiUpdateOrgColorConfig(
+    { org_id },
+    RequestBodyWithAuthHeader('PUT', null, null, access_token),
+    `?color=${encodeURIComponent(color)}`,
   )
   const res = await errorHandling(result)
   return res
@@ -128,9 +132,10 @@ export async function updateOrgFooterTextConfig(
   footer_text: string,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/config/footer_text?footer_text=${encodeURIComponent(footer_text)}`,
-    RequestBodyWithAuthHeader('PUT', null, null, access_token)
+  const result: any = await portalApi.apiUpdateOrgFooterTextConfig(
+    { org_id },
+    RequestBodyWithAuthHeader('PUT', null, null, access_token),
+    `?footer_text=${encodeURIComponent(footer_text)}`,
   )
   const res = await errorHandling(result)
   return res
@@ -148,9 +153,10 @@ export async function updateOrgEmailSenderNameConfig(
   email_sender_name: string,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/config/email_sender_name?email_sender_name=${encodeURIComponent(email_sender_name)}`,
-    RequestBodyWithAuthHeader('PUT', null, null, access_token)
+  const result: any = await portalApi.apiUpdateOrgEmailSenderNameConfig(
+    { org_id },
+    RequestBodyWithAuthHeader('PUT', null, null, access_token),
+    `?email_sender_name=${encodeURIComponent(email_sender_name)}`,
   )
   const res = await errorHandling(result)
   return res
@@ -161,9 +167,10 @@ export async function updateOrgFontConfig(
   font: string,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/config/font?font=${encodeURIComponent(font)}`,
-    RequestBodyWithAuthHeader('PUT', null, null, access_token)
+  const result: any = await portalApi.apiUpdateOrgFontConfig(
+    { org_id },
+    RequestBodyWithAuthHeader('PUT', null, null, access_token),
+    `?font=${encodeURIComponent(font)}`,
   )
   const res = await errorHandling(result)
   return res
@@ -174,32 +181,27 @@ export async function updateOrgDefaultLanguageConfig(
   default_language: string,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/config/default_language?default_language=${encodeURIComponent(default_language)}`,
-    RequestBodyWithAuthHeader('PUT', null, null, access_token)
+  const result: any = await portalApi.apiUpdateOrgDefaultLanguageConfig(
+    { org_id },
+    RequestBodyWithAuthHeader('PUT', null, null, access_token),
+    `?default_language=${encodeURIComponent(default_language)}`,
   )
   const res = await errorHandling(result)
   return res
 }
 
-export interface AuthBrandingConfig {
-  welcome_message: string
-  background_type: 'gradient' | 'custom' | 'unsplash'
-  background_image: string
-  text_color: 'light' | 'dark'
-  unsplash_photographer_name?: string
-  unsplash_photographer_url?: string
-  unsplash_photo_url?: string
-}
+export type AuthBrandingConfig = Api.AuthBrandingConfig & Required<Pick<Api.AuthBrandingConfig,
+  'welcome_message' | 'background_type' | 'background_image' | 'text_color'
+>>
 
 export async function updateOrgAuthBrandingConfig(
   org_id: string,
   auth_branding: AuthBrandingConfig,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/config/auth_branding`,
-    RequestBodyWithAuthHeader('PUT', auth_branding, null, access_token)
+  const result: any = await portalApi.apiUpdateOrgAuthBrandingConfig(
+    { org_id },
+    RequestBodyWithAuthHeader('PUT', auth_branding, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -219,9 +221,9 @@ export async function updateOrgMenuConfig(
   menu_config: { items: MenuLinkItem[] },
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/config/menu`,
-    RequestBodyWithAuthHeader('PUT', menu_config, null, access_token)
+  const result: any = await portalApi.apiUpdateOrgMenuConfig(
+    { org_id },
+    RequestBodyWithAuthHeader('PUT', menu_config, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -238,9 +240,9 @@ export async function updateOrgCourseEndConfig(
   course_end_config: CourseEndConfigPayload,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/config/course-end`,
-    RequestBodyWithAuthHeader('PUT', course_end_config, null, access_token)
+  const result: any = await portalApi.apiUpdateOrgCourseEndConfig(
+    { org_id },
+    RequestBodyWithAuthHeader('PUT', course_end_config, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -277,9 +279,9 @@ export async function updateOrgSignupFieldsConfig(
   signup_fields_config: { fields: SignupFieldItem[] },
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/config/signup-fields`,
-    RequestBodyWithAuthHeader('PUT', signup_fields_config, null, access_token)
+  const result: any = await portalApi.apiUpdateOrgSignupFieldsConfig(
+    { org_id },
+    RequestBodyWithAuthHeader('PUT', signup_fields_config, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -300,23 +302,16 @@ export function readSignupFields(orgConfig: any): SignupFieldItem[] {
     .sort((a: any, b: any) => (a.order ?? 0) - (b.order ?? 0))
 }
 
-export interface SeoOrgConfig {
-  default_meta_title_suffix: string
-  default_meta_description: string
-  default_og_image: string
-  google_site_verification: string
-  twitter_handle: string
-  noindex_communities: boolean
-}
+export type SeoOrgConfig = Required<Api.SeoOrgConfig>
 
 export async function updateOrgSeoConfig(
   org_id: string,
   seo_config: SeoOrgConfig,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/config/seo`,
-    RequestBodyWithAuthHeader('PUT', seo_config, null, access_token)
+  const result: any = await portalApi.apiUpdateOrgSeoConfig(
+    { org_id },
+    RequestBodyWithAuthHeader('PUT', seo_config, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -329,9 +324,9 @@ export async function uploadOrganizationOgImage(
 ) {
   const formData = new FormData()
   formData.append('og_image_file', og_image_file)
-  const result: any = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/og_image`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+  const result: any = await portalApi.apiUploadOrgOgImage(
+    { org_id },
+    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -344,9 +339,9 @@ export async function uploadOrgAuthBackground(
 ) {
   const formData = new FormData()
   formData.append('background_file', background_file)
-  const result: any = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/auth_background`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+  const result: any = await portalApi.apiUploadOrgAuthBackground(
+    { org_id },
+    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -359,9 +354,9 @@ export async function uploadOrganizationFavicon(
 ) {
   const formData = new FormData()
   formData.append('favicon_file', favicon_file)
-  const result: any = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/favicon`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+  const result: any = await portalApi.apiUpdateOrgFavicon(
+    { org_id },
+    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token),
   )
   const res = await errorHandling(result)
   return res

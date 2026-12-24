@@ -1,5 +1,6 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -10,10 +11,12 @@ import { getAPIUrl } from '@services/config/config'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 import ManualCollection from '@components/Studytomy/ManualCollection'
 
-type Review = { customer_ref: string; attempt_reference: string; reason: string; opened_at: string }
-type PendingAllocation = { customer_ref: string; attempt_reference: string; confirmed_at: string }
-type PendingCollection = { customer_ref: string; attempt_reference: string | null }
-type ReviewPage = { cases: (Review | PendingAllocation | PendingCollection)[]; next_cursor: string | null }
+type Review = Api.FinanceReviewEntry
+type PendingAllocation = Api.PendingAllocation
+type PendingCollection = Api.PendingCollection
+type ReviewPage = Pick<Api.FinanceReviewPage, 'next_cursor'> & {
+  cases: (Review | PendingAllocation | PendingCollection)[]
+}
 type Load = { kind: 'loading' | 'unavailable' | 'error' } | { kind: 'ready'; page: ReviewPage }
 type QueueMode = 'reviews' | 'pending-allocations' | 'pending-collections'
 

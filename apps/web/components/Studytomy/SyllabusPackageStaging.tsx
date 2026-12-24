@@ -1,5 +1,6 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { useEffect, useRef, useState } from 'react'
 import { FileArchive } from 'lucide-react'
 import { Button } from '@components/ui/button'
@@ -7,22 +8,7 @@ import { Input } from '@components/ui/input'
 import { secureFetch } from '@services/utils/ts/requests'
 import type { SourceVersion } from './SyllabusLibraryManager'
 
-type Preflight = {
-  package_id: string
-  title: string
-  package_revision: number
-  fingerprint: string
-  source_sha256: string
-  physical_pages: number
-  chapters: number
-  text_blocks: number
-  figures: number
-  pages_for_review: number
-  unresolved_issues: number
-  review_blockers?: ReviewBlockers
-  estimated_embeddings: number
-  existing_version_uuid: string | null
-}
+type Preflight = Omit<Api.SyllabusPackagePreflight, 'review_blockers'> & { review_blockers?: ReviewBlockers }
 
 const maxZipBytes = 512 * 1024 * 1024
 
@@ -34,12 +20,7 @@ const reviewFieldLabels = {
   publisher: 'publisher',
 }
 
-export type ReviewBlockers = {
-  draft: boolean
-  missing_fields: (keyof typeof reviewFieldLabels)[]
-  pages_for_review: number
-  unresolved_issues: number
-}
+export type ReviewBlockers = Omit<Api.PackageReviewBlockers, 'missing_fields'> & { missing_fields: (keyof typeof reviewFieldLabels)[] }
 
 export function PackageReviewRequirements({ blockers, staged = false }: { blockers: ReviewBlockers; staged?: boolean }) {
   if (!blockers.draft && !blockers.missing_fields.length && !blockers.pages_for_review && !blockers.unresolved_issues) return null

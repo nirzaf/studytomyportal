@@ -1,5 +1,6 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -49,7 +50,7 @@ import DemoEntryCard from '@components/Objects/Demo/DemoEntryCard'
 import { createNewOrganization } from '@services/organizations/orgs'
 import { useLHAnalytics } from '@services/analytics/useLHAnalytics'
 import { AnalyticsEvent } from '@services/analytics/events'
-import { getAPIUrl, getCustomDomainFromContext, getLEARNHOUSE_DOMAIN_VAL, getUriWithOrg } from '@services/config/config'
+import { getCustomDomainFromContext, getLEARNHOUSE_DOMAIN_VAL, getUriWithOrg } from '@services/config/config'
 import { apiFetch } from '@services/utils/ts/requests'
 import {
   DropdownMenu,
@@ -769,7 +770,7 @@ export default function CreateNewOrgPage() {
   // not stop someone from starting their own, and the demo makes everyone admin.
   const { data: orgs } = useQuery({
     queryKey: ['orgs', 'user'],
-    queryFn: () => apiFetch(`${getAPIUrl()}orgs/user/page/1/limit/50`, access_token),
+    queryFn: () => apiFetch(portalApi.apiUserOrgs.url({ page: `1`, limit: `50` }), access_token),
     enabled: isAuthenticated,
     staleTime: 60_000,
   })

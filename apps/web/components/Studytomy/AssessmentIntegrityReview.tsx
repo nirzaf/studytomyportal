@@ -1,15 +1,12 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@components/ui/button'
 import { AdaptiveRequestError, adaptiveRequest } from '@services/studytomy/adaptive'
 
-type Review = {
-  reference: string
-  status: 'awaiting_review' | 'response_received' | 'dismissed'
-  response: 'dispute_concern' | 'request_staff_contact' | null
-}
+type Review = Api.IntegrityReviewReceipt
 type DismissalReason = 'insufficient_evidence' | 'concern_resolved'
 
 export default function AssessmentIntegrityReview({ orgUuid, token, courseUuid, assignmentUuid, submissionUuid, attempt }: {

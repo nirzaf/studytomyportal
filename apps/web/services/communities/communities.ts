@@ -1,4 +1,5 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import {
   RequestBodyWithAuthHeader,
   RequestBodyFormWithAuthHeader,
@@ -20,35 +21,13 @@ export interface CommunityModerationSettings {
   allow_rich_content?: boolean
 }
 
-export interface Community {
-  id: number
-  org_id: number
-  course_id: number | null
-  community_uuid: string
-  name: string
-  description: string | null
-  public: boolean
-  moderation_words: string[]
+export type Community = Omit<Required<Api.CommunityRead>, 'moderation_settings'> & {
   moderation_settings: CommunityModerationSettings | null
-  thumbnail_image: string | null
-  creation_date: string
-  update_date: string
 }
 
-export interface CommunityCreate {
-  name: string
-  description?: string | null
-  public?: boolean
-  course_id?: number | null
-}
+export type CommunityCreate = Api.CommunityCreateRequest
 
-export interface CommunityUpdate {
-  name?: string
-  description?: string | null
-  public?: boolean
-  moderation_words?: string[]
-  moderation_settings?: CommunityModerationSettings
-}
+export type CommunityUpdate = Omit<Api.CommunityUpdate, 'moderation_settings'> & { moderation_settings?: CommunityModerationSettings }
 
 export interface CommunityRights {
   community_uuid: string
@@ -79,9 +58,9 @@ export async function getCommunities(
   next: any,
   access_token?: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}communities/org/${org_id}/page/${page}/limit/${limit}`,
-    RequestBodyWithAuthHeader('GET', null, next, access_token)
+  const result: any = await portalApi.apiGetCommunitiesByOrg(
+    { org_id, page, limit },
+    RequestBodyWithAuthHeader('GET', null, next, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -92,9 +71,9 @@ export async function getCommunity(
   next: any,
   access_token?: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}communities/${community_uuid}`,
-    RequestBodyWithAuthHeader('GET', null, next, access_token)
+  const result: any = await portalApi.apiGetCommunity(
+    { community_uuid },
+    RequestBodyWithAuthHeader('GET', null, next, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -105,9 +84,9 @@ export async function getCommunityByCourse(
   next: any,
   access_token?: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}communities/course/${course_uuid}`,
-    RequestBodyWithAuthHeader('GET', null, next, access_token)
+  const result: any = await portalApi.apiGetCommunityByCourse(
+    { course_uuid },
+    RequestBodyWithAuthHeader('GET', null, next, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -118,9 +97,10 @@ export async function createCommunity(
   data: CommunityCreate,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}communities/?org_id=${org_id}`,
-    RequestBodyWithAuthHeader('POST', data, null, access_token)
+  const result: any = await portalApi.apiCreateCommunity(
+    {},
+    RequestBodyWithAuthHeader('POST', data, null, access_token),
+    `?org_id=${org_id}`,
   )
   const res = await getResponseMetadata(result)
   return res
@@ -131,9 +111,9 @@ export async function updateCommunity(
   data: CommunityUpdate,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}communities/${community_uuid}`,
-    RequestBodyWithAuthHeader('PUT', data, null, access_token)
+  const result: any = await portalApi.apiUpdateCommunity(
+    { community_uuid },
+    RequestBodyWithAuthHeader('PUT', data, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -143,9 +123,9 @@ export async function deleteCommunity(
   community_uuid: string,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}communities/${community_uuid}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result: any = await portalApi.apiDeleteCommunity(
+    { community_uuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -156,9 +136,9 @@ export async function linkCommunityToCourse(
   course_uuid: string,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}communities/${community_uuid}/link-course/${course_uuid}`,
-    RequestBodyWithAuthHeader('PUT', null, null, access_token)
+  const result: any = await portalApi.apiLinkCommunityToCourse(
+    { community_uuid, course_uuid },
+    RequestBodyWithAuthHeader('PUT', null, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -168,9 +148,9 @@ export async function unlinkCommunityFromCourse(
   community_uuid: string,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}communities/${community_uuid}/unlink-course`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result: any = await portalApi.apiUnlinkCommunityFromCourse(
+    { community_uuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -180,9 +160,9 @@ export async function getCommunityRights(
   community_uuid: string,
   access_token?: string
 ): Promise<CommunityRights> {
-  const result: any = await fetch(
-    `${getAPIUrl()}communities/${community_uuid}/rights`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result: any = await portalApi.apiGetCommunityRights(
+    { community_uuid },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -193,9 +173,9 @@ export async function updateCommunityThumbnail(
   formData: FormData,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}communities/${community_uuid}/thumbnail`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+  const result: any = await portalApi.apiUpdateCommunityThumbnail(
+    { community_uuid },
+    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token),
   )
   const res = await getResponseMetadata(result)
   return res

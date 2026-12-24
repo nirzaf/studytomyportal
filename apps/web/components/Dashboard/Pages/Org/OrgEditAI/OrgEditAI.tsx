@@ -1,11 +1,11 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React from 'react'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { toast } from 'react-hot-toast'
 import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
-import { getAPIUrl } from '@services/config/config'
 import { revalidateTags } from '@services/utils/ts/requests'
 import { useTranslation } from 'react-i18next'
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'
@@ -59,13 +59,17 @@ const OrgEditAI: React.FC = () => {
       if (params.ai_enabled !== undefined) queryParts.push(`ai_enabled=${params.ai_enabled}`)
       if (params.copilot_enabled !== undefined) queryParts.push(`copilot_enabled=${params.copilot_enabled}`)
 
-      const response = await fetch(`${getAPIUrl()}orgs/${org.id}/config/ai?${queryParts.join('&')}`, {
+      const response = await portalApi.apiUpdateOrgAiConfig(
+        { org_id: org.id },
+        {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${access_token}`
         }
-      })
+      },
+        `?${queryParts.join('&')}`,
+      )
 
       if (!response.ok) {
         throw new Error('Failed to update AI configuration')

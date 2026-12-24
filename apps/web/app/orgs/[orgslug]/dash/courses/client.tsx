@@ -1,4 +1,5 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs'
 import CreateCourseModal from '@components/Objects/Modals/Course/Create/CreateCourse'
 import CourseCreationTypeSelector from '@components/Objects/Modals/Course/Create/CourseCreationTypeSelector'
@@ -14,7 +15,7 @@ import ConfirmationModal from '@components/Objects/StyledElements/ConfirmationMo
 import { useSearchParams, useRouter } from 'next/navigation'
 import React, { useState, useMemo } from 'react'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
-import { getAPIUrl, getUriWithOrg } from '@services/config/config'
+import { getUriWithOrg } from '@services/config/config'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { Download, Copy } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -64,8 +65,12 @@ function CoursesHome(params: CourseProps) {
   const { data: coursesData, isLoading: isCoursesLoading } = useQuery({
     queryKey: queryKeys.courses.list(orgslug),
     queryFn: async () => {
-      const url = `${getAPIUrl()}courses/org_slug/${orgslug}/page/1/limit/500?include_unpublished=true`
-      const res = await fetch(url, RequestBodyWithAuthHeader('GET', null, null, access_token))
+
+      const res = await portalApi.apiGetCourseByOrgslug(
+        { org_slug: orgslug, page: `1`, limit: `500` },
+        RequestBodyWithAuthHeader('GET', null, null, access_token),
+        `?include_unpublished=true`,
+      )
       if (!res.ok) throw new Error('Failed to fetch courses')
       return res.json()
     },
@@ -87,7 +92,7 @@ function CoursesHome(params: CourseProps) {
   // Fetch usage limits from backend
   const { data: usageData } = useQuery<OrgUsageResponse>({
     queryKey: queryKeys.org.usage(orgId!),
-    queryFn: () => orgUsageFetcher(`${getAPIUrl()}orgs/${orgId}/usage`, access_token),
+    queryFn: () => orgUsageFetcher(portalApi.apiGetOrgUsage.url({ org_id: orgId }), access_token),
     enabled: !!access_token && !!orgId,
     staleTime: 60_000,
   })

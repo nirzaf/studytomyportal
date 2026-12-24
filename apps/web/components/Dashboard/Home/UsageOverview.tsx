@@ -1,4 +1,6 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import React from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
@@ -16,22 +18,13 @@ import {
 import { useTranslation } from 'react-i18next'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { getAPIUrl } from '@services/config/config'
 import { OrgUsageResponse, getOrgUsage } from '@services/orgs/usage'
 import PlanBadge from '@components/Dashboard/Shared/PlanRestricted/PlanBadge'
 import { FEATURES_SETTINGS_HREF, getOptionalFeatureState } from '@services/features/optionalFeatures'
 import { apiFetch } from '@services/utils/ts/requests'
 import { usePlan } from '@components/Hooks/usePlan'
 
-interface AICreditsSummary {
-  plan: string
-  base_credits: number | string
-  purchased_credits: number
-  total_credits: number | string
-  used_credits: number
-  remaining_credits: number | string
-  mode?: string | null
-}
+type AICreditsSummary = Api.AiCreditsSummary
 
 const PLAN_COLORS: Record<string, { bg: string; text: string }> = {
   free: { bg: 'bg-gray-100', text: 'text-gray-600' },
@@ -76,7 +69,7 @@ export default function UsageOverview() {
 
   const { data: aiCredits } = useQuery<AICreditsSummary>({
     queryKey: ['org', orgId, 'ai-credits'],
-    queryFn: () => apiFetch(`${getAPIUrl()}orgs/${orgId}/ai-credits`, token),
+    queryFn: () => apiFetch(portalApi.getOrgAiCredits.url({ org_id: orgId }), token),
     enabled: !!token && !!orgId,
     staleTime: 60_000,
   })

@@ -1,9 +1,9 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React, { useState } from 'react'
 import { UserPlus, Trash2, Search, Check, User, Users } from 'lucide-react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { getAPIUrl } from '@services/config/config'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import { apiFetch, asArray } from '@services/utils/ts/requests'
@@ -215,7 +215,7 @@ function AddBoardMember({ boardUuid, orgId, accessToken, setModalOpen }: {
 
   const { data: orgUsers } = useQuery({
     queryKey: ['org', orgId, 'users', 'all'],
-    queryFn: () => apiFetch(`${getAPIUrl()}orgs/${orgId}/users?page=1&limit=100`, accessToken),
+    queryFn: () => apiFetch(portalApi.apiGetOrgUsers.url({ org_id: orgId }, `?page=1&limit=100`), accessToken),
     enabled: !!accessToken,
     staleTime: 60_000,
   })

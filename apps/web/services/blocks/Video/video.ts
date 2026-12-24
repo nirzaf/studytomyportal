@@ -1,3 +1,4 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { getAPIUrl } from '@services/config/config'
 import {
   RequestBodyFormWithAuthHeader,
@@ -15,9 +16,9 @@ export async function uploadNewVideoFile(
   formData.append('file_object', file)
   formData.append('activity_uuid', activity_uuid)
 
-  const result = await fetch(
-    `${getAPIUrl()}blocks/video`,
-    RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
+  const result = await portalApi.apiCreateVideoFileBlock(
+    {},
+    RequestBodyFormWithAuthHeader('POST', formData, null, access_token),
   )
 
   const data = await result.json()
@@ -63,18 +64,20 @@ export function uploadNewVideoFileWithProgress(
  * upload-time snapshot and never sees later HLS-ready updates.
  */
 export async function getVideoBlock(block_uuid: string, access_token: string) {
-  const res = await fetch(
-    `${getAPIUrl()}blocks/video?block_uuid=${encodeURIComponent(block_uuid)}`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const res = await portalApi.apiGetVideoFileBlock(
+    {},
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
+    `?block_uuid=${encodeURIComponent(block_uuid)}`,
   )
   if (!res.ok) return null
   return res.json().catch(() => null)
 }
 
 export async function getVideoFile(file_id: string, access_token: string) {
-  return fetch(
-    `${getAPIUrl()}blocks/video?file_id=${file_id}`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  return portalApi.apiGetVideoFileBlock(
+    {},
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
+    `?file_id=${file_id}`,
   )
     .then((result) => result.json())
     .catch((error) => console.error('error', error))

@@ -1,22 +1,15 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import { useEffect, useId, useMemo, useState, type FormEvent } from 'react'
 import { Button } from '@components/ui/button'
 import { Input } from '@components/ui/input'
 import { Textarea } from '@components/ui/textarea'
-import { getAPIUrl } from '@services/config/config'
 import { adaptiveRequest } from '@services/studytomy/adaptive'
-import type { RubricCriterion } from '@services/studytomy/contentReview'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
-type RubricTask = {
-  task_uuid: string
-  submission_uuid: string
-  title: string
-  criteria: RubricCriterion[]
-  scores: Record<string, number> | null
-  feedback: string
-}
+type RubricTask = Required<Api.RubricTaskRead>
 
 export default function AssessmentRubrics({ orgUuid, token, courseUuid, assignmentUuid, submissionUuid, onMarked }: {
   orgUuid: string
@@ -62,7 +55,7 @@ function RubricForm({ task, assignmentUuid, token, onMarked }: {
     setSaving(true)
     setStatus(undefined)
     try {
-      const path = `${getAPIUrl()}assignments/${encodeURIComponent(assignmentUuid)}/tasks/${encodeURIComponent(task.task_uuid)}/submissions`
+      const path = portalApi.apiReadAssignmentTaskSubmissions.url({ assignment_uuid: assignmentUuid, assignment_task_uuid: task.task_uuid })
       const response = await secureFetch(path, {
         ...RequestBodyWithAuthHeader('PUT', {
           rubric_scores,

@@ -1,4 +1,5 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { roleLabel } from '@/lib/role-label'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
@@ -118,7 +119,7 @@ function OrgUsers() {
   // Fetch available roles
   const { data: roles } = useQuery({
     queryKey: queryKeys.org.roles(org?.id),
-    queryFn: () => apiFetch(`${getAPIUrl()}roles/org/${org.id}`, access_token),
+    queryFn: () => apiFetch(portalApi.apiGetRolesByOrganization.url({ org_id: org.id }), access_token),
     select: (res: any) => asArray<any>(res),
     enabled: !!org?.id && !!access_token,
     staleTime: 60_000,
@@ -127,7 +128,7 @@ function OrgUsers() {
   // Fetch available usergroups for filter dropdown
   const { data: usergroups } = useQuery({
     queryKey: queryKeys.usergroups.list(org?.id),
-    queryFn: () => apiFetch(`${getAPIUrl()}usergroups/org/${org.id}?org_id=${org.id}`, access_token),
+    queryFn: () => apiFetch(portalApi.apiGetUsergroups.url({ org_id: org.id }, `?org_id=${org.id}`), access_token),
     // Shares its cache key with getUserGroups(), which stores the
     // {success, data} envelope rather than the bare list.
     select: (res: any) => asArray<any>(res),
@@ -253,10 +254,14 @@ function OrgUsers() {
         params.append('usergroup_filter', 'in_group')
       }
 
-      const url = `${getAPIUrl()}orgs/${org.id}/users/export?${params.toString()}`
-      const res = await fetch(url, {
+
+      const res = await portalApi.apiExportOrgUsers(
+        { org_id: org.id },
+        {
         headers: { Authorization: `Bearer ${access_token}` },
-      })
+      },
+        `?${params.toString()}`,
+      )
 
       if (!res.ok) {
         throw new Error('Export failed')

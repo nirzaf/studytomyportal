@@ -1,5 +1,6 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import Link from 'next/link'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Button } from '@components/ui/button'
@@ -8,13 +9,9 @@ import { AdaptiveRequestError, type AdaptiveRequest } from '@services/studytomy/
 import type { ExamPaperPreview } from '@services/studytomy/contentReview'
 import { printableExamCopy, type PrintCopy } from '@services/studytomy/printExamPaper'
 
-type BuilderOptions = {
-  blueprints: { key: string; title: string; curriculum_uuid: string }[]
-  drafts: { assignment_uuid: string; title: string }[]
-  bank_items: { task_uuid: string; assignment_title: string; title: string; digest: string }[]
-}
+type BuilderOptions = Api.ExamBuilderOptions
 
-type Receipt = { assignment_uuid: string; title: string; total_marks: number; question_count: number }
+type Receipt = Omit<Api.ExamPaperReceipt, 'activity_uuid' | 'status'>
 
 const invalidPreviewCodes = new Set([
   'EXAM_PAPER_REVIEW_REQUIRED',

@@ -1,5 +1,7 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -7,17 +9,10 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import { Button } from '@components/ui/button'
 import SupportOperatingReport from '@components/Studytomy/SupportOperatingReport'
 import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope'
-import { getAPIUrl } from '@services/config/config'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
-type StaffCase = {
-  case_uuid: string
-  topic: string
-  status: string
-  version: number
-  allowed_transitions: string[]
-}
-type Queue = { cases: StaffCase[]; next_cursor: string | null }
+type StaffCase = Api.StaffSupportCase
+type Queue = Api.StaffSupportQueue
 type QueueView = 'assigned' | 'recoverable'
 
 const labels = new Map([
@@ -37,7 +32,7 @@ export default function SupportStaffWorkspace() {
     return <p role="status">Sign in with an authorized support account.</p>
   }
   const identity = getAuthenticatedSessionIdentity(user?.id ?? user?.user_uuid, session.data)
-  const url = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(org.org_uuid)}/support/staff/cases`
+  const url = portalApi.staffSupportQueue.url({ org_uuid: org.org_uuid })
   return <div key={JSON.stringify([org.org_uuid, identity])} className="space-y-5">
     <StaffQueue url={url} token={token} />
     <SupportOperatingReport orgUuid={org.org_uuid} token={token} />

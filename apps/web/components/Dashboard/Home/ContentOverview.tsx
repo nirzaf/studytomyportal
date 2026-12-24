@@ -1,4 +1,5 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
@@ -14,7 +15,6 @@ import { useTranslation } from 'react-i18next'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { apiFetch } from '@services/utils/ts/requests'
-import { getAPIUrl } from '@services/config/config'
 import { getCommunities } from '@services/communities/communities'
 import { getBoards } from '@services/boards/boards'
 import { getOrgCourses } from '@services/courses/courses'
@@ -46,7 +46,7 @@ export default function ContentOverview() {
   // Members
   const { data: membersData, isLoading: membersLoading } = useQuery({
     queryKey: [...queryKeys.org.users(orgId), 'overview'],
-    queryFn: () => apiFetch(`${getAPIUrl()}orgs/${orgId}/users?page=1&limit=1`, token),
+    queryFn: () => apiFetch(portalApi.apiGetOrgUsers.url({ org_id: orgId }, `?page=1&limit=1`), token),
     enabled: !!token && !!orgId,
     staleTime: 60_000,
   })

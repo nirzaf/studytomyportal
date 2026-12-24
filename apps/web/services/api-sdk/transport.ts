@@ -12,16 +12,28 @@ type Params<Data extends { path?: unknown }> = Data extends { path: infer P }
  * Callers own their existing query encoder, RequestInit and Response parser.
  */
 export function operation<Data extends { path?: unknown }>(method: string, template: string) {
-  function url(path: Params<Data>, suffix = '') {
+  function render(pattern: string, path: Record<string, unknown>, suffix: string) {
     if (suffix && !suffix.startsWith('?')) throw new TypeError('Expected a query string')
-    const route = template.replace(/\{([^}]+)\}/g, (_, name: string) => {
-      const value = path[name as keyof typeof path]
+    const route = pattern.replace(/\{([^}]+)\}/g, (_, name: string) => {
+      const value = path[name]
       if (value == null || String(value) === '.' || String(value) === '..') {
         throw new TypeError('Invalid path parameter ' + name)
       }
       return encodeURIComponent(String(value))
     })
-    return getAPIUrl() + route + suffix
+    return route + suffix
+  }
+
+  function url(path: Params<Data>, suffix = '') {
+    return getAPIUrl() + render(template, path, suffix)
+  }
+
+  // AdaptiveRequest supplies the organization and preserves its own typed
+  // validation errors, signal, idempotency key and response handling.
+  function adaptive(path: Omit<Params<Data>, 'org_uuid'>, suffix = '') {
+    const prefix = 'studytomy/adaptive/orgs/{org_uuid}/'
+    if (!template.startsWith(prefix)) throw new TypeError('Expected an adaptive operation')
+    return render(template.slice(prefix.length), path, suffix)
   }
 
   function request(path: Params<Data>, options: RequestInit = {}, suffix = '', transport?: Transport) {
@@ -33,5 +45,6 @@ export function operation<Data extends { path?: unknown }>(method: string, templ
     return transport ? transport(target, init) : fetch(target, init)
   }
   request.url = url
+  request.adaptive = adaptive
   return request
 }

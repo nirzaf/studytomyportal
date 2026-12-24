@@ -1,3 +1,4 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { useLHSession } from '@components/Contexts/LHSessionContext';
 import UserAvatar from '@components/Objects/UserAvatar';
 import Modal from '@components/Objects/StyledElements/Modal/Modal';
@@ -366,7 +367,7 @@ function SubmissionsList({
     const userQueries = useQueries({
         queries: (submissions || []).map((s: any) => ({
             queryKey: ['users', 'id', s.user_id],
-            queryFn: () => apiFetch(`${getAPIUrl()}users/id/${s.user_id}`, access_token),
+            queryFn: () => apiFetch(portalApi.apiGetUserById.url({ user_id: s.user_id }), access_token),
             enabled: !!(s.user_id && access_token),
             staleTime: 60_000,
         })),

@@ -1,18 +1,12 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '@components/ui/button'
 import { Input } from '@components/ui/input'
 import { AdaptiveRequestError, type AdaptiveRequest, type Definition } from '@services/studytomy/adaptive'
 
-type Mastery = {
-  mastery_policy_uuid: string
-  next_offset: number | null
-  concepts: { concept_uuid: string; title: string; state: string; independent_family_count: number }[]
-  observed_errors?: Record<string, {
-    code: string; independent_count: number; assisted_count: number; unknown_count: number
-  }[]>
-}
+type Mastery = Pick<Api.StaffMasteryPage, 'mastery_policy_uuid' | 'next_offset' | 'concepts' | 'observed_errors'>
 type Integrity = {
   status: 'current' | 'missing' | 'mismatch' | 'repaired'
   evidence_watermark: number

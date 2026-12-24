@@ -1,18 +1,12 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '@components/ui/button'
 import { Input } from '@components/ui/input'
 import { AdaptiveRequestError, type AdaptiveRequest } from '@services/studytomy/adaptive'
 
-type Feedback = {
-  turn_uuid: string
-  session_uuid: string
-  issue_code: 'inaccurate' | 'unclear' | 'unsafe'
-  received_at: string
-  disposition: 'confirmed' | 'dismissed' | 'escalated' | null
-  review_reference: string | null
-}
+type Feedback = Required<Api.TutorFeedbackReviewRead>
 
 const issueLabels = { inaccurate: 'Inaccurate', unclear: 'Unclear', unsafe: 'Unsafe' }
 const dispositions = { confirmed: 'Confirmed', dismissed: 'Dismissed', escalated: 'Escalated' }

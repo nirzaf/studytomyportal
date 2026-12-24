@@ -1,5 +1,6 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { useEffect, useId, useState } from 'react'
 import { BookOpenText, ExternalLink } from 'lucide-react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -12,22 +13,7 @@ import SyllabusFigurePreview from './SyllabusFigurePreview'
 import SyllabusPdfDialog from './SyllabusPdfDialog'
 import type { SyllabusPdf } from './SyllabusPdfDialog'
 
-type Source = {
-  mapping_uuid: string
-  source_uuid: string
-  version_uuid: string
-  title: string
-  publisher: string
-  source_type: string
-  syllabus_edition: string
-  page_start: number
-  page_end: number
-  evidence_kind: 'official' | 'supplementary'
-  evidence_quote: string
-  curriculum_label: string
-  pdf_url: string | null
-  cited_page_image?: { page: number; figure_id: string; curriculum_uuid: string } | null
-}
+type Source = Api.ActivitySyllabusSourceRead
 
 type EvidenceProps = { orgUuid: string; activityUuid: string; token: string; version?: number }
 

@@ -1,5 +1,6 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { useQuery } from '@tanstack/react-query'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { queryKeys } from '@lib/query/keys'
@@ -15,7 +16,7 @@ export function useOrgUsers(orgId: number | undefined, page = 1) {
     queryKey: [...queryKeys.org.users(orgId!), page],
     queryFn: () =>
       apiFetch(
-        `${getAPIUrl()}orgs/${orgId}/users?page=${page}&limit=20`,
+        portalApi.apiGetOrgUsers.url({ org_id: orgId }, `?page=${page}&limit=20`),
         accessToken
       ),
     enabled: !!orgId && !!accessToken,
@@ -59,7 +60,7 @@ export function useInviteCodes(orgId: number | undefined) {
     queryKey: queryKeys.org.inviteCodes(orgId!),
     queryFn: () =>
       apiFetch(
-        `${getAPIUrl()}orgs/${orgId}/invites`,
+        portalApi.apiGetInviteCodes.url({ org_id: orgId }),
         accessToken
       ),
     enabled: !!orgId && !!accessToken,

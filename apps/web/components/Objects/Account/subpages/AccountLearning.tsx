@@ -1,5 +1,7 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import Link from 'next/link'
 import { type ReactNode, useCallback, useEffect, useEffectEvent, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -27,46 +29,11 @@ import { getAPIUrl } from '@services/config/config'
 import { AdaptiveRequestError, adaptiveRequest, type ManagedLessonTarget } from '@services/studytomy/adaptive'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
-type Release = { course_uuid: string; release_uuid: string; name: string }
-type Lesson = {
-  activity_uuid: string
-  name: string
-  position: number
-  format: 'text' | 'pdf' | 'video' | 'virtual_lab' | 'unsupported'
-  media_type: string | null
-  available: boolean
-  caption_codes?: string[]
-  has_poster?: boolean
-  linked_assignment_activity_uuid?: string | null
-  unavailable_reason: string | null
-  completion?: Completion
-}
-type Catalog = { releases: Release[]; next_cursor: string | null }
-type ManagedPath = {
-  path_uuid: string
-  title: string
-  courses: { required: boolean; completed: boolean; locked: boolean; release: Release | null }[]
-  required_done: number
-  required_total: number
-  electives_done: number
-  electives_required: number
-  completed: boolean
-}
-type Index = {
-  learning_goals?: string[]
-  lessons: Lesson[]
-  assessments?: {
-    activity_uuid: string
-    title: string
-    availability?: 'ready' | 'in_progress' | 'closed' | 'unavailable'
-    deadline?: string
-    deadline_kind?: 'scheduled' | 'adjusted' | 'attempt' | 'adjusted_attempt'
-    duration_minutes?: number
-    submission_status?: 'submitted' | 'graded'
-    published_result?: { score_points: number; maximum_points: number; corrected_by_review?: boolean }
-  }[]
-  requires_first_use: boolean
-}
+type Release = Api.ManagedReleaseOverview
+type Lesson = Api.ManagedLessonSummary
+type Catalog = Api.ManagedReleaseCatalog
+type ManagedPath = Api.ManagedPathRead
+type Index = Api.ManagedLessonIndex
 const assessmentDeadlineLabels = {
   scheduled: 'Due',
   adjusted: 'Adjusted deadline',
@@ -80,45 +47,14 @@ const assessmentAvailabilityLabels = {
   unavailable: 'Submission unavailable',
 }
 const ASSESSMENT_DEADLINE_REFRESH_GRACE_MS = 250
-type ReviewedStudyAction = {
-  concept_uuid: string
-  concept_title: string
-  action: string
-  lesson: { activity_uuid: string } | null
-  report_uuid: string
-  report_version: number
-  can_acknowledge: boolean
-  acknowledged: boolean
-}
-type StudySequence = {
-  status: 'awaiting_diagnostic' | 'ready'
+type ReviewedStudyAction = Api.ReviewedStudyStep & Required<Pick<Api.ReviewedStudyStep, 'lesson'>>
+type StudySequence = Omit<Api.ReleaseStudySequence, 'reviewed_steps'> & Required<Pick<Api.ReleaseStudySequence, 'steps'>> & {
   reviewed_steps?: ReviewedStudyAction[]
-  steps: {
-    lesson: Lesson
-    concept_title: string
-    reason: 'prerequisite_gap' | 'practice_needed' | 'more_evidence_needed' | 'not_yet_assessed' | 'review_due'
-  }[]
 }
-type Completion = { activity_uuid: string; activity_completed: boolean; course_completed: boolean }
-type SyllabusCitation = {
-  mapping_uuid: string
-  title: string
-  publisher: string
-  syllabus_edition: string
-  concept_title: string
-  page_start: number
-  page_end: number
-  evidence_kind: 'official' | 'supplementary'
-  evidence_quote: string
-  original_page?: number | null
-  pdf_available?: boolean
-}
+type Completion = Api.ManagedCompletionReceipt
+type SyllabusCitation = Api.LearnerSyllabusCitation
 type TextLesson = Lesson & { paragraphs: string[]; completion?: Completion; syllabus_citations?: SyllabusCitation[] }
-type LinkedAssignmentSummary = {
-  activity_uuid: string
-  assignment_uuid: string
-  title: string
-}
+type LinkedAssignmentSummary = Api.ManagedLinkedAssignmentSummary
 type VirtualLabLesson = Release & {
   activity_uuid: string
   lab_id: string
@@ -130,17 +66,7 @@ type VirtualLabLesson = Release & {
   submission_formats_note?: string | null
   linked_assignment?: LinkedAssignmentSummary | null
 }
-type CertificatePage = {
-  awards: {
-    award_uuid: string
-    award_name: string
-    issuer_name: string
-    course_name: string
-    issued_at: string
-    status: 'issued' | 'corrected' | 'withdrawn'
-  }[]
-  next_cursor: string | null
-}
+type CertificatePage = Api.ManagedCertificatePage
 type AccessWindow = Release & {
   status: 'active' | 'first_use_pending' | 'scheduled' | 'expired' | 'revoked'
   start_basis: 'after_purchase' | 'after_first_access' | 'fixed_period'
@@ -852,13 +778,13 @@ function LearningView({
         {adaptiveRelease && <AdaptiveAttemptPanel orgUuid={orgUuid} activityUuid={view.lesson.activity_uuid}
           release={adaptiveRelease} onOpenRecommendation={openManagedRecommendation}
           onViewStudySequence={() => act(() => showLessons(view.release))} />}
-        <LessonCompletion receipt={view.lesson.completion} request={view.completionRequest}
+        <LessonCompletion receipt={view.lesson.completion ?? undefined} request={view.completionRequest}
           onComplete={() => void completeLesson(view)} />
       </>
       break
     case 'media': {
       title = view.lesson.name
-      const mediaUrl = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/learning/courses/${encodeURIComponent(view.release.course_uuid)}/releases/${encodeURIComponent(view.release.release_uuid)}/activities/${encodeURIComponent(view.lesson.activity_uuid)}/media`
+      const mediaUrl = portalApi.getManagedActivityMedia.url({ org_uuid: orgUuid, course_uuid: view.release.course_uuid, release_uuid: view.release.release_uuid, activity_uuid: view.lesson.activity_uuid })
       content = <>
         <Button variant="outline" className="min-h-11" onClick={() => act(() => showLessons(view.release))}>Back to lessons</Button>
         <ManagedReleaseMedia
@@ -870,7 +796,7 @@ function LearningView({
           mediaUrl={mediaUrl}
           refreshSession={refreshSession}
         />
-        <LessonCompletion receipt={view.lesson.completion} request={view.completionRequest}
+        <LessonCompletion receipt={view.lesson.completion ?? undefined} request={view.completionRequest}
           onComplete={() => void completeLesson(view)} media />
         {token && <ManagedLessonSyllabusEvidence endpoint={syllabusPathFor(view.release, view.lesson.activity_uuid)} token={token} />}
         {view.lesson.format === 'pdf' && <ManagedPdfTopicCheck key={mediaUrl} orgUuid={orgUuid} token={token} learnerUuid={learnerUuid}

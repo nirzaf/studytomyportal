@@ -1,5 +1,6 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { BookCopy, FileCheck2, FileSearch, Plus, RefreshCw, ShieldCheck, UploadCloud } from 'lucide-react'
@@ -14,81 +15,19 @@ import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/reque
 import SyllabusFigurePreview from './SyllabusFigurePreview'
 import SyllabusPackageStaging, { PackageReviewRequirements, type ReviewBlockers } from './SyllabusPackageStaging'
 
-export type SourceVersion = {
-  source_uuid: string
-  version_uuid: string
-  title: string
-  version_number: number
-  jurisdiction: string
-  grade: string
-  subject: string
-  language: string
-  syllabus_edition: string
-  effective_cohort: string
-  publisher: string
-  source_type: string
-  source_revision: string
-  rights_status: string
-  rights_reference: string
-  original_filename: string
-  content_sha256: string
-  page_count: number
-  ingestion_status: string
-  ingestion_error_code: string | null
-  ingestion_error_message: string | null
-  ingestion_attempts: number
-  review_status: string
-  uploaded_by_user_id: number
-  reviewed_by_user_id: number | null
-  review_evidence: string | null
-  approved_at: string | null
-  revoked_by_user_id: number | null
-  revocation_evidence: string | null
-  revoked_at: string | null
-  package_fingerprint?: string
-  package_review_ready?: boolean
-  package_review_blockers?: ReviewBlockers
-  package_has_newer_revision?: boolean
-  source_uses_packages?: boolean
-  duplicate?: boolean
+export type SourceVersion = Omit<Api.SyllabusSourceVersionRead, 'size_bytes' | 'created_at' | 'package_review_blockers'> & {
+  package_review_blockers?: ReviewBlockers | null
 }
-type Curriculum = { uuid: string; curriculum_key: string; revision: number; subject: string; level: string; language: string; jurisdiction: string | null; status: string }
-type Concept = { uuid: string; code: string; title: string; objective: string }
-type Mapping = { mapping_uuid: string; version_uuid: string; source_title: string; source_type: string; source_publisher: string; source_edition: string; curriculum_uuid: string; curriculum_key: string; curriculum_revision: number; curriculum_subject: string; curriculum_level: string; curriculum_jurisdiction: string | null; concept_uuid: string; concept_code: string; concept_title: string; page_start: number; page_end: number; evidence_kind: string; evidence_quote: string; status: string; created_by_user_id: number; reviewed_by_user_id: number | null; review_evidence: string | null; approved_at: string | null; revoked_by_user_id: number | null; revocation_evidence: string | null; revoked_at: string | null }
-type Page = { page: number; text: string; printed_page?: string; status?: string; figure_ids?: string[]; original_figure_id?: string }
+type Curriculum = Api.SyllabusCurriculumOption
+type Concept = Api.SyllabusConceptOption
+type Mapping = Api.SyllabusMappingRead
+type Page = Api.SyllabusSourcePage
 type SourceFilter = 'all' | 'pending' | 'flagged'
-type ReviewPage = Page & {
-  original_figure_id: string
-  disposition_reason?: string
-  issues: { code: string; status: string; detail: string }[]
-}
-type PackageReview = {
-  version_uuid: string
-  package_fingerprint: string
-  total_pages: number
-  pages_needing_review: number
-  unresolved_issues: number
-  pages: ReviewPage[]
-  next_offset: number | null
-}
-type LibraryAccess = { can_view: boolean; can_author: boolean; can_review: boolean }
+type PackageReview = Api.PackageReviewPages
+type LibraryAccess = Api.SyllabusLibraryAccess
 type CandidateEvidence = { id: string; quote: string }
-type MappingCandidate = {
-  id: string
-  first_page: number
-  last_page: number
-  concept_identifier: string
-  objective: string
-  evidence_quote: string
-  status: string
-  mapping_evidence: { page: number; quote: string } | null
-}
-type PackageMappingCandidates = {
-  version_uuid: string
-  package_fingerprint: string
-  candidates: MappingCandidate[]
-  next_offset: number | null
-}
+type MappingCandidate = Api.PackageMappingCandidate & Required<Pick<Api.PackageMappingCandidate, 'status' | 'mapping_evidence'>>
+type PackageMappingCandidates = Omit<Api.PackageMappingCandidates, 'candidates'> & { candidates: MappingCandidate[] }
 
 const statusStyle: Record<string, string> = {
   approved: 'bg-teal-50 text-teal-800',

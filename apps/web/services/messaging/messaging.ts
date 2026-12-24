@@ -1,3 +1,4 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { getAPIUrl } from '@services/config/config'
 
 /* ------------------------------------------------------------------------ */
@@ -414,11 +415,15 @@ export async function openMessagingStream(
   onEvent: (event: MessagingEvent) => void,
   signal: AbortSignal
 ): Promise<void> {
-  const res = await fetch(`${getAPIUrl()}messaging/stream?${q({ org_id: orgId })}`, {
+  const res = await portalApi.apiStream(
+    {},
+    {
     headers: { Authorization: `Bearer ${token}`, Accept: 'text/event-stream' },
     credentials: 'include',
     signal,
-  })
+  },
+    `?${q({ org_id: orgId })}`,
+  )
   if (!res.ok || !res.body) {
     throw new MessagingError(`Stream failed (${res.status})`, res.status)
   }

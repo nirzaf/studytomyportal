@@ -1,22 +1,12 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@components/ui/button'
-import { AdaptiveRequestError, adaptiveRequest, type AssessmentAppealReason } from '@services/studytomy/adaptive'
+import { AdaptiveRequestError, adaptiveRequest } from '@services/studytomy/adaptive'
 
-type Evidence = {
-  round_uuid: string
-  result_uuid: string
-  score_points: number
-  maximum_points: number
-  version: number
-  appeal: {
-    appeal_uuid: string; status: string; decision_uuid: string | null
-    appealed_result_uuid: string; result_uuid: string
-    reason?: AssessmentAppealReason
-  } | null
-}
+type Evidence = Omit<Required<Api.AssessmentReviewEvidence>, 'passed' | 'evaluator_version'>
 
 type Props = {
   orgUuid: string

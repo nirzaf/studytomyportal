@@ -1,5 +1,6 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@components/ui/button'
@@ -7,40 +8,14 @@ import { Input } from '@components/ui/input'
 import { Textarea } from '@components/ui/textarea'
 import { AdaptiveRequestError, type AdaptiveRequest, type Definition, type ReportNextStep } from '@services/studytomy/adaptive'
 
-type ReportReview = {
-  course_uuid: string
-  review_state: 'current' | 'stale' | 'correction_pending' | 'withdrawn'
-  report: {
-    uuid: string
-    version: number
-    status: 'draft' | 'approved' | 'published' | 'withdrawn'
-    commentary: string | null
+type ReportReview = Omit<Api.StaffReportReview, 'report'> & {
+  report: Omit<Api.ReportDraftRead, 'next_steps' | 'summary'> & {
     next_steps?: ReportNextStep[]
-    approved_at: string | null
-    digest: string
-    period_from: string
-    period_to: string
-    evidence_watermark: number
-    summary: {
-      native_completions: number
-      reviewed_release_completions?: number
-      concepts: {
-        concept_uuid: string; title: string; independent_correct: number; independent_incorrect: number
-        supported_practice: number; unknown: number; pending: number; missing_independent_evidence: boolean
-      }[]
-    }
+    summary: Omit<Api.ReportSummary, 'concepts'> & { concepts: Required<Api.ConceptObservation>[] }
   }
-  review_requests: { report_version: number; reason: string; count: number }[]
-  previous_published_version?: number
-  lesson_options?: ReportLessonOption[]
-  intervention_suggestions?: ReportInterventionSuggestion[]
-  study_action_acknowledgements?: string[]
 }
 
-type ReportInterventionSuggestion = {
-  concept_uuid: string
-  reason: 'independent_error' | 'independence_unverified'
-}
+type ReportInterventionSuggestion = Api.ReportInterventionSuggestion
 
 const interventionCopy = {
   independent_error: {
@@ -53,9 +28,7 @@ const interventionCopy = {
   },
 }
 
-type ReportLessonOption = NonNullable<ReportNextStep['target']> & {
-  concept_uuid: string; title: string; released_at: string
-}
+type ReportLessonOption = Api.ReportStudyOption
 
 const targetKey = (target: ReportNextStep['target']) => target ? `${target.release_uuid}/${target.activity_uuid}` : ''
 
@@ -288,20 +261,9 @@ export default function StaffReportReview({ client, courseUuid, curricula }: {
   </details>
 }
 
-type OutboxReconciliationItem = {
-  uuid: string
-  resource_uuid: string
-  resource_version: number | null
-  version: number
-  status: string
-  attempt_count: number
-  last_error_code: string | null
-}
+type OutboxReconciliationItem = Api.OutboxReconciliationItem
 
-type OutboxReconciliationPage = {
-  deliveries: OutboxReconciliationItem[]
-  next_cursor: string | null
-}
+type OutboxReconciliationPage = Required<Api.OutboxReconciliationPage>
 
 function DeliveryReconciliationPanel({ client }: { client: AdaptiveRequest }) {
   const { t } = useTranslation()
@@ -404,7 +366,6 @@ function DeliveryReconciliationPanel({ client }: { client: AdaptiveRequest }) {
     ))}
   </div>
 }
-
 
 function ReportEditor({ report, busy, save, approve, showError, lessonOptions, suggestions }: {
   report: ReportReview['report']; busy: boolean; lessonOptions: ReportLessonOption[]
@@ -548,10 +509,9 @@ function ReportEditor({ report, busy, save, approve, showError, lessonOptions, s
 }
 
 type ReportSummary = ReportReview['report']['summary']
-type RecipientPreview = {
-  uuid: string; version: number; learner_name: string; course_title: string; curriculum_title: string
-  period_from: string; period_to: string; evidence_cutoff: string; summary: ReportSummary
-}
+type RecipientPreview = Pick<Api.PublishedReportRead,
+  'uuid' | 'version' | 'learner_name' | 'course_title' | 'curriculum_title' | 'period_from' | 'period_to' | 'evidence_cutoff'
+> & { summary: ReportSummary }
 
 function ReportEvidence({ summary }: { summary: ReportSummary }) {
   const { t } = useTranslation()
@@ -572,10 +532,7 @@ function ReportEvidence({ summary }: { summary: ReportSummary }) {
   </>
 }
 
-type RecipientOptions = {
-  items: { grant_uuid: string; first_name: string; included_in_previous_publication?: boolean }[]
-  next_offset: number | null
-}
+type RecipientOptions = Api.ReportRecipientPage
 
 function RecipientRelease({ client, report, busy, publish }: {
   client: AdaptiveRequest; report: ReportReview['report']; busy: boolean; publish: (_grants: string[]) => void
@@ -710,13 +667,9 @@ function RecipientRelease({ client, report, busy, publish }: {
   </section>
 }
 
-
-type ReportDirectoryPage = {
-  items: { uuid: string; version: number; status: ReportReview['report']['status']; period_from: string; period_to: string; review_request_count?: number }[]
-  next_cursor: string | null
-}
+type ReportDirectoryPage = Api.StaffReportList
 type ReportScope = { learner: string; revision: string }
-type ReportLearnerPage = { items: { learner_uuid: string; first_name: string }[]; next_offset: number | null }
+type ReportLearnerPage = Api.ReportLearnerPage
 
 function StaffReportDirectory({ client, courseUuid, curricula, disabled, open }: {
   client: AdaptiveRequest; courseUuid: string; curricula: Definition[]; disabled: boolean; open: (_uuid: string) => void

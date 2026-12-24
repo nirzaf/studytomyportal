@@ -1,5 +1,6 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { BookOpenText, BookMarked, Compass, ExternalLink, LoaderCircle, Search, ShieldCheck } from 'lucide-react'
@@ -16,51 +17,13 @@ import SyllabusFigurePreview from './SyllabusFigurePreview'
 import SyllabusPdfDialog from './SyllabusPdfDialog'
 import type { SyllabusPdf } from './SyllabusPdfDialog'
 
-type Curriculum = {
-  uuid: string
-  curriculum_key: string
-  revision: number
-  subject: string
-  level: string
-  language: string
-  jurisdiction: string | null
-  status: string
-}
+type Curriculum = Api.SyllabusCurriculumOption
 
-type Citation = {
-  reference: number
-  source_uuid: string
-  version_uuid: string
-  title: string
-  publisher: string
-  version_number: number
-  source_revision: string
-  source_type: string
-  jurisdiction: string
-  grade: string
-  subject: string
-  syllabus_edition: string
-  page: number
-  excerpt: string
-  pdf_url: string | null
-  coverage: string
-  printed_page?: string
-  figures?: { id: string; alt_text: string }[]
-}
+type Citation = Api.ExploreCitation
 
 type TopicRequest = ReturnType<typeof buildExploreTopicsPayload> & { sources_only: boolean; include_visuals: boolean }
 
-type ExploreResult = {
-  status: 'grounded_answer' | 'sources_found' | 'insufficient_evidence' | 'ai_unavailable'
-  explanation: string | null
-  answer_blocks: { text: string; citations: number[]; evidence_quote: string; kind: 'teaching' | 'example' | 'term' }[]
-  sources: Citation[]
-  coverage: string
-  selected_curriculum_uuid: string | null
-  selected_curriculum_label: string | null
-  ai_unavailable_reason: string | null
-  request: TopicRequest
-}
+type ExploreResult = Required<Api.ExploreTopicResponse> & { request: TopicRequest }
 
 const coverageLabels: Record<string, string> = {
   confirmed_selected_syllabus: 'Confirmed in selected syllabus',

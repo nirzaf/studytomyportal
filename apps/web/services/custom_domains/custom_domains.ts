@@ -1,4 +1,5 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import {
   RequestBodyWithAuthHeader,
   getResponseMetadata,
@@ -6,34 +7,11 @@ import {
 } from '@services/utils/ts/requests'
 
 // Types
-export interface CustomDomain {
-  id: number
-  domain_uuid: string
-  domain: string
-  org_id: number
-  status: 'pending' | 'verified' | 'active' | 'failed'
-  primary: boolean
-  verification_token: string
-  creation_date: string
-  update_date: string
-  verified_at: string | null
-  last_check_at: string | null
-  check_error: string | null
-}
+export type CustomDomain = Required<Api.CustomDomainRead> & { status: 'pending' | 'verified' | 'active' | 'failed' }
 
-export interface CustomDomainCreate {
-  domain: string
-}
+export type CustomDomainCreate = Api.CustomDomainCreate
 
-export interface CustomDomainVerificationInfo {
-  domain: string
-  status: string
-  txt_record_host: string
-  txt_record_value: string
-  cname_record_host: string
-  cname_record_value: string
-  instructions: string
-}
+export type CustomDomainVerificationInfo = Api.CustomDomainVerificationInfo
 
 export interface CustomDomainSSLStatus {
   has_ssl: boolean
@@ -43,11 +21,7 @@ export interface CustomDomainSSLStatus {
   issuer?: string
 }
 
-export interface CustomDomainResolveResponse {
-  org_id: number
-  org_slug: string
-  org_uuid: string
-}
+export type CustomDomainResolveResponse = Api.CustomDomainResolveResponse
 
 /**
  * List all custom domains for an organization
@@ -56,7 +30,7 @@ export async function listCustomDomains(
   orgId: number,
   accessToken: string
 ): Promise<CustomDomain[]> {
-  const url = `${getAPIUrl()}orgs/${orgId}/domains`
+  const url = portalApi.apiListCustomDomains.url({ org_id: orgId })
   return apiFetch(url, accessToken)
 }
 
@@ -68,7 +42,7 @@ export async function getCustomDomain(
   domainUuid: string,
   accessToken: string
 ): Promise<CustomDomain> {
-  const url = `${getAPIUrl()}orgs/${orgId}/domains/${domainUuid}`
+  const url = portalApi.apiGetCustomDomain.url({ org_id: orgId, domain_uuid: domainUuid })
   return apiFetch(url, accessToken)
 }
 
@@ -80,9 +54,9 @@ export async function addCustomDomain(
   data: CustomDomainCreate,
   accessToken: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${orgId}/domains`,
-    RequestBodyWithAuthHeader('POST', data, null, accessToken)
+  const result = await portalApi.apiAddCustomDomain(
+    { org_id: orgId },
+    RequestBodyWithAuthHeader('POST', data, null, accessToken),
   )
   const res = await getResponseMetadata(result)
   return res
@@ -96,7 +70,7 @@ export async function getVerificationInfo(
   domainUuid: string,
   accessToken: string
 ): Promise<CustomDomainVerificationInfo> {
-  const url = `${getAPIUrl()}orgs/${orgId}/domains/${domainUuid}/verification-info`
+  const url = portalApi.apiGetDomainVerificationInfo.url({ org_id: orgId, domain_uuid: domainUuid })
   return apiFetch(url, accessToken)
 }
 
@@ -108,9 +82,9 @@ export async function verifyCustomDomain(
   domainUuid: string,
   accessToken: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${orgId}/domains/${domainUuid}/verify`,
-    RequestBodyWithAuthHeader('POST', null, null, accessToken)
+  const result = await portalApi.apiVerifyCustomDomain(
+    { org_id: orgId, domain_uuid: domainUuid },
+    RequestBodyWithAuthHeader('POST', null, null, accessToken),
   )
   const res = await getResponseMetadata(result)
   return res
@@ -124,9 +98,9 @@ export async function deleteCustomDomain(
   domainUuid: string,
   accessToken: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${orgId}/domains/${domainUuid}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, accessToken)
+  const result = await portalApi.apiDeleteCustomDomain(
+    { org_id: orgId, domain_uuid: domainUuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, accessToken),
   )
   const res = await getResponseMetadata(result)
   return res
@@ -140,7 +114,7 @@ export async function checkSSLStatus(
   domainUuid: string,
   accessToken: string
 ): Promise<CustomDomainSSLStatus> {
-  const url = `${getAPIUrl()}orgs/${orgId}/domains/${domainUuid}/ssl-status`
+  const url = portalApi.apiCheckDomainSslStatus.url({ org_id: orgId, domain_uuid: domainUuid })
   return apiFetch(url, accessToken)
 }
 
@@ -151,8 +125,8 @@ export async function resolveCustomDomain(
   domain: string
 ): Promise<CustomDomainResolveResponse | null> {
   try {
-    const url = `${getAPIUrl()}orgs/resolve/domain/${encodeURIComponent(domain)}`
-    const response = await fetch(url)
+
+    const response = await portalApi.apiResolveDomain({ domain }, {})
     if (!response.ok) {
       return null
     }

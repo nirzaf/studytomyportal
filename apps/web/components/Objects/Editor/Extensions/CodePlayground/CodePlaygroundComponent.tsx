@@ -1,4 +1,5 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { NodeViewWrapper } from '@tiptap/react'
 import React, { useState, useCallback, useEffect, useRef } from 'react'
 import {
@@ -34,7 +35,6 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useCourse } from '@components/Contexts/CourseContext'
 import { uploadSqliteDb } from '@services/blocks/CodePlayground/sqlite'
-import { getAPIUrl } from '@services/config/config'
 import { PLAYGROUND_LANGUAGES, getLanguageById } from './languages'
 import SubmissionHistory from './SubmissionHistory'
 import CodeDiff from './CodeDiff'
@@ -801,7 +801,9 @@ const CodePlaygroundComponent: React.FC = (props: any) => {
 
     try {
       if (allTestCases.length === 0) {
-        const resp = await fetch(`${getAPIUrl()}code/execute`, {
+        const resp = await portalApi.executeCode(
+          {},
+          {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -815,7 +817,8 @@ const CodePlaygroundComponent: React.FC = (props: any) => {
             ...(isSqlLanguage && sqliteDbPath ? { sqlite_db_path: sqliteDbPath } : {}),
             ...(additionalFiles.length > 0 ? { additional_files: additionalFiles.map((f) => ({ name: f.name, content: f.content })) } : {}),
           }),
-        })
+        },
+        )
         const data = await resp.json()
         const newResults: TestResult[] = [
           {
@@ -842,7 +845,9 @@ const CodePlaygroundComponent: React.FC = (props: any) => {
           const totalTests = allResults.length
           const passedTests = allResults.filter((r: any) => r.passed).length
           const execTime = allResults[0]?.time ? Math.round(parseFloat(allResults[0].time) * 1000) : null
-          fetch(`${getAPIUrl()}code/submissions/save`, {
+          portalApi.saveSubmission(
+            {},
+            {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
             body: JSON.stringify({
@@ -851,10 +856,13 @@ const CodePlaygroundComponent: React.FC = (props: any) => {
               passed: passedTests === totalTests && totalTests > 0,
               total_tests: totalTests, passed_tests: passedTests, execution_time_ms: execTime,
             }),
-          }).catch(console.error)
+          },
+          ).catch(console.error)
         }
       } else {
-        const resp = await fetch(`${getAPIUrl()}code/execute-batch`, {
+        const resp = await portalApi.executeBatch(
+          {},
+          {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -873,7 +881,8 @@ const CodePlaygroundComponent: React.FC = (props: any) => {
             ...(isSqlLanguage && sqliteDbPath ? { sqlite_db_path: sqliteDbPath } : {}),
             ...(additionalFiles.length > 0 ? { additional_files: additionalFiles.map((f) => ({ name: f.name, content: f.content })) } : {}),
           }),
-        })
+        },
+        )
         const data = await resp.json()
         setResults(data.results)
         const firstResult = data.results?.[0]
@@ -887,7 +896,9 @@ const CodePlaygroundComponent: React.FC = (props: any) => {
           const totalTests = allResults.length
           const passedTests = allResults.filter((r: any) => r.passed).length
           const execTime = allResults[0]?.time ? Math.round(parseFloat(allResults[0].time) * 1000) : null
-          fetch(`${getAPIUrl()}code/submissions/save`, {
+          portalApi.saveSubmission(
+            {},
+            {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
             body: JSON.stringify({
@@ -896,7 +907,8 @@ const CodePlaygroundComponent: React.FC = (props: any) => {
               passed: passedTests === totalTests && totalTests > 0,
               total_tests: totalTests, passed_tests: passedTests, execution_time_ms: execTime,
             }),
-          }).catch(console.error)
+          },
+          ).catch(console.error)
         }
       }
     } catch (err) {

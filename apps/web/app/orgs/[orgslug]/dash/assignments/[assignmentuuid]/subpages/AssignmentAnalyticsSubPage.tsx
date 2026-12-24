@@ -1,3 +1,4 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { useLHSession } from '@components/Contexts/LHSessionContext';
 import { useAssignments } from '@components/Contexts/Assignments/AssignmentContext';
 import UserAvatar from '@components/Objects/UserAvatar';
@@ -716,7 +717,7 @@ function PerformerRow({
 }) {
     const { data: user } = useQuery({
         queryKey: ['users', 'id', submission.user_id],
-        queryFn: () => apiFetch(`${getAPIUrl()}users/id/${submission.user_id}`, access_token),
+        queryFn: () => apiFetch(portalApi.apiGetUserById.url({ user_id: submission.user_id }), access_token),
         enabled: !!(submission.user_id && access_token),
         staleTime: 30_000,
     });

@@ -1,5 +1,6 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import Link from 'next/link'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -8,7 +9,7 @@ import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope'
 import { getAPIUrl } from '@services/config/config'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
-type Receipt = { case_uuid: string; topic: string; status: string }
+type Receipt = Api.SupportCaseReceipt
 type SupportProps = { orgUuid: string; topics: string[]; intakeAvailable: boolean; guestAvailable?: boolean }
 const statuses = new Map<string, { label: string; nextStep: string }>([
   ['acknowledged', { label: 'Received', nextStep: 'Save your reference and check back for an assignment.' }],

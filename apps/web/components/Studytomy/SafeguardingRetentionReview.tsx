@@ -1,19 +1,13 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '@components/ui/button'
 import { Input } from '@components/ui/input'
-import { getAPIUrl } from '@services/config/config'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
-type Inventory = {
-  case_uuid: string
-  case_status: string
-  categories: { category: string; narrative_records: number; file_records: number }[]
-  active_holds: string[]
-  hold_reason_codes: string[]
-  release_reason_codes: string[]
-}
+type Inventory = Api.SafeguardingRetentionInventory
 
 const casePattern = '[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}'
 const caseReference = new RegExp(`^${casePattern}$`)
@@ -39,7 +33,7 @@ export default function SafeguardingRetentionReview({ orgUuid, token }: { orgUui
     setBusy(true)
     setMessage(undefined)
     setInventory(undefined)
-    const base = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/safeguarding/cases/${encodeURIComponent(reference)}`
+    const base = portalApi.caseSummary.url({ org_uuid: orgUuid, case_uuid: reference })
     let saved = false
     try {
       if (action) {

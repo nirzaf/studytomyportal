@@ -1,5 +1,6 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '@components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@components/ui/dialog'
@@ -8,15 +9,10 @@ import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/reque
 import GroundedLessonDraftForm from './GroundedLessonDraftForm'
 import GroundedQuizDraftForm, { type QuizDestination } from './GroundedQuizDraftForm'
 
-type Citation = { source_uuid: string; label: string; page: number; quote: string }
-type SourceState = { status: 'current' | 'stale' | 'none'; current_version: number; citations: Citation[] }
-type DraftSource = {
-  source_uuid: string
-  label: string
-  readable_pages: number[]
-  pages_without_readable_text?: number[]
-}
-type DraftSourcePage = { sources: DraftSource[]; next_cursor: string | null }
+type Citation = Omit<Api.DraftCitation, 'sha256'>
+type SourceState = Omit<Api.GroundedLessonSources, 'citations'> & { citations: Citation[] }
+type DraftSource = Pick<Api.DraftMaterialReceipt, 'source_uuid' | 'label' | 'readable_pages' | 'pages_without_readable_text'>
+type DraftSourcePage = Omit<Api.DraftMaterialPage, 'items'> & { items: DraftSource[] }
 type Props = { orgUuid: string; courseUuid: string; activityUuid: string; version: number; token: string; quiz?: QuizDestination }
 
 export default function GroundedLessonSources({ orgUuid, courseUuid, activityUuid, version, token, quiz }: Props) {

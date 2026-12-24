@@ -1,5 +1,6 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@components/ui/button'
@@ -7,13 +8,10 @@ import { formatCurrency } from '@/lib/format'
 import { getAPIUrl } from '@services/config/config'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
-type Options = { currency: string; maximum_minor: number; reason_codes: string[] }
-type RequestTerms = { amount_minor: number; currency: string; reason_code: string }
+type Options = Api.RefundRequestOptions
+type RequestTerms = Api.RefundReservationRequest
 type Operation = { reference: string; terms: RequestTerms }
-type RefundPage = {
-  requests: { refund_reference: string; status: 'requested' | 'reserved' | 'settled' }[]
-  next_cursor: string | null
-}
+type RefundPage = Api.PurchaserRefundPage
 const refundStatus: Record<RefundPage['requests'][number]['status'], string> = {
   requested: 'Awaiting review',
   reserved: 'Funds reserved. Money return is pending.',

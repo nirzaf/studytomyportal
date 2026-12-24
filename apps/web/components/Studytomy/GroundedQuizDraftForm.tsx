@@ -1,12 +1,13 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '@components/ui/button'
 import { getAPIUrl } from '@services/config/config'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
-type Citation = { source_uuid: string; sha256: string; label: string; page: number; quote: string }
-type Option = { text: string; is_correct: boolean }
+type Citation = Api.DraftCitation
+type Option = Api.SaveGroundedQuizRequest['questions'][number]['options'][number]
 type Draft = { title: string; questions: { question: string; options: Option[]; citation: Citation }[] }
 type Preview = {
   title: string
@@ -17,7 +18,7 @@ type Preview = {
   citations: Record<string, Citation>
   matching_pages_omitted: number
 }
-type CitationResult = { status: 'current' | 'stale' | 'none'; citations: Record<string, Citation> }
+type CitationResult = Required<Api.GroundedQuizSources>
 
 export type QuizDestination = {
   assignmentUuid: string

@@ -1,20 +1,12 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '@components/ui/button'
 import { Input } from '@components/ui/input'
 import { AdaptiveRequestError, type AdaptiveRequest } from '@services/studytomy/adaptive'
 
-type Eligibility = {
-  award_name: string
-  issuer_name: string
-  eligible: boolean
-  completion_event_uuid: string | null
-  assessment_result_uuids: Record<string, string>
-  missing_assessment_uuids: string[]
-  issuance_enabled: boolean
-  evidence_sha256: string
-}
+type Eligibility = Omit<Api.ManagedCertificateEligibility, 'course_uuid' | 'release_uuid'>
 
 export default function StaffCertificateReview({ client, courseUuid }: {
   client: AdaptiveRequest

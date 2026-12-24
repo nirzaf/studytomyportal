@@ -1,26 +1,13 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@components/ui/button'
 import { formatDateTime, formatNumber } from '@/lib/format'
-import { getAPIUrl } from '@services/config/config'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
-type Report = {
-  org_uuid: string
-  period_start: string
-  period_end: string
-  observed_at: string
-  query_version: string
-  population: string
-  exclusions: string
-  unresolved_cases: number
-  oldest_unresolved_age_seconds: number | null
-  first_resolved_cases: number
-  first_resolution_elapsed_seconds: number
-  reopened_transitions: number
-  reopened_cases: number
-}
+type Report = Omit<Required<Api.SupportOperatingReport>, 'policy_version_ids'>
 
 function utcInput(date: string | Date) {
   return new Date(date).toISOString().slice(0, 19)
@@ -39,7 +26,7 @@ export default function SupportOperatingReport({ orgUuid, token }: { orgUuid: st
     setBusy(true)
     setReport(undefined)
     setMessage('')
-    const path = `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}/support/staff/operating-report`
+    const path = portalApi.staffSupportOperatingReport.url({ org_uuid: orgUuid })
     try {
       const response = await secureFetch(`${path}?${new URLSearchParams({ start, end })}`, {
         ...RequestBodyWithAuthHeader('GET', null, null, token),

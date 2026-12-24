@@ -1,8 +1,7 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { getResponseMetadata } from '@services/utils/ts/requests'
 import type { CourseDraft, DraftApi, DraftFields, SaveResult } from '@/lib/courses/courseDraftSync'
 
-const baseUrl = (orgId: number | string) => `${getAPIUrl()}course-drafts/orgs/${orgId}/me`
 
 const authHeaders = (token?: string): Record<string, string> =>
   token ? { Authorization: `Bearer ${token}` } : {}
@@ -27,7 +26,7 @@ async function toSaveResult(res: Response): Promise<SaveResult> {
 export function createCourseDraftApi(orgId: number | string, getToken: () => string | undefined): DraftApi {
   return {
     async saveFields(fields: DraftFields, baseRevision: number | null) {
-      const res = await fetch(baseUrl(orgId), {
+      const res = await portalApi.apiSaveMyCourseDraft({ org_id: orgId }, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', ...authHeaders(getToken()) },
         credentials: 'include',
@@ -40,7 +39,7 @@ export function createCourseDraftApi(orgId: number | string, getToken: () => str
       const form = new FormData()
       form.append('thumbnail', file)
       if (baseRevision !== null) form.append('base_revision', String(baseRevision))
-      const res = await fetch(`${baseUrl(orgId)}/thumbnail`, {
+      const res = await portalApi.apiSetMyCourseDraftThumbnail({ org_id: orgId }, {
         method: 'PUT',
         headers: authHeaders(getToken()),
         credentials: 'include',
@@ -56,7 +55,7 @@ export type LoadResult = { ok: true; draft: CourseDraft | null } | { ok: false; 
 
 export async function getCourseDraft(orgId: number | string, token?: string): Promise<LoadResult> {
   try {
-    const res = await fetch(baseUrl(orgId), {
+    const res = await portalApi.apiGetMyCourseDraft({ org_id: orgId }, {
       method: 'GET',
       headers: authHeaders(token),
       credentials: 'include',
@@ -82,12 +81,12 @@ export async function deleteCourseDraft(
 ): Promise<DeleteResult> {
   try {
     const query = baseRevision === null ? '' : `?base_revision=${baseRevision}`
-    const res = await fetch(`${baseUrl(orgId)}${query}`, {
+    const res = await portalApi.apiDeleteMyCourseDraft({ org_id: orgId }, {
       method: 'DELETE',
       headers: authHeaders(token),
       credentials: 'include',
       cache: 'no-store',
-    })
+    }, query)
     if (res.ok) return { ok: true }
     const result = await toSaveResult(res)
     if (result.ok) return { ok: true }
@@ -111,7 +110,7 @@ export async function fetchCourseDraftThumbnail(
   orgId: number | string,
   token?: string
 ): Promise<File | null> {
-  const res = await fetch(`${baseUrl(orgId)}/thumbnail`, {
+  const res = await portalApi.apiGetMyCourseDraftThumbnail({ org_id: orgId }, {
     method: 'GET',
     headers: authHeaders(token),
     credentials: 'include',

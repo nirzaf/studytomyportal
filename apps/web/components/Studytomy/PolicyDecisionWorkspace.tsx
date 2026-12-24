@@ -1,5 +1,6 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import React from 'react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope'
@@ -176,7 +177,7 @@ function PolicyDecisions({ orgUuid, accessToken, actorUuid }: { orgUuid: string;
   </section>
 }
 
-type PathCourseDecision = { course_uuid: string; required: boolean }
+type PathCourseDecision = Required<Api.PathCourseInput>
 type PathDecision = {
   path_uuid: string
   title: string

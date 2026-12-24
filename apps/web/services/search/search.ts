@@ -1,5 +1,5 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBodyWithAuthHeader } from "@services/utils/ts/requests"
-import { getAPIUrl } from "@services/config/config"
 import { getResponseMetadata } from "@services/utils/ts/requests"
 
 export async function searchOrgContent(
@@ -10,10 +10,11 @@ export async function searchOrgContent(
   next: any,
   access_token?: any,
 ) {
-  const url = `${getAPIUrl()}search/org_slug/${org_slug}?query=${encodeURIComponent(query)}&page=${page}&limit=${limit}`
-  const result: any = await fetch(
-    url,
+
+  const result: any = await portalApi.apiSearchAcrossOrg(
+    { org_slug },
     RequestBodyWithAuthHeader('GET', null, next, access_token),
+    `?query=${encodeURIComponent(query)}&page=${page}&limit=${limit}`,
   )
   return getResponseMetadata(result)
 }

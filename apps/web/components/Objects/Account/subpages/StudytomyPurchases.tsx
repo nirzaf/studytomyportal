@@ -1,5 +1,6 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -14,15 +15,9 @@ import StudytomyCheckout from '@components/Studytomy/StudytomyCheckout'
 
 type CollectionStatus = 'not_required' | 'awaiting_collection' | 'pending_collection' | 'confirmed'
 type AllocationFulfilmentStatus = 'awaiting_allocation' | 'partially_allocated' | 'allocated' | 'allocation_ended'
-type Order = {
-  customer_ref: string
-  accepted_at: string
-  currency: string
-  order_total_minor: number
-  collection_status?: CollectionStatus
-}
+type Order = Api.OrderSummary
 
-type PurchasePage = { orders: Order[]; next_cursor: string | null }
+type PurchasePage = Api.PurchasePage
 type Receipt = Order & {
   confirmed_minor: number
   collection_status: CollectionStatus

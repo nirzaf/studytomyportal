@@ -1,4 +1,4 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import {
   RequestBodyFormWithAuthHeader,
   RequestBodyWithAuthHeader,
@@ -17,10 +17,11 @@ export async function getOrgCourses(
   access_token?: any,
   include_unpublished: boolean = false
 ) {
-  const url = `${getAPIUrl()}courses/org_slug/${org_slug}/page/1/limit/100${include_unpublished ? '?include_unpublished=true' : ''}`
-  const result: any = await fetch(
-    url,
-    RequestBodyWithAuthHeader('GET', null, next, access_token)
+
+  const result: any = await portalApi.apiGetCourseByOrgslug(
+    { org_slug, page: `1`, limit: `100` },
+    RequestBodyWithAuthHeader('GET', null, next, access_token),
+    include_unpublished ? '?include_unpublished=true' : '',
   )
   const res = await errorHandling(result)
   return res
@@ -34,9 +35,10 @@ export async function searchOrgCourses(
   next: any,
   access_token?: any
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}courses/org_slug/${org_slug}/search?query=${encodeURIComponent(query)}&page=${page}&limit=${limit}`,
-    RequestBodyWithAuthHeader('GET', null, next, access_token)
+  const result: any = await portalApi.apiSearchCourses(
+    { org_slug },
+    RequestBodyWithAuthHeader('GET', null, next, access_token),
+    `?query=${encodeURIComponent(query)}&page=${page}&limit=${limit}`,
   )
   const res = await errorHandling(result)
   return res
@@ -54,45 +56,46 @@ export async function getCourseMetadata(
     searchParams.set('with_unpublished_activities', String(options.withUnpublishedActivities))
   }
   const qs = searchParams.toString() ? `?${searchParams.toString()}` : ''
-  const result = await fetch(
-    `${getAPIUrl()}courses/course_${course_uuid}/meta${qs}`,
-    RequestBodyWithAuthHeader('GET', null, next, access_token || undefined)
+  const result = await portalApi.apiGetCourseMeta(
+    { course_uuid: `course_${course_uuid}` },
+    RequestBodyWithAuthHeader('GET', null, next, access_token || undefined),
+    qs,
   )
   const res = await errorHandling(result)
   return res
 }
 
 export async function updateCourse(course_uuid: any, data: any, access_token:any) {
-  const result: any = await fetch(
-    `${getAPIUrl()}courses/${course_uuid}`,
-    RequestBodyWithAuthHeader('PUT', data, null,access_token)
+  const result: any = await portalApi.apiUpdateCourse(
+    { course_uuid },
+    RequestBodyWithAuthHeader('PUT', data, null,access_token),
   )
   const res = await errorHandling(result)
   return res
 }
 
 export async function getCourse(course_uuid: string, next: any, access_token:any) {
-  const result: any = await fetch(
-    `${getAPIUrl()}courses/${course_uuid}`,
-    RequestBodyWithAuthHeader('GET', null, next,access_token)
+  const result: any = await portalApi.apiGetCourse(
+    { course_uuid },
+    RequestBodyWithAuthHeader('GET', null, next,access_token),
   )
   const res = await errorHandling(result)
   return res
 }
 
 export async function getCourseById(course_id: string, next: any, access_token:any) {
-  const result: any = await fetch(
-    `${getAPIUrl()}courses/id/${course_id}`,
-    RequestBodyWithAuthHeader('GET', null, next,access_token)
+  const result: any = await portalApi.apiGetCourseById(
+    { course_id },
+    RequestBodyWithAuthHeader('GET', null, next,access_token),
   )
   const res = await errorHandling(result)
   return res
 }
 
 export async function updateCourseThumbnail(course_uuid: any, formData: FormData, access_token:any) {
-  const result: any = await fetch(
-    `${getAPIUrl()}courses/${course_uuid}/thumbnail`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+  const result: any = await portalApi.apiCreateCourseThumbnail(
+    { course_uuid },
+    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token),
   )
   const res = await getResponseMetadata(result)
   return res
@@ -122,81 +125,83 @@ export async function createNewCourse(
     formData.append('creation_draft_uuid', creation_draft_uuid)
   }
 
-  const result = await fetch(
-    `${getAPIUrl()}courses/?org_id=${org_id}`,
-    RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
+  const result = await portalApi.apiCreateCourse(
+    {},
+    RequestBodyFormWithAuthHeader('POST', formData, null, access_token),
+    `?org_id=${org_id}`,
   )
   const res = await getResponseMetadata(result)
   return res
 }
 
 export async function deleteCourseFromBackend(course_uuid: any, access_token:any) {
-  const result: any = await fetch(
-    `${getAPIUrl()}courses/${course_uuid}`,
-    RequestBodyWithAuthHeader('DELETE', null, null,access_token)
+  const result: any = await portalApi.apiDeleteCourse(
+    { course_uuid },
+    RequestBodyWithAuthHeader('DELETE', null, null,access_token),
   )
   const res = await errorHandling(result)
   return res
 }
 
 export async function cloneCourse(course_uuid: string, access_token: string | null | undefined) {
-  const result: any = await fetch(
-    `${getAPIUrl()}courses/${course_uuid}/clone`,
-    RequestBodyWithAuthHeader('POST', null, null, access_token || undefined)
+  const result: any = await portalApi.apiCloneCourse(
+    { course_uuid },
+    RequestBodyWithAuthHeader('POST', null, null, access_token || undefined),
   )
   const res = await getResponseMetadata(result)
   return res
 }
 
 export async function getCourseContributors(course_uuid: string, access_token:string | null | undefined) {
-  const result: any = await fetch(
-    `${getAPIUrl()}courses/${course_uuid}/contributors`,
-    RequestBodyWithAuthHeader('GET', null, null,access_token || undefined)
+  const result: any = await portalApi.apiGetCourseContributors(
+    { course_uuid },
+    RequestBodyWithAuthHeader('GET', null, null,access_token || undefined),
   )
   const res = await getResponseMetadata(result)
   return res
 }
 
 export async function editContributor(course_uuid: string, contributor_id: string, authorship: any, authorship_status: any, access_token:string | null | undefined) {
-  const result: any = await fetch(
-    `${getAPIUrl()}courses/${course_uuid}/contributors/${contributor_id}?authorship=${authorship}&authorship_status=${authorship_status}`,
-    RequestBodyWithAuthHeader('PUT', null, null,access_token || undefined)
+  const result: any = await portalApi.apiUpdateCourseContributor(
+    { course_uuid, contributor_user_id: contributor_id },
+    RequestBodyWithAuthHeader('PUT', null, null,access_token || undefined),
+    `?authorship=${authorship}&authorship_status=${authorship_status}`,
   )
   const res = await getResponseMetadata(result)
   return res
 }
 
 export async function applyForContributor(course_uuid: string, data: any, access_token:string | null | undefined) {
-  const result: any = await fetch(
-    `${getAPIUrl()}courses/${course_uuid}/apply-contributor`,
-    RequestBodyWithAuthHeader('POST', data, null,access_token || undefined)
+  const result: any = await portalApi.apiApplyCourseContributor(
+    { course_uuid },
+    RequestBodyWithAuthHeader('POST', data, null,access_token || undefined),
   )
   const res = await getResponseMetadata(result)
   return res
 }
 
 export async function bulkAddContributors(course_uuid: string, data: any, access_token:string | null | undefined) {
-  const result: any = await fetch(
-    `${getAPIUrl()}courses/${course_uuid}/bulk-add-contributors`,
-    RequestBodyWithAuthHeader('POST', data, null,access_token || undefined)
+  const result: any = await portalApi.apiAddBulkCourseContributors(
+    { course_uuid },
+    RequestBodyWithAuthHeader('POST', data, null,access_token || undefined),
   )
   const res = await getResponseMetadata(result)
   return res
 }
 
 export async function bulkRemoveContributors(course_uuid: string, data: any, access_token: string | null | undefined) {
-  const result: any = await fetch(
-    `${getAPIUrl()}courses/${course_uuid}/bulk-remove-contributors`,
-    RequestBodyWithAuthHeader('PUT', data, null, access_token || undefined)
+  const result: any = await portalApi.apiRemoveBulkCourseContributors(
+    { course_uuid },
+    RequestBodyWithAuthHeader('PUT', data, null, access_token || undefined),
   )
   const res = await errorHandling(result)
   return res
 }
 
 export async function getCourseRights(course_uuid: string, access_token: string | null | undefined) {
-  const result: any = await fetch(
-    `${getAPIUrl()}courses/${course_uuid}/rights`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token || undefined)
+  const result: any = await portalApi.apiGetCourseUserRights(
+    { course_uuid },
+    RequestBodyWithAuthHeader('GET', null, null, access_token || undefined),
   )
   const res = await errorHandling(result)
   return res

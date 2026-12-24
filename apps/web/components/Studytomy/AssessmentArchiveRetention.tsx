@@ -1,11 +1,12 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '@components/ui/button'
 import { Input } from '@components/ui/input'
 import { AdaptiveRequestError, adaptiveRequest } from '@services/studytomy/adaptive'
 
-type Receipt = { reference: string; round_uuid: string }
+type Receipt = Api.ArchiveRemovalReceipt
 type Stage = 'approval' | 'execution'
 
 export default function AssessmentArchiveRetention({ orgUuid, token }: { orgUuid: string; token: string }) {

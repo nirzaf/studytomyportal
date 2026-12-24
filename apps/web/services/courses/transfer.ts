@@ -1,3 +1,5 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import { getAPIUrl } from '@services/config/config'
 import { uploadFormWithProgress } from '@services/utils/ts/requests'
 
@@ -7,42 +9,15 @@ import { uploadFormWithProgress } from '@services/utils/ts/requests'
  */
 
 // Types for import/export operations
-export interface ImportCourseInfo {
-  course_uuid: string
-  name: string
-  description: string | null
-  chapters_count: number
-  activities_count: number
-  has_thumbnail: boolean
-}
+export type ImportCourseInfo = Required<Api.ImportCourseInfo>
 
-export interface ImportAnalysisResponse {
-  temp_id: string
-  version: string
-  courses: ImportCourseInfo[]
-}
+export type ImportAnalysisResponse = Omit<Api.ImportAnalysisResponse, 'courses'> & { courses: ImportCourseInfo[] }
 
-export interface ImportOptions {
-  course_uuids: string[]
-  name_prefix?: string | null
-  set_private: boolean
-  set_unpublished: boolean
-}
+export type ImportOptions = Omit<Api.ImportRequest, 'temp_id'> & Required<Pick<Api.ImportRequest, 'set_private' | 'set_unpublished'>>
 
-export interface ImportCourseResult {
-  original_uuid: string
-  new_uuid: string
-  name: string
-  success: boolean
-  error?: string | null
-}
+export type ImportCourseResult = Api.ImportCourseResult
 
-export interface ImportResult {
-  total_courses: number
-  successful: number
-  failed: number
-  courses: ImportCourseResult[]
-}
+export type ImportResult = Api.ImportResult
 
 export type ExportStatus =
   | 'preparing'
@@ -88,14 +63,14 @@ export async function exportCourse(
 
   const progressInterval = simulateServerProgress(onProgress, 5, 50, 2000)
 
-  const response = await fetch(
-    `${getAPIUrl()}courses/${course_uuid}/export`,
+  const response = await portalApi.apiExportCourse(
+    { course_uuid },
     {
       method: 'GET',
       headers: {
         Authorization: `Bearer ${access_token}`,
       },
-    }
+    },
   )
 
   clearInterval(progressInterval)
@@ -173,8 +148,8 @@ export async function exportCoursesBatch(
   const estimatedDuration = Math.min(course_uuids.length * 1500, 10000) // 1.5s per course, max 10s
   const progressInterval = simulateServerProgress(onProgress, 5, 50, estimatedDuration)
 
-  const response = await fetch(
-    `${getAPIUrl()}courses/export/batch`,
+  const response = await portalApi.apiExportCoursesBatch(
+    {},
     {
       method: 'POST',
       headers: {
@@ -182,7 +157,7 @@ export async function exportCoursesBatch(
         Authorization: `Bearer ${access_token}`,
       },
       body: JSON.stringify({ course_uuids }),
-    }
+    },
   )
 
   clearInterval(progressInterval)
@@ -249,15 +224,16 @@ export async function analyzeImportPackage(
   const formData = new FormData()
   formData.append('zip_file', file)
 
-  const response = await fetch(
-    `${getAPIUrl()}courses/import/analyze?org_id=${org_id}`,
+  const response = await portalApi.apiAnalyzeImportPackage(
+    {},
     {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${access_token}`,
       },
       body: formData,
-    }
+    },
+    `?org_id=${org_id}`,
   )
 
   if (!response.ok) {
@@ -277,8 +253,8 @@ export async function importCourses(
   options: ImportOptions,
   access_token: string | null | undefined
 ): Promise<ImportResult> {
-  const response = await fetch(
-    `${getAPIUrl()}courses/import?org_id=${org_id}`,
+  const response = await portalApi.apiImportCourses(
+    {},
     {
       method: 'POST',
       headers: {
@@ -289,7 +265,8 @@ export async function importCourses(
         temp_id,
         ...options,
       }),
-    }
+    },
+    `?org_id=${org_id}`,
   )
 
   if (!response.ok) {
@@ -311,37 +288,17 @@ export type LmsImportSourceKey =
 
 export type LmsQuizMode = 'assignment' | 'page'
 
-export interface LmsImportSource {
-  key: LmsImportSourceKey
-  label: string
-}
+export type LmsImportSource = Api.LmsSource
 
-export interface LmsImportSources {
-  sources: LmsImportSource[]
-  max_upload_mb: number
-}
+export type LmsImportSources = Api.LmsImportSources
 
-export interface LmsSkippedItem {
-  title: string
-  kind: string
-  reason: string
-}
+export type LmsSkippedItem = Api.SkippedItemModel
 
-export interface LmsImportReport {
-  counts: Record<string, number>
-  warnings: string[]
-  dropped_warnings: number
-  skipped: LmsSkippedItem[]
-  dropped_skipped?: number
-}
+export type LmsImportReport = Api.LmsImportReport & Required<Pick<Api.LmsImportReport,
+  'counts' | 'warnings' | 'dropped_warnings' | 'skipped'
+>>
 
-export interface LmsImportStatus {
-  temp_id: string
-  status: 'processing' | 'ready' | 'failed'
-  source?: string | null
-  source_label?: string | null
-  error?: string | null
-  version?: string | null
+export type LmsImportStatus = Omit<Api.LmsImportStatus, 'courses' | 'report'> & {
   courses: ImportCourseInfo[]
   report?: LmsImportReport | null
 }
@@ -352,12 +309,15 @@ export interface LmsImportStatus {
 export async function getLmsImportSources(
   access_token: string | null | undefined
 ): Promise<LmsImportSources> {
-  const response = await fetch(`${getAPIUrl()}courses/import/lms/sources`, {
+  const response = await portalApi.apiListLmsImportSources(
+    {},
+    {
     method: 'GET',
     headers: {
       Authorization: `Bearer ${access_token}`,
     },
-  })
+  },
+  )
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ detail: 'Request failed' }))
@@ -408,14 +368,15 @@ export async function getLmsImportStatus(
   temp_id: string,
   access_token: string | null | undefined
 ): Promise<LmsImportStatus> {
-  const response = await fetch(
-    `${getAPIUrl()}courses/import/lms/analyze/${encodeURIComponent(temp_id)}?org_id=${org_id}`,
+  const response = await portalApi.apiGetLmsImportStatus(
+    { temp_id },
     {
       method: 'GET',
       headers: {
         Authorization: `Bearer ${access_token}`,
       },
-    }
+    },
+    `?org_id=${org_id}`,
   )
 
   if (!response.ok) {
