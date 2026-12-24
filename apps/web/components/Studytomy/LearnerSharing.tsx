@@ -23,6 +23,7 @@ export default function LearnerSharing({ orgUuid, token, ownReference, protected
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const active = useRef<AbortController | null>(null)
+  const request = sharingRequest(orgUuid, token)
 
   useEffect(() => {
     function clear() {
@@ -71,7 +72,7 @@ export default function LearnerSharing({ orgUuid, token, ownReference, protected
 
   function load() {
     return run(async signal => {
-      const currentGrants = await sharingRequest<SharingGrant[]>(orgUuid, token)('', 'GET', signal)
+      const currentGrants = await request.list(signal)
       if (signal.aborted) return
       setGrants(currentGrants)
       setCheckedAt(Date.now())
@@ -79,7 +80,7 @@ export default function LearnerSharing({ orgUuid, token, ownReference, protected
       setDraft(undefined)
       setWithdrawing(undefined)
       try {
-        const current = await sharingRequest<{ scope_codes: string[] }>(orgUuid, token)('/options', 'GET', signal)
+        const current = await request.options(signal)
         if (!signal.aborted) setOptions(current.scope_codes)
       } catch (reason) {
         if (!(reason instanceof SharingError) || ![404, 409].includes(reason.status)) throw reason
@@ -114,7 +115,7 @@ export default function LearnerSharing({ orgUuid, token, ownReference, protected
   function save() {
     if (!draft) return
     return run(async signal => {
-      const choice = await sharingRequest<SharingGrant>(orgUuid, token)('', 'POST', signal, draft.body, draft.key)
+      const choice = await request.create(signal, draft.body, draft.key)
       if (signal.aborted) return
       setGrants(current => [choice, ...(current ?? []).filter(item => item.grant_uuid !== choice.grant_uuid)])
       setCheckedAt(Date.now())
@@ -127,8 +128,8 @@ export default function LearnerSharing({ orgUuid, token, ownReference, protected
     if (!withdrawing) return
     const { grant, key } = withdrawing
     return run(async signal => {
-      const choice = await sharingRequest<SharingGrant>(orgUuid, token)(
-        `/${encodeURIComponent(grant.grant_uuid)}`, 'DELETE', signal, { expected_version: grant.authority_version }, key,
+      const choice = await request.withdraw(
+        grant.grant_uuid, signal, { expected_version: grant.authority_version }, key,
       )
       if (signal.aborted) return
       setGrants(current => current?.map(item => item.grant_uuid === choice.grant_uuid ? choice : item))

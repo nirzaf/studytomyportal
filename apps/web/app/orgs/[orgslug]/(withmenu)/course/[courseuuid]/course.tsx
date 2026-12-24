@@ -353,6 +353,7 @@ const CourseClient = (props: any) => {
     // Check if JSON-LD is enabled (defaults to true if not set)
     if (seo.enable_jsonld === false) return null
 
+    const thumbnailUrl = getCourseThumbnailMediaDirectory(org?.org_uuid, course.course_uuid, course.thumbnail_image)
     const jsonLd = {
       '@context': 'https://schema.org',
       '@type': 'Course',
@@ -363,13 +364,7 @@ const CourseClient = (props: any) => {
         name: org.name,
         ...(org.description && { description: org.description }),
       },
-      ...(course.thumbnail_image && {
-        image: getCourseThumbnailMediaDirectory(
-          org?.org_uuid,
-          course?.course_uuid,
-          course?.thumbnail_image
-        ),
-      }),
+      ...(thumbnailUrl && { image: thumbnailUrl }),
       ...(course.creation_date && { dateCreated: course.creation_date }),
       ...(course.update_date && { dateModified: course.update_date }),
     }
@@ -409,7 +404,10 @@ const CourseClient = (props: any) => {
                   const showVideo = course.thumbnail_type === 'video' || (course.thumbnail_type === 'both' && activeThumbnailType === 'video');
                   const showImage = course.thumbnail_type === 'image' || (course.thumbnail_type === 'both' && activeThumbnailType === 'image') || !course.thumbnail_type;
 
-                  if (showVideo && course.thumbnail_video) {
+                  const imageUrl = getCourseThumbnailMediaDirectory(org.org_uuid, course.course_uuid, course.thumbnail_image)
+                  const videoUrl = showVideo && getCourseThumbnailMediaDirectory(org.org_uuid, course.course_uuid, course.thumbnail_video)
+
+                  if (videoUrl) {
                     return (
                       <div className="relative inset-0 ring-1 ring-inset ring-black/10 max-sm:-mx-4 max-sm:w-auto max-sm:rounded-none max-sm:ring-0 max-sm:shadow-none rounded-lg shadow-xl w-full aspect-video sm:aspect-auto sm:h-[200px] md:h-[400px]">
                         {course.thumbnail_type === 'both' && (
@@ -442,11 +440,7 @@ const CourseClient = (props: any) => {
                         )}
                         <div className="w-full h-full">
                           <video
-                            src={getCourseThumbnailMediaDirectory(
-                              org?.org_uuid,
-                              course?.course_uuid,
-                              course?.thumbnail_video
-                            )}
+                            src={videoUrl}
                             className="w-full h-full bg-black sm:rounded-lg"
                             controls
                             autoPlay
@@ -457,11 +451,11 @@ const CourseClient = (props: any) => {
                         </div>
                       </div>
                     );
-                  } else if (showImage && course.thumbnail_image) {
+                  } else if (showImage && imageUrl) {
                     return (
                       <div className="relative overflow-hidden ring-1 ring-black/10 max-sm:-mx-4 max-sm:w-auto max-sm:rounded-none max-sm:ring-0 max-sm:shadow-none rounded-lg shadow-xl w-full aspect-video sm:aspect-auto sm:h-[200px] md:h-[400px] bg-gray-50">
                         <ThumbnailImage
-                          src={getCourseThumbnailMediaDirectory(org?.org_uuid, course?.course_uuid, course?.thumbnail_image)}
+                          src={imageUrl}
                           fetchPriority="high"
                           loading="eager"
                           className="absolute inset-0 w-full h-full"

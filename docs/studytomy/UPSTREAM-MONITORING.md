@@ -2,6 +2,10 @@
 
 The monitor reads LearnHouse's stable `main` branch and release tags. It reports revisions, incoming commits, overlapping paths, and areas that need review. It keeps the Studytomy build and approval process separate from upstream discovery.
 
+## Current comparison
+
+The [2.0.1 selective integration record](LEARNHOUSE-2.0.1-SELECTIVE.md) covers the latest scoped review. It identifies the fetched stable and StudyTomy revisions, distinguishes adopted and deferred changes, and records the checks and rollback. The [release notes](RELEASE-NOTES.md) explain the user-visible effect. The recorded upstream adoption point has not moved.
+
 ## Local setup and review
 
 Inspect `git remote -v` first. In a checkout without an `upstream` remote, configure it once:

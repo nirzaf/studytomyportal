@@ -1,4 +1,5 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React from 'react'
 import { Form, Formik } from 'formik'
 import * as Yup from 'yup'
@@ -15,7 +16,7 @@ import { Switch } from '@components/ui/switch'
 import { Code2, Plus, Trash2, PencilLine, AlertTriangle } from "lucide-react"
 import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
-import { getAPIUrl, getDeploymentMode, getTenancy } from '@services/config/config'
+import { getDeploymentMode, getTenancy } from '@services/config/config'
 import { usePlan } from '@components/Hooks/usePlan'
 import {
   Tooltip,
@@ -70,13 +71,17 @@ const OrgEditOther: React.FC = () => {
     setIsWatermarkSaving(true)
     const loadingToast = toast.loading(t('dashboard.organization.settings.updating'))
     try {
-      const response = await fetch(`${getAPIUrl()}orgs/${org.id}/config/watermark?watermark_enabled=${enabled}`, {
+      const response = await portalApi.apiUpdateOrgWatermarkConfig(
+        { org_id: org.id },
+        {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${access_token}`,
         },
-      })
+      },
+        `?watermark_enabled=${enabled}`,
+      )
       if (!response.ok) throw new Error('Failed to update watermark')
       setWatermarkEnabled(enabled)
       await revalidateTags(['organizations'], org.slug)
@@ -103,7 +108,7 @@ const OrgEditOther: React.FC = () => {
     const loadingToast = toast.loading(t('dashboard.organization.settings.updating'))
     try {
       let updatedScripts: Script[]
-      
+
       if (currentScript) {
         // Edit existing script
         updatedScripts = scripts.map(script => 
@@ -121,7 +126,7 @@ const OrgEditOther: React.FC = () => {
           scripts: updatedScripts
         }
       }
-      
+
       await updateOrganization(org.id, updateData, access_token)
       await revalidateTags(['organizations'], org.slug)
       queryClient.invalidateQueries({ queryKey: queryKeys.org.detail(org.slug) })
@@ -139,7 +144,7 @@ const OrgEditOther: React.FC = () => {
     const loadingToast = toast.loading(t('dashboard.organization.settings.updating'))
     try {
       const updatedScripts = scripts.filter(script => script.name !== scriptToDelete.name)
-      
+
       // Create a new organization object with scripts array wrapped in an object
       const updateData = {
         id: org.id,

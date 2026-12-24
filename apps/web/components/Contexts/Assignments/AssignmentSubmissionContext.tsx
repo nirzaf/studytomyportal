@@ -1,7 +1,7 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React from 'react'
 import { useLHSession } from '../LHSessionContext'
-import { getAPIUrl } from '@services/config/config'
 import { apiFetch } from '@services/utils/ts/requests'
 import { useQuery } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
@@ -15,7 +15,7 @@ function AssignmentSubmissionProvider({ children, assignment_uuid }: { children:
 
     const { data: assignmentSubmission } = useQuery({
         queryKey: queryKeys.assignments.submission(assignment_uuid),
-        queryFn: () => apiFetch(`${getAPIUrl()}assignments/${assignment_uuid}/submissions/me`, accessToken),
+        queryFn: () => apiFetch(portalApi.apiReadUserAssignmentSubmissionMe.url({ assignment_uuid }), accessToken),
         enabled: !!(assignment_uuid && accessToken),
         staleTime: 60_000,
     })
@@ -24,7 +24,7 @@ function AssignmentSubmissionProvider({ children, assignment_uuid }: { children:
     // N per-task /submissions/me calls that each Task*Object used to make.
     const { data: taskSubmissionsMap } = useQuery({
         queryKey: queryKeys.assignments.taskSubmission(assignment_uuid),
-        queryFn: () => apiFetch(`${getAPIUrl()}assignments/${assignment_uuid}/tasks/submissions/me`, accessToken),
+        queryFn: () => apiFetch(portalApi.apiReadUserAssignmentTaskSubmissionsMeBatch.url({ assignment_uuid }), accessToken),
         enabled: !!(assignment_uuid && accessToken),
         staleTime: 60_000,
     })

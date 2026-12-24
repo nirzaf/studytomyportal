@@ -1,5 +1,6 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React, {
   createContext,
   useContext,
@@ -11,7 +12,6 @@ import React, {
   useLayoutEffect,
 } from 'react'
 import {
-  getAPIUrl,
   getLEARNHOUSE_TOP_DOMAIN_VAL,
   getLEARNHOUSE_DOMAIN_VAL,
 } from '@services/config/config'
@@ -371,13 +371,16 @@ export function SessionProvider({
   // signed out" apart from "the request did not get through" and avoid tearing
   // down a healthy session over a server blip.
   const fetchUserSession = useCallback(async (token: string, expiry?: number): Promise<Session | null> => {
-    const response = await fetch(`${getAPIUrl()}users/session`, {
+    const response = await portalApi.apiGetCurrentUserSession(
+      {},
+      {
       method: 'GET',
       headers: {
         Authorization: `Bearer ${token}`,
       },
       credentials: 'include',
-    })
+    },
+    )
 
     if (!response.ok) {
       if (response.status === 401 || response.status === 403) {

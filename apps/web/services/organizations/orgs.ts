@@ -1,5 +1,5 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { cache } from 'react'
-import { getAPIUrl } from '@services/config/config'
 import {
   RequestBodyFormWithAuthHeader,
   RequestBodyWithAuthHeader,
@@ -14,10 +14,7 @@ import {
 */
 
 export async function createNewOrganization(body: any, access_token: string) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/`,
-    RequestBodyWithAuthHeader('POST', body, null, access_token)
-  )
+  const result = await portalApi.apiCreateOrg({}, RequestBodyWithAuthHeader('POST', body, null, access_token))
   const res = await errorHandling(result)
   return res
 }
@@ -26,9 +23,9 @@ export async function deleteOrganizationFromBackend(
   org_id: any,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${org_id}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result = await portalApi.apiDeleteOrg(
+    { org_id },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -61,7 +58,7 @@ export async function deleteOrganization(org_id: number | string, access_token: 
 // object each time (it was never sent anyway: no-store wins).
 const fetchOrgBySlug = cache(async (org_slug: string, access_token?: string) => {
   const result = await fetchWithRetry(
-    `${getAPIUrl()}orgs/slug/${org_slug}`,
+    portalApi.apiGetOrgBySlug.url({ org_slug }),
     RequestBodyWithAuthHeader('GET', null, null, access_token)
   )
   return errorHandling(result)
@@ -80,9 +77,9 @@ export async function getOrganizationContextInfoWithUUID(
   next: any,
   access_token?: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/uuid/${org_uuid}`,
-    RequestBodyWithAuthHeader('GET', null, next, access_token)
+  const result = await portalApi.apiGetOrgByUuid(
+    { org_uuid },
+    RequestBodyWithAuthHeader('GET', null, next, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -99,7 +96,7 @@ const fetchOrgBySlugWithoutCredentials = cache(async (org_slug: string) => {
     redirect: 'follow',
     cache: 'no-store',
   }
-  const result = await fetchWithRetry(`${getAPIUrl()}orgs/slug/${org_slug}`, options)
+  const result = await fetchWithRetry(portalApi.apiGetOrgBySlug.url({ org_slug }), options)
   return errorHandling(result)
 })
 
@@ -115,9 +112,9 @@ export function getOrganizationContextInfoNoAsync(
   next: any,
   access_token: string
 ) {
-  const result = fetch(
-    `${getAPIUrl()}orgs/slug/${org_slug}`,
-    RequestBodyWithAuthHeader('GET', null, next, access_token)
+  const result = portalApi.apiGetOrgBySlug(
+    { org_slug },
+    RequestBodyWithAuthHeader('GET', null, next, access_token),
   )
   return result
 }
@@ -128,9 +125,9 @@ export async function updateUserRole(
   role_uuid: any,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/users/${user_id}/role/${role_uuid}`,
-    RequestBodyWithAuthHeader('PUT', null, null, access_token)
+  const result = await portalApi.apiUpdateUserRole(
+    { org_id, user_id, role_uuid },
+    RequestBodyWithAuthHeader('PUT', null, null, access_token),
   )
   const res = await getResponseMetadata(result)
   return res
@@ -141,9 +138,9 @@ export async function updateOrgLanding(
   landing_object: any,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/landing`,
-    RequestBodyWithAuthHeader('PUT', landing_object, null, access_token)
+  const result = await portalApi.apiUpdateOrgLanding(
+    { org_id },
+    RequestBodyWithAuthHeader('PUT', landing_object, null, access_token),
   )
   const res = await getResponseMetadata(result)
   return res
@@ -154,9 +151,10 @@ export async function updateOrgFoldersSort(
   sort_mode: string,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/config/folders-sort?sort_mode=${sort_mode}`,
-    RequestBodyWithAuthHeader('PUT', null, null, access_token)
+  const result = await portalApi.apiUpdateOrgFoldersSortConfig(
+    { org_id },
+    RequestBodyWithAuthHeader('PUT', null, null, access_token),
+    `?sort_mode=${sort_mode}`,
   )
   const res = await getResponseMetadata(result)
   return res
@@ -169,10 +167,10 @@ export async function uploadLandingContent(
 ) {
   const formData = new FormData()
   formData.append('content_file', content_file)
-  
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${org_uuid}/landing/content`,
-    RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
+
+  const result = await portalApi.apiUploadOrgLandingContent(
+    { org_id: org_uuid },
+    RequestBodyFormWithAuthHeader('POST', formData, null, access_token),
   )
   const res = await getResponseMetadata(result)
   return res
@@ -183,9 +181,9 @@ export async function removeUserFromOrg(
   user_id: any,
   access_token: any
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/users/${user_id}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result = await portalApi.apiRemoveUserFromOrg(
+    { org_id, user_id },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   const res = await getResponseMetadata(result)
   return res
@@ -193,9 +191,9 @@ export async function removeUserFromOrg(
 
 // Self-service: the current user leaves an org they belong to (no admin rights).
 export async function leaveOrg(org_id: any, access_token: any) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/leave`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result = await portalApi.apiLeaveOrg(
+    { org_id },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   const res = await getResponseMetadata(result)
   return res
@@ -208,9 +206,10 @@ export async function removeUsersFromOrg(
 ) {
   const params = new URLSearchParams()
   user_ids.forEach((id) => params.append('user_ids', id.toString()))
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/users/batch/remove?${params.toString()}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result = await portalApi.apiRemoveBatchUsersFromOrg(
+    { org_id },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
+    `?${params.toString()}`,
   )
   const res = await getResponseMetadata(result)
   return res
@@ -220,18 +219,18 @@ export async function removeAllUsersFromOrg(
   org_id: any,
   access_token: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/users/all`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result = await portalApi.apiRemoveAllUsersFromOrg(
+    { org_id },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   const res = await errorHandling(result)
   return res
 }
 
 export async function wipeOrgContent(org_id: any, access_token: string) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/content`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result = await portalApi.apiWipeOrgContent(
+    { org_id },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -246,10 +245,7 @@ export async function joinOrg(
   next: any,
   access_token?: string
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/join`,
-    RequestBodyWithAuthHeader('POST', args, next, access_token)
-  )
+  const result = await portalApi.apiJoinAnOrg({}, RequestBodyWithAuthHeader('POST', args, next, access_token))
   const res = await getResponseMetadata(result)
   return res
 }

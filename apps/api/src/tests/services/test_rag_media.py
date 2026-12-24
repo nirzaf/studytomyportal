@@ -132,6 +132,18 @@ class TestTranscribe:
         await db.refresh(video)
         assert _status(video)["status"] == TranscriptStatus.NO_CREDITS
 
+    async def test_video_without_audio_never_charges_or_creates_a_transcript(self, db, video, ai, monkeypatch):
+        from src.services.ai import captions as cap
+
+        monkeypatch.setattr(cap, "extract_audio_chunks", AsyncMock(side_effect=cap.NoAudioTrack()))
+        assert await media.transcribe(_media()) is False
+        await db.refresh(video)
+        assert _status(video)["status"] == TranscriptStatus.NO_AUDIO
+        assert not media._retryable(_status(video))
+        ai.reserve_ai_credit.assert_not_awaited()
+        ai.transcribe_to_vtt.assert_not_awaited()
+        ai.write.assert_not_called()
+
     async def test_transcription_failure_refunds(self, db, video, ai):
         ai.transcribe_to_vtt.side_effect = ValueError("no cues")
         assert await media.transcribe(_media()) is False

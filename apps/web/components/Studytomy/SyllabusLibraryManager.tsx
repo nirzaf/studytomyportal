@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import type * as Api from '@services/api-sdk/types.gen'
+import { useEffect, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { BookCopy, FileCheck2, FileSearch, Plus, RefreshCw, ShieldCheck, UploadCloud } from 'lucide-react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -9,86 +10,24 @@ import { Button } from '@components/ui/button'
 import { Input } from '@components/ui/input'
 import { Textarea } from '@components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@components/ui/select'
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 import SyllabusFigurePreview from './SyllabusFigurePreview'
 import SyllabusPackageStaging, { PackageReviewRequirements, type ReviewBlockers } from './SyllabusPackageStaging'
 
-export type SourceVersion = {
-  source_uuid: string
-  version_uuid: string
-  title: string
-  version_number: number
-  jurisdiction: string
-  grade: string
-  subject: string
-  language: string
-  syllabus_edition: string
-  effective_cohort: string
-  publisher: string
-  source_type: string
-  source_revision: string
-  rights_status: string
-  rights_reference: string
-  original_filename: string
-  content_sha256: string
-  page_count: number
-  ingestion_status: string
-  ingestion_error_code: string | null
-  ingestion_error_message: string | null
-  ingestion_attempts: number
-  review_status: string
-  uploaded_by_user_id: number
-  reviewed_by_user_id: number | null
-  review_evidence: string | null
-  approved_at: string | null
-  revoked_by_user_id: number | null
-  revocation_evidence: string | null
-  revoked_at: string | null
-  package_fingerprint?: string
-  package_review_ready?: boolean
-  package_review_blockers?: ReviewBlockers
-  package_has_newer_revision?: boolean
-  source_uses_packages?: boolean
-  duplicate?: boolean
+export type SourceVersion = Omit<Api.SyllabusSourceVersionRead, 'size_bytes' | 'created_at' | 'package_review_blockers'> & {
+  package_review_blockers?: ReviewBlockers | null
 }
-type Curriculum = { uuid: string; curriculum_key: string; revision: number; subject: string; level: string; language: string; jurisdiction: string | null; status: string }
-type Concept = { uuid: string; code: string; title: string; objective: string }
-type Mapping = { mapping_uuid: string; version_uuid: string; source_title: string; source_type: string; source_publisher: string; source_edition: string; curriculum_uuid: string; curriculum_key: string; curriculum_revision: number; curriculum_subject: string; curriculum_level: string; curriculum_jurisdiction: string | null; concept_uuid: string; concept_code: string; concept_title: string; page_start: number; page_end: number; evidence_kind: string; evidence_quote: string; status: string; created_by_user_id: number; reviewed_by_user_id: number | null; review_evidence: string | null; approved_at: string | null; revoked_by_user_id: number | null; revocation_evidence: string | null; revoked_at: string | null }
-type Page = { page: number; text: string; printed_page?: string; status?: string; figure_ids?: string[]; original_figure_id?: string }
+type Curriculum = Api.SyllabusCurriculumOption
+type Concept = Api.SyllabusConceptOption
+type Mapping = Api.SyllabusMappingRead
+type Page = Api.SyllabusSourcePage
 type SourceFilter = 'all' | 'pending' | 'flagged'
-type ReviewPage = Page & {
-  original_figure_id: string
-  disposition_reason?: string
-  issues: { code: string; status: string; detail: string }[]
-}
-type PackageReview = {
-  version_uuid: string
-  package_fingerprint: string
-  total_pages: number
-  pages_needing_review: number
-  unresolved_issues: number
-  pages: ReviewPage[]
-  next_offset: number | null
-}
-type LibraryAccess = { can_view: boolean; can_author: boolean; can_review: boolean }
+type PackageReview = Api.PackageReviewPages
+type LibraryAccess = Api.SyllabusLibraryAccess
 type CandidateEvidence = { id: string; quote: string }
-type MappingCandidate = {
-  id: string
-  first_page: number
-  last_page: number
-  concept_identifier: string
-  objective: string
-  evidence_quote: string
-  status: string
-  mapping_evidence: { page: number; quote: string } | null
-}
-type PackageMappingCandidates = {
-  version_uuid: string
-  package_fingerprint: string
-  candidates: MappingCandidate[]
-  next_offset: number | null
-}
+type MappingCandidate = Api.PackageMappingCandidate & Required<Pick<Api.PackageMappingCandidate, 'status' | 'mapping_evidence'>>
+type PackageMappingCandidates = Omit<Api.PackageMappingCandidates, 'candidates'> & { candidates: MappingCandidate[] }
 
 const statusStyle: Record<string, string> = {
   approved: 'bg-teal-50 text-teal-800',
@@ -110,9 +49,8 @@ export default function SyllabusLibraryManager() {
   const session = useLHSession() as any
   const org = useOrg() as any
   const token = session?.data?.tokens?.access_token as string | undefined
-  const orgUuid = org?.org_uuid as string | undefined
+  const orgUuid: string = org?.org_uuid ?? ''
   const currentUserId = Number(session?.data?.user?.id)
-  const base = useMemo(() => orgUuid ? `${getAPIUrl()}studytomy/orgs/${encodeURIComponent(orgUuid)}` : '', [orgUuid])
   const [versions, setVersions] = useState<SourceVersion[]>([])
   const [curricula, setCurricula] = useState<Curriculum[]>([])
   const [conceptsState, setConceptsState] = useState<{ curriculumUuid: string; values: Concept[] }>({ curriculumUuid: '', values: [] })
@@ -123,7 +61,7 @@ export default function SyllabusLibraryManager() {
   const [conceptUuid, setConceptUuid] = useState('')
   const [versionUuid, setVersionUuid] = useState('')
   const [mappingSource, setMappingSource] = useState<{ scope: string; version: SourceVersion }>()
-  const mappingScope = JSON.stringify([base, currentUserId])
+  const mappingScope = JSON.stringify([orgUuid, currentUserId])
   const [evidenceKind, setEvidenceKind] = useState('official')
   const [pageStart, setPageStart] = useState('1')
   const [pageEnd, setPageEnd] = useState('1')
@@ -146,7 +84,7 @@ export default function SyllabusLibraryManager() {
     && evidenceQuote.trim() === candidateOrigin.quote ? candidateOrigin : null
 
   useEffect(() => {
-    if (!base || !token) return
+    if (!orgUuid || !token) return
     const controller = new AbortController()
     queueMicrotask(() => {
       if (!controller.signal.aborted) {
@@ -154,7 +92,7 @@ export default function SyllabusLibraryManager() {
         setMessage('Loading source library…')
       }
     })
-    secureFetch(`${base}/syllabus-library/access`, {
+    secureFetch(portalApi.apiSyllabusLibraryAccess.url({ org_uuid: orgUuid }), {
       ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', redirect: 'error', signal: controller.signal,
     }).then(async (accessResponse) => {
       if (!accessResponse.ok) throw new Error('This account cannot access the educator source library.')
@@ -168,9 +106,9 @@ export default function SyllabusLibraryManager() {
         return
       }
       return Promise.all([
-        secureFetch(`${base}/syllabus-sources?limit=100&offset=${versionOffset}`, { ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', redirect: 'error', signal: controller.signal }),
-        secureFetch(`${base}/explore/curricula`, { ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', redirect: 'error', signal: controller.signal }),
-        secureFetch(`${base}/syllabus-mappings?limit=100&offset=${mappingOffset}`, { ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', redirect: 'error', signal: controller.signal }),
+        secureFetch(portalApi.apiListSyllabusSources.url({ org_uuid: orgUuid }, `?limit=100&offset=${versionOffset}`), { ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', redirect: 'error', signal: controller.signal }),
+        secureFetch(portalApi.apiExploreCurricula.url({ org_uuid: orgUuid }), { ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', redirect: 'error', signal: controller.signal }),
+        secureFetch(portalApi.apiListSyllabusMappings.url({ org_uuid: orgUuid }, `?limit=100&offset=${mappingOffset}`), { ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', redirect: 'error', signal: controller.signal }),
       ])
     }).then(async (responses) => {
       if (!responses || controller.signal.aborted) return
@@ -195,12 +133,12 @@ export default function SyllabusLibraryManager() {
       if (!controller.signal.aborted) setMessage(error instanceof Error ? error.message : 'The source library is unavailable.')
     })
     return () => controller.abort()
-  }, [base, token, refresh, versionOffset, mappingOffset])
+  }, [orgUuid, token, refresh, versionOffset, mappingOffset])
 
   useEffect(() => {
-    if (!base || !token || !curriculumUuid) return
+    if (!orgUuid || !token || !curriculumUuid) return
     const controller = new AbortController()
-    secureFetch(`${base}/syllabus-curricula/${encodeURIComponent(curriculumUuid)}/concepts`, {
+    secureFetch(portalApi.apiListSyllabusCurriculumConcepts.url({ org_uuid: orgUuid, curriculum_uuid: curriculumUuid }), {
       ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', redirect: 'error', signal: controller.signal,
     }).then(async (response) => {
       if (!response.ok) throw new Error('Published concepts could not be loaded.')
@@ -211,7 +149,7 @@ export default function SyllabusLibraryManager() {
       }
     }).catch(() => { if (!controller.signal.aborted) setConceptsState({ curriculumUuid, values: [] }) })
     return () => controller.abort()
-  }, [base, token, curriculumUuid])
+  }, [orgUuid, token, curriculumUuid])
 
   function update<K extends keyof typeof emptyMetadata>(key: K, value: string) {
     setMetadata((current) => ({ ...current, [key]: value }))
@@ -225,7 +163,7 @@ export default function SyllabusLibraryManager() {
 
   async function callJson(path: string, method: string, payload?: unknown) {
     if (!token) throw new Error('Sign in to continue.')
-    const response = await secureFetch(`${base}${path}`, {
+    const response = await secureFetch(path, {
       ...RequestBodyWithAuthHeader(method, payload ?? null, null, token),
       cache: 'no-store', redirect: 'error',
     })
@@ -249,7 +187,7 @@ export default function SyllabusLibraryManager() {
         ...metadata,
         source_uuid: metadata.source_uuid || null,
       }))
-      const response = await secureFetch(`${base}/syllabus-sources`, {
+      const response = await secureFetch(portalApi.apiUploadSyllabusSource.url({ org_uuid: orgUuid }), {
         method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: data,
         cache: 'no-store', redirect: 'error',
       })
@@ -275,7 +213,7 @@ export default function SyllabusLibraryManager() {
   async function reviewSource(version: SourceVersion, decision: 'approve' | 'reject', evidence: string, rightsReference?: string) {
     setBusy(true)
     try {
-      await callJson(`/syllabus-sources/${encodeURIComponent(version.version_uuid)}/review`, 'POST', { decision, evidence, rights_reference: rightsReference })
+      await callJson(portalApi.apiReviewSyllabusSource.url({ org_uuid: orgUuid, version_uuid: version.version_uuid }), 'POST', { decision, evidence, rights_reference: rightsReference })
       setMessage(decision === 'approve' ? 'Source approved. Any previously approved version is now superseded.' : 'Source version rejected.')
       refreshLibrary()
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Review could not be saved.') }
@@ -287,7 +225,7 @@ export default function SyllabusLibraryManager() {
     if (!evidence?.trim()) return
     setBusy(true)
     try {
-      await callJson(`/syllabus-sources/${encodeURIComponent(version.version_uuid)}/revoke`, 'POST', { evidence })
+      await callJson(portalApi.apiRevokeSyllabusSource.url({ org_uuid: orgUuid, version_uuid: version.version_uuid }), 'POST', { evidence })
       setMappingSource(current => current?.version.version_uuid === version.version_uuid ? undefined : current)
       setMessage('Source revoked and removed from student retrieval.')
       refreshLibrary()
@@ -299,7 +237,7 @@ export default function SyllabusLibraryManager() {
     setBusy(true)
     setMessage('Retrying PDF index…')
     try {
-      const body = await callJson(`/syllabus-sources/${encodeURIComponent(version.version_uuid)}/retry-index`, 'POST')
+      const body = await callJson(portalApi.apiRetrySyllabusIndex.url({ org_uuid: orgUuid, version_uuid: version.version_uuid }), 'POST')
       setMessage(body.ingestion_status === 'ready' ? 'PDF indexing completed.' : body.ingestion_error_message || 'Indexing is still unavailable.')
       refreshLibrary()
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Index retry failed.') }
@@ -310,7 +248,7 @@ export default function SyllabusLibraryManager() {
     event.preventDefault()
     setBusy(true)
     try {
-      await callJson('/syllabus-mappings', 'POST', {
+      await callJson(portalApi.apiCreateSyllabusMapping.url({ org_uuid: orgUuid }), 'POST', {
         version_uuid: versionUuid,
         curriculum_uuid: curriculumUuid,
         concept_uuid: conceptUuid,
@@ -333,7 +271,7 @@ export default function SyllabusLibraryManager() {
     if (!evidence?.trim()) return
     setBusy(true)
     try {
-      await callJson(`/syllabus-mappings/${encodeURIComponent(mapping.mapping_uuid)}/review`, 'POST', { decision, evidence })
+      await callJson(portalApi.apiReviewSyllabusMapping.url({ org_uuid: orgUuid, mapping_uuid: mapping.mapping_uuid }), 'POST', { decision, evidence })
       setMessage(`Curriculum mapping ${decision}d.`)
       refreshLibrary()
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Mapping review could not be saved.') }
@@ -345,7 +283,7 @@ export default function SyllabusLibraryManager() {
     if (!evidence?.trim()) return
     setBusy(true)
     try {
-      await callJson(`/syllabus-mappings/${encodeURIComponent(mapping.mapping_uuid)}/revoke`, 'POST', { evidence })
+      await callJson(portalApi.apiRevokeSyllabusMapping.url({ org_uuid: orgUuid, mapping_uuid: mapping.mapping_uuid }), 'POST', { evidence })
       setMessage('Mapping revoked. Its review history is retained; a corrected mapping can be submitted for review.')
       refreshLibrary()
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Mapping could not be revoked.') }
@@ -381,7 +319,7 @@ export default function SyllabusLibraryManager() {
   const renderVersion = (version: SourceVersion, initiallyNeedsReview = false) => (
     <SourceVersionCard key={`${orgUuid}:${currentUserId}:${version.version_uuid}`} version={version}
       currentUserId={currentUserId} canReviewRole={Boolean(access?.can_review)} busy={busy}
-      onReview={reviewSource} onRetry={retryIndex} onRevoke={revokeSource} base={base} token={token}
+      onReview={reviewSource} onRetry={retryIndex} onRevoke={revokeSource} orgUuid={orgUuid} token={token}
       initiallyNeedsReview={initiallyNeedsReview}
       onUsePage={access?.can_author && version.review_status === 'approved' && version.ingestion_status === 'ready'
         ? (page, candidate) => prepareMappingFromPage(version, page, candidate) : undefined} />
@@ -400,7 +338,7 @@ export default function SyllabusLibraryManager() {
 
       <section className={`grid gap-6 ${access?.can_author ? 'xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]' : ''}`}>
         {access?.can_author && <div className="space-y-6">
-          <SyllabusPackageStaging key={JSON.stringify([orgUuid, currentUserId])} base={base} token={token} disabled={busy}
+          <SyllabusPackageStaging key={JSON.stringify([orgUuid, currentUserId])} orgUuid={orgUuid} token={token} disabled={busy}
             onStaged={version => {
               setSourceFilter('all')
               setVersions(current => {
@@ -499,8 +437,8 @@ export default function SyllabusLibraryManager() {
           </form>}
           <p role="status" className="min-h-5 text-sm text-slate-600">{message}</p>
           {filteredSources && access?.can_view
-            ? <FilteredSourceVersions key={JSON.stringify([base, currentUserId, refresh, sourceFilter, sourceSearch])}
-                base={base} token={token} filter={sourceFilter} search={sourceSearch}
+            ? <FilteredSourceVersions key={JSON.stringify([orgUuid, currentUserId, refresh, sourceFilter, sourceSearch])}
+                orgUuid={orgUuid} token={token} filter={sourceFilter} search={sourceSearch}
                 renderVersion={version => renderVersion(version, sourceFilter === 'flagged')} /> : <>
             {versions.length === 0 ? <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-7 text-center text-sm text-slate-500">No PDF sources uploaded yet.</div>
               : <ul className="space-y-3">{versions.map(version => renderVersion(version))}</ul>}
@@ -545,7 +483,7 @@ export default function SyllabusLibraryManager() {
           <h3 className="mb-3 text-sm font-semibold text-slate-900">Mapping review queue</h3>
           {mappings.length === 0 ? <p className="text-sm text-slate-500">No page-to-concept mappings submitted yet.</p> : <ul className="space-y-2">
             {mappings.map((mapping) => <li key={mapping.mapping_uuid} className="flex flex-col gap-3 rounded-lg border border-slate-200 p-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0"><p className="text-sm font-semibold text-slate-800">{mapping.concept_code} · {mapping.concept_title}</p><p className="mt-1 text-xs text-slate-500">Target: {mapping.curriculum_subject} · {mapping.curriculum_level} · {mapping.curriculum_key} v{mapping.curriculum_revision}{mapping.curriculum_jurisdiction ? ` · ${mapping.curriculum_jurisdiction}` : ''}</p><p className="mt-1 text-xs text-slate-500">Source: {mapping.source_type.replaceAll('_', ' ')} · {mapping.source_title} · {mapping.source_publisher} · edition {mapping.source_edition}</p><p className="mt-1 line-clamp-2 text-xs text-slate-500">{mapping.evidence_kind} · PDF pages {mapping.page_start}–{mapping.page_end} · “{mapping.evidence_quote}”</p>{mapping.review_evidence && <p className="mt-1 text-xs text-slate-500">Review by educator {mapping.reviewed_by_user_id ?? '—'}: {mapping.review_evidence}</p>}{mapping.revocation_evidence && <p className="mt-1 text-xs text-rose-700">Revoked by educator {mapping.revoked_by_user_id ?? '—'}: {mapping.revocation_evidence}</p>}<MappingPageEvidence key={JSON.stringify([orgUuid, currentUserId, mapping.mapping_uuid])} mapping={mapping} base={base} token={token} /></div>
+              <div className="min-w-0"><p className="text-sm font-semibold text-slate-800">{mapping.concept_code} · {mapping.concept_title}</p><p className="mt-1 text-xs text-slate-500">Target: {mapping.curriculum_subject} · {mapping.curriculum_level} · {mapping.curriculum_key} v{mapping.curriculum_revision}{mapping.curriculum_jurisdiction ? ` · ${mapping.curriculum_jurisdiction}` : ''}</p><p className="mt-1 text-xs text-slate-500">Source: {mapping.source_type.replaceAll('_', ' ')} · {mapping.source_title} · {mapping.source_publisher} · edition {mapping.source_edition}</p><p className="mt-1 line-clamp-2 text-xs text-slate-500">{mapping.evidence_kind} · PDF pages {mapping.page_start}–{mapping.page_end} · “{mapping.evidence_quote}”</p>{mapping.review_evidence && <p className="mt-1 text-xs text-slate-500">Review by educator {mapping.reviewed_by_user_id ?? '—'}: {mapping.review_evidence}</p>}{mapping.revocation_evidence && <p className="mt-1 text-xs text-rose-700">Revoked by educator {mapping.revoked_by_user_id ?? '—'}: {mapping.revocation_evidence}</p>}<MappingPageEvidence key={JSON.stringify([orgUuid, currentUserId, mapping.mapping_uuid])} mapping={mapping} orgUuid={orgUuid} token={token} /></div>
               <div className="flex shrink-0 items-center gap-2"><StatusPill value={mapping.status} />
                 {access?.can_review && mapping.status === 'pending_review' && mapping.created_by_user_id !== currentUserId && <><Button size="sm" variant="outline" disabled={busy} onClick={() => void reviewMapping(mapping, 'approve')}>Approve</Button><Button size="sm" variant="ghost" disabled={busy} onClick={() => void reviewMapping(mapping, 'reject')}>Reject</Button></>}
                 {access?.can_review && (mapping.status === 'pending_review' || mapping.status === 'approved') && <Button size="sm" variant="ghost" disabled={busy} onClick={() => void revokeMapping(mapping)}>Revoke</Button>}
@@ -572,8 +510,8 @@ function StatusPill({ value }: { value: string }) {
   return <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${statusStyle[value] || 'bg-slate-100 text-slate-700'}`}>{value.replaceAll('_', ' ')}</span>
 }
 
-function FilteredSourceVersions({ base, token, filter, search, renderVersion }: {
-  base: string; token: string; filter: SourceFilter; search: string;
+function FilteredSourceVersions({ orgUuid, token, filter, search, renderVersion }: {
+  orgUuid: string; token: string; filter: SourceFilter; search: string;
   renderVersion: (_version: SourceVersion) => ReactNode;
 }) {
   const pageSize = 20
@@ -588,7 +526,7 @@ function FilteredSourceVersions({ base, token, filter, search, renderVersion }: 
     if (filter === 'flagged') query.set('flagged_packages_only', 'true')
     if (filter === 'pending') query.set('pending_packages_only', 'true')
     if (search) query.set('search', search)
-    secureFetch(`${base}/syllabus-sources?${query}`, {
+    secureFetch(portalApi.apiListSyllabusSources.url({ org_uuid: orgUuid }, `?${query}`), {
       ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', redirect: 'error', signal: controller.signal,
     }).then(async response => {
       if (!response.ok) throw new Error('Packages unavailable')
@@ -598,7 +536,7 @@ function FilteredSourceVersions({ base, token, filter, search, renderVersion }: 
       if (!controller.signal.aborted) setResult({ offset, retry })
     })
     return () => controller.abort()
-  }, [base, token, filter, search, offset, retry])
+  }, [orgUuid, token, filter, search, offset, retry])
 
   if (result?.offset !== offset || result.retry !== retry) return <p role="status" className="text-sm text-slate-600">Loading {label}…</p>
   const page = result.page
@@ -617,12 +555,12 @@ function FilteredSourceVersions({ base, token, filter, search, renderVersion }: 
   </>
 }
 
-function SourceVersionCard({ version, currentUserId, canReviewRole, busy, onReview, onRetry, onRevoke, onUsePage, base, token, initiallyNeedsReview }: {
+function SourceVersionCard({ version, currentUserId, canReviewRole, busy, onReview, onRetry, onRevoke, onUsePage, orgUuid, token, initiallyNeedsReview }: {
   version: SourceVersion; currentUserId: number; canReviewRole: boolean; busy: boolean;
   onReview: (_version: SourceVersion, _decision: 'approve' | 'reject', _evidence: string, _rightsReference?: string) => void;
   onRetry: (_version: SourceVersion) => void; onRevoke: (_version: SourceVersion) => void;
   onUsePage?: (_page: number, _candidate?: CandidateEvidence) => void;
-  base: string; token: string;
+  orgUuid: string; token: string;
   initiallyNeedsReview: boolean;
 }) {
   const [pages, setPages] = useState<Page[] | null>(null)
@@ -641,7 +579,7 @@ function SourceVersionCard({ version, currentUserId, canReviewRole, busy, onRevi
     if (pages) { setPages(null); setPageState(''); return }
     setPageState('Loading extracted pages…')
     try {
-      const response = await secureFetch(`${base}/syllabus-sources/${encodeURIComponent(version.version_uuid)}/pages`, {
+      const response = await secureFetch(portalApi.apiReadSyllabusPages.url({ org_uuid: orgUuid, version_uuid: version.version_uuid }), {
         ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', redirect: 'error',
       })
       if (!response.ok) throw new Error('Extracted pages are unavailable.')
@@ -686,17 +624,17 @@ function SourceVersionCard({ version, currentUserId, canReviewRole, busy, onRevi
             : null}
       </div>
     </div>
-    {showReview && <PackageReviewQueue key={version.version_uuid} version={version} base={base} token={token} onUsePage={onUsePage} initiallyNeedsReview={initiallyNeedsReview} />}
+    {showReview && <PackageReviewQueue key={version.version_uuid} version={version} orgUuid={orgUuid} token={token} onUsePage={onUsePage} initiallyNeedsReview={initiallyNeedsReview} />}
     {showCandidates && <PackageMappingCandidateList
       key={JSON.stringify([version.package_fingerprint, version.review_status, version.ingestion_status])}
-      version={version} base={base} token={token} onUsePage={onUsePage} />}
+      version={version} orgUuid={orgUuid} token={token} onUsePage={onUsePage} />}
     {pageState && <p role="status" className="mt-3 text-xs text-slate-500">{pageState}</p>}
     {pages && <div className="mt-3 max-h-96 space-y-3 overflow-y-auto rounded-lg bg-slate-50 p-3">
       {pages.length === 0 ? <p className="text-xs text-slate-500">No text extracted. Use OCR and upload a searchable PDF.</p> : pages.map((page) => <div key={page.page} className="border-b border-slate-200 pb-2 last:border-0">
         <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">PDF page {page.page}{page.printed_page ? ` · Printed page ${page.printed_page}` : ''}{page.status === 'review_required' ? ' · Review required' : ''}</p>
         <p className="whitespace-pre-wrap text-xs leading-5 text-slate-700">{page.text || 'No readable text on this page.'}</p>
         {page.figure_ids?.slice(0, 1).map((figure) => <SyllabusFigurePreview
-          key={figure} endpoint={`${base}/syllabus-sources/${encodeURIComponent(version.version_uuid)}/figures/${encodeURIComponent(figure)}`}
+          key={figure} endpoint={portalApi.apiReadSyllabusPackageFigure.url({ org_uuid: orgUuid, version_uuid: version.version_uuid, figure_id: figure })}
           token={token} label="Inspect original page" alt={`Original rendering of PDF page ${page.page}`}
         />)}
       </div>)}
@@ -717,9 +655,9 @@ function SourceVersionCard({ version, currentUserId, canReviewRole, busy, onRevi
   </li>
 }
 
-function PackageMappingCandidateList({ version, base, token, onUsePage }: {
+function PackageMappingCandidateList({ version, orgUuid, token, onUsePage }: {
   version: SourceVersion
-  base: string
+  orgUuid: string
   token: string
   onUsePage?: (_page: number, _candidate?: CandidateEvidence) => void
 }) {
@@ -731,7 +669,9 @@ function PackageMappingCandidateList({ version, base, token, onUsePage }: {
 
   useEffect(() => {
     const request = new AbortController()
-    secureFetch(`${base}/syllabus-sources/${encodeURIComponent(version.version_uuid)}/mapping-candidates?offset=${offset}&limit=${limit}`, {
+    secureFetch(portalApi.apiReadPackageMappingCandidates.url({
+      org_uuid: orgUuid, version_uuid: version.version_uuid,
+    }, `?offset=${offset}&limit=${limit}`), {
       ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', redirect: 'error', signal: request.signal,
     }).then(async response => {
       if (!response.ok) throw new Error('Package mapping candidates are unavailable.')
@@ -742,7 +682,7 @@ function PackageMappingCandidateList({ version, base, token, onUsePage }: {
       if (!request.signal.aborted) setResult(body)
     }).catch(() => { if (!request.signal.aborted) setFailed(true) })
     return () => request.abort()
-  }, [base, token, version.version_uuid, version.package_fingerprint, offset, retry])
+  }, [orgUuid, token, version.version_uuid, version.package_fingerprint, offset, retry])
 
   function load(nextOffset: number) {
     setResult(undefined)
@@ -779,17 +719,16 @@ function PackageMappingCandidateList({ version, base, token, onUsePage }: {
   </div>
 }
 
-function MappingPageEvidence({ mapping, base, token }: { mapping: Mapping; base: string; token: string }) {
+function MappingPageEvidence({ mapping, orgUuid, token }: { mapping: Mapping; orgUuid: string; token: string }) {
   const [open, setOpen] = useState(false)
   const [page, setPage] = useState(mapping.page_start)
   const [attempt, setAttempt] = useState(0)
   const [evidence, setEvidence] = useState<Page>()
   const [failed, setFailed] = useState(false)
-  const source = `${base}/syllabus-sources/${encodeURIComponent(mapping.version_uuid)}`
   useEffect(() => {
     if (!open) return
     const request = new AbortController()
-    secureFetch(`${source}/pages?page=${page}`, {
+    secureFetch(portalApi.apiReadSyllabusPages.url({ org_uuid: orgUuid, version_uuid: mapping.version_uuid }, `?page=${page}`), {
       ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', redirect: 'error', signal: request.signal,
     }).then(async response => {
       if (!response.ok) throw new Error('The retained PDF page is unavailable.')
@@ -801,7 +740,7 @@ function MappingPageEvidence({ mapping, base, token }: { mapping: Mapping; base:
       if (!request.signal.aborted) setEvidence(row)
     }).catch(() => { if (!request.signal.aborted) setFailed(true) })
     return () => request.abort()
-  }, [source, mapping.version_uuid, token, open, page, attempt])
+  }, [orgUuid, mapping.version_uuid, token, open, page, attempt])
 
   function openPage(number: number) {
     setEvidence(undefined)
@@ -831,7 +770,7 @@ function MappingPageEvidence({ mapping, base, token }: { mapping: Mapping; base:
           </>}
         </p>
         {evidence.original_figure_id && <SyllabusFigurePreview
-          endpoint={`${source}/figures/${encodeURIComponent(evidence.original_figure_id)}`}
+          endpoint={portalApi.apiReadSyllabusPackageFigure.url({ org_uuid: orgUuid, version_uuid: mapping.version_uuid, figure_id: evidence.original_figure_id })}
           token={token} label="Inspect original page" alt={`Original rendering of PDF page ${page}`} />}
       </> : <p role="status">Loading cited page…</p>}
       {mapping.page_end > mapping.page_start && <div className="flex flex-wrap gap-2">
@@ -844,8 +783,8 @@ function MappingPageEvidence({ mapping, base, token }: { mapping: Mapping; base:
   </details>
 }
 
-function PackageReviewQueue({ version, base, token, onUsePage, initiallyNeedsReview }: {
-  version: SourceVersion; base: string; token: string; onUsePage?: (_page: number) => void; initiallyNeedsReview: boolean;
+function PackageReviewQueue({ version, orgUuid, token, onUsePage, initiallyNeedsReview }: {
+  version: SourceVersion; orgUuid: string; token: string; onUsePage?: (_page: number) => void; initiallyNeedsReview: boolean;
 }) {
   const [needsReview, setNeedsReview] = useState(initiallyNeedsReview)
   const [offset, setOffset] = useState(0)
@@ -857,7 +796,7 @@ function PackageReviewQueue({ version, base, token, onUsePage, initiallyNeedsRev
   useEffect(() => {
     const request = new AbortController()
     const query = new URLSearchParams({ needs_review: String(needsReview), offset: String(offset), limit: String(pageSize) })
-    secureFetch(`${base}/syllabus-sources/${encodeURIComponent(version.version_uuid)}/review-pages?${query}`, {
+    secureFetch(portalApi.apiReadPackageReviewPages.url({ org_uuid: orgUuid, version_uuid: version.version_uuid }, `?${query}`), {
       ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', redirect: 'error', signal: request.signal,
     }).then(async response => {
       if (!response.ok) throw new Error('Could not verify the retained review record.')
@@ -870,7 +809,7 @@ function PackageReviewQueue({ version, base, token, onUsePage, initiallyNeedsRev
       if (!request.signal.aborted) setError(cause instanceof Error ? cause.message : 'Package review is unavailable.')
     })
     return () => request.abort()
-  }, [base, needsReview, offset, retry, token, version.package_fingerprint, version.version_uuid])
+  }, [orgUuid, needsReview, offset, retry, token, version.package_fingerprint, version.version_uuid])
 
   function openPage(nextOffset: number) {
     setError('')
@@ -923,14 +862,14 @@ function PackageReviewQueue({ version, base, token, onUsePage, initiallyNeedsRev
           ))}</ul>}
           <p className="max-h-60 overflow-y-auto whitespace-pre-wrap break-words">{page.text || 'No readable text on this page.'}</p>
           <SyllabusFigurePreview
-            endpoint={`${base}/syllabus-sources/${encodeURIComponent(version.version_uuid)}/figures/${encodeURIComponent(page.original_figure_id)}`}
+            endpoint={portalApi.apiReadSyllabusPackageFigure.url({ org_uuid: orgUuid, version_uuid: version.version_uuid, figure_id: page.original_figure_id })}
             token={token} label="Inspect original page" alt={`Original rendering of PDF page ${page.page}`} />
           {figureIds.length > 0 && <details className="rounded-md border px-3 py-2">
             <summary className="cursor-pointer font-medium">
               {figureIds.length === 1 ? '1 retained figure' : `${figureIds.length} retained figures`}
             </summary>
             {figureIds.map((id, index) => <SyllabusFigurePreview key={id}
-              endpoint={`${base}/syllabus-sources/${encodeURIComponent(version.version_uuid)}/figures/${encodeURIComponent(id)}`}
+              endpoint={portalApi.apiReadSyllabusPackageFigure.url({ org_uuid: orgUuid, version_uuid: version.version_uuid, figure_id: id })}
               token={token} label={`Inspect figure ${index + 1}`}
               alt={`Figure ${index + 1} from PDF page ${page.page}`} />)}
           </details>}

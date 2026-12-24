@@ -518,6 +518,11 @@ async def test_reconcile_requeues_unfinished_skips_ready(monkeypatch, db, org, c
     await _add_video_activity(db, org, course, "fail1", filename="c.mp4", hls_status="failed")
     await _add_video_activity(db, org, course, "rdy1", filename="d.mp4", hls_status="ready")
     await _add_video_activity(db, org, course, "aud1", filename="e.mp4", hls_status="unsupported")
+    slow = await _add_video_activity(db, org, course, "slow1", filename="slow.mp4", hls_status="failed")
+    slow.extra_metadata = {"hls": {"status": "failed", "error": "timeout"}}
+    db.add(slow)
+    await db.commit()
+    assert "slow1" in await hls_jobs._pending_targets()  # explicit CLI retry remains available
     r = _FakeRedis()
     monkeypatch.setattr(hls_jobs, "get_redis_client", lambda: r)
     out = await hls_jobs.reconcile_unfinished()

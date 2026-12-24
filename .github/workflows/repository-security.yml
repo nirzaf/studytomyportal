@@ -182,6 +182,7 @@ jobs:
           -w /src
           "$OSV_SCANNER_IMAGE"
           scan source --format table
+          --config /src/.github/osv-scanner.toml
           --lockfile /src/apps/api/uv.lock
           --lockfile /src/apps/cli/bun.lock
           --lockfile /src/apps/collab/bun.lock

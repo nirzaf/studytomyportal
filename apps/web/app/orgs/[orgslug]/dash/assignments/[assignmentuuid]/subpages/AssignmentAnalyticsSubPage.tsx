@@ -1,7 +1,7 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { useLHSession } from '@components/Contexts/LHSessionContext';
 import { useAssignments } from '@components/Contexts/Assignments/AssignmentContext';
 import UserAvatar from '@components/Objects/UserAvatar';
-import { getAPIUrl } from '@services/config/config';
 import { getUserAvatarMediaDirectory } from '@services/media/media';
 import { apiFetch } from '@services/utils/ts/requests';
 import { useQuery } from '@tanstack/react-query';
@@ -78,7 +78,7 @@ const SUBMISSIONS_MAX_PAGES = 20;
 async function fetchAllAssignmentSubmissions(assignment_uuid: string, access_token: string): Promise<Submission[]> {
     const all: Submission[] = [];
     for (let page = 0; page < SUBMISSIONS_MAX_PAGES; page++) {
-        const url = `${getAPIUrl()}assignments/assignment_${assignment_uuid}/submissions`
+        const url = portalApi.apiReadAssignmentSubmissions.url({ assignment_uuid: `assignment_${assignment_uuid}` })
             + `?limit=${SUBMISSIONS_PAGE_SIZE}&offset=${page * SUBMISSIONS_PAGE_SIZE}`;
         const batch = await apiFetch(url, access_token);
         if (!Array.isArray(batch)) break;
@@ -716,7 +716,7 @@ function PerformerRow({
 }) {
     const { data: user } = useQuery({
         queryKey: ['users', 'id', submission.user_id],
-        queryFn: () => apiFetch(`${getAPIUrl()}users/id/${submission.user_id}`, access_token),
+        queryFn: () => apiFetch(portalApi.apiGetUserById.url({ user_id: submission.user_id }), access_token),
         enabled: !!(submission.user_id && access_token),
         staleTime: 30_000,
     });

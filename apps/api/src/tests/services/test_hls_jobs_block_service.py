@@ -283,12 +283,15 @@ async def test_reconcile_requeues_unready_block(monkeypatch, db, org, course, ch
     _bind_session(monkeypatch, db)
     await _add_video_block(db, org, course, activity, "block_todo")  # no hls -> unready
     await _add_video_block(db, org, course, activity, "block_ready", file_id="r", hls={"status": "ready"})
+    await _add_video_block(db, org, course, activity, "block_slow", file_id="s",
+                           hls={"status": "failed", "error": "timeout"})
     r = _FakeRedis()
     monkeypatch.setattr(hls_jobs, "get_redis_client", lambda: r)
 
     result = await hls_jobs.reconcile_unfinished()
     # the unready block is requeued as a block job; the ready one is skipped
     assert hls_jobs._block_item(activity.activity_uuid, "block_todo") in r.pushed
+    assert hls_jobs._block_item(activity.activity_uuid, "block_slow") not in r.pushed
     assert result["requeued"] >= 1
 
 

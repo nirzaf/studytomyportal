@@ -1,5 +1,7 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSWRConfig } from 'swr'
@@ -15,11 +17,11 @@ import {
 
 const purposes = ['diagnostic', 'practice'] as const
 const DEFAULT_PURPOSES: readonly AttemptPurpose[] = purposes
-type StartOption = { purpose: AttemptPurpose; uuid: string; label: string }
+type StartOption = Api.LessonAttemptOption
 type Answer = { kind: 'number'; value: string } | { kind: 'single_choice'; option_uuid: string } | { kind: 'skip' }
 type Submission = { key: string } & ({ answer: Answer } | { end: true })
-type Receipt = { version: number; status: AdaptiveAttempt['status']; next_item: AdaptiveAttempt['current_item'] }
-type Summary = { coverage_complete: boolean; correct_count: number | null; scored_count: number | null }
+type Receipt = Pick<Api.DiagnosticReceipt, 'version' | 'status'> & { next_item: AdaptiveAttempt['current_item'] }
+type Summary = Pick<Api.DiagnosticSummary, 'coverage_complete' | 'correct_count' | 'scored_count'>
 
 export default function AdaptiveAttemptPanel({ orgUuid, orgSlug, activityUuid, release, onOpenRecommendation, onViewStudySequence,
   purposes: allowedPurposes = DEFAULT_PURPOSES, presentation = 'inline', timeLimitSeconds = null, onCompleted,
@@ -58,7 +60,7 @@ function RecoveredAttempts({ orgUuid, orgSlug, activityUuid, token, tutorScope, 
   useEffect(() => {
     const controller = new AbortController()
     const params = new URLSearchParams({ source_activity_uuid: activityUuid, ...release })
-    client<StartOption[]>(`me/attempts/options?${params}`, 'GET', undefined, undefined, controller.signal)
+    client<StartOption[]>(portalApi.apiLessonAttemptOptions.adaptive({}, `?${params}`), 'GET', undefined, undefined, controller.signal)
       .then(value => { if (!controller.signal.aborted) setOptions(value) })
       .catch(() => { if (!controller.signal.aborted) setOptions([]) })
     return () => controller.abort()
@@ -168,7 +170,7 @@ function RecoveredAttempt({ client, activityUuid, purpose, options, tutorScope, 
       const fields = purpose === 'diagnostic'
         ? { diagnostic_revision_uuid: uuid, course_release_uuid: release?.course_release_uuid }
         : { concept_uuid: uuid, mode: 'supported', ...release }
-      const current = await client<AdaptiveAttempt>(`me/${purpose}-attempts`, 'POST', {
+      const current = await client<AdaptiveAttempt>((purpose === 'diagnostic' ? portalApi.apiStartDiagnostic : portalApi.apiStartPractice).adaptive({}), 'POST', {
         source_activity_uuid: activityUuid, ...fields,
       }, key, lifetime.signal)
       if (lifetime.signal.aborted) return
@@ -202,7 +204,7 @@ function RecoveredAttempt({ client, activityUuid, purpose, options, tutorScope, 
     setNotice('')
     try {
       if ('end' in operation) {
-        const ended = await client<AdaptiveAttempt>(`me/attempts/${encodeURIComponent(attempt.uuid)}/abandon`, 'POST', {
+        const ended = await client<AdaptiveAttempt>(portalApi.apiAbandonDiagnostic.adaptive({ attempt_uuid: attempt.uuid }), 'POST', {
           expected_version: attempt.version, reason: 'leave_assessment',
         }, operation.key, lifetime.signal)
         if (lifetime.signal.aborted) return
@@ -215,7 +217,7 @@ function RecoveredAttempt({ client, activityUuid, purpose, options, tutorScope, 
         setNotice(t('adaptiveLearner.ended', 'Attempt ended.'))
         return
       }
-      const receipt = await client<Receipt>(`me/attempts/${encodeURIComponent(attempt.uuid)}/responses`, 'POST', {
+      const receipt = await client<Receipt>(portalApi.apiRespondToDiagnostic.adaptive({ attempt_uuid: attempt.uuid }), 'POST', {
         item_uuid: item?.uuid, expected_version: attempt.version,
         response: operation.answer, declared_external_help: help,
       }, operation.key, lifetime.signal)
@@ -234,7 +236,7 @@ function RecoveredAttempt({ client, activityUuid, purpose, options, tutorScope, 
       setNotice(t('adaptiveLearner.saved', 'Response saved.'))
       if (receipt.status === 'completed') {
         onCompleted()
-        const result = await client<Summary>(`me/attempts/${encodeURIComponent(attempt.uuid)}/summary`, 'GET', undefined, undefined, lifetime.signal).catch(() => null)
+        const result = await client<Summary>(portalApi.apiReadDiagnosticSummary.adaptive({ attempt_uuid: attempt.uuid }), 'GET', undefined, undefined, lifetime.signal).catch(() => null)
         if (!lifetime.signal.aborted && result) setSummary(result)
       }
     } catch (reason) {

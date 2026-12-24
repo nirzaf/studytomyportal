@@ -1,3 +1,4 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { OrderPayload } from '@components/Dashboard/Pages/Course/EditCourseStructure/EditCourseStructure'
 import { getAPIUrl } from '@services/config/config'
 import {
@@ -29,9 +30,9 @@ export async function updateChaptersMetadata(
   data: any,
   access_token: any
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}chapters/course/course_${course_uuid}/order`,
-    RequestBodyWithAuthHeader('PUT', data, null, access_token)
+  const result: any = await portalApi.apiUpdateChapterMeta(
+    { course_uuid: `course_${course_uuid}` },
+    RequestBodyWithAuthHeader('PUT', data, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -42,9 +43,9 @@ export async function updateChapter(
   data: any,
   access_token: any
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}chapters/${coursechapter_id}`,
-    RequestBodyWithAuthHeader('PUT', data, null, access_token)
+  const result: any = await portalApi.apiUpdateCoursechapter(
+    { chapter_id: coursechapter_id },
+    RequestBodyWithAuthHeader('PUT', data, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -55,18 +56,18 @@ export async function updateCourseOrderStructure(
   data: OrderPayload,
   access_token: any
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}chapters/course/${course_uuid}/order`,
-    RequestBodyWithAuthHeader('PUT', data, null, access_token)
+  const result: any = await portalApi.apiUpdateChapterMeta(
+    { course_uuid },
+    RequestBodyWithAuthHeader('PUT', data, null, access_token),
   )
   const res = await errorHandling(result)
   return res
 }
 
 export async function createChapter(data: any, access_token: any) {
-  const result: any = await fetch(
-    `${getAPIUrl()}chapters/`,
-    RequestBodyWithAuthHeader('POST', data, null, access_token)
+  const result: any = await portalApi.apiCreateCoursechapter(
+    {},
+    RequestBodyWithAuthHeader('POST', data, null, access_token),
   )
   const res = await errorHandling(result)
 
@@ -74,21 +75,27 @@ export async function createChapter(data: any, access_token: any) {
 }
 
 export async function deleteChapter(coursechapter_id: any, access_token: any) {
-  const result: any = await fetch(
-    `${getAPIUrl()}chapters/${coursechapter_id}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result: any = await portalApi.apiDeleteCoursechapter(
+    { chapter_id: coursechapter_id },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
-  const res = await errorHandling(result)
-  return res
+  try {
+    return await errorHandling(result)
+  } catch (error) {
+    // A second editor may have removed this chapter while this view was open.
+    if (error instanceof Error && 'status' in error && error.status === 404 &&
+        error.message === 'Chapter does not exist') return
+    throw error
+  }
 }
 
 export async function getChapterUserGroups(
   chapter_uuid: string,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}chapters/${chapter_uuid}/usergroups`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result: any = await portalApi.apiListChapterUsergroups(
+    { chapter_uuid },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
   )
   return errorHandling(result)
 }
@@ -98,9 +105,9 @@ export async function addUserGroupToChapter(
   usergroup_uuid: string,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}chapters/${chapter_uuid}/usergroups/${usergroup_uuid}`,
-    RequestBodyWithAuthHeader('POST', null, null, access_token)
+  const result: any = await portalApi.apiAddChapterUsergroup(
+    { chapter_uuid, usergroup_uuid },
+    RequestBodyWithAuthHeader('POST', null, null, access_token),
   )
   return errorHandling(result)
 }
@@ -110,9 +117,9 @@ export async function removeUserGroupFromChapter(
   usergroup_uuid: string,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}chapters/${chapter_uuid}/usergroups/${usergroup_uuid}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result: any = await portalApi.apiRemoveChapterUsergroup(
+    { chapter_uuid, usergroup_uuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   return errorHandling(result)
 }

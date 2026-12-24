@@ -1,5 +1,8 @@
 'use client'
 
+import * as portalApi from '@services/api-sdk/operations.gen'
+
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Button } from '@components/ui/button'
 import { Input } from '@components/ui/input'
@@ -8,41 +11,16 @@ import {
 } from '@/lib/studytomyTopicDraft'
 import { adaptiveRequest, type AdaptiveRequest } from '@services/studytomy/adaptive'
 
-type Scope = { course_uuid: string; course_release_uuid: string; activity_uuid: string }
-type Visual = { parts: number; selected: number }
-type Check = {
-  binding_id: string
-  revision: number
-  phase: 'initial' | 'recheck' | 'complete' | 'needs_review'
-  question?: { prompt: string; visual: Visual } | null
-  reteaching?: string | null
-  teaching_visual?: Visual | null
-  pdf_page: number
-  outcome?: 'correct' | 'incorrect' | null
-  assisted: boolean
-}
-type Event = {
-  kind: 'initial' | 'recheck'
-  prompt: string
-  outcome: 'correct' | 'incorrect'
-  reteaching?: string | null
-  teaching_visual?: Visual | null
-  assisted: boolean
-  at: string
-}
-type Timeline = {
-  activity_version: number
-  concept_uuid: string
-  pdf_page: number
-  complete: boolean
-  events: Event[]
-}
+type Scope = Api.TopicScope
+type Visual = Api.TopicVisual
+type Check = Api.TopicCheckView & Required<Pick<Api.TopicCheckView, 'revision' | 'assisted'>>
+type Timeline = Omit<Api.TopicTimeline, 'scope' | 'episode_uuid'>
 function isUnavailable(error: unknown) {
   const details = error as { status?: number; code?: string } | null
   return [401, 403, 404, 410].includes(details?.status ?? 0)
     || (details?.status === 409 && ['POLICY_NOT_APPROVED', 'ADAPTIVE_DISABLED', 'ASSESSMENT_IN_PROGRESS'].includes(details.code ?? ''))
 }
-type Submission = Scope & { binding_id: string; expected_revision: number; operation_uuid: string; answer: string }
+type Submission = Api.TopicSubmission
 
 function Parts({ value }: { value: Visual }) {
   return <span className="flex flex-wrap items-center gap-1" role="img"
@@ -117,7 +95,7 @@ export default function ManagedPdfTopicCheck({ orgUuid, token, learnerUuid, cour
         auth.current = draftKey ? await beginTopicDraft() : undefined
         if (controller.signal.aborted) return
         try {
-          const result = await client<Check>(`me/topic-check?${new URLSearchParams(scope)}`, 'GET', undefined, undefined, controller.signal)
+          const result = await client<Check>(portalApi.apiReadTopicCheck.adaptive({}, `?${new URLSearchParams(scope)}`), 'GET', undefined, undefined, controller.signal)
           if (!controller.signal.aborted) await reconcile(result, controller, true)
         } catch (error) {
           if (controller.signal.aborted) return
@@ -171,7 +149,7 @@ export default function ManagedPdfTopicCheck({ orgUuid, token, learnerUuid, cour
     try {
       auth.current = draftKey ? await beginTopicDraft() : undefined
       if (controller.signal.aborted) return
-      const result = await client<Check>('me/topic-check', 'POST', request, undefined, controller.signal)
+      const result = await client<Check>(portalApi.apiSubmitTopicCheck.adaptive({}), 'POST', request, undefined, controller.signal)
       if (controller.signal.aborted) return
       pending.current = null
       await reconcile(result, controller, false)
@@ -183,7 +161,7 @@ export default function ManagedPdfTopicCheck({ orgUuid, token, learnerUuid, cour
         await reconcile(null, controller, false)
       } else if (status === 409) {
         try {
-          const latest = await client<Check>(`me/topic-check?${new URLSearchParams(scope)}`, 'GET', undefined, undefined, controller.signal)
+          const latest = await client<Check>(portalApi.apiReadTopicCheck.adaptive({}, `?${new URLSearchParams(scope)}`), 'GET', undefined, undefined, controller.signal)
           if (!controller.signal.aborted) {
             pending.current = null
             await reconcile(latest, controller, true)
@@ -261,7 +239,7 @@ export function StaffTopicTimeline({ client, courseUuid }: { client: AdaptiveReq
     setStatus('loading')
     setResult(null)
     try {
-      const value = await client<Timeline>(`staff/learners/${encodeURIComponent(learner)}/topic-check?${query}`, 'GET', undefined, undefined, operation.signal)
+      const value = await client<Timeline>(portalApi.apiReadTopicTimeline.adaptive({ learner_uuid: learner }, `?${query}`), 'GET', undefined, undefined, operation.signal)
       if (!operation.signal.aborted) {
         setResult(value)
         setStatus('idle')

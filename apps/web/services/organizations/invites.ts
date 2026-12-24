@@ -1,16 +1,14 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import {
   RequestBodyWithAuthHeader,
   getResponseMetadata,
 } from '@services/utils/ts/requests'
 
 export async function createInviteCode(org_id: any, access_token: any, usergroup_id?: number) {
-  const url = usergroup_id
-    ? `${getAPIUrl()}orgs/${org_id}/invites?usergroup_id=${usergroup_id}`
-    : `${getAPIUrl()}orgs/${org_id}/invites`
-  const result = await fetch(
-    url,
-    RequestBodyWithAuthHeader('POST', null, null, access_token)
+  const result = await portalApi.apiCreateInviteCode(
+    { org_id },
+    RequestBodyWithAuthHeader('POST', null, null, access_token),
+    usergroup_id ? `?usergroup_id=${usergroup_id}` : '',
   )
   const res = await getResponseMetadata(result)
   return res
@@ -21,9 +19,9 @@ export async function deleteInviteCode(
   org_invite_code_uuid: string,
   access_token: any
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/invites/${org_invite_code_uuid}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result = await portalApi.apiDeleteInviteCode(
+    { org_id, org_invite_code_uuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   const res = await getResponseMetadata(result)
   return res
@@ -34,9 +32,10 @@ export async function changeSignupMechanism(
   signup_mechanism: string,
   access_token: any
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/signup_mechanism?signup_mechanism=${signup_mechanism}`,
-    RequestBodyWithAuthHeader('PUT', null, null, access_token)
+  const result = await portalApi.apiGetOrgSignupMechanism(
+    { org_id },
+    RequestBodyWithAuthHeader('PUT', null, null, access_token),
+    `?signup_mechanism=${signup_mechanism}`,
   )
   const res = await getResponseMetadata(result)
   return res
@@ -47,9 +46,9 @@ export async function validateInviteCode(
   invite_code: string,
   access_token: any
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/invites/code/${invite_code}`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result = await portalApi.apiGetInviteCode(
+    { org_id, invite_code },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
   )
   const res = await getResponseMetadata(result)
   return res
@@ -65,9 +64,10 @@ export async function inviteBatchUsers(
   if (invite_code_uuid) {
     params.append('invite_code_uuid', invite_code_uuid)
   }
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/invites/users/batch?${params.toString()}`,
-    RequestBodyWithAuthHeader('POST', null, null, access_token)
+  const result = await portalApi.apiInviteBatchUsers(
+    { org_id },
+    RequestBodyWithAuthHeader('POST', null, null, access_token),
+    `?${params.toString()}`,
   )
   const res = await getResponseMetadata(result)
   return res
@@ -78,9 +78,9 @@ export async function removeInvitedUser(
   email: string,
   access_token: any
 ) {
-  const result = await fetch(
-    `${getAPIUrl()}orgs/${org_id}/invites/users/${encodeURIComponent(email)}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result = await portalApi.apiDeleteOrgUsersInvites(
+    { org_id, email },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   const res = await getResponseMetadata(result)
   return res

@@ -1,4 +1,5 @@
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
+import type * as Api from '@services/api-sdk/types.gen'
 import {
   RequestBodyWithAuthHeader,
   errorHandling,
@@ -16,78 +17,31 @@ export const DISCUSSION_LABELS = [
 
 export type DiscussionLabelId = typeof DISCUSSION_LABELS[number]['id']
 
-export interface DiscussionLabel {
-  id: string
-  name: string
-  color: string
-  icon: string
-}
+export type DiscussionLabel = Api.DiscussionLabelInfo
 
-export interface Discussion {
-  id: number
-  community_id: number
-  org_id: number
-  author_id: number
-  discussion_uuid: string
-  title: string
-  content: string | null
-  label: string
-  emoji: string | null
-  upvote_count: number
-  edit_count: number
-  is_pinned: boolean
-  is_locked: boolean
-  creation_date: string
-  update_date: string
-}
+export type Discussion = Omit<Required<Api.DiscussionReadWithVoteStatus>, 'author' | 'has_voted'> & { label: string }
 
-export interface DiscussionAuthor {
-  id: number
-  user_uuid: string
-  username: string
-  first_name: string
-  last_name: string
-  avatar_image: string | null
-}
+export type DiscussionAuthor = Required<Api.UserReadAuthor>
 
 export interface DiscussionWithAuthor extends Discussion {
   author: DiscussionAuthor | null
   has_voted: boolean
 }
 
-export interface DiscussionCreate {
-  title: string
-  content?: string | null
-  label?: string
-  emoji?: string | null
-}
+export type DiscussionCreate = Api.DiscussionCreateRequest
 
-export interface DiscussionUpdate {
-  title?: string
-  content?: string | null
-  label?: string
-  emoji?: string | null
-}
+export type DiscussionUpdate = Api.DiscussionUpdate
 
-export type DiscussionSortBy = 'recent' | 'upvotes' | 'hot'
+export type DiscussionSortBy = Api.DiscussionSortBy
 
-export interface DiscussionVote {
-  id: number
-  discussion_id: number
-  user_id: number
-  vote_uuid: string
-  creation_date: string
-}
+export type DiscussionVote = Required<Api.DiscussionVoteRead>
 
 export function getLabelInfo(labelId: string): DiscussionLabel {
   return DISCUSSION_LABELS.find(l => l.id === labelId) || DISCUSSION_LABELS[0]
 }
 
 export async function getDiscussionLabels(): Promise<DiscussionLabel[]> {
-  const result: any = await fetch(
-    `${getAPIUrl()}discussions/labels`,
-    RequestBodyWithAuthHeader('GET', null, null)
-  )
+  const result: any = await portalApi.apiGetDiscussionLabels({}, RequestBodyWithAuthHeader('GET', null, null))
   const res = await errorHandling(result)
   return res
 }
@@ -101,13 +55,14 @@ export async function getDiscussions(
   access_token?: string,
   label?: string
 ): Promise<DiscussionWithAuthor[]> {
-  let url = `${getAPIUrl()}communities/${community_uuid}/discussions?sort_by=${sort_by}&page=${page}&limit=${limit}`
+  let query = `?sort_by=${sort_by}&page=${page}&limit=${limit}`
   if (label) {
-    url += `&label=${label}`
+    query += `&label=${label}`
   }
-  const result: any = await fetch(
-    url,
-    RequestBodyWithAuthHeader('GET', null, next, access_token)
+  const result: any = await portalApi.apiGetDiscussionsByCommunity(
+    { community_uuid },
+    RequestBodyWithAuthHeader('GET', null, next, access_token),
+    query,
   )
   const res = await errorHandling(result)
   return res
@@ -118,9 +73,9 @@ export async function getDiscussion(
   next: any,
   access_token?: string
 ): Promise<DiscussionWithAuthor> {
-  const result: any = await fetch(
-    `${getAPIUrl()}discussions/${discussion_uuid}`,
-    RequestBodyWithAuthHeader('GET', null, next, access_token)
+  const result: any = await portalApi.apiGetDiscussion(
+    { discussion_uuid },
+    RequestBodyWithAuthHeader('GET', null, next, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -131,9 +86,9 @@ export async function createDiscussion(
   data: DiscussionCreate,
   access_token: string
 ): Promise<DiscussionWithAuthor> {
-  const result: any = await fetch(
-    `${getAPIUrl()}communities/${community_uuid}/discussions`,
-    RequestBodyWithAuthHeader('POST', data, null, access_token)
+  const result: any = await portalApi.apiCreateDiscussion(
+    { community_uuid },
+    RequestBodyWithAuthHeader('POST', data, null, access_token),
   )
   const res = await getResponseMetadata(result)
   if (!res.success) {
@@ -159,9 +114,9 @@ export async function updateDiscussion(
   data: DiscussionUpdate,
   access_token: string
 ): Promise<DiscussionWithAuthor> {
-  const result: any = await fetch(
-    `${getAPIUrl()}discussions/${discussion_uuid}`,
-    RequestBodyWithAuthHeader('PUT', data, null, access_token)
+  const result: any = await portalApi.apiUpdateDiscussion(
+    { discussion_uuid },
+    RequestBodyWithAuthHeader('PUT', data, null, access_token),
   )
   const res = await getResponseMetadata(result)
   if (!res.success) {
@@ -187,9 +142,9 @@ export async function pinDiscussion(
   is_pinned: boolean,
   access_token: string
 ): Promise<DiscussionWithAuthor> {
-  const result: any = await fetch(
-    `${getAPIUrl()}discussions/${discussion_uuid}/pin`,
-    RequestBodyWithAuthHeader('PUT', { is_pinned }, null, access_token)
+  const result: any = await portalApi.apiPinDiscussion(
+    { discussion_uuid },
+    RequestBodyWithAuthHeader('PUT', { is_pinned }, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -200,9 +155,9 @@ export async function lockDiscussion(
   is_locked: boolean,
   access_token: string
 ): Promise<DiscussionWithAuthor> {
-  const result: any = await fetch(
-    `${getAPIUrl()}discussions/${discussion_uuid}/lock`,
-    RequestBodyWithAuthHeader('PUT', { is_locked }, null, access_token)
+  const result: any = await portalApi.apiLockDiscussion(
+    { discussion_uuid },
+    RequestBodyWithAuthHeader('PUT', { is_locked }, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -212,9 +167,9 @@ export async function deleteDiscussion(
   discussion_uuid: string,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}discussions/${discussion_uuid}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result: any = await portalApi.apiDeleteDiscussion(
+    { discussion_uuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -224,9 +179,9 @@ export async function upvoteDiscussion(
   discussion_uuid: string,
   access_token: string
 ): Promise<DiscussionVote> {
-  const result: any = await fetch(
-    `${getAPIUrl()}discussions/${discussion_uuid}/vote`,
-    RequestBodyWithAuthHeader('POST', null, null, access_token)
+  const result: any = await portalApi.apiUpvoteDiscussion(
+    { discussion_uuid },
+    RequestBodyWithAuthHeader('POST', null, null, access_token),
   )
   const res = await getResponseMetadata(result)
   return res.data
@@ -236,9 +191,9 @@ export async function removeUpvote(
   discussion_uuid: string,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}discussions/${discussion_uuid}/vote`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result: any = await portalApi.apiRemoveUpvote(
+    { discussion_uuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -248,9 +203,9 @@ export async function getUserVotesBatch(
   discussion_uuids: string[],
   access_token?: string
 ): Promise<Record<string, boolean>> {
-  const result: any = await fetch(
-    `${getAPIUrl()}discussions/votes/batch`,
-    RequestBodyWithAuthHeader('POST', discussion_uuids, null, access_token)
+  const result: any = await portalApi.apiGetUserVotesBatch(
+    {},
+    RequestBodyWithAuthHeader('POST', discussion_uuids, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -260,16 +215,7 @@ export async function getUserVotesBatch(
 // Comments
 // ============================================================================
 
-export interface DiscussionComment {
-  id: number
-  discussion_id: number
-  author_id: number
-  comment_uuid: string
-  content: string
-  upvote_count: number
-  creation_date: string
-  update_date: string
-}
+export type DiscussionComment = Omit<Required<Api.DiscussionCommentReadWithVoteStatus>, 'author' | 'has_voted'>
 
 export interface DiscussionCommentWithAuthor extends DiscussionComment {
   author: DiscussionAuthor | null
@@ -287,9 +233,10 @@ export async function getComments(
   next: any,
   access_token?: string
 ): Promise<DiscussionCommentWithAuthor[]> {
-  const result: any = await fetch(
-    `${getAPIUrl()}discussions/${discussion_uuid}/comments?page=${page}&limit=${limit}`,
-    RequestBodyWithAuthHeader('GET', null, next, access_token)
+  const result: any = await portalApi.apiGetCommentsByDiscussion(
+    { discussion_uuid },
+    RequestBodyWithAuthHeader('GET', null, next, access_token),
+    `?page=${page}&limit=${limit}`,
   )
   const res = await errorHandling(result)
   return res
@@ -300,9 +247,9 @@ export async function createComment(
   data: CommentCreate,
   access_token: string
 ): Promise<DiscussionCommentWithAuthor> {
-  const result: any = await fetch(
-    `${getAPIUrl()}discussions/${discussion_uuid}/comments`,
-    RequestBodyWithAuthHeader('POST', data, null, access_token)
+  const result: any = await portalApi.apiCreateComment(
+    { discussion_uuid },
+    RequestBodyWithAuthHeader('POST', data, null, access_token),
   )
   const res = await getResponseMetadata(result)
   if (!res.success) {
@@ -328,9 +275,9 @@ export async function updateComment(
   data: CommentCreate,
   access_token: string
 ): Promise<DiscussionCommentWithAuthor> {
-  const result: any = await fetch(
-    `${getAPIUrl()}comments/${comment_uuid}`,
-    RequestBodyWithAuthHeader('PUT', data, null, access_token)
+  const result: any = await portalApi.apiUpdateComment(
+    { comment_uuid },
+    RequestBodyWithAuthHeader('PUT', data, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -340,9 +287,9 @@ export async function deleteComment(
   comment_uuid: string,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}comments/${comment_uuid}`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result: any = await portalApi.apiDeleteComment(
+    { comment_uuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -353,29 +300,23 @@ export async function getCommentCount(
   next: any,
   access_token?: string
 ): Promise<number> {
-  const result: any = await fetch(
-    `${getAPIUrl()}discussions/${discussion_uuid}/comments/count`,
-    RequestBodyWithAuthHeader('GET', null, next, access_token)
+  const result: any = await portalApi.apiGetCommentCount(
+    { discussion_uuid },
+    RequestBodyWithAuthHeader('GET', null, next, access_token),
   )
   const res = await errorHandling(result)
   return res.count
 }
 
-export interface CommentVote {
-  id: number
-  comment_id: number
-  user_id: number
-  vote_uuid: string
-  creation_date: string
-}
+export type CommentVote = Required<Api.DiscussionCommentVoteRead>
 
 export async function upvoteComment(
   comment_uuid: string,
   access_token: string
 ): Promise<CommentVote> {
-  const result: any = await fetch(
-    `${getAPIUrl()}comments/${comment_uuid}/vote`,
-    RequestBodyWithAuthHeader('POST', null, null, access_token)
+  const result: any = await portalApi.apiUpvoteComment(
+    { comment_uuid },
+    RequestBodyWithAuthHeader('POST', null, null, access_token),
   )
   const res = await getResponseMetadata(result)
   return res.data
@@ -385,9 +326,9 @@ export async function removeCommentUpvote(
   comment_uuid: string,
   access_token: string
 ) {
-  const result: any = await fetch(
-    `${getAPIUrl()}comments/${comment_uuid}/vote`,
-    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  const result: any = await portalApi.apiRemoveCommentUpvote(
+    { comment_uuid },
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -397,29 +338,17 @@ export async function removeCommentUpvote(
 // Reactions
 // ============================================================================
 
-export interface ReactionUser {
-  id: number
-  user_uuid: string
-  username: string
-  first_name: string | null
-  last_name: string | null
-  avatar_image: string | null
-}
+export type ReactionUser = Required<Api.DiscussionReactionSummary['users'][number]>
 
-export interface ReactionSummary {
-  emoji: string
-  count: number
-  users: ReactionUser[]
-  has_reacted: boolean
-}
+export type ReactionSummary = Omit<Api.DiscussionReactionSummary, 'users'> & { users: ReactionUser[] }
 
 export async function getReactions(
   discussion_uuid: string,
   access_token?: string
 ): Promise<ReactionSummary[]> {
-  const result: any = await fetch(
-    `${getAPIUrl()}discussions/${discussion_uuid}/reactions`,
-    RequestBodyWithAuthHeader('GET', null, null, access_token)
+  const result: any = await portalApi.apiGetReactions(
+    { discussion_uuid },
+    RequestBodyWithAuthHeader('GET', null, null, access_token),
   )
   const res = await errorHandling(result)
   return res
@@ -430,9 +359,9 @@ export async function toggleReaction(
   emoji: string,
   access_token: string
 ): Promise<{ action: 'added' | 'removed'; emoji: string }> {
-  const result: any = await fetch(
-    `${getAPIUrl()}discussions/${discussion_uuid}/reactions`,
-    RequestBodyWithAuthHeader('POST', { emoji }, null, access_token)
+  const result: any = await portalApi.apiToggleReaction(
+    { discussion_uuid },
+    RequestBodyWithAuthHeader('POST', { emoji }, null, access_token),
   )
   const res = await errorHandling(result)
   return res

@@ -1,4 +1,5 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import React, { Suspense, useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -9,7 +10,6 @@ import toast, { Toaster } from 'react-hot-toast'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { canManageOrgFromSession } from '@components/Hooks/useAdminStatus'
 import UserAvatar from '@components/Objects/UserAvatar'
-import { getAPIUrl } from '@services/config/config'
 import OrgSquareLogo from '@components/Objects/Org/OrgSquareLogo'
 import { apiFetch } from '@services/utils/ts/requests'
 import { queryKeys } from '@/lib/query/keys'
@@ -63,7 +63,7 @@ function BillingClient() {
   // Load the user's orgs to resolve ?org= / ?orgId=.
   const { data: orgs, isLoading: orgsLoading, isError: orgsError, refetch: refetchOrgs } = useQuery({
     queryKey: ['orgs', 'user'],
-    queryFn: () => apiFetch(`${getAPIUrl()}orgs/user/page/1/limit/50`, access_token),
+    queryFn: () => apiFetch(portalApi.apiUserOrgs.url({ page: `1`, limit: `50` }), access_token),
     enabled: isAuthenticated,
     staleTime: 60_000,
   })
@@ -105,21 +105,21 @@ function BillingClient() {
 
   const { data: usage, isError: usageError } = useQuery({
     queryKey: ['billing', 'usage', orgId],
-    queryFn: () => apiFetch(`${getAPIUrl()}orgs/${orgId}/usage`, access_token),
+    queryFn: () => apiFetch(portalApi.apiGetOrgUsage.url({ org_id: orgId }), access_token),
     enabled: isAuthenticated && !!orgId,
     refetchInterval: 60_000,
   })
 
   const { data: aiCredits } = useQuery({
     queryKey: ['billing', 'ai-credits', orgId],
-    queryFn: () => apiFetch(`${getAPIUrl()}orgs/${orgId}/ai-credits`, access_token),
+    queryFn: () => apiFetch(portalApi.getOrgAiCredits.url({ org_id: orgId }), access_token),
     enabled: isAuthenticated && !!orgId,
     refetchInterval: 60_000,
   })
 
   const { data: packsData } = useQuery({
     queryKey: ['billing', 'packs', orgId],
-    queryFn: () => apiFetch(`${getAPIUrl()}orgs/${orgId}/packs`, access_token),
+    queryFn: () => apiFetch(portalApi.apiGetOrgPacks.url({ org_id: orgId }), access_token),
     enabled: isAuthenticated && !!orgId,
     refetchInterval: 60_000,
   })
@@ -129,7 +129,7 @@ function BillingClient() {
   // active-member charge.
   const { data: activeUsers } = useQuery({
     queryKey: ['billing', 'active-users', orgId],
-    queryFn: () => apiFetch(`${getAPIUrl()}orgs/${orgId}/active-users`, access_token),
+    queryFn: () => apiFetch(portalApi.apiGetOrgActiveUsers.url({ org_id: orgId }), access_token),
     enabled: isAuthenticated && !!orgId,
     refetchInterval: 60_000,
   })

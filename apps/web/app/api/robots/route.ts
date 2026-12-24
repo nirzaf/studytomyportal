@@ -1,5 +1,5 @@
+import * as portalApi from '@services/api-sdk/server.gen'
 import { NextRequest, NextResponse } from 'next/server'
-import { getServerAPIUrl } from '@services/config/config'
 
 /**
  * Whether `slug` is the shared demo organization, according to the API.
@@ -9,7 +9,7 @@ import { getServerAPIUrl } from '@services/config/config'
  */
 async function isDemoSlug(slug: string): Promise<boolean> {
   try {
-    const res = await fetch(`${getServerAPIUrl()}demo/status`, {
+    const res = await fetch(portalApi.demoStatus.serverUrl({}), {
       cache: 'no-store',
       signal: AbortSignal.timeout(2000),
     })

@@ -2,20 +2,19 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query
-from sqlalchemy import select
-from sqlmodel.ext.asyncio.session import AsyncSession
+from fastapi import APIRouter, Header, Query
 
-from src.core.events.database import get_db_session
-from src.db.organizations import Organization
 from src.db.studytomy.privacy import (
     StudyConsentEventCreate,
     StudyConsentEventRead,
     StudyConsentNoticeRead,
     StudyConsentPurpose,
 )
-from src.db.users import PublicUser
-from src.security.api_token_utils import get_authenticated_non_api_token_user
+from src.routers.studytomy.dependencies import (
+    Session,
+    SessionUser,
+    resolve_organization as _organization,
+)
 from src.services.studytomy.consents import (
     get_guardian_consent_notice,
     get_my_consent_notice,
@@ -33,16 +32,6 @@ from src.services.studytomy.consents import (
 router = APIRouter()
 
 
-async def _organization(org_uuid: str, db_session: AsyncSession) -> Organization:
-    result = await db_session.execute(
-        select(Organization).where(Organization.org_uuid == org_uuid)
-    )
-    organization = result.scalars().first()
-    if organization is None:
-        raise HTTPException(status_code=404, detail="Organization not found")
-    return organization
-
-
 @router.get(
     "/orgs/{org_uuid}/learners/me/consent-notices/{purpose}",
     response_model=StudyConsentNoticeRead,
@@ -51,13 +40,11 @@ async def _organization(org_uuid: str, db_session: AsyncSession) -> Organization
 async def api_get_my_consent_notice(
     org_uuid: str,
     purpose: StudyConsentPurpose,
-    current_user: Annotated[PublicUser, Depends(get_authenticated_non_api_token_user)],
-    db_session: Annotated[AsyncSession, Depends(get_db_session)],
+    current_user: SessionUser,
+    db_session: Session,
 ) -> StudyConsentNoticeRead:
     organization = await _organization(org_uuid, db_session)
-    return await get_my_consent_notice(
-        db_session, organization, current_user, purpose
-    )
+    return await get_my_consent_notice(db_session, organization, current_user, purpose)
 
 
 @router.get(
@@ -67,8 +54,8 @@ async def api_get_my_consent_notice(
 )
 async def api_list_my_consent_events_for_self(
     org_uuid: str,
-    current_user: Annotated[PublicUser, Depends(get_authenticated_non_api_token_user)],
-    db_session: Annotated[AsyncSession, Depends(get_db_session)],
+    current_user: SessionUser,
+    db_session: Session,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
 ) -> list[StudyConsentEventRead]:
     organization = await _organization(org_uuid, db_session)
@@ -86,9 +73,11 @@ async def api_list_my_consent_events_for_self(
 async def api_record_my_consent_choice_for_self(
     org_uuid: str,
     request: StudyConsentEventCreate,
-    idempotency_key: Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=255)],
-    current_user: Annotated[PublicUser, Depends(get_authenticated_non_api_token_user)],
-    db_session: Annotated[AsyncSession, Depends(get_db_session)],
+    idempotency_key: Annotated[
+        str, Header(alias="Idempotency-Key", min_length=1, max_length=255)
+    ],
+    current_user: SessionUser,
+    db_session: Session,
 ) -> StudyConsentEventRead:
     organization = await _organization(org_uuid, db_session)
     return await record_my_consent_choice_for_self(
@@ -109,9 +98,11 @@ async def api_record_my_consent_choice_for_self(
 async def api_withdraw_my_consent_choice_for_self(
     org_uuid: str,
     event_uuid: str,
-    idempotency_key: Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=255)],
-    current_user: Annotated[PublicUser, Depends(get_authenticated_non_api_token_user)],
-    db_session: Annotated[AsyncSession, Depends(get_db_session)],
+    idempotency_key: Annotated[
+        str, Header(alias="Idempotency-Key", min_length=1, max_length=255)
+    ],
+    current_user: SessionUser,
+    db_session: Session,
 ) -> StudyConsentEventRead:
     organization = await _organization(org_uuid, db_session)
     return await withdraw_my_consent_choice_for_self(
@@ -131,8 +122,8 @@ async def api_withdraw_my_consent_choice_for_self(
 async def api_list_my_consent_events(
     org_uuid: str,
     learner_uuid: str,
-    current_user: Annotated[PublicUser, Depends(get_authenticated_non_api_token_user)],
-    db_session: Annotated[AsyncSession, Depends(get_db_session)],
+    current_user: SessionUser,
+    db_session: Session,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
 ) -> list[StudyConsentEventRead]:
     organization = await _organization(org_uuid, db_session)
@@ -151,9 +142,11 @@ async def api_record_my_consent_choice(
     org_uuid: str,
     learner_uuid: str,
     request: StudyConsentEventCreate,
-    idempotency_key: Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=255)],
-    current_user: Annotated[PublicUser, Depends(get_authenticated_non_api_token_user)],
-    db_session: Annotated[AsyncSession, Depends(get_db_session)],
+    idempotency_key: Annotated[
+        str, Header(alias="Idempotency-Key", min_length=1, max_length=255)
+    ],
+    current_user: SessionUser,
+    db_session: Session,
 ) -> StudyConsentEventRead:
     organization = await _organization(org_uuid, db_session)
     return await record_my_consent_choice(
@@ -176,9 +169,11 @@ async def api_withdraw_my_consent_choice(
     org_uuid: str,
     learner_uuid: str,
     event_uuid: str,
-    idempotency_key: Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=255)],
-    current_user: Annotated[PublicUser, Depends(get_authenticated_non_api_token_user)],
-    db_session: Annotated[AsyncSession, Depends(get_db_session)],
+    idempotency_key: Annotated[
+        str, Header(alias="Idempotency-Key", min_length=1, max_length=255)
+    ],
+    current_user: SessionUser,
+    db_session: Session,
 ) -> StudyConsentEventRead:
     organization = await _organization(org_uuid, db_session)
     return await withdraw_my_consent_choice(
@@ -200,8 +195,8 @@ async def api_get_guardian_consent_notice(
     org_uuid: str,
     learner_uuid: str,
     purpose: StudyConsentPurpose,
-    current_user: Annotated[PublicUser, Depends(get_authenticated_non_api_token_user)],
-    db_session: Annotated[AsyncSession, Depends(get_db_session)],
+    current_user: SessionUser,
+    db_session: Session,
 ) -> StudyConsentNoticeRead:
     organization = await _organization(org_uuid, db_session)
     return await get_guardian_consent_notice(
@@ -217,8 +212,8 @@ async def api_get_guardian_consent_notice(
 async def api_list_guardian_consent_events(
     org_uuid: str,
     learner_uuid: str,
-    current_user: Annotated[PublicUser, Depends(get_authenticated_non_api_token_user)],
-    db_session: Annotated[AsyncSession, Depends(get_db_session)],
+    current_user: SessionUser,
+    db_session: Session,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
 ) -> list[StudyConsentEventRead]:
     organization = await _organization(org_uuid, db_session)
@@ -237,9 +232,11 @@ async def api_record_guardian_consent_choice(
     org_uuid: str,
     learner_uuid: str,
     request: StudyConsentEventCreate,
-    idempotency_key: Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=255)],
-    current_user: Annotated[PublicUser, Depends(get_authenticated_non_api_token_user)],
-    db_session: Annotated[AsyncSession, Depends(get_db_session)],
+    idempotency_key: Annotated[
+        str, Header(alias="Idempotency-Key", min_length=1, max_length=255)
+    ],
+    current_user: SessionUser,
+    db_session: Session,
 ) -> StudyConsentEventRead:
     organization = await _organization(org_uuid, db_session)
     return await record_guardian_consent_choice(
@@ -262,9 +259,11 @@ async def api_withdraw_guardian_consent_choice(
     org_uuid: str,
     learner_uuid: str,
     event_uuid: str,
-    idempotency_key: Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=255)],
-    current_user: Annotated[PublicUser, Depends(get_authenticated_non_api_token_user)],
-    db_session: Annotated[AsyncSession, Depends(get_db_session)],
+    idempotency_key: Annotated[
+        str, Header(alias="Idempotency-Key", min_length=1, max_length=255)
+    ],
+    current_user: SessionUser,
+    db_session: Session,
 ) -> StudyConsentEventRead:
     organization = await _organization(org_uuid, db_session)
     return await withdraw_guardian_consent_choice(

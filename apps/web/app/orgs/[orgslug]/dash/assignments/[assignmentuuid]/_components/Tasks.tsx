@@ -1,3 +1,4 @@
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { useAssignments } from '@components/Contexts/Assignments/AssignmentContext'
 import Modal from '@components/Objects/StyledElements/Modal/Modal';
 import { Code2, FileUp, GripVertical, Hash, ListTodo, Pencil, Plus, Sparkles, Type } from 'lucide-react';
@@ -16,7 +17,6 @@ import { reorderAssignmentTasks } from '@services/courses/assignments'
 import { BTN_PRIMARY, BTN_SECONDARY } from '../../_components/assignmentUi'
 import GroundedLessonSources from '@components/Studytomy/GroundedLessonSources'
 import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope'
-import { getAPIUrl } from '@services/config/config'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
 type GroundedBootstrap = {
@@ -103,7 +103,7 @@ function AssignmentTasks({ assignment_uuid }: any) {
         enabled: Boolean(activityUuid && access_token && unpublished),
         retry: false,
         queryFn: async ({ signal }): Promise<GroundedBootstrap> => {
-            const response = await secureFetch(`${getAPIUrl()}activities/${encodeURIComponent(activityUuid ?? '')}/editor-bootstrap`, {
+            const response = await secureFetch(portalApi.apiGetEditorBootstrap.url({ activity_uuid: activityUuid ?? '' }), {
                 ...RequestBodyWithAuthHeader('GET', null, null, access_token),
                 redirect: 'error',
                 signal,

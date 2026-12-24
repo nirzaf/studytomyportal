@@ -1,19 +1,15 @@
 'use client'
 
+import type * as Api from '@services/api-sdk/types.gen'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '@components/ui/button'
-import { getAPIUrl } from '@services/config/config'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
 
-type Citation = { source_uuid: string; sha256: string; label: string; page: number; quote: string }
-type Draft = {
-  title: string
-  blocks: { text: string; citation: Citation }[]
-  matching_pages_omitted?: number
-}
-type Props = { route: string; token: string; version: number; selected: string[] }
+type Draft = Api.GroundedLessonPreview
+type Props = { scope: Parameters<typeof portalApi.previewLesson.url>[0]; token: string; version: number; selected: string[] }
 
-export default function GroundedLessonDraftForm({ route, token, version, selected }: Props) {
+export default function GroundedLessonDraftForm({ scope, token, version, selected }: Props) {
   const [topic, setTopic] = useState('')
   const [draftState, setDraftState] = useState<{ token: string; selectionKey: string; baseVersion: number; draft: Draft }>()
   const [messageState, setMessageState] = useState<{ token: string; message: string }>()
@@ -52,7 +48,7 @@ export default function GroundedLessonDraftForm({ route, token, version, selecte
       } : undefined
       let payload
       if (draftPayload) {
-        const signature = JSON.stringify([route, draftPayload])
+        const signature = JSON.stringify([scope, draftPayload])
         if (saveAttempt.current?.token !== token || saveAttempt.current.signature !== signature) {
           saveAttempt.current = { token, signature, id: crypto.randomUUID() }
         }
@@ -60,7 +56,8 @@ export default function GroundedLessonDraftForm({ route, token, version, selecte
       } else {
         payload = { source_uuids: selected, topic: topic.trim() }
       }
-      const response = await secureFetch(`${getAPIUrl()}${route}/grounded-lesson-${action}`, {
+      const operation = action === 'draft' ? portalApi.saveLesson : portalApi.previewLesson
+      const response = await secureFetch(operation.url(scope), {
         ...RequestBodyWithAuthHeader('POST', payload, null, token),
         redirect: 'error',
         signal: controller.signal,

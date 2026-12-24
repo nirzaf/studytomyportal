@@ -1,9 +1,9 @@
 'use client'
+import * as portalApi from '@services/api-sdk/operations.gen'
 import { useQuery } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { getAPIUrl } from '@services/config/config'
 import { apiFetch } from '@services/utils/ts/requests'
 import { getOrgCourses } from '@services/courses/courses'
 import { getCommunities } from '@services/communities/communities'
@@ -46,7 +46,7 @@ export function useOnboardingSignals(enabled = true) {
     queryFn: async () => {
       for (const uuid of recent) {
         const meta: any = await apiFetch(
-          `${getAPIUrl()}courses/${uuid}/meta?with_unpublished_activities=true&slim=true`,
+          portalApi.apiGetCourseMeta.url({ course_uuid: uuid }, `?with_unpublished_activities=true&slim=true`),
           token
         ).catch(() => null)
         if (meta?.chapters?.some((ch: any) => ch?.activities?.length > 0)) return true
@@ -59,13 +59,13 @@ export function useOnboardingSignals(enabled = true) {
 
   const members = useQuery({
     queryKey: [...queryKeys.org.users(orgId), 'onboarding'],
-    queryFn: () => apiFetch(`${getAPIUrl()}orgs/${orgId}/users?page=1&limit=1`, token),
+    queryFn: () => apiFetch(portalApi.apiGetOrgUsers.url({ org_id: orgId }, `?page=1&limit=1`), token),
     enabled: on,
     staleTime: STALE,
   })
   const invites = useQuery({
     queryKey: ['org', orgId, 'invites', 'onboarding'],
-    queryFn: () => apiFetch(`${getAPIUrl()}orgs/${orgId}/invites/users`, token).catch(() => []),
+    queryFn: () => apiFetch(portalApi.apiGetOrgUsersInvites.url({ org_id: orgId }), token).catch(() => []),
     enabled: on,
     staleTime: STALE,
   })

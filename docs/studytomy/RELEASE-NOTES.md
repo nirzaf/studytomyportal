@@ -1,0 +1,36 @@
+# Studytomy Portal release notes
+
+## 24 December 2026 — API contracts and developer tooling
+
+- The family eligibility form now submits the server's accepted decision and review values. Existing eligibility and access checks still run on the server.
+- The web app uses generated FastAPI operations and models across learning, assessment, reports, content, account and administration workflows. The existing public LearnHouse SDK keeps its own release and filtering rules.
+- Owner and staff directory lookups batch identities within the selected organization. API startup defers loading installation commands until bootstrap needs them.
+- The [developer commands](DEVELOPER-WORKFLOW.md) regenerate contracts offline, select affected tests and run verification. CI checks client drift, compatibility and the full regression suite.
+
+This source change requires no database migration. The public Studytomy website is unchanged. See the [migration report](PORTAL-SDK-MIGRATION.md) for scope, measurements, limitations and recovery.
+
+## 22 December 2026 — Course, AI, and media reliability
+
+This entry describes a selective update for [Studytomy Portal](https://github.com/nirzaf/studytomyportal) based on [LearnHouse Community Edition 2.0.1](https://github.com/learnhouse/learnhouse/releases/tag/2.0.1). It is not a full LearnHouse upgrade. This source update does not itself deploy the Portal or change the public Studytomy website.
+
+### For learners and educators
+
+- **More reliable course images.** Course cards and the course header use the existing placeholder while the organization or item details are still loading. Folder and learning-path thumbnails also wait for valid identifiers instead of requesting an incomplete URL. Existing thumbnails and private lesson posters still follow their existing routes. [Upstream #1448](https://github.com/learnhouse/learnhouse/pull/1448)
+- **Less friction when two educators edit a course.** If one educator removes a chapter while another still has the course open, the second editor can refresh the course structure without a false deletion error. Permission failures and other genuine errors remain visible. The server still applies the same permissions and managed-content retention rules. [Upstream #1453](https://github.com/learnhouse/learnhouse/pull/1453)
+- **More room for complete AI follow-ups.** The existing suggestion generator has a larger output budget, but still shows at most three short questions. The approved material available to AI, learner consent, educator review, and rules for revealing assessment answers and feedback are unchanged. [Upstream #1458](https://github.com/learnhouse/learnhouse/pull/1458)
+- **Clearer caption handling.** A video confirmed to have no audio track is marked as having nothing to transcribe; it uses no AI credits and produces no transcript. An audio track with unclear speech, a decode failure, or an empty provider response is not treated as confirmed video-only media. [Upstream #1470](https://github.com/learnhouse/learnhouse/pull/1470)
+
+### For operators
+
+- The automatic video worker and scheduled backfill leave timed-out conversions alone rather than repeatedly queuing them. Other retryable failures and explicit operator retries retain their existing behavior. [Operations: video reliability](OPERATIONS.md#hosted-video-caption-and-transcode-reliability).
+- Native search indexing rechecks the source after embedding work. A regression test confirmed that deleting a source during that work does not publish stale vectors. This tests an existing local safeguard rather than importing another implementation. [Upstream #1452](https://github.com/learnhouse/learnhouse/pull/1452)
+- No database migration, API schema change, new service, or upstream instance telemetry was introduced. The only dependency change is the React packages development tool Vite: 8.3.5 to the fixed 8.3.7 version for [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7). Community licensing and the adopted upstream baseline remain unchanged. Learner reporting and blocking, multilingual course publication, multi-organization MCP changes, and paid-plan feature grants remain outside this update.
+- The GitHub dependency scan also flagged [Pillow 13.0.0](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) in the API and RAG benchmark lockfiles. Pillow has no patched release listed as of this review. Those pins are unchanged, and the dependency gate must pass before merge. Reassess both lockfiles when a compatible fix is released.
+
+### Verification and rollout
+
+- **Web:** 933 tests passed, production build and TypeScript passed, 10 bundle budgets passed, and lint reported zero errors. Synthetic Chromium checks passed at 390 and 1280 pixels for the thumbnail placeholder, stale deletion, and blocked deletion.
+- **API:** 324 focused tests passed on Python 3.14.7, including private media, assessment answer visibility, telemetry exclusion, and stale search sources. Real local FFmpeg confirmed the no-audio classification and ordinary audio extraction. API lints and syntax compilation passed.
+- **Broader API regression:** 9,202 passed, 34 failed, and 15 were skipped in the offline selection. All 34 failures reproduced on the unchanged baseline. A proxy-free rerun passed 48 model-client tests; four remaining cases need socket capability not available in the isolated run. Mail/provider integration, live object storage, authenticated production journeys, and PostgreSQL restore rehearsal were not exercised.
+- **Vite follow-up:** SDK, React, and Vue builds, 156 package tests, generated-contract checks, and the React demo build passed with Vite 8.3.7. The packages advisory scan reported no findings across 631 packages. This does not clear the Pillow finding in the separate Python locks.
+- **Rollout:** validate repository check results for the exact candidate before merging. Use a signed-in staging journey and configured storage before any separate production release decision. No schema rollback is needed: the independent web and API changes can be reverted without deleting retained content or changing permissions. See the [technical change record and rollback](LEARNHOUSE-2.0.1-SELECTIVE.md#verification-and-rollback).

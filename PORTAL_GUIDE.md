@@ -45,6 +45,10 @@ Existing generated playgrounds render in a sandbox. Scripts and inline event han
 
 ---
 
+### Course and media reliability
+
+Course thumbnails fall back to an existing placeholder until the course and organization are available. If another editor already removed a chapter, the stale course editor refreshes the course structure; a genuine permission error still needs the normal course access. AI follow-ups remain optional and capped at three. Videos without an audio track cannot produce captions; upload a version with audio or follow your existing accessibility review process. See the [release notes](docs/studytomy/RELEASE-NOTES.md#22-december-2026--course-ai-and-media-reliability).
+
 ## 2. Main navigation
 
 The local learner course view was checked in the built-in browser. Its top bar showed Courses, Explore Topics, Paths, More, Search, Progress, Calendar, Boards, and Profile. The additional links exposed by More and Profile depend on the signed-in user's permissions; do not assume every role sees the same destinations.

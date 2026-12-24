@@ -1,0 +1,21 @@
+# OSV-Scanner configuration for the "Dependency vulnerability scan" job in
+# .github/workflows/repository-security.yml.
+#
+# Every entry here is a temporary, reviewed exception. Each one must name a
+# single advisory, explain why it is acceptable for now, and expire. When an
+# exception expires the scan fails again, so the dependency has to be updated
+# or the exception reviewed and renewed on purpose.
+
+[[IgnoredVulns]]
+# Pillow ImageMath integer division/modulo can crash the process
+# (INT32_MIN / -1 on mode "I" images). Affects pillow <= 13.0.0.
+# Locations: apps/api/uv.lock and
+# apps/api/scripts/requirements-rag-benchmark.lock.txt (pillow 13.0.0).
+id = "GHSA-rr9w-vmjp-9cg9"
+effectiveUntil = 2027-01-31T00:00:00Z
+reason = """\
+No fixed Pillow release exists yet: 13.0.0 is the newest version on PyPI and \
+the upstream fix (python-pillow/Pillow PR #10641) is merged but unreleased. \
+Studytomy code does not use PIL.ImageMath. Remove this entry and bump pillow \
+in apps/api/pyproject.toml, apps/api/uv.lock and the RAG benchmark lock as \
+soon as a fixed release is available. Review by 2027-01-31."""

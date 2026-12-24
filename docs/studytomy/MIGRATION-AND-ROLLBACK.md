@@ -11,6 +11,10 @@ Business decisions D-13 and D-15 remain unapproved. Do not apply these migration
 to production, backfill learner or family records, or activate Studytomy flows
 until the applicable decisions and release gates are approved.
 
+## 22 December 2026 reliability update
+
+The [LearnHouse 2.0.1 selective change](LEARNHOUSE-2.0.1-SELECTIVE.md#verification-and-rollback) introduces no Alembic revision, dependency migration, schema downgrade, or production data change. Use the two independent code reverts if rollback is needed; retain existing media, caption files, completion records, and audit history. A routine GitHub merge does not authorize a production migration.
+
 ## Database paths
 
 - **Fresh database:** use the application's `ensure_schema()` path. It creates

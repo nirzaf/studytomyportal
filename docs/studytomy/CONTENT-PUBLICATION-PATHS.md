@@ -4,6 +4,10 @@ For the first topic-level tutoring slice, see the [topic learning loop](TOPIC-LE
 
 **Reading order:** this is a chronological implementation ledger. The opening inventory is historical; later checkpoints and current source supersede its missing-feature statements. Inspect `publication.py`, `releases.py` and current authority checks before implementation. No checkpoint grants release approval.
 
+## Course editor and media boundaries
+
+A stale chapter-delete response refreshes the native course editor only when the chapter is already absent. It does not override authorization, managed-progress retention, or reviewed-release membership. Thumbnail placeholders are visual fallbacks, not alternative access paths; private activity media and reviewed releases continue through their existing authorization. A video with no audio track produces no automatic caption artifact. It does not waive any publication or accessibility gate for a reviewed course. See the [release notes](RELEASE-NOTES.md) and the [media operations guidance](OPERATIONS.md#hosted-video-caption-and-transcode-reliability).
+
 ## Historical initial inventory
 
 This inventory records the TASK-036 review boundaries inspected at
