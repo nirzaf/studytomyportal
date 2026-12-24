@@ -89,7 +89,11 @@ async function execute({ cwd, argv }) {
   if (cwd === 'apps/api') {
     Object.assign(env, {
       TESTING: 'true', PYTHON_DOTENV_DISABLED: 'true', LEARNHOUSE_DISABLE_EE: '1',
-      LEARNHOUSE_DEMO_ENABLED: '0', LEARNHOUSE_REDIS_CONNECTION_STRING: 'redis://127.0.0.1:1/0',
+      LEARNHOUSE_DEMO_ENABLED: '0',
+      // On Windows, connecting to the deliberately unavailable test cache
+      // can otherwise cost two seconds for every request.
+      LEARNHOUSE_REDIS_CONNECTION_STRING: process.platform === 'win32'
+        ? 'redis://127.0.0.1:1/0?socket_connect_timeout=0.02' : 'redis://127.0.0.1:1/0',
       PYTEST_XDIST_AUTO_NUM_WORKERS: process.env.PYTEST_XDIST_AUTO_NUM_WORKERS || '2',
     })
     delete env.STUDYTOMY_TEST_DATABASE_URL
