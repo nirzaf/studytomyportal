@@ -10,6 +10,8 @@ import {
   toStudyCards,
 } from '../components/Objects/Editor/Extensions/Flipcard/flashcardStudyModel.ts'
 
+import { canPractice, matches, remainingSeconds, tiles } from '../components/Objects/Editor/Extensions/Flipcard/practiceRoundModel.ts'
+
 const cards = toStudyCards([
   { question: 'Term 1', answer: 'Definition 1' },
   { question: 'Term 2', answer: 'Definition 2' },
@@ -64,4 +66,26 @@ test('progress counts only self-rated practice and duplicate cards remain distin
 test('shuffle is deterministic when the caller supplies a random source', () => {
   const constant = () => 0
   expect(shuffled([1, 2, 3, 4], constant)).toEqual([2, 3, 4, 1])
+})
+
+test('practice requires an unambiguous deck and preserves every pair', () => {
+  expect(canPractice(cards)).toBe(true)
+  expect(canPractice(cards.slice(0, 1))).toBe(false)
+  expect(canPractice([...cards, { ...cards[0], question: 'New' }])).toBe(false)
+  expect(canPractice([...cards, { ...cards[0], question: ' ' }])).toBe(false)
+  for (const memory of [true, false]) {
+    const board = tiles(cards, memory)
+    expect(board).toHaveLength(cards.length * 2)
+    for (const tile of board) {
+      expect(matches(tile, tile)).toBe(false)
+      expect(board.filter(other => matches(tile, other))).toHaveLength(1)
+    }
+  }
+})
+
+test('speed round uses a deadline and expires even after a suspended tab', () => {
+  expect(remainingSeconds(30000, 0)).toBe(30)
+  expect(remainingSeconds(30000, 29999)).toBe(1)
+  expect(remainingSeconds(30000, 30000)).toBe(0)
+  expect(remainingSeconds(30000, 90000)).toBe(0)
 })
