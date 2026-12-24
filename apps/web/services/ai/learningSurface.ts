@@ -1,4 +1,5 @@
-import type * as Api from '@services/api-sdk/types.gen'
+// Also imported by the standalone Playwright workspace without Next.js aliases.
+import type * as Api from '../api-sdk/types.gen'
 export type LearningAction = Api.LearningSurface['actions'][number]
 
 export type LearningOperation =

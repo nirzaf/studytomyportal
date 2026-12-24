@@ -33,11 +33,12 @@ export default function SafeguardingRetentionReview({ orgUuid, token }: { orgUui
     setBusy(true)
     setMessage(undefined)
     setInventory(undefined)
-    const base = portalApi.caseSummary.url({ org_uuid: orgUuid, case_uuid: reference })
+    const scope = { org_uuid: orgUuid, case_uuid: reference }
     let saved = false
     try {
       if (action) {
-        const path = `${base}/retention-holds/${encodeURIComponent(action.hold)}${action.release ? '/release' : ''}`
+        const operation = action.release ? portalApi.releaseCaseRetentionHold : portalApi.placeCaseRetentionHold
+        const path = operation.url({ ...scope, hold_uuid: action.hold })
         const response = await secureFetch(path, {
           ...RequestBodyWithAuthHeader('PUT', action.body, null, token), signal, redirect: 'error',
         })
@@ -48,7 +49,7 @@ export default function SafeguardingRetentionReview({ orgUuid, token }: { orgUui
         saved = true
         holdAttempt.current = null
       }
-      const response = await secureFetch(`${base}/retention-inventory`, {
+      const response = await secureFetch(portalApi.caseRetentionInventory.url(scope), {
         ...RequestBodyWithAuthHeader('GET', null, null, token), signal, redirect: 'error',
       })
       if (!response.ok) throw new Error('The retention inventory is unavailable for this case.')

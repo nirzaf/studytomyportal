@@ -60,14 +60,19 @@ export default function ManualCollection({ orgUuid, token, initialReferences, on
   async function request(action?: '' | '/bank-evidence' | '/confirmation', body?: object) {
     if (active.current) return
     const refs = { order: order.trim().toLowerCase(), attempt: attempt.trim().toLowerCase() }
-    const path = portalApi.getManualAttempt.url({ org_uuid: orgUuid, customer_ref: refs.order, attempt_reference: refs.attempt })
+    const scope = { org_uuid: orgUuid, customer_ref: refs.order, attempt_reference: refs.attempt }
     const controller = new AbortController()
     active.current = controller
     setError(undefined)
     setBusy(true)
     try {
       if (action !== undefined) {
-        const write = await secureFetch(path + action, {
+        const operation = {
+          '': portalApi.putManualAttempt,
+          '/bank-evidence': portalApi.putManualEvidence,
+          '/confirmation': portalApi.putManualConfirmation,
+        }[action]
+        const write = await secureFetch(operation.url(scope), {
           ...RequestBodyWithAuthHeader('PUT', body ?? null, null, token),
           cache: 'no-store', signal: controller.signal,
         })
@@ -83,7 +88,7 @@ export default function ManualCollection({ orgUuid, token, initialReferences, on
           setError('The current collection state or policy prevented this action. Check the updated status below.')
         }
       }
-      const response = await secureFetch(path, {
+      const response = await secureFetch(portalApi.getManualAttempt.url(scope), {
         ...RequestBodyWithAuthHeader('GET', null, null, token), cache: 'no-store', signal: controller.signal,
       })
       if (controller.signal.aborted) return

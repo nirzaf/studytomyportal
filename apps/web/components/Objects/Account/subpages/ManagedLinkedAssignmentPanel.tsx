@@ -139,7 +139,11 @@ export function ManagedLinkedAssignmentPanel({
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
-  const basePath = portalApi.getManagedLinkedAssignment.url({ org_uuid: orgUuid, course_uuid: assignment.course_uuid, release_uuid: assignment.release_uuid, activity_uuid: assignment.activity_uuid })
+  const scope = {
+    org_uuid: orgUuid, course_uuid: assignment.course_uuid,
+    release_uuid: assignment.release_uuid, activity_uuid: assignment.activity_uuid,
+  }
+  const basePath = portalApi.getManagedLinkedAssignment.url(scope)
 
   const draftOpen = assignment.submission_status === null ||
     assignment.submission_status === 'PENDING' || assignment.submission_status === 'NOT_SUBMITTED'
@@ -160,7 +164,7 @@ export function ManagedLinkedAssignmentPanel({
     const fallback = start ? 'The exam could not be started.' : 'The exam deadline could not be refreshed.'
     try {
       const request = RequestBodyWithAuthHeader(start ? 'POST' : 'GET', null, null, token)
-      const response = await secureFetch(start ? `${basePath}/start` : basePath, { ...request, cache: 'no-store' })
+      const response = await secureFetch(start ? portalApi.startManagedTimedExam.url(scope) : basePath, { ...request, cache: 'no-store' })
       if (!start && [401, 403, 404].includes(response.status)) {
         onAssignmentAccessLost()
         return
@@ -186,7 +190,7 @@ export function ManagedLinkedAssignmentPanel({
     const headers = new Headers(reqInit.headers)
     headers.set('Idempotency-Key', makeIdempotencyKey())
     const response = await secureFetch(
-      `${basePath}/tasks/${encodeURIComponent(taskUuid)}/draft`,
+      portalApi.putManagedAssignmentTaskDraft.url({ ...scope, task_uuid: taskUuid }),
       { ...reqInit, headers, cache: 'no-store' },
     )
     if (!response.ok) {
@@ -273,7 +277,7 @@ export function ManagedLinkedAssignmentPanel({
       const formData = new FormData()
       formData.append('sub_file', file)
       const uploadResponse = await secureFetch(
-        `${basePath}/tasks/${encodeURIComponent(taskUuid)}/files`,
+        portalApi.uploadManagedAssignmentFile.url({ ...scope, task_uuid: taskUuid }),
         {
           method: 'POST',
           headers: {
@@ -313,7 +317,7 @@ export function ManagedLinkedAssignmentPanel({
       const headers = new Headers(reqInit.headers)
       headers.set('Idempotency-Key', makeIdempotencyKey())
       const response = await secureFetch(
-        `${basePath}/submit`,
+        portalApi.postManagedLinkedAssignmentSubmit.url(scope),
         { ...reqInit, headers, cache: 'no-store' },
       )
       if (!response.ok) {
@@ -342,7 +346,7 @@ export function ManagedLinkedAssignmentPanel({
     try {
       const reqInit = RequestBodyWithAuthHeader('POST', null, null, token)
       const response = await secureFetch(
-        `${basePath}/retry`,
+        portalApi.postManagedLinkedAssignmentRetry.url(scope),
         { ...reqInit, cache: 'no-store' },
       )
       if (!response.ok) {
@@ -365,7 +369,7 @@ export function ManagedLinkedAssignmentPanel({
     setDownloadingTaskUuid(taskUuid)
     try {
       const response = await secureFetch(
-        `${basePath}/tasks/${encodeURIComponent(taskUuid)}/files/${encodeURIComponent(filename)}`,
+        portalApi.downloadManagedAssignmentFile.url({ ...scope, task_uuid: taskUuid, filename }),
         {
           method: 'GET',
           headers: { Authorization: `Bearer ${token}` },
