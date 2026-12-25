@@ -107,6 +107,36 @@ async def _drain(gen):
     return [chunk async for chunk in gen]
 
 
+async def test_activity_chat_sends_lesson_sources_before_the_answer():
+    import json
+
+    async def provider():
+        yield "See page 4."
+
+    sources = [{"source_type": "lesson", "title": "Motion"}, {"source_type": "pdf", "locator": {"page": 4}}]
+    with patch.object(ai_router, "save_message_to_history"), patch.object(
+        ai_router, "track_ai_message", new_callable=AsyncMock,
+    ), patch.object(
+        ai_router, "generate_follow_up_suggestions", new_callable=AsyncMock, return_value=[],
+    ):
+        events = await _drain(ai_router.activity_chat_event_generator(
+            provider(), "chat_1", "act_1", "question", "lesson", "model", sources=sources,
+        ))
+
+    kinds = [json.loads(event.removeprefix("data: "))["type"] for event in events]
+    assert kinds == ["start", "sources", "chunk", "done"]
+    assert json.loads(events[1].removeprefix("data: "))["sources"] == sources
+
+
+def test_activity_chat_sources_never_raise():
+    assert ai_router._activity_chat_sources({}) == [{
+        "course_uuid": None, "course_name": None, "activity_uuid": None, "activity_name": None,
+        "title": None, "source_type": "lesson", "context_limited": False,
+    }]
+    with patch.object(ai_router, "lesson_sources", side_effect=RuntimeError("bad lesson")):
+        assert ai_router._activity_chat_sources({"ai_friendly_text": "x"}) is None
+
+
 async def test_activity_chat_reports_unconfigured_text_provider_and_refunds():
     async def missing_provider():
         raise ai_router.AINotConfiguredError("provider configuration details")

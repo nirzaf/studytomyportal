@@ -2522,12 +2522,12 @@
   },
   "ai": {
     "ask_ai": "Ask AI",
-    "ask_ai_placeholder": "Ask AI About this Lecture",
+    "ask_ai_placeholder": "Ask a question about this lesson",
     "experimental": "Experimental",
     "how_can_we_help": "how can we help today?",
-    "about_question": "What is this Activity about ?",
-    "flashcards_question": "Generate flashcards about this Activity",
-    "examples_question": "Explain this Activity in practical examples",
+    "about_question": "What is this lesson about?",
+    "flashcards_question": "Make flashcards for this lesson",
+    "examples_question": "Explain this lesson with everyday examples",
     "image_picker": {
       "idea_lightbulb": "A minimalist illustration of a lightbulb, soft gradients",
       "idea_robot": "A friendly 3D robot tutor, isometric, pastel colors",
@@ -2648,6 +2648,29 @@
       "summarize_tooltip": "Summarize a long paragraph or text with AI",
       "translate_tooltip": "Translate to different languages with AI",
       "examples_tooltip": "Give examples to understand better with AI"
+    },
+    "assistant": {
+      "title": "Study assistant",
+      "subtitle": "Answers from this lesson",
+      "greeting": "Hi! What would you like to understand?",
+      "greeting_name": "Hi {{name}}! What would you like to understand?",
+      "intro": "Ask anything about this lesson. Each answer shows the lesson it comes from.",
+      "try_asking": "Try asking",
+      "you_asked": "You asked:",
+      "answer_label": "Answer",
+      "conversation": "Conversation with the study assistant",
+      "reading": "Reading the lesson…",
+      "loading_follow_ups": "Finding questions to ask next…",
+      "ask_next": "Ask next",
+      "error_title": "That answer did not come through",
+      "error_retry": "Your question is back in the box below, so you can send it again.",
+      "disclaimer": "The assistant can make mistakes. Check important points against your lesson.",
+      "sources_label": "Sources for this answer",
+      "from_lesson": "Based on this lesson",
+      "context_limited": "This lesson is long, so only its first part was used.",
+      "cited_label": "Places named in this answer",
+      "citation_label": "Source {{number}}: {{place}}",
+      "open_source": "Open the lesson at this place in a new tab"
     }
   },
   "payments": {

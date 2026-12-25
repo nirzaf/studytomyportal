@@ -2,6 +2,7 @@
 
 import type * as Api from '@services/api-sdk/types.gen'
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react'
+import { BookOpen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import useSWR from 'swr'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -294,8 +295,8 @@ function GuidedLesson({ client, activityUuid, options, sessionKey, release, refr
       turn?.state === 'completed' && !result ? t('ai.guided.responseUnavailable', 'This response is no longer available.') :
       turn?.state === 'cancelled' || turn?.state === 'failed' ? t('ai.guided.unavailable', 'Lesson guidance is unavailable.') : '')
   return <section aria-labelledby={heading} className="min-h-0 flex-1 space-y-3 overflow-y-auto [overflow-wrap:anywhere]">
-    <h2 id={heading} className="text-base font-semibold">{t('ai.guided.title', 'Guided lesson help')}</h2>
-    <div aria-live="polite" className="space-y-1 text-sm">
+    <h2 id={heading} className="text-base font-semibold text-foreground">{t('ai.guided.title', 'Guided lesson help')}</h2>
+    <div aria-live="polite" className="space-y-1 text-sm text-muted-foreground">
       {typeof options.remaining_turns === 'number' && <p>{t(
         'ai.guided.remaining', 'Guidance turns remaining in the last-24-hour allowance: {{count}}',
         { count: options.remaining_turns },
@@ -333,19 +334,23 @@ function GuidedLesson({ client, activityUuid, options, sessionKey, release, refr
         {t('ai.guided.close', 'End guidance')}
       </Button>}
     </div>
-    <p role="status" aria-atomic="true" className="text-sm">{feedback}</p>
-    {result && <div aria-live="polite" className="space-y-2 rounded-lg border border-white/20 p-3 text-sm">
-      {result.fallback_used && <p className="font-semibold">{t('ai.guided.reviewed', 'Reviewed guidance')}</p>}
-      {result.hint_level !== null && <p>{t('ai.guided.assisted', 'Hint {{level}} · Supported practice', { level: result.hint_level })}</p>}
-      {result.context_limited && <p>{t('ai.guided.limited', 'This response used a limited lesson excerpt.')}</p>}
+    <p role="status" aria-atomic="true" className="text-sm text-muted-foreground">{feedback}</p>
+    {result && <div aria-live="polite" className="space-y-3 rounded-xl border border-border bg-background p-4 text-[15px] leading-7 text-foreground">
+      {(result.fallback_used || result.hint_level !== null || result.context_limited) && <div className="flex flex-wrap gap-1.5 text-xs font-semibold leading-5">
+        {result.fallback_used && <p className="rounded-full bg-secondary px-2.5 py-0.5 text-secondary-foreground">{t('ai.guided.reviewed', 'Reviewed guidance')}</p>}
+        {result.hint_level !== null && <p className="rounded-full bg-secondary px-2.5 py-0.5 text-secondary-foreground">{t('ai.guided.assisted', 'Hint {{level}} · Supported practice', { level: result.hint_level })}</p>}
+        {result.context_limited && <p className="rounded-full bg-muted px-2.5 py-0.5 text-muted-foreground">{t('ai.guided.limited', 'This response used a limited lesson excerpt.')}</p>}
+      </div>}
       <p className="whitespace-pre-wrap"><bdi>{result.message}</bdi></p>
-      {result.source_quote && <figure className="space-y-1 border-s-2 border-current ps-3">
-        <figcaption className="font-semibold">{result.syllabus_citation
+      {result.source_quote && <figure className="space-y-2 rounded-lg bg-secondary/60 p-3 text-sm leading-6 ring-1 ring-inset ring-border">
+        <figcaption className="flex items-start gap-1.5 text-xs font-semibold text-foreground">
+          <BookOpen size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-primary" />
+          <span>{result.syllabus_citation
           ? `${result.syllabus_citation.title} · PDF ${result.syllabus_citation.page_start === result.syllabus_citation.page_end
             ? `page ${result.syllabus_citation.page_start}`
             : `pages ${result.syllabus_citation.page_start}–${result.syllabus_citation.page_end}`}`
-          : t('ai.guided.sourceExcerpt', 'From this reviewed lesson')}</figcaption>
-        <blockquote className="whitespace-pre-wrap"><bdi>{result.source_quote}</bdi></blockquote>
+          : t('ai.guided.sourceExcerpt', 'From this reviewed lesson')}</span></figcaption>
+        <blockquote className="whitespace-pre-wrap border-s-2 border-primary/40 ps-3 text-foreground"><bdi>{result.source_quote}</bdi></blockquote>
         {release && syllabusEvidence && result.syllabus_citation?.mapping_uuid
           && result.syllabus_citation.original_page != null && <SyllabusFigurePreview
             key={turn.operation_uuid}
@@ -354,7 +359,7 @@ function GuidedLesson({ client, activityUuid, options, sessionKey, release, refr
             label={t('ai.guided.inspectSyllabusPage', 'Inspect cited PDF page {{page}}', { page: result.syllabus_citation.original_page })}
             alt={t('ai.guided.originalSyllabusPage', 'Original rendering of PDF page {{page}}', { page: result.syllabus_citation.original_page })} />}
       </figure>}
-      {result.check_prompt && <p><bdi>{result.check_prompt}</bdi></p>}
+      {result.check_prompt && <p className="rounded-lg bg-accent px-3 py-2 font-medium text-accent-foreground"><bdi>{result.check_prompt}</bdi></p>}
       {stored && turn.state === 'completed' && (
         <TurnFeedback key={turn.operation_uuid} operationUuid={turn.operation_uuid}
           send={sendFeedback} execute={execute} busy={busy} />
@@ -402,7 +407,7 @@ function TurnFeedback({ operationUuid, send, execute, busy }: {
     }, false)
   }
 
-  return <div className="space-y-2 border-t border-white/20 pt-3">
+  return <div className="space-y-2 border-t border-border pt-3 text-sm">
     {!open && <Button type="button" variant="secondary" className="min-h-11"
       onClick={() => setOpen(true)} disabled={busy}>
       {t('ai.guided.feedbackOpen', 'Report an issue')}

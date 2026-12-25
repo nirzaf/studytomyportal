@@ -51914,7 +51914,7 @@ export type ApiAiStartActivityChatSessionStreamApiV1AiStreamStartActivityChatSes
 
 export type ApiAiStartActivityChatSessionStreamApiV1AiStreamStartActivityChatSessionPostResponses = {
     /**
-     * SSE stream of chat events (start, chunk, done, follow_ups, error).
+     * SSE stream of chat events (start, sources, chunk, done, follow_ups, error).
      */
     200: unknown;
 };
@@ -51949,7 +51949,7 @@ export type ApiAiSendActivityChatMessageStreamApiV1AiStreamSendActivityChatMessa
 
 export type ApiAiSendActivityChatMessageStreamApiV1AiStreamSendActivityChatMessagePostResponses = {
     /**
-     * SSE stream of chat events (start, chunk, done, follow_ups, error).
+     * SSE stream of chat events (start, sources, chunk, done, follow_ups, error).
      */
     200: unknown;
 };

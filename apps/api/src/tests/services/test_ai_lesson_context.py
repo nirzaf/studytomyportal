@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from src.services.ai.lesson_context import build_lesson_context
+from src.services.ai.lesson_context import build_lesson_context, lesson_sources
 
 
 def test_lesson_context_preserves_order_and_omits_protected_subtrees():
@@ -136,3 +136,40 @@ async def test_embedded_media_requires_visible_current_file_in_same_activity(db,
     assert await indexed_activity_media(activity, db, reader_content=admin_render) == (
         "[PDF, page 1]\nvisible\n\n[PDF, page 1]\nhidden"
     )
+
+
+def test_lesson_sources_list_the_lesson_and_surviving_media_locators():
+    course = SimpleNamespace(name="Science", course_uuid="course_1")
+    activity = SimpleNamespace(name="Motion", activity_uuid="activity_1")
+    media = "\n\n".join([
+        "[Video at 3:12]\nSpeed is distance over time.",
+        "[PDF, page 4]\nA worked example.",
+        "[Video at 3:12]\nRepeated chunk.",
+        "[Audio at 0:05]\nIntro.",
+        "[PDF, page 0]\nNot a real page.",
+    ])
+    context = build_lesson_context({"type": "paragraph", "content": [
+        {"type": "text", "text": "Lesson text mentions [Video at 9:99] inline, which is not a label."},
+    ]}, course, activity, media=media)
+
+    sources = lesson_sources(course, activity, context)
+
+    assert sources[0] == {
+        "course_uuid": "course_1", "course_name": "Science", "activity_uuid": "activity_1",
+        "activity_name": "Motion", "title": "Motion", "source_type": "lesson", "context_limited": False,
+    }
+    assert [(s["source_type"], s["locator"]) for s in sources[1:]] == [
+        ("video", {"start": 192}), ("pdf", {"page": 4}), ("audio", {"start": 5}),
+    ]
+
+
+def test_lesson_sources_flag_a_truncated_lesson_and_drop_cut_media():
+    course = SimpleNamespace(name="Science", course_uuid="course_1")
+    activity = SimpleNamespace(name="Motion", activity_uuid="activity_1")
+    content = {"type": "paragraph", "content": [{"type": "text", "text": "x" * 30_000}]}
+    context = build_lesson_context(content, course, activity, media="[PDF, page 2]\nLate excerpt.")
+
+    sources = lesson_sources(course, activity, context)
+
+    assert len(sources) == 1
+    assert sources[0]["context_limited"] is True

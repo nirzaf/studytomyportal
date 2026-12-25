@@ -57279,7 +57279,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description SSE stream of chat events (start, chunk, done, follow_ups, error). */
+            /** @description SSE stream of chat events (start, sources, chunk, done, follow_ups, error). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -57334,7 +57334,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description SSE stream of chat events (start, chunk, done, follow_ups, error). */
+            /** @description SSE stream of chat events (start, sources, chunk, done, follow_ups, error). */
             200: {
                 headers: {
                     [name: string]: unknown;
