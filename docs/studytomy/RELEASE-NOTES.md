@@ -1,5 +1,14 @@
 # Studytomy Portal release notes
 
+## 25 December 2026 — Study assistant redesign and answer sources
+
+- The lesson Ask AI panel (side panel and floating window) uses the Studytomy colour tokens with a calmer layout: a clear header, learner questions as primary-colour bubbles, answers as readable plain text, a friendlier first screen with suggested questions, and a clearer question box. Keyboard focus, larger touch targets and reduced-motion preferences are respected.
+- Every answer now shows which lesson it was based on, and says when a long lesson was only partly used. When an answer names a PDF page or a video or audio time that the lesson provided, the mention gets a numbered marker that opens the lesson at that place. Mentions the lesson did not provide get no marker. The model's instructions and the lesson material it may read are unchanged.
+- Guided lesson help keeps its reviewed syllabus citations, shown as a source card.
+- The activity chat stream sends a `sources` event before the answer. The SDK snapshots record the updated event list; no request or response model changed.
+
+This source change requires no database migration. The public Studytomy website is unchanged, and this entry does not deploy the Portal. Answers were not exercised against a live AI provider, so how often answers name pages or times in a form that gets a marker is unmeasured.
+
 ## 24 December 2026 — API contracts and developer tooling
 
 - The family eligibility form now submits the server's accepted decision and review values. Existing eligibility and access checks still run on the server.
