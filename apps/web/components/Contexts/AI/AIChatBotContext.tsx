@@ -6,12 +6,14 @@ import {
   startActivityAIChatSessionStream,
   type StreamCallbacks,
 } from '@services/ai/ai'
+import { isAnswerSourceList, type AnswerSource } from '@components/Objects/Activities/AI/answerSources'
 
 type ActivityRequest = {
   controller: AbortController
   question: string
   answer: string
   sessionId?: string
+  sources?: AnswerSource[]
   complete: boolean
 }
 const ActivityRequestContext = createContext<React.RefObject<ActivityRequest | null> | null>(null)
@@ -30,6 +32,8 @@ export type AIChatBotStateTypes = {
   // Streaming state
   isStreaming: boolean
   streamingContent: string
+  /** What the answer being streamed was given to read. */
+  streamingSources: AnswerSource[]
   followUpSuggestions: string[]
   isLoadingFollowUps: boolean
   isFullscreen: boolean
@@ -53,6 +57,7 @@ function AIChatBotProvider({ children }: { children: React.ReactNode }) {
     // Streaming state
     isStreaming: false,
     streamingContent: '',
+    streamingSources: [] as AnswerSource[],
     followUpSuggestions: [] as string[],
     isLoadingFollowUps: false,
     isFullscreen: false,
@@ -118,6 +123,11 @@ export function useActivityChat(activityUuid: string, accessToken?: string) {
       onStart: ({ aichat_uuid }) => {
         if (isCurrent()) request.sessionId = aichat_uuid
       },
+      onSources: ({ sources }) => {
+        if (!isCurrent() || request.complete || !isAnswerSourceList(sources)) return
+        request.sources = sources
+        dispatch({ type: 'setStreamingSources', payload: sources })
+      },
       onChunk: (chunk) => {
         if (!isCurrent() || request.complete) return
         request.answer += chunk
@@ -171,22 +181,24 @@ function aiChatBotReducer(state: any, action: any) {
         isWaitingForResponse: true,
         isStreaming: true,
         streamingContent: '',
+        streamingSources: [],
         chatInputValue: '',
         followUpSuggestions: [],
         isLoadingFollowUps: false,
       }
     case 'finishActivityTurn': {
-      const { question, answer, sessionId } = action.payload
+      const { question, answer, sessionId, sources } = action.payload
       return {
         ...state,
         messages: answer
-          ? [...state.messages, { sender: 'ai', message: answer, type: 'ai' }]
+          ? [...state.messages, { sender: 'ai', message: answer, type: 'ai', ...(sources?.length && { sources }) }]
           : state.messages.slice(0, -1),
         aichat_uuid: answer && sessionId ? sessionId : state.aichat_uuid,
         chatInputValue: answer ? state.chatInputValue : question,
         isWaitingForResponse: false,
         isStreaming: false,
         streamingContent: '',
+        streamingSources: [],
       }
     }
     case 'setMessages':
@@ -214,6 +226,8 @@ function aiChatBotReducer(state: any, action: any) {
       return { ...state, isStreaming: false }
     case 'appendStreamingContent':
       return { ...state, streamingContent: state.streamingContent + action.payload }
+    case 'setStreamingSources':
+      return { ...state, streamingSources: action.payload }
     case 'clearStreamingContent':
       return { ...state, streamingContent: '' }
     case 'setFollowUpSuggestions':

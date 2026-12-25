@@ -208,6 +208,6 @@ test('lesson practice preserves a draft, recovers saved feedback, and falls back
   await page.reload({ waitUntil: 'domcontentloaded', timeout: 90_000 })
   await expect(ask).toBeVisible({ timeout: 60_000 })
   await ask.click()
-  await expect(page.getByRole('textbox', { name: 'Ask AI About this Lecture' })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Ask a question about this lesson' })).toBeVisible()
   await expect(practice).toHaveCount(0)
 })

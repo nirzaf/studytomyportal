@@ -1,5 +1,6 @@
 """Learner-visible TipTap context for activity Ask AI."""
 
+import re
 from math import isfinite
 
 from sqlmodel import and_, or_, select
@@ -18,6 +19,7 @@ from src.services.ai.rag.sources.dynamic import extract_text_from_prosemirror
 
 LESSON_CHAR_BUDGET = 24_000
 MAX_MEDIA_CHUNKS = 40
+MAX_LESSON_SOURCES = 1 + MAX_MEDIA_CHUNKS
 _TRUNCATED = "\n[The rest of the lesson is omitted.]"
 _SAFE_NODES = {
     "doc", "text", "paragraph", "heading", "hardBreak", "blockquote",
@@ -196,3 +198,41 @@ def build_lesson_context(reader_content, course, activity, *, media: str = "") -
     if not text:
         text = "[The lesson has no readable text available.]"
     return f"Course: {course.name}\nLesson: {activity.name}\n\n{text}"
+
+
+# Labels written by indexed_activity_media above, one per excerpt line.
+_MEDIA_LABEL = re.compile(r"^\[(?:PDF, page (\d{1,5})|(Video|Audio) at (\d{1,7}):([0-5]\d))\]$", re.MULTILINE)
+
+
+def lesson_sources(course, activity, lesson_context: str) -> list[dict]:
+    """Describe what an activity Ask AI answer was given to read.
+
+    The lesson itself always comes first. Indexed media excerpts follow with
+    the page or timestamp that survived the context budget, so the learner
+    interface can show where an answer's page or time mentions come from.
+    Nothing here comes from the model's output.
+    """
+    base = {
+        "course_uuid": getattr(course, "course_uuid", None),
+        "course_name": getattr(course, "name", None),
+        "activity_uuid": getattr(activity, "activity_uuid", None),
+        "activity_name": getattr(activity, "name", None),
+        "title": getattr(activity, "name", None),
+    }
+    sources = [{**base, "source_type": "lesson", "context_limited": _TRUNCATED in lesson_context}]
+    seen: set[tuple] = set()
+    for match in _MEDIA_LABEL.finditer(lesson_context):
+        page, kind, minutes, seconds = match.groups()
+        if page:
+            key = ("pdf", int(page))
+            locator = {"page": int(page)}
+        else:
+            key = (kind.lower(), int(minutes) * 60 + int(seconds))
+            locator = {"start": key[1]}
+        if key in seen or (page and key[1] < 1):
+            continue
+        seen.add(key)
+        sources.append({**base, "source_type": key[0], "locator": locator})
+        if len(sources) >= MAX_LESSON_SOURCES:
+            break
+    return sources

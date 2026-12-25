@@ -46849,7 +46849,7 @@
         },
         "responses": {
           "200": {
-            "description": "SSE stream of chat events (start, chunk, done, follow_ups, error).",
+            "description": "SSE stream of chat events (start, sources, chunk, done, follow_ups, error).",
             "content": {
               "application/json": {
                 "schema": {}
@@ -46899,7 +46899,7 @@
         },
         "responses": {
           "200": {
-            "description": "SSE stream of chat events (start, chunk, done, follow_ups, error).",
+            "description": "SSE stream of chat events (start, sources, chunk, done, follow_ups, error).",
             "content": {
               "application/json": {
                 "schema": {}

@@ -19,6 +19,7 @@ from src.services.ai.editor import (
     editor_ai_send_message_stream,
 )
 from src.services.ai.base import ask_ai_stream, save_message_to_history, generate_follow_up_suggestions
+from src.services.ai.lesson_context import lesson_sources
 from src.services.ai.llm import AINotConfiguredError
 from src.services.ai.llm.errors import ai_error_message, log_ai_failure
 from src.services.ai.learning_generation import start_learning_surface
@@ -197,6 +198,17 @@ class ActivityChatStream(StreamingResponse):
                 _refund_activity_credit(self.org_id)
 
 
+def _activity_chat_sources(context: dict) -> list[dict] | None:
+    """Sources are a display aid; never let them stop the answer."""
+    try:
+        return lesson_sources(
+            context.get("course"), context.get("activity"), context.get("ai_friendly_text") or "",
+        )
+    except Exception:
+        logger.debug("Could not describe activity chat sources", exc_info=True)
+        return None
+
+
 async def activity_chat_event_generator(
     stream_generator,
     aichat_uuid: str,
@@ -207,8 +219,13 @@ async def activity_chat_event_generator(
     org_id: int | None = None,
     user_id: int | None = None,
     course_uuid: str | None = None,
+    sources: list[dict] | None = None,
 ):
-    """Convert async generator to SSE format with follow-up suggestions.
+    """Convert async generator to SSE format with sources and follow-up suggestions.
+
+    ``sources`` describes the lesson material the answer was given to read. It
+    is sent once, before the answer text, so the learner interface can show
+    where page and time mentions come from while the answer streams.
 
     Credits are reserved by the caller before the stream is created. If the
     stream dies before producing any model output (upstream error, client
@@ -227,6 +244,8 @@ async def activity_chat_event_generator(
 
     try:
         yield f"data: {json.dumps({'type': 'start', 'aichat_uuid': aichat_uuid})}\n\n"
+        if sources:
+            yield f"data: {json.dumps({'type': 'sources', 'sources': sources})}\n\n"
 
         async for chunk in stream_generator:
             full_response += chunk
@@ -281,7 +300,7 @@ async def activity_chat_event_generator(
     description="Start a new AI chat session for a course activity and stream the response as Server-Sent Events (SSE).",
     responses={
         200: {
-            "description": "SSE stream of chat events (start, chunk, done, follow_ups, error).",
+            "description": "SSE stream of chat events (start, sources, chunk, done, follow_ups, error).",
             "content": {"text/event-stream": {}},
         },
         401: {"description": "Authentication required"},
@@ -323,6 +342,7 @@ async def api_ai_start_activity_chat_session_stream(
             org_id=getattr(context.get("course", None), "org_id", None),
             user_id=resolve_acting_user_id(current_user),
             course_uuid=getattr(context.get("course", None), "course_uuid", None),
+            sources=_activity_chat_sources(context),
         ),
         org_id=getattr(context.get("course", None), "org_id", None),
         media_type="text/event-stream",
@@ -343,7 +363,7 @@ async def api_ai_start_activity_chat_session_stream(
     description="Send a message to an existing activity AI chat session and stream the response as Server-Sent Events (SSE).",
     responses={
         200: {
-            "description": "SSE stream of chat events (start, chunk, done, follow_ups, error).",
+            "description": "SSE stream of chat events (start, sources, chunk, done, follow_ups, error).",
             "content": {"text/event-stream": {}},
         },
         401: {"description": "Authentication required"},
@@ -385,6 +405,7 @@ async def api_ai_send_activity_chat_message_stream(
             org_id=getattr(context.get("course", None), "org_id", None),
             user_id=resolve_acting_user_id(current_user),
             course_uuid=getattr(context.get("course", None), "course_uuid", None),
+            sources=_activity_chat_sources(context),
         ),
         org_id=getattr(context.get("course", None), "org_id", None),
         media_type="text/event-stream",
