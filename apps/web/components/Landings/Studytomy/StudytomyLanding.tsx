@@ -10,6 +10,7 @@ import { getUriWithOrg } from '@services/config/config'
 import { cn } from '@/lib/utils'
 import { CONTAINER, FOCUS_RING, SECTION_TITLE } from './ActivityParts'
 import HeroMark from './HeroMark'
+import LandingFooter, { CONTACT_URL } from './LandingFooter'
 import LearningLoop from './LearningLoop'
 import TryLessons from './TryLessons'
 import { getLandingFacts } from './landingFacts'
@@ -18,7 +19,6 @@ import styles from './StudytomyLanding.module.css'
 const TRY_ID = 'try-a-lesson'
 const STEPS_ID = 'how-learning-works'
 const PARENTS_ID = 'for-parents'
-const CONTACT_URL = 'https://www.studytomy.com/contact/'
 const MAX_COURSES = 8
 
 const BUTTON = cn('inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-6 text-base font-bold transition-colors', FOCUS_RING)
@@ -44,7 +44,7 @@ export default function StudytomyLanding({
   onRetry,
 }: StudytomyLandingProps) {
   const { t } = useTranslation()
-  const { aiEnabled, reportsEnabled, inviteOnly } = getLandingFacts(org)
+  const { aiEnabled, reportsEnabled, inviteOnly, footerNote } = getLandingFacts(org)
 
   const questions = [
     { q: t('landing.home.parents.lessons_q'), a: t('landing.home.parents.lessons_a') },
@@ -143,7 +143,7 @@ export default function StudytomyLanding({
         </div>
       </section>
 
-      <section className="-mb-12 bg-chart-1 py-16 text-primary lg:py-20">
+      <section className="bg-chart-1 py-16 text-primary lg:py-20">
         <div className={cn(CONTAINER, 'flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center')}>
           <div>
             <h2 className={SECTION_TITLE}>{t('landing.home.close.title')}</h2>
@@ -159,6 +159,8 @@ export default function StudytomyLanding({
           </div>
         </div>
       </section>
+
+      <LandingFooter orgslug={orgslug} note={footerNote} />
     </div>
   )
 }

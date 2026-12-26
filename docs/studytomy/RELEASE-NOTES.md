@@ -4,6 +4,7 @@
 
 - The top of the public home page now shows the real Studytomy mark, traced from the logo artwork with its own shapes and colours, in place of the simplified brain.
 - The mark's circuit lines lead to what the Portal is for: teachers lead, you learn by doing, and parents can follow along. Pointing at, tapping or tabbing to one lights its path, and choosing it opens the matching section.
+- The page now ends with a small footer: the Studytomy wordmark, the year, and links to courses, About, contact and the terms. It includes the owner's own footer text when there is any, and replaces the default footer on this page only.
 - The mark grows once when the page opens and then stays still. Visitors who ask for less motion see it complete straight away. Progress reports are mentioned only when the organization's settings have them on.
 
 This source change requires no database migration or API change. The public Studytomy website is unchanged, and this entry does not deploy the Portal.

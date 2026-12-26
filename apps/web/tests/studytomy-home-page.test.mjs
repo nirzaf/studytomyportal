@@ -176,6 +176,20 @@ describe('what the page says', async () => {
     }
   })
 
+  test('ends with one footer that keeps the owner\'s own footer text', () => {
+    const org = orgWith()
+    org.config.config.customization = { general: { footer_text: 'Registered in Colombo' } }
+    const html = render(org)
+    expect(html.match(/<footer\b/g)).toHaveLength(1)
+    const footer = html.slice(html.indexOf('<footer'))
+    expect(footer).toContain('data-page-footer')
+    expect(footer).toContain(`© ${new Date().getFullYear()} Studytomy`)
+    expect(footer).toContain('Registered in Colombo')
+    for (const label of [english.courses.courses, english.common.about, copy.parents.contact, english.auth.terms_of_service]) {
+      expect(footer).toContain(`${label}</a>`)
+    }
+  })
+
   test('activities are complete without the 3D world', () => {
     const html = render(orgWith())
     expect(html).not.toContain('<canvas')
@@ -185,6 +199,6 @@ describe('what the page says', async () => {
   })
 
   test('missing settings promise nothing extra', () => {
-    expect(getLandingFacts(null)).toEqual({ aiEnabled: false, reportsEnabled: false, inviteOnly: false })
+    expect(getLandingFacts(null)).toEqual({ aiEnabled: false, reportsEnabled: false, inviteOnly: false, footerNote: '' })
   })
 })

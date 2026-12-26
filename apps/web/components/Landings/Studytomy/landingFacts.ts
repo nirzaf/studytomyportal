@@ -12,6 +12,7 @@ export function getLandingFacts(org: any) {
     aiEnabled: config?.resolved_features?.ai?.enabled === true,
     reportsEnabled: config?.admin_toggles?.studytomy_adaptive_enabled === true,
     inviteOnly: signupMode === 'inviteOnly',
+    footerNote: String(config?.customization?.general?.footer_text || config?.general?.footer_text || ''),
   }
 }
 

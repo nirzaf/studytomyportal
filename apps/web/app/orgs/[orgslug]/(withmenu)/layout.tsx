@@ -39,7 +39,8 @@ function OrgFooter() {
   const showWatermark = useShowLearnHouseBranding()
 
   return (
-    <footer className="w-full py-8 mt-12">
+    // A page that brings its own footer replaces this one.
+    <footer className="w-full py-8 mt-12 group-has-[[data-page-footer]]/page:hidden">
       <div className="flex flex-col items-center justify-center space-y-4">
         {footerText && <p className="text-sm text-gray-500">{footerText}</p>}
       </div>
@@ -103,7 +104,7 @@ function LayoutContent({ children, orgslug }: { children: ReactNode; orgslug: st
       // font-family in Arabic, where Tajawal replaces the org's custom face
       // outright. An inline style beats any normal rule, so the override has to
       // target this element specifically.
-      className="lh-org-font-root flex flex-col min-h-screen"
+      className="group/page lh-org-font-root flex flex-col min-h-screen"
       style={{
         // Room for the phone tab bar / activity bar (0 on desktop).
         paddingBottom: 'var(--lh-mobile-nav-h)',

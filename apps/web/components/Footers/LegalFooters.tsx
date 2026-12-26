@@ -13,7 +13,7 @@ import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import { getPlatformUrl } from '@services/config/config'
 
-const TERMS_URL = getPlatformUrl('/terms') || 'https://www.studytomy.com/terms/'
+export const TERMS_URL = getPlatformUrl('/terms') || 'https://www.studytomy.com/terms/'
 const PRIVACY_URL = getPlatformUrl('/privacy') || 'https://www.studytomy.com/privacy/'
 
 export function AuthFooter({ className = '' }: { className?: string }) {
