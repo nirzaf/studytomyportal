@@ -1,5 +1,13 @@
 # Studytomy Portal release notes
 
+## 26 December 2026 — Studytomy logo on the home page
+
+- The top of the public home page now shows the real Studytomy mark, traced from the logo artwork with its own shapes and colours, in place of the simplified brain.
+- The mark's circuit lines lead to what the Portal is for: teachers lead, you learn by doing, and parents can follow along. Pointing at, tapping or tabbing to one lights its path, and choosing it opens the matching section.
+- The mark grows once when the page opens and then stays still. Visitors who ask for less motion see it complete straight away. Progress reports are mentioned only when the organization's settings have them on.
+
+This source change requires no database migration or API change. The public Studytomy website is unchanged, and this entry does not deploy the Portal.
+
 ## 26 December 2026 — Clearer sample lessons
 
 - English: the full-screen rain and bouncing ball are replaced by one calm run of dominoes between a rain cloud and a football. The chosen word sets the direction: with "because" the rain sets off the match, with "so" the match sets off the rain, and with "although" the run stops short, so the match carries on. Visitors can tip the dominoes themselves.

@@ -48,9 +48,11 @@ function Panels() {
 }
 
 /** Three small lessons to try: a 3D world where the browser can run it, flat pictures where it can't. */
-export default function TryLessons(props: TryLessonsProps) {
+export default function TryLessons({ id }: { id: string }) {
+  const [subject, setSubject] = useState<Subject>('maths')
   const canRun = useCanRunWorld()
   const [failed, setFailed] = useState(false)
+  const props = { id, subject, onSubjectChange: setSubject }
   return canRun && !failed ? <WorldLessons {...props} onFail={() => setFailed(true)} /> : <FlatLessons {...props} />
 }
 

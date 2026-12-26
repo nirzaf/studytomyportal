@@ -15,6 +15,7 @@ import {
   TROLLEY_WIDTH,
 } from '../components/Landings/Studytomy/miniLessons'
 import { getLandingFacts, showsStudytomyLanding } from '../components/Landings/Studytomy/landingFacts'
+import { MARK_LEFT, MARK_RIGHT } from '../components/Landings/Studytomy/studytomyMark'
 
 mock.module('@sentry/nextjs', () => ({ captureException() {}, captureMessage() {} }))
 
@@ -141,12 +142,14 @@ describe('what the page says', async () => {
     const off = render(orgWith())
     expect(off).not.toContain('study assistant')
     expect(off).not.toContain(copy.parents.progress_a_reports)
+    expect(off).not.toContain(copy.hero.parents_text_reports)
     expect(off).toContain(copy.close.create)
 
     const on = render(orgWith({ ai: true, reports: true, signup: 'inviteOnly' }))
     expect(on).toContain(copy.loop.help_text_ai)
     expect(on).toContain(copy.parents.marking_a_ai)
     expect(on).toContain(copy.parents.progress_a_reports)
+    expect(on).toContain(copy.hero.parents_text_reports)
     expect(on).toContain(copy.close.use_invite)
     expect(on).not.toContain(copy.close.create)
   })
@@ -156,6 +159,21 @@ describe('what the page says', async () => {
     expect(html.match(/<h1\b/g)).toHaveLength(1)
     expect(html).not.toContain('landing.home.')
     expect(html).not.toContain(copy.courses.title)
+  })
+
+  test('shows the real mark, and each purpose beside it opens its own section', () => {
+    const html = render(orgWith())
+    const hero = html.slice(0, html.indexOf('</section>'))
+    expect(hero).toContain(MARK_LEFT)
+    expect(hero).toContain(MARK_RIGHT)
+    const links = [...hero.matchAll(/<li\b.*?href="#([^"]+)".*?<\/li>/g)]
+    expect(links).toHaveLength(3)
+    expect(new Set(links.map(([, id]) => id)).size).toBe(3)
+    for (const [, id] of links) expect(html).toContain(`<section id="${id}"`)
+    for (const purpose of ['teachers', 'practice', 'parents']) {
+      expect(hero).toContain(copy.hero[`${purpose}_title`])
+      expect(hero).toContain(copy.hero[`${purpose}_text`])
+    }
   })
 
   test('activities are complete without the 3D world', () => {

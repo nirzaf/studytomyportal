@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import { ArrowDown, ChevronDown } from 'lucide-react'
@@ -9,14 +9,15 @@ import { CourseCatalogLoadError } from '@components/Objects/Catalog/CourseCatalo
 import { getUriWithOrg } from '@services/config/config'
 import { cn } from '@/lib/utils'
 import { CONTAINER, FOCUS_RING, SECTION_TITLE } from './ActivityParts'
-import HeroBrain from './HeroBrain'
+import HeroMark from './HeroMark'
 import LearningLoop from './LearningLoop'
 import TryLessons from './TryLessons'
 import { getLandingFacts } from './landingFacts'
-import type { Subject } from './miniLessons'
 import styles from './StudytomyLanding.module.css'
 
 const TRY_ID = 'try-a-lesson'
+const STEPS_ID = 'how-learning-works'
+const PARENTS_ID = 'for-parents'
 const CONTACT_URL = 'https://www.studytomy.com/contact/'
 const MAX_COURSES = 8
 
@@ -43,7 +44,6 @@ export default function StudytomyLanding({
   onRetry,
 }: StudytomyLandingProps) {
   const { t } = useTranslation()
-  const [subject, setSubject] = useState<Subject>('maths')
   const { aiEnabled, reportsEnabled, inviteOnly } = getLandingFacts(org)
 
   const questions = [
@@ -66,8 +66,8 @@ export default function StudytomyLanding({
   return (
     <div className="w-full tracking-tight text-foreground">
       <section className="overflow-hidden bg-accent">
-        <div className={cn(CONTAINER, 'grid items-end gap-x-8 gap-y-10 pt-12 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:pt-14')}>
-          <div className="self-center lg:pb-20">
+        <div className={cn(CONTAINER, 'grid items-center gap-x-8 gap-y-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:py-12')}>
+          <div>
             <h1 className="text-balance text-4xl font-extrabold leading-[1.05] tracking-[-0.035em] text-primary sm:text-5xl xl:text-[3.75rem]">
               {t('landing.home.hero.title')}
             </h1>
@@ -84,13 +84,13 @@ export default function StudytomyLanding({
               </Link>
             </div>
           </div>
-          <HeroBrain targetId={TRY_ID} onPick={setSubject} />
+          <HeroMark targets={{ teachers: STEPS_ID, practice: TRY_ID, parents: PARENTS_ID }} reportsEnabled={reportsEnabled} />
         </div>
       </section>
 
-      <TryLessons id={TRY_ID} subject={subject} onSubjectChange={setSubject} />
+      <TryLessons id={TRY_ID} />
 
-      <section className="bg-primary py-16 text-primary-foreground lg:py-24">
+      <section id={STEPS_ID} className="scroll-mt-16 bg-primary py-16 text-primary-foreground lg:py-24">
         <div className={CONTAINER}>
           <h2 className={cn(SECTION_TITLE, 'max-w-3xl')}>{t('landing.home.loop.title')}</h2>
           <p className="mb-14 mt-4 max-w-2xl text-lg leading-relaxed text-primary-foreground/80 lg:mb-16">{t('landing.home.loop.text')}</p>
@@ -122,7 +122,7 @@ export default function StudytomyLanding({
         </section>
       )}
 
-      <section className="bg-accent py-16 lg:py-24">
+      <section id={PARENTS_ID} className="scroll-mt-16 bg-accent py-16 lg:py-24">
         <div className={cn(CONTAINER, 'grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16')}>
           <div>
             <h2 className={cn(SECTION_TITLE, 'text-primary')}>{t('landing.home.parents.title')}</h2>

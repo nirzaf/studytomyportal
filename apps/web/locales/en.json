@@ -7812,7 +7812,14 @@
       "hero": {
         "title": "Learn English, Maths and Science until you can explain them.",
         "text": "Studytomy Portal gives school students in Sri Lanka clear lessons in English, practice with feedback, and help when a topic gets stuck.",
-        "try": "Try a small lesson"
+        "try": "Try a small lesson",
+        "teachers_title": "Teachers lead",
+        "teachers_text": "They prepare the lessons and choose the practice.",
+        "practice_title": "You learn by doing",
+        "practice_text": "Answer questions, then use the feedback to fix mistakes.",
+        "parents_title": "Parents can follow along",
+        "parents_text": "Look through the progress page together.",
+        "parents_text_reports": "Read progress reports that a teacher has checked."
       },
       "try": {
         "title": "Have a go before you log in",
