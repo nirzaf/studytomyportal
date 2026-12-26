@@ -17,6 +17,7 @@ import {
 } from '@phosphor-icons/react'
 import { SiFacebook, SiInstagram, SiX, SiYoutube } from '@icons-pack/react-simple-icons'
 import { cn } from '@/lib/utils'
+import AuthBrandArt from '@components/Auth/AuthBrandArt'
 import { hexToRgba, isLightHex } from './BrandingShared'
 
 /**
@@ -187,7 +188,8 @@ export function LoginPanelVignette({
   label,
   large,
 }: LoginPanelVignetteProps) {
-  const light = textColor === 'light'
+  // Like the real panel, the text colour setting only applies over a photo.
+  const light = Boolean(scrim) && textColor === 'light'
   return (
     <Vignette icon={SignIn} label={label} size={large ? 'w-full' : 'w-[228px]'}>
       <div className={cn('flex bg-white', large ? 'h-[300px]' : 'h-[150px]')}>
@@ -198,17 +200,18 @@ export function LoginPanelVignette({
             <Line w={large ? 'w-32 h-1.5' : 'w-12'} />
             <span className={cn('block rounded border border-gray-200 bg-gray-50', large ? 'h-6 mt-3' : 'h-3 mt-1.5')} />
             <span className={cn('block rounded border border-gray-200 bg-gray-50', large ? 'h-6' : 'h-3')} />
-            <span className={cn('block rounded bg-gray-900', large ? 'h-6 mt-3' : 'h-3 mt-1.5')} />
+            <span className={cn('block rounded bg-primary', large ? 'h-6 mt-3' : 'h-3 mt-1.5')} />
           </div>
         </div>
         {/* branding side */}
-        <div className={cn('relative flex-1', large ? 'm-3 rounded-xl' : 'm-1.5 rounded-md', 'overflow-hidden')} style={backgroundStyle}>
+        <div className="relative flex-1 overflow-hidden" style={backgroundStyle}>
           {scrim && <span className="absolute inset-0 bg-black/30" />}
+          {!scrim && showLearnHouseMark && <AuthBrandArt className="absolute inset-x-0 bottom-0 h-[34%] w-full" />}
           {showLearnHouseMark && (
             <img
               src="/studytomy-mini.png"
               alt=""
-              className={cn('absolute', large ? 'top-3 start-3 h-4' : 'top-1.5 start-1.5 h-2', light ? 'opacity-60 invert' : 'opacity-40')}
+              className={cn('absolute', large ? 'top-3 start-3 h-4' : 'top-1.5 start-1.5 h-2', scrim && 'opacity-80 brightness-0', light && 'invert')}
             />
           )}
           <div className={cn('relative z-10 flex h-full flex-col items-center justify-center text-center', large ? 'gap-3 px-6' : 'gap-1.5 px-3', light ? 'text-white' : 'text-gray-900')}>

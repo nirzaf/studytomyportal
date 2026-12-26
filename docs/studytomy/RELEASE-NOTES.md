@@ -1,5 +1,13 @@
 # Studytomy Portal release notes
 
+## 26 December 2026 — Studytomy sign-in pages
+
+- The login page now uses the Studytomy identity: the full-colour wordmark on a cream panel, artwork drawn from the logo, and brand colours for buttons, links, fields and keyboard focus. Signup, forgot password, reset password and email verification share the same look. Phones get a compact version.
+- Learners can show the characters they typed in the login password field. Login errors and icon-only buttons now have names and announcements for screen readers, and secondary text has stronger contrast.
+- Organizations with their own logo, welcome message or background photo keep them. The default background replaces the previous black gradient, and the text colour setting now applies only over a photo. The branding preview in organization settings matches.
+
+Sign-in methods, validation, redirects and session handling are unchanged. This source change requires no database migration, the public Studytomy website is unchanged, and this entry does not deploy the Portal.
+
 ## 25 December 2026 — Study assistant redesign and answer sources
 
 - The lesson Ask AI panel (side panel and floating window) uses the Studytomy colour tokens with a calmer layout: a clear header, learner questions as primary-colour bubbles, answers as readable plain text, a friendlier first screen with suggested questions, and a clearer question box. Keyboard focus, larger touch targets and reduced-motion preferences are respected.

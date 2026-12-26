@@ -334,7 +334,8 @@ export function isLightHex(hex: string): boolean {
 
 export type AuthBrandingState = Required<Api.AuthBrandingConfig>
 
-export const AUTH_GRADIENT = 'linear-gradient(041.61deg, #202020 7.15%, #000000 90.96%)'
+/** The default sign-in panel: Studytomy cream, with AuthBrandArt over it. */
+export const AUTH_DEFAULT_BACKGROUND = 'hsl(var(--accent))'
 
 export function readAuthBranding(org: any): AuthBrandingState {
   const c = org?.config?.config?.customization?.auth_branding || org?.config?.config?.general?.auth_branding || {}
@@ -356,7 +357,7 @@ export function authBackgroundStyle(
   localPreview?: string | null
 ): React.CSSProperties {
   if (state.background_type === 'gradient' || !state.background_image) {
-    return { background: AUTH_GRADIENT }
+    return { background: AUTH_DEFAULT_BACKGROUND }
   }
   const url =
     state.background_type === 'custom'

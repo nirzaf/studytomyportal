@@ -1,82 +1,76 @@
 'use client'
 import React from 'react'
-import { Trans } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import Image from 'next/image'
 import Link from 'next/link'
 import studytomyIcon from 'public/studytomy-mini.png'
-import { getOrgAuthBackgroundMediaDirectory } from '@services/media/media'
-import OrgSquareLogo from '@components/Objects/Org/OrgSquareLogo'
+import studytomyLogo from 'public/studytomy-logo.png'
+import AuthBrandArt from '@components/Auth/AuthBrandArt'
+import {
+  UNSPLASH_HOME_URL,
+  getAuthBranding,
+  getAuthPhotoStyle,
+  withUnsplashUtm,
+} from '@components/Auth/authBranding'
+import OrgSquareLogo, { hasOrgLogo } from '@components/Objects/Org/OrgSquareLogo'
 import { getUriWithOrg } from '@services/config/config'
+import { cn } from '@/lib/utils'
 import { usePlan } from '@components/Hooks/usePlan'
 import { isWhiteLabelPlan } from '@components/Hooks/useLearnHouseBranding'
 
 interface AuthMobileHeaderProps {
   org: any
   welcomeText?: string
+  // No-org (apex) heading, shared with the desktop panel.
+  title?: string
 }
 
-// Phones get the desktop branding card in compact form: same background,
+// Phones get the desktop branding panel in compact form: same background,
 // logo, name and welcome line.
-export default function AuthMobileHeader({ org, welcomeText }: AuthMobileHeaderProps) {
+export default function AuthMobileHeader({ org, welcomeText, title }: AuthMobileHeaderProps) {
+  const { t } = useTranslation()
   const isWhiteLabel = isWhiteLabelPlan(usePlan())
-  const authBranding = org?.config?.config?.customization?.auth_branding || org?.config?.config?.general?.auth_branding || {}
   const {
-    background_type = 'gradient',
-    background_image = '',
-    unsplash_photographer_name = '',
-    unsplash_photographer_url = '',
-    unsplash_photo_url = '',
-    welcome_message = '',
-  } = authBranding
-  const displayMessage = welcome_message || welcomeText || ''
-  const UNSPLASH_UTM = '?utm_source=Studytomy&utm_medium=referral'
-  const withUtm = (url: string) => (url ? `${url}${UNSPLASH_UTM}` : '')
+    welcome_message,
+    background_type,
+    unsplash_photographer_name,
+    unsplash_photographer_url,
+    unsplash_photo_url,
+  } = getAuthBranding(org)
+  const photoStyle = getAuthPhotoStyle(org)
+  const noOrg = !org
 
-  const getBackgroundStyle = (): React.CSSProperties => {
-    if (background_type === 'gradient' || !background_image) {
-      return {
-        background: 'linear-gradient(041.61deg, #202020 7.15%, #000000 90.96%)',
-      }
-    }
-    if (background_type === 'custom' && background_image) {
-      return {
-        backgroundImage: `url(${getOrgAuthBackgroundMediaDirectory(org?.org_uuid, background_image)})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }
-    }
-    if (background_type === 'unsplash' && background_image) {
-      return {
-        backgroundImage: `url(${background_image})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }
-    }
-    return {
-      background: 'linear-gradient(041.61deg, #202020 7.15%, #000000 90.96%)',
-    }
+  if (noOrg || (!photoStyle && !isWhiteLabel && !hasOrgLogo(org))) {
+    return (
+      <div className="relative overflow-hidden bg-accent px-6 pb-5 pt-[calc(1.25rem+var(--lh-safe-top))] text-accent-foreground">
+        <AuthBrandArt className="absolute -end-24 bottom-0 h-[124px] w-[196px] overflow-visible min-[360px]:-end-16" />
+        <div className="relative z-10 max-w-[58%]">
+          <Link prefetch href={noOrg ? '/' : getUriWithOrg(org?.slug, '/')} className="block w-fit rounded-md">
+            <Image src={studytomyLogo} alt="Studytomy" width={116} loading="eager" className="h-auto w-[116px]" />
+          </Link>
+          <p className="mt-3 text-sm leading-snug text-accent-foreground/80">
+            {noOrg
+              ? title || t('auth.image_title_login')
+              : welcome_message || t('auth.panel_tagline')}
+          </p>
+        </div>
+      </div>
+    )
   }
 
-  const hasCustomBackground = background_type !== 'gradient' && background_image
+  const displayMessage = welcome_message || welcomeText || ''
 
   return (
     <div className="px-3 pt-[calc(0.75rem+var(--lh-safe-top))]">
       <div
-        className="relative flex min-h-[176px] flex-col justify-end overflow-hidden rounded-3xl px-5 pb-5 pt-6"
-        style={getBackgroundStyle()}
+        className={cn(
+          'relative flex min-h-[176px] flex-col justify-end overflow-hidden rounded-3xl bg-accent px-5 pb-5 pt-6',
+          photoStyle ? 'text-white' : 'text-accent-foreground'
+        )}
+        style={photoStyle ?? undefined}
       >
-        {hasCustomBackground ? (
+        {photoStyle && (
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/25 to-black/10" />
-        ) : (
-          // The desktop card's blueprint grid, at phone scale.
-          <div
-            className="absolute inset-0 opacity-[0.14]"
-            style={{
-              backgroundImage: `linear-gradient(rgba(120,165,255,0.6) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(120,165,255,0.6) 1px, transparent 1px)`,
-              backgroundSize: '48px 48px, 48px 48px',
-            }}
-          />
         )}
 
         <Link prefetch href={getUriWithOrg(org?.slug, '/')} className="relative z-10 w-fit">
@@ -86,7 +80,7 @@ export default function AuthMobileHeader({ org, welcomeText }: AuthMobileHeaderP
               wideInsetClassName="p-2"
               fallback={
                 isWhiteLabel ? (
-                  <span className="text-2xl font-black text-gray-800">
+                  <span className="text-2xl font-bold text-primary">
                     {(org?.name || '?').charAt(0).toUpperCase()}
                   </span>
                 ) : (
@@ -96,6 +90,7 @@ export default function AuthMobileHeader({ org, welcomeText }: AuthMobileHeaderP
                     height={56}
                     src={studytomyIcon}
                     alt="Studytomy"
+                    loading="eager"
                     className="object-contain"
                   />
                 )
@@ -105,14 +100,14 @@ export default function AuthMobileHeader({ org, welcomeText }: AuthMobileHeaderP
         </Link>
 
         <div className="relative z-10 mt-4 min-w-0">
-          <p className="truncate text-xl font-black tracking-tight text-white">{org?.name || 'Studytomy'}</p>
+          <p className="truncate text-xl font-bold tracking-tight">{org?.name || 'Studytomy'}</p>
           {displayMessage && (
-            <p className="mt-0.5 line-clamp-2 text-sm font-medium text-white/65">{displayMessage}</p>
+            <p className="mt-0.5 line-clamp-2 text-sm font-medium opacity-80">{displayMessage}</p>
           )}
         </div>
 
         {/* Unsplash attribution (required by Unsplash API guidelines) */}
-        {background_type === 'unsplash' && background_image && unsplash_photographer_name && (
+        {photoStyle && background_type === 'unsplash' && unsplash_photographer_name && (
           <span className="absolute bottom-2 end-3 z-10 max-w-[55%] truncate text-end text-[10px] leading-tight text-white/70">
             <Trans
               i18nKey="auth.photo_credit"
@@ -120,7 +115,7 @@ export default function AuthMobileHeader({ org, welcomeText }: AuthMobileHeaderP
               components={{
                 photographer: (
                   <a
-                    href={withUtm(unsplash_photographer_url) || withUtm(unsplash_photo_url)}
+                    href={withUnsplashUtm(unsplash_photographer_url) || withUnsplashUtm(unsplash_photo_url)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="underline"
@@ -128,7 +123,7 @@ export default function AuthMobileHeader({ org, welcomeText }: AuthMobileHeaderP
                 ),
                 unsplash: (
                   <a
-                    href={`https://unsplash.com/${UNSPLASH_UTM}`}
+                    href={UNSPLASH_HOME_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="underline"
