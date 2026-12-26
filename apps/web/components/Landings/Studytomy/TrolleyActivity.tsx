@@ -11,6 +11,8 @@ import { joinedSpeed, roundForDisplay, trolleyFrame, TROLLEY_WIDTH, type Trolley
 const MAX_MASS = 4
 const MAX_SPEED = 5
 const MAX_MOMENTUM = MAX_MASS * MAX_SPEED
+/** Time for the trolleys to go back to the start before another push. */
+const RETURN_SECONDS = 0.7
 
 function Trolley({ left, mass, className }: { left: number; mass: number; className: string }) {
   return (
@@ -53,10 +55,11 @@ export default function TrolleyActivity() {
       setSeconds(60)
       return
     }
+    const wait = seconds > 0 ? RETURN_SECONDS : 0
     let startedAt: number | null = null
     const step = (now: number) => {
       startedAt ??= now
-      const elapsed = (now - startedAt) / 1000
+      const elapsed = Math.max(0, (now - startedAt) / 1000 - wait)
       setSeconds(elapsed)
       if (!trolleyFrame(setup, elapsed).done) animation.current = requestAnimationFrame(step)
     }
@@ -120,8 +123,11 @@ export default function TrolleyActivity() {
           <span role="img" aria-label={t('landing.home.science.picture', { ...setup })} className="sr-only" />
           <SceneLabel anchor="massA" className="text-sm text-primary-foreground sm:text-lg">{setup.massA} kg</SceneLabel>
           <SceneLabel anchor="massB" className="text-sm sm:text-lg">{setup.massB} kg</SceneLabel>
-          <SceneLabel anchor="speed" className="text-lg sm:text-3xl">{roundForDisplay(frame.joined ? after : setup.speed)} m/s</SceneLabel>
-          <SceneLabel anchor="momentumA" className="text-xs sm:text-lg">{roundForDisplay(setup.massA * (frame.joined ? after : setup.speed))} kg m/s</SceneLabel>
+          {/* Each speed stays beside the stretch of track it belongs to. */}
+          <SceneLabel anchor="speedBefore" className="text-lg sm:text-3xl">{setup.speed} m/s</SceneLabel>
+          <SceneLabel anchor="speedAfter" className="text-lg sm:text-3xl">{frame.joined ? roundForDisplay(after) : '?'} m/s</SceneLabel>
+          <SceneLabel anchor="momentumBefore" className="text-xs sm:text-lg">{momentum} kg m/s</SceneLabel>
+          <SceneLabel anchor="momentumA" className="text-xs sm:text-lg">{roundForDisplay(setup.massA * after)} kg m/s</SceneLabel>
           <SceneLabel anchor="momentumB" className="text-xs sm:text-lg">{roundForDisplay(setup.massB * after)} kg m/s</SceneLabel>
         </>
       }

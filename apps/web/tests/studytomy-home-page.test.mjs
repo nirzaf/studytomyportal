@@ -11,6 +11,7 @@ import {
   MAX_PARTS,
   MIN_PARTS,
   trolleyFrame,
+  trolleyTimes,
   TROLLEY_WIDTH,
 } from '../components/Landings/Studytomy/miniLessons'
 import { getLandingFacts, showsStudytomyLanding } from '../components/Landings/Studytomy/landingFacts'
@@ -60,6 +61,35 @@ describe('trolley activity', () => {
       expect(end).toMatchObject({ joined: true, done: true })
       expect(end.a + TROLLEY_WIDTH).toBeCloseTo(end.b, 10)
       expect(end.b + TROLLEY_WIDTH).toBeLessThanOrEqual(98 + 1e-9)
+    }
+  })
+
+  test('the run obeys the laws of motion at every moment', () => {
+    for (const setup of setups) {
+      const { massA, massB, speed } = setup
+      const times = trolleyTimes(setup)
+      expect(times.launched).toBeGreaterThan(0)
+      expect(times.contact).toBeGreaterThan(times.launched)
+      expect(times.joined).toBeGreaterThan(times.contact)
+      expect(times.braking).toBeGreaterThan(times.joined)
+      const energy = ({ speedA, speedB }) => (massA * speedA ** 2 + massB * speedB ** 2) / 2
+      const dt = times.done / 4000
+      let last = trolleyFrame(setup, 0)
+      expect(last).toMatchObject({ speedA: 0, speedB: 0 })
+      for (let seconds = dt; seconds < times.done + 0.2; seconds += dt) {
+        const now = trolleyFrame(setup, seconds)
+        // 10% of the track is a metre, and position is always the sum of the speeds so far.
+        expect(Math.abs((now.a - last.a) / 10 - ((now.speedA + last.speedA) / 2) * dt)).toBeLessThan(1e-4)
+        expect(Math.abs((now.b - last.b) / 10 - ((now.speedB + last.speedB) / 2) * dt)).toBeLessThan(1e-4)
+        // Neither trolley passes through the other.
+        expect(now.b - now.a).toBeGreaterThanOrEqual(TROLLEY_WIDTH - 1e-9)
+        if (seconds > times.launched && seconds < times.braking) {
+          expect(massA * now.speedA + massB * now.speedB).toBeCloseTo(massA * speed, 9)
+          expect(energy(now)).toBeLessThanOrEqual((massA * speed ** 2) / 2 + 1e-9)
+        }
+        last = now
+      }
+      expect(last).toMatchObject({ speedA: 0, speedB: 0, done: true })
     }
   })
 })

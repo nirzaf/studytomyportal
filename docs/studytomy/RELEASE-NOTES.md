@@ -1,5 +1,13 @@
 # Studytomy Portal release notes
 
+## 26 December 2026 — Clearer sample lessons
+
+- English: the full-screen rain and bouncing ball are replaced by one calm run of dominoes between a rain cloud and a football. The chosen word sets the direction: with "because" the rain sets off the match, with "so" the match sets off the rain, and with "although" the run stops short, so the match carries on. Visitors can tip the dominoes themselves.
+- Maths: the floor dots are now larger, lighter and in straight rows, like dotty paper.
+- Science: the trolley run follows the laws of motion. A spring launches the trolley, a buffer gives way in the crash, the loads rock, and the pair rolls to a stop. The floor keeps the record: a dot every tenth of a second, and momentum before and after as rectangles of mass by speed. The flat version uses the same motion.
+
+This source change requires no database migration or API change. The public Studytomy website is unchanged, and this entry does not deploy the Portal.
+
 ## 26 December 2026 — Interactive 3D sample lessons
 
 - "Have a go before you log in" on the public home page is now a 3D scene. Thousands of blocks form the Studytomy brain, then fly apart to build whichever lesson the visitor picks.

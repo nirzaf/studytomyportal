@@ -66,9 +66,8 @@ export default function JoiningWordActivity() {
           <p lang="en" className="sr-only">
             The match continued {choice ?? t('landing.home.english.gap')} it was raining.
           </p>
-          {/* Behind the canvas, so the rain falls in front of the sentence. */}
-          <SceneLabel anchor="above" className="z-10 text-2xl sm:text-4xl xl:text-5xl">The match continued</SceneLabel>
-          <SceneLabel anchor="below" className="z-10 text-2xl sm:text-4xl xl:text-5xl">it was raining.</SceneLabel>
+          <SceneLabel anchor="above" className="text-2xl sm:text-4xl xl:text-5xl">The match continued</SceneLabel>
+          <SceneLabel anchor="below" className="text-2xl sm:text-4xl xl:text-5xl">it was raining.</SceneLabel>
         </>
       }
       stageClassName="bg-primary"

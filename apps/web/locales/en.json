@@ -7828,7 +7828,7 @@
         "because": "“Because” gives a reason. Now the sentence says the match went on thanks to the rain. Try another word.",
         "although": "Yes. “Although” sets up a contrast: you expect the rain to stop the match, and it doesn't.",
         "so": "“So” gives a result. Now the sentence says the match caused the rain. Try another word.",
-        "hint": "Kick the ball, or move across the rain to hold it back"
+        "hint": "The dominoes show what causes what. Tip one to try it."
       },
       "maths": {
         "title": "Make 2/3 another way",
@@ -7866,7 +7866,7 @@
         "start": "Momentum is mass times speed. Watch what happens to it when the trolleys join.",
         "result": "The momentum is {{momentum}} kg m/s before and after. The joined trolleys are {{total}} kg, so the speed goes from {{before}} m/s to {{after}} m/s.",
         "picture": "A {{massA}} kg trolley moving at {{speed}} m/s towards a still {{massB}} kg trolley, with friction ignored.",
-        "hint": "Pull the dark trolley back, then let go"
+        "hint": "Pull the dark trolley back, then let go. It leaves a dot every 0.1 seconds."
       },
       "loop": {
         "title": "What learning a topic looks like",

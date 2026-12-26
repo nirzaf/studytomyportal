@@ -1,5 +1,5 @@
 import type { Subject } from '../miniLessons'
-import { Cast, Pieces, type Ray } from './pieces'
+import { AT_REST, Cast, Pieces, type Ray } from './pieces'
 import { cross, normalize, Renderer, type Camera, type Vec3 } from './renderer'
 import {
   arrangeBrain,
@@ -110,6 +110,8 @@ export class LessonWorld {
   private lean = { x: 0, y: 0 }
   private jolt = 0
   private quiet = 0
+  /** How far the floor can be seen to the right. */
+  private edge = 9
   private camera: Camera | null = null
   private pointer: { x: number; y: number; power: number } | null = null
   private pressed = false
@@ -134,7 +136,6 @@ export class LessonWorld {
       pieces: this.pieces,
       palette,
       fine,
-      view: { left: -9, right: 9, top: 9 },
       spell: (word) => {
         if (!words.has(word)) words.set(word, spell(word, fine ? 17 : 13, family))
         return words.get(word)!
@@ -256,8 +257,10 @@ export class LessonWorld {
 
   private open(lesson: Lesson) {
     this.pressed = false
-    for (const group of this.pieces.groups) Object.assign(group, { x: 0, y: 0, z: 0, angle: 0 })
-    const { centre } = this.scenes[lesson.subject].frame
+    for (const group of this.pieces.groups) Object.assign(group, AT_REST)
+    const { frame, solid = false } = this.scenes[lesson.subject]
+    const { centre } = frame
+    this.pieces.solid = solid
     this.pieces.burst([centre[0], 0.4, centre[2]], 13)
     this.pieces.stagger(0.55)
     this.scenes[lesson.subject].arrange(this.stage, lesson, null)
@@ -323,10 +326,10 @@ export class LessonWorld {
     if (this.phase === 'lesson' && lesson) this.scenes[lesson.subject].tick(stage, lesson, dt)
     this.aim(dt)
     // Left alone, a ripple crosses the floor now and then to invite a touch.
-    this.quiet = this.pointer ? 0 : this.quiet + dt
+    this.quiet = this.pointer || pieces.solid ? 0 : this.quiet + dt
     if (this.quiet > 4) {
       this.quiet = 0
-      pieces.wave(stage.view.right * 0.6, 2, 2.6, 16)
+      pieces.wave(this.edge * 0.6, 2, 2.6, 16)
     }
     if (this.pointer) this.pointer.power *= Math.exp(-7 * dt)
     // While a visitor drags something, its pieces stay calm under the pointer.
@@ -376,11 +379,7 @@ export class LessonWorld {
     const offsetX = ((box.left + box.width / 2) / box.canvasWidth) * 2 - 1
     const offsetY = 1 - ((box.top + box.height / 2) / box.canvasHeight) * 2
     this.camera = { eye, right, up: cross(right, forward), forward, scaleX, scaleY, offsetX, offsetY }
-    this.stage.view = {
-      left: cx + ((-1 - offsetX) / scaleX) * distance * 1.1,
-      right: cx + ((1 - offsetX) / scaleX) * distance * 1.1,
-      top: cy + ((1 - offsetY) / scaleY) * distance * 1.12,
-    }
+    this.edge = cx + ((1 - offsetX) / scaleX) * distance * 1.1
   }
 
   /** The line from the eye through the pointer. */

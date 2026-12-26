@@ -4,7 +4,7 @@ import { STRIDE, type Vec3 } from './renderer'
 // send pieces somewhere new at any moment and they fly there from where they are.
 
 const GRAVITY = 20
-export const GROUPS = 12
+export const GROUPS = 24
 
 const enum Mode {
   Placed,
@@ -32,21 +32,27 @@ export interface Group {
   y: number
   z: number
   angle: number
+  /** Length along x, for springs and buffers. 1 is full length. */
+  stretch: number
 }
+export const AT_REST: Group = { x: 0, y: 0, z: 0, angle: 0, stretch: 1 }
 
-/** Where rain falls, what it lands on and where it comes from. */
+/** The patch that rain falls on, and the height it falls from. */
 export interface Weather {
   raining: boolean
   left: number
   right: number
+  back: number
+  front: number
   top: number
-  /** Rain that starts at a point and shoots up, instead of falling from the sky. */
-  source: Vec3 | null
-  /** Round things drops bounce off. */
-  shelters: { x: number; y: number; z: number; radius: number }[]
 }
 
 const WAVE_SPEED = 13
+const RAIN_GRAVITY = 9
+/** Drops that leave the cloud each second, as a share of those waiting. */
+const RAIN_RATE = 2.4
+/** Floor tiles lie below this. Anything above it is part of an object. */
+const FLOOR = 0.03
 
 export class Pieces {
   private position: Float32Array
@@ -61,17 +67,17 @@ export class Pieces {
   private facing: Float32Array
   private tumble: Float32Array
   private group: Uint8Array
-  private carry: Float32Array
   private delay: Float32Array
   private seed: Float32Array
   private mode: Uint8Array
   private waves: Wave[] = []
   private turns = new Float32Array(GROUPS * 4)
-  private loose = false
-  readonly groups: Group[] = Array.from({ length: GROUPS }, () => ({ x: 0, y: 0, z: 0, angle: 0 }))
+  readonly groups: Group[] = Array.from({ length: GROUPS }, () => ({ ...AT_REST }))
   /** Ready for the graphics card. */
   readonly data: Float32Array
-  weather: Weather = { raining: true, left: -10, right: 10, top: 10, source: null, shelters: [] }
+  weather: Weather = { raining: false, left: 0, right: 0, back: 0, front: 0, top: 0 }
+  /** Objects hold together: ripples and the pointer move only the floor tiles. */
+  solid = false
 
   constructor(readonly count: number, private random: () => number = Math.random) {
     this.position = new Float32Array(count * 3)
@@ -85,7 +91,6 @@ export class Pieces {
     this.facing = new Float32Array(count * 4)
     this.tumble = new Float32Array(count * 3)
     this.group = new Uint8Array(count)
-    this.carry = new Float32Array(count).fill(1)
     this.delay = new Float32Array(count)
     this.seed = new Float32Array(count)
     this.mode = new Uint8Array(count)
@@ -101,7 +106,7 @@ export class Pieces {
   }
 
   /** Give one piece its place in the current lesson. */
-  place(i: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, color: Vec3, group = 0, carry = 1, facing?: readonly number[]) {
+  place(i: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, color: Vec3, group = 0, facing?: readonly number[]) {
     const k = i * 3
     this.local[k] = x
     this.local[k + 1] = y
@@ -117,13 +122,12 @@ export class Pieces {
     this.facing[i * 4 + 2] = facing ? facing[2] : 0
     this.facing[i * 4 + 3] = facing ? facing[3] : 1
     this.group[i] = group
-    this.carry[i] = carry
     this.mode[i] = Mode.Placed
-    const { x: gx, y: gy, z: gz, angle } = this.groups[group]
+    const { x: gx, y: gy, z: gz, angle, stretch } = this.groups[group]
     const c = Math.cos(angle)
     const s = Math.sin(angle)
-    this.target[k] = gx + x * c - y * s
-    this.target[k + 1] = gy + x * s + y * c
+    this.target[k] = gx + x * stretch * c - y * s
+    this.target[k + 1] = gy + x * stretch * s + y * c
     this.target[k + 2] = gz + z
   }
 
@@ -137,9 +141,12 @@ export class Pieces {
     this.mode[i] = Mode.Falling
     this.group[i] = 0
     this.velocity[k + 1] = Math.min(this.velocity[k + 1], 0)
-    this.targetSize[k] = 0.03
-    this.targetSize[k + 1] = 0.36 + this.seed[i] * 0.3
-    this.targetSize[k + 2] = 0.03
+    this.dropSize(i, k)
+  }
+
+  private dropSize(i: number, k: number) {
+    this.targetSize[k] = this.targetSize[k + 2] = 0.04
+    this.targetSize[k + 1] = 0.2 + this.seed[i] * 0.12
   }
 
   /** Put everything where it belongs at once. */
@@ -186,13 +193,8 @@ export class Pieces {
     this.velocity[k + 2] += z
   }
 
-  /** The next group move leaves its pieces behind, to fly over by themselves. */
-  loosen() {
-    this.loose = true
-  }
-
   step(dt: number, pointer: Ray | null, pointerPower: number) {
-    const { position, velocity, local, target, seed, mode, delay, group, carry, groups, turns, weather } = this
+    const { position, velocity, local, target, seed, mode, delay, group, groups, turns, weather, solid } = this
     for (let g = 0; g < GROUPS; g += 1) {
       const { angle } = groups[g]
       turns[g * 4] = Math.cos(angle)
@@ -202,8 +204,6 @@ export class Pieces {
     this.waves = this.waves.filter((wave) => wave.age * WAVE_SPEED < wave.reach + 1)
     const pushing = pointer !== null && pointerPower > 0.02
     const drag = Math.exp(-1.1 * dt)
-    const solid = this.loose ? 0 : 1
-    this.loose = false
 
     for (let i = 0; i < this.count; i += 1) {
       const k = i * 3
@@ -215,13 +215,14 @@ export class Pieces {
       const home = groups[g]
       const c = turns[g * 4]
       const s = turns[g * 4 + 1]
-      const tx = home.x + local[k] * c - local[k + 1] * s
-      const ty = home.y + local[k] * s + local[k + 1] * c
+      const along = local[k] * home.stretch
+      const tx = home.x + along * c - local[k + 1] * s
+      const ty = home.y + along * s + local[k + 1] * c
       const tz = home.z + local[k + 2]
-      // Solid things take their pieces with them; loose ones trail behind.
-      position[k] += (tx - target[k]) * carry[i] * solid
-      position[k + 1] += (ty - target[k + 1]) * carry[i] * solid
-      position[k + 2] += (tz - target[k + 2]) * carry[i] * solid
+      // Pieces ride along with the thing they belong to.
+      position[k] += tx - target[k]
+      position[k + 1] += ty - target[k + 1]
+      position[k + 2] += tz - target[k + 2]
       target[k] = tx
       target[k + 1] = ty
       target[k + 2] = tz
@@ -240,7 +241,8 @@ export class Pieces {
         velocity[k + 2] = (velocity[k + 2] + (tz - position[k + 2]) * stiffness * dt) * hold
       }
 
-      for (const wave of this.waves) {
+      const held = solid && ty > FLOOR
+      if (!held) for (const wave of this.waves) {
         const dx = position[k] - wave.x
         const dz = position[k + 2] - wave.z
         const distance = Math.sqrt(dx * dx + dz * dz)
@@ -253,7 +255,7 @@ export class Pieces {
         }
       }
 
-      if (pushing) {
+      if (pushing && !held) {
         const { from, direction: d } = pointer!
         const wx = position[k] - from[0]
         const wy = position[k + 1] - from[1]
@@ -288,42 +290,31 @@ export class Pieces {
   private stepDrop(i: number, k: number, dt: number, pointer: Ray | null, weather: Weather) {
     const { position, velocity, targetSize, mode, random } = this
     if (mode[i] === Mode.Waiting) {
-      if (!weather.raining) return
-      this.launch(i, k, weather)
+      if (weather.raining && random() < RAIN_RATE * dt) this.launch(i, k, weather)
       return
     }
-    velocity[k + 1] -= GRAVITY * (mode[i] === Mode.Splash || weather.source ? 1 : 2) * dt
-    if (mode[i] === Mode.Falling && velocity[k + 1] < -15) velocity[k + 1] = -15
+    velocity[k + 1] -= RAIN_GRAVITY * dt
     position[k] += velocity[k] * dt
     position[k + 1] += velocity[k + 1] * dt
     position[k + 2] += velocity[k + 2] * dt
 
-    if (mode[i] === Mode.Falling && velocity[k + 1] < 0) {
-      for (const shelter of weather.shelters) {
-        const dx = position[k] - shelter.x
-        const dy = position[k + 1] - shelter.y
-        const dz = position[k + 2] - shelter.z
-        const distance = Math.hypot(dx, dy, dz)
-        if (distance < shelter.radius) this.splash(k, i, dx / distance, dy / distance, dz / distance, 4.5)
-      }
-      if (pointer && mode[i] === Mode.Falling) {
-        // The pointer works like an umbrella held in front of the scene.
-        const { from, direction: d } = pointer
-        const wx = position[k] - from[0]
-        const wy = position[k + 1] - from[1]
-        const wz = position[k + 2] - from[2]
-        const along = wx * d[0] + wy * d[1] + wz * d[2]
-        const cx = wx - along * d[0]
-        const cy = wy - along * d[1]
-        const cz = wz - along * d[2]
-        const distance = Math.hypot(cx, cy, cz)
-        if (distance < 1.5 && cy > 0) this.splash(k, i, cx / distance, cy / distance, cz / distance, 5.5)
-      }
+    if (pointer && mode[i] === Mode.Falling) {
+      // The pointer works like an umbrella held in front of the scene.
+      const { from, direction: d } = pointer
+      const wx = position[k] - from[0]
+      const wy = position[k + 1] - from[1]
+      const wz = position[k + 2] - from[2]
+      const along = wx * d[0] + wy * d[1] + wz * d[2]
+      const cx = wx - along * d[0]
+      const cy = wy - along * d[1]
+      const cz = wz - along * d[2]
+      const distance = Math.hypot(cx, cy, cz)
+      if (distance < 0.7 && cy > 0) this.splash(k, i, cx / distance, cy / distance, cz / distance, 2)
     }
     if (position[k + 1] < 0.03) {
       if (mode[i] === Mode.Falling) {
         const angle = random() * Math.PI * 2
-        this.splash(k, i, Math.cos(angle) * 0.5, 1, Math.sin(angle) * 0.5, 2.6)
+        this.splash(k, i, Math.cos(angle) * 0.5, 1, Math.sin(angle) * 0.5, 1.3)
         position[k + 1] = 0.03
       } else {
         mode[i] = Mode.Waiting
@@ -341,26 +332,13 @@ export class Pieces {
     this.targetSize[k] = this.targetSize[k + 1] = this.targetSize[k + 2] = 0.055
   }
 
-  private launch(i: number, k: number, { left, right, top, source }: Weather) {
-    const { position, velocity, size, targetSize, random } = this
+  private launch(i: number, k: number, { left, right, back, front, top }: Weather) {
+    const { position, velocity, size, random } = this
     this.mode[i] = Mode.Falling
-    if (source) {
-      if (random() > 0.14) {
-        this.mode[i] = Mode.Waiting
-        return
-      }
-      const angle = random() * Math.PI * 2
-      const spread = random() * 3.4
-      position.set([source[0], source[1], source[2]], k)
-      velocity.set([Math.cos(angle) * spread, 10 + random() * 6, Math.sin(angle) * spread * 0.6], k)
-    } else {
-      position.set([left + random() * (right - left), top + random() * 7, -5 + random() * 9.5], k)
-      velocity.set([-0.5, -11 - random() * 4, 0], k)
-    }
+    position.set([left + random() * (right - left), top, back + random() * (front - back)], k)
+    velocity.set([0, -1.5, 0], k)
     size.fill(0.01, k, k + 3)
-    targetSize[k] = 0.03
-    targetSize[k + 1] = source ? 0.2 : 0.36 + this.seed[i] * 0.3
-    targetSize[k + 2] = 0.03
+    this.dropSize(i, k)
   }
 
   /** Ease size and colour, turn loose pieces, and lay the numbers out for drawing. */
@@ -441,16 +419,16 @@ export class Cast {
   get left() {
     return this.pieces.count - this.next
   }
-  put(x: number, y: number, z: number, sx: number, sy: number, sz: number, color: Vec3, group = 0, carry = 1, facing?: readonly number[]) {
+  put(x: number, y: number, z: number, sx: number, sy: number, sz: number, color: Vec3, group = 0, facing?: readonly number[]) {
     if (this.next >= this.pieces.count) return
-    this.pieces.place(this.piece(this.next), x, y, z, sx, sy, sz, color, group, carry, facing)
+    this.pieces.place(this.piece(this.next), x, y, z, sx, sy, sz, color, group, facing)
     this.next += 1
   }
   /** A solid block built from a grid of pieces. */
-  block(x: number, y: number, z: number, width: number, height: number, depth: number, [nx, ny, nz]: Vec3, color: Vec3, group = 0, carry = 1) {
+  block(x: number, y: number, z: number, width: number, height: number, depth: number, [nx, ny, nz]: Vec3, color: Vec3, group = 0) {
     const [sx, sy, sz] = [width / nx, height / ny, depth / nz]
     for (let a = 0; a < nx; a += 1) for (let b = 0; b < ny; b += 1) for (let c = 0; c < nz; c += 1) {
-      this.put(x - width / 2 + (a + 0.5) * sx, y + (b + 0.5) * sy, z - depth / 2 + (c + 0.5) * sz, sx * 0.96, sy * 0.96, sz * 0.96, color, group, carry)
+      this.put(x - width / 2 + (a + 0.5) * sx, y + (b + 0.5) * sy, z - depth / 2 + (c + 0.5) * sz, sx * 0.96, sy * 0.96, sz * 0.96, color, group)
     }
   }
   /** Whatever is left becomes small tiles on the floor that show the waves. */
@@ -463,8 +441,20 @@ export class Cast {
       this.put(Math.cos(a) * r, 0.02, Math.sin(a) * r, size, 0.04, size, color)
     }
   }
-  drizzle(color: Vec3) {
-    while (this.next < this.pieces.count) {
+  /** The same tiles in rows and columns, like dotty paper. */
+  dotPaper(color: Vec3, radius = 10) {
+    const total = this.left
+    const gap = Math.sqrt((Math.PI * radius * radius) / total)
+    const reach = Math.ceil(radius / gap)
+    for (let row = -reach; row <= reach; row += 1) for (let column = -reach; column <= reach; column += 1) {
+      const [x, z] = [column * gap, row * gap]
+      if (Math.hypot(x, z) <= radius) this.put(x, 0.02, z, 0.16, 0.05, 0.16, color)
+    }
+    // A few can be left over once the corners are cut off.
+    while (this.left > 0) this.put(0, 0.02, 0, 0, 0, 0, color)
+  }
+  drizzle(color: Vec3, drops: number) {
+    for (let n = 0; n < drops && this.left > 0; n += 1) {
       this.pieces.rain(this.piece(this.next), color)
       this.next += 1
     }
