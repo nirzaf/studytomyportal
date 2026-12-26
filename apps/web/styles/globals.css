@@ -291,6 +291,12 @@ html[data-session-validation-pending='true']::after {
     letter-spacing: -0.02em;
   }
 
+  /* The auth pages run the brand panel to the window edge, where a reserved
+     gutter would show as a white strip. */
+  html:has(.lh-auth) {
+    scrollbar-gutter: auto;
+  }
+
   /* Companion to the same override in @layer base. This declaration has to
      live here as well because the -0.02em above is duplicated into two layers,
      and utilities outranks base, so a base-layer override alone loses on

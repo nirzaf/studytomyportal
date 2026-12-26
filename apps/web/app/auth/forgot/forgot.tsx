@@ -111,15 +111,15 @@ function ForgotPasswordClient({ org }: ForgotPasswordClientProps) {
                 <div className="flex-1 flex items-center justify-center px-6 md:px-12 lg:px-20">
                     <div className="w-full max-w-[420px] py-10">
                         {/* Header */}
-                        <h1 className="text-[28px] md:text-[32px] font-black text-black tracking-tight leading-tight">{t('auth.forgot_password_title')}</h1>
-                        <p className="mt-2 text-black/45 text-[15px] font-medium">{t('auth.forgot_password_description')}</p>
+                        <h1 className="text-[28px] md:text-[32px] font-bold text-foreground tracking-tight leading-tight">{t('auth.forgot_password_title')}</h1>
+                        <p className="mt-2 text-muted-foreground text-[15px] font-medium">{t('auth.forgot_password_description')}</p>
 
                         {/* Form */}
                         <div className="mt-8">
                             <FormLayout onSubmit={formik.handleSubmit}>
                                 <FormField name="email">
                                     <div className="flex items-center space-x-2 mb-1.5">
-                                        <Form.Label className="grow text-[13px] font-semibold text-black/70">{t('auth.email')}</Form.Label>
+                                        <Form.Label className="grow text-[13px] font-semibold text-foreground">{t('auth.email')}</Form.Label>
                                         {formik.errors.email && (
                                             <div className="text-red-500 text-xs flex items-center space-x-1">
                                                 <Info size={11} />
@@ -133,7 +133,7 @@ function ForgotPasswordClient({ org }: ForgotPasswordClientProps) {
                                             value={formik.values.email}
                                             type="email"
                                             required
-                                            className="box-border w-full bg-neutral-50 text-black rounded-lg px-4 border border-neutral-200 inline-flex h-[44px] appearance-none items-center focus:outline-none focus:ring-2 focus:ring-black/5 focus:border-neutral-400 transition-all placeholder:text-black/25 text-sm"
+                                            className="box-border w-full bg-background text-foreground rounded-lg px-4 border border-input inline-flex h-[44px] appearance-none items-center focus:outline-none focus:ring-2 focus:ring-ring/40 focus:border-ring transition-all placeholder:text-muted-foreground text-sm"
                                         />
                                     </Form.Control>
                                 </FormField>
@@ -147,11 +147,11 @@ function ForgotPasswordClient({ org }: ForgotPasswordClientProps) {
                                 <Form.Submit asChild>
                                     <button
                                         disabled={isSubmitting || (turnstileRequired && !turnstileToken)}
-                                        className="box-border w-full inline-flex h-[44px] rounded-lg items-center justify-center bg-black hover:bg-black/85 text-white px-[15px] font-bold text-[14px] leading-none mt-2 transition-all disabled:opacity-50"
+                                        className="box-border w-full inline-flex h-[44px] rounded-lg items-center justify-center bg-primary hover:bg-primary/90 text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 px-[15px] font-bold text-[14px] leading-none mt-2 transition-all disabled:opacity-50"
                                     >
                                         {isSubmitting ? (
                                             <span className="flex items-center space-x-2">
-                                                <span className="w-4 h-4 border-t-2 border-white rounded-full animate-spin" />
+                                                <span className="w-4 h-4 border-t-2 border-primary-foreground rounded-full animate-spin" />
                                                 <span>{t('common.loading')}</span>
                                             </span>
                                         ) : (
@@ -163,8 +163,8 @@ function ForgotPasswordClient({ org }: ForgotPasswordClientProps) {
                         </div>
 
                         {/* Back to Login */}
-                        <p className="text-center text-sm text-black/35 mt-6">
-                            <Link href="/login" className="inline-flex items-center gap-2 text-black font-semibold hover:underline">
+                        <p className="text-center text-sm text-muted-foreground mt-6">
+                            <Link href="/login" className="inline-flex items-center gap-2 text-foreground font-semibold hover:underline">
                                 <ArrowLeft size={16} />
                                 {t('auth.back_to_login')}
                             </Link>

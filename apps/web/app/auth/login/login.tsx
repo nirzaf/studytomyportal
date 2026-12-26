@@ -5,7 +5,7 @@ import FormLayout, {
 import * as Form from '@radix-ui/react-form'
 import { useFormik } from 'formik'
 import React, { useState, useEffect } from 'react'
-import { AlertTriangle, Info, Lock, Mail, Shield, X, Clock, Send, CheckCircle2 } from 'lucide-react'
+import { AlertTriangle, Info, Lock, Mail, Shield, X, Clock, Send, CheckCircle2, Eye, EyeOff } from 'lucide-react'
 import { checkSSOEnabled, redirectToSSOLogin } from '@services/auth/sso'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -32,6 +32,7 @@ const LoginClient = (props: LoginClientProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [passwordFormReady, setPasswordFormReady] = useState(false)
   useEffect(() => { setPasswordFormReady(true) }, [])
+  const [showPassword, setShowPassword] = useState(false)
   const [ssoEnabled, setSsoEnabled] = useState(false)
   const [ssoLoading, setSsoLoading] = useState(false)
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
@@ -462,7 +463,7 @@ const LoginClient = (props: LoginClientProps) => {
     >
         {/* Error Top Bar */}
         {showErrorModal && (
-          <div className={`
+          <div role="alert" className={`
             mx-6 md:mx-12 lg:mx-20 mt-6 rounded-xl border px-4 py-3 flex items-center justify-between gap-3 animate-in slide-in-from-top duration-200
             ${errorType === 'EMAIL_NOT_VERIFIED' && !verificationResent ? 'bg-amber-50 text-amber-700 border-amber-100' : ''}
             ${verificationResent ? 'bg-green-50 text-green-700 border-green-100' : ''}
@@ -513,6 +514,8 @@ const LoginClient = (props: LoginClientProps) => {
             </div>
 
             <button
+              type="button"
+              aria-label={t('common.dismiss')}
               onClick={() => {
                 setShowErrorModal(false)
                 if (verificationResent) setVerificationResent(false)
@@ -529,23 +532,26 @@ const LoginClient = (props: LoginClientProps) => {
             {mfaToken ? (
               <>
                 {/* Second-factor challenge */}
-                <h1 className="text-[28px] md:text-[32px] font-black text-black tracking-tight leading-tight">
+                <h1 className="text-[28px] md:text-[32px] font-bold text-foreground tracking-tight leading-tight">
                   {t('auth.mfa_title', { defaultValue: 'Two-step verification' })}
                 </h1>
-                <p className="mt-2 text-black/45 text-[15px] font-medium">
+                <p className="mt-2 text-muted-foreground text-[15px] font-medium">
                   {useBackupCode
                     ? t('auth.mfa_subtitle_backup', { defaultValue: 'Enter one of the backup codes you saved.' })
                     : t('auth.mfa_subtitle', { defaultValue: 'Enter the 6-digit code from your authenticator app.' })}
                 </p>
 
                 <form onSubmit={handleMfaSubmit} className="mt-8">
-                  <label className="block text-[13px] font-semibold text-black/70 mb-1.5">
+                  <label htmlFor="login-mfa-code" className="block text-[13px] font-semibold text-foreground mb-1.5">
                     {useBackupCode
                       ? t('auth.mfa_backup_code', { defaultValue: 'Backup code' })
                       : t('auth.mfa_code', { defaultValue: 'Verification code' })}
                   </label>
                   <input
+                    id="login-mfa-code"
                     type="text"
+                    aria-invalid={Boolean(mfaError)}
+                    aria-describedby={mfaError ? 'login-mfa-error' : undefined}
                     value={mfaCode}
                     onChange={(e) => {
                       setMfaCode(
@@ -560,15 +566,15 @@ const LoginClient = (props: LoginClientProps) => {
                     inputMode={useBackupCode ? 'text' : 'numeric'}
                     placeholder={useBackupCode ? 'XXXXX-XXXXX' : '000000'}
                     disabled={mfaSubmitting}
-                    className={`box-border w-full bg-neutral-50 text-black rounded-lg px-4 border inline-flex h-[44px] appearance-none items-center focus:outline-none focus:ring-2 focus:ring-black/5 transition-all placeholder:text-black/25 disabled:opacity-50 ${
+                    className={`box-border w-full bg-background text-foreground rounded-lg px-4 border inline-flex h-[44px] appearance-none items-center focus:outline-none focus:ring-2 focus:ring-ring/40 transition-all placeholder:text-muted-foreground disabled:opacity-50 ${
                       useBackupCode
                         ? 'text-sm tracking-normal'
                         : 'text-lg tracking-[0.4em] font-semibold'
-                    } ${mfaError ? 'border-red-300 focus:border-red-400' : 'border-neutral-200 focus:border-neutral-400'}`}
+                    } ${mfaError ? 'border-red-300 focus:border-red-400' : 'border-input focus:border-ring'}`}
                   />
 
                   {mfaError && (
-                    <p className="mt-2 text-red-600 text-xs flex items-start gap-1.5">
+                    <p id="login-mfa-error" role="alert" className="mt-2 text-red-600 text-xs flex items-start gap-1.5">
                       <Info size={12} className="shrink-0 mt-0.5" />
                       <span>{mfaError}</span>
                     </p>
@@ -577,11 +583,11 @@ const LoginClient = (props: LoginClientProps) => {
                   <button
                     type="submit"
                     disabled={mfaSubmitting || !mfaCode.trim()}
-                    className="box-border w-full inline-flex h-[44px] rounded-lg items-center justify-center bg-black hover:bg-black/85 text-white px-[15px] font-bold text-[14px] leading-none mt-4 transition-all disabled:opacity-50"
+                    className="box-border w-full inline-flex h-[44px] rounded-lg items-center justify-center bg-primary hover:bg-primary/90 text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 px-[15px] font-bold text-[14px] leading-none mt-4 transition-all disabled:opacity-50"
                   >
                     {mfaSubmitting ? (
                       <span className="flex items-center space-x-2">
-                        <span className="w-4 h-4 border-t-2 border-white rounded-full animate-spin" />
+                        <span className="w-4 h-4 border-t-2 border-primary-foreground rounded-full animate-spin" />
                         <span>{t('common.loading')}</span>
                       </span>
                     ) : (
@@ -599,7 +605,7 @@ const LoginClient = (props: LoginClientProps) => {
                       setMfaError('')
                     }}
                     disabled={mfaSubmitting}
-                    className="text-sm text-black font-semibold hover:underline disabled:opacity-50"
+                    className="text-sm text-foreground font-semibold hover:underline disabled:opacity-50"
                   >
                     {useBackupCode
                       ? t('auth.mfa_use_authenticator', { defaultValue: 'Use your authenticator app instead' })
@@ -616,7 +622,7 @@ const LoginClient = (props: LoginClientProps) => {
                         turnstileRef.current?.reset()
                       }}
                       disabled={mfaSubmitting}
-                      className="text-sm text-black/35 hover:text-black/60 disabled:opacity-50"
+                      className="text-sm text-muted-foreground hover:text-foreground disabled:opacity-50"
                     >
                       {t('auth.mfa_back_to_login', { defaultValue: 'Back to sign in' })}
                     </button>
@@ -626,7 +632,7 @@ const LoginClient = (props: LoginClientProps) => {
             ) : magicMode ? (
               <>
                 {/* Passwordless "email me a link" step */}
-                <h1 className="text-[28px] md:text-[32px] font-black text-black tracking-tight leading-tight">
+                <h1 className="text-[28px] md:text-[32px] font-bold text-foreground tracking-tight leading-tight">
                   {t('auth.magic_title', { defaultValue: 'Sign in with a link' })}
                 </h1>
                 {magicSent ? (
@@ -635,10 +641,10 @@ const LoginClient = (props: LoginClientProps) => {
                       <div className="p-3 rounded-2xl bg-green-50 text-green-600">
                         <CheckCircle2 size={28} />
                       </div>
-                      <h2 className="mt-4 text-lg font-bold text-black">
+                      <h2 className="mt-4 text-lg font-bold text-foreground">
                         {t('auth.magic_sent_title', { defaultValue: 'Check your email' })}
                       </h2>
-                      <p className="mt-2 text-black/45 text-[15px] font-medium max-w-sm">
+                      <p className="mt-2 text-muted-foreground text-[15px] font-medium max-w-sm">
                         {t('auth.magic_sent_body', {
                           defaultValue:
                             'If an account exists for {{email}}, we just sent it a secure link to sign in. It expires shortly, so use it soon.',
@@ -654,7 +660,7 @@ const LoginClient = (props: LoginClientProps) => {
                           setMagicSent(false)
                           setMagicError('')
                         }}
-                        className="text-sm text-black/35 hover:text-black/60"
+                        className="text-sm text-muted-foreground hover:text-foreground"
                       >
                         {t('auth.magic_back_to_login', { defaultValue: 'Back to sign in' })}
                       </button>
@@ -662,18 +668,21 @@ const LoginClient = (props: LoginClientProps) => {
                   </>
                 ) : (
                   <>
-                    <p className="mt-2 text-black/45 text-[15px] font-medium">
+                    <p className="mt-2 text-muted-foreground text-[15px] font-medium">
                       {t('auth.magic_subtitle', {
                         defaultValue:
                           'Enter your email and we’ll send you a link that signs you in, no password needed.',
                       })}
                     </p>
                     <form onSubmit={handleMagicLinkRequest} className="mt-8">
-                      <label className="block text-[13px] font-semibold text-black/70 mb-1.5">
+                      <label htmlFor="login-magic-email" className="block text-[13px] font-semibold text-foreground mb-1.5">
                         {t('auth.email')}
                       </label>
                       <input
+                        id="login-magic-email"
                         type="email"
+                        aria-invalid={Boolean(magicError)}
+                        aria-describedby={magicError ? 'login-magic-error' : undefined}
                         value={magicEmail}
                         onChange={(e) => {
                           setMagicEmail(e.target.value)
@@ -683,15 +692,15 @@ const LoginClient = (props: LoginClientProps) => {
                         autoComplete="email"
                         placeholder="you@example.com"
                         disabled={magicSubmitting}
-                        className={`box-border w-full bg-neutral-50 text-black rounded-lg px-4 border inline-flex h-[44px] appearance-none items-center focus:outline-none focus:ring-2 focus:ring-black/5 transition-all placeholder:text-black/25 text-sm disabled:opacity-50 ${
+                        className={`box-border w-full bg-background text-foreground rounded-lg px-4 border inline-flex h-[44px] appearance-none items-center focus:outline-none focus:ring-2 focus:ring-ring/40 transition-all placeholder:text-muted-foreground text-sm disabled:opacity-50 ${
                           magicError
                             ? 'border-red-300 focus:border-red-400'
-                            : 'border-neutral-200 focus:border-neutral-400'
+                            : 'border-input focus:border-ring'
                         }`}
                       />
 
                       {magicError && (
-                        <p className="mt-2 text-red-600 text-xs flex items-start gap-1.5">
+                        <p id="login-magic-error" role="alert" className="mt-2 text-red-600 text-xs flex items-start gap-1.5">
                           <Info size={12} className="shrink-0 mt-0.5" />
                           <span>{magicError}</span>
                         </p>
@@ -700,11 +709,11 @@ const LoginClient = (props: LoginClientProps) => {
                       <button
                         type="submit"
                         disabled={magicSubmitting || !magicEmail.trim()}
-                        className="box-border w-full inline-flex h-[44px] rounded-lg items-center justify-center bg-black hover:bg-black/85 text-white px-[15px] font-bold text-[14px] leading-none mt-4 transition-all disabled:opacity-50"
+                        className="box-border w-full inline-flex h-[44px] rounded-lg items-center justify-center bg-primary hover:bg-primary/90 text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 px-[15px] font-bold text-[14px] leading-none mt-4 transition-all disabled:opacity-50"
                       >
                         {magicSubmitting ? (
                           <span className="flex items-center space-x-2">
-                            <span className="w-4 h-4 border-t-2 border-white rounded-full animate-spin" />
+                            <span className="w-4 h-4 border-t-2 border-primary-foreground rounded-full animate-spin" />
                             <span>{t('common.loading')}</span>
                           </span>
                         ) : (
@@ -724,7 +733,7 @@ const LoginClient = (props: LoginClientProps) => {
                           setMagicError('')
                         }}
                         disabled={magicSubmitting}
-                        className="text-sm text-black/35 hover:text-black/60 disabled:opacity-50"
+                        className="text-sm text-muted-foreground hover:text-foreground disabled:opacity-50"
                       >
                         {t('auth.magic_use_password', {
                           defaultValue: 'Sign in with a password instead',
@@ -737,8 +746,8 @@ const LoginClient = (props: LoginClientProps) => {
             ) : (
               <>
             {/* Header */}
-            <h1 className="text-[28px] md:text-[32px] font-black text-black tracking-tight leading-tight">{t('auth.welcome_back')}</h1>
-            <p className="mt-2 text-black/45 text-[15px] font-medium">
+            <h1 className="text-[28px] md:text-[32px] font-bold text-foreground tracking-tight leading-tight">{t('auth.welcome_back')}</h1>
+            <p className="mt-2 text-muted-foreground text-[15px] font-medium">
               {passwordAllowed
                 ? t('auth.enter_credentials')
                 : t('auth.choose_sign_in_method', {
@@ -749,11 +758,11 @@ const LoginClient = (props: LoginClientProps) => {
             <div className="mt-8">
               {passwordAllowed && (
               <FormLayout method="post" onSubmit={formik.handleSubmit}>
-                <FormField name="email">
+                <FormField name="email" className="mb-4">
                   <div className="flex items-center space-x-2 mb-1.5">
-                    <Form.Label className="grow text-[13px] font-semibold text-black/70">{t('auth.email')}</Form.Label>
+                    <Form.Label className="grow text-[13px] font-semibold text-foreground">{t('auth.email')}</Form.Label>
                     {formik.touched.email && formik.errors.email && (
-                      <span className="text-red-500 text-xs flex items-center space-x-1">
+                      <span id="login-email-error" className="text-destructive text-xs flex items-center space-x-1">
                         <Info size={11} />
                         <span>{formik.errors.email}</span>
                       </span>
@@ -765,40 +774,56 @@ const LoginClient = (props: LoginClientProps) => {
                       onBlur={formik.handleBlur}
                       value={formik.values.email}
                       type="email"
+                      aria-invalid={Boolean(formik.touched.email && formik.errors.email)}
+                      aria-describedby={formik.touched.email && formik.errors.email ? 'login-email-error' : undefined}
                       disabled={!passwordFormReady}
                       autoComplete="username"
-                      className="box-border w-full bg-neutral-50 text-black rounded-lg px-4 border border-neutral-200 inline-flex h-[44px] appearance-none items-center focus:outline-none focus:ring-2 focus:ring-black/5 focus:border-neutral-400 transition-all placeholder:text-black/25 text-sm"
+                      className="box-border w-full bg-background text-foreground rounded-lg px-4 border border-input inline-flex h-[44px] appearance-none items-center focus:outline-none focus:ring-2 focus:ring-ring/40 focus:border-ring transition-all placeholder:text-muted-foreground text-sm"
                     />
                   </Form.Control>
                 </FormField>
 
                 <FormField name="password">
                   <div className="flex items-center space-x-2 mb-1.5">
-                    <Form.Label className="grow text-[13px] font-semibold text-black/70">{t('auth.password')}</Form.Label>
+                    <Form.Label className="grow text-[13px] font-semibold text-foreground">{t('auth.password')}</Form.Label>
                     {formik.touched.password && formik.errors.password && (
-                      <span className="text-red-500 text-xs flex items-center space-x-1">
+                      <span id="login-password-error" className="text-destructive text-xs flex items-center space-x-1">
                         <Info size={11} />
                         <span>{formik.errors.password}</span>
                       </span>
                     )}
                     <Link
                       href="/forgot"
-                      className="text-xs text-black/60 hover:text-black font-semibold transition-colors"
+                      className="text-xs text-muted-foreground hover:text-foreground font-semibold transition-colors"
                     >
                       {t('auth.forgot_password')}
                     </Link>
                   </div>
-                  <Form.Control asChild>
-                    <input
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      value={formik.values.password}
-                      type="password"
+                  <div className="relative">
+                    <Form.Control asChild>
+                      <input
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
+                        value={formik.values.password}
+                        type={showPassword ? 'text' : 'password'}
+                        aria-invalid={Boolean(formik.touched.password && formik.errors.password)}
+                        aria-describedby={formik.touched.password && formik.errors.password ? 'login-password-error' : undefined}
+                        disabled={!passwordFormReady}
+                        autoComplete="current-password"
+                        className="box-border w-full bg-background text-foreground rounded-lg ps-4 pe-12 border border-input inline-flex h-[44px] appearance-none items-center focus:outline-none focus:ring-2 focus:ring-ring/40 focus:border-ring transition-all placeholder:text-muted-foreground text-sm"
+                      />
+                    </Form.Control>
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((shown) => !shown)}
                       disabled={!passwordFormReady}
-                      autoComplete="current-password"
-                      className="box-border w-full bg-neutral-50 text-black rounded-lg px-4 border border-neutral-200 inline-flex h-[44px] appearance-none items-center focus:outline-none focus:ring-2 focus:ring-black/5 focus:border-neutral-400 transition-all placeholder:text-black/25 text-sm"
-                    />
-                  </Form.Control>
+                      aria-pressed={showPassword}
+                      aria-label={t('auth.reveal_characters')}
+                      className="absolute inset-y-0 end-0 flex w-11 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                    >
+                      {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                    </button>
+                  </div>
                 </FormField>
 
                 <TurnstileWidget
@@ -810,11 +835,11 @@ const LoginClient = (props: LoginClientProps) => {
                 <Form.Submit asChild>
                   <button
                     disabled={!passwordFormReady || isSubmitting || (turnstileRequired && !turnstileToken)}
-                    className="box-border w-full inline-flex h-[44px] rounded-lg items-center justify-center bg-black hover:bg-black/85 text-white px-[15px] font-bold text-[14px] leading-none mt-2 transition-all disabled:opacity-50"
+                    className="box-border w-full inline-flex h-[44px] rounded-lg items-center justify-center bg-primary hover:bg-primary/90 text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 px-[15px] font-bold text-[14px] leading-none mt-2 transition-all disabled:opacity-50"
                   >
                     {isSubmitting ? (
                       <span className="flex items-center space-x-2">
-                        <span className="w-4 h-4 border-t-2 border-white rounded-full animate-spin" />
+                        <span className="w-4 h-4 border-t-2 border-primary-foreground rounded-full animate-spin" />
                         <span>{t('common.loading')}</span>
                       </span>
                     ) : (
@@ -829,10 +854,10 @@ const LoginClient = (props: LoginClientProps) => {
               {passwordAllowed && hasAlternativeMethods && (
                 <div className="relative my-6">
                   <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-neutral-200" />
+                    <div className="w-full border-t border-input" />
                   </div>
                   <div className="relative flex justify-center text-sm">
-                    <span className="px-3 text-muted-foreground bg-white text-xs font-medium">{t('common.or')}</span>
+                    <span className="px-3 text-muted-foreground bg-background text-xs font-medium">{t('common.or')}</span>
                   </div>
                 </div>
               )}
@@ -843,7 +868,7 @@ const LoginClient = (props: LoginClientProps) => {
                 <button
                   onClick={handleGoogleSignIn}
                   disabled={isSubmitting}
-                  className="flex justify-center items-center w-full bg-white hover:bg-neutral-50 text-black space-x-3 font-medium p-3 rounded-lg border border-neutral-200 transition-all text-sm disabled:opacity-50"
+                  className="flex justify-center items-center w-full bg-background hover:bg-muted text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 space-x-3 font-medium p-3 rounded-lg border border-input transition-all text-sm disabled:opacity-50"
                 >
                   <img src="https://fonts.gstatic.com/s/i/productlogos/googleg/v6/24px.svg" alt="" className="w-4 h-4" />
                   <span>{t('auth.sign_in_with_google')}</span>
@@ -854,7 +879,7 @@ const LoginClient = (props: LoginClientProps) => {
                   <button
                     onClick={handleSSOLogin}
                     disabled={ssoLoading}
-                    className="flex justify-center items-center w-full bg-white hover:bg-neutral-50 text-black space-x-3 font-medium p-3 rounded-lg border border-neutral-200 transition-all text-sm disabled:opacity-50"
+                    className="flex justify-center items-center w-full bg-background hover:bg-muted text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 space-x-3 font-medium p-3 rounded-lg border border-input transition-all text-sm disabled:opacity-50"
                   >
                     <Shield size={16} />
                     <span>{ssoLoading ? t('common.loading') : t('auth.sign_in_with_sso')}</span>
@@ -866,7 +891,7 @@ const LoginClient = (props: LoginClientProps) => {
                   type="button"
                   onClick={openMagicMode}
                   disabled={isSubmitting}
-                  className="flex justify-center items-center w-full bg-white hover:bg-neutral-50 text-black space-x-3 font-medium p-3 rounded-lg border border-neutral-200 transition-all text-sm disabled:opacity-50"
+                  className="flex justify-center items-center w-full bg-background hover:bg-muted text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 space-x-3 font-medium p-3 rounded-lg border border-input transition-all text-sm disabled:opacity-50"
                 >
                   <Mail size={16} />
                   <span>{t('auth.magic_send', { defaultValue: 'Email me a login link' })}</span>
@@ -877,9 +902,9 @@ const LoginClient = (props: LoginClientProps) => {
               {/* Every method is off, or the only allowed one (SSO) is not set
                   up yet. Say so instead of rendering an empty page. */}
               {!passwordAllowed && !hasAlternativeMethods && (
-                <div className="rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 flex items-start gap-3">
-                  <Info size={16} className="shrink-0 mt-0.5 text-black/40" />
-                  <p className="text-sm text-black/60">
+                <div className="rounded-lg border border-input bg-muted px-4 py-3 flex items-start gap-3">
+                  <Info size={16} className="shrink-0 mt-0.5 text-muted-foreground" />
+                  <p className="text-sm text-muted-foreground">
                     {t('auth.no_sign_in_method_available', {
                       defaultValue:
                         'This organization has restricted how members sign in, and none of the allowed methods are available here. Contact an administrator.',
@@ -889,9 +914,9 @@ const LoginClient = (props: LoginClientProps) => {
               )}
 
               {/* Sign Up Link */}
-              <p className="text-center text-sm text-black/35 mt-6">
+              <p className="text-center text-sm text-muted-foreground mt-6">
                 {t('auth.no_account')}{' '}
-                <Link href="/signup" className="text-black font-semibold hover:underline">
+                <Link href="/signup" className="text-foreground font-semibold hover:underline">
                   {t('auth.sign_up')}
                 </Link>
               </p>

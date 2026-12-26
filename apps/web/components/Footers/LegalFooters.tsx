@@ -20,13 +20,13 @@ export function AuthFooter({ className = '' }: { className?: string }) {
   const { t } = useTranslation()
   return (
     <div className={`pb-8 pt-6 text-center px-6 ${className}`}>
-      <p className="text-[13px] text-black/30 font-medium">
+      <p className="text-[13px] text-muted-foreground font-medium">
         {t('auth.terms_text', { defaultValue: "By continuing, you agree to Studytomy's" })}{' '}
         <Link
           href={TERMS_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-black/50 hover:text-black/70 transition-colors"
+          className="text-foreground underline-offset-4 hover:underline"
         >
           {t('auth.terms_of_service', { defaultValue: 'Terms of Service' })}
         </Link>{' '}
@@ -35,7 +35,7 @@ export function AuthFooter({ className = '' }: { className?: string }) {
           href={PRIVACY_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-black/50 hover:text-black/70 transition-colors"
+          className="text-foreground underline-offset-4 hover:underline"
         >
           {t('auth.privacy_policy', { defaultValue: 'Privacy Policy' })}
         </Link>
