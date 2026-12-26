@@ -4,8 +4,9 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Play, RotateCcw } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { ActivityLayout, FOCUS_RING, Stepper } from './ActivityParts'
-import { joinedSpeed, roundForDisplay, trolleyFrame, trolleyWidth, type TrolleySetup } from './miniLessons'
+import { ActivityLayout, FOCUS_RING, SceneLabel, Stepper } from './ActivityParts'
+import { useLessonWorld } from './lessonWorld'
+import { joinedSpeed, roundForDisplay, trolleyFrame, TROLLEY_WIDTH, type TrolleySetup } from './miniLessons'
 
 const MAX_MASS = 4
 const MAX_SPEED = 5
@@ -13,7 +14,7 @@ const MAX_MOMENTUM = MAX_MASS * MAX_SPEED
 
 function Trolley({ left, mass, className }: { left: number; mass: number; className: string }) {
   return (
-    <div className="absolute bottom-0" style={{ left: `${left}%`, width: `${trolleyWidth(mass)}%` }}>
+    <div className="absolute bottom-0" style={{ left: `${left}%`, width: `${TROLLEY_WIDTH}%` }}>
       <div
         className={cn('flex items-center justify-center rounded-md text-sm font-bold tabular-nums', className)}
         style={{ height: `${2.25 + mass * 0.5}rem` }}
@@ -63,6 +64,8 @@ export default function TrolleyActivity() {
     animation.current = requestAnimationFrame(step)
   }
 
+  const world = useLessonWorld({ subject: 'science', setup, seconds }, { onSpeed: (speed) => change({ speed }), onPush: push })
+
   const feedback = frame.done
     ? t('landing.home.science.result', {
         momentum,
@@ -109,6 +112,18 @@ export default function TrolleyActivity() {
             {frame.done ? t('landing.home.science.again') : t('landing.home.science.push')}
           </button>
         </div>
+      }
+      world={world}
+      hint={t('landing.home.science.hint')}
+      scene={
+        <>
+          <span role="img" aria-label={t('landing.home.science.picture', { ...setup })} className="sr-only" />
+          <SceneLabel anchor="massA" className="text-sm text-primary-foreground sm:text-lg">{setup.massA} kg</SceneLabel>
+          <SceneLabel anchor="massB" className="text-sm sm:text-lg">{setup.massB} kg</SceneLabel>
+          <SceneLabel anchor="speed" className="text-lg sm:text-3xl">{roundForDisplay(frame.joined ? after : setup.speed)} m/s</SceneLabel>
+          <SceneLabel anchor="momentumA" className="text-xs sm:text-lg">{roundForDisplay(setup.massA * (frame.joined ? after : setup.speed))} kg m/s</SceneLabel>
+          <SceneLabel anchor="momentumB" className="text-xs sm:text-lg">{roundForDisplay(setup.massB * after)} kg m/s</SceneLabel>
+        </>
       }
       stageClassName="bg-chart-2"
       stage={

@@ -11,7 +11,7 @@ import {
   MAX_PARTS,
   MIN_PARTS,
   trolleyFrame,
-  trolleyWidth,
+  TROLLEY_WIDTH,
 } from '../components/Landings/Studytomy/miniLessons'
 import { getLandingFacts, showsStudytomyLanding } from '../components/Landings/Studytomy/landingFacts'
 
@@ -58,8 +58,8 @@ describe('trolley activity', () => {
       expect(trolleyFrame(setup, 0)).toMatchObject({ joined: false, done: false })
       const end = trolleyFrame(setup, 60)
       expect(end).toMatchObject({ joined: true, done: true })
-      expect(end.a + trolleyWidth(setup.massA)).toBeCloseTo(end.b, 10)
-      expect(end.b + trolleyWidth(setup.massB)).toBeLessThanOrEqual(98 + 1e-9)
+      expect(end.a + TROLLEY_WIDTH).toBeCloseTo(end.b, 10)
+      expect(end.b + TROLLEY_WIDTH).toBeLessThanOrEqual(98 + 1e-9)
     }
   })
 })
@@ -126,6 +126,14 @@ describe('what the page says', async () => {
     expect(html.match(/<h1\b/g)).toHaveLength(1)
     expect(html).not.toContain('landing.home.')
     expect(html).not.toContain(copy.courses.title)
+  })
+
+  test('activities are complete without the 3D world', () => {
+    const html = render(orgWith())
+    expect(html).not.toContain('<canvas')
+    expect(html).toContain('role="img"')
+    expect(html).toContain(copy.maths.title)
+    expect(html).not.toContain(copy.maths.hint)
   })
 
   test('missing settings promise nothing extra', () => {

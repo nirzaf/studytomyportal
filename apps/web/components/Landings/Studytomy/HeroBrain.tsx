@@ -5,11 +5,11 @@ import { useTranslation } from 'react-i18next'
 import { ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { FOCUS_RING } from './ActivityParts'
+import { BRAIN_LOBES } from './brainShape'
 import { SUBJECTS, type Subject } from './miniLessons'
 import styles from './StudytomyLanding.module.css'
 
 interface Lobe {
-  circles: [cx: number, cy: number, r: number][]
   /** Each trace starts at its node. */
   traces: { node: [number, number]; path: string }[]
   fill: string
@@ -23,7 +23,6 @@ interface Lobe {
 // The Studytomy mark redrawn as three lobes, one for each subject.
 const LOBES: Record<Subject, Lobe> = {
   english: {
-    circles: [[122, 292, 104], [168, 172, 98], [282, 128, 108], [262, 270, 120], [216, 372, 92], [318, 356, 74]],
     traces: [
       { node: [246, 92], path: 'M246 92C250 150 160 128 152 196S96 262 31 262' },
       { node: [280, 176], path: 'M280 176C282 232 224 226 214 276' },
@@ -37,7 +36,6 @@ const LOBES: Record<Subject, Lobe> = {
     delay: '0ms',
   },
   maths: {
-    circles: [[428, 146, 106], [530, 196, 92], [566, 290, 70], [436, 254, 84], [500, 290, 74]],
     traces: [
       { node: [412, 92], path: 'M412 92C468 86 470 146 524 138S576 168 611 168' },
       { node: [396, 294], path: 'M396 294C444 342 468 262 520 296S590 316 627 298' },
@@ -49,7 +47,6 @@ const LOBES: Record<Subject, Lobe> = {
     delay: '120ms',
   },
   science: {
-    circles: [[418, 408, 80], [504, 424, 78], [570, 398, 58]],
     traces: [
       { node: [574, 404], path: 'M574 404C576 446 536 440 530 493' },
     ],
@@ -84,12 +81,12 @@ export default function HeroBrain({
               <g className={styles.lobeShift} style={{ transform: active === subject ? lobe.shift : 'none' }}>
                 {/* A wider copy underneath leaves the pale gap between lobes. */}
                 <g className="fill-accent">
-                  {lobe.circles.map(([cx, cy, r]) => (
+                  {BRAIN_LOBES[subject].map(([cx, cy, r]) => (
                     <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r + 11} />
                   ))}
                 </g>
                 <g className={lobe.fill}>
-                  {lobe.circles.map(([cx, cy, r]) => (
+                  {BRAIN_LOBES[subject].map(([cx, cy, r]) => (
                     <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} />
                   ))}
                 </g>

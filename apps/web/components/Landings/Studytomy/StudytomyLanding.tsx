@@ -3,42 +3,26 @@
 import React, { useState } from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
-import * as Tabs from '@radix-ui/react-tabs'
 import { ArrowDown, ChevronDown } from 'lucide-react'
 import CourseThumbnail from '@components/Objects/Thumbnails/CourseThumbnail'
 import { CourseCatalogLoadError } from '@components/Objects/Catalog/CourseCatalogRecovery'
 import { getUriWithOrg } from '@services/config/config'
 import { cn } from '@/lib/utils'
-import { FOCUS_RING } from './ActivityParts'
-import FractionActivity from './FractionActivity'
+import { CONTAINER, FOCUS_RING, SECTION_TITLE } from './ActivityParts'
 import HeroBrain from './HeroBrain'
-import JoiningWordActivity from './JoiningWordActivity'
 import LearningLoop from './LearningLoop'
-import TrolleyActivity from './TrolleyActivity'
+import TryLessons from './TryLessons'
 import { getLandingFacts } from './landingFacts'
-import { SUBJECTS, type Subject } from './miniLessons'
+import type { Subject } from './miniLessons'
 import styles from './StudytomyLanding.module.css'
 
 const TRY_ID = 'try-a-lesson'
 const CONTACT_URL = 'https://www.studytomy.com/contact/'
 const MAX_COURSES = 8
 
-const CONTAINER = 'mx-auto w-full max-w-(--breakpoint-xl) px-4 sm:px-6 lg:px-8'
-const SECTION_TITLE = 'text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl'
 const BUTTON = cn('inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-6 text-base font-bold transition-colors', FOCUS_RING)
 const SOLID_BUTTON = cn(BUTTON, 'bg-primary text-primary-foreground hover:bg-primary/90')
 const OUTLINE_BUTTON = cn(BUTTON, 'border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground')
-
-const ACTIVITIES: Record<Subject, React.ComponentType> = {
-  english: JoiningWordActivity,
-  maths: FractionActivity,
-  science: TrolleyActivity,
-}
-const SUBJECT_DOT: Record<Subject, string> = {
-  english: 'bg-primary',
-  maths: 'bg-chart-1',
-  science: 'bg-chart-2',
-}
 
 interface StudytomyLandingProps {
   org: any
@@ -104,37 +88,7 @@ export default function StudytomyLanding({
         </div>
       </section>
 
-      <section id={TRY_ID} aria-labelledby={`${TRY_ID}-title`} className="scroll-mt-16 bg-secondary/40 py-16 lg:py-24">
-        <div className={CONTAINER}>
-          <h2 id={`${TRY_ID}-title`} className={cn(SECTION_TITLE, 'text-primary')}>{t('landing.home.try.title')}</h2>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">{t('landing.home.try.text')}</p>
-          <Tabs.Root value={subject} onValueChange={(value) => setSubject(value as Subject)} className="mt-8">
-            <Tabs.List aria-label={t('landing.home.try.subjects')} className="mb-5 flex gap-1 border-b border-border sm:gap-3">
-              {SUBJECTS.map((item) => (
-                <Tabs.Trigger
-                  key={item}
-                  value={item}
-                  className={cn(
-                    '-mb-px inline-flex min-h-12 items-center gap-2 border-b-[3px] border-transparent px-3 text-base font-bold text-muted-foreground transition-colors hover:text-primary data-[state=active]:border-primary data-[state=active]:text-primary sm:px-4 sm:text-lg',
-                    FOCUS_RING
-                  )}
-                >
-                  <span aria-hidden="true" className={cn('size-3 rounded-full', SUBJECT_DOT[item])} />
-                  {t(`landing.home.subjects.${item}`)}
-                </Tabs.Trigger>
-              ))}
-            </Tabs.List>
-            {SUBJECTS.map((item) => {
-              const Activity = ACTIVITIES[item]
-              return (
-                <Tabs.Content key={item} value={item} className={cn('rounded-2xl', FOCUS_RING)}>
-                  <Activity />
-                </Tabs.Content>
-              )
-            })}
-          </Tabs.Root>
-        </div>
-      </section>
+      <TryLessons id={TRY_ID} subject={subject} onSubjectChange={setSubject} />
 
       <section className="bg-primary py-16 text-primary-foreground lg:py-24">
         <div className={CONTAINER}>

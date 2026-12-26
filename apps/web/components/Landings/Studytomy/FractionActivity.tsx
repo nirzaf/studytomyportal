@@ -3,7 +3,8 @@
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
-import { ActivityLayout, Stepper } from './ActivityParts'
+import { ActivityLayout, SceneLabel, Stepper } from './ActivityParts'
+import { useLessonWorld } from './lessonWorld'
 import { checkFraction, FRACTION_TARGET, MAX_PARTS, MIN_PARTS } from './miniLessons'
 
 function FractionLabel({ top, bottom }: { top: number; bottom: number }) {
@@ -36,6 +37,7 @@ export default function FractionActivity() {
   const [parts, setParts] = useState(4)
   const [shaded, setShaded] = useState(2)
   const result = checkFraction(shaded, parts)
+  const world = useLessonWorld({ subject: 'maths', shaded, parts, solved: result === 'match' }, { onShade: setShaded })
 
   const changeParts = (next: number) => {
     setParts(next)
@@ -77,6 +79,15 @@ export default function FractionActivity() {
             increaseLabel={t('landing.home.maths.shaded_more')}
           />
         </div>
+      }
+      world={world}
+      hint={t('landing.home.maths.hint')}
+      scene={
+        <>
+          <span role="img" aria-label={t('landing.home.maths.picture', { shaded, parts })} className="sr-only" />
+          <SceneLabel anchor="target" className="text-xl sm:text-3xl">{FRACTION_TARGET.shaded}/{FRACTION_TARGET.parts}</SceneLabel>
+          <SceneLabel anchor="yours" className="text-xl sm:text-3xl">{shaded}/{parts}</SceneLabel>
+        </>
       }
       stageClassName="bg-chart-1"
       stage={

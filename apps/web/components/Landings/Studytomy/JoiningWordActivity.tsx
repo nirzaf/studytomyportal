@@ -3,7 +3,8 @@
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
-import { ActivityLayout, FOCUS_RING } from './ActivityParts'
+import { ActivityLayout, FOCUS_RING, SceneLabel } from './ActivityParts'
+import { useLessonWorld } from './lessonWorld'
 import { CORRECT_JOINING_WORD, JOINING_WORDS, type JoiningWord } from './miniLessons'
 import styles from './StudytomyLanding.module.css'
 
@@ -18,6 +19,7 @@ const RAINDROPS = Array.from({ length: 22 }, (_, index) => ({
 export default function JoiningWordActivity() {
   const { t } = useTranslation()
   const [choice, setChoice] = useState<JoiningWord | null>(null)
+  const world = useLessonWorld({ subject: 'english', word: choice, correct: choice === CORRECT_JOINING_WORD })
 
   const feedback =
     choice === null
@@ -56,6 +58,18 @@ export default function JoiningWordActivity() {
             </button>
           ))}
         </div>
+      }
+      world={world}
+      hint={t('landing.home.english.hint')}
+      scene={
+        <>
+          <p lang="en" className="sr-only">
+            The match continued {choice ?? t('landing.home.english.gap')} it was raining.
+          </p>
+          {/* Behind the canvas, so the rain falls in front of the sentence. */}
+          <SceneLabel anchor="above" className="z-10 text-2xl sm:text-4xl xl:text-5xl">The match continued</SceneLabel>
+          <SceneLabel anchor="below" className="z-10 text-2xl sm:text-4xl xl:text-5xl">it was raining.</SceneLabel>
+        </>
       }
       stageClassName="bg-primary"
       stage={

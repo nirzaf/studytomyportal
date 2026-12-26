@@ -54,7 +54,8 @@ const TRACK_END = 98
 const PERCENT_PER_METRE = 12
 const MAX_SECONDS_AFTER_JOIN = 2.5
 
-export const trolleyWidth = (mass: number) => 12 + mass * 2
+/** Every trolley is as wide as the next. Extra mass is stacked on top. */
+export const TROLLEY_WIDTH = 16
 
 export interface TrolleyFrame {
   a: number
@@ -64,13 +65,13 @@ export interface TrolleyFrame {
 }
 
 export function trolleyFrame(setup: TrolleySetup, seconds: number): TrolleyFrame {
-  const contactA = START_B - trolleyWidth(setup.massA)
+  const contactA = START_B - TROLLEY_WIDTH
   const joinAt = (contactA - START_A) / (setup.speed * PERCENT_PER_METRE)
   if (seconds < joinAt) {
     return { a: START_A + seconds * setup.speed * PERCENT_PER_METRE, b: START_B, joined: false, done: false }
   }
   const pace = joinedSpeed(setup) * PERCENT_PER_METRE
-  const room = TRACK_END - trolleyWidth(setup.massB) - START_B
+  const room = TRACK_END - TROLLEY_WIDTH - START_B
   const secondsAfterJoin = Math.min(room / pace, MAX_SECONDS_AFTER_JOIN)
   const elapsed = Math.min(seconds - joinAt, secondsAfterJoin)
   return {

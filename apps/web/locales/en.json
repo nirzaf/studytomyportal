@@ -7816,7 +7816,7 @@
       },
       "try": {
         "title": "Have a go before you log in",
-        "text": "Pick a subject. You don't need an account, and nothing you do here is saved.",
+        "text": "Pick a subject and get your hands on it. You don't need an account, and nothing you do here is saved.",
         "subjects": "Subjects"
       },
       "english": {
@@ -7827,7 +7827,8 @@
         "start": "Choose a word and see what it does to the sentence.",
         "because": "“Because” gives a reason. Now the sentence says the match went on thanks to the rain. Try another word.",
         "although": "Yes. “Although” sets up a contrast: you expect the rain to stop the match, and it doesn't.",
-        "so": "“So” gives a result. Now the sentence says the match caused the rain. Try another word."
+        "so": "“So” gives a result. Now the sentence says the match caused the rain. Try another word.",
+        "hint": "Kick the ball, or move across the rain to hold it back"
       },
       "maths": {
         "title": "Make 2/3 another way",
@@ -7843,7 +7844,8 @@
         "wrong_parts": "With {{parts}} parts, you can't land exactly on 2/3. Try a number of parts you can split into three equal groups.",
         "too_little": "{{shaded}}/{{parts}} is less than 2/3. Shade more parts.",
         "too_much": "{{shaded}}/{{parts}} is more than 2/3. Shade fewer parts.",
-        "picture": "Two bars. The top one shows 2/3 shaded. The bottom one shows {{shaded}}/{{parts}} shaded."
+        "picture": "Two bars. The top one shows 2/3 shaded. The bottom one shows {{shaded}}/{{parts}} shaded.",
+        "hint": "Drag along the front bar to shade it"
       },
       "science": {
         "title": "Crash two trolleys",
@@ -7863,7 +7865,8 @@
         "after": "Momentum after, shared by both trolleys",
         "start": "Momentum is mass times speed. Watch what happens to it when the trolleys join.",
         "result": "The momentum is {{momentum}} kg m/s before and after. The joined trolleys are {{total}} kg, so the speed goes from {{before}} m/s to {{after}} m/s.",
-        "picture": "A {{massA}} kg trolley moving at {{speed}} m/s towards a still {{massB}} kg trolley, with friction ignored."
+        "picture": "A {{massA}} kg trolley moving at {{speed}} m/s towards a still {{massB}} kg trolley, with friction ignored.",
+        "hint": "Pull the dark trolley back, then let go"
       },
       "loop": {
         "title": "What learning a topic looks like",

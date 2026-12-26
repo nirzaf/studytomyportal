@@ -1,5 +1,14 @@
 # Studytomy Portal release notes
 
+## 26 December 2026 — Interactive 3D sample lessons
+
+- "Have a go before you log in" on the public home page is now a 3D scene. Thousands of blocks form the Studytomy brain, then fly apart to build whichever lesson the visitor picks.
+- Maths: visitors drag along a bar to shade it, and a right answer lands on top of 2/3 so they can see the edges line up. English: the scene acts out what the chosen joining word makes the sentence say. Science: visitors pull a trolley back and let go, and the momentum is shown as blocks that are shared out in the crash.
+- Every action also works from the buttons beside the scene. Visitors without WebGL2, on a slow device, or who ask for less motion get the flat pictures with the same controls, answers and feedback.
+- The scene uses no new package and loads separately from the rest of the page. Answers are still calculated in the browser, and nothing is saved or sent.
+
+This source change requires no database migration or API change. The public Studytomy website is unchanged, and this entry does not deploy the Portal.
+
 ## 26 December 2026 — Public home page
 
 - Signed-out visitors now see a Studytomy page for students and parents instead of an empty course list. It explains how learning on the Portal works and answers common questions from parents.
