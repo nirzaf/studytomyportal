@@ -5,11 +5,12 @@ import BoundaryError from '@components/Objects/StyledElements/Error/BoundaryErro
 export default function Error({
   error,
   reset,
+  retry,
 }: {
   error: Error & { digest?: string }
   reset: () => void
+  retry: () => void
 }) {
-  // Capture to Sentry, auto-reload on stale-deploy, and render the meaningful
-  // ErrorUI with recovery actions (retry / home / sign out / report feedback).
-  return <BoundaryError error={error} reset={reset} />
+  // Server errors carry a digest. Reset alone replays the failed server render.
+  return <BoundaryError error={error} reset={error?.digest ? retry : reset} />
 }
