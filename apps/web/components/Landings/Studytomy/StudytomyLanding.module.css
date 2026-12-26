@@ -1,0 +1,133 @@
+/* Motion for the public Studytomy home page. Everything moves with transform,
+   opacity or stroke-dashoffset, and stops when the visitor asks for less motion. */
+
+/* Hero: the lobes settle into place once, then signals run along the traces. */
+.lobe {
+  transform-box: fill-box;
+  transform-origin: 60% 80%;
+  animation: lobe-in 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.lobeShift {
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.signal {
+  stroke-dasharray: 9 91;
+  stroke-dashoffset: 109;
+  animation: signal 4.5s linear infinite;
+}
+.signalFast {
+  animation-duration: 1.6s;
+}
+
+/* English activity */
+.raindrop {
+  position: absolute;
+  top: -15%;
+  width: 2px;
+  height: 11%;
+  border-radius: 2px;
+  background: hsl(var(--chart-2) / 0.38);
+  animation: rain linear infinite;
+}
+.wordDrop {
+  animation: word-drop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Learning loop: the trace is drawn when the section comes into view. */
+.trace {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 1800ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+:global([dir='rtl']) .trace {
+  transform-origin: right center;
+}
+.traceDown {
+  transform: scaleY(0);
+  transform-origin: center top;
+  transition: transform 1800ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.inView .trace,
+.inView .traceDown {
+  transform: none;
+}
+.draw {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+.inView .draw {
+  animation: draw 700ms ease-out both;
+  animation-delay: var(--delay, 0ms);
+}
+.pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+.inView .pop {
+  animation: pop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+/* Parent questions */
+.answer {
+  animation: answer-in 240ms ease-out;
+}
+
+@keyframes lobe-in {
+  from { opacity: 0; transform: scale(0.72); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes signal {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes rain {
+  to { transform: translateY(1150%); }
+}
+@keyframes word-drop {
+  from { opacity: 0; transform: translateY(-1.25rem); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes answer-in {
+  from { opacity: 0; transform: translateY(-0.375rem); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobe,
+  .wordDrop,
+  .answer,
+  .inView .pop,
+  .inView .draw {
+    animation: none;
+  }
+  .lobeShift,
+  .trace,
+  .traceDown {
+    transition: none;
+  }
+  .trace,
+  .traceDown {
+    transform: none;
+  }
+  .draw {
+    stroke-dashoffset: 0;
+  }
+  .pop {
+    opacity: 1;
+  }
+  .signal {
+    display: none;
+  }
+  .raindrop {
+    animation: none;
+    top: calc(var(--rest, 20) * 1%);
+  }
+}

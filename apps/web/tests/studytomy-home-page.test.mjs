@@ -1,0 +1,134 @@
+import { describe, expect, mock, test } from 'bun:test'
+import fs from 'node:fs'
+import path from 'node:path'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import i18next from 'i18next'
+import { I18nextProvider, initReactI18next } from 'react-i18next'
+import {
+  checkFraction,
+  joinedSpeed,
+  MAX_PARTS,
+  MIN_PARTS,
+  trolleyFrame,
+  trolleyWidth,
+} from '../components/Landings/Studytomy/miniLessons'
+import { getLandingFacts, showsStudytomyLanding } from '../components/Landings/Studytomy/landingFacts'
+
+mock.module('@sentry/nextjs', () => ({ captureException() {}, captureMessage() {} }))
+
+const webRoot = path.resolve(import.meta.dirname, '..')
+const english = JSON.parse(fs.readFileSync(path.join(webRoot, 'locales/en.json'), 'utf8'))
+
+describe('fraction activity', () => {
+  test('accepts every other way to make 2/3 and nothing else', () => {
+    const matches = []
+    for (let parts = MIN_PARTS; parts <= MAX_PARTS; parts += 1) {
+      for (let shaded = 0; shaded <= parts; shaded += 1) {
+        if (checkFraction(shaded, parts) === 'match') matches.push(`${shaded}/${parts}`)
+      }
+    }
+    expect(matches).toEqual(['4/6', '6/9', '8/12'])
+  })
+
+  test('says which way to go, or that the parts cannot work', () => {
+    expect(checkFraction(2, 3)).toBe('same-as-target')
+    expect(checkFraction(3, 6)).toBe('too-little')
+    expect(checkFraction(5, 6)).toBe('too-much')
+    expect(checkFraction(3, 4)).toBe('wrong-parts')
+  })
+})
+
+describe('trolley activity', () => {
+  const setups = []
+  for (let massA = 1; massA <= 4; massA += 1) {
+    for (let massB = 1; massB <= 4; massB += 1) {
+      for (let speed = 1; speed <= 5; speed += 1) setups.push({ massA, massB, speed })
+    }
+  }
+
+  test('momentum is the same before and after', () => {
+    for (const setup of setups) {
+      expect((setup.massA + setup.massB) * joinedSpeed(setup)).toBeCloseTo(setup.massA * setup.speed, 10)
+    }
+  })
+
+  test('trolleys touch when they join, move together, and stay on the track', () => {
+    for (const setup of setups) {
+      expect(trolleyFrame(setup, 0)).toMatchObject({ joined: false, done: false })
+      const end = trolleyFrame(setup, 60)
+      expect(end).toMatchObject({ joined: true, done: true })
+      expect(end.a + trolleyWidth(setup.massA)).toBeCloseTo(end.b, 10)
+      expect(end.b + trolleyWidth(setup.massB)).toBeLessThanOrEqual(98 + 1e-9)
+    }
+  })
+})
+
+describe('who sees the page', () => {
+  const visitor = { sessionStatus: 'unauthenticated', hasCustomLanding: false, isMultiOrg: false, isWhiteLabel: false }
+
+  test('only signed-out visitors, and never over a custom landing page or another organization', () => {
+    expect(showsStudytomyLanding(visitor)).toBe(true)
+    for (const change of [
+      { sessionStatus: 'authenticated' },
+      { sessionStatus: 'loading' },
+      { hasCustomLanding: true },
+      { isMultiOrg: true },
+      { isWhiteLabel: true },
+    ]) {
+      expect(showsStudytomyLanding({ ...visitor, ...change })).toBe(false)
+    }
+  })
+})
+
+describe('what the page says', async () => {
+  const i18n = i18next.createInstance()
+  await i18n.use(initReactI18next).init({ lng: 'en', resources: { en: { translation: english } }, interpolation: { escapeValue: false } })
+  const { default: StudytomyLanding } = await import('../components/Landings/Studytomy/StudytomyLanding')
+
+  const orgWith = ({ ai = false, reports = false, signup = 'open' } = {}) => ({
+    config: {
+      config: {
+        config_version: '2.0',
+        admin_toggles: { members: { signup_mode: signup }, studytomy_adaptive_enabled: reports },
+        resolved_features: { ai: { enabled: ai } },
+      },
+    },
+  })
+  const render = (org) =>
+    renderToStaticMarkup(
+      createElement(
+        I18nextProvider,
+        { i18n },
+        createElement(StudytomyLanding, {
+          org, orgslug: 'default', courses: [], coursesFailed: false, isRetrying: false, onRetry() {},
+        })
+      )
+    ).replaceAll('&#x27;', "'")
+  const copy = english.landing.home
+
+  test('mentions the assistant, reports and invitations only when they are on', () => {
+    const off = render(orgWith())
+    expect(off).not.toContain('study assistant')
+    expect(off).not.toContain(copy.parents.progress_a_reports)
+    expect(off).toContain(copy.close.create)
+
+    const on = render(orgWith({ ai: true, reports: true, signup: 'inviteOnly' }))
+    expect(on).toContain(copy.loop.help_text_ai)
+    expect(on).toContain(copy.parents.marking_a_ai)
+    expect(on).toContain(copy.parents.progress_a_reports)
+    expect(on).toContain(copy.close.use_invite)
+    expect(on).not.toContain(copy.close.create)
+  })
+
+  test('has one page heading, no missing strings, and no course section without courses', () => {
+    const html = render(orgWith())
+    expect(html.match(/<h1\b/g)).toHaveLength(1)
+    expect(html).not.toContain('landing.home.')
+    expect(html).not.toContain(copy.courses.title)
+  })
+
+  test('missing settings promise nothing extra', () => {
+    expect(getLandingFacts(null)).toEqual({ aiEnabled: false, reportsEnabled: false, inviteOnly: false })
+  })
+})

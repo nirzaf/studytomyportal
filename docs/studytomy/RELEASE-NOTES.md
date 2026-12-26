@@ -1,5 +1,14 @@
 # Studytomy Portal release notes
 
+## 26 December 2026 — Public home page
+
+- Signed-out visitors now see a Studytomy page for students and parents instead of an empty course list. It explains how learning on the Portal works and answers common questions from parents.
+- Visitors can try three small activities without an account: an English joining word, an equivalent fraction in Maths, and a trolley collision in Science. Answers are calculated in the browser. Nothing is saved or sent.
+- The study assistant, family progress reports and invitation wording appear only when the organization's settings have them on. Public courses are listed when there are any.
+- Signed-in learners and staff keep the course list. A custom landing page set up in organization settings still takes priority, and multi-organization and white-label installs are unchanged.
+
+This source change requires no database migration or API change. The public Studytomy website is unchanged, and this entry does not deploy the Portal.
+
 ## 26 December 2026 — Studytomy sign-in pages
 
 - The login page now uses the Studytomy identity: the full-colour wordmark on a cream panel, artwork drawn from the logo, and brand colours for buttons, links, fields and keyboard focus. Signup, forgot password, reset password and email verification share the same look. Phones get a compact version.

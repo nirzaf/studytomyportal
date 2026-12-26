@@ -5,22 +5,31 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import { useCourses } from '@/hooks/queries/useCourses'
 import LandingClassic from '@components/Landings/LandingClassic'
 import { JsonLd } from '@components/SEO/JsonLd'
-import { getUriWithOrg } from '@services/config/config'
+import { getUriWithOrg, isMultiOrgModeEnabled } from '@services/config/config'
 import { getOrgLogoMediaDirectory } from '@services/media/media'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
 import ListShortcuts from '@components/Objects/Shortcuts/ListShortcuts'
 import TypeOfContentTitle from '@components/Objects/StyledElements/Titles/TypeOfContentTitle'
 import { CourseCatalogLoadError, CourseCatalogRefreshNotice } from '@components/Objects/Catalog/CourseCatalogRecovery'
 import { getCourseCatalogViewState } from '@/lib/courses/courseCatalogViewState'
+import { useLHSession } from '@components/Contexts/LHSessionContext'
+import { isWhiteLabelPlan } from '@components/Hooks/useLearnHouseBranding'
+import { usePlan } from '@components/Hooks/usePlan'
+import { showsStudytomyLanding } from '@components/Landings/Studytomy/landingFacts'
 import { useTranslation } from 'react-i18next'
 
 // Only orgs with a custom landing need it (and its markdown/payments code).
 // Still server-rendered, so the HTML is unchanged.
 const LandingCustom = dynamic(() => import('@components/Landings/LandingCustom'))
 
+// Only signed-out visitors need it.
+const StudytomyLanding = dynamic(() => import('@components/Landings/Studytomy/StudytomyLanding'))
+
 export default function HomeClient({ orgslug }: { orgslug: string }) {
   const { t } = useTranslation()
   const org = useOrg() as any
+  const session = useLHSession() as any
+  const isWhiteLabel = isWhiteLabelPlan(usePlan())
   const {
     data: courses,
     isLoading: coursesLoading,
@@ -31,6 +40,12 @@ export default function HomeClient({ orgslug }: { orgslug: string }) {
 
   const landingConfig = org?.config?.config?.customization?.landing || org?.config?.config?.landing
   const hasCustomLanding = landingConfig?.enabled
+  const hasStudytomyLanding = showsStudytomyLanding({
+    sessionStatus: session?.status,
+    hasCustomLanding: Boolean(hasCustomLanding),
+    isMultiOrg: isMultiOrgModeEnabled(),
+    isWhiteLabel,
+  })
   const catalogViewState = getCourseCatalogViewState({
     hasData: courses !== undefined,
     courseCount: courses?.length ?? 0,
@@ -49,6 +64,23 @@ export default function HomeClient({ orgslug }: { orgslug: string }) {
         }),
       }
     : null
+
+  // The public page doesn't wait for the course list, or fail with it.
+  if (org && hasStudytomyLanding) {
+    return (
+      <>
+        {orgJsonLd && <JsonLd data={orgJsonLd} />}
+        <StudytomyLanding
+          org={org}
+          orgslug={orgslug}
+          courses={courses || []}
+          coursesFailed={coursesError}
+          isRetrying={coursesFetching}
+          onRetry={() => void refetchCourses()}
+        />
+      </>
+    )
+  }
 
   if (!org || (!hasCustomLanding && coursesLoading && !courses)) {
     return (

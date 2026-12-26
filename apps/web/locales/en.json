@@ -7803,6 +7803,110 @@
     }
   },
   "landing": {
+    "home": {
+      "subjects": {
+        "english": "English",
+        "maths": "Maths",
+        "science": "Science"
+      },
+      "hero": {
+        "title": "Learn English, Maths and Science until you can explain them.",
+        "text": "Studytomy Portal gives school students in Sri Lanka clear lessons in English, practice with feedback, and help when a topic gets stuck.",
+        "try": "Try a small lesson"
+      },
+      "try": {
+        "title": "Have a go before you log in",
+        "text": "Pick a subject. You don't need an account, and nothing you do here is saved.",
+        "subjects": "Subjects"
+      },
+      "english": {
+        "title": "Pick the joining word",
+        "task": "Rain usually stops a match. This one carried on. Which word shows that surprise?",
+        "choices": "Joining words",
+        "gap": "missing word",
+        "start": "Choose a word and see what it does to the sentence.",
+        "because": "“Because” gives a reason. Now the sentence says the match went on thanks to the rain. Try another word.",
+        "although": "Yes. “Although” sets up a contrast: you expect the rain to stop the match, and it doesn't.",
+        "so": "“So” gives a result. Now the sentence says the match caused the rain. Try another word."
+      },
+      "maths": {
+        "title": "Make 2/3 another way",
+        "task": "Change the bottom bar until it's level with the top one. Use a different number of parts.",
+        "parts": "Equal parts",
+        "parts_less": "Fewer equal parts",
+        "parts_more": "More equal parts",
+        "shaded": "Shaded parts",
+        "shaded_less": "Shade one part fewer",
+        "shaded_more": "Shade one more part",
+        "match": "Yes. {{shaded}}/{{parts}} equals 2/3. You multiplied the top and the bottom by {{factor}}, so the amount stayed the same.",
+        "same_as_target": "That's 2/3 itself. Can you make the same amount with a different number of parts?",
+        "wrong_parts": "With {{parts}} parts, you can't land exactly on 2/3. Try a number of parts you can split into three equal groups.",
+        "too_little": "{{shaded}}/{{parts}} is less than 2/3. Shade more parts.",
+        "too_much": "{{shaded}}/{{parts}} is more than 2/3. Shade fewer parts.",
+        "picture": "Two bars. The top one shows 2/3 shaded. The bottom one shows {{shaded}}/{{parts}} shaded."
+      },
+      "science": {
+        "title": "Crash two trolleys",
+        "task": "The dark trolley hits a still one and they stick together. Before you push it, guess the new speed.",
+        "moving": "Moving trolley",
+        "moving_less": "Make the moving trolley lighter",
+        "moving_more": "Make the moving trolley heavier",
+        "still": "Still trolley",
+        "still_less": "Make the still trolley lighter",
+        "still_more": "Make the still trolley heavier",
+        "speed": "Starting speed",
+        "speed_less": "Lower the starting speed",
+        "speed_more": "Raise the starting speed",
+        "push": "Push the trolley",
+        "again": "Push it again",
+        "before": "Momentum before",
+        "after": "Momentum after, shared by both trolleys",
+        "start": "Momentum is mass times speed. Watch what happens to it when the trolleys join.",
+        "result": "The momentum is {{momentum}} kg m/s before and after. The joined trolleys are {{total}} kg, so the speed goes from {{before}} m/s to {{after}} m/s.",
+        "picture": "A {{massA}} kg trolley moving at {{speed}} m/s towards a still {{massB}} kg trolley, with friction ignored."
+      },
+      "loop": {
+        "title": "What learning a topic looks like",
+        "text": "The same four steps work for a grammar rule, an equation or an experiment.",
+        "learn_title": "Learn it",
+        "learn_text": "Open a lesson your teacher has prepared. It can mix reading, video, PDF notes and things to try.",
+        "practise_title": "Practise it",
+        "practise_text": "Answer questions on the same topic. Multiple-choice answers can be marked straight away.",
+        "help_title": "Get unstuck",
+        "help_text": "Go back to the lesson, and use your teacher's comments to find the step you missed.",
+        "help_text_ai": "Ask the study assistant in the lesson. It shows you which lesson its answer is based on.",
+        "progress_title": "See how far you've come",
+        "progress_text": "Your progress page keeps your courses together, so you can pick up where you stopped."
+      },
+      "courses": {
+        "title": "Courses you can open now"
+      },
+      "parents": {
+        "title": "For parents",
+        "text": "What to know before your child starts.",
+        "contact": "Contact Studytomy",
+        "lessons_q": "Who makes the lessons?",
+        "lessons_a": "Teachers do. They prepare the lessons, choose the practice, and decide what each class can see.",
+        "marking_q": "Who marks my child's work?",
+        "marking_a": "Questions with one right answer, such as multiple choice, can be marked automatically. Teachers mark written work and can leave comments.",
+        "marking_a_ai": "The study assistant explains lessons. It doesn't decide final grades.",
+        "progress_q": "Can I see how my child is doing?",
+        "progress_a": "Your child's account has a progress page with the courses they've started. You can look through it together.",
+        "progress_a_reports": "Yes, through progress reports. A teacher reviews each one before you see it, and your link to your child has to be approved first.",
+        "device_q": "What do we need at home?",
+        "device_a": "An internet connection and a phone, tablet or computer with a web browser. There's no app to install.",
+        "join_q": "How do we join?",
+        "join_a_invite": "By invitation. When you get one from your teacher or from Studytomy, choose “Use an invitation” below.",
+        "join_a_open": "Choose “Create an account” below and fill in the form."
+      },
+      "close": {
+        "title": "Ready for the next topic?",
+        "text_invite": "Log in to open your lessons. If you're new, use the invitation you were sent.",
+        "text_open": "Log in to open your lessons, or create an account to get started.",
+        "use_invite": "Use an invitation",
+        "create": "Create an account"
+      }
+    },
     "countdown": {
       "days": "Days",
       "hours": "Hours",
