@@ -110,7 +110,8 @@ async def test_managed_syllabus_evidence_checks_lesson_progression_before_readin
         expected.assert_awaited_once_with(None, org, release.snapshot, "activity_fixture")
 
 
-def _fixture(*, change=None, unsafe_member=False, invalid_checksum=False, revision=1, original=None, second_page=None):
+def _fixture(*, change=None, unsafe_member=False, invalid_checksum=False, revision=1, original=None,
+             second_page=None, extraction_provenance=None):
     page_count = 2 if second_page is not None else 1
     chapter = Chapter(id="intro", title="Synthetic diagram", first_page=1, last_page=page_count, path="chapters/ch-0001.md")
     page = PageMap(page=1, label="i", chapter_id=chapter.id, status="native_text", block_ids=["source"], figure_ids=["page-0001"])
@@ -141,7 +142,8 @@ def _fixture(*, change=None, unsafe_member=False, invalid_checksum=False, revisi
         schema_version=1, package_id="synthetic-maths", package_revision=revision, title="Synthetic",
         jurisdiction="Sri Lanka", grade="Grade 8", subject="Mathematics", language="en", source_type="textbook",
         source_revision="fixture", source_sha256=sha256(original).hexdigest(), pdf_page_count=page_count,
-        original_path=ORIGINAL, chapters=[chapter], files=files, extraction_provenance={"fixture": "local test"},
+        original_path=ORIGINAL, chapters=[chapter], files=files,
+        extraction_provenance=extraction_provenance if extraction_provenance is not None else {"fixture": "local test"},
     )
     result = BytesIO()
     with ZipFile(result, "w") as archive:
@@ -152,6 +154,42 @@ def _fixture(*, change=None, unsafe_member=False, invalid_checksum=False, revisi
         if unsafe_member:
             archive.writestr("../unlisted.jpg", image.getvalue())
     return result
+
+
+def _cloud_page(*, model="synthetic/model-v1", permission="test-only", image=True, status="ocr_text",
+                review="unresolved", checked=False):
+    page = PageMap(page=1, label="i", chapter_id="intro", status=status,
+                   block_ids=["source"], figure_ids=["page-0001"])
+    block = Block(id="source", chapter_id="intro", page=1, order=0, text="A triangle has three sides.",
+                  figure_ids=page.figure_ids if image else [], provenance="cloud_ocr",
+                  validation_state="checked" if checked else "unreviewed")
+    issue = {"page": 1, "code": "cloud_ocr_review", "status": review, "detail": "Synthetic page comparison"}
+    return _fixture(
+        change={PAGES: page.model_dump_json().encode(), BLOCKS: block.model_dump_json().encode(),
+                ISSUES: json.dumps(issue).encode() if review else b""},
+        extraction_provenance={"cloud_ocr_model": model, "cloud_ocr_permission_reference": permission},
+    )
+
+
+def test_cloud_ocr_preserves_page_evidence_and_draft_review():
+    pending = validate_syllabus_package(_cloud_page())
+    assert pending.blocks[0].provenance == "cloud_ocr"
+    assert pending.issues[0].status == "unresolved"
+    assert pending.extracted_pages()[0]["status"] == "ocr_text"
+    assert pending.extracted_pages()[0]["printed_page"] == "i"
+    checked = validate_syllabus_package(_cloud_page(checked=True, review="resolved"))
+    assert checked.fingerprint != pending.fingerprint
+    assert checked.manifest.review_state == "draft"
+    assert checked.manifest.rights_status == "unverified"
+
+
+@pytest.mark.parametrize("invalid", [
+    {"model": " "}, {"permission": ""}, {"image": False}, {"status": "native_text"},
+    {"review": None}, {"review": "resolved"}, {"review": "excluded"},
+])
+def test_cloud_ocr_rejects_missing_provenance_or_premature_review(invalid):
+    with pytest.raises(ValueError, match="Cloud OCR"):
+        validate_syllabus_package(_cloud_page(**invalid))
 
 
 def test_corpus_verification_checks_current_sources_and_package_receipts(tmp_path):

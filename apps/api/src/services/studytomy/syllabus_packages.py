@@ -95,7 +95,7 @@ class Block(Contract):
                   "exercise", "activity", "table", "figure_description", "summary", "answer_key", "marking_guidance"] = "source_text"
     text: Annotated[str, StringConstraints(min_length=1, max_length=60_000)]
     figure_ids: Annotated[list[Identifier], Field(max_length=80)]
-    provenance: Literal["native_pdf", "local_ocr", "educator_transcription"]
+    provenance: Literal["native_pdf", "local_ocr", "cloud_ocr", "educator_transcription"]
     section: Label | None = None
     continues_block: Identifier | None = None
     validation_state: Literal["unreviewed", "checked"] = "unreviewed"
@@ -353,6 +353,15 @@ def _validate_references(
                 raise ValueError("A page references a missing or mismatched block.")
             if not set(block.figure_ids) <= set(row.figure_ids):
                 raise ValueError("A block references an image on an unrelated page.")
+            if block.provenance == "cloud_ocr":
+                # These references document a prior extraction. They grant no transfer or release rights.
+                if not all(manifest.extraction_provenance.get(key, "").strip()
+                           for key in ("cloud_ocr_model", "cloud_ocr_permission_reference")):
+                    raise ValueError("Cloud OCR requires the extraction model and permission reference.")
+                if row.status != "ocr_text" or not any(
+                    fid in by_figure and by_figure[fid].kind == "page_evidence" for fid in block.figure_ids
+                ):
+                    raise ValueError("Cloud OCR must cite the original rendering of its OCR page.")
             if block.kind in {"answer_key", "marking_guidance"} and row.status != "restricted":
                 raise ValueError("An assessment key or marking guide requires a restricted page disposition.")
             if block.continues_block:
@@ -396,6 +405,14 @@ def _validate_review(
         raise ValueError("Review issues must have unique source locations and codes.")
     if any(issue.page > len(pages) or (issue.status != "unresolved" and not issue.detail.strip()) for issue in issues):
         raise ValueError("Review issues must identify a source page and record any disposition.")
+    ocr_reviews = {issue.page: issue for issue in issues if issue.code == "cloud_ocr_review"}
+    for block in blocks:
+        if block.provenance == "cloud_ocr":
+            review = ocr_reviews.get(block.page)
+            if review is None or review.status == "excluded" or (
+                review.status == "resolved" and block.validation_state != "checked"
+            ):
+                raise ValueError("Cloud OCR requires a page review that stays open until every OCR block is checked.")
     if len({mapping.id for mapping in mappings}) != len(mappings):
         raise ValueError("Curriculum mapping candidates must have unique identifiers.")
     by_block = {row.id: row for row in blocks}

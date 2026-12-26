@@ -108,6 +108,16 @@ export PYTHONPATH="$syllabus_work/tools:$PWD${PYTHONPATH:+:$PYTHONPATH}"
 
 Preparation recursively discovers PDFs, records one-based physical pages and embedded printed labels, extracts native text, and runs English OCR on low-text or damaged text pages when trained data is supplied. It keeps the original PDF, per-page renders, image crops, canonical chapter Markdown, provenance records, issue dispositions and SHA-256 checksums. It reuses an exact prepared ZIP and records failures in `preparation-report.json`. The original rendering preserves formulas, tables and vector diagrams for review. Structure and wording extracted from the page still need checking against the source.
 
+### Importing previously authorized cloud OCR
+
+The package validator accepts externally prepared OCR evidence. The importer itself makes no cloud OCR calls. Confirm permission for the specific documents, provider and processing terms before transferring any pages. Keep restricted material out of the transfer. For a cloud-only workflow, omit `--tessdata` and retain unreadable pages for review.
+
+Record the provider, model and revision in `extraction_provenance.cloud_ocr_model` and a non-secret authorization reference in `cloud_ocr_permission_reference` within the same object. Use `provenance="cloud_ocr"` on each extracted block. Set the page status to `ocr_text` and include its original `page_evidence` image ID in each such block. Preserve the physical page and any independently verified printed label.
+
+Create one unresolved `cloud_ocr_review` issue per affected page. Compare every block, table, equation and figure against the original before marking the blocks checked and resolving the issue with a recorded disposition. Seal changes to an imported document as a new revision. The reference and transcription checks grant no permissions. Existing rights, independent review and curriculum gates still apply. Use matching validator versions for preparation and import. Older validators reject the new provenance label.
+
+### Verify the corpus
+
 Before importing a complete run or taking a checkpoint, verify that its report covers every current PDF and that each archive still matches the exact source bytes. The verification opens every package and checks its page count, image decoding, file checksums and fingerprint. It reports counts derived from the archives. This command reads the files locally and leaves them untouched.
 
 ```bash
