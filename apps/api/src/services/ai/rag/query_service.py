@@ -141,21 +141,27 @@ async def search_course_content(
         )
 
     candidates = selection + ", ce.embedding <=> :query_embedding AS distance " + scope_sql + activity_clause
+    ranking_params = {**params, **activity_params}
     if prefiltered:
         # Ordering directly by the vector column lets PostgreSQL pick the HNSW
         # index, which filters only its nearest entries. Closer hidden rows could
-        # then leave nothing readable, so rank the readable rows themselves.
-        ranking = f"WITH readable AS MATERIALIZED ({candidates}) SELECT * FROM readable ORDER BY distance, id LIMIT :limit"
+        # then leave nothing readable, so rank the readable rows themselves. The
+        # inner limit keeps the ceiling if indexing adds rows during embedding.
+        ranking = f"""
+        WITH readable AS MATERIALIZED ({candidates} LIMIT :readable_limit)
+        SELECT * FROM readable ORDER BY distance, id LIMIT :limit
+        """
+        ranking_params["readable_limit"] = _EXACT_COURSE_CHUNK_LIMIT
     else:
         ranking = candidates + "\n        ORDER BY ce.embedding <=> :query_embedding LIMIT :limit\n    "
     sql = text(ranking).bindparams(bindparam("course_ids", expanding=True), *extra_binds)
 
-    rows = (await db_session.execute(sql, {**params, **activity_params})).fetchall()
+    rows = (await db_session.execute(sql, ranking_params)).fetchall()
     readable_rows = _pick_chunks(await filter_readable_chunks(rows, scope, db_session), top_k)
 
-    # The query above already ranks every readable row of a prefiltered course.
-    # This opt-in recovery only adds rows indexed since then, and stays bounded
-    # because it also materializes the authorized course.
+    # A prefiltered course within the ceiling already had every readable row
+    # ranked above. This opt-in recovery only adds rows indexed since then, and
+    # stays bounded because it also materializes the authorized course.
     if (
         len(readable_rows) < top_k
         and len(scope.course_ids) == 1
