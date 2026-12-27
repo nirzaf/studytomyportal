@@ -1,8 +1,8 @@
 # Studytomy Portal — Family Learning Service — Implementation Checklist
 
-**Status: in progress. 17/73 tasks have verified implementation, 0 are accepted for launch, 20/20 business decisions are unapproved, 0/34 acceptance scenarios have been executed end to end.**
+**Status: in progress. 29/73 tasks have verified implementation, 0 are accepted for launch, 20/20 business decisions are unapproved, 0/34 acceptance scenarios have been executed end to end.**
 
-Test results re-run 2026-12-23 at `20e5f2aac` on a fresh local PostgreSQL 16.16 database (pgvector 0.6.0, single Alembic head `e91a6f4c2b7d`): the focused Studytomy suite passes 683 of 709 and the rest of the API suite 10,478 of 10,527. Every failure traced to that check environment (blocked tokenizer download, pgvector older than the pinned 0.8.7, an unset benchmark variable) or to a role ID sequence bug with a separate fix, except one slow-index timing test; the three focused failures recorded on 20 November now pass. Task checkboxes were not re-audited against December work. The [verification log](docs/studytomy/LOCAL-VERIFICATION.md#test-re-run-on-postgresql-16-23-december-2026) has the details; the 20 November sweep stays as recorded there. `[x]` below means implementation plus focused evidence — never acceptance — and where a focused check now fails, the task says so.
+Test results re-run 2026-12-23 at `20e5f2aac` on a fresh local PostgreSQL 16.16 database (pgvector 0.6.0, single Alembic head `e91a6f4c2b7d`): the focused Studytomy suite passes 683 of 709 and the rest of the API suite 10,478 of 10,527. Every failure traced to that check environment (blocked tokenizer download, pgvector older than the pinned 0.8.7, an unset benchmark variable) or to a role ID sequence bug with a separate fix, except one slow-index timing test; the three focused failures recorded on 20 November now pass. Task checkboxes and status notes were re-audited 2026-12-27 at `dad797bd5` against current source, tests, and local verification records. The [verification log](docs/studytomy/LOCAL-VERIFICATION.md#test-re-run-on-postgresql-16-23-december-2026) has the details; the 20 November sweep stays as recorded there. `[x]` below means implementation plus focused evidence — never acceptance — and where a focused check now fails, the task says so.
 
 Source: business requirements draft D2 (`BR-*`, `AC-*`, `D-*` identifiers preserved). Prose removed from this file — the detailed specification, data contracts, API inventory, rule traceability and evidence register remain in this file's git history. Current status detail: [IMPLEMENTATION-STATUS](docs/studytomy/IMPLEMENTATION-STATUS.md), [CONTENT-PUBLICATION-PATHS](docs/studytomy/CONTENT-PUBLICATION-PATHS.md), [LOCAL-VERIFICATION](docs/studytomy/LOCAL-VERIFICATION.md).
 
@@ -61,22 +61,22 @@ Approval record per decision: scope, selected policy, rationale, effective date,
 - [x] <a id="task-004"></a>**TASK-004** Record mandatory business decisions in the same transaction
 - [x] <a id="task-005"></a>**TASK-005** Implement request replay and stale-write protection
 - [x] <a id="task-006"></a>**TASK-006** Build durable delivery with recipient revalidation — no provider, schedule or worker configured yet
-- [ ] <a id="task-007"></a>**TASK-007** Extend private-file handling for evidence and reports — partial: case/report files, retention execution
+- [ ] <a id="task-007"></a>**TASK-007** Extend private-file handling for evidence and reports — partial: progress-report files, S3/R2 versioned removal, and retention execution beyond record-request case evidence
 - [x] <a id="task-008"></a>**TASK-008** Make each commercial offer pass explicit launch gates — readiness stays false on dependent evidence
 
 ### Learners, family authority and offers
 
 - [x] <a id="task-009"></a>**TASK-009** Add individual learner profiles and eligibility decisions
 - [ ] <a id="task-010"></a>**TASK-010** Resolve child credentials and harden recovery — blocked: ADR only, D-01/D-03/D-12
-- [ ] <a id="task-011"></a>**TASK-011** Implement verified guardian authority with scoped permissions — partial: evidence references unresolved, no read-path integration
-- [ ] <a id="task-012"></a>**TASK-012** Handle disputed, restricted and ended relationships — partial: no case-evidence link, report suppression or recheck path
-- [ ] <a id="task-013"></a>**TASK-013** Separate independent-student sharing from guardianship — partial: recipient UI, delivery, due-review worker; migration unrun
-- [ ] <a id="task-014"></a>**TASK-014** Provide the launch family-service staff workspace — partial: no decision controls, browser/accessibility run
-- [ ] <a id="task-015"></a>**TASK-015** Prevent learner confusion and stale-session disclosure — partial: local draft persistence, collaborative teardown
-- [ ] <a id="task-016"></a>**TASK-016** Add child-safe public and community projections — partial: publicity consent control, guardian/dependent consent
+- [x] <a id="task-011"></a>**TASK-011** Implement verified guardian authority with scoped permissions
+- [x] <a id="task-012"></a>**TASK-012** Handle disputed, restricted and ended relationships
+- [ ] <a id="task-013"></a>**TASK-013** Separate independent-student sharing from guardianship — partial: due-review transition worker for adult/independent transitions (migration, learner/recipient UIs and delivery are implemented)
+- [ ] <a id="task-014"></a>**TASK-014** Provide the launch family-service staff workspace — partial: decision, restriction, evidence and learner-lifecycle controls are implemented; browser/accessibility run and interactive decision tests remain open
+- [ ] <a id="task-015"></a>**TASK-015** Prevent learner confusion and stale-session disclosure — partial: IndexedDB topic-check draft persistence is verified; collaborative-session teardown (stale SSR token fallback and live board switch test) remains open
+- [ ] <a id="task-016"></a>**TASK-016** Add child-safe public and community projections — partial: guardian/dependent consent is implemented; publicity consent control and projection wiring remain open
 - [x] <a id="task-017"></a>**TASK-017** Create immutable offer versions and customer-term snapshots
 - [ ] <a id="task-018"></a>**TASK-018** Expose comparable offers and truly free samples — not started: blocked on D-02/D-05/D-18/D-20
-- [ ] <a id="task-019"></a>**TASK-019** Enforce available places and deliverable human support — partial: reservation not wired to sale state
+- [x] <a id="task-019"></a>**TASK-019** Enforce available places and deliverable human support
 
 ### Orders, money, entitlements and access
 
@@ -85,12 +85,12 @@ Approval record per decision: scope, selected policy, rationale, effective date,
 - [x] <a id="task-022"></a>**TASK-022** Reconcile duplicate, late and uncertain payments
 - [x] <a id="task-023"></a>**TASK-023** Issue privacy-safe receipts and purchase-management views
 - [ ] <a id="task-024"></a>**TASK-024** Persist independent course-access grants — partial: sponsorship and provisional grants
-- [ ] <a id="task-025"></a>**TASK-025** Compose family-service access with the existing reader gate — completion criteria unmet
-- [ ] <a id="task-026"></a>**TASK-026** Close alternate content and submission access paths — unverified: route/service-level tests outstanding
+- [ ] <a id="task-025"></a>**TASK-025** Compose family-service access with the existing reader gate — partial: managed gate and reader isolation are verified; distinct deny reasons with safe next steps and TASK-012 restriction checks remain open
+- [x] <a id="task-026"></a>**TASK-026** Close alternate content and submission access paths
 - [ ] <a id="task-027"></a>**TASK-027** Correct allocation without moving learning evidence — partial: used-allocation exception path
-- [ ] <a id="task-028"></a>**TASK-028** Preserve re-entry and retained-history rights — partial: retained awards, period-specific metrics
-- [ ] <a id="task-029"></a>**TASK-029** Approve and reserve refunds against actual money — partial: settlement of provider returns
-- [ ] <a id="task-030"></a>**TASK-030** Settle returns and apply scoped access effects — partial: chargeback dispute resolution
+- [x] <a id="task-028"></a>**TASK-028** Preserve re-entry and retained-history rights
+- [ ] <a id="task-029"></a>**TASK-029** Approve and reserve refunds against actual money — partial: gateway/provider refund reservations and unused-reservation release
+- [ ] <a id="task-030"></a>**TASK-030** Settle returns and apply scoped access effects — partial: chargeback dispute resolution, partial reversals, provider settlement/outbox, and staff settlement/chargeback UI
 - [ ] <a id="task-031"></a>**TASK-031** Create explicit recurring contracts only when offered · cond:membership — not started
 - [ ] <a id="task-032"></a>**TASK-032** Serialise membership renewal and cancellation · cond:membership — not started
 - [ ] <a id="task-033"></a>**TASK-033** Handle failed collection and grace without harming other grants · cond:membership — not started
@@ -100,23 +100,23 @@ Approval record per decision: scope, selected policy, rationale, effective date,
 ### Content, learning, grading and awards
 
 - [x] <a id="task-036"></a>**TASK-036** Add owner/reviewer approval and distribution-rights evidence
-- [ ] <a id="task-037"></a>**TASK-037** Preserve committed content and assessment-policy revisions — partial: assessment-policy binding
-- [ ] <a id="task-038"></a>**TASK-038** Show goals, accessible formats and the first learning step — not started
+- [x] <a id="task-037"></a>**TASK-037** Preserve committed content and assessment-policy revisions
+- [ ] <a id="task-038"></a>**TASK-038** Show goals, accessible formats and the first learning step — partial: reviewed learning goals, first available lesson, accessible formats/captions/transcripts and study sequence exist; estimated effort, per-lesson required/optional labels, in-course help link and orientation accessibility E2E remain open
 - [x] <a id="task-039"></a>**TASK-039** Add explicit assessed-pass prerequisites and reliable dates · cond:gated offer
-- [ ] <a id="task-040"></a>**TASK-040** Make draft saving and submission acknowledgments truthful — unverified
-- [ ] <a id="task-041"></a>**TASK-041** Keep immutable submitted attempts while retaining current API projections — unverified
-- [ ] <a id="task-042"></a>**TASK-042** Version grading outcomes and preserve educator judgement — unverified
-- [ ] <a id="task-043"></a>**TASK-043** Implement fair adjustments, misconduct review and appeals — not started
-- [ ] <a id="task-044"></a>**TASK-044** Record assistance and individual evidence explicitly — unverified
+- [ ] <a id="task-040"></a>**TASK-040** Make draft saving and submission acknowledgments truthful — partial: idempotent managed draft/upload/submit, hand-in locking and topic-check IndexedDB drafts exist; draft `expected_version` fencing, retry idempotency-key reuse in UI and persistent local assignment draft recovery remain open
+- [x] <a id="task-041"></a>**TASK-041** Keep immutable submitted attempts while retaining current API projections
+- [x] <a id="task-042"></a>**TASK-042** Version grading outcomes and preserve educator judgement
+- [ ] <a id="task-043"></a>**TASK-043** Implement fair adjustments, misconduct review and appeals — partial: deadline adjustments, retry grants, integrity concern intake/dismissal and independent appeals are implemented; format adjustments, upheld integrity adjudication and outbox notifications remain open
+- [ ] <a id="task-044"></a>**TASK-044** Record assistance and individual evidence explicitly — partial: adaptive independence tracking and assisted-recheck flags are verified; learner typed assistance declarations and group-work contribution attribution remain open
 - [x] <a id="task-045"></a>**TASK-045** Preserve award evidence and private verification
-- [ ] <a id="task-046"></a>**TASK-046** Keep practice, scenarios and boards separate from grading · cond:interactive offer — not started
+- [ ] <a id="task-046"></a>**TASK-046** Keep practice, scenarios and boards separate from grading · cond:interactive offer — partial: Lesson Playground/Study Space, reviewed practice, flashcards, governed playgrounds, Virtual Lab and board socket revocation are verified; shared-board D-11 limits/keyboard equivalent, managed scenario policy and AC-19 regression remain open
 
 ### AI assistance
 
-- [ ] <a id="task-047"></a>**TASK-047** Apply per-learner AI eligibility and assistance policy · cond:AI — partial: supervision, material and limit enforcement
-- [ ] <a id="task-048"></a>**TASK-048** Deliver bounded lesson guidance and an error-review route · cond:AI — not started
-- [ ] <a id="task-049"></a>**TASK-049** Make AI allowance and outage handling explicit · cond:AI — not started
-- [ ] <a id="task-050"></a>**TASK-050** Keep AI-generated teaching content in reviewed drafts · cond:AI authoring — not started
+- [x] <a id="task-047"></a>**TASK-047** Apply per-learner AI eligibility and assistance policy · cond:AI — dependent/supervised mode stays fail-closed pending D-10
+- [ ] <a id="task-048"></a>**TASK-048** Deliver bounded lesson guidance and an error-review route · cond:AI — partial: bounded lesson guidance, injection hardening, quote citations, reviewed fallback and staff feedback review are verified; per-turn provider/model recording and linking feedback/unsafe escalations to content revisions or safeguarding cases remain open
+- [ ] <a id="task-049"></a>**TASK-049** Make AI allowance and outage handling explicit · cond:AI — partial: daily turn limits, learner-plan credits, atomic stream refunds and `reconciliation_required` states are verified; failed/uncertain turns still count against daily allowance, no tutor-turn reconciliation worker, and UI lacks an outage support link
+- [ ] <a id="task-050"></a>**TASK-050** Keep AI-generated teaching content in reviewed drafts · cond:AI authoring — partial: grounded lesson/quiz drafts, draft-only AI authoring and independent playground review are verified; factual-error withdrawal/replacement impact workflow and AI provenance metadata for image/audio/scenario generators remain open
 
 ### Reporting, communication and community
 
@@ -128,26 +128,26 @@ Approval record per decision: scope, selected policy, rationale, effective date,
 
 ### Cases, safeguarding, privacy and operations
 
-- [ ] <a id="task-056"></a>**TASK-056** Create purpose-scoped service cases and confidential ACLs — not started
-- [ ] <a id="task-057"></a>**TASK-057** Provide a safe reporting route even when learning is restricted · cond:child participation — not started
+- [x] <a id="task-056"></a>**TASK-056** Create purpose-scoped service cases and confidential ACLs — covers support and safeguarding categories; authority disputes and record requests use their dedicated workflows
+- [x] <a id="task-057"></a>**TASK-057** Provide a safe reporting route even when learning is restricted · cond:child participation — browser E2E for `/help/report` remains open
 - [ ] <a id="task-058"></a>**TASK-058** Review restrictions, appeals and safe re-entry · cond:community — not started
-- [ ] <a id="task-059"></a>**TASK-059** Offer support independently of learning access — not started
+- [x] <a id="task-059"></a>**TASK-059** Offer support independently of learning access
 - [ ] <a id="task-060"></a>**TASK-060** Review essential access and assessment adjustments before sale — not started
-- [ ] <a id="task-061"></a>**TASK-061** Separate necessary terms and optional purposes — partial: guardian consent, downstream purpose enforcement
+- [ ] <a id="task-061"></a>**TASK-061** Separate necessary terms and optional purposes — partial: independent and guardian consent are verified for `learning_terms` and `ai_assistance`; downstream enforcement for optional purposes (community, marketing, publicity, sharing) and publicity controls remain open
 - [ ] <a id="task-062"></a>**TASK-062** Implement authority-checked record access and correction — partial: dependent/commercial cases, reviewed correction
 - [ ] <a id="task-063"></a>**TASK-063** Apply purpose-specific retention and reviewed holds — partial: other record classes, versioned object storage
 - [ ] <a id="task-064"></a>**TASK-064** Link quality, privacy and outage incidents to remediation — not started
 - [x] <a id="task-065"></a>**TASK-065** Define source-faithful pilot and operating measures
 - [ ] <a id="task-066"></a>**TASK-066** Verify real PostgreSQL constraints and transaction races — partial: races await dependent workflows; the retention checks now assert that course deletion reports `MANAGED_ASSESSMENT_SOURCE_RETAINED` first and account deletion reports `ADAPTIVE_RETENTION_REVIEW_REQUIRED`, and they pass (23 Dec); no named approval of that precedence was found
-- [ ] <a id="task-067"></a>**TASK-067** Exercise family, educator and commerce journeys end to end — not started
+- [ ] <a id="task-067"></a>**TASK-067** Exercise family, educator and commerce journeys end to end — partial: 29 Playwright specs and several live synthetic learner/educator/guardian journeys exist; live commerce/safeguarding/privacy E2E, full accessibility pass and AC-01..AC-34 reconciliation remain open
 - [ ] <a id="task-068"></a>**TASK-068** Rehearse additive migration and non-destructive backfill — partial: deployed restore, backfill
-- [ ] <a id="task-069"></a>**TASK-069** Demonstrate delivery recovery and service operating targets — blocked: no approved availability/response targets
+- [ ] <a id="task-069"></a>**TASK-069** Demonstrate delivery recovery and service operating targets — partial: local outbox/lease recovery, reconciliation endpoints, CLI and `OPERATIONS.md` are verified; `INCIDENT-RUNBOOK.md`, live outage/object-store recovery and approved D-04/D-15 operating targets remain open
 - [ ] <a id="task-070"></a>**TASK-070** Approve a bounded pilot with reconciled evidence — blocked: pilot acceptance open
 
 ### Later — not launch scope
 
 - [ ] <a id="task-071"></a>**TASK-071** Expand lesson help to approved course-wide tutoring · Later
-- [ ] <a id="task-072"></a>**TASK-072** Add dedicated parent self-service and automatic updates · Later
+- [ ] <a id="task-072"></a>**TASK-072** Add dedicated parent self-service and automatic updates · Later — partial: guardian study-path view and consent panel exist locally; automatic scheduled updates and full parent dashboard remain Later
 - [ ] <a id="task-073"></a>**TASK-073** Offer evidence-based personalised reminders · Later
 
 Syllabus-aligned exam generation, advanced rubric-based marking, AI marketing and
