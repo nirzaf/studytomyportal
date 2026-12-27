@@ -110,21 +110,24 @@ export function AnglesExplorer({ mode }: ExplorerProps) {
   )
 }
 
-function trianglePoints(a: number, b: number) {
-  // Base AB along the bottom; C found from the two base angles.
+export function trianglePoints(a: number, b: number, exterior = false) {
+  // Base AB of length 1 in unit coordinates, C found from the two base angles
+  // (law of sines), then the whole triangle is scaled and centred to fit.
   const ra = (a * Math.PI) / 180
   const rb = (b * Math.PI) / 180
-  const base = 1
-  const cxUnit = (Math.tan(rb) * base) / (Math.tan(ra) + Math.tan(rb))
-  const cyUnit = Number.isFinite(cxUnit) ? cxUnit * Math.tan(ra) : 0
-  const scale = Math.min(200, 150 / Math.max(cyUnit, 0.0001))
-  const width = base * scale
-  const left = 160 - width / 2 - 30
-  return {
-    A: { x: left, y: 180 },
-    B: { x: left + width, y: 180 },
-    C: { x: left + cxUnit * scale, y: 180 - cyUnit * scale },
-  }
+  const ac = Math.sin(rb) / Math.sin(ra + rb)
+  const unit = { A: [0, 0], B: [1, 0], C: [ac * Math.cos(ra), ac * Math.sin(ra)] }
+  // Leave room on the right for the extended side in the exterior-angle view.
+  const xs = [0, exterior ? 1.35 : 1, unit.C[0]]
+  const ys = [0, unit.C[1]]
+  const minX = Math.min(...xs)
+  const width = Math.max(...xs) - minX
+  const height = Math.max(...ys)
+  const scale = Math.min(270 / width, 150 / Math.max(height, 0.0001))
+  const left = 160 - (width * scale) / 2 - minX * scale
+  const bottom = 100 + (height * scale) / 2 + 8
+  const at = ([x, y]: number[]) => ({ x: left + x * scale, y: bottom - y * scale })
+  return { A: at(unit.A), B: at(unit.B), C: at(unit.C), extend: left + (exterior ? 1.35 : 1) * scale }
 }
 
 function classifyTriangle(a: number, b: number, c: number) {
@@ -180,13 +183,13 @@ export function PolygonAnglesExplorer({ mode }: ExplorerProps) {
   const a = angleA
   const b = Math.min(angleB, 170 - a)
   const c = 180 - a - b
-  const { A, B, C } = trianglePoints(a, b)
   const exterior = mode === 'triangle-exterior'
+  const { A, B, C, extend } = trianglePoints(a, b, exterior)
   return (
     <div className="grid gap-4">
       <Figure label={`Triangle with angles ${a}°, ${b}° and ${c}°${exterior ? `; exterior angle at B ${a + c}°` : ''}`} viewBox="0 0 320 200">
         <polygon points={`${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`} className="fill-accent stroke-primary" strokeWidth={3} strokeLinejoin="round" />
-        {exterior && <line x1={B.x} y1={B.y} x2={Math.min(B.x + 80, 315)} y2={B.y} className="stroke-chart-1" strokeWidth={3} strokeDasharray="6 4" />}
+        {exterior && <line x1={B.x} y1={B.y} x2={extend} y2={B.y} className="stroke-chart-1" strokeWidth={3} strokeDasharray="6 4" />}
         <text x={A.x + 18} y={A.y - 8} className="fill-foreground text-[13px] font-semibold">{a}°</text>
         <text x={B.x - 34} y={B.y - 8} className="fill-foreground text-[13px] font-semibold">{b}°</text>
         <text x={C.x - 12} y={C.y + 26} className="fill-foreground text-[13px] font-semibold">{c}°</text>

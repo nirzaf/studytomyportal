@@ -63,3 +63,18 @@ test('a lesson outside Mathematics, or one with no text, still gets practice', (
   expect(page).toContain('Worked examples')
   expect(page).toContain('Key words')
 })
+
+test('triangle drawings stay inside the picture for every allowed pair of angles', async () => {
+  const { trianglePoints } = await import('../components/Playground/Lesson/ShapeExplorers')
+  for (const exterior of [false, true]) {
+    for (let a = 10; a <= 150; a += 5) {
+      for (let b = 10; b <= 170 - a; b += 5) {
+        const { A, B, C, extend } = trianglePoints(a, b, exterior)
+        for (const p of [A, B, C]) {
+          expect(p.x >= 0 && p.x <= 320 && p.y >= 0 && p.y <= 200, `A=${a} B=${b}`).toBe(true)
+        }
+        expect(extend <= 320).toBe(true)
+      }
+    }
+  }
+})
