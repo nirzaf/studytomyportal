@@ -244,3 +244,7 @@ The PostgreSQL selection requested for the benchmark and related retrieval suite
 5. Verified 8-vCPU/32-GiB target hardware and the authenticated learner `sources_only` journey with applicable release and consent. Any later shadow or learner activation still needs separate approval.
 
 Rollback is local and reversible: discard/revert only the benchmark scripts, tests, benchmark-only lock and these documentation updates. No database, production pointer, index, source package, or runtime setting needs restoration. Do not drop any database or delete prior artifacts as part of rollback.
+
+---
+
+[Home](../../README.md) · [Documentation](README.md) · [Project status](12-project-status/README.md)

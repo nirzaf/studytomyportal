@@ -104,3 +104,7 @@ At the recorded checkpoint, the API regression command above passed 494 tests wi
 | Report notifications and retention | Link-only simulated delivery and ordinary deletion guards are verified locally. Approved live notification and retention handling, including holds and dependent-store removal, remain pending. |
 
 Before any real cohort activation, verify named approvals against current recorded policy bodies, curriculum rights, item-family grouping, rubrics, diagnostic caps, mastery/report wording, exact cohort and purpose authority, consent, provider configuration, and approved retention and notification scope. D-01, D-02, D-09, D-10, D-12 and D-13 apply to educational and guided-output acceptance as scoped. Report routes also enforce applicable family, access, commercial and customer-term policies. Record the exact approved versions and acceptance results. Synthetic policy and educator fixtures confer no authority to activate real-user flows.
+
+---
+
+[Home](../../README.md) · [Documentation](README.md) · [Project status](12-project-status/README.md)

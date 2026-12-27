@@ -35,3 +35,7 @@ The paid checkout regression on disposable PostgreSQL covers duplicate requests,
 The learning retention worker runs hourly while the API is running. It clears response text and optional feedback notes from tutor turns that have reached their recorded D-13 deadline. Authorized reads hide expired content immediately, before the next worker pass. Operation receipts retain turn status, and the database retains feedback issue codes.
 
 Each pass handles up to 20 PostgreSQL batches of 500 turns, starting with the earliest deadline and skipping rows locked by concurrent work. The next pass can process skipped or remaining rows. A batch-limit warning indicates possible backlog. A failed-pass warning contains the error class. Migration `b71f09c4e236` builds a partial index using ordinary PostgreSQL index creation, which can block writes while the index builds. Downgrading to `e58c91b74daa` removes the index. Backup expiration follows the separate backup policy.
+
+---
+
+[Home](../../README.md) · [Documentation](README.md) · [Project status](12-project-status/README.md)

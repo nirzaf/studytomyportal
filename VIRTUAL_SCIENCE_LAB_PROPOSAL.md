@@ -203,3 +203,7 @@ Once a validated collection of experiments exists, a dedicated **Virtual Labs** 
 ### Licensing & scope note
 
 Agentuto is MIT-licensed, making commercial integration feasible subject to applicable notices and dependency/asset review. Individual simulations still require scientific and curriculum verification. All proposed changes concern `nirzaf/studytomyportal`; the separate `nirzaf/studytomy-react` public website remains untouched.
+
+---
+
+[Home](README.md) · [Documentation](docs/studytomy/README.md) · [Project status](docs/studytomy/12-project-status/README.md)

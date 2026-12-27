@@ -144,3 +144,7 @@ nor should override.
 - The admin account must be marked email-verified directly in the database;
   SaaS mode requires verification and there is no mail provider configured here:
   `UPDATE "user" SET email_verified = true WHERE email = 'admin@school.dev';`
+
+---
+
+[Home](README.md) · [Documentation](docs/studytomy/README.md) · [Project status](docs/studytomy/12-project-status/README.md)

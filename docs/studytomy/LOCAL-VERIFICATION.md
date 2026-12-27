@@ -1,5 +1,7 @@
 # AUD-18 local verification record
 
+> Historical evidence. See the [implementation dashboard](12-project-status/README.md) for the current review and remaining acceptance checks.
+
 ## Test re-run on PostgreSQL 16 (23 December 2026)
 
 **Source:** `main` at `20e5f2aac63f36fbe38fea1074d04dc945d6e468`, fresh shallow clone, clean tree.
@@ -1298,3 +1300,26 @@ This still does **not** execute the course authoring and course-review decision 
 A fresh task-owned stack was provisioned without Docker or access to other listeners: Redis 8.4.9 was built from the supplied source tarball after verifying SHA-256 `907f2d4f0999a0162639da9eed5bab35df1e331a494ce63f3041cba096970e0b`; it answered `PONG` on a new loopback port. The installed local PostgreSQL binaries started a fresh `PostgreSQL 19.0` cluster and the database reported pgvector `0.8.7`. The supported `cli.py migrate` command created schema head `e91a6f4c2b7d`; `scripts/local_demo_seed.py` created four synthetic native accounts in `studytomy_demo_study13_test`, with credentials in a private owner-only directory. API startup performed its normal built-in global-role reconciliation. No course, policy, PDF, curriculum source, learner consent, vector or release was created. The API `/api/v1/health`, web `/api/health`, and `/login` returned HTTP 200. These health checks do not establish the Playwright build-identity guard or the linked business journey.
 
 The focused Playwright discovery listed **1 test**; the browser test body was **NOT RUN**. The required private fixture is unavailable, and the existing seed/helper does not provision the linked managed-PDF curriculum, distinct tenant identities, learner consent and reviewed D-16 source-right binding. Playwright global setup also requires the source-matched API/web runtime identity to be enabled and the exact test database identity to be supplied before running the spec. Do not substitute the lab fixture or unrelated syllabus-source revoke flow. `bun run typecheck` passed from `apps/e2e`; `git diff --check` passed. Full recovery requires an owner-only fixture from this task-owned database containing the exact course/release/review IDs, current D-16 curriculum source rights, learner profile and accepted consent, plus unrelated same-tenant users and a user belonging only to a second organization. Then set the documented runtime identity and database guards and run the focused Playwright command with `E2E_SKIP_BOOT=1`. Rollback is to stop only this task's Redis/PostgreSQL processes and delete only its task-owned data directory/database, then revert this four-file test/documentation diff; no application migration, dependency, deployment or real-data change occurred.
+
+## Missing checkpoint records
+
+The following December references were cited elsewhere but had no matching section at `d336f3ef0`. Keep these claims unverified unless a dated receipt can be recovered or the journey is repeated.
+
+- canonical syllabus checkpoint reconciliation 6 december 2026
+- close remaining engineering and launch acceptance gaps 6 december 2026
+- completion in the managed lesson list 3 december 2026
+- curriculum coverage acceptance 2 december 2026
+- curriculum effective date acceptance 2 december 2026
+- educator follow up on reviewed study actions 3 december 2026
+- guided lesson recovery 2 december 2026
+- managed assessment status in my learning 3 december 2026
+- managed completion and certificate acceptance 2 december 2026
+- managed study sequence and reassessment 2 december 2026
+- printable exam paper acceptance 2 december 2026
+- reviewed answer patterns in educator mastery 2 december 2026
+- reviewed exam paper acceptance 2 december 2026
+- reviewed lesson links from progress reports 2 december 2026
+- reviewed lesson topic depth 2 december 2026
+- reviewed visual practice acceptance 2 december 2026
+- rubric grading and appeal acceptance 2 december 2026
+- standalone managed assessment acceptance 2 december 2026

@@ -17,7 +17,14 @@
     "dev:website": "bun run --cwd apps/website dev --port 3002",
     "build:website": "bun run --cwd apps/website build",
     "check:shared": "bun scripts/check-shared.mjs",
-    "test:website": "bun run --cwd apps/website test"
+    "test:website": "bun run --cwd apps/website test",
+    "docs:check": "python3 scripts/docs.py check",
+    "docs:links": "python3 scripts/docs.py links",
+    "docs:status": "python3 scripts/docs.py status",
+    "docs:inventory": "python3 scripts/docs.py inventory",
+    "docs:verify": "python3 scripts/docs.py verify && python3 scripts/test_docs.py",
+    "docs:generate": "python3 scripts/docs.py check --write",
+    "repo:hygiene": "python3 scripts/docs.py hygiene"
   },
   "packageManager": "bun@1.5.0",
   "workspaces": [

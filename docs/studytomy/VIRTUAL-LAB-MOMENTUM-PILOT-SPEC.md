@@ -111,3 +111,7 @@ from their learning account, where the sandbox allows fullscreen and downloads.
 - [ ] Independent `content_release_review` reviewer verified worked examples, parameter bounds, and manual rubric.
 - [ ] Safeguarding / privacy owner verified zero browser AI calls, temporary-only notebook state, and approved framing headers.
 - [ ] Real-stack staging verification (PostgreSQL + browser learner→lab→assignment→feedback journey) completed and archived.
+
+---
+
+[Home](../../README.md) · [Documentation](README.md) · [Project status](12-project-status/README.md)

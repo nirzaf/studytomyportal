@@ -23,3 +23,7 @@ A disposable loopback-only PostgreSQL 16 database with pgvector reached revision
 The focused API suite passed 42 tests, including the real PostgreSQL claim race and the reviewer exclusion and approval-expiry checks. Chromium smoke testing used a synthetic API for report submission, status lookup, and triage. These browser results cover the UI and request shape.
 
 A privacy reviewer needs an exact case grant for the safeguarding retention inventory. To place or release a hold, the current D-13 retention area must specify `safeguarding_evidence_holds` with approved placement and release reason codes and a review window. The D-18 selected-market decision must explicitly enable the corresponding action. A review date does not release a hold automatically.
+
+---
+
+[Home](../../README.md) · [Documentation](README.md) · [Project status](12-project-status/README.md)

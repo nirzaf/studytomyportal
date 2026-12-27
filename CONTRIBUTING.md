@@ -18,6 +18,8 @@ This starts the local development services using this checkout. The published `n
 
 ## Dependencies and lockfiles
 
+Use the [workspace instructions](docs/studytomy/DEVELOPER-WORKFLOW.md) for the two Next.js apps. Run `bun run docs:verify` before submitting documentation or changing tracked outputs.
+
 Local and Docker image installs use frozen lockfiles, so a manifest change
 that skips the lockfile fails with `lockfile had changes, but lockfile is
 frozen`. The repository security workflow does not replace application test/build verification. After touching a

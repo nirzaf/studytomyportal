@@ -21,3 +21,7 @@ Local implementation against Studytomy commit `4162edf8d`, with LearnHouse basel
 - The policy restricts private published courses. Public courses stay public. It never publishes drafts, grants access to out-of-scope courses or unlocks unpublished PDFs. Managed releases, lab approvals, AI safeguards, permissions and organization limits still apply.
 - AI usage follows each operation’s existing credit cost. Usage is shared across plan changes in the same month. The calendar month starts at midnight in Sri Lanka. Unused credits do not roll over. An unavailable credit store blocks new learner AI reservations. Redis persistence matters because loss of the monthly key resets usage.
 - To roll back, switch off the policy and save. That restores the prior organization access rules without deleting user groups, progress or usage. Verify private-course visibility and access before rolling back the application.
+
+---
+
+[Home](../../README.md) · [Documentation](README.md) · [Project status](12-project-status/README.md)

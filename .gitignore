@@ -1,21 +1,76 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
+# JavaScript dependencies, bundlers and local builds
 node_modules
 .pnp
 .pnp.js
-
-# testing
-coverage
-
-# next.js
 .next*/
+.turbo
+.cache/
+.parcel-cache/
+.vite/
+.nx/
+.vercel
+*.tsbuildinfo
 out/
 build
-*.tsbuildinfo
+# Distribution bundles for the versioned Momentum pilot stay tracked.
+/apps/collab/dist/
 
-# misc
+# Python environments, caches and coverage
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyright/
+.venv/
+venv/
+.tox/
+*.egg-info/
+.coverage
+.coverage.*
+htmlcov/
+
+# Test results and browser sessions
+coverage
+playwright-report/
+test-results/
+blob-report/
+.playwright-mcp/
+.playwright-cli/
+.auth/
+
+# Workstation and editor state
 .DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*.iml
+.idea/
+.vscode/
+.claude/
+.worktrees/
+
+# Temporary files and logs
+*.tmp
+*.temp
+*.bak
+*.old
+*.orig
+*.rej
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Private configuration, signing material and local databases
+.env
+.env.*
+!.env.example
+!.env.*.example
+.demo-secrets
 *.pem
 *.key
 *.p12
@@ -23,64 +78,21 @@ build
 *.crt
 *.cer
 *.der
-*.log
 *.dump
 *.sqlite
 *.sqlite3
 *.db
 *.sql.gz
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# local env files
-.env
-.env.*
-!.env.example
-!.env.*.example
-
-# turbo
-.turbo
-
-# vercel
-.vercel
-
-# Byte-compiled / optimized / DLL files
-__pycache__/
-*.py[cod]
-*$py.class
-
-# vscode
-.vscode/
-
-# Flyio
 .flyio/
 fly.toml
-
-# Generated runtime config
-apps/web/public/runtime-config.js
-apps/web/runtime-config.json
-
-# Tinybird CLI local state (contains tokens)
 .tinyb
 
-# LearnHouse CLI generated files
+# Generated runtime and CLI state
+apps/web/public/runtime-config.js
+apps/web/runtime-config.json
 .learnhouse/
 .ee-disabled
 
-# Enterprise Edition (private repo, overlaid at SaaS build time, symlinked locally)
-# No trailing slash: it must also match a bare symlink (apps/<app>/ee), not just a directory.
+# Private Enterprise overlays can also be bare symlinks.
 apps/api/ee
 apps/web/ee
-
-# Claude Code
-.claude/
-
-# Git worktrees
-.worktrees/
-
-# Playwright MCP session artifacts
-.playwright-mcp/
-.demo-secrets

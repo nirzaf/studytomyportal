@@ -1,5 +1,7 @@
 # Studytomy Portal — Implementation Baseline (`TASK-001`)
 
+> Historical evidence. See the [implementation dashboard](12-project-status/README.md) for the current review and remaining acceptance checks.
+
 **Status:** Baseline frozen for Wave A (`TASK-001`). Business decisions `D-01`–`D-20` and production launch/deployment approvals remain **UNAPPROVED** (`APPROVAL PENDING`).
 
 ---

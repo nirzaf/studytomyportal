@@ -27,3 +27,7 @@
 2. **Child, guardian, and privacy policy (`D-01`, `D-03`, `D-12`, `D-13`):** Approve legal capacity rules, guardian identity/evidence verification standards, consent notice texts, data retention categories, and AI provider transfer rules.
 3. **Content rights and review (`D-16`):** Record verified publisher/NIE rights references and educator sign-off for each bounded PDF source extract (retaining the 4 MiB / 200-page / 100,000-character intake bounds).
 4. **Commercial activation (`D-05`, `D-17`):** Approve pricing currency (`LKR` or selected currency), refund terms, and manual collection procedures before enabling offers.
+
+---
+
+[Home](../../README.md) · [Documentation](README.md) · [Project status](12-project-status/README.md)

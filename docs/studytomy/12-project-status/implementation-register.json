@@ -1,0 +1,1330 @@
+[
+  {
+    "id": "OBJ-01",
+    "title": "Platform foundation and architecture",
+    "status": "Implemented",
+    "priority": "P1",
+    "description": "Two apps resolve shared packages",
+    "remainingWork": "Validate standalone images against workspace versions",
+    "acceptanceCriteria": "Compare resolved dependencies and container startup",
+    "specificationIds": [
+      "TASK-001"
+    ],
+    "scenarios": [
+      "AC-32"
+    ],
+    "decisions": [],
+    "guide": "docs/studytomy/ARCHITECTURE.md",
+    "sources": [
+      "package.json"
+    ],
+    "tests": [
+      "scripts/check-shared.mjs"
+    ],
+    "verification": "Focused checks passed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": []
+  },
+  {
+    "id": "OBJ-02",
+    "title": "Public marketing website",
+    "status": "Implemented",
+    "priority": "P2",
+    "description": "Static export and fixed Portal links",
+    "remainingWork": "Confirm external forms and consent settings",
+    "acceptanceCriteria": "Exercise permitted submissions and no-service fallback",
+    "specificationIds": [
+      "TASK-018"
+    ],
+    "scenarios": [
+      "AC-07"
+    ],
+    "decisions": [
+      "D-18"
+    ],
+    "guide": "docs/studytomy/ARCHITECTURE.md",
+    "sources": [
+      "apps/website/src/config/portal.ts"
+    ],
+    "tests": [
+      "apps/website/tests/boundaries.test.ts"
+    ],
+    "verification": "Focused checks passed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": []
+  },
+  {
+    "id": "OBJ-03",
+    "title": "Authentication and account management",
+    "status": "Partial",
+    "priority": "P1",
+    "description": "Native sign-in and session routes",
+    "remainingWork": "Agree child recovery policy",
+    "acceptanceCriteria": "Recover access without crossing learner identities",
+    "specificationIds": [
+      "TASK-010",
+      "TASK-015"
+    ],
+    "scenarios": [
+      "AC-33"
+    ],
+    "decisions": [
+      "D-01",
+      "D-03",
+      "D-12"
+    ],
+    "guide": "docs/studytomy/ADR-LEARNER-CREDENTIALS.md",
+    "sources": [
+      "apps/api/src/routers/auth.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/routers/test_auth_router.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-01"
+    ]
+  },
+  {
+    "id": "OBJ-04",
+    "title": "Roles, permissions and tenant isolation",
+    "status": "Implemented",
+    "priority": "P0",
+    "description": "Access policy and organization checks",
+    "remainingWork": "Recheck every reader and submission route",
+    "acceptanceCriteria": "Deny unrelated users across two tenants",
+    "specificationIds": [
+      "TASK-003",
+      "TASK-026"
+    ],
+    "scenarios": [
+      "AC-02",
+      "AC-06"
+    ],
+    "decisions": [
+      "D-19"
+    ],
+    "guide": "docs/studytomy/CONTENT-PUBLICATION-PATHS.md",
+    "sources": [
+      "apps/api/src/services/studytomy/access_policy.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/security/test_cross_org_access.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-03"
+    ]
+  },
+  {
+    "id": "OBJ-05",
+    "title": "Student onboarding",
+    "status": "Partial",
+    "priority": "P1",
+    "description": "Learner eligibility profiles",
+    "remainingWork": "Confirm age bands and assisted signup",
+    "acceptanceCriteria": "Exercise eligible and ineligible learner onboarding",
+    "specificationIds": [
+      "TASK-009"
+    ],
+    "scenarios": [
+      "AC-34"
+    ],
+    "decisions": [
+      "D-01"
+    ],
+    "guide": "docs/studytomy/SRI-LANKA-DECISION-BASELINE.md",
+    "sources": [
+      "apps/api/src/services/studytomy/learners.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_family_learning.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-03"
+    ]
+  },
+  {
+    "id": "OBJ-06",
+    "title": "Parent and guardian management",
+    "status": "Partial",
+    "priority": "P0",
+    "description": "Guardian grants and dispute paths",
+    "remainingWork": "Test independence transition and sharing expiry",
+    "acceptanceCriteria": "End guardian access immediately on revocation",
+    "specificationIds": [
+      "TASK-011",
+      "TASK-012",
+      "TASK-013"
+    ],
+    "scenarios": [
+      "AC-03",
+      "AC-04",
+      "AC-05"
+    ],
+    "decisions": [
+      "D-03"
+    ],
+    "guide": "docs/studytomy/ADR-LEARNER-CREDENTIALS.md",
+    "sources": [
+      "apps/api/src/services/studytomy/authority.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_family_authority.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-05"
+    ]
+  },
+  {
+    "id": "OBJ-07",
+    "title": "Teacher and tutor management",
+    "status": "Partial",
+    "priority": "P1",
+    "description": "Scoped staff support records",
+    "remainingWork": "Agree case ownership and family workspace",
+    "acceptanceCriteria": "Route a learner case to eligible staff only",
+    "specificationIds": [
+      "TASK-014"
+    ],
+    "scenarios": [
+      "AC-28"
+    ],
+    "decisions": [
+      "D-04"
+    ],
+    "guide": "docs/studytomy/SUPPORT-CONFIGURATION.md",
+    "sources": [
+      "apps/api/src/services/studytomy/support.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_service_cases_postgres.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-04"
+    ]
+  },
+  {
+    "id": "OBJ-08",
+    "title": "Curriculum and syllabus management",
+    "status": "Partial",
+    "priority": "P1",
+    "description": "Versioned curriculum review",
+    "remainingWork": "Confirm editions and grade mapping",
+    "acceptanceCriteria": "Approve a syllabus change and check effective dates",
+    "specificationIds": [],
+    "scenarios": [
+      "AC-27"
+    ],
+    "decisions": [
+      "D-02"
+    ],
+    "guide": "docs/studytomy/SRI-LANKA-DECISION-BASELINE.md",
+    "sources": [
+      "apps/api/src/services/studytomy/adaptive_curriculum.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_adaptive_curriculum_api.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": []
+  },
+  {
+    "id": "OBJ-09",
+    "title": "Course, chapter and lesson management",
+    "status": "Implemented",
+    "priority": "P1",
+    "description": "Ordered lesson content and paginated catalog",
+    "remainingWork": "Check published order after edits",
+    "acceptanceCriteria": "Verify chapter order and access after reordering",
+    "specificationIds": [
+      "TASK-038"
+    ],
+    "scenarios": [
+      "AC-14"
+    ],
+    "decisions": [
+      "D-09"
+    ],
+    "guide": "docs/studytomy/TOPIC-LEARNING-LOOP.md",
+    "sources": [
+      "apps/api/src/services/courses/chapters.py"
+    ],
+    "tests": [
+      "apps/web/tests/catalog-pagination.test.mjs"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Catalog pagination only at d336f3ef0",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-04"
+    ]
+  },
+  {
+    "id": "OBJ-10",
+    "title": "Content creation, review and publication",
+    "status": "Partial",
+    "priority": "P0",
+    "description": "Review and version records",
+    "remainingWork": "Audit all publication entry points",
+    "acceptanceCriteria": "Reject unreviewed material and preserve prior attempts",
+    "specificationIds": [
+      "TASK-036",
+      "TASK-037"
+    ],
+    "scenarios": [
+      "AC-27"
+    ],
+    "decisions": [
+      "D-16"
+    ],
+    "guide": "docs/studytomy/CONTENT-PUBLICATION-PATHS.md",
+    "sources": [
+      "apps/api/src/services/studytomy/publication.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_content_evidence.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-09",
+      "OBJ-11"
+    ]
+  },
+  {
+    "id": "OBJ-11",
+    "title": "Educational content licensing and rights",
+    "status": "Decision Required",
+    "priority": "P0",
+    "description": "Evidence records for material review",
+    "remainingWork": "Obtain source-specific distribution rights",
+    "acceptanceCriteria": "Record owner and usage scope before release",
+    "specificationIds": [],
+    "scenarios": [
+      "AC-27"
+    ],
+    "decisions": [
+      "D-16"
+    ],
+    "guide": "docs/studytomy/SYLLABUS-KNOWLEDGE-LIBRARY.md",
+    "sources": [
+      "apps/api/src/services/studytomy/content_evidence.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_content_evidence.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": []
+  },
+  {
+    "id": "OBJ-12",
+    "title": "PDF ingestion and knowledge management",
+    "status": "Partial",
+    "priority": "P1",
+    "description": "Private syllabus package import",
+    "remainingWork": "Check OCR accuracy and withdrawal",
+    "acceptanceCriteria": "Reject unauthorized files and revoke removed sources",
+    "specificationIds": [],
+    "scenarios": [
+      "AC-17"
+    ],
+    "decisions": [
+      "D-16"
+    ],
+    "guide": "docs/studytomy/SYLLABUS-KNOWLEDGE-LIBRARY.md",
+    "sources": [
+      "apps/api/src/services/studytomy/syllabus_package_import.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_syllabus_packages.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-11"
+    ]
+  },
+  {
+    "id": "OBJ-13",
+    "title": "RAG and grounded AI responses",
+    "status": "Partial",
+    "priority": "P0",
+    "description": "Scoped retrieval and citations",
+    "remainingWork": "Repeat negative retrieval cases on approved corpus",
+    "acceptanceCriteria": "Exclude evidence outside the permitted lesson version",
+    "specificationIds": [],
+    "scenarios": [
+      "AC-17"
+    ],
+    "decisions": [
+      "D-10",
+      "D-16"
+    ],
+    "guide": "docs/studytomy/GROUNDED-RETRIEVAL-EVALUATION.md",
+    "sources": [
+      "apps/api/src/services/studytomy/grounding.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/security/test_rag_access_scope.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-12"
+    ]
+  },
+  {
+    "id": "OBJ-14",
+    "title": "AI Study Assistant",
+    "status": "Partial",
+    "priority": "P1",
+    "description": "Reviewed topic retry and fallback paths",
+    "remainingWork": "Verify complete same-version journey across roles",
+    "acceptanceCriteria": "Require different retry and scoped history after a wrong answer",
+    "specificationIds": [
+      "TASK-047",
+      "TASK-048",
+      "TASK-049",
+      "TASK-071"
+    ],
+    "scenarios": [
+      "AC-17",
+      "AC-18"
+    ],
+    "decisions": [
+      "D-10"
+    ],
+    "guide": "docs/studytomy/TOPIC-LEARNING-LOOP.md",
+    "sources": [
+      "apps/api/src/services/studytomy/topic_check.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_topic_check.py",
+      "apps/e2e/features/studytomy/tests/21-managed-pdf-topic-check-live.spec.ts"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-13"
+    ]
+  },
+  {
+    "id": "OBJ-15",
+    "title": "AI-assisted lesson generation",
+    "status": "Partial",
+    "priority": "P1",
+    "description": "Draft authoring services",
+    "remainingWork": "Validate provenance and review gates",
+    "acceptanceCriteria": "Block publication of unreviewed generated lessons",
+    "specificationIds": [
+      "TASK-050"
+    ],
+    "scenarios": [
+      "AC-27"
+    ],
+    "decisions": [
+      "D-10",
+      "D-16"
+    ],
+    "guide": "docs/studytomy/MCP-DRAFT-AUTHORING.md",
+    "sources": [
+      "apps/api/src/services/ai/courseplanning.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_mcp_draft_postgres.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-10",
+      "OBJ-13"
+    ]
+  },
+  {
+    "id": "OBJ-16",
+    "title": "Interactive Playground",
+    "status": "Partial",
+    "priority": "P2",
+    "description": "Playground generation and storage",
+    "remainingWork": "Test grade isolation for shared practice",
+    "acceptanceCriteria": "Ensure practice never silently becomes a grade",
+    "specificationIds": [
+      "TASK-046"
+    ],
+    "scenarios": [
+      "AC-19"
+    ],
+    "decisions": [
+      "D-10"
+    ],
+    "guide": "docs/studytomy/GENUI-IMPLEMENTATION.md",
+    "sources": [
+      "apps/api/src/services/playgrounds/playgrounds.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/services/test_playgrounds_service.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-04"
+    ]
+  },
+  {
+    "id": "OBJ-17",
+    "title": "Virtual Science Laboratories",
+    "status": "Partial",
+    "priority": "P2",
+    "description": "Versioned Momentum pilot",
+    "remainingWork": "Request scientific and educator review",
+    "acceptanceCriteria": "Validate conservation and independent learner evidence",
+    "specificationIds": [],
+    "scenarios": [
+      "AC-19"
+    ],
+    "decisions": [
+      "D-16"
+    ],
+    "guide": "docs/studytomy/VIRTUAL-LAB-MOMENTUM-PILOT-SPEC.md",
+    "sources": [
+      "apps/api/src/services/studytomy/virtual_labs.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_managed_virtual_lab_submission_and_consistency.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-16"
+    ]
+  },
+  {
+    "id": "OBJ-18",
+    "title": "Diagnostic assessments",
+    "status": "Partial",
+    "priority": "P1",
+    "description": "Diagnostic selection",
+    "remainingWork": "Review item validity with educators",
+    "acceptanceCriteria": "Reproduce selections with approved items",
+    "specificationIds": [],
+    "scenarios": [
+      "AC-15"
+    ],
+    "decisions": [
+      "D-08"
+    ],
+    "guide": "docs/studytomy/ALE-IMPLEMENTATION.md",
+    "sources": [
+      "apps/api/src/services/studytomy/adaptive_diagnostics.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_adaptive_diagnostic_selection.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-08"
+    ]
+  },
+  {
+    "id": "OBJ-19",
+    "title": "Adaptive learning",
+    "status": "Partial",
+    "priority": "P1",
+    "description": "Study sequence and access decisions",
+    "remainingWork": "Check progression under revoked access",
+    "acceptanceCriteria": "Exclude inaccessible lessons from recommendations",
+    "specificationIds": [],
+    "scenarios": [
+      "AC-15"
+    ],
+    "decisions": [
+      "D-09"
+    ],
+    "guide": "docs/studytomy/ALE-IMPLEMENTATION.md",
+    "sources": [
+      "apps/api/src/services/studytomy/adaptive_study_sequence.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_adaptive_access.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-18"
+    ]
+  },
+  {
+    "id": "OBJ-20",
+    "title": "Mastery tracking and spaced revision",
+    "status": "Partial",
+    "priority": "P1",
+    "description": "Mastery evidence and progression",
+    "remainingWork": "Validate revision timing against reviewed thresholds",
+    "acceptanceCriteria": "Keep completion and demonstrated mastery distinct",
+    "specificationIds": [
+      "TASK-039"
+    ],
+    "scenarios": [
+      "AC-15"
+    ],
+    "decisions": [
+      "D-09"
+    ],
+    "guide": "docs/studytomy/ALE-IMPLEMENTATION.md",
+    "sources": [
+      "apps/api/src/services/studytomy/adaptive_mastery.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_adaptive_mastery.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-19"
+    ]
+  },
+  {
+    "id": "OBJ-21",
+    "title": "Quizzes, assignments and examinations",
+    "status": "Partial",
+    "priority": "P1",
+    "description": "Attempt snapshots and paper contracts",
+    "remainingWork": "Rehearse interrupted submissions",
+    "acceptanceCriteria": "Recover drafts and preserve committed attempt versions",
+    "specificationIds": [
+      "TASK-040",
+      "TASK-041",
+      "TASK-044"
+    ],
+    "scenarios": [
+      "AC-16",
+      "AC-19",
+      "AC-20"
+    ],
+    "decisions": [
+      "D-08"
+    ],
+    "guide": "docs/studytomy/TOPIC-LEARNING-LOOP.md",
+    "sources": [
+      "apps/api/src/services/studytomy/exam_papers.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_exam_papers.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-09"
+    ]
+  },
+  {
+    "id": "OBJ-22",
+    "title": "Automated and manual marking",
+    "status": "Partial",
+    "priority": "P0",
+    "description": "Grading and correction records",
+    "remainingWork": "Complete adjustment and appeal checks",
+    "acceptanceCriteria": "Retain original outcome and educator correction",
+    "specificationIds": [
+      "TASK-042",
+      "TASK-043",
+      "TASK-045"
+    ],
+    "scenarios": [
+      "AC-20",
+      "AC-21"
+    ],
+    "decisions": [
+      "D-08"
+    ],
+    "guide": "docs/studytomy/ALE-IMPLEMENTATION.md",
+    "sources": [
+      "apps/api/src/services/studytomy/grading.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_grading_postgres.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-21"
+    ]
+  },
+  {
+    "id": "OBJ-23",
+    "title": "Learning progress and recommendations",
+    "status": "Partial",
+    "priority": "P1",
+    "description": "Progress projections from learning evidence",
+    "remainingWork": "Review personalized reminder scope",
+    "acceptanceCriteria": "Base guidance on current authorized evidence",
+    "specificationIds": [
+      "TASK-073"
+    ],
+    "scenarios": [
+      "AC-15",
+      "AC-24"
+    ],
+    "decisions": [
+      "D-09",
+      "D-14"
+    ],
+    "guide": "docs/studytomy/ALE-IMPLEMENTATION.md",
+    "sources": [
+      "apps/api/src/services/studytomy/adaptive_progress.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_adaptive_evidence_transactions.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-20"
+    ]
+  },
+  {
+    "id": "OBJ-24",
+    "title": "Parent and teacher reporting",
+    "status": "Partial",
+    "priority": "P0",
+    "description": "Reviewed reports and delivery checks",
+    "remainingWork": "Verify corrections after authority changes",
+    "acceptanceCriteria": "Block disclosure to a former guardian",
+    "specificationIds": [
+      "TASK-051",
+      "TASK-052",
+      "TASK-072"
+    ],
+    "scenarios": [
+      "AC-22",
+      "AC-23"
+    ],
+    "decisions": [
+      "D-12"
+    ],
+    "guide": "docs/studytomy/ALE-IMPLEMENTATION.md",
+    "sources": [
+      "apps/api/src/services/studytomy/adaptive_reports.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_report_delivery_scheduler.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-06",
+      "OBJ-23"
+    ]
+  },
+  {
+    "id": "OBJ-25",
+    "title": "Tutoring and trial-session workflows",
+    "status": "Unverified",
+    "priority": "P2",
+    "description": "Trial enquiry client only",
+    "remainingWork": "Confirm external handoff and tutor workflow",
+    "acceptanceCriteria": "Trace an enquiry through to an authorized session",
+    "specificationIds": [],
+    "scenarios": [
+      "AC-34"
+    ],
+    "decisions": [
+      "D-04",
+      "D-20"
+    ],
+    "guide": "docs/studytomy/SUPPORT-CONFIGURATION.md",
+    "sources": [
+      "apps/website/src/lib/api.ts"
+    ],
+    "tests": [
+      "apps/website/tests/marketing.test.ts"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-02"
+    ]
+  },
+  {
+    "id": "OBJ-26",
+    "title": "Scheduling and attendance",
+    "status": "Unverified",
+    "priority": "P2",
+    "description": "Calendar sources only",
+    "remainingWork": "Establish attendance and session requirements",
+    "acceptanceCriteria": "Reschedule and reconcile attendance with staff",
+    "specificationIds": [
+      "TASK-053"
+    ],
+    "scenarios": [
+      "AC-24"
+    ],
+    "decisions": [
+      "D-04"
+    ],
+    "guide": "docs/studytomy/OPERATIONS.md",
+    "sources": [
+      "apps/api/src/services/calendar/calendar.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/services/test_calendar.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-25"
+    ]
+  },
+  {
+    "id": "OBJ-27",
+    "title": "Pricing, subscriptions and entitlements",
+    "status": "Partial",
+    "priority": "P1",
+    "description": "Plan groups and server access checks",
+    "remainingWork": "Decide renewal and failed collection behavior",
+    "acceptanceCriteria": "Verify plan limits and independent overlapping grants",
+    "specificationIds": [
+      "TASK-008",
+      "TASK-017",
+      "TASK-019",
+      "TASK-024",
+      "TASK-025",
+      "TASK-028",
+      "TASK-031",
+      "TASK-032",
+      "TASK-033",
+      "TASK-034",
+      "TASK-035"
+    ],
+    "scenarios": [
+      "AC-07",
+      "AC-10",
+      "AC-11",
+      "AC-13"
+    ],
+    "decisions": [
+      "D-05",
+      "D-06",
+      "D-20"
+    ],
+    "guide": "docs/studytomy/LEARNER-PLANS.md",
+    "sources": [
+      "apps/api/src/services/orgs/course_access.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/security/test_learner_plans.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-04"
+    ]
+  },
+  {
+    "id": "OBJ-28",
+    "title": "Payments, invoicing and financial workflows",
+    "status": "Partial",
+    "priority": "P0",
+    "description": "Orders and collection reconciliation",
+    "remainingWork": "Review provider approval and refund settlement",
+    "acceptanceCriteria": "Reconcile duplicate events and partial returns once",
+    "specificationIds": [
+      "TASK-020",
+      "TASK-021",
+      "TASK-022",
+      "TASK-023",
+      "TASK-027",
+      "TASK-029",
+      "TASK-030"
+    ],
+    "scenarios": [
+      "AC-01",
+      "AC-08",
+      "AC-09",
+      "AC-12"
+    ],
+    "decisions": [
+      "D-05",
+      "D-07",
+      "D-18",
+      "D-19"
+    ],
+    "guide": "docs/studytomy/LEARNER-PLANS.md",
+    "sources": [
+      "apps/api/src/services/studytomy/collections.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_orders_postgres.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-27"
+    ]
+  },
+  {
+    "id": "OBJ-29",
+    "title": "Notifications and communications",
+    "status": "Partial",
+    "priority": "P1",
+    "description": "Durable notification outbox",
+    "remainingWork": "Distinguish optional messages and consent",
+    "acceptanceCriteria": "Suppress stale recipients on retry",
+    "specificationIds": [
+      "TASK-006",
+      "TASK-054"
+    ],
+    "scenarios": [
+      "AC-24"
+    ],
+    "decisions": [
+      "D-14"
+    ],
+    "guide": "docs/studytomy/OPERATIONS.md",
+    "sources": [
+      "apps/api/src/services/studytomy/outbox.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_report_delivery_scheduler.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-04"
+    ]
+  },
+  {
+    "id": "OBJ-30",
+    "title": "Administration and operational management",
+    "status": "Partial",
+    "priority": "P1",
+    "description": "Staff decisions and support tools",
+    "remainingWork": "Reconcile accountable staff authority",
+    "acceptanceCriteria": "Require scoped permission and record each decision",
+    "specificationIds": [
+      "TASK-002",
+      "TASK-004",
+      "TASK-005",
+      "TASK-059"
+    ],
+    "scenarios": [
+      "AC-28"
+    ],
+    "decisions": [
+      "D-04",
+      "D-19"
+    ],
+    "guide": "docs/studytomy/SUPPORT-CONFIGURATION.md",
+    "sources": [
+      "apps/api/src/services/studytomy/policies.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_governance_queries.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-04"
+    ]
+  },
+  {
+    "id": "OBJ-31",
+    "title": "Student privacy and safeguarding",
+    "status": "Partial",
+    "priority": "P0",
+    "description": "Consent and case access projections",
+    "remainingWork": "Resolve retention and child-safe projections",
+    "acceptanceCriteria": "Exclude reported adults from case disclosure",
+    "specificationIds": [
+      "TASK-016",
+      "TASK-055",
+      "TASK-056",
+      "TASK-057",
+      "TASK-058",
+      "TASK-060",
+      "TASK-061",
+      "TASK-062",
+      "TASK-063"
+    ],
+    "scenarios": [
+      "AC-25",
+      "AC-26",
+      "AC-29",
+      "AC-30",
+      "AC-31"
+    ],
+    "decisions": [
+      "D-11",
+      "D-12",
+      "D-13",
+      "D-15"
+    ],
+    "guide": "docs/studytomy/SAFEGUARDING-CONFIGURATION.md",
+    "sources": [
+      "apps/api/src/services/studytomy/privacy.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_privacy_projections.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-04"
+    ]
+  },
+  {
+    "id": "OBJ-32",
+    "title": "Security and auditability",
+    "status": "Partial",
+    "priority": "P0",
+    "description": "Business evidence and scoped files",
+    "remainingWork": "Review file recovery and disclosure audit",
+    "acceptanceCriteria": "Verify access logs and denied private downloads",
+    "specificationIds": [
+      "TASK-007"
+    ],
+    "scenarios": [
+      "AC-31"
+    ],
+    "decisions": [
+      "D-13",
+      "D-19"
+    ],
+    "guide": "docs/studytomy/CONTENT-PUBLICATION-PATHS.md",
+    "sources": [
+      "apps/api/src/services/studytomy/business_events.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_existing_contracts.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-04"
+    ]
+  },
+  {
+    "id": "OBJ-33",
+    "title": "Performance and scalability",
+    "status": "Unverified",
+    "priority": "P1",
+    "description": "Concurrency checks and benchmark harness",
+    "remainingWork": "Approve load envelope and operating targets",
+    "acceptanceCriteria": "Meet agreed latency under concurrent isolated demand",
+    "specificationIds": [
+      "TASK-066"
+    ],
+    "scenarios": [
+      "AC-32"
+    ],
+    "decisions": [
+      "D-17"
+    ],
+    "guide": "docs/studytomy/OPERATIONS.md",
+    "sources": [
+      "apps/api/src/services/studytomy/concurrency.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_concurrency_postgres.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-35"
+    ]
+  },
+  {
+    "id": "OBJ-34",
+    "title": "UI/UX and accessibility",
+    "status": "Partial",
+    "priority": "P1",
+    "description": "Accessible catalog navigation controls",
+    "remainingWork": "Check assistive technologies across learning journeys",
+    "acceptanceCriteria": "Complete keyboard and mobile learning journeys",
+    "specificationIds": [],
+    "scenarios": [
+      "AC-29"
+    ],
+    "decisions": [
+      "D-15"
+    ],
+    "guide": "docs/studytomy/UI-UX-IMPLEMENTATION.md",
+    "sources": [
+      "apps/web/components/Objects/Catalog/CatalogPagination.tsx"
+    ],
+    "tests": [
+      "apps/web/tests/course-catalog-accessibility.test.mjs"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-01"
+    ]
+  },
+  {
+    "id": "OBJ-35",
+    "title": "Automated testing and quality assurance",
+    "status": "Implemented",
+    "priority": "P1",
+    "description": "CI and local test selection",
+    "remainingWork": "Run outstanding family scenarios",
+    "acceptanceCriteria": "Verify selected tests and their failure handling",
+    "specificationIds": [
+      "TASK-067"
+    ],
+    "scenarios": [
+      "AC-32"
+    ],
+    "decisions": [],
+    "guide": "docs/studytomy/DEVELOPER-WORKFLOW.md",
+    "sources": [
+      "scripts/developer.mjs"
+    ],
+    "tests": [
+      "scripts/developer.test.mjs"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-01"
+    ]
+  },
+  {
+    "id": "OBJ-36",
+    "title": "Monitoring and observability",
+    "status": "Implemented",
+    "priority": "P1",
+    "description": "Instrumented runtime with privacy filtering",
+    "remainingWork": "Verify alert delivery and incident response",
+    "acceptanceCriteria": "Correlate a trace and sanitized error with a response",
+    "specificationIds": [
+      "TASK-064",
+      "TASK-065"
+    ],
+    "scenarios": [
+      "AC-32"
+    ],
+    "decisions": [
+      "D-13"
+    ],
+    "guide": "docs/studytomy/TELEMETRY.md",
+    "sources": [
+      "apps/api/src/core/telemetry.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/core/test_telemetry.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-01"
+    ]
+  },
+  {
+    "id": "OBJ-37",
+    "title": "Deployment and infrastructure",
+    "status": "Partial",
+    "priority": "P1",
+    "description": "Combined Portal image and health checks",
+    "remainingWork": "Verify each proposed release and rollback",
+    "acceptanceCriteria": "Match running build ID to approved revision",
+    "specificationIds": [],
+    "scenarios": [
+      "AC-32"
+    ],
+    "decisions": [],
+    "guide": "docs/studytomy/OPERATIONS.md",
+    "sources": [
+      "Dockerfile"
+    ],
+    "tests": [
+      "apps/api/src/tests/routers/test_health_router.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-35"
+    ]
+  },
+  {
+    "id": "OBJ-38",
+    "title": "Backup and disaster recovery",
+    "status": "Partial",
+    "priority": "P0",
+    "description": "Schema history and recovery procedures",
+    "remainingWork": "Rehearse fresh restore with media and worker recovery",
+    "acceptanceCriteria": "Meet recovery targets and reconcile data after restore",
+    "specificationIds": [
+      "TASK-068",
+      "TASK-069"
+    ],
+    "scenarios": [
+      "AC-32"
+    ],
+    "decisions": [
+      "D-13"
+    ],
+    "guide": "docs/studytomy/MIGRATION-AND-ROLLBACK.md",
+    "sources": [
+      "apps/api/migrations/versions/e91a6f4c2b7d_allow_guardian_welcome_email.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_wave1_operations.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-37"
+    ]
+  },
+  {
+    "id": "OBJ-39",
+    "title": "Production readiness",
+    "status": "Blocked",
+    "priority": "P0",
+    "description": "Readiness gates and policy checks",
+    "remainingWork": "Obtain pilot approvals and complete applicable scenarios",
+    "acceptanceCriteria": "Document owner signoff and rollback evidence for pilot",
+    "specificationIds": [
+      "TASK-070"
+    ],
+    "scenarios": [
+      "AC-32"
+    ],
+    "decisions": [
+      "D-17",
+      "D-18"
+    ],
+    "guide": "docs/studytomy/SRI-LANKA-DECISION-BASELINE.md",
+    "sources": [
+      "apps/api/src/services/studytomy/readiness.py"
+    ],
+    "tests": [
+      "apps/api/src/tests/studytomy/test_offer_readiness.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-31",
+      "OBJ-32",
+      "OBJ-33",
+      "OBJ-35",
+      "OBJ-38"
+    ]
+  },
+  {
+    "id": "OBJ-40",
+    "title": "Documentation and maintainability",
+    "status": "Implemented",
+    "priority": "P1",
+    "description": "Generated inventory and register validation",
+    "remainingWork": "Repeat after evidence changes",
+    "acceptanceCriteria": "Reject stale totals and broken evidence links",
+    "specificationIds": [],
+    "scenarios": [],
+    "decisions": [],
+    "guide": "docs/studytomy/MAINTENANCE.md",
+    "sources": [
+      "scripts/docs.py"
+    ],
+    "tests": [
+      "scripts/test_docs.py"
+    ],
+    "verification": "Source reviewed",
+    "deployment": "Unverified",
+    "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
+    "lastVerifiedDate": "2026-12-27",
+    "dependencies": [
+      "OBJ-01"
+    ]
+  }
+]

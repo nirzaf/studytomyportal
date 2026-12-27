@@ -1,6 +1,8 @@
 # Studytomy Portal — Family Learning Service — Implementation Checklist
 
-**Status: in progress. 29/73 tasks have verified implementation, 0 are accepted for launch, 20/20 business decisions are unapproved, 0/34 acceptance scenarios have been executed end to end.**
+See the [implementation dashboard](docs/studytomy/12-project-status/README.md) for the current register and evidence boundaries.
+
+**Checklist checkpoint (2026-12-27): in progress. 29/73 tasks have verified implementation, 0 are accepted for launch, 20/20 business decisions are unapproved, 0/34 acceptance scenarios have been executed end to end.**
 
 Test results re-run 2026-12-23 at `20e5f2aac` on a fresh local PostgreSQL 16.16 database (pgvector 0.6.0, single Alembic head `e91a6f4c2b7d`): the focused Studytomy suite passes 683 of 709 and the rest of the API suite 10,478 of 10,527. Every failure traced to that check environment (blocked tokenizer download, pgvector older than the pinned 0.8.7, an unset benchmark variable) or to a role ID sequence bug with a separate fix, except one slow-index timing test; the three focused failures recorded on 20 November now pass. Task checkboxes and status notes were re-audited 2026-12-27 at `dad797bd5` against current source, tests, and local verification records. The [verification log](docs/studytomy/LOCAL-VERIFICATION.md#test-re-run-on-postgresql-16-23-december-2026) has the details; the 20 November sweep stays as recorded there. `[x]` below means implementation plus focused evidence — never acceptance — and where a focused check now fails, the task says so.
 
@@ -14,7 +16,7 @@ Source: business requirements draft D2 (`BR-*`, `AC-*`, `D-*` identifiers preser
 ## 1. Boundaries still in force
 
 - No new framework, backend, database, broker or microservice; no TanStack Start, Workers/D1, Supabase or ORM/identity-provider replacement. Reuse the existing Next.js/React and FastAPI/PostgreSQL stack, Studytomy Portal auth and storage.
-- `studytomy-react` (`studytomy.com`) stays separate: no shared session, database, API coupling, credential migration or Supabase dependency.
+- The public site in `apps/website` shares build packages only. The legacy backend stays separate from the LMS with no shared session, database, API coupling, credential migration or Supabase dependency.
 - No automatic Enterprise enablement: no licensing-safeguard changes, no private code, no treating public stubs as features.
 - Payment never creates guardianship; a staff profile draft is not an active learner account; eligibility for learning, participation and purchasing are separate decisions.
 - Expired, refunded or disputed money does not delete learning evidence or invalidate a valid award; revoking one grant never revokes unrelated grants or siblings.

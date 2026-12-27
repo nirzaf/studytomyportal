@@ -223,7 +223,7 @@ The current `client.generate` sets `openai_reasoning_effort=none` only for struc
 
 ## 8. Guardian/report limits and cleanup
 
-The [live dependent guardian case](../apps/e2e/features/studytomy/tests/23-dependent-guardian-report-live.spec.ts) exercises the current reviewed private release, guardian consent, diagnostic, study sequence, reassessment, report publication and Family study-step disclosure on a disposable loopback stack, then checks access removal after relationship revocation. The [local verification record](studytomy/LOCAL-VERIFICATION.md#managed-study-sequence-and-reassessment-2-december-2026) records the earlier journey only; rerun this case with a fresh fixture before counting the added Family-page assertions as executed.
+The [live dependent guardian case](../apps/e2e/features/studytomy/tests/23-dependent-guardian-report-live.spec.ts) exercises the current reviewed private release, guardian consent, diagnostic, study sequence, reassessment, report publication and Family study-step disclosure on a disposable loopback stack, then checks access removal after relationship revocation. The [local verification record](studytomy/LOCAL-VERIFICATION.md#missing-checkpoint-records) records the earlier journey only; rerun this case with a fresh fixture before counting the added Family-page assertions as executed.
 
 Prepare a fresh test organisation with six distinct synthetic accounts. Use the normal course, diagnostic, authority and approval operations to set up the following state.
 
@@ -298,7 +298,7 @@ For a managed assignment with manual grading, approve D-08 `marking_method.rubri
 
 After a synthetic learner submits, open the assignment's Submissions tab as the teacher. Enter the criterion scores and feedback, select **Record rubric mark**, and select **Set final grade**. Reopen My learning as the learner and verify the grade, scores and feedback. A revised criterion mark becomes visible after the teacher finalizes the updated grade.
 
-With current D-04, D-08 and D-15 decisions, request review from the learner assignment. If a policy blocks a new request, verify that the learner sees the support message and can refresh review status. If the grade changes before the learner submits a review request, verify that **Load updated grade** replaces the request action until the latest result is displayed. If loading the grade fails temporarily, verify that the learner sees the error and can retry without re-enabling the appeal for the previous result. Sign in as a separate moderator with native course staff access plus course and learner assessment moderation scopes. Load review evidence and record a decision for the appealed result. Verify the learner can read the corrected grade and that the original teacher cannot moderate the same attempt. [Verified journey](studytomy/LOCAL-VERIFICATION.md#rubric-grading-and-appeal-acceptance-2-december-2026)
+With current D-04, D-08 and D-15 decisions, request review from the learner assignment. If a policy blocks a new request, verify that the learner sees the support message and can refresh review status. If the grade changes before the learner submits a review request, verify that **Load updated grade** replaces the request action until the latest result is displayed. If loading the grade fails temporarily, verify that the learner sees the error and can retry without re-enabling the appeal for the previous result. Sign in as a separate moderator with native course staff access plus course and learner assessment moderation scopes. Load review evidence and record a decision for the appealed result. Verify the learner can read the corrected grade and that the original teacher cannot moderate the same attempt. [Verified journey](studytomy/LOCAL-VERIFICATION.md#missing-checkpoint-records)
 
 ### Reviewed exam papers
 
@@ -309,7 +309,7 @@ Use a private managed course, one published curriculum revision owned by that co
 3. Preview and save the paper from the teacher's Exam papers panel. Include the assembled assignment and its activity in the course candidate, and add the activity to the D-09 `release_schedule.ungated_assignment_activities` list. The containing managed course stays private.
 4. Sign in as a separate authorized reviewer. Inspect the paper and marking scheme in Content review. Record the evidence, approval and release. Then sign in as an authorized learner and open the paper from My learning. Verify that the learner receives the questions and grade with the approved marks and reveal behavior.
 
-If a source question changes, obtain a new exact approval and assemble a replacement in a new empty draft. Remove the stale draft from the candidate before reviewing the replacement and update its schedule through governance. Existing attempts continue to reference their retained release. For an overview of the synthetic test, see [exam paper acceptance](studytomy/LOCAL-VERIFICATION.md#reviewed-exam-paper-acceptance-2-december-2026).
+If a source question changes, obtain a new exact approval and assemble a replacement in a new empty draft. Remove the stale draft from the candidate before reviewing the replacement and update its schedule through governance. Existing attempts continue to reference their retained release. For an overview of the synthetic test, see [exam paper acceptance](studytomy/LOCAL-VERIFICATION.md#missing-checkpoint-records).
 
 For a timed paper, include an approved `duration_minutes` from 1 to 480 in the D-08 blueprint. Opening the paper shows the instructions. **Start timed exam** reveals the questions and starts one server-recorded window for that attempt. Reloading preserves its expiry. The earlier of the course deadline and attempt expiry closes submissions. Expired attempts retain saved answers for review. A moderator scoped to the course and learner can use the existing **Extend attempt deadline** action for an approved adjustment. The learner uses **Refresh deadline** to reopen the same attempt and its draft. If the approved blueprint permits a retry, configure `retention.managed_assessment_archive_days` in D-13 so the previous responses can be retained. Starting that new attempt creates its own window.
 
@@ -771,3 +771,7 @@ selections and confirmations. The reviewer uploaded two fresh synthetic
 evidence files in the browser, confirmed their findings, approved the new
 revision, and recorded its release. The learner and staff case then passed
 again with one pass and zero skips.
+
+---
+
+[Home](../README.md) · [Documentation](studytomy/README.md) · [Project status](studytomy/12-project-status/README.md)

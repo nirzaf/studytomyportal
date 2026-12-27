@@ -18,11 +18,13 @@
 
 For the maintained Studytomy Portal rather than the documentation app itself, see the [Studytomy documentation index](studytomy/README.md) and [release notes](studytomy/RELEASE-NOTES.md).
 
+[Workspace architecture](studytomy/ARCHITECTURE.md) · [Implementation dashboard](studytomy/12-project-status/README.md) · [Documentation inventory](studytomy/INVENTORY.md)
+
 ## Local Development
 
 This site lives under `docs/` in the Studytomy monorepo. Run commands from that directory. For the LMS runtime rather than this documentation site, follow the [root README](../README.md) and [local-only guidance](../LOCAL-ONLY.md).
 
-**Prerequisites:** [Bun](https://bun.sh) installed.
+**Prerequisites:** [Bun](https://bun.sh) 1.5.0 and Node 26.13.0 for CI parity.
 
 ```bash
 # Clone the monorepo and move into the docs app

@@ -1,5 +1,7 @@
 # Studytomy Portal release notes
 
+> Historical evidence. See the [implementation dashboard](12-project-status/README.md) for the current review and remaining acceptance checks.
+
 ## 27 December 2026 — A new Maths question on the home page
 
 - The sample Maths lesson now asks how many blocks are in a staircase, such as 1 + 2 + 3 + 4 + 5 + 6. It replaces the question about making 2/3 another way.

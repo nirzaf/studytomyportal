@@ -1,5 +1,7 @@
 # Studytomy Portal API migration
 
+> Historical evidence. See the [implementation dashboard](12-project-status/README.md) for the current review and remaining acceptance checks.
+
 ## Recovery point and scope
 
 The 24 December 2026 review starts at `29bc930d29a98b5c7551b1683b8919fa8ac63cd0` on main, fetched from origin. Local checkpoint `checkpoint/pre-portal-sdk-29bc930d` and feature branch `feature/portal-generated-sdk` point back to this commit. The adopted LearnHouse baseline remains `144c843b4a7910a3340b73e17f0f576afec4cb87`. See [selective changes](LEARNHOUSE-2.0.1-SELECTIVE.md). There is no database migration or runtime platform change in this plan.

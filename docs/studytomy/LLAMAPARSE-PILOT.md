@@ -47,3 +47,7 @@ Do not re-parse the already structured Chemistry v3 pack. Keep its intended
 structured import separate, and continue to keep educator marking materials and
 unseen assessments out of learner search. This pilot does not grant publication or
 alter any staff/learner permissions.
+
+---
+
+[Home](../../README.md) · [Documentation](README.md) · [Project status](12-project-status/README.md)

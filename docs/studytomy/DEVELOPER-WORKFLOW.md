@@ -1,13 +1,14 @@
 # Studytomy Portal developer workflow
 
-Use the repository root for the commands below. The root manifest only dispatches scripts. The six Bun installs keep their original lockfiles and the Python environment stays in `apps/api`. Use the Bun version in [`.bun-version`](../../.bun-version), Node 24.13.0 or the CI version 26.13.0, uv 0.12.13 and Python 3.14.7.
+Use the repository root for the commands below. The root install covers apps/web and apps/website. The Portal image retains its standalone lock. Five other Bun installs have independent locks and the Python environment stays in `apps/api`. Use the Bun version in [`.bun-version`](../../.bun-version), Node 24.13.0 or the CI version 26.13.0, uv 0.12.13 and Python 3.14.7.
 
 ## Prepare a checkout
 
 Run each install from the repository root on Windows, macOS or Linux.
 
 ```sh
-bun install --cwd apps/web --frozen-lockfile
+bun install --frozen-lockfile
+bun run check:shared
 bun install --cwd apps/collab --frozen-lockfile
 bun install --cwd apps/cli --frozen-lockfile
 bun install --cwd apps/e2e --frozen-lockfile
@@ -23,6 +24,8 @@ The last command installs the Chromium revision required by the browser guard te
 
 | Command | What runs |
 | --- | --- |
+| `bun run dev:website` | Preview the static website on port 3002. See the [website guide](../../apps/website/README.md). |
+| `bun run docs:verify` | Check navigation, register, inventory and repository hygiene. See the [maintenance guide](MAINTENANCE.md). |
 | `bun run dev` | Start the SDK watcher and Next.js on `127.0.0.1`. Stop both with Ctrl+C. |
 | `bun run sdk:generate` | Export Community Edition OpenAPI offline and update the portal package and web bindings. |
 | `bun run sdk:watch` | Regenerate on contract changes without starting a web server. |
@@ -58,3 +61,7 @@ Require **Full regression** and both [repository security checks](../../.github/
 For comparison, the [main build on 23 December 2026](https://github.com/nirzaf/studytomyportal/actions/runs/51332620266) at `29bc930d29a98b5c7551b1683b8919fa8ac63cd0` completed 16 jobs in 328 seconds including queue time. API tests took 212 seconds, web tests 110 seconds, web build 91 seconds and browser acceptance 219 seconds from job start to completion. Compare the same event type, cache state and runner class. These timings do not establish a speedup.
 
 To roll back orchestration, revert the developer command and CI changes together and use the component scripts from the [root README](../../README.md). Keep the SDK drift and compatibility checks in place while web consumers still import generated bindings. The orchestration change requires no database rollback.
+
+---
+
+[Home](../../README.md) · [Documentation](README.md) · [Project status](12-project-status/README.md)

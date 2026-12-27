@@ -23,3 +23,7 @@ Migration `4e7bca98d201` lets an assigned support case represent a verified gues
 If the acknowledgement response is lost after the case is saved, the form can retry with the same request ID while it remains open. The retry returns the original receipt, including when staffing changes prevent new submissions. Checking the case reference returns the current status. Automated response deadlines and reminders still require approved operating targets.
 
 The synthetic mobile Chromium test at `apps/e2e/features/studytomy/tests/11-support-case.spec.ts` starts in My Learning, receives a simulated denial, and follows **Contact support** to the actual help page. It checks request ID reuse after a dropped response, receipt display, and the next step when staff need more information. The browser run uses fixture guidance and mocked lesson and case responses. The PostgreSQL API tests separately verify ownership, persisted receipts, and replay. The checkout regression proves that the same purchaser can open and read an assigned support case after lesson access expires, while the lesson still returns 404. Verified guest intake remains open.
+
+---
+
+[Home](../../README.md) · [Documentation](README.md) · [Project status](12-project-status/README.md)

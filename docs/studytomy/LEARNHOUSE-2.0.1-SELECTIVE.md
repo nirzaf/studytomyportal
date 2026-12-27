@@ -1,5 +1,7 @@
 # LearnHouse 2.0.1: selective Studytomy integration
 
+> Historical evidence. See the [implementation dashboard](12-project-status/README.md) for the current review and remaining acceptance checks.
+
 Review started 22 December 2026. This is a local integration candidate, not a version upgrade, merge, deployment, or rollout.
 
 | Source | Verified revision |

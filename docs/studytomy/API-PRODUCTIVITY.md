@@ -66,3 +66,7 @@ The import wall-time means were 32.31 s and 33.27 s. The process loaded fewer mo
 During selective upstream adoption, reconcile the CLI import in `autoinstall.py` and session annotation in `database.py` with the candidate's lifespan and session API. Verify the four tenant lookups still share identical behavior before retaining that helper. Repeat the query, access, type and SDK checks against the named candidate. The isolated parser lock has a separate [benchmark procedure](RAG-BENCHMARK.md).
 
 This API change needs no database migration or backfill. To roll it back, revert the backend change together with any automation depending on its scripts and rerun `uv sync --frozen`, affected tests and SDK drift checks.
+
+---
+
+[Home](../../README.md) · [Documentation](README.md) · [Project status](12-project-status/README.md)

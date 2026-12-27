@@ -1742,3 +1742,7 @@ debit changed only the review flag. The flag remains set after staff
 acknowledgement. All 25 focused tests passed with zero failures or
 skips. Scoped Ruff passed and the disposable PostgreSQL container was
 removed.
+
+---
+
+[Home](../../README.md) · [Documentation](README.md) · [Project status](12-project-status/README.md)

@@ -65,6 +65,9 @@ jobs:
         working-directory: packages
         run: bun install --frozen-lockfile
 
+      - name: Verify documentation and tracked files
+        run: bun run docs:verify
+
       - name: Test developer command selection
         run: bun test scripts/developer.test.mjs
 

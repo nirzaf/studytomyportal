@@ -1,5 +1,7 @@
 # Documentation review: 17 November 2026
 
+> Historical evidence. See the [implementation dashboard](12-project-status/README.md) for the current review and remaining acceptance checks.
+
 ## Scope and provenance
 
 This is a bounded independent documentation reconciliation, not a full application audit or release certification.

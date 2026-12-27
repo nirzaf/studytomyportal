@@ -34,3 +34,7 @@ bun test --isolate ./tests/studytomy-sdk-adapters.test.mjs ./tests/studytomy-acc
 ```
 
 The adapter tests exercise real request construction against controlled responses, including parallel session isolation, self-scoped consent, evidence transfers, idempotency, HTTP failures, cancellation signals and adaptive release scope. Live identity, storage and payment integration require separate environment checks. For selective LearnHouse updates, compare the incoming service signatures and repeat these checks. Roll back the adapter and view changes together before removing the generated dependency. This frontend change requires no database migration.
+
+---
+
+[Home](../../README.md) · [Documentation](README.md) · [Project status](12-project-status/README.md)

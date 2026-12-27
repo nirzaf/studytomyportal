@@ -70,3 +70,7 @@ If a request times out after submission, the server may already have committed i
 ## Compatibility
 
 The Studytomy addition is a local stdio adapter over the REST transfer contract in [courses.py](../../apps/api/src/routers/courses/courses.py) and [import_service.py](../../apps/api/src/services/courses/transfer/import_service.py). The inspected Studytomy revision was `fe8d0735cb048f80228d68d2b20bf6ac7d16e8cd`. The recorded LearnHouse baseline was `144c843b4a7910a3340b73e17f0f576afec4cb87`. The [focused tests](../../apps/api/src/tests/studytomy/test_course_import_cli.py) cover package boundaries, token handling, pagination, the stdio protocol, import settings, duplicate prevention and uncertain results.
+
+---
+
+[Home](../../README.md) · [Documentation](README.md) · [Project status](12-project-status/README.md)

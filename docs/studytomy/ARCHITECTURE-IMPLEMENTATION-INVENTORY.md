@@ -1,5 +1,7 @@
 # Architecture improvement implementation inventory
 
+> Historical evidence. See the [implementation dashboard](12-project-status/README.md) for the current review and remaining acceptance checks.
+
 ## Re-verification on 2026-11-20
 
 Re-inspected primary `main` at `ef6b730d` (ten in-flight files untouched: nine under `apps/cli/`, plus `POSTGRESQL-19-UPGRADE.md`). Nothing in this sweep changed a TASK-01…TASK-11 classification below, but three reading notes apply:

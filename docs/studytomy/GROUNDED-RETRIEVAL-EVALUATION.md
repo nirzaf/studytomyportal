@@ -131,3 +131,7 @@ component passed focused ESLint and the web TypeScript check. Browser acceptance
 real-provider factual support, OCR, representative approved curriculum
 judgments and learner/pilot approval remain unverified. No hybrid runtime
 search, vector-model change or real-user flow was enabled.
+
+---
+
+[Home](../../README.md) · [Documentation](README.md) · [Project status](12-project-status/README.md)

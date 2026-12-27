@@ -6,7 +6,7 @@ For generated visuals during a topic recheck, follow the [topic learning loop](T
 
 The current service resolves reviewed examples and approved modes from server-side records. Recovery and actions recheck the saved mode. Scored visuals follow the server-issued item, and exploration stays interactive. Learning surface records remain separate from grades and mastery. See the [current implementation summary](IMPLEMENTATION-STATUS.md) for approval and verification gates.
 
-On 2 December 2026, signed Chromium used reviewed visual practice from the native lesson with the real FastAPI and PostgreSQL services. The run covered keyboard exploration, answer replay after a lost response, a distinct recheck, provider failure and consent withdrawal. It used synthetic approvals and a loopback provider stub. [Current practice acceptance](LOCAL-VERIFICATION.md#reviewed-visual-practice-acceptance-2-december-2026)
+On 2 December 2026, signed Chromium used reviewed visual practice from the native lesson with the real FastAPI and PostgreSQL services. The run covered keyboard exploration, answer replay after a lost response, a distinct recheck, provider failure and consent withdrawal. It used synthetic approvals and a loopback provider stub. [Current practice acceptance](LOCAL-VERIFICATION.md#missing-checkpoint-records)
 
 `deepen_topic` is available through durable lesson guidance when the current D-10 `materials.adaptive_guidance` decision specifies both `scope: release_bound` and `allow_topic_depth: true`, the approved provider is available, and the learner has applicable consent and access to the reviewed lesson. The tutor displays a quotation verified against the retained lesson excerpt. It reuses the existing turn allowance, retry and consent checks. The other named tutor actions `ask_question`, `explain_visual` and `evaluate_answer` remain schema vocabulary.
 
@@ -122,3 +122,7 @@ The signed Chromium lesson test now simulates a saved answer whose response is l
 The lesson practice panel now clears the visible surface and aborts its pending request on page exit. A browser history restoration performs a fresh authorization read before rendering saved practice. The signed Chromium test dispatched synthetic page transition events and verified that a policy denial kept the saved practice hidden after restoration, while text help remained available on reload. One Chromium test, seven focused web tests, zero-warning panel ESLint, E2E TypeScript and Git whitespace checks passed. The browser used intercepted practice responses. Disposable PostgreSQL and Redis were removed.
 
 The panel also clears the displayed practice when its tab is hidden and revalidates authorization on return. It retains unresolved operation keys in memory across visibility changes so an interrupted action can reuse its key. The extended signed lesson test dispatched a visibility event and verified a new availability read and denial before the panel drew saved practice again. One Chromium test, seven focused web tests, panel ESLint and E2E TypeScript passed. The local portal used disposable loopback PostgreSQL 16 and Redis with synthetic practice responses. The servers and containers were removed.
+
+---
+
+[Home](../../README.md) · [Documentation](README.md) · [Project status](12-project-status/README.md)

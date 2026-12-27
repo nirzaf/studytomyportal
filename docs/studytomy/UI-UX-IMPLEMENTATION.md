@@ -1,5 +1,7 @@
 # Studytomy Portal UI/UX implementation log
 
+> Historical evidence. See the [implementation dashboard](12-project-status/README.md) for the current review and remaining acceptance checks.
+
 **Status:** Active, incremental work. Organization entry, mobile organization navigation, learner trail states, course catalogue recovery, and course outline completion have completed their implementation slices; portal-wide UI/UX work remains in progress.
 
 ## Baseline
@@ -99,4 +101,4 @@ A source-matched browser audit reproduced two login issues: the email identifier
 
 The new `26-login-form-accessibility.spec.ts` checks the login identifier and calculates the divider contrast in the browser against the WCAG AA 4.5:1 normal-text threshold. The source-matched six-spec Chromium selection passed. A fresh Lighthouse snapshot of the login page scored accessibility 100 with 34 audits passed and zero failures. The web suite passed 919 tests; lint had zero errors and 976 existing warnings; the production build and existing JavaScript route budgets passed. These results do not establish site-wide responsive acceptance or a performance improvement.
 
-The six existing recovery slices remain intact. The broader ST-16 acceptance is still partial: keyboard navigation, overflow and contrast at 320, 390, 768, 1024 and 1440 CSS pixels, and the remaining learner assessment/tutor, teacher review/marking and guardian journeys still need their route-specific acceptance runs. See [Local Verification](LOCAL-VERIFICATION.md#close-remaining-engineering-and-launch-acceptance-gaps-6-december-2026).
+The six existing recovery slices remain intact. The broader ST-16 acceptance is still partial: keyboard navigation, overflow and contrast at 320, 390, 768, 1024 and 1440 CSS pixels, and the remaining learner assessment/tutor, teacher review/marking and guardian journeys still need their route-specific acceptance runs. See [Local Verification](LOCAL-VERIFICATION.md#missing-checkpoint-records).

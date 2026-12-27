@@ -1,5 +1,9 @@
 # Studytomy architecture and agent navigation guide
 
+> Historical evidence. See the [implementation dashboard](12-project-status/README.md) for the current review and remaining acceptance checks.
+
+For current application ownership and build outputs, use the [workspace architecture](ARCHITECTURE.md). The diagrams below document the earlier Portal design.
+
 Evidence snapshot: 2026-11-17. Inspected local `main` at `4f3346af99b516bab2d422217905d078096d55ac` and its dirty worktree. Remote `main` was `a11289a01e83c1fcdcbbfc418f7340ffee697e59`; its one additional commit updates only the access inventory. Local adaptive, family and commerce source can differ from published main. Reinspect source and current approvals before relying on this map.
 
 > [!NOTE]

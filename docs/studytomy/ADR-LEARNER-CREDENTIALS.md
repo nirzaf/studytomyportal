@@ -81,3 +81,7 @@ or payer knowledge does not establish learner account authority.
 | Information use and privacy policy (D-12) | Unapproved |
 | Named approver and evidence | Pending |
 | Effective and review dates | Pending |
+
+---
+
+[Home](../../README.md) · [Documentation](README.md) · [Project status](12-project-status/README.md)

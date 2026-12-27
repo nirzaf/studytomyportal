@@ -181,3 +181,7 @@ The restored PG19 database then ran the full managed Virtual Lab acceptance test
 The PG19 API ran with an isolated configuration, a loopback-only OS network sandbox and a local discard-only SMTP sink; its log contained no external/provider endpoint references and no SMTP errors. No AI provider call completed. During earlier source-fixture experiments, the sandbox blocked DNS/network attempts for the tokenizer asset and a Resend notification before any connection was made. Next.js also attempted to resolve Google Fonts during local compilation; the sandbox denied that request and Next used fallback fonts. Chromium's request guard recorded zero non-loopback HTTP or WebSocket violations. No external service connection succeeded.
 
 All API, web, lab and SMTP processes and only the uniquely named disposable containers from this rehearsal were stopped after readback. The four test database volumes remain intact outside the repository; the owner-only archive, credentials, scenario and browser artifacts remain under `/private/tmp/studytomy-pg19-carry.qoTddu`. This improves the local pilot-shaped migration evidence but does not cover guardian-consent relationships, settled financial transactions, populated outbox history, a representative population, external storage, interruption recovery, production cutover or a real PG19-to-PG16 service rollback. Educator, safeguarding, content-rights and curriculum approval also remain pending.
+
+---
+
+[Home](../../README.md) · [Documentation](README.md) · [Project status](12-project-status/README.md)

@@ -107,3 +107,7 @@ uses a separate reviewed, pinned build and release workflow.
 | **Assessments** *(via Dashboard)* | A baseline test and topic checkpoints |
 
 **Recommended starting step**: Create **one course**, **one assessment**, and **one interactive playground** first to demonstrate how Studytomy supports teaching, learning, AI-assisted explanation, practice, and progress tracking before expanding to the broader National School Syllabus and specialized AI features.
+
+---
+
+[Home](README.md) · [Documentation](docs/studytomy/README.md) · [Project status](docs/studytomy/12-project-status/README.md)

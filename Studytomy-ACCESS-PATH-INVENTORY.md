@@ -66,3 +66,7 @@ Checked at `main` `20e5f2aac`. Each row names the focused tests that exercise th
 Still open for TASK-026: collaborative boards (no managed-course binding was found for board rooms, so whether a board can carry managed content needs a decision before tests can be written), and the live grant-revocation journey against PostgreSQL and a browser.
 
 This is a static inventory, not a complete access review or runtime acceptance result. Unreviewed surfaces above remain open work.
+
+---
+
+[Home](README.md) · [Documentation](docs/studytomy/README.md) · [Project status](docs/studytomy/12-project-status/README.md)

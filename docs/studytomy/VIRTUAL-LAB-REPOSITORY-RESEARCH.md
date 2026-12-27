@@ -94,3 +94,7 @@ Use the existing Agentuto-derived momentum pilot as the physics implementation b
 ## Research limits
 
 This is a reference inventory, not a legal opinion, security review, curriculum mapping, educator approval, or evidence that the listed repositories were built or scientifically validated in Studytomy. The external projects were not integrated or executed as part of this documentation change. The original recommendation table is retained as a lead list; candidate ranking and license claims must be rechecked at the immutable revision selected for any future work.
+
+---
+
+[Home](../../README.md) · [Documentation](README.md) · [Project status](12-project-status/README.md)

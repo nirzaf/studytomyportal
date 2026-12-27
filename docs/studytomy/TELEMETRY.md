@@ -47,3 +47,7 @@ keep severity and trace context with generic messages. Raw log text, URLs,
 SQL, Redis arguments, request bodies, exception messages and stacks are
 excluded to protect learner data. A hard process exit can interrupt batched
 exports. Treat missing events as inconclusive when investigating a crash.
+
+---
+
+[Home](../../README.md) · [Documentation](README.md) · [Project status](12-project-status/README.md)

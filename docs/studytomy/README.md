@@ -1,4 +1,25 @@
-# Studytomy documentation: start here
+[Home](../../README.md) › [Documentation site](../README.md) › Engineering
+
+# Studytomy documentation
+
+Start with the [implementation dashboard](12-project-status/README.md), [workspace architecture](ARCHITECTURE.md) or [complete inventory](INVENTORY.md). The [maintenance guide](MAINTENANCE.md) explains how to update these records.
+
+## Choose your starting point
+
+| Role | First steps |
+| --- | --- |
+| New developers | [Setup and tests](DEVELOPER-WORKFLOW.md) and [contributing](../../CONTRIBUTING.md) |
+| Architects | [Application boundaries](ARCHITECTURE.md) and [credential decision](ADR-LEARNER-CREDENTIALS.md) |
+| Frontend engineers | [Design system](../../DESIGN.md), [Portal](../../apps/web/README.md) and [public website](../../apps/website/README.md) |
+| Backend engineers | [API workflow](API-PRODUCTIVITY.md) and [schema changes](MIGRATION-AND-ROLLBACK.md) |
+| AI engineers | [Retrieval evaluation](GROUNDED-RETRIEVAL-EVALUATION.md) and [source permissions](SYLLABUS-KNOWLEDGE-LIBRARY.md) |
+| Curriculum specialists | [Decision baseline](SRI-LANKA-DECISION-BASELINE.md), [lesson checks](TOPIC-LEARNING-LOOP.md) and [Momentum lab](VIRTUAL-LAB-MOMENTUM-PILOT-SPEC.md) |
+| QA engineers | [Browser scenarios](../../apps/e2e/features/studytomy/ACCEPTANCE.md) and [verification log](LOCAL-VERIFICATION.md) |
+| DevOps engineers | [Operations](OPERATIONS.md), [recovery](POSTGRESQL-19-UPGRADE.md) and [security](../../SECURITY.md) |
+| Product owners | [Launch gates](12-project-status/README.md) and [family checklist](../../Studytomy-FAMILY-LEARNING-ATOMIC-IMPLEMENTATION-SPEC.md) |
+| AI coding agents | [Instructions and approval boundaries](../../AGENTS.md) |
+
+## Find a task
 
 Read only the documents needed for the task. Source, mounted routes and tests are authoritative; plans and historical test counts are not current implementation proof.
 
@@ -8,10 +29,10 @@ Read only the documents needed for the task. Source, mounted routes and tests ar
 | Any code change | Root `AGENTS.md` and applicable scoped instructions | Current HEAD, worktree/index, actual callers and tests |
 | Local development and CI | [Developer workflow](DEVELOPER-WORKFLOW.md) | [Python tooling and service boundaries](API-PRODUCTIVITY.md) |
 | API contracts and web services | [Portal SDK guide](../../packages/api-sdk/README.md) | [Migration evidence and rollback](PORTAL-SDK-MIGRATION.md) and [type coverage](SDK-TYPES.md) |
-| Architecture or ownership | [Agent architecture guide](AGENT-ARCHITECTURE-GUIDE.md) | Referenced models, services and contracts |
-| Client or stakeholder walkthrough | [Client process overview](architecture/client-process-overview.html) | [Implementation status](IMPLEMENTATION-STATUS.md) and [Sri Lankan decision baseline](SRI-LANKA-DECISION-BASELINE.md) |
-| Current vs. planned status | [Implementation status](IMPLEMENTATION-STATUS.md) | [Dated documentation review](DOCUMENTATION-REVIEW.md), [architecture inventory](ARCHITECTURE-IMPLEMENTATION-INVENTORY.md), and current source |
-| Task or acceptance-checklist state | [Atomic implementation checklist](../../Studytomy-FAMILY-LEARNING-ATOMIC-IMPLEMENTATION-SPEC.md) | [Implementation status](IMPLEMENTATION-STATUS.md) for per-task evidence; the checklist is not acceptance proof |
+| Architecture or ownership | [Application boundaries](ARCHITECTURE.md) | Referenced models, services and contracts |
+| Client or stakeholder walkthrough | [Client process overview](architecture/client-process-overview.html) | [Dashboard](12-project-status/README.md) and [Sri Lankan decision baseline](SRI-LANKA-DECISION-BASELINE.md) |
+| Current vs. planned status | [Dashboard](12-project-status/README.md) | [Dated documentation review](DOCUMENTATION-REVIEW.md), [architecture inventory](ARCHITECTURE-IMPLEMENTATION-INVENTORY.md), and current source |
+| Task or acceptance-checklist state | [Atomic implementation checklist](../../Studytomy-FAMILY-LEARNING-ATOMIC-IMPLEMENTATION-SPEC.md) | [Dashboard](12-project-status/README.md) for per-task evidence; the checklist is not acceptance proof |
 | Frozen baseline and decision gates | [Baseline record](BASELINE.md) (see its §7 dated addendum) | Current source, migrations and tests |
 | Local setup and verification | [Root README](../../README.md), [local-only policy](../../LOCAL-ONLY.md) | [Local verification log](LOCAL-VERIFICATION.md), [end-to-end testing runbook](../LOCAL_END_TO_END_TESTING.md), component manifests and test scripts |
 | Inspect server requests and errors | [Loglane telemetry](TELEMETRY.md) | OpenTelemetry settings, service names, privacy filters and request verification |

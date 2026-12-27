@@ -72,3 +72,7 @@ The managed PDF topic check temporarily saves fraction-like typed text in the sa
 A new binding or checkpoint, a confirmed submission, loss of access detected by the topic check, sign-out, or a confirmed account switch invalidates the previous draft. Drafts expire 30 minutes after the last edit; expired entries are not restored and are removed when active or on the next topic-check storage use. If browser storage is disabled, closing the tab can still lose unsubmitted text. The feature does not promise recovery from a browser or device crash before storage commits. On a shared device, sign out when finished.
 
 The focused IndexedDB Playwright check uses synthetic checkpoints in a real browser. A separate signed-in Chrome exercise on a disposable, native local API and PostgreSQL stack verified tab close/reopen, offline/reconnect, a real submission advancing to a blank recheck, sign-out clearing a nonempty draft, and isolation from another synthetic account. Storage failure preserves live typing but still makes draft recovery best-effort.
+
+---
+
+[Home](../../README.md) · [Documentation](README.md) · [Project status](12-project-status/README.md)

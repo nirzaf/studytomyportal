@@ -1,5 +1,7 @@
 # Bounded security review: LearnHouse PR #1192
 
+> Historical evidence. See the [implementation dashboard](12-project-status/README.md) for the current review and remaining acceptance checks.
+
 ## Follow-up on 2026-11-20
 
 Re-inspected at `ef6b730d`. Two of the four candidates are now present in this fork's source, so the 18 November table's "current source evidence" column is superseded for those rows; the dated sections below it remain the record of what was reviewed at the time.
