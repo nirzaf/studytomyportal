@@ -7,15 +7,20 @@ import { PortalLink } from './marketing/Links';
 
 const items = [
   [
-    'Platform',
+    'Features',
     [
-      ['Overview', '/#platform'],
-      ['Try a lesson', '/#lesson'],
-      ['Plans', '/#plans'],
+      ['Study assistant', '/#assistant'],
+      ['Playground activities', '/#activities'],
+      ['Virtual labs', '/#labs'],
+      ['Practice questions', '/#practice'],
+      ['Assignments', '/#assignments'],
+      ['Learning paths', '/#paths'],
+      ['Progress', '/#progress'],
     ],
   ],
   ['How it works', '/#how'],
   ['Subjects', '/#subjects'],
+  ['Plans', '/#plans'],
   [
     'Resources',
     [

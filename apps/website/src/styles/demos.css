@@ -79,3 +79,98 @@
 
 /* Moves the dots along the wires by one gap. */
 @keyframes demo-flow { to { stroke-dashoffset: -38; } }
+
+/* ------------------------------- The tour below the preview window ------------------------------- */
+
+/* A marker pen drawn along the words, however many lines they wrap over. */
+.tour-marker {
+  padding: 0.08em 0;
+  background: linear-gradient(#ffc896, #ffc896) no-repeat 0 0 / 0% 100%;
+  transition: background-size 380ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+.tour-marker.is-on { background-size: 100% 100%; }
+.group:hover .tour-marker:not(.is-on) { background-image: linear-gradient(transparent 92%, #f27b1f 92%); background-size: 100% 100%; }
+
+/* The line that ties an answer to the sentence it came from. */
+.tour-thread {
+  fill: none;
+  stroke: var(--color-brand);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: tour-thread 420ms cubic-bezier(0.3, 0, 0.2, 1) 120ms backwards;
+}
+@keyframes tour-thread { from { stroke-dashoffset: 1; } }
+
+/* A sentence with room for a comma after each word. */
+.tour-sentence { font-size: clamp(2.5rem, 5.1vw, 4.5rem); line-height: 1.18; }
+.tour-gap { display: inline-block; width: 0.42em; border-radius: 0.12em; cursor: pointer; transition: background-color 120ms ease; }
+.tour-gap:hover, .tour-gap.is-open { background: rgb(1 48 76 / 0.08); }
+.tour-gap.is-near { background: rgb(242 123 31 / 0.45); }
+.tour-tray { display: inline-block; width: 0.8em; height: 1.16em; border: 2px dashed rgb(1 48 76 / 0.3); border-radius: 0.16em; }
+.tour-comma {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0.8em;
+  height: 1.16em;
+  color: var(--color-signal);
+  text-align: center;
+  cursor: grab;
+  touch-action: none;
+  transition: transform 260ms cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+.tour-comma.is-held { cursor: grabbing; transition: none; z-index: 2; }
+
+/* People and things that change places when the meaning changes. */
+.tour-move { transition: transform 460ms cubic-bezier(0.45, 0, 0.4, 1); }
+.tour-fade { transition: opacity 180ms ease; }
+/* Falls faster and faster, like anything that is dropped. */
+.tour-fall { transition: transform 380ms cubic-bezier(0.5, 0, 0.9, 0.65); }
+/* Up, over and down again. */
+.tour-hop { animation: tour-hop 460ms; }
+@keyframes tour-hop {
+  0% { transform: translateY(0); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  45% { transform: translateY(-86px); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); }
+  100% { transform: translateY(0); }
+}
+
+/* Things on the scales shuffle up when one is taken away. */
+.tour-item { transition: transform 240ms cubic-bezier(0.3, 0, 0.2, 1); }
+.tour-item:hover { filter: brightness(1.12); }
+.tour-lift { animation: tour-lift 340ms cubic-bezier(0.3, 0, 0.6, 1) forwards; }
+@keyframes tour-lift { to { transform: translateY(-92px); opacity: 0; } }
+
+/* A page from a maths exercise book. */
+.tour-squares {
+  background-image: linear-gradient(rgb(1 48 76 / 0.07) 1px, transparent 1px), linear-gradient(90deg, rgb(1 48 76 / 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Ruled paper with a margin. Text sits on the lines because it uses the same height. */
+.tour-paper {
+  --rule: 2rem;
+  --margin: 2.75rem;
+  line-height: var(--rule);
+  background:
+    linear-gradient(90deg, transparent var(--margin), rgb(213 41 39 / 0.5) var(--margin) calc(var(--margin) + 2px), transparent 0),
+    repeating-linear-gradient(transparent 0 calc(var(--rule) - 1px), #cfe1ea calc(var(--rule) - 1px) var(--rule)) 0 -0.4rem,
+    #fff;
+}
+@media (min-width: 40rem) { .tour-paper { --margin: 4.5rem; } }
+.tour-question { display: grid; grid-template-columns: var(--margin) minmax(0, 1fr); }
+/* Red pen, drawn on when the work comes back. */
+.tour-pen { stroke-dasharray: 1; animation: tour-thread 320ms cubic-bezier(0.4, 0, 0.3, 1) backwards; }
+.tour-pen-late { animation-delay: 420ms; animation-duration: 520ms; }
+
+/* An answer fills in from the left. */
+.tour-cell, .tour-grow { transform-box: fill-box; transform-origin: left; animation: tour-grow 260ms cubic-bezier(0.3, 0, 0.2, 1) backwards; }
+.tour-grow { animation-duration: 420ms; }
+@keyframes tour-grow { from { transform: scaleX(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-cell, .tour-grow { animation: none; }
+  .tour-lift { animation-duration: 1ms; }
+  .tour-item, .tour-marker, .tour-comma, .tour-move, .tour-fade, .tour-fall { transition: none; }
+  .tour-thread, .tour-hop, .tour-pen { animation: none; }
+}

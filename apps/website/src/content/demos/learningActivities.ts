@@ -33,8 +33,6 @@ export interface DemoInfo {
   /** The word that opens it from the headline. */
   verb: string;
   name: string;
-  headline: string;
-  copy: string;
 }
 
 export const DEMOS: DemoInfo[] = [
@@ -42,22 +40,16 @@ export const DEMOS: DemoInfo[] = [
     id: 'assistant',
     verb: 'Ask.',
     name: 'AI Assistant',
-    headline: 'Meet your personal study assistant.',
-    copy: 'Stuck on a difficult topic? Ask for an explanation, explore an example or test your understanding.',
   },
   {
     id: 'playground',
     verb: 'Explore.',
     name: 'Playground',
-    headline: 'Don’t just read it. Play with it.',
-    copy: 'Move sliders, change values and discover how concepts work through instant visual feedback.',
   },
   {
     id: 'labs',
     verb: 'Experiment.',
     name: 'Virtual Labs',
-    headline: 'A science laboratory at your fingertips.',
-    copy: 'Change the conditions, run experiments and discover how scientific principles work.',
   },
 ];
 

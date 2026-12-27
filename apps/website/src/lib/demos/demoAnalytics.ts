@@ -15,7 +15,7 @@ export const DEMO_EVENTS = [
 ] as const;
 export type DemoEvent = (typeof DEMO_EVENTS)[number];
 
-export type CtaLocation = 'hero' | 'preview' | 'chapters';
+export type CtaLocation = 'hero' | 'preview';
 
 /** Sent through the site's own tracker, which checks consent and refuses anything but a fixed identifier. */
 export function trackDemo(event: DemoEvent, demo: DemoId, location?: CtaLocation): void {

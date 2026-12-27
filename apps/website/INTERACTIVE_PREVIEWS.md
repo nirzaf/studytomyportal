@@ -2,21 +2,40 @@
 
 The home page opens with a working miniature of Studytomy Portal. Visitors can use three previews without an account: a study assistant, a playground and virtual science labs.
 
-Everything runs in the visitor's browser. The previews make no Portal requests, store no questions or answers, and hold their state in memory only, so a refresh starts again.
+Below it is a tour of seven demos, one for each main kind of thing the Portal does.
+
+| Section | What a visitor does | Portal feature it stands for |
+|---|---|---|
+| `#assistant` | Asks a short lesson why things float, and sees which line answers | The study space in a lesson |
+| `#activities` | Moves a comma and changes what a sentence means | Playground activities |
+| `#balance` | Takes weights off a pair of scales until x is alone | Playground activities |
+| `#labs` | Drops five objects in water and salts it until an egg floats | Virtual Labs |
+| `#practice` | Picks a wrong answer and sees it drawn beside the right one | Quizzes |
+| `#assignments` | Hands in a worksheet, then marks their own drawing against a model answer | Assignments and model answers |
+| `#paths` | Finishes courses to turn signals green for a train, and chooses a branch | Learning paths and certificates |
+
+`#progress` then lists what the visitor did. It counts what was tried, not marks, and never calls that mastery. Each section ends with a note on what the real feature does.
+
+Everything runs in the visitor's browser. The previews and demos make no Portal requests, store no questions or answers, and hold their state in memory only, so a refresh starts again.
+
+Only features that are switched on in the Portal have a demo. Check that before adding one.
 
 ## Where things are
 
 | Path | What it holds |
 |---|---|
-| `src/components/demos/` | The window, navigation, full screen, chapters below it, and the three previews |
+| `src/components/demos/` | The window, navigation, full screen and the three previews |
 | `src/components/demos/three/` | The four 3D scenes, loaded only when a visitor starts one |
 | `src/content/demos/` | Sample lessons, answers, activities, experiments and quiz questions |
 | `src/lib/demos/` | Calculations, the answer matcher, shared state and analytics rules |
-| `tests/demos/`, `tests/e2e/` | Unit tests and browser tests |
+| `src/components/tour/` | The tour. `Tour.tsx` holds the sections and `parts.tsx` loads each demo |
+| `src/content/tour/` | The tour's lesson, sentences, equations, materials, questions and worksheet |
+| `src/lib/tour/` | Floating, balancing, comma reading, marking and the order of courses |
+| `tests/demos/`, `tests/tour/`, `tests/e2e/` | Unit tests and browser tests |
 
 Paths are relative to `apps/website`.
 
-To change what the assistant says, edit `src/content/demos/conversations.ts`. The answers are written in advance and labelled "Sample responses". No AI service is called.
+To change what the assistant in the window says, edit `src/content/demos/conversations.ts`. For the lesson in the tour, edit `src/content/tour/floating.ts`. The answers are written in advance and described that way on the page. No AI service is called.
 
 ## Running and testing
 
@@ -62,9 +81,16 @@ Measured on an M4 Pro. The simulated phone had a 4× slower processor and a 1.6 
 - If WebGL 2 is missing, a file fails to load or the graphics context is lost, the 2D diagram takes over with the same settings.
 - Reduced motion and data saving start with the diagram.
 
+## How the tour loads and moves
+
+- Each demo is a separate download that starts when the visitor gets within 900 pixels of it. The space for it is reserved, so nothing jumps.
+- The tank and the train write to the page directly and draw only while something is moving and in view.
+- With reduced motion, everything goes straight to where it would have come to rest.
+- Everything that can be dragged also works with a click or the keyboard. The drawing can be answered in words instead.
+
 ## Calculations
 
-Results come from closed-form equations, not from the animation, so they do not depend on frame rate.
+The window's results come from closed-form equations, not from the animation, so they do not depend on frame rate.
 
 | Case | Result |
 |---|---|
@@ -74,6 +100,18 @@ Results come from closed-form equations, not from the animation, so they do not 
 | Air to glass (n = 1.5) at 45° | 28.1° |
 | Glass to air, critical angle | 41.8°, with total internal reflection beyond it |
 
+The tank moves its objects step by step from weight, upthrust and drag. Tests check that they come to rest where density says they should.
+
+| Case | Result |
+|---|---|
+| Ice (0.92 g/cm³) in fresh water | 92% under water |
+| Teak (0.65 g/cm³) in fresh water | 65% under water |
+| Egg (1.08 g/cm³) in fresh water | Sinks |
+| Egg as salt is added | Floats from 12% salt by mass |
+| Granite (2.7 g/cm³) at the most salt, 20% | Sinks |
+
+The densities come from published tables: [salt water at 20 °C](https://www.engineeringtoolbox.com/density-aqueous-solution-inorganic-chlorides-salt-concentration-d_1955.html), [cork, teak and granite](https://engineeringtoolbox.com/density-solids-d_1265.html), [ice](https://gchem.cm.utexas.edu/data/densities.php/1000) and [eggs](https://ask.ifas.ufl.edu/publication/VM044). The slider stops at 20% salt because that is the last value confirmed.
+
 Momentum is reported as conserved only until a cart reaches an end stop, because the stop is an outside force. The bulb is treated as a fixed resistance, which a real filament is not.
 
 ## Analytics
@@ -82,7 +120,9 @@ Events are sent only after the visitor accepts analytics cookies. They go throug
 
 `demo_opened`, `assistant_preview_started`, `playground_started`, `virtual_lab_started`, `experiment_completed`, `demo_completed`, `demo_fullscreen_opened`, `portal_cta_clicked`
 
-The preview window is also masked in session replay.
+The tour sends `demo_started` and `demo_completed` with the demo's name, such as `tour-tank`, and nothing else.
+
+The preview window and every demo in the tour are also masked in session replay.
 
 ## Performance
 
@@ -97,10 +137,14 @@ Lighthouse on a local copy of the exported site, before and after the previews w
 
 Mobile is three runs and desktop is one. The first 3D scene adds 253 KB and each later one 7–22 KB. All four scenes ran at 59–60 fps on an M4 Pro, and at 60 fps with the processor slowed four times.
 
+The tour adds 42 KB of scripts in total, downloaded in parts as the visitor scrolls. With it in place, all four scores stayed at 100, largest contentful paint was 0.76–0.79 s on mobile and 0.40 s on desktop, and layout shift stayed at 0. The tank and the train ran at 60 fps with the processor slowed four times.
+
 ## Limitations
 
 - Not tested on a real phone. Phone figures come from a desktop with a slowed processor.
-- The assistant matches wording to five topics and suggests them when a question does not fit.
+- The assistant in the window matches wording to five topics and suggests them when a question does not fit. The lesson in the tour matches wording to its own lines, and says so when a question is about something else.
+- No one checks the drawing in the worksheet. Visitors mark it themselves.
+- Splashes and waves in the tank are simplified. Where things come to rest is not.
 - The plant cell is a sample made for this page and is not drawn to scale.
 - An educator has not reviewed the sample lessons and questions.
 

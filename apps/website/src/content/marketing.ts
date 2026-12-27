@@ -61,7 +61,7 @@ export const faq = [
   ],
   [
     'Do I need an account?',
-    'You can try the interactive previews and the sample lesson here without signing in. Create a free account to see the course catalogue. Paid access is required to study the courses.',
+    'You can try every demo and the sample lesson on this page without signing in. Create a free account to see the course catalogue. Paid access is required to study the courses.',
   ],
   [
     'How much does Studytomy cost?',
@@ -73,7 +73,7 @@ export const faq = [
   ],
   [
     'How is student information protected?',
-    'The Portal requires sign-in for personal progress. This sample runs in your browser and does not save your answers to an account. Read our privacy policy for details about the public website.',
+    'The Portal requires sign-in for personal progress. The demos on this page run in your browser and don’t save your answers. Read our privacy policy for details about the public website.',
   ],
   [
     'How can parents contact Studytomy?',

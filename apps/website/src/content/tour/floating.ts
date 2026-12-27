@@ -1,0 +1,101 @@
+import type { LessonLine } from '@/lib/tour/lessonSearch';
+
+/** What to draw beside an answer: one object in water, with the forces on it. */
+export interface FloatPicture {
+  /** g/cm³ */
+  object: number;
+  /** Share of the water that is salt, in percent. */
+  salt: number;
+  shape: 'block' | 'egg' | 'stone' | 'hull';
+  /** A second object to compare with. */
+  beside?: { object: number; shape: 'block' | 'egg' | 'stone' };
+  arrows: 'none' | 'up' | 'both';
+  caption: string;
+}
+
+export interface Line extends LessonLine {
+  simply: string;
+  example: string;
+  check: { ask: string; options: readonly string[]; right: number; why: string };
+  picture: FloatPicture;
+}
+
+export const FLOATING = {
+  subject: 'Science',
+  strand: 'Physics',
+  title: 'Why things float',
+} as const;
+
+/** A short sample lesson. Every answer on the page points back to one of these lines. */
+export const LINES: readonly Line[] = [
+  {
+    id: 'forces',
+    text: 'Two forces act on anything you put in water. Its weight pulls it down, and the water pushes it up.',
+    also: 'force gravity act pull push',
+    simply: 'The Earth pulls the object down. The water underneath pushes back up. You can feel that push when you hold a ball under water.',
+    example: 'A block with a weight of 2 N rests on water. The water pushes up with 2 N, so the block stays where it is.',
+    check: { ask: 'Which way does weight act?', options: ['Up', 'Down'], right: 1, why: 'Weight is the pull of the Earth, so it always points down.' },
+    picture: { object: 0.65, salt: 0, shape: 'block', arrows: 'both', caption: 'Equal arrows: the block stays where it is.' },
+  },
+  {
+    id: 'upthrust',
+    text: 'The upward push is called upthrust. It grows as more of the object goes under.',
+    also: 'buoyancy buoyant bigger increase deep submerged',
+    simply: 'The more of an object is under water, the harder the water pushes back. Once it is completely under, the push stops growing.',
+    example: 'Push an empty bottle into a bucket. The first bit is easy. It gets harder as more of the bottle goes under.',
+    check: { ask: 'When is the upthrust on a ball greatest?', options: ['When it just touches the water', 'When it is half under', 'When it is completely under'], right: 2, why: 'All of the ball is pushing water aside, so the push is as big as it can get.' },
+    picture: { object: 0.24, salt: 0, shape: 'block', beside: { object: 0.92, shape: 'block' }, arrows: 'up', caption: 'More under water means a longer upthrust arrow.' },
+  },
+  {
+    id: 'balance',
+    text: 'If the upthrust can equal the weight, the object floats. If it can’t, the object sinks.',
+    also: 'why balance tie sank sunk',
+    simply: 'Floating is a tie between the push up and the pull down. If the water can’t push hard enough, the object keeps going down.',
+    example: 'A 3 N toy that can get up to 5 N of upthrust floats. A 3 N stone that can get only 1 N sinks.',
+    check: { ask: 'An object weighs 4 N and can get up to 3 N of upthrust. What does it do?', options: ['It floats', 'It sinks'], right: 1, why: 'The most the water can give is 3 N, and holding it up would take 4 N.' },
+    picture: { object: 0.65, salt: 0, shape: 'block', beside: { object: 2.7, shape: 'stone' }, arrows: 'both', caption: 'The stone’s upthrust is shorter than its weight.' },
+  },
+  {
+    id: 'density',
+    text: 'Density is the mass of one cubic centimetre of a material.',
+    also: 'dense heavy light formula volume divide gram g cm mean definition',
+    simply: 'Cut a piece of the same size from two materials. The heavier piece comes from the denser material.',
+    example: 'A teak block has a mass of 130 g and fills 200 cm³. Its density is 130 ÷ 200 = 0.65 g/cm³.',
+    check: { ask: 'A 20 cm³ stone has a mass of 50 g. What is its density?', options: ['0.4 g/cm³', '2.5 g/cm³', '70 g/cm³'], right: 1, why: 'Divide the mass by the volume: 50 ÷ 20 = 2.5.' },
+    picture: { object: 0.65, salt: 0, shape: 'block', beside: { object: 2.7, shape: 'block' }, arrows: 'none', caption: 'Same size, different mass: 0.65 and 2.7 g/cm³.' },
+  },
+  {
+    id: 'rule',
+    text: 'Water has a density of 1 g/cm³. A material below 1 floats in it, and a material above 1 sinks.',
+    also: 'dense rule less more than compare cork wood granite which',
+    simply: 'Compare the material with the water. Less dense than water floats. Denser than water sinks.',
+    example: 'Cork is about 0.24 g/cm³, so it floats high. Granite is about 2.7 g/cm³, so it goes straight to the bottom.',
+    check: { ask: 'Candle wax is about 0.9 g/cm³. What does it do in water?', options: ['It floats', 'It sinks'], right: 0, why: '0.9 is less than 1, so wax floats, with only a little showing above the water.' },
+    picture: { object: 0.24, salt: 0, shape: 'block', beside: { object: 2.7, shape: 'stone' }, arrows: 'none', caption: 'Cork is below 1. Granite is above 1.' },
+  },
+  {
+    id: 'salt',
+    text: 'Salt makes water denser, so an egg that sinks in tap water can float in salty water.',
+    also: 'dense sea ocean dead swim brine easy',
+    simply: 'The egg hasn’t changed. The water has become denser, so it can push the egg up harder than before.',
+    example: 'A fresh egg is about 1.08 g/cm³. Water that is 15% salt is about 1.11 g/cm³, so the egg floats in it.',
+    check: { ask: 'Why is it easier to float in the sea than in a river?', options: ['The sea is deeper', 'Sea water is denser'], right: 1, why: 'Salt makes sea water denser. Depth makes no difference to floating.' },
+    picture: { object: 1.08, salt: 15, shape: 'egg', arrows: 'both', caption: 'An egg in water that is 15% salt.' },
+  },
+  {
+    id: 'ship',
+    text: 'A steel ship floats because it is hollow. Counting the air inside, the whole ship is less dense than water.',
+    also: 'boat metal iron heavy big huge shape hull',
+    simply: 'A lump of steel sinks. Shaped into a wide, hollow hull, the same steel pushes aside enough water to hold it up.',
+    example: 'Press modelling clay into a ball and it sinks. Shape the same clay into a bowl and it floats.',
+    check: { ask: 'What would happen if the hull filled with water?', options: ['Nothing would change', 'The ship would sink'], right: 1, why: 'Water would replace the air, and steel with water inside is denser than water.' },
+    picture: { object: 0.5, salt: 0, shape: 'hull', arrows: 'both', caption: 'Steel around the outside, air inside.' },
+  },
+];
+
+export const ASK_FIRST = [
+  'Why does a heavy ship float?',
+  'What is upthrust?',
+  'Why is it easier to float in the sea?',
+  'How do planes fly?',
+] as const;

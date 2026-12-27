@@ -165,12 +165,3 @@ test.describe('virtual labs', () => {
     await expect(voltage).toHaveValue('6');
   });
 });
-
-test('the chapters open what they name in the window above', async ({ portal, page }) => {
-  await portal.open();
-  await page.getByRole('region', { name: 'A science laboratory at your fingertips.' }).getByRole('button', { name: /Electric circuit/ }).click();
-  await expect(portal.stage.getByRole('slider', { name: 'Battery voltage' })).toBeVisible();
-  await expect(portal.stage).toBeInViewport();
-  await page.getByRole('region', { name: 'Meet your personal study assistant.' }).getByRole('button', { name: /atoms form bonds/ }).click();
-  await expect(portal.stage.locator('[data-entry]')).toHaveCount(2);
-});

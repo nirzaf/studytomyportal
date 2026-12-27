@@ -7,9 +7,10 @@ import {
   CircleCheck,
   Sparkles,
 } from 'lucide-react';
-import DemoChapters from '@/components/demos/DemoChapters';
 import DemoHero from '@/components/demos/DemoHero';
 import DemoProvider from '@/components/demos/DemoProvider';
+import Tour from '@/components/tour/Tour';
+import TourProvider from '@/components/tour/TourProvider';
 import Lesson from '@/components/marketing/Lesson';
 import Metadata from '@/components/marketing/Metadata';
 import { Explore, Audience } from '@/components/marketing/Explore';
@@ -143,7 +144,9 @@ export default function Home() {
       <div className="demos">
         <DemoProvider>
           <DemoHero />
-          <DemoChapters />
+          <TourProvider>
+            <Tour />
+          </TourProvider>
         </DemoProvider>
       </div>
       <div className="marketing">
