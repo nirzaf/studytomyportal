@@ -17,7 +17,10 @@ export class Portal {
     // Other sites are recorded but never reached, so the result depends only on this build.
     await this.page.route((url) => url.hostname !== 'localhost', (route) => route.abort());
     if (consent !== null) {
-      await this.page.addInitScript((analytics) => localStorage.setItem('cookie-consent', JSON.stringify({ necessary: true, analytics })), consent);
+      // Embedded frames, such as the map on the contact page, have no storage of their own to write to.
+      await this.page.addInitScript((analytics) => {
+        if (window === window.top) localStorage.setItem('cookie-consent', JSON.stringify({ necessary: true, analytics }));
+      }, consent);
     }
     await this.page.goto('/');
     await expect(this.page).toHaveTitle(/Studytomy/);

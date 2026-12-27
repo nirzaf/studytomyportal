@@ -14,9 +14,7 @@ export type MarketingEvent =
   | (typeof actions)[Destination]
   | DemoEvent
   | 'demo_started'
-  | 'curriculum_selected'
   | 'subject_selected'
-  | 'tutoring_trial_click'
   | 'contact_click'
   | 'faq_opened'
   | 'site_page_view'

@@ -1,7 +1,7 @@
 // The diagrams are decorative companions to the selected subject.
 export default function SubjectArt({ subject }: { subject: string }) {
-  const maths = ['Maths', 'Numeracy'].includes(subject);
-  const language = ['English', 'Reading', 'Writing'].includes(subject);
+  const maths = subject === 'Maths';
+  const language = subject === 'English';
   return (
     <svg
       className="subject-art"

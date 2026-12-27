@@ -12,14 +12,14 @@ const Contact = () => {
     <EducationalBackground variant="minimal" intensity="low">
       <SEOHead
         title="Contact Studytomy - Get in Touch | Melbourne, Australia"
-        description="Contact Studytomy for personalized tutoring inquiries. Located in Melbourne, Australia. Reach us at +61 461 367 702 or info@studytomy.com for expert online tutoring services."
+        description="Ask Studytomy about a subject, a plan or course access. Located in Melbourne, Australia. Reach us at +61 461 367 702 or info@studytomy.com."
         canonicalUrl="/contact"
       />
       <SchemaMarkup
         type="Organization"
         data={{
           name: 'Studytomy',
-          description: 'Global online tutoring platform',
+          description: 'AI-assisted online learning for school students',
           url: 'https://studytomy.com',
           telephone: '+61 461 367 702',
           email: 'info@studytomy.com',

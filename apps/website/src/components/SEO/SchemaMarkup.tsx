@@ -54,8 +54,8 @@ const SchemaMarkup = ({ type, data }: SchemaMarkupProps) => {
       schema = {
         '@context': 'https://schema.org',
         '@type': 'Course',
-        name: data.name || 'Online Tutoring Course',
-        description: data.description || 'Expert tutoring for students worldwide',
+        name: data.name || 'Online Course',
+        description: data.description || 'Self-paced online lessons for school students',
         provider: { '@type': 'EducationalOrganization', ...organizationData },
         ...filteredData
       };
@@ -65,7 +65,7 @@ const SchemaMarkup = ({ type, data }: SchemaMarkupProps) => {
       schema = {
         '@context': 'https://schema.org',
         '@type': 'Service',
-        serviceType: 'Tutoring',
+        serviceType: 'Online learning',
         provider: { '@type': 'EducationalOrganization', ...organizationData },
         ...filteredData
       };

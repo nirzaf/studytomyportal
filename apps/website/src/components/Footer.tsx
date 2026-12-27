@@ -28,23 +28,17 @@ export default function Footer() {
             <Link prefetch={false} href="/#subjects">
               Subjects
             </Link>
-            <Link prefetch={false} href="/#curriculums">
-              Curriculums
+            <Link prefetch={false} href="/#lesson">
+              Try a lesson
             </Link>
-            <Link prefetch={false} href="/#tutoring">
-              Online tutoring
+            <Link prefetch={false} href="/#plans">
+              Plans
             </Link>
-            <Enquiry trial at="footer">
-              Free trial
-            </Enquiry>
           </div>
           <div>
             <strong>Company</strong>
             <Link prefetch={false} href="/about/">
               About us
-            </Link>
-            <Link prefetch={false} href="/career/">
-              Careers
             </Link>
             <Link prefetch={false} href="/home-school/">
               Home schooling

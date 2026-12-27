@@ -6,7 +6,6 @@ import {
   BookOpen,
   CircleCheck,
   Sparkles,
-  MessagesSquare,
 } from 'lucide-react';
 import DemoChapters from '@/components/demos/DemoChapters';
 import DemoHero from '@/components/demos/DemoHero';
@@ -106,58 +105,34 @@ function Platform() {
   );
 }
 
-function Access() {
+function Plans() {
   return (
-    <>
-      <section className="wrap block-space split" id="tutoring">
-        <div>
-          <p className="eyebrow">
-            <MessagesSquare size={18} /> Online tutoring
-          </p>
-          <h2>Work through a tricky topic with a tutor.</h2>
+    <section className="tint" id="plans">
+      <div className="wrap block-space">
+        <h2>Studytomy Portal plans</h2>
+        <p>Browse for free. Upgrade to start learning with lessons, quizzes and AI help.</p>
+        <div className="plans">
+          {plans.map(({ name, price, detail }, i) => (
+            <article key={name}>
+              <h3>{name}</h3>
+              <p>
+                <strong>LKR {price}</strong> / month
+              </p>
+              <p>{detail}</p>
+              {i === 0 ? (
+                <PortalLink at="plans" className="plain" to="signup">
+                  Create a free account <ArrowRight size={16} />
+                </PortalLink>
+              ) : (
+                <Enquiry at={i === 1 ? 'pro' : 'pro-plus'} className="plain">
+                  Ask about {name} <ArrowRight size={16} />
+                </Enquiry>
+              )}
+            </article>
+          ))}
         </div>
-        <div>
-          <p>
-            Bring a homework question, an exam topic or a skill you want to practise. We’ll help you find
-            one-to-one or group tutoring for your curriculum.
-          </p>
-          <div className="actions">
-            <Enquiry className="cta" trial at="tutoring">
-              Book a free tutoring session <ArrowRight size={18} />
-            </Enquiry>
-            <Enquiry at="tutoring" className="plain">
-              Contact us
-            </Enquiry>
-          </div>
-        </div>
-      </section>
-      <section className="tint" id="plans">
-        <div className="wrap block-space">
-          <h2>Studytomy Portal plans</h2>
-          <p>Browse for free. Upgrade to start learning. Tutoring is arranged separately.</p>
-          <div className="plans">
-            {plans.map(({ name, price, detail }, i) => (
-              <article key={name}>
-                <h3>{name}</h3>
-                <p>
-                  <strong>LKR {price}</strong> / month
-                </p>
-                <p>{detail}</p>
-                {i === 0 ? (
-                  <PortalLink at="plans" className="plain" to="signup">
-                    Create a free account <ArrowRight size={16} />
-                  </PortalLink>
-                ) : (
-                  <Enquiry at={i === 1 ? 'pro' : 'pro-plus'} className="plain">
-                    Ask about {name} <ArrowRight size={16} />
-                  </Enquiry>
-                )}
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }
 
@@ -176,7 +151,7 @@ export default function Home() {
         <Platform />
         <Explore />
         <Audience />
-        <Access />
+        <Plans />
         <section id="faq" className="wrap block-space">
           <h2>Frequently asked questions</h2>
           <div>
@@ -199,14 +174,14 @@ export default function Home() {
         <section className="closing">
           <div className="wrap block-space">
             <h2>Ready for your next lesson?</h2>
-            <p>Explore a subject on your own or tackle a question with a tutor.</p>
+            <p>Pick a subject and work through it at your own pace, with AI help on paid plans.</p>
             <div className="actions">
               <PortalLink at="closing" className="cta">
                 Explore Studytomy Portal <ArrowRight size={18} />
               </PortalLink>
-              <Enquiry at="closing" className="plain" trial>
-                Book a free tutoring session
-              </Enquiry>
+              <PortalLink at="closing" className="plain" to="signup">
+                Create a free account
+              </PortalLink>
             </div>
           </div>
         </section>

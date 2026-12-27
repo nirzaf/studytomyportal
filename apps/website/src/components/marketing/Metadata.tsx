@@ -3,9 +3,9 @@ import { faq } from '@/content/marketing';
 import { portal } from '@/config/portal';
 
 const url = 'https://www.studytomy.com/';
-const title = 'Studytomy | Online Learning, Practice & Expert Tutoring';
+const title = 'Studytomy | Online Learning, Practice & AI Study Help';
 const description =
-  'Explore Maths, English and Science with Studytomy Portal. Try an interactive lesson, track your progress or book a free online tutoring trial.';
+  'Explore Maths, English and Science with Studytomy Portal. Try an interactive lesson, practise with quizzes and get AI help on paid plans.';
 const image = url + 'studytomy-learning.png';
 const org = { '@id': url + '#school' };
 const graph = [
@@ -19,7 +19,6 @@ const graph = [
   },
   { '@type': 'WebSite', name: 'Studytomy', url, publisher: org },
   { '@type': 'WebPage', url, name: title, description, inLanguage: 'en-GB', publisher: org },
-  { '@type': 'Service', name: 'Online tutoring', url: url + 'book-trial/', provider: org },
   {
     '@type': 'SoftwareApplication',
     name: 'Studytomy Portal',

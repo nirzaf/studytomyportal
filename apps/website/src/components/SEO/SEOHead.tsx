@@ -10,9 +10,9 @@ interface SEOProps {
 }
 
 const SEOHead = ({
-  title = 'Studytomy - Epitome of E-Tutoring',
-  description = 'Studytomy is a Global Online Tutoring Platform offering personalized 1-on-1 learning with expert IGCSE & IB tutors worldwide.',
-  keywords = 'Global Online Tutoring Platform, E-Learning Solutions, Virtual Classroom Technology, Studytomy Education Hub, Interactive Online Courses, Digital Tutoring Services, Remote Learning Tools, Academic Webinars, Online Study Programs, Educational Web Platform, Distance Education Resources',
+  title = 'Studytomy | AI-Assisted Online Learning',
+  description = 'Study Maths, English and Science at your own pace with lessons, quizzes and AI help from Studytomy Portal.',
+  keywords = 'Studytomy, AI-assisted learning, online learning, interactive lessons, practice quizzes, Maths, English, Science, Sri Lankan school subjects',
   canonicalUrl,
   ogType = 'website',
   ogImage = 'https://ik.imagekit.io/studytomy/minimal%20primary%20logo%20mini.png?updatedAt=1732379724951',

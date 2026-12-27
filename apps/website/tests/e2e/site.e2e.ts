@@ -45,7 +45,7 @@ test('the whole home page passes the accessibility rules', async ({ portal, page
 
 test('the rest of the home page is still there and still works', async ({ portal, page }) => {
   await portal.open();
-  for (const name of ['Fractions at sea', 'From first look to next lesson', 'Study at your own pace', 'What would you like to study?', 'Who’s learning with us?', 'Work through a tricky topic with a tutor.', 'Studytomy Portal plans', 'Frequently asked questions', 'Ready for your next lesson?']) {
+  for (const name of ['Fractions at sea', 'From first look to next lesson', 'Study at your own pace', 'What would you like to study?', 'Who’s learning with us?', 'Studytomy Portal plans', 'Frequently asked questions', 'Ready for your next lesson?']) {
     await expect(page.getByRole('heading', { name, exact: true })).toBeAttached();
   }
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
@@ -53,8 +53,9 @@ test('the rest of the home page is still there and still works', async ({ portal
   await page.getByRole('group', { name: 'Choose the fraction' }).getByRole('button', { name: '3/4' }).click();
   await expect(page.getByText('Exactly! The boat has crossed three of the four equal parts.')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Contact us on WhatsApp' })).toHaveAttribute('href', /^https:\/\/wa\.me\/\d+/);
-  await page.getByRole('link', { name: 'Book a free tutoring session' }).first().click();
-  await expect(page).toHaveURL(/\/book-trial/);
+  await expect(page.locator('body')).not.toContainText(/tutor|free trial/i);
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Contact us' }).click();
+  await expect(page).toHaveURL(/\/contact/);
   await expect(page.locator('form').first()).toBeVisible();
 });
 
@@ -68,7 +69,7 @@ test('the cookie banner still asks first, and nothing is tracked before an answe
   await expect(page.getByRole('button', { name: 'Accept all' })).toHaveCount(0);
 });
 
-for (const [path, title] of [['/about/', 'About'], ['/contact/', 'Contact'], ['/exam-boards/', 'Exam Boards'], ['/home-school/', 'Home'], ['/career/', 'Career'], ['/book-trial/', 'Trial'], ['/terms/', 'Terms']] as const) {
+for (const [path, title] of [['/about/', 'About'], ['/contact/', 'Contact'], ['/home-school/', 'Home'], ['/terms/', 'Terms']] as const) {
   test(`${path} still opens, with its own title and description`, async ({ portal, page }) => {
     await page.route((url) => url.hostname !== 'localhost', (route) => route.abort());
     await page.goto(path);

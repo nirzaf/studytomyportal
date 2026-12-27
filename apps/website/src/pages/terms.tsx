@@ -35,24 +35,24 @@ const additionalSections = [
   {
     id: 'services',
     title: '1. OUR SERVICES',
-    content: `We provide online tutoring services through our platform. Our services include one-on-one tutoring sessions,
-    study materials, and educational resources.
+    content: `We provide online learning services through our platform. Our services include self-paced lessons, practice quizzes,
+    study materials and AI-assisted learning tools.
 
     Service Description:
-    • Online tutoring sessions with qualified educators
+    • Self-paced online lessons and quizzes
+    • AI-assisted explanations on paid plans
     • Access to comprehensive study materials
     • Interactive learning tools and resources
     • Progress tracking and assessment
-    • Support for various educational curricula
+    • Support for Sri Lankan school subjects
 
     Service Availability:
     • Services are available 24/7 through our platform
-    • Sessions can be scheduled at your convenience
+    • Lessons can be studied at your convenience
     • Technical support is provided during business hours
     • Emergency support available for critical issues
 
     Service Quality:
-    • All tutors are qualified and experienced
     • Regular quality assessments and feedback
     • Continuous improvement of our services
     • Student satisfaction monitoring and response`
@@ -176,7 +176,7 @@ const additionalSections = [
 
     Review Benefits:
     • Help other students make informed decisions
-    • Provide valuable feedback to tutors
+    • Provide valuable feedback to our team
     • Contribute to platform improvement
     • Build a supportive learning community`
   },
@@ -188,7 +188,7 @@ const additionalSections = [
     Platform Integration:
     • Our platform may integrate with social media services
     • You can share your learning achievements
-    • Connect with other students and tutors
+    • Connect with other students
     • Participate in educational discussions
 
     Social Media Guidelines:
@@ -587,13 +587,13 @@ const Terms = () => {
   return (
     <>
       <SEOHead
-        title="Terms & Conditions - Studytomy Online Tutoring"
-        description="Read Studytomy's terms and conditions for our online tutoring services. Understand our policies, user agreements, and service guidelines."
+        title="Terms & Conditions - Studytomy"
+        description="Read Studytomy's terms and conditions for our online learning services. Understand our policies, user agreements, and service guidelines."
         canonicalUrl="/terms"
       />
       <div className="max-w-4xl mx-auto px-4 py-8" style={{ scrollBehavior: 'smooth' }}>
         <h1 className="text-3xl font-bold mb-6 mt-16">Studytomy Terms of Use</h1>
-        <p className="text-gray-600 mb-8">Last updated: 02 June 2024</p>
+        <p className="text-gray-600 mb-8">Last updated: 27 December 2026</p>
 
 
 

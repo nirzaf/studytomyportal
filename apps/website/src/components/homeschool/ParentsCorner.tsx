@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, BookOpen } from 'lucide-react';
-import Link from 'next/link';
+import { PortalLink } from '@/components/marketing/Links';
 
 const ParentsCorner = () => {
   const benefits = [
@@ -121,13 +121,14 @@ const ParentsCorner = () => {
             Whether you&apos;re looking to enhance your career or embark on a new academic journey,
             online learning provides an effective, flexible, and affordable way to achieve your goals.
           </p>
-          <Link
-            href="/book-trial"
+          <PortalLink
+            to="courses"
+            at="home-school"
             className="inline-flex items-center px-6 py-3 rounded-lg bg-white text-blue-600 font-semibold hover:bg-blue-50 transition-colors"
           >
             Discover Our Programs
             <ArrowRight className="ml-2 w-5 h-5" />
-          </Link>
+          </PortalLink>
         </motion.div>
       </div>
     </section>
