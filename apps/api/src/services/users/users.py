@@ -181,6 +181,18 @@ async def _get_welcome_cta_url(
         return None
 
 
+def _send_signup_verification() -> bool:
+    """Use the existing verification flow for mail-enabled OSS installations."""
+    mode = get_deployment_mode()
+    if mode != "oss":
+        return mode == "saas"
+
+    mail = get_learnhouse_config().mailing_config
+    if getattr(mail, "usesend_api_url", None) or getattr(mail, "usesend_api_key_file", None):
+        return True
+    return bool(mail.smtp_host if mail.email_provider == "smtp" else mail.resend_api_key)
+
+
 async def create_user(
     request: Request,
     db_session: AsyncSession,
@@ -220,8 +232,8 @@ async def create_user(
     user.user_uuid = f"user_{uuid4()}"
     user.password = security_hash_password(user_object.password) if user_object.password else ""
 
-    # OAuth users and OSS mode get auto-verified email
-    if is_oauth or get_deployment_mode() != 'saas':
+    needs_verification = not is_oauth and _send_signup_verification()
+    if not needs_verification:
         user.email_verified = True
         user.email_verified_at = datetime.now(timezone.utc).isoformat()
         user.signup_method = signup_provider if is_oauth else "email"
@@ -360,7 +372,7 @@ async def create_user(
             org_name=org.name if org else None,
             **resolve_org_email_branding(org, org_config, request).as_kwargs(),
         )
-    elif get_deployment_mode() == 'saas':
+    elif needs_verification:
         # Import here to avoid circular imports
         from src.services.users.email_verification import send_verification_email
         await send_verification_email(request, db_session, user, org_id)
@@ -481,8 +493,8 @@ async def create_user_without_org(
     user.user_uuid = f"user_{uuid4()}"
     user.password = security_hash_password(user_object.password) if user_object.password else ""
 
-    # OAuth users and OSS mode get auto-verified email
-    if is_oauth or get_deployment_mode() != 'saas':
+    needs_verification = not is_oauth and _send_signup_verification()
+    if not needs_verification:
         user.email_verified = True
         user.email_verified_at = datetime.now(timezone.utc).isoformat()
         user.signup_method = signup_provider if is_oauth else "email"
@@ -535,9 +547,7 @@ async def create_user_without_org(
 
     user_read = UserRead.model_validate(user)
 
-    # OAuth users get welcome email (already verified)
-    # Non-OAuth SaaS users get verification email (no org needed)
-    if is_oauth or get_deployment_mode() != 'saas':
+    if not needs_verification:
         send_account_creation_email(
             user=user_read,
             email=user_read.email,

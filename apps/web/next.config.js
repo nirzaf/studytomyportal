@@ -63,6 +63,14 @@ try {
 
 /** @type {import('common.next').NextConfig} */
 const nextConfig = {
+  // Instrument the Node runtime once, outside the server route bundles.
+  serverExternalPackages: [
+    '@opentelemetry/api', '@opentelemetry/sdk-node', '@opentelemetry/resources',
+    '@opentelemetry/sdk-trace', '@opentelemetry/sdk-logs', '@opentelemetry/sdk-metrics',
+    '@opentelemetry/instrumentation-http', '@opentelemetry/instrumentation-undici',
+    '@opentelemetry/exporter-trace-otlp-proto', '@opentelemetry/exporter-logs-otlp-proto',
+    '@opentelemetry/exporter-metrics-otlp-proto',
+  ],
   // Required by PostHog's reverse-proxy rewrites below so the trailing-slash
   // handling on /lhrel/* doesn't 308-redirect ingestion requests.
   skipTrailingSlashRedirect: true,

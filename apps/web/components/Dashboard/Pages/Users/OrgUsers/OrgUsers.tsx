@@ -1,5 +1,6 @@
 'use client'
 import * as portalApi from '@services/api-sdk/operations.gen'
+import MemberStatus from './MemberStatus'
 import { roleLabel } from '@/lib/role-label'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
@@ -12,7 +13,7 @@ import ToolTip from '@components/Objects/StyledElements/Tooltip/Tooltip'
 import { getUserAvatarMediaDirectory } from '@services/media/media'
 import { removeUserFromOrg, removeUsersFromOrg, updateUserRole } from '@services/organizations/orgs'
 import { apiFetch, asArray } from '@services/utils/ts/requests'
-import { LogOut, Search, ChevronLeft, ChevronRight, Shield, User, Crown, Users, CheckCircle2, XCircle, Mail, Globe, ArrowUp, ArrowDown, X, Filter, Download, BarChart3, GitCompare, ExternalLink } from 'lucide-react'
+import { LogOut, Search, ChevronLeft, ChevronRight, Shield, User, Crown, Users, ArrowUp, ArrowDown, X, Filter, Download, BarChart3, GitCompare, ExternalLink } from 'lucide-react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { getUriWithOrg, getUpgradeUrl } from '@services/config/config'
@@ -647,52 +648,12 @@ function OrgUsers() {
 
                         {/* Status (Verified + Sign-up method + Last login) */}
                         <td className="px-3 sm:px-3 sm:px-6 py-3 sm:py-4">
-                          <div className="flex flex-col gap-1">
-                            <div className="flex items-center gap-2">
-                              {user.user.email_verified ? (
-                                <span className="inline-flex items-center gap-1 text-xs text-emerald-600" title={t('dashboard.users.active_users.table.email_verified')}>
-                                  <CheckCircle2 className="w-3.5 h-3.5" />
-                                  <span>{t('dashboard.users.analytics.identity.verified')}</span>
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1 text-xs text-amber-600" title={t('dashboard.users.active_users.table.email_not_verified')}>
-                                  <XCircle className="w-3.5 h-3.5" />
-                                  <span>{t('dashboard.users.analytics.identity.unverified')}</span>
-                                </span>
-                              )}
-                              {user.user.signup_method && (
-                                <span className={`inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded font-medium ${
-                                  user.user.signup_method !== 'email'
-                                    ? 'bg-purple-50 text-purple-600'
-                                    : 'bg-gray-100 text-gray-600'
-                                }`}>
-                                  {user.user.signup_method !== 'email' ? (
-                                    <Globe className="w-3 h-3" />
-                                  ) : (
-                                    <Mail className="w-3 h-3" />
-                                  )}
-                                  {user.user.signup_method === 'email' ? t('dashboard.users.active_users.table.signup_email') : user.user.signup_method === 'google' ? t('dashboard.users.active_users.table.signup_google') : user.user.signup_method.charAt(0).toUpperCase() + user.user.signup_method.slice(1)}
-                                </span>
-                              )}
-                            </div>
-                            {user.user.last_login_at && (
-                              <span className="text-xs text-gray-400">
-                                {t('dashboard.users.active_users.table.last_login', { date: formatShortDate(user.user.last_login_at) })}
-                              </span>
-                            )}
-                            {typeof user.visit_days === 'number' && (
-                              <span
-                                className={`inline-flex items-center gap-1 w-fit text-xs px-1.5 py-0.5 rounded font-medium ${
-                                  user.is_active
-                                    ? 'bg-emerald-50 text-emerald-600'
-                                    : 'bg-gray-100 text-gray-500'
-                                }`}
-                                title={t(user.is_active ? 'dashboard.users.active_users.table.visit_days_tooltip_active' : 'dashboard.users.active_users.table.visit_days_tooltip', { count: user.visit_days })}
-                              >
-                                {t(user.is_active ? 'dashboard.users.active_users.table.active_days' : 'dashboard.users.active_users.table.inactive_days', { count: user.visit_days })}
-                              </span>
-                            )}
-                          </div>
+                          <MemberStatus
+                            key={user.user.email}
+                            member={user.user}
+                            orgId={org.id}
+                            canSend={canManageOrg || user.user.id === session?.data?.user?.id}
+                          />
                         </td>
 
                         {/* Role */}

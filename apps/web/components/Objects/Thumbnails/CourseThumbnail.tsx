@@ -41,6 +41,7 @@ type Course = {
   update_date: string
   public?: boolean
   published?: boolean
+  upgrade_required?: boolean
   authors?: Array<{
     user: {
       id: string
@@ -195,6 +196,11 @@ function CourseThumbnail({ course, orgslug, customLink, isDashboard = false, isS
           className="w-full h-full transition-transform duration-500 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors duration-300" />
+        {!isDashboard && course.upgrade_required && (
+          <span className="absolute bottom-2 start-2 inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground">
+            <Lock size={12} aria-hidden /> Pro or Pro Plus
+          </span>
+        )}
         {isDashboard && (
           <div className="absolute bottom-2 start-2">
             {course.published ? (

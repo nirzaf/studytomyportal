@@ -216,7 +216,6 @@ function DashLeftMenu() {
   if (!org || !session) return null
   const planLabel =
     mode === 'ee' ? t('dashboard.nav.enterprise_edition') :
-    mode === 'oss' ? 'OSS' :
     plan  // SaaS: show actual plan name
 
   // Multi-org (SaaS) hub: the apex /home, /new, /billing routes only exist in
@@ -239,7 +238,6 @@ function DashLeftMenu() {
   const showOrgSwitcher = managesAnyOrg || myOrgs.length > 1
   const planPillColor =
     mode === 'ee' ? 'bg-amber-400/15 text-amber-300' :
-    mode === 'oss' ? 'bg-green-400/15 text-green-300' :
     plan === 'enterprise' ? 'bg-amber-400/15 text-amber-300' :
     plan === 'pro' ? 'bg-purple-400/15 text-purple-300' :
     plan === 'standard' ? 'bg-blue-400/15 text-blue-300' :
@@ -309,12 +307,14 @@ function DashLeftMenu() {
               <span className="font-semibold text-sm text-white truncate">
                 {org?.name}
               </span>
-              <span className={cn(
-                "mt-0.5 inline-flex w-fit items-center px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider",
-                planPillColor
-              )}>
-                {planLabel}
-              </span>
+              {mode !== 'oss' && (
+                <span className={cn(
+                  "mt-0.5 inline-flex w-fit items-center px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider",
+                  planPillColor
+                )}>
+                  {planLabel}
+                </span>
+              )}
             </div>
           )}
         </Link>

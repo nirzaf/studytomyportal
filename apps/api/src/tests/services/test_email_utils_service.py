@@ -3,7 +3,9 @@
 import smtplib
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
+from uuid import UUID
 
+import httpx
 import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
@@ -918,3 +920,116 @@ def test_resend_uses_provider_idempotency_option_for_report_delivery():
     send.assert_called_once()
     assert send.call_args.args[1] == {"idempotency_key": "fixture-delivery"}
     assert "idempotency_key" not in send.call_args.args[0]
+
+
+@pytest.fixture
+def usesend(tmp_path, monkeypatch):
+    key = tmp_path / "gateway"
+    key.write_text("fixture-only\n")
+    config = _config()
+    config.mailing_config.usesend_api_url = "https://gateway.example.org/api/v1/emails"
+    config.mailing_config.usesend_api_key_file = str(key)
+    monkeypatch.setattr("src.services.email.utils.get_learnhouse_config", lambda: config)
+    monkeypatch.setattr("src.services.email.utils.time.sleep", lambda _: None)
+    with patch("src.services.email.utils.httpx.post") as post, patch(
+        "src.services.email.utils.resend.Emails.send"
+    ) as resend_send:
+        yield config.mailing_config, post, resend_send
+
+
+def test_usesend_receipt_and_envelope(usesend):
+    mailing, post, other = usesend
+    post.return_value = httpx.Response(200, json={"emailId": "receipt-123"})
+    assert send_email(
+        "student@example.org", "Report\r\nready", "<p>Open</p>", sender_name="Other",
+        single_attempt=True, provider_idempotency_key="report-123",
+    ) == {"id": "receipt-123"}
+    post.assert_called_once()
+    assert str(post.call_args.args[0]) == mailing.usesend_api_url
+    request = post.call_args.kwargs
+    assert request["headers"] == {"Authorization": "Bearer fixture-only", "Idempotency-Key": "report-123"}
+    assert request["json"]["from"] == "system@test.com"
+    assert request["json"]["to"] == "student@example.org"
+    assert request["json"]["html"] == "<p>Open</p>"
+    assert "\n" not in request["json"]["subject"]
+    assert not request["follow_redirects"] and not request["trust_env"]
+    other.assert_not_called()
+
+
+@pytest.mark.parametrize("failure", [httpx.ReadTimeout("simulated"), httpx.Response(503)])
+def test_usesend_retry_has_one_logical_key(usesend, failure):
+    _, post, _ = usesend
+    post.side_effect = [failure, httpx.Response(202, json={"emailId": "accepted"})]
+    assert send_email("member@example.org", "Invitation", "Link") == {"id": "accepted"}
+    assert post.call_count == 2
+    assert post.call_args_list[0] == post.call_args_list[1]
+    assert UUID(post.call_args.kwargs["headers"]["Idempotency-Key"]).version == 4
+
+
+@pytest.mark.parametrize("response", [
+    httpx.Response(401, text="private diagnostic"), httpx.Response(307),
+    httpx.Response(200, text="private diagnostic"), httpx.Response(200, json={}),
+    httpx.Response(200, json={"emailId": " "}), httpx.Response(200, json=[]),
+    httpx.Response(503), httpx.ConnectError("private diagnostic"),
+])
+def test_usesend_single_attempt_no_fallback_or_disclosure(usesend, response, caplog):
+    _, post, other = usesend
+    post.side_effect = [response]
+    with pytest.raises(HTTPException) as error:
+        send_email("member@example.org", "Private", "link", single_attempt=True)
+    assert error.value.status_code == 503
+    assert "private diagnostic" not in str(error.value) + caplog.text
+    post.assert_called_once()
+    other.assert_not_called()
+
+
+@pytest.mark.parametrize("setting,value", [
+    ("usesend_api_url", "http://gateway.example.org/api/v1/emails"),
+    ("usesend_api_url", "https://user@gateway.example.org/api/v1/emails"),
+    ("usesend_api_url", None), ("usesend_api_key_file", None),
+    ("usesend_api_key_file", "relative"), ("usesend_api_key_file", "/does/not/exist"),
+])
+def test_usesend_incomplete_config_fails_closed(usesend, setting, value):
+    mailing, post, other = usesend
+    setattr(mailing, setting, value)
+    with pytest.raises(HTTPException) as error:
+        send_email("member@example.org", "Reset", "Link")
+    assert error.value.status_code == 503
+    post.assert_not_called()
+    other.assert_not_called()
+
+
+def test_usesend_no_bulk_demo_or_multi_recipient(usesend, monkeypatch):
+    from src.services.users.emails import send_nudge_email
+
+    # Exercise the actual dispatch function behind the suite's notification stub.
+    # Both outbound transports are mocked by the usesend fixture.
+    monkeypatch.setattr("src.services.users.emails.send_email", send_email)
+    _, post, other = usesend
+    assert send_email("demo@demo.example.com", "Demo", "Body") is None
+    send_nudge_email(
+        nudge_id="content.course_draft_d3", email="member@example.org", org_name="Acme",
+        cta_url="https://example.org/dash", unsubscribe_url="https://example.org/unsubscribe",
+        course_name="Course", plan_name="free", next_plan="personal",
+    )
+    other.assert_called_once()
+    assert "List-Unsubscribe" in other.call_args.args[0]["headers"]
+    with pytest.raises(HTTPException) as error:
+        send_email("a@example.org,b@example.org", "Private", "Body")
+    assert error.value.status_code == 400
+    post.assert_not_called()
+
+
+def test_usesend_reads_gateway_from_environment(monkeypatch, tmp_path):
+    from config.config import get_learnhouse_config
+
+    key = tmp_path / "mail-key"
+    key.write_text("private-fixture")
+    monkeypatch.setenv("LEARNHOUSE_SYSTEM_EMAIL_ADDRESS", "mail@example.org")
+    monkeypatch.setenv("LEARNHOUSE_USESEND_API_KEY_FILE", str(key))
+    monkeypatch.setenv("LEARNHOUSE_USESEND_API_URL", "https://gateway.example.org/api/v1/emails")
+    mailing = get_learnhouse_config().mailing_config
+    assert mailing.usesend_api_key_file == str(key)
+    assert mailing.usesend_api_url == "https://gateway.example.org/api/v1/emails"
+    assert mailing.system_email_address == "mail@example.org"
+    assert "private-fixture" not in mailing.model_dump_json()

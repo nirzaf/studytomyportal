@@ -1176,6 +1176,17 @@ async def reserve_ai_credit(
         )
 
     await _enforce_demo_visitor_ai_cap(org_id, db_session)
+    from src.security.features_utils.learner_credits import reserve_learner, refund_learner
+
+    await reserve_learner(org_id, db_session, amount, org_config.config)
+    try:
+        return _reserve_org_credit(org_id, org_config, amount)
+    except Exception:
+        refund_learner(_get_redis_client(), org_id, amount)
+        raise
+
+
+def _reserve_org_credit(org_id: int, org_config: OrganizationConfig, amount: int) -> int:
 
     # Non-SaaS deployments do not enforce limits but still track usage.
     if _is_non_saas():
@@ -1281,10 +1292,13 @@ def refund_ai_credit(
     """
     if amount <= 0:
         return 0
+    from src.security.features_utils.learner_credits import refund_learner
+
     r = _get_redis_client()
     if idempotency_key is not None:
         if not idempotency_key or len(idempotency_key) > 128:
             raise ValueError("idempotency_key must contain between 1 and 128 characters")
+        refund_learner(r, org_id, amount, idempotency_key)
         script = r.register_script(_IDEMPOTENT_REFUND_LUA)
         return int(
             script(
@@ -1295,8 +1309,9 @@ def refund_ai_credit(
                 args=[str(int(amount)), str(_REFUND_IDEMPOTENCY_TTL_SECONDS)],
             )
         )
-    script = r.register_script(_REFUND_LUA)
-    return int(script(keys=[f"ai_credits_used:{org_id}"], args=[str(int(amount))]))
+    refund_learner(r, org_id, amount)
+    # Send this short, infrequent refund script in one atomic command even on a cold cache.
+    return int(r.eval(_REFUND_LUA, 1, f"ai_credits_used:{org_id}", str(int(amount))))
 
 
 def add_ai_credits(org_id: int, amount: int) -> int:

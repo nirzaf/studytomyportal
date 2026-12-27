@@ -18,12 +18,13 @@ from src.security.features_utils import usage
 
 
 class _FakeRedis:
-    """Minimal Redis stand-in covering only the methods ``usage`` uses. The
-    production code no longer calls ``.eval`` directly; it goes through
-    ``register_script``, which we emulate here with a callable that performs
-    the same check-and-increment that the Lua script does atomically in
-    real Redis.
-    """
+    """Minimal Redis stand-in for the atomic credit operations."""
+
+    def eval(self, script, numkeys, used_key, decrement):
+        assert script == usage._REFUND_LUA and numkeys == 1
+        current = int(self._store.get(used_key, 0))
+        self._store[used_key] = max(0, current - int(decrement))
+        return self._store[used_key]
 
     def __init__(self):
         self._store: dict[str, int | str] = {}
@@ -75,13 +76,7 @@ class _FakeRedis:
                     new_val = max(0, current - decrement)
                     fake._store[used_key] = new_val
                     return new_val
-                # refund script
-                used_key = keys[0]
-                decrement = int(args[0])
-                current = fake._store.get(used_key, 0)
-                new_val = max(0, current - decrement)
-                fake._store[used_key] = new_val
-                return new_val
+                raise AssertionError("Unexpected cached script")
 
         return _Script()
 

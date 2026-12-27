@@ -6,9 +6,12 @@ import ssl
 import time
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from pathlib import Path
 from typing import Optional
 from urllib.parse import urlparse
+from uuid import uuid4
 
+import httpx
 from pydantic import EmailStr
 from fastapi import Request
 import resend
@@ -524,6 +527,7 @@ def send_email(
     headers: Optional[dict[str, str]] = None,
     sender_name: Optional[str] = None,
     *,
+    transactional: bool = True,
     single_attempt: bool = False,
     provider_idempotency_key: str | None = None,
 ):
@@ -583,6 +587,14 @@ def send_email(
         )
         return None
 
+    if transactional and (
+        getattr(mailing, "usesend_api_url", None) or getattr(mailing, "usesend_api_key_file", None)
+    ):
+        return _send_email_usesend(
+            to_addr, subject, body, mailing, headers,
+            single_attempt=single_attempt, provider_idempotency_key=provider_idempotency_key,
+        )
+
     transport = _send_email_smtp if mailing.email_provider == "smtp" else _send_email_resend
     if provider_idempotency_key and mailing.email_provider != "smtp":
         return _send_email_resend(
@@ -594,6 +606,64 @@ def send_email(
         return transport(sender, to_addr, subject, body, mailing, headers, single_attempt=True)
     return transport(sender, to_addr, subject, body, mailing, headers)
 
+
+
+def _send_email_usesend(
+    to, subject, body, mailing, headers, *, single_attempt, provider_idempotency_key,
+):
+    """Use the configured HTTPS gateway only. Never replay a failure on another provider."""
+    from fastapi import HTTPException
+
+    try:
+        url = httpx.URL(mailing.usesend_api_url or "")
+        key_file = Path(mailing.usesend_api_key_file or "")
+        if (
+            url.scheme != "https" or not url.host or url.userinfo or url.query or url.fragment
+            or url.path != "/api/v1/emails" or not key_file.is_absolute()
+            or not mailing.system_email_address
+        ):
+            raise ValueError
+        key = key_file.read_text(encoding="ascii").strip()
+        if not key or not key.isprintable() or any(c.isspace() for c in key):
+            raise ValueError
+    except (OSError, ValueError, httpx.InvalidURL):
+        raise HTTPException(503, "Transactional email is not configured correctly") from None
+
+    # The gateway takes a single bare sender and recipient. Never accept a list
+    # of recipients in a transactional notification or password-reset message.
+    if to.count("@") != 1 or re.search(r"[\s,;<>]", to):
+        raise HTTPException(400, "Invalid recipient email address")
+    payload = {"from": mailing.system_email_address, "to": to, "subject": subject, "html": body}
+    if headers:
+        payload["headers"] = dict(headers)
+    request_headers = {
+        "Authorization": f"Bearer {key}",
+        "Idempotency-Key": provider_idempotency_key or str(uuid4()),
+    }
+    for attempt in range(1 if single_attempt else 2):
+        try:
+            response = httpx.post(
+                url, json=payload, headers=request_headers, timeout=10,
+                follow_redirects=False, trust_env=False,
+            )
+        except httpx.RequestError:
+            retryable = True
+        else:
+            retryable = response.status_code in (502, 503, 504)
+            if response.is_success:
+                try:
+                    receipt = response.json()
+                except ValueError:
+                    break
+                reference = receipt.get("emailId") if isinstance(receipt, dict) else None
+                if isinstance(reference, str) and reference.strip():
+                    return {"id": reference}
+        if not retryable or single_attempt or attempt:
+            break
+        time.sleep(1)
+
+    # Provider error bodies may echo credentials, addresses or reset links.
+    raise HTTPException(503, "Email service temporarily unavailable")
 
 
 # Transient provider hiccups (read timeouts, connection resets, 5xx) usually

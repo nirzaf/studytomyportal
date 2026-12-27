@@ -128,6 +128,9 @@ class HostingConfig(BaseModel):
 class MailingConfig(BaseModel):
     email_provider: Literal["resend", "smtp"]
     system_email_address: str
+    # Optional transactional override. Lifecycle mail keeps its original provider.
+    usesend_api_url: Optional[str] = None
+    usesend_api_key_file: Optional[str] = None
     # Display name only. The From ADDRESS is always ``system_email_address``:
     # it is the domain carrying the verified SPF/DKIM records, so making it
     # configurable would break DKIM alignment and burn a shared sending
@@ -807,6 +810,8 @@ def get_learnhouse_config() -> LearnHouseConfig:
         mailing_config=MailingConfig(
             email_provider=email_provider,
             system_email_address=system_email_address,
+            usesend_api_url=os.getenv("LEARNHOUSE_USESEND_API_URL"),
+            usesend_api_key_file=os.getenv("LEARNHOUSE_USESEND_API_KEY_FILE"),
             system_email_sender_name=system_email_sender_name,
             resend_api_key=resend_api_key,
             smtp_host=smtp_host,

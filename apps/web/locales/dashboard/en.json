@@ -265,7 +265,7 @@
         "not_available": "n/a"
       },
       "active_users": {
-        "title": "Active users",
+        "title": "Organization users",
         "subtitle": "Manage your organization users, assign roles and permissions",
         "search_placeholder": "Search users...",
         "no_results": "No users found matching your search",
@@ -283,12 +283,11 @@
           "signup_email": "Email",
           "signup_google": "Google",
           "last_login": "Last login: {{date}}",
-          "active_days": "Active · {{count}}d",
-          "inactive_days": "Inactive · {{count}}d",
-          "visit_days_tooltip_one": "Seen on {{count}} day this month",
-          "visit_days_tooltip_other": "Seen on {{count}} days this month",
-          "visit_days_tooltip_active_one": "Seen on {{count}} day this month (counts as an active user)",
-          "visit_days_tooltip_active_other": "Seen on {{count}} days this month (counts as an active user)"
+          "no_login": "No login recorded",
+          "send_verification": "Send verification email",
+          "sending_verification": "Sending…",
+          "verification_requested": "Verification email requested",
+          "verification_failed": "Could not send email. Try again later."
         },
         "actions": {
           "edit_role": "Edit Role",

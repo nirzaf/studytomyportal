@@ -31,6 +31,7 @@ class AccessDecision(BaseModel):
     """
     allowed: bool
     reason: str
+    upgrade_required: bool = False
     via_usergroup: bool = False
     via_authorship: bool = False
     via_role: bool = False

@@ -6101,6 +6101,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/learner-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read my learner plan and monthly AI usage */
+        get: operations["api_get_learner_plan_api_v1_orgs__org_id__learner_plan_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/config/course-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Configure upgraded learner access to private courses */
+        put: operations["api_update_org_course_access_config_api_v1_orgs__org_id__config_course_access_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/config/course-end": {
         parameters: {
             query?: never;
@@ -15978,6 +16012,26 @@ export interface components {
             /** Archived */
             archived?: boolean | null;
         };
+        /** CourseAccessConfig */
+        CourseAccessConfig: {
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Pricing Url
+             * @default
+             */
+            pricing_url?: string;
+            /**
+             * Pro Group
+             * @default
+             */
+            pro_group?: string;
+            /**
+             * Plus Group
+             * @default
+             */
+            plus_group?: string;
+        };
         /**
          * CourseDraftFields
          * @description Writable form fields. Incomplete values are valid; only bounds apply.
@@ -16159,6 +16213,11 @@ export interface components {
             published?: boolean;
             /** Open To Contributors */
             open_to_contributors: boolean;
+            /**
+             * Upgrade Required
+             * @default false
+             */
+            upgrade_required?: boolean;
             /** Id */
             id: number;
             /** Org Id */
@@ -18138,6 +18197,11 @@ export interface components {
             published?: boolean;
             /** Open To Contributors */
             open_to_contributors: boolean;
+            /**
+             * Upgrade Required
+             * @default false
+             */
+            upgrade_required?: boolean;
             /** Id */
             id: number;
             /** Org Id */
@@ -18942,6 +19006,20 @@ export interface components {
             assessment_title: string | null;
             /** Attempt Number */
             attempt_number: number | null;
+        };
+        /** LearnerPlan */
+        LearnerPlan: {
+            /**
+             * Plan
+             * @enum {string}
+             */
+            plan: "free" | "pro" | "plus" | "staff" | "disabled";
+            /** Monthly Credits */
+            monthly_credits: number | null;
+            /** Credits Used */
+            credits_used: number | null;
+            /** Pricing Url */
+            pricing_url: string;
         };
         /** LearnerRubricRead */
         LearnerRubricRead: {
@@ -40307,6 +40385,72 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_get_learner_plan_api_v1_orgs__org_id__learner_plan_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearnerPlan"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_update_org_course_access_config_api_v1_orgs__org_id__config_course_access_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CourseAccessConfig"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseAccessConfig"];
+                };
             };
             /** @description Validation Error */
             422: {

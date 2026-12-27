@@ -77,6 +77,7 @@ class ResourceAccessChecker:
         # Admin status depends on the org alone, so a listing of one org's
         # items needs it once rather than once per item.
         self._org_admin_cache: dict[int, bool] = {}
+        self._upgrade_required: dict[int, bool] = {}
 
     async def prime(self, resources: list, uuid_field: str) -> None:
         """Seed the caches for rows a listing already loaded in bulk.
@@ -286,7 +287,23 @@ class ResourceAccessChecker:
 
         # Route to appropriate check based on action
         if action == AccessAction.READ:
-            return await self._check_read_access(resource_uuid, context, config)
+            decision = await self._check_read_access(resource_uuid, context, config)
+            # Only an existing private learner grant can become a preview.
+            # Never turn a draft, folder restriction or foreign tenant denial into one.
+            if config.resource_type == "courses" and decision.allowed and decision.via_usergroup:
+                from src.services.orgs.course_access import learner_plan
+
+                course = await self._get_resource(resource_uuid, config)
+                if course.org_id not in self._upgrade_required:
+                    self._upgrade_required[course.org_id] = (
+                        await learner_plan(self.db_session, course.org_id, self._get_user_id()) == "free"
+                    )
+                if self._upgrade_required[course.org_id]:
+                    return AccessDecision(
+                        allowed=False, upgrade_required=True, reason="Upgrade to start learning",
+                        resource_uuid=resource_uuid, user_id=self._get_user_id(), action="read",
+                    )
+            return decision
         else:
             return await self._check_write_access(resource_uuid, action, config, require_ownership)
 

@@ -1,4 +1,5 @@
 'use client'
+import { UpgradePreview } from '@components/Objects/LearnerPlans/PlanComparison'
 import Link from 'next/link'
 import React, { useEffect, useState, Suspense } from 'react'
 import { getUriWithOrg } from '@services/config/config'
@@ -225,6 +226,19 @@ const CourseClient = (props: any) => {
   // Show error if course fetch failed
   if (!course && activeError) {
     return <CourseAccessError error={activeError} orgslug={orgslug} />
+  }
+
+  if (course?.upgrade_required) {
+    return (
+      <GeneralWrapperStyled>
+        <UpgradePreview
+          title={course.name}
+          description={course.description || course.about}
+          image={course.thumbnail_image ? getCourseThumbnailMediaDirectory(org?.org_uuid, course.course_uuid, course.thumbnail_image) : undefined}
+          pricingUrl={org?.config?.config?.course_access?.pricing_url}
+        />
+      </GeneralWrapperStyled>
+    )
   }
 
   function getLearningTags(courseData: any) {

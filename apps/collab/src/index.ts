@@ -1,4 +1,5 @@
 import 'dotenv/config'
+import { shutdownTelemetry } from './telemetry.js'
 import { Server } from '@hocuspocus/server'
 import type {
   onRequestPayload,
@@ -12,7 +13,8 @@ import type {
 } from '@hocuspocus/server'
 import { Database } from '@hocuspocus/extension-database'
 import jwt from 'jsonwebtoken'
-import Redis from 'ioredis'
+import { createRequire } from 'node:module'
+import type Redis from 'ioredis'
 import {
   CONNECTION_ID_HEADER,
   clientIp,
@@ -189,6 +191,8 @@ let redis: Redis | null = null
 
 function getRedis(): Redis {
   if (!redis) {
+    // Load the CommonJS driver through Node's instrumented require hook.
+    const Redis = createRequire(import.meta.url)('ioredis') as typeof import('ioredis').default
     redis = new Redis(REDIS_URL, {
       maxRetriesPerRequest: 3,
       lazyConnect: true,
@@ -591,6 +595,7 @@ async function gracefulShutdown() {
     }
   }
 
+  await shutdownTelemetry()
   process.exit(exitCode)
 }
 

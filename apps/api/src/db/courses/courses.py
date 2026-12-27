@@ -124,6 +124,7 @@ class CourseUpdate(SQLModel):
 
 
 class CourseRead(CourseBase):
+    upgrade_required: bool = False
     id: int
     org_id: int = Field(default=None, foreign_key="organization.id")
     authors: List[AuthorWithRole]
@@ -139,6 +140,7 @@ class CourseRead(CourseBase):
 
 
 class FullCourseRead(CourseBase):
+    upgrade_required: bool = False
     id: int
     org_id: int
     org_uuid: Optional[str] = None

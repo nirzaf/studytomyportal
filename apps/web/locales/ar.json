@@ -6295,7 +6295,7 @@
         "not_available": "غير متاح"
       },
       "active_users": {
-        "title": "المستخدمون النشطون",
+        "title": "مستخدمو المنظمة",
         "subtitle": "أدر مستخدمي منظمتك، عين الأدوار والصلاحيات",
         "search_placeholder": "البحث عن المستخدمين...",
         "no_results": "لم يتم العثور على مستخدمين مطابقين لبحثك",
@@ -6313,6 +6313,11 @@
           "signup_email": "البريد الإلكتروني",
           "signup_google": "Google",
           "last_login": "آخر تسجيل دخول: {{date}}",
+          "no_login": "لم يُسجَّل أي تسجيل دخول",
+          "send_verification": "إرسال رسالة التحقق",
+          "sending_verification": "جارٍ الإرسال…",
+          "verification_requested": "تم طلب إرسال رسالة التحقق",
+          "verification_failed": "تعذّر إرسال البريد الإلكتروني. حاول مرة أخرى لاحقًا.",
           "active_days": "نشط · {{count}} ي",
           "inactive_days": "غير نشط · {{count}} ي",
           "visit_days_tooltip_zero": "شوهد في {{count}} يومًا هذا الشهر",
