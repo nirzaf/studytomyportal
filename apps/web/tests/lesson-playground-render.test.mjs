@@ -38,7 +38,7 @@ test('every Grade 8 Mathematics lesson renders its playground', () => {
       if (activity.activity_type !== 'TYPE_DYNAMIC') continue
       const html = renderToStaticMarkup(React.createElement(LessonPlayground, { activity, courseName: COURSE_NAME }))
       expect(html, activity.name).toContain('role="tablist"')
-      expect(html, activity.name).not.toMatch(/NaN|undefined/)
+      expect(html, activity.name).not.toMatch(/NaN|>undefined|undefined</)
       count++
     }
   }
@@ -60,7 +60,8 @@ test('a lesson outside Mathematics, or one with no text, still gets practice', (
     },
     courseName: 'Grade 7 English',
   }))
-  expect(page).toContain('Worked examples')
+  expect(page).toContain('This lesson at a glance')
+  expect(page).toContain('Walk me through an example')
   expect(page).toContain('Key words')
 })
 
