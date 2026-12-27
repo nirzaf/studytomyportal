@@ -44,6 +44,27 @@ type AIActivityAskProps = {
   guidedOnly?: boolean
 }
 
+/**
+ * Lets the lesson playground hand a learner's question to the study assistant:
+ * it opens the side panel with the question typed in, and sends nothing until
+ * the learner presses send. Returns null when lesson Ask AI is unavailable.
+ */
+export function useStudyAssistantHandoff() {
+  const available = useGetAIFeatures({ feature: 'activity_ask' })
+  const dispatch = useAIChatBotDispatch() as React.Dispatch<
+    { type: 'setSidePanelOpen' } | { type: 'setChatInputValue'; payload: string }
+  > | null
+  const { setMode } = useAIPanelMode()
+  return React.useMemo(() => {
+    if (!available || !dispatch) return null
+    return (question: string) => {
+      setMode('side')
+      dispatch({ type: 'setSidePanelOpen' })
+      dispatch({ type: 'setChatInputValue', payload: question.slice(0, 500) })
+    }
+  }, [available, dispatch, setMode])
+}
+
 /** Open a lesson-scoped practice prompt without sending anything on the learner's behalf. */
 export function LessonKnowledgeCheck({ activity, orgUuid }: AIActivityAskProps) {
   const { t } = useTranslation()

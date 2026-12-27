@@ -1,5 +1,15 @@
 # Studytomy Portal release notes
 
+## 27 December 2026 — A study space in every lesson playground
+
+- The lesson playground now opens on a study space. Learners ask about the lesson in their own words, or tap a suggestion, and get an interactive card back in a conversation-style feed: the key points, a worked example revealed one step at a time, a quick quiz with a score, practice questions, key words to fill in, a hands-on explorer, or an explain-it-back exercise. Each card offers the next steps as one-tap suggestions.
+- Answers come only from the lesson itself. Each explanation shows the sentences it used, with the words asked about highlighted, and a chip that scrolls the lesson to the section they came from. When the lesson does not cover a question, the study space says so instead of guessing.
+- Where lesson Ask AI is available, "Ask the study assistant" opens it with the question typed in, so the reply keeps the assistant's lesson sources. Nothing is sent until the learner presses send.
+- In Mathematics courses, asking to see a topic ("show me fractions") opens its explorer, and the explorer and challenge tabs stay beside the study space. Outside Mathematics only the lesson's own content is used.
+- The study space works for any lesson in any course, including lessons with no text, and runs in the browser with no model. Keyboard focus moves to each new card, screen readers hear what was added, and the motion is skipped for visitors who ask for less.
+
+This source change requires no database migration or API change. Existing courses need no content changes, the public Studytomy website is unchanged, and this entry does not deploy the Portal.
+
 ## 27 December 2026 — A playground under every lesson
 
 - Every lesson page, video and PDF lesson now ends with a lesson playground. Assignments, SCORM packages and live sessions are left as they are.

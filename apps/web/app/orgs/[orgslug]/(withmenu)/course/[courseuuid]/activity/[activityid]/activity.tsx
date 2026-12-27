@@ -75,7 +75,7 @@ const AIActivityAsk = lazy(() => import('@components/Objects/Activities/AI/AIAct
 const LessonKnowledgeCheck = lazy(() => import('@components/Objects/Activities/AI/AIActivityAsk').then(mod => ({ default: mod.LessonKnowledgeCheck })))
 const AdaptiveAttemptPanel = lazy(() => import('@components/Objects/Activities/AdaptiveAttemptPanel'))
 const ActivityPracticePanel = lazy(() => import('@components/Objects/Activities/AI/ActivityPracticePanel'))
-const LessonPlayground = lazy(() => import('@components/Playground/Lesson/LessonPlayground'))
+const LessonPlayground = lazy(() => import('@components/Playground/Lesson/LessonPlaygroundEntry'))
 const AISidePanelContentWrapper = lazy(() => import('@components/Objects/Activities/AI/AIActivityAsk').then(mod => ({ default: mod.AISidePanelContentWrapper })))
 const AISidePanelInline = lazy(() => import('@components/Objects/Activities/AI/AIActivityAsk').then(mod => ({ default: mod.AISidePanelInline })))
 const AIChatBotProvider = lazy(() => import('@components/Contexts/AI/AIChatBotContext'))
