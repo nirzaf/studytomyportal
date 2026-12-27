@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import { formsEnabled } from '@/lib/api';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import TrialLeadForm from '@/components/book-trial/TrialLeadForm';
 import SEOHead from '@/components/SEO/SEOHead';
 import { CheckCircle2, Star, Users, ShieldCheck } from 'lucide-react';
@@ -98,7 +100,7 @@ const BookTrial = () => {
               </div>
             </motion.div>
 
-            {/* Right Column: Form */}
+            {/* Trial booking */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -107,10 +109,22 @@ const BookTrial = () => {
             >
               <div className="bg-[#003049] p-6 text-center">
                 <h2 className="text-2xl font-bold text-white">Book Your Free Session</h2>
-                <p className="text-orange-100 text-sm mt-2">Limited slots available for this week</p>
+                <p className="text-orange-100 text-sm mt-2">Our team will confirm a time with you.</p>
               </div>
               <div className="p-6 md:p-8">
-                <TrialLeadForm />
+                {formsEnabled ? <TrialLeadForm /> : (
+                  <div className="space-y-4 text-center">
+                    <p className="text-gray-700">Tell us which subject and grade you’re interested in and when you’re available.</p>
+                    <a href={buildWhatsAppUrl({ intent: 'free_trial' })} target="_blank" rel="noopener noreferrer"
+                      className="block rounded-lg bg-[#003049] px-6 py-3 font-semibold text-white hover:underline">
+                      Request a trial on WhatsApp
+                    </a>
+                    <a href="mailto:info@studytomy.com?subject=Free%20trial%20lesson"
+                      className="inline-block font-medium text-[#003049] underline underline-offset-4">
+                      Email info@studytomy.com
+                    </a>
+                  </div>
+                )}
 
                 <div className="mt-6 flex items-center justify-center gap-2 text-sm text-gray-500">
                   <CheckCircle2 className="w-4 h-4 text-green-500" />

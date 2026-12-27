@@ -3,7 +3,7 @@ import { useForm, Controller, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import Select from 'react-select';
-import { invokeEdgeFunctionFormData } from '@/lib/api';
+import { submitCareerApplication } from '@/lib/api';
 import TurnstileWidget, { isTurnstileConfigured, isTurnstileRequired } from '@/components/common/TurnstileWidget';
 
 const REQUIRED_ERROR = 'This field is required';
@@ -161,7 +161,7 @@ export const CareerForm = () => {
             formData.append('payload', JSON.stringify(payload));
             formData.append('resume', fileList[0]);
             formData.append('turnstileToken', turnstileToken);
-            const result = await invokeEdgeFunctionFormData<{ publicCode: string }>('career-intake', formData);
+            const result = await submitCareerApplication(formData);
             setPublicCode(result.publicCode);
             setSubmitSuccess(true);
         } catch (err: unknown) {

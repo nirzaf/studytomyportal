@@ -38,7 +38,7 @@ flowchart LR
   B[Bun 1.5 workspace] --> W[Static website]
   B --> P[Studytomy Portal]
   W -->|Public links| P
-  W -->|Optional forms| S[Website Supabase service]
+  W -->|Optional forms| S[Same-origin website endpoints]
   P --> A[FastAPI]
   P --> C[Collaboration server]
   A --> D[(PostgreSQL and pgvector)]
@@ -77,7 +77,7 @@ bun run dev:website
 ```
 
 Open [localhost on port 3002](http://localhost:3002).
-Forms require separate configuration.
+The website uses direct contact links by default. See [optional website forms](apps/website/README.md#optional-website-forms) for configuration.
 For Portal development, install the component dependencies and Python environment using the [developer workflow](docs/studytomy/DEVELOPER-WORKFLOW.md).
 Use synthetic accounts and isolated databases.
 
