@@ -10,6 +10,8 @@ const LEARNHOUSE_ENV = process.env.NEXT_PUBLIC_LEARNHOUSE_ENV || "dev";
 if (SENTRY_DSN) {
   Sentry.init({
     dsn: SENTRY_DSN,
+    // The Portal owns the global provider when OTLP is enabled.
+    enableOpenTelemetrySetup: !process.env.OTEL_EXPORTER_OTLP_ENDPOINT || process.env.OTEL_SDK_DISABLED === "true",
     environment: LEARNHOUSE_ENV,
     tracesSampleRate: LEARNHOUSE_ENV === "dev" ? 1.0 : 0.1,
     beforeSend(event, hint) {

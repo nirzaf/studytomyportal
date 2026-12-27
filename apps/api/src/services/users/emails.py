@@ -1080,6 +1080,7 @@ def send_nudge_email(
         ),
         headers=headers or None,
         sender_name=sender_name,
+        transactional=False,
     )
 
 

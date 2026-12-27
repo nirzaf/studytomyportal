@@ -22,6 +22,7 @@ const OrgEditAI = dynamic(() => import('@components/Dashboard/Pages/Org/OrgEditA
 const OrgEditAnalytics = dynamic(() => import('@ee/components/Analytics/Settings/OrgEditAnalytics'))
 const OrgEditUsage = dynamic(() => import('@components/Dashboard/Pages/Org/OrgEditUsage/OrgEditUsage'))
 const OrgEditMenu = dynamic(() => import('@components/Dashboard/Pages/Org/OrgEditMenu/OrgEditMenu'))
+const OrgEditCourseAccess = dynamic(() => import('@components/Dashboard/Pages/Org/OrgEditCourseAccess'))
 const OrgEditCourseEnd = dynamic(() => import('@components/Dashboard/Pages/Org/OrgEditCourseEnd/OrgEditCourseEnd'))
 const OrgEditDangerZone = dynamic(() => import('@components/Dashboard/Pages/Org/OrgEditDangerZone/OrgEditDangerZone'))
 
@@ -61,6 +62,7 @@ const getSettingTabs = (t: any): TabConfig[] => [
   { id: 'branding', label: t('dashboard.organization.settings.tabs.branding'), icon: Palette },
   { id: 'menu', label: t('dashboard.organization.settings.tabs.menu') || 'Menu', icon: MenuIcon },
   { id: 'landing', label: t('dashboard.organization.settings.tabs.landing'), icon: LayoutDashboardIcon },
+  { id: 'learner-plans', label: 'Learner plans', icon: School },
   { id: 'course-end', label: t('dashboard.organization.settings.tabs.course_end'), icon: Trophy },
   { id: 'ai', label: t('dashboard.organization.settings.tabs.ai') || 'AI', customIcon: '/studytomy-mini.png', requiredPlan: 'standard' },
   { id: 'analytics', label: t('dashboard.organization.settings.tabs.analytics'), icon: ChartLine },
@@ -102,6 +104,9 @@ function OrgPage(props: { params: Promise<OrgParams> }) {
     } else if (params.subpage == 'landing') {
       setH1Label(t('dashboard.organization.settings.pages.landing.title'))
       setH2Label(t('dashboard.organization.settings.pages.landing.subtitle'))
+    } else if (params.subpage == 'learner-plans') {
+      setH1Label('Learner plans')
+      setH2Label('Manage course access, monthly AI credits and the upgrade link.')
     } else if (params.subpage == 'course-end') {
       setH1Label(t('dashboard.organization.settings.pages.course_end.title'))
       setH2Label(t('dashboard.organization.settings.pages.course_end.subtitle'))
@@ -177,6 +182,7 @@ function OrgPage(props: { params: Promise<OrgParams> }) {
         {params.subpage == 'branding' ? <OrgEditBranding /> : ''}
         {params.subpage == 'menu' ? <OrgEditMenu /> : ''}
         {params.subpage == 'landing' ? <OrgEditLanding /> : ''}
+        {params.subpage == 'learner-plans' ? <OrgEditCourseAccess /> : ''}
         {params.subpage == 'course-end' ? <OrgEditCourseEnd /> : ''}
         {params.subpage == 'ai' ? <OrgEditAI /> : ''}
         {params.subpage == 'analytics' ? <OrgEditAnalytics /> : ''}

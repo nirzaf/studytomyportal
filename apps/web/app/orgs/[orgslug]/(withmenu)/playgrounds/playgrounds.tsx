@@ -1,5 +1,7 @@
 'use client'
+import { UpgradePreview } from '@components/Objects/LearnerPlans/PlanComparison'
 
+import { useLearnerPlan } from '@components/Objects/LearnerPlans/LearnerPlans'
 import React, { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useRouter } from 'next/navigation'
@@ -32,6 +34,7 @@ export default function PlaygroundsClient({
   org_id,
   initialPlaygrounds,
 }: PlaygroundsClientProps) {
+  const plan = useLearnerPlan()
   const router = useRouter()
   const session = useLHSession() as any
   const access_token = session?.data?.tokens?.access_token
@@ -94,6 +97,13 @@ export default function PlaygroundsClient({
     } finally {
       setIsCreating(false)
     }
+  }
+
+  if (plan.enabled && !plan.data) {
+    return <GeneralWrapperStyled><p role="status">{plan.isError ? 'Unable to check your plan. Please reload.' : 'Checking your plan…'}</p></GeneralWrapperStyled>
+  }
+  if (plan.data?.plan === 'free') {
+    return <GeneralWrapperStyled><UpgradePreview title="Playgrounds" pricingUrl={plan.data.pricing_url} /></GeneralWrapperStyled>
   }
 
   return (

@@ -1,4 +1,5 @@
 'use client'
+import { UpgradePreview } from '@components/Objects/LearnerPlans/PlanComparison'
 import Link from 'next/link'
 import { getUriWithOrg } from '@services/config/config'
 import { BookOpenCheck, CheckCircle, Circle, ChevronLeft, ChevronRight, MessageSquare, UserRoundPen, Edit2, Loader2, Maximize2, Minimize2, Trophy, Sparkles, XCircle, Lock, RotateCcw, Infinity as InfinityIcon } from 'lucide-react'
@@ -588,6 +589,19 @@ function ActivityClient(props: ActivityClientProps) {
   // members-only course) left the skeleton below spinning forever.
   if (!course && courseError) {
     return <CourseAccessError error={courseError} orgslug={orgslug} />
+  }
+
+  if (course?.upgrade_required) {
+    return (
+      <GeneralWrapperStyled>
+        <UpgradePreview
+          title={course.name}
+          description={course.description || course.about}
+          image={course.thumbnail_image ? getCourseThumbnailMediaDirectory(org?.org_uuid, course.course_uuid, course.thumbnail_image) : undefined}
+          pricingUrl={org?.config?.config?.course_access?.pricing_url}
+        />
+      </GeneralWrapperStyled>
+    )
   }
 
   if (courseLoading || !course) {

@@ -23902,6 +23902,100 @@
         }
       }
     },
+    "/api/v1/orgs/{org_id}/learner-plan": {
+      "get": {
+        "tags": [
+          "orgs"
+        ],
+        "summary": "Read my learner plan and monthly AI usage",
+        "operationId": "api_get_learner_plan_api_v1_orgs__org_id__learner_plan_get",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerPlan"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/config/course-access": {
+      "put": {
+        "tags": [
+          "orgs"
+        ],
+        "summary": "Configure upgraded learner access to private courses",
+        "operationId": "api_update_org_course_access_config_api_v1_orgs__org_id__config_course_access_put",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CourseAccessConfig"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseAccessConfig"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{org_id}/config/course-end": {
       "put": {
         "tags": [
@@ -59055,6 +59149,38 @@
         "type": "object",
         "title": "ConversationUpdate"
       },
+      "CourseAccessConfig": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "pricing_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "title": "Pricing Url",
+            "default": ""
+          },
+          "pro_group": {
+            "type": "string",
+            "maxLength": 128,
+            "title": "Pro Group",
+            "default": ""
+          },
+          "plus_group": {
+            "type": "string",
+            "maxLength": 128,
+            "title": "Plus Group",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "title": "CourseAccessConfig"
+      },
       "CourseAccessResponse": {
         "properties": {
           "has_access": {
@@ -59589,6 +59715,11 @@
           "open_to_contributors": {
             "type": "boolean",
             "title": "Open To Contributors"
+          },
+          "upgrade_required": {
+            "type": "boolean",
+            "title": "Upgrade Required",
+            "default": false
           },
           "id": {
             "type": "integer",
@@ -65147,6 +65278,11 @@
             "type": "boolean",
             "title": "Open To Contributors"
           },
+          "upgrade_required": {
+            "type": "boolean",
+            "title": "Upgrade Required",
+            "default": false
+          },
           "id": {
             "type": "integer",
             "title": "Id"
@@ -67291,6 +67427,55 @@
           "attempt_number"
         ],
         "title": "LearnerIntegrityReceipt"
+      },
+      "LearnerPlan": {
+        "properties": {
+          "plan": {
+            "type": "string",
+            "enum": [
+              "free",
+              "pro",
+              "plus",
+              "staff",
+              "disabled"
+            ],
+            "title": "Plan"
+          },
+          "monthly_credits": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Credits"
+          },
+          "credits_used": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credits Used"
+          },
+          "pricing_url": {
+            "type": "string",
+            "title": "Pricing Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan",
+          "monthly_credits",
+          "credits_used",
+          "pricing_url"
+        ],
+        "title": "LearnerPlan"
       },
       "LearnerRubricRead": {
         "properties": {

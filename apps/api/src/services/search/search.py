@@ -445,9 +445,15 @@ async def search_across_org(
                 PlaygroundAccessType.AUTHENTICATED,
             ])
         )
-    playgrounds, total_playgrounds = await _paginate_and_count(
-        db_session, playgrounds_q, page, limit
-    )
+    # Search embeds runnable playground HTML, so it needs the same plan gate.
+    from src.services.orgs.course_access import learner_plan
+
+    if await learner_plan(db_session, org.id, acting_user_id) == "free":
+        playgrounds, total_playgrounds = [], 0
+    else:
+        playgrounds, total_playgrounds = await _paginate_and_count(
+            db_session, playgrounds_q, page, limit
+        )
 
     # ── Podcasts ─────────────────────────────────────────────────────────────
     podcasts_q = (

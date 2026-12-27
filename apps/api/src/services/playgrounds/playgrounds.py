@@ -321,7 +321,11 @@ async def require_playground_read_access(
     current_user: PublicUser | AnonymousUser | APITokenUser,
     db_session: AsyncSession,
 ) -> None:
+    from src.services.orgs.course_access import learner_plan
+
     await _check_read_access(playground, current_user, db_session)
+    if await learner_plan(db_session, playground.org_id, resolve_acting_user_id(current_user)) == "free":
+        raise HTTPException(403, "Upgrade to use Playgrounds")
     from src.core.ee_hooks import require_ee_resource_paid_access
     await require_ee_resource_paid_access(request, db_session, current_user, _sold_as(playground))
 
@@ -339,6 +343,10 @@ async def list_org_playgrounds(
     current_user: PublicUser | AnonymousUser,
     db_session: AsyncSession,
 ) -> List[PlaygroundRead]:
+    from src.services.orgs.course_access import learner_plan
+
+    if await learner_plan(db_session, org_id, resolve_acting_user_id(current_user)) == "free":
+        return []
     playgrounds = (await db_session.execute(
         select(Playground).where(Playground.org_id == org_id)
     )).scalars().all()

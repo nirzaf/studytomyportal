@@ -7,6 +7,7 @@ from src.services.orgs.invites import (
     get_invite_code,
     get_invite_codes,
 )
+from src.services.orgs.course_access import CourseAccessConfig, LearnerPlan, my_plan, save_course_access
 from src.services.orgs.join import JoinOrg, join_org
 from src.services.orgs.users import (
     export_organization_users_csv,
@@ -952,6 +953,37 @@ async def api_update_org_menu_config(
     return await update_org_menu_config(
         request, menu_config, org_id, current_user, db_session
     )
+
+
+@router.get("/{org_id}/learner-plan", response_model=LearnerPlan, summary="Read my learner plan and monthly AI usage")
+async def api_get_learner_plan(
+    org_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    if not isinstance(current_user, PublicUser):
+        raise HTTPException(403, "A member session is required")
+    return await my_plan(db_session, org_id, current_user.id)
+
+
+@router.put(
+    "/{org_id}/config/course-access",
+    summary="Configure upgraded learner access to private courses",
+    response_model=CourseAccessConfig,
+)
+async def api_update_org_course_access_config(
+    org_id: int,
+    settings: CourseAccessConfig,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.security.org_auth import enforce_org_mfa
+
+    if not isinstance(current_user, PublicUser):
+        raise HTTPException(403, "An administrator session is required")
+    await require_org_admin(org_id, current_user, db_session)
+    await enforce_org_mfa(current_user.id, org_id, db_session)
+    return await save_course_access(org_id, settings, db_session)
 
 
 @router.put(

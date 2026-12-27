@@ -447,8 +447,9 @@ class TestCreateAndUpdateUser:
         )
 
     @pytest.mark.asyncio
+    @pytest.mark.parametrize("mode", ["saas", "oss"])
     async def test_create_user_branch_modes_and_duplicate_guards(
-        self, mock_request, db, admin_user, org
+        self, mock_request, db, admin_user, org, mode
     ):
         with patch(
             "src.services.users.users.validate_password_complexity",
@@ -468,7 +469,12 @@ class TestCreateAndUpdateUser:
             "src.services.users.users.send_account_creation_email"
         ) as mock_account_email, patch(
             "src.services.users.users.get_deployment_mode",
-            return_value="saas",
+            return_value=mode,
+        ), patch(
+            "src.services.users.users.get_learnhouse_config",
+            return_value=Mock(mailing_config=Mock(
+                usesend_api_url="https://mail.example.org", usesend_api_key_file="/run/secrets/mail"
+            )),
         ), patch(
             "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
             new_callable=AsyncMock,
@@ -736,8 +742,9 @@ class TestUserPasswordAvatarSession:
         assert password_exc.value.status_code == 401
 
     @pytest.mark.asyncio
+    @pytest.mark.parametrize("mode", ["saas", "oss"])
     async def test_create_user_without_org_branch_modes_and_duplicate_email(
-        self, mock_request, db, admin_user
+        self, mock_request, db, admin_user, mode
     ):
         with patch(
             "src.services.users.users.validate_password_complexity",
@@ -749,7 +756,12 @@ class TestUserPasswordAvatarSession:
             "src.services.users.users.send_account_creation_email"
         ) as mock_account_email, patch(
             "src.services.users.users.get_deployment_mode",
-            return_value="saas",
+            return_value=mode,
+        ), patch(
+            "src.services.users.users.get_learnhouse_config",
+            return_value=Mock(mailing_config=Mock(
+                usesend_api_url="https://mail.example.org", usesend_api_key_file="/run/secrets/mail"
+            )),
         ), patch(
             "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
             new_callable=AsyncMock,

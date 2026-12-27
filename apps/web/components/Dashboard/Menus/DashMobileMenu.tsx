@@ -74,7 +74,6 @@ function DashMobileMenu() {
   const mode = getDeploymentMode()
   const planLabel =
     mode === 'ee' ? t('dashboard.nav.enterprise_edition') :
-    mode === 'oss' ? 'OSS' :
     plan
 
   const rf = org?.config?.config?.resolved_features
@@ -165,15 +164,16 @@ function DashMobileMenu() {
               )}
               <div className="flex-1 min-w-0">
                 <p className="text-base font-semibold text-white truncate leading-tight">{org?.name}</p>
-                <p className={cn(
-                  'text-xs font-medium',
-                  mode === 'ee' ? 'text-amber-400' :
-                  mode === 'oss' ? 'text-green-400' :
-                  plan === 'enterprise' ? 'text-amber-400' :
-                  plan === 'pro' ? 'text-purple-400' :
-                  plan === 'standard' ? 'text-blue-400' :
-                  'text-white/40'
-                )}>{planLabel}</p>
+                {mode !== 'oss' && (
+                  <p className={cn(
+                    'text-xs font-medium',
+                    mode === 'ee' ? 'text-amber-400' :
+                    plan === 'enterprise' ? 'text-amber-400' :
+                    plan === 'pro' ? 'text-purple-400' :
+                    plan === 'standard' ? 'text-blue-400' :
+                    'text-white/40'
+                  )}>{planLabel}</p>
+                )}
               </div>
             </div>
 

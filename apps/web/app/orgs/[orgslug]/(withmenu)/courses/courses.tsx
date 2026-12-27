@@ -1,4 +1,5 @@
 'use client'
+import { CatalogPlans } from '@components/Objects/LearnerPlans/LearnerPlans'
 import CreateCourseModal from '@components/Objects/Modals/Course/Create/CreateCourse'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import React, { useState, useMemo, useEffect, useId } from 'react'
@@ -244,6 +245,7 @@ function Courses(props: CourseProps) {
             </AuthenticatedClientElement>
           </div>
 
+          <CatalogPlans />
           {/* Search and Usergroup Filter */}
           {allCourses.length > 0 && (
             <div className="flex items-end gap-3 mb-4 flex-wrap">

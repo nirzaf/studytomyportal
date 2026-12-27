@@ -16,7 +16,17 @@ export async function generateMetadata(props: MetadataProps): Promise<Metadata> 
   const org = await getOrganizationContextInfo(params.orgslug, {
     revalidate: 120,
     tags: ['organizations'],
+  }).catch((error: unknown) => {
+    // The client can still render if the optional server-side SEO lookup fails.
+    if (error instanceof Error && error.name === 'TimeoutError') return null
+    if (error instanceof TypeError && error.message === 'fetch failed') return null
+    if (error instanceof Error && 'status' in error &&
+        typeof error.status === 'number' && error.status >= 500 && error.status < 600) {
+      return null
+    }
+    throw error
   })
+  if (!org) return {}
 
   const seoConfig = getOrgSeoConfig(org)
   const ogImageUrl = seoConfig.default_og_image

@@ -31,6 +31,7 @@ from src.db.courses.courses import (
 from src.security.api_token_utils import require_token_right
 from src.security.auth import resolve_acting_user_id
 from src.services.orgs.auth_policy import viewer_for_org
+from src.services.orgs.course_access import learner_plan
 from src.services.studytomy.privacy import project_public_author
 from src.security.org_auth import require_org_create_permission
 from src.security.rbac.rbac import (
@@ -202,14 +203,19 @@ async def get_course_meta(
 
     # DASHBOARD context lets authors/admins/usergroup members access unpublished
     # courses; regular users still fall back to public view rules.
-    await check_resource_access(
+    decision = await check_resource_access(
         request,
         db_session,
         current_user,
         course.course_uuid,
         AccessAction.READ,
         context=AccessContext.DASHBOARD,
+        raise_on_deny=False,
     )
+
+    preview = not decision.allowed and decision.upgrade_required
+    if not decision.allowed and not preview:
+        raise HTTPException(status_code=403, detail=decision.reason)
 
     # Permission check passed. Try the Redis cache for the heavy data.
     # SECURITY: chapter/activity content is lock-stripped PER USER in
@@ -236,7 +242,7 @@ async def get_course_meta(
     # Get course chapters. Pass the already-loaded course to skip the
     # duplicate SELECT inside get_course_chapters.
     chapters = []
-    if course.id is not None:
+    if course.id is not None and not preview:
         chapters = await get_course_chapters(
             request,
             course.id,
@@ -263,6 +269,7 @@ async def get_course_meta(
     course_read = FullCourseRead(
         **course.model_dump(),
         org_uuid=org.org_uuid,
+        upgrade_required=preview,
         authors=authors,
         chapters=chapters
     )
@@ -285,6 +292,21 @@ def _require_token_course_listing(current_user: APITokenUser, org_id: int) -> No
             detail="API token cannot access resources outside its organization",
         )
     require_token_right(current_user, "courses", "action_read")
+
+
+async def _catalog_upgrades(db, viewer, courses, authors) -> set[str]:
+    # Resolve once per page, never once per card. Visibility is still decided
+    # by the catalog query and the actual permission check runs on every read.
+    if not isinstance(viewer, PublicUser) or not any(not c.public for c in courses):
+        return set()
+    if await learner_plan(db, courses[0].org_id, viewer.id) != "free":
+        return set()
+    authored = {
+        a.resource_uuid for a, _ in authors if a.user_id == viewer.id
+        and a.authorship_status == ResourceAuthorshipStatusEnum.ACTIVE
+        and a.authorship != ResourceAuthorshipEnum.REPORTER
+    }
+    return {c.course_uuid for c in courses if c.published and not c.public and c.course_uuid not in authored}
 
 
 async def get_courses_orgslug(
@@ -449,9 +471,11 @@ async def get_courses_orgslug(
         )
 
     # Create CourseRead objects with authors
+    upgrades = await _catalog_upgrades(db_session, current_user, courses, author_results)
     course_reads = []
     for course in courses:
         course_read = CourseRead.model_validate({
+            "upgrade_required": course.course_uuid in upgrades,
             **course.model_dump(),
             "id": course.id or 0,  # Ensure id is never None
             "authors": course_authors.get(course.course_uuid, []),
@@ -739,9 +763,11 @@ async def search_courses(
             )
         )
 
+    upgrades = await _catalog_upgrades(db_session, current_user, courses, author_results)
     course_reads = []
     for course in courses:
         course_read = CourseRead.model_validate({
+            "upgrade_required": course.course_uuid in upgrades,
             **course.model_dump(),
             "id": course.id or 0,
             "authors": course_authors.get(course.course_uuid, []),

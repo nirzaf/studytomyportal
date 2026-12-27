@@ -10,7 +10,7 @@ import { AlertTriangle, Info, Mail, User } from 'lucide-react'
 import Link from 'next/link'
 import { signup, resendVerificationEmail } from '@services/auth/auth'
 import { useOrg } from '@components/Contexts/OrgContext'
-import { signIn } from '@components/Contexts/AuthContext'
+import { useAuth } from '@components/Contexts/AuthContext'
 import { getLEARNHOUSE_TOP_DOMAIN_VAL, isOnCustomDomain } from '@services/config/config'
 import { getErrorMessage } from '@services/utils/ts/errorMessage'
 import { useTranslation } from 'react-i18next'
@@ -69,6 +69,7 @@ interface OpenSignUpComponentProps {
 
 function OpenSignUpComponent({ org: propOrg }: OpenSignUpComponentProps = {}) {
   const { t } = useTranslation()
+  const { signIn } = useAuth()
   const { track } = useLHAnalytics('public')
   const [isSubmitting, setIsSubmitting] = React.useState(false)
   const contextOrg = useOrg() as any
@@ -154,7 +155,9 @@ function OpenSignUpComponent({ org: propOrg }: OpenSignUpComponentProps = {}) {
     return `${window.location.origin}/redirect_from_auth?next=${encodeURIComponent(dest)}`
   }
 
-  const handleGoogleSignIn = () => {
+  const handleGoogleSignIn = async () => {
+    setError('')
+    setIsSubmitting(true)
     track(AnalyticsEvent.SignupGoogleClicked)
     // Store org context in cookies before OAuth redirect
     if (org?.slug) {
@@ -169,7 +172,11 @@ function OpenSignUpComponent({ org: propOrg }: OpenSignUpComponentProps = {}) {
       document.cookie = `LH_oauth_org_id=${org.id}${baseAttributes}${domainAttr}`;
     }
     // Use absolute URL with current origin for custom domain support
-    signIn('google', { callbackUrl: buildCallbackUrl() });
+    const result = await signIn('google', { callbackUrl: buildCallbackUrl() })
+    if (result && !result.ok) {
+      setError(t('auth.errors.sign_in_failed'))
+      setIsSubmitting(false)
+    }
   };
 
   return (
@@ -413,6 +420,7 @@ function OpenSignUpComponent({ org: propOrg }: OpenSignUpComponentProps = {}) {
         {/* Google Sign In */}
         {googleAllowed && (
         <button
+          type="button"
           onClick={handleGoogleSignIn}
           disabled={isSubmitting}
           className="flex justify-center items-center w-full bg-background hover:bg-muted text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 space-x-3 font-medium p-3 rounded-lg border border-input transition-all text-sm disabled:opacity-50"

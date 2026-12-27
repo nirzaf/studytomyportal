@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from src.services.orgs.course_access import learner_plan
 from src.db.courses.assignments import AssignmentUserSubmission
 from src.db.courses.courses import Course
 from src.db.organizations import Organization
@@ -507,6 +508,8 @@ async def _authorized_release(
     db: AsyncSession, org: Organization, actor: PublicUser, course_uuid: str, release_uuid: str,
     *, require_active_grant: bool = True,
 ) -> tuple[StudyCourseRelease, StudyPolicyVersion, int]:
+    if await learner_plan(db, org.id, actor.id) == "free":
+        raise _unavailable()
     now = datetime.now(UTC)
     profile, progression, _current_policy_ids = await _authorized_learner(
         db, org, actor, now
@@ -1722,6 +1725,8 @@ async def list_managed_text_lessons(
         )
         if is_lab:
             try:
+                if await learner_plan(db, org.id, actor.id) in ("free", "pro"):
+                    raise _unavailable()
                 lab = _project_virtual_lab_activity(
                     release, policy, activity_uuid, assessed_pass_verified=assessed_pass_verified,
                 )
@@ -1984,6 +1989,8 @@ async def read_managed_virtual_lab(
     start_first_use: bool = False,
 ) -> ManagedVirtualLabLesson:
     """Authorize and deliver one pinned virtual lab descriptor without granting mastery (T-06)."""
+    if await learner_plan(db, org.id, actor.id) in ("free", "pro"):
+        raise _unavailable()
     org = await lock_organization(db, org.id)
     release, policy, profile_id = await _authorized_release(
         db, org, actor, course_uuid, release_uuid, require_active_grant=False,
@@ -2053,7 +2060,7 @@ async def _resolve_managed_assignment_target(
         target = await _available_standalone_assessment(
             db, release, policy, actor, activity_uuid, lock_result=start_first_use,
         )
-    elif not start_first_use and isinstance(lab_ids, list):
+    elif not start_first_use and isinstance(lab_ids, list) and await learner_plan(db, org.id, actor.id) not in ("free", "pro"):
         for lab_act_uuid in lab_ids:
             if not isinstance(lab_act_uuid, str):
                 continue

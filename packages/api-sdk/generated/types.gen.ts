@@ -4629,6 +4629,28 @@ export type ConversationUpdate = {
 };
 
 /**
+ * CourseAccessConfig
+ */
+export type CourseAccessConfig = {
+    /**
+     * Enabled
+     */
+    enabled: boolean;
+    /**
+     * Pricing Url
+     */
+    pricing_url?: string;
+    /**
+     * Pro Group
+     */
+    pro_group?: string;
+    /**
+     * Plus Group
+     */
+    plus_group?: string;
+};
+
+/**
  * CourseAccessResponse
  *
  * Whether a user can access a course.
@@ -4995,6 +5017,10 @@ export type CourseRead = {
      * Open To Contributors
      */
     open_to_contributors: boolean;
+    /**
+     * Upgrade Required
+     */
+    upgrade_required?: boolean;
     /**
      * Id
      */
@@ -8305,6 +8331,10 @@ export type FullCourseRead = {
      */
     open_to_contributors: boolean;
     /**
+     * Upgrade Required
+     */
+    upgrade_required?: boolean;
+    /**
      * Id
      */
     id: number;
@@ -9572,6 +9602,28 @@ export type LearnerIntegrityReceipt = {
      * Attempt Number
      */
     attempt_number: number | null;
+};
+
+/**
+ * LearnerPlan
+ */
+export type LearnerPlan = {
+    /**
+     * Plan
+     */
+    plan: 'free' | 'pro' | 'plus' | 'staff' | 'disabled';
+    /**
+     * Monthly Credits
+     */
+    monthly_credits: number | null;
+    /**
+     * Credits Used
+     */
+    credits_used: number | null;
+    /**
+     * Pricing Url
+     */
+    pricing_url: string;
 };
 
 /**
@@ -35880,6 +35932,66 @@ export type ApiUpdateOrgMenuConfigApiV1OrgsOrgIdConfigMenuPutResponses = {
      */
     200: unknown;
 };
+
+export type ApiGetLearnerPlanApiV1OrgsOrgIdLearnerPlanGetData = {
+    body?: never;
+    path: {
+        /**
+         * Org Id
+         */
+        org_id: number;
+    };
+    query?: never;
+    url: '/api/v1/orgs/{org_id}/learner-plan';
+};
+
+export type ApiGetLearnerPlanApiV1OrgsOrgIdLearnerPlanGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ApiGetLearnerPlanApiV1OrgsOrgIdLearnerPlanGetError = ApiGetLearnerPlanApiV1OrgsOrgIdLearnerPlanGetErrors[keyof ApiGetLearnerPlanApiV1OrgsOrgIdLearnerPlanGetErrors];
+
+export type ApiGetLearnerPlanApiV1OrgsOrgIdLearnerPlanGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: LearnerPlan;
+};
+
+export type ApiGetLearnerPlanApiV1OrgsOrgIdLearnerPlanGetResponse = ApiGetLearnerPlanApiV1OrgsOrgIdLearnerPlanGetResponses[keyof ApiGetLearnerPlanApiV1OrgsOrgIdLearnerPlanGetResponses];
+
+export type ApiUpdateOrgCourseAccessConfigApiV1OrgsOrgIdConfigCourseAccessPutData = {
+    body: CourseAccessConfig;
+    path: {
+        /**
+         * Org Id
+         */
+        org_id: number;
+    };
+    query?: never;
+    url: '/api/v1/orgs/{org_id}/config/course-access';
+};
+
+export type ApiUpdateOrgCourseAccessConfigApiV1OrgsOrgIdConfigCourseAccessPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ApiUpdateOrgCourseAccessConfigApiV1OrgsOrgIdConfigCourseAccessPutError = ApiUpdateOrgCourseAccessConfigApiV1OrgsOrgIdConfigCourseAccessPutErrors[keyof ApiUpdateOrgCourseAccessConfigApiV1OrgsOrgIdConfigCourseAccessPutErrors];
+
+export type ApiUpdateOrgCourseAccessConfigApiV1OrgsOrgIdConfigCourseAccessPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: CourseAccessConfig;
+};
+
+export type ApiUpdateOrgCourseAccessConfigApiV1OrgsOrgIdConfigCourseAccessPutResponse = ApiUpdateOrgCourseAccessConfigApiV1OrgsOrgIdConfigCourseAccessPutResponses[keyof ApiUpdateOrgCourseAccessConfigApiV1OrgsOrgIdConfigCourseAccessPutResponses];
 
 export type ApiUpdateOrgCourseEndConfigApiV1OrgsOrgIdConfigCourseEndPutData = {
     /**

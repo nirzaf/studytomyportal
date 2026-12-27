@@ -227,11 +227,13 @@ export async function fetchWithRetry(
   { retries = 2, delayMs = 400 }: { retries?: number; delayMs?: number } = {}
 ): Promise<Response> {
   for (let attempt = 0; ; attempt++) {
+    options.signal?.throwIfAborted()
     try {
       const res = await fetch(url, options)
       if (!TRANSIENT_STATUSES.has(res.status) || attempt >= retries) return res
     } catch (e) {
-      if (attempt >= retries) throw e
+      if (options.signal?.aborted || attempt >= retries ||
+          (e instanceof Error && e.name === 'AbortError')) throw e
     }
     await new Promise((resolve) => setTimeout(resolve, delayMs * (attempt + 1)))
   }

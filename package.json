@@ -4,6 +4,7 @@
   "scripts": {
     "dev": "bun run --no-orphans --parallel sdk:watch dev:web",
     "dev:web": "bun run --cwd apps/web dev --hostname 127.0.0.1",
+    "courses": "apps/api/.venv/bin/python -B apps/api/scripts/studytomy_course_import.py",
     "sdk:generate": "bun run --cwd packages/api-sdk generate",
     "sdk:watch": "bun run --cwd packages/api-sdk watch",
     "sdk:check": "bun run --cwd packages/api-sdk generate:check && bun run --cwd packages/api-sdk typecheck",

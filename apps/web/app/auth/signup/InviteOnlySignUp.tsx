@@ -11,7 +11,7 @@ import Link from 'next/link'
 import { signUpWithInviteCode } from '@services/auth/auth'
 import { defaultPostAuthPath } from '@services/auth/redirects'
 import { useOrg } from '@components/Contexts/OrgContext'
-import { signIn } from '@components/Contexts/AuthContext'
+import { useAuth } from '@components/Contexts/AuthContext'
 import { getLEARNHOUSE_TOP_DOMAIN_VAL, isOnCustomDomain } from '@services/config/config'
 import { getErrorMessage } from '@services/utils/ts/errorMessage'
 import { useTranslation } from 'react-i18next'
@@ -66,6 +66,7 @@ interface InviteOnlySignUpProps {
 
 function InviteOnlySignUpComponent(props: InviteOnlySignUpProps) {
   const { t } = useTranslation()
+  const { signIn } = useAuth()
   const { track } = useLHAnalytics('public')
   const [isSubmitting, setIsSubmitting] = React.useState(false)
   // Prefer the client OrgContext, but fall back to the server-provided org so the
@@ -141,7 +142,9 @@ function InviteOnlySignUpComponent(props: InviteOnlySignUpProps) {
     return `${window.location.origin}/redirect_from_auth?next=${encodeURIComponent(dest)}`
   }
 
-  const handleGoogleSignIn = () => {
+  const handleGoogleSignIn = async () => {
+    setError('')
+    setIsSubmitting(true)
     // Store org context in cookies before OAuth redirect
     if (org?.slug) {
       const topDomain = getLEARNHOUSE_TOP_DOMAIN_VAL();
@@ -162,7 +165,11 @@ function InviteOnlySignUpComponent(props: InviteOnlySignUpProps) {
       }
     }
     // Use absolute URL with current origin for custom domain support
-    signIn('google', { callbackUrl: buildCallbackUrl() });
+    const result = await signIn('google', { callbackUrl: buildCallbackUrl() })
+    if (result && !result.ok) {
+      setError(t('auth.errors.sign_in_failed'))
+      setIsSubmitting(false)
+    }
   };
 
   return (
@@ -375,6 +382,7 @@ function InviteOnlySignUpComponent(props: InviteOnlySignUpProps) {
 
         {/* Google Sign In */}
         <button
+          type="button"
           onClick={handleGoogleSignIn}
           disabled={isSubmitting}
           className="flex justify-center items-center w-full bg-background hover:bg-muted text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 space-x-3 font-medium p-3 rounded-lg border border-input transition-all text-sm disabled:opacity-50"

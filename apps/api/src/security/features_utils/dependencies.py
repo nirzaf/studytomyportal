@@ -342,6 +342,7 @@ async def require_boards_feature(
 async def require_playgrounds_feature(
     request: Request,
     db_session: AsyncSession = Depends(get_db_session),
+    current_user: PublicUser = Depends(get_current_user),
 ) -> bool:
     """
     Router-level dependency that auto-detects the parameter type and checks
@@ -378,6 +379,12 @@ async def require_playgrounds_feature(
     if org_id is None:
         return True
 
+    from src.services.orgs.course_access import learner_plan
+
+    if isinstance(current_user, (PublicUser, AnonymousUser, APITokenUser)) and await learner_plan(
+        db_session, org_id, resolve_acting_user_id(current_user)
+    ) == "free":
+        raise HTTPException(403, "Upgrade to use Playgrounds")
     return await require_org_playgrounds_feature(org_id, db_session)
 
 

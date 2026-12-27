@@ -10,6 +10,7 @@
 #  ↳ Created and maintained by @swve © 2022–present
 
 import logging
+import os
 from contextlib import asynccontextmanager
 
 import uvicorn
@@ -211,6 +212,19 @@ app.include_router(v1_router)
 @app.get("/")
 async def root():
     return {"Message": "Welcome to Studytomy ✨"}
+
+
+# Uvicorn imports app:app again in its worker. Install providers only there.
+if (
+    __name__ != "__main__"
+    and os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT")
+    and os.getenv("OTEL_SDK_DISABLED", "").lower() != "true"
+    and os.getenv("TESTING", "").lower() != "true"
+):
+    from src.core.events.database import engine
+    from src.core.telemetry import instrument
+
+    instrument(app, engine)
 
 
 if __name__ == "__main__":
