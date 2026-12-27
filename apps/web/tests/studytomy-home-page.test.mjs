@@ -6,10 +6,12 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import {
-  checkFraction,
+  checkStaircase,
   joinedSpeed,
-  MAX_PARTS,
-  MIN_PARTS,
+  MAX_STEPS,
+  MIN_STEPS,
+  staircaseChoices,
+  staircaseTotal,
   trolleyFrame,
   trolleyTimes,
   TROLLEY_WIDTH,
@@ -22,22 +24,26 @@ mock.module('@sentry/nextjs', () => ({ captureException() {}, captureMessage() {
 const webRoot = path.resolve(import.meta.dirname, '..')
 const english = JSON.parse(fs.readFileSync(path.join(webRoot, 'locales/en.json'), 'utf8'))
 
-describe('fraction activity', () => {
-  test('accepts every other way to make 2/3 and nothing else', () => {
-    const matches = []
-    for (let parts = MIN_PARTS; parts <= MAX_PARTS; parts += 1) {
-      for (let shaded = 0; shaded <= parts; shaded += 1) {
-        if (checkFraction(shaded, parts) === 'match') matches.push(`${shaded}/${parts}`)
-      }
+describe('staircase activity', () => {
+  const sizes = Array.from({ length: MAX_STEPS - MIN_STEPS + 1 }, (_, n) => MIN_STEPS + n)
+
+  test('the total is what adding the steps gives', () => {
+    for (const steps of sizes) {
+      let sum = 0
+      for (let step = 1; step <= steps; step += 1) sum += step
+      expect(staircaseTotal(steps)).toBe(sum)
     }
-    expect(matches).toEqual(['4/6', '6/9', '8/12'])
   })
 
-  test('says which way to go, or that the parts cannot work', () => {
-    expect(checkFraction(2, 3)).toBe('same-as-target')
-    expect(checkFraction(3, 6)).toBe('too-little')
-    expect(checkFraction(5, 6)).toBe('too-much')
-    expect(checkFraction(3, 4)).toBe('wrong-parts')
+  test('offers three different answers, one of them right, not always in the same place', () => {
+    const places = new Set()
+    for (const steps of sizes) {
+      const results = staircaseChoices(steps).map((choice) => checkStaircase(choice, steps))
+      expect(new Set(staircaseChoices(steps)).size).toBe(3)
+      expect([...results].sort()).toEqual(['both', 'right', 'square'])
+      places.add(results.indexOf('right'))
+    }
+    expect(places.size).toBe(3)
   })
 })
 

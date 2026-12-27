@@ -1,8 +1,8 @@
 import { BRAIN_LOBES } from '../brainShape'
 import {
   BUFFER,
-  FRACTION_TARGET,
   joinedSpeed,
+  MAX_STEPS,
   SPRING_END,
   springSqueeze,
   SUBJECTS,
@@ -31,14 +31,14 @@ export interface Frame {
   pitch: number
 }
 
-export interface MathsLesson { subject: 'maths'; shaded: number; parts: number; solved: boolean }
+export interface MathsLesson { subject: 'maths'; steps: number; joined: boolean; solved: boolean }
 export interface EnglishLesson { subject: 'english'; word: JoiningWord | null; correct: boolean }
 export interface ScienceLesson { subject: 'science'; setup: TrolleySetup; seconds: number }
 export type Lesson = MathsLesson | EnglishLesson | ScienceLesson
 
 export interface Hands {
-  /** Maths: the visitor shaded up to this many parts on the bar itself. */
-  onShade?: (shaded: number) => void
+  /** Maths: the staircase itself was pressed. */
+  onTurn?: () => void
   /** Science: the trolley was pulled back this far, then let go. */
   onSpeed?: (speed: number) => void
   onPush?: () => void
@@ -151,161 +151,142 @@ export function arrangeBrain({ pieces, palette, fine }: Stage) {
   cast.carpet(mix(palette.gold, palette.paper, 0.45))
 }
 
-/* Maths: two bars, and the learner's lands on the target when they are equal */
+/* Maths: a staircase of blocks. A copy lifts off, turns upside down and fits on
+   top, so the two make a rectangle that is easy to count. */
 
-const BAR = { width: 11, height: 1.25, depth: 1.75, gap: 0.14, back: -2.3, front: 2.2 }
-const YOURS = 1
+const COPY = 1
+const TURN_SECONDS = { on: 1.9, off: 1 }
+/** The turn itself, as a share of the whole move. The copy slides out before it and back in after. */
+const TURN = { start: 0.2, end: 0.8 }
+const BLOCK_FILL = 0.92
 
 export class MathsScene implements Scene<MathsLesson> {
-  frame: Frame = { width: 13.2, height: 8.6, centre: [-0.55, 0.5, 0.2], pitch: 0.66 }
-  private lift = 0
-  private hover = -1
-  private dirty = false
+  frame: Frame = { width: 7.3, height: 8.8, centre: [-0.3, 2.9, 0], pitch: 0.24 }
+  solid = true
+  /** 0 with one staircase, 1 when the copy is in place. */
+  private turn = 0
+  /** 0 to 1 as the two halves move apart. */
+  private apart = 0
+  private counting = 0
+  private counted = 0
+  private showsCopy = false
 
-  private grid(fine: boolean): Vec3 {
-    return fine ? [55, 5, 7] : [39, 3, 5]
-  }
-
-  private bar(cast: Cast, { paper, navy }: Palette, columns: Vec3, shaded: number, parts: number, group: number, z: number) {
-    const [nx, ny, nz] = columns
-    const width = BAR.width / parts
-    const partOf = (column: number) => Math.floor(((column + 0.5) * parts) / nx)
-    const starts: number[] = []
-    for (let column = 0; column < nx; column += 1) starts[partOf(column)] ??= column
-    for (let column = 0; column < nx; column += 1) {
-      const part = partOf(column)
-      const start = starts[part]
-      const wide = (width - BAR.gap) / ((starts[part + 1] ?? nx) - start)
-      const x = -BAR.width / 2 + part * width + BAR.gap / 2 + (column - start + 0.5) * wide
-      const raised = group === YOURS && part === this.hover ? 0.32 : 0
-      const color = part < shaded ? navy : paper
-      for (let b = 0; b < ny; b += 1) for (let c = 0; c < nz; c += 1) {
-        const [high, deep] = [BAR.height / ny, BAR.depth / nz]
-        cast.put(x, (b + 0.5) * high + raised, z - BAR.depth / 2 + (c + 0.5) * deep, wide * 0.96, high * 0.96, deep * 0.96, color, group)
-      }
-    }
+  /** Taller staircases have smaller blocks, so every rectangle fills the view. */
+  private block(steps: number) {
+    return Math.min(0.95, 6 / (steps + 1))
   }
 
   arrange(stage: Stage, lesson: MathsLesson, before: MathsLesson | null) {
     const { pieces, palette, fine } = stage
+    const { steps } = lesson
     const cast = new Cast(pieces, 1009)
-    const grid = this.grid(fine)
-    // Labels take up more room beside the bars on a small screen.
-    this.frame.width = fine ? 13.2 : 14.6
-    this.frame.centre[0] = fine ? -0.55 : -1.15
     if (!before) {
-      this.lift = 0
-      this.hover = -1
-      this.pose(pieces)
+      this.turn = lesson.joined ? 1 : 0
+      this.apart = 0
     }
-    this.bar(cast, palette, grid, FRACTION_TARGET.shaded, FRACTION_TARGET.parts, 0, BAR.back)
-    const first = cast.used
-    this.bar(cast, palette, grid, lesson.shaded, lesson.parts, YOURS, 0)
-    const last = cast.used
+    if (!before || !lesson.solved) this.counting = this.counted = 0
+    this.showsCopy = lesson.joined || this.turn > 0
+    this.pose(pieces, lesson)
 
-    // A line from the edge of 2/3 to the front, for the learner to aim at.
-    const edge = -BAR.width / 2 + (BAR.width * FRACTION_TARGET.shaded) / FRACTION_TARGET.parts
-    const dots = fine ? 34 : 22
-    for (let n = 0; n < dots; n += 1) {
-      const z = BAR.back + BAR.depth / 2 + 0.12 + (n / (dots - 1)) * (BAR.front + 1.9 - BAR.back - BAR.depth / 2)
-      cast.put(edge, 0.05, z, 0.1, 0.1, 0.1, palette.navy)
-    }
-    cast.dotPaper(mix(palette.orange, palette.paper, 0.62))
-
-    if (before && (before.parts !== lesson.parts || before.shaded !== lesson.shaded)) {
-      // Pieces that change hop, as though they were flipped over.
-      const recut = before.parts !== lesson.parts
-      const from = Math.min(before.shaded, lesson.shaded) / lesson.parts
-      const to = Math.max(before.shaded, lesson.shaded) / lesson.parts
-      const perColumn = grid[1] * grid[2]
-      for (let order = first; order < last; order += 1) {
-        const u = (Math.floor((order - first) / perColumn) + 0.5) / grid[0]
-        if (recut) pieces.kick(cast.piece(order), Math.sin(order) * 1.6, 2.5 + 2.5 * Math.abs(Math.sin(u * lesson.parts * Math.PI)), Math.cos(order) * 1.6)
-        else if (u >= from && u <= to) pieces.kick(cast.piece(order), Math.sin(order * 3) * 1.2, 6, Math.cos(order * 5) * 1.2)
+    const unit = this.block(steps)
+    const middle = ((steps + 1) * unit) / 2
+    for (const group of [0, COPY]) {
+      const color = group === COPY ? palette.paper : palette.navy
+      // One piece for each block, so they are easy to count. A block keeps
+      // its piece, so a taller staircase only adds to the last one.
+      for (let column = 0; column < MAX_STEPS; column += 1) for (let row = 0; row <= column; row += 1) {
+        const used = column < steps && (group === 0 || this.showsCopy)
+        // The copy is measured from the middle of the rectangle, which it turns about.
+        const x = (Math.min(column, steps - 1) + 0.5 - steps / 2) * unit
+        const y = (Math.min(row, steps - 1) + 0.5) * unit - (group === COPY ? middle : 0)
+        const size = used ? unit * BLOCK_FILL : 0
+        cast.put(x, y, 0, size, size, size, color, group)
       }
     }
+    cast.dotPaper(mix(palette.orange, palette.paper, 0.62), fine ? 1300 : 700)
   }
 
-  private pose(pieces: Pieces) {
-    const t = smooth(this.lift)
-    const yours = pieces.groups[YOURS]
-    yours.x = 0
-    yours.y = t * (BAR.height + 0.06) + Math.sin(Math.PI * this.lift) * 1.7
-    yours.z = BAR.front + (BAR.back - BAR.front) * t
-    yours.angle = Math.sin(Math.PI * this.lift) * 0.05
+  private pose(pieces: Pieces, { steps }: MathsLesson) {
+    const unit = this.block(steps)
+    const middle = ((steps + 1) * unit) / 2
+    const { turn, apart } = this
+    const out = smooth(clamp(turn / TURN.start, 0, 1)) * smooth(clamp((1 - turn) / (1 - TURN.end), 0, 1))
+    const angle = smooth(clamp((turn - TURN.start) / (TURN.end - TURN.start), 0, 1)) * Math.PI
+    // Its lowest corner swings under as it turns, so it rises by as much as that corner drops.
+    const corner = (Math.hypot(steps, steps + 1) / 2) * unit * Math.sin(angle + Math.atan2(steps + 1, steps))
+    const lift = Math.max(0, corner - middle) + Math.sin(angle) * 0.4
+    Object.assign(pieces.groups[COPY], {
+      x: -apart * unit * 0.25,
+      y: middle + lift + apart * unit * 0.4,
+      z: out * unit * 1.15,
+      angle,
+    })
   }
 
   tick(stage: Stage, lesson: MathsLesson, dt: number) {
-    const landed = this.lift
-    this.lift = clamp(this.lift + (lesson.solved ? dt / 0.95 : -dt / 0.6), 0, 1)
-    this.pose(stage.pieces)
-    // Come in close to see that the edges line up.
-    const { frame } = this
-    frame.centre[1] = lesson.solved ? 1.2 : 0.5
-    frame.centre[2] = lesson.solved ? BAR.back + 0.6 : 0.2
-    frame.height = lesson.solved ? 6.6 : 8.6
-    frame.pitch = lesson.solved ? 0.4 : 0.66
-    if (landed < 1 && this.lift === 1) {
-      // Runs along both bars from the left, so every part answers in turn.
-      stage.pieces.wave(-BAR.width / 2 - 0.5, BAR.back, 9, 17)
-      stage.shake(0.12)
+    const { pieces } = stage
+    const before = this.turn
+    this.turn = clamp(before + (lesson.joined ? dt / TURN_SECONDS.on : -dt / TURN_SECONDS.off), 0, 1)
+    const landed = this.turn === 1
+    if (landed && before < 1) {
+      stage.shake(0.09)
+      pieces.wave(0, 0, 6, 12)
     }
-    if (this.dirty) {
-      this.dirty = false
-      this.arrange(stage, lesson, lesson)
+    const revealed = landed && lesson.solved
+    this.apart += ((revealed ? 1 : 0) - this.apart) * (1 - Math.exp(-6 * dt))
+    this.pose(pieces, lesson)
+    if (this.showsCopy !== (lesson.joined || this.turn > 0)) this.arrange(stage, lesson, lesson)
+
+    // The right answer runs up the staircase, one step at a time.
+    if (!revealed) return
+    this.counting += dt
+    while (this.counted < lesson.steps && this.counting > 0.25 + this.counted * 0.11) {
+      this.hop(stage, this.counted)
+      this.counted += 1
     }
   }
 
-  anchors(): Anchors {
-    const t = smooth(this.lift)
-    const x = -BAR.width / 2 - 0.85
-    return {
-      target: [x, BAR.height / 2, BAR.back + BAR.depth / 2],
-      yours: [
-        x,
-        BAR.height / 2 + t * (BAR.height + 0.06) + Math.sin(Math.PI * this.lift) * 1.7,
-        BAR.front + (BAR.back - BAR.front) * t + BAR.depth / 2,
-      ],
-    }
+  private hop({ pieces }: Stage, column: number) {
+    const first = (column * (column + 1)) / 2
+    const cast = new Cast(pieces, 1009)
+    for (let order = first; order < first + column + 1; order += 1) pieces.kick(cast.piece(order), 0, 0, 3.2)
   }
 
-  /** The place along the learner's bar under the pointer, from 0 to 1. */
-  private along(ray: Ray, loose: boolean): number | null {
-    const y = this.lift > 0.5 ? BAR.height + 0.06 : 0
-    const z = this.lift > 0.5 ? BAR.back : BAR.front
-    const slack = loose ? 9 : 0.25
-    const front = onWall(ray, z + BAR.depth / 2)
-    const top = onFloor(ray, y + BAR.height)
-    const hitsFront = front[1] > y - slack && front[1] < y + BAR.height
-    const hitsTop = Math.abs(top[2] - z) < BAR.depth / 2 + slack
-    if (!hitsFront && !hitsTop) return null
-    const x = (hitsFront ? front : top)[0]
-    if (!loose && Math.abs(x) > BAR.width / 2 + 0.2) return null
-    return clamp((x + BAR.width / 2) / BAR.width, 0, 1)
+  anchors({ steps, solved }: MathsLesson): Anchors {
+    const unit = this.block(steps)
+    const { turn, apart } = this
+    const front = unit / 2
+    const tall = (steps + 1) * unit
+    const at: Anchors = {}
+    for (let step = 1; step <= steps; step += 1) {
+      at[`step${step}`] = turn < TURN.start ? [(step - 0.5 - steps / 2) * unit, 0, front + 0.6] : null
+    }
+    const landed = turn === 1
+    at.across = landed ? [0, 0, front + 0.75] : null
+    at.up = landed ? [(-steps / 2) * unit - 0.6, tall / 2, front] : null
+    // The middle of each triangle of blocks.
+    const shown = landed && solved && apart > 0.5
+    at.half = shown ? [(steps / 6) * unit, tall / 3 - 0.1, front] : null
+    at.otherHalf = shown ? [(-steps / 6 - 0.25) * unit, (tall * 2) / 3 + unit * 0.4 + 0.1, front] : null
+    return at
   }
 
-  cursor(ray: Ray, { parts }: MathsLesson) {
-    const u = this.along(ray, false)
-    const hover = u === null ? -1 : Math.min(parts - 1, Math.floor(u * parts))
-    if (hover !== this.hover) {
-      this.hover = hover
-      this.dirty = true
-    }
-    return u === null ? '' : 'ew-resize'
+  private touches(ray: Ray, { steps }: MathsLesson) {
+    const unit = this.block(steps)
+    const [x, y] = onWall(ray, unit / 2)
+    const column = x / unit + steps / 2
+    if (column < 0 || column > steps || y < -0.1) return false
+    return y < (this.turn > 0.5 ? steps + 1 : Math.floor(column) + 1) * unit
+  }
+
+  cursor(ray: Ray, lesson: MathsLesson) {
+    return this.touches(ray, lesson) ? 'pointer' : ''
   }
 
   press(ray: Ray, lesson: MathsLesson, hands: Hands) {
-    const u = this.along(ray, false)
-    if (u === null) return false
-    const part = Math.min(lesson.parts - 1, Math.floor(u * lesson.parts))
-    // Pressing the last shaded part clears it, so 0 can be reached too.
-    hands.onShade?.(part + 1 === lesson.shaded ? part : part + 1)
+    if (!this.touches(ray, lesson)) return false
+    hands.onTurn?.()
     return true
-  }
-
-  drag(ray: Ray, lesson: MathsLesson, hands: Hands) {
-    const u = this.along(ray, true)
-    if (u !== null) hands.onShade?.(Math.round(u * lesson.parts))
   }
 }
 

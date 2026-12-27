@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { joinedSpeed, trolleyTimes } from '../components/Landings/Studytomy/miniLessons'
+import { joinedSpeed, MAX_STEPS, MIN_STEPS, staircaseTotal, trolleyTimes } from '../components/Landings/Studytomy/miniLessons'
 import { Cast, Pieces } from '../components/Landings/Studytomy/world/pieces'
 import { STRIDE } from '../components/Landings/Studytomy/world/renderer'
 import { EnglishScene, MathsScene, ScienceScene } from '../components/Landings/Studytomy/world/scenes'
@@ -51,23 +51,60 @@ for (const size of SIZES) {
       }
     })
 
-    test('a right answer lands on 2/3 with the shaded edges level', () => {
-      for (const [shaded, parts] of [[4, 6], [6, 9], [8, 12]]) {
+    test('the turned copy fills the space above the staircase exactly', () => {
+      for (let steps = MIN_STEPS; steps <= MAX_STEPS; steps += 1) {
         const stage = makeStage(size)
         const scene = new MathsScene()
-        const lesson = { subject: 'maths', shaded, parts, solved: true }
+        const lesson = { subject: 'maths', steps, joined: false, solved: false }
+        const unit = Math.min(0.95, 6 / (steps + 1))
+        // Which blocks of the rectangle are filled, from the pieces themselves.
+        const blocks = (color) => {
+          const filled = new Set()
+          for (const piece of read(stage)) {
+            if (piece.width < 0.05 || piece.y < 0.06 || Math.abs(piece.z) > unit / 2 || !isColor(piece, color)) continue
+            filled.add(`${Math.floor(piece.x / unit + steps / 2)},${Math.floor(piece.y / unit)}`)
+          }
+          return filled
+        }
         scene.arrange(stage, lesson, null)
         stage.pieces.settle()
-        run(stage, scene, lesson, 6)
-        const navy = read(stage).filter((piece) => isColor(piece, palette.navy) && piece.width > 0.11)
-        const edgeOf = (row) => Math.max(...row.map((piece) => piece.x + piece.width / 2))
-        const lower = navy.filter((piece) => piece.y > 0.1 && piece.y < 1.25)
-        const upper = navy.filter((piece) => piece.y > 1.3)
-        expect(lower.length).toBeGreaterThan(100)
-        // The same amount is shaded in both, however it is cut up.
-        expect(upper.length).toBe(lower.length)
-        expect(Math.abs(edgeOf(upper) - edgeOf(lower))).toBeLessThan(0.03)
+        run(stage, scene, lesson, 0.5)
+        expect(blocks(palette.navy).size).toBe(staircaseTotal(steps))
+        expect(blocks(palette.paper).size).toBe(0)
+
+        const joined = { ...lesson, joined: true }
+        scene.arrange(stage, joined, lesson)
+        let lowest = Infinity
+        for (let t = 0; t < 4; t += 0.05) {
+          run(stage, scene, joined, 0.05)
+          for (const { y, width, color } of read(stage)) if (width > 0.05 && color[2] > 0.9 && color[0] > 0.9) lowest = Math.min(lowest, y)
+        }
+        // It never sinks into the floor on the way round.
+        expect(lowest).toBeGreaterThan(unit * 0.4)
+        const [navy, paper] = [blocks(palette.navy), blocks(palette.paper)]
+        expect(paper.size).toBe(navy.size)
+        expect(new Set([...navy, ...paper]).size).toBe(steps * (steps + 1))
+        for (const block of [...navy, ...paper]) {
+          const [column, row] = block.split(',').map(Number)
+          expect(column >= 0 && column < steps && row >= 0 && row <= steps).toBe(true)
+        }
+
+        // Taking it away leaves the staircase as it was.
+        scene.arrange(stage, lesson, joined)
+        run(stage, scene, lesson, 3)
+        expect(blocks(palette.navy).size).toBe(staircaseTotal(steps))
+        expect(blocks(palette.paper).size).toBe(0)
       }
+    })
+
+    test('pressing the staircase asks for the copy', () => {
+      const scene = new MathsScene()
+      const lesson = { subject: 'maths', steps: 6, joined: false, solved: false }
+      let presses = 0
+      const press = (x, y) => scene.press({ from: [x, y, 20], direction: [0, 0, -1] }, lesson, { onTurn: () => (presses += 1) })
+      expect(press(2.2, 4)).toBe(true)
+      expect(press(-2.2, 4)).toBe(false)
+      expect(presses).toBe(1)
     })
 
     test('the momentum on show covers the same area before and after the crash', () => {
@@ -194,7 +231,7 @@ for (const size of SIZES) {
       const maths = new MathsScene()
       let last = null
       for (let n = 0; n < 40; n += 1) {
-        const lesson = { subject: 'maths', shaded: n % 5, parts: 2 + (n % 11), solved: n % 7 === 0 }
+        const lesson = { subject: 'maths', steps: 3 + (n % 6), joined: n % 3 > 0, solved: n % 7 === 0 }
         maths.arrange(stage, lesson, last)
         last = lesson
         stage.pieces.burst([0, 0, 0], 13)

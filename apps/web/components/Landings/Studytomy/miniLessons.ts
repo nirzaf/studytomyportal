@@ -4,20 +4,28 @@
 export type Subject = 'english' | 'maths' | 'science'
 export const SUBJECTS: Subject[] = ['english', 'maths', 'science']
 
-/* Maths: make another fraction equal to 2/3 */
+/* Maths: 1 + 2 + 3 + … as a staircase. Two of them make a rectangle. */
 
-export const FRACTION_TARGET = { shaded: 2, parts: 3 } as const
-export const MIN_PARTS = 2
-export const MAX_PARTS = 12
+export const MIN_STEPS = 3
+export const MAX_STEPS = 8
 
-export type FractionResult = 'same-as-target' | 'match' | 'wrong-parts' | 'too-little' | 'too-much'
+export type StaircaseResult = 'right' | 'both' | 'square'
 
-export function checkFraction(shaded: number, parts: number): FractionResult {
-  const difference = shaded * FRACTION_TARGET.parts - FRACTION_TARGET.shaded * parts
-  if (difference === 0) return parts === FRACTION_TARGET.parts ? 'same-as-target' : 'match'
-  // Only a multiple of three can be split into exact thirds.
-  if (parts % FRACTION_TARGET.parts !== 0) return 'wrong-parts'
-  return difference < 0 ? 'too-little' : 'too-much'
+/** Half of a rectangle that is one block taller than it is wide. */
+export function staircaseTotal(steps: number): number {
+  return (steps * (steps + 1)) / 2
+}
+
+/** One right answer and two likely slips, in an order that changes with the staircase. */
+export function staircaseChoices(steps: number): number[] {
+  const choices = [steps * steps, staircaseTotal(steps), staircaseTotal(steps) * 2]
+  const turn = steps % 3
+  return [...choices.slice(turn), ...choices.slice(0, turn)]
+}
+
+export function checkStaircase(answer: number, steps: number): StaircaseResult {
+  if (answer === staircaseTotal(steps)) return 'right'
+  return answer === steps * steps ? 'square' : 'both'
 }
 
 /* English: choose the joining word */

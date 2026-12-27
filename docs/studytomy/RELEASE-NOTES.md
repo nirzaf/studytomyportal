@@ -1,5 +1,13 @@
 # Studytomy Portal release notes
 
+## 27 December 2026 — A new Maths question on the home page
+
+- The sample Maths lesson now asks how many blocks are in a staircase, such as 1 + 2 + 3 + 4 + 5 + 6. It replaces the question about making 2/3 another way.
+- A copy of the staircase lifts off, turns upside down and fits on top. The two make a rectangle, so the answer can be seen: half of 6 × 7. Each wrong answer is explained with the same picture, and the staircase can have from 3 to 8 steps.
+- The flat version, shown without 3D or with reduced motion, has the same question, answers and pictures.
+
+This source change requires no database migration or API change. The public Studytomy website is unchanged, and this entry does not deploy the Portal.
+
 ## 27 December 2026 — AI study cards in the lesson playground
 
 - Questions a learner types in the study space now go to the organization's configured text AI model, which builds one interactive card for the lesson: an explanation, a method revealed step by step, a short multiple-choice quiz, or one of the playground explorers. The browser draws every card with its own components; the model only fills in an allowlisted card shape, and the browser checks quiz answers and does all arithmetic itself.

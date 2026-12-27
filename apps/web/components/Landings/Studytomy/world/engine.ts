@@ -78,7 +78,7 @@ function spell(word: string, rows: number, family: string): WordCells {
 }
 
 const sameLesson = (a: Lesson, b: Lesson) => {
-  if (a.subject === 'maths' && b.subject === 'maths') return a.shaded === b.shaded && a.parts === b.parts && a.solved === b.solved
+  if (a.subject === 'maths' && b.subject === 'maths') return a.steps === b.steps && a.joined === b.joined && a.solved === b.solved
   if (a.subject === 'english' && b.subject === 'english') return a.word === b.word
   if (a.subject === 'science' && b.subject === 'science') {
     return a.setup.massA === b.setup.massA && a.setup.massB === b.setup.massB && a.setup.speed === b.setup.speed

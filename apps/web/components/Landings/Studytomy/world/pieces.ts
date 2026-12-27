@@ -441,9 +441,9 @@ export class Cast {
       this.put(Math.cos(a) * r, 0.02, Math.sin(a) * r, size, 0.04, size, color)
     }
   }
-  /** The same tiles in rows and columns, like dotty paper. */
-  dotPaper(color: Vec3, radius = 10) {
-    const total = this.left
+  /** The same tiles in rows and columns, like dotty paper. Uses `most` pieces and hides the rest. */
+  dotPaper(color: Vec3, most: number, radius = 10) {
+    const total = Math.min(this.left, most)
     const gap = Math.sqrt((Math.PI * radius * radius) / total)
     const reach = Math.ceil(radius / gap)
     for (let row = -reach; row <= reach; row += 1) for (let column = -reach; column <= reach; column += 1) {

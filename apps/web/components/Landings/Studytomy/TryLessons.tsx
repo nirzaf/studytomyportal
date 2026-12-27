@@ -5,17 +5,17 @@ import { useTranslation } from 'react-i18next'
 import * as Tabs from '@radix-ui/react-tabs'
 import { cn } from '@/lib/utils'
 import { CONTAINER, FOCUS_RING, SECTION_TITLE } from './ActivityParts'
-import FractionActivity from './FractionActivity'
 import JoiningWordActivity from './JoiningWordActivity'
 import { LessonWorldContext, useCanRunWorld } from './lessonWorld'
 import { SUBJECTS, type Subject } from './miniLessons'
+import StaircaseActivity from './StaircaseActivity'
 import TrolleyActivity from './TrolleyActivity'
 import styles from './StudytomyLanding.module.css'
 import type { LessonWorld } from './world/engine'
 
 const ACTIVITIES: Record<Subject, React.ComponentType> = {
   english: JoiningWordActivity,
-  maths: FractionActivity,
+  maths: StaircaseActivity,
   science: TrolleyActivity,
 }
 const SUBJECT_DOT: Record<Subject, string> = {
