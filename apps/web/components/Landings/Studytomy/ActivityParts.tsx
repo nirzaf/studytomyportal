@@ -9,6 +9,10 @@ import type { WorldLink } from './lessonWorld'
 export const FOCUS_RING =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
+const BUTTON = cn('inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-6 text-base font-bold transition-colors', FOCUS_RING)
+export const SOLID_BUTTON = cn(BUTTON, 'bg-primary text-primary-foreground hover:bg-primary/90')
+export const OUTLINE_BUTTON = cn(BUTTON, 'border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground')
+
 export const CONTAINER = 'mx-auto w-full max-w-(--breakpoint-xl) px-4 sm:px-6 lg:px-8'
 export const SECTION_TITLE = 'text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl'
 

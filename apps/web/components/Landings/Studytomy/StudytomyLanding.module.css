@@ -1,34 +1,84 @@
 /* Motion for the public Studytomy home page. Everything moves with transform,
    opacity or stroke-dashoffset, and stops when the visitor asks for less motion. */
 
-/* Hero: the mark grows once from the foot of the Y, its lines reach the labels,
-   and then it stays still until a visitor picks one of them. */
-.grow {
-  animation: grow 1100ms cubic-bezier(0.45, 0, 0.15, 1) both;
+/* Hero: three stripes run in, the mark grows from the foot of the Y, and then one
+   signal at a time passes through it. --k is the size of one unit of the logo artwork. */
+.hero {
+  --k: min(0.052vw, 0.3px);
 }
-.lead,
+@media (min-width: 1024px) {
+  .hero {
+    --k: max(0.3px, min(0.0267vw, (100svh - 5.5rem) / 1990, 0.42px));
+  }
+}
+.grow {
+  animation: grow 1000ms cubic-bezier(0.45, 0, 0.15, 1) 350ms both;
+}
+.stripeIn,
+.stripeOut {
+  stroke-dasharray: 1;
+  animation: stripe 1100ms cubic-bezier(0.3, 0.4, 0.2, 1) both;
+}
 .label {
-  animation: fade-in 450ms ease-out 850ms both;
+  animation: fade-in 450ms ease-out 650ms both;
+}
+.lean {
+  transform: translate3d(calc(var(--lean-x, 0) * 22px), calc(var(--lean-y, 0) * 14px), 0);
+  transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.mark {
+  transform-box: fill-box;
+  transform-origin: 40% 45%;
+}
+
+/* Three dots travel along the stripe. The gap after them is longer than the stripe. */
+.signalIn,
+.signalOut {
+  visibility: hidden;
+  stroke-dasharray: 0 84 0 84 0 6000;
+  stroke-dashoffset: 210px;
+}
+.sending .signalIn {
+  visibility: visible;
+  animation: signal-in 2800ms linear infinite;
+}
+.sending .signalOut {
+  visibility: visible;
+  animation: signal-out 2800ms linear infinite;
 }
 .current {
   opacity: 0;
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
   stroke-linecap: round;
-  transition: stroke-dashoffset 0ms linear 250ms, opacity 250ms ease-out;
+  transition: stroke-dashoffset 0ms linear 300ms, opacity 300ms ease-out;
 }
 .node {
-  opacity: 0;
-  transition: opacity 250ms ease-out;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  transition: transform 250ms ease-out;
 }
 .lit .current {
   opacity: 1;
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 750ms cubic-bezier(0.4, 0, 0.2, 1), opacity 80ms linear;
+  transition: stroke-dashoffset 480ms cubic-bezier(0.4, 0, 0.2, 1) 620ms, opacity 60ms linear 620ms;
 }
 .lit .node {
-  opacity: 1;
-  transition-delay: 550ms;
+  transform: none;
+  transition: transform 380ms cubic-bezier(0.2, 1.4, 0.4, 1) 1040ms;
+}
+.lit .current.later {
+  transition-delay: 1120ms;
+}
+.lit .node.later {
+  transition-delay: 1240ms;
+}
+
+/* Without a signal to wait for, a picked line lights at once. */
+.still .lit .current,
+.still .lit .node {
+  transition-delay: 0ms;
 }
 
 /* Try a lesson: the new subject's colour spreads from the tab that was pressed. */
@@ -93,7 +143,19 @@
 
 @keyframes grow {
   from { clip-path: circle(0px at 830px 1880px); }
-  to { clip-path: circle(2100px at 830px 1880px); }
+  to { clip-path: circle(2200px at 830px 1880px); }
+}
+@keyframes stripe {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes signal-in {
+  0% { stroke-dashoffset: 210px; }
+  42%, 100% { stroke-dashoffset: -1800px; }
+}
+@keyframes signal-out {
+  0%, 52% { stroke-dashoffset: 210px; }
+  100% { stroke-dashoffset: -2300px; }
 }
 @keyframes fade-in {
   from { opacity: 0; }
@@ -124,7 +186,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .grow,
-  .lead,
+  .stripeIn,
+  .stripeOut,
   .label,
   .spread,
   .wordDrop,
@@ -133,9 +196,11 @@
   .inView .draw {
     animation: none;
   }
+  .lean,
   .current,
   .lit .current,
   .node,
+  .lit .node,
   .trace,
   .traceDown {
     transition: none;

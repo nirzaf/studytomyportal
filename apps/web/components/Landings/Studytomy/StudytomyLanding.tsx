@@ -3,14 +3,14 @@
 import React from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
-import { ArrowDown, ChevronDown } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import CourseThumbnail from '@components/Objects/Thumbnails/CourseThumbnail'
 import { CourseCatalogLoadError } from '@components/Objects/Catalog/CourseCatalogRecovery'
 import { getUriWithOrg } from '@services/config/config'
 import { cn } from '@/lib/utils'
-import { CONTAINER, FOCUS_RING, SECTION_TITLE } from './ActivityParts'
-import HeroMark from './HeroMark'
+import { CONTAINER, FOCUS_RING, OUTLINE_BUTTON, SECTION_TITLE, SOLID_BUTTON } from './ActivityParts'
 import LandingFooter, { CONTACT_URL } from './LandingFooter'
+import LandingHero from './LandingHero'
 import LearningLoop from './LearningLoop'
 import TryLessons from './TryLessons'
 import { getLandingFacts } from './landingFacts'
@@ -20,10 +20,6 @@ const TRY_ID = 'try-a-lesson'
 const STEPS_ID = 'how-learning-works'
 const PARENTS_ID = 'for-parents'
 const MAX_COURSES = 8
-
-const BUTTON = cn('inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-6 text-base font-bold transition-colors', FOCUS_RING)
-const SOLID_BUTTON = cn(BUTTON, 'bg-primary text-primary-foreground hover:bg-primary/90')
-const OUTLINE_BUTTON = cn(BUTTON, 'border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground')
 
 interface StudytomyLandingProps {
   org: any
@@ -65,28 +61,12 @@ export default function StudytomyLanding({
 
   return (
     <div className="w-full tracking-tight text-foreground">
-      <section className="overflow-hidden bg-accent">
-        <div className={cn(CONTAINER, 'grid items-center gap-x-8 gap-y-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:py-12')}>
-          <div>
-            <h1 className="text-balance text-4xl font-extrabold leading-[1.05] tracking-[-0.035em] text-primary sm:text-5xl xl:text-[3.75rem]">
-              {t('landing.home.hero.title')}
-            </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-primary/80 sm:text-xl">
-              {t('landing.home.hero.text')}
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href={`#${TRY_ID}`} className={SOLID_BUTTON}>
-                {t('landing.home.hero.try')}
-                <ArrowDown className="size-4" aria-hidden="true" />
-              </a>
-              <Link href={getUriWithOrg(orgslug, '/login')} className={OUTLINE_BUTTON}>
-                {t('auth.login')}
-              </Link>
-            </div>
-          </div>
-          <HeroMark targets={{ teachers: STEPS_ID, practice: TRY_ID, parents: PARENTS_ID }} reportsEnabled={reportsEnabled} />
-        </div>
-      </section>
+      <LandingHero
+        orgslug={orgslug}
+        tryId={TRY_ID}
+        targets={{ teachers: STEPS_ID, practice: TRY_ID, parents: PARENTS_ID }}
+        reportsEnabled={reportsEnabled}
+      />
 
       <TryLessons id={TRY_ID} />
 

@@ -176,6 +176,16 @@ describe('what the page says', async () => {
     }
   })
 
+  test('the moving hero can be paused, and nothing is sent before the page is running', () => {
+    const html = render(orgWith())
+    const hero = html.slice(0, html.indexOf('</section>'))
+    expect(hero).toContain(`aria-label="${copy.hero.pause}"`)
+    expect(hero.match(/<svg\b(?![^>]*aria-hidden="true")/g)).toBeNull()
+    const css = fs.readFileSync(path.join(webRoot, 'components/Landings/Studytomy/StudytomyLanding.module.css'), 'utf8')
+    const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'))
+    for (const name of ['.grow', '.stripeIn', '.stripeOut', '.label', '.lean']) expect(reduced).toContain(name)
+  })
+
   test('ends with one footer that keeps the owner\'s own footer text', () => {
     const org = orgWith()
     org.config.config.customization = { general: { footer_text: 'Registered in Colombo' } }

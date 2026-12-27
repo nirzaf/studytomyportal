@@ -1,5 +1,13 @@
 # Studytomy Portal release notes
 
+## 26 December 2026 — A livelier first screen on the home page
+
+- The first screen of the public home page is now in full brand colour. The circuit lines of the Studytomy mark become three page-wide stripes in orange, red and navy that carry what the Portal is for, run into the brain and come out on the other side.
+- One signal at a time travels along a stripe, lights the logo's own circuit line and leaves on the right. Pointing at, tapping or tabbing to a stripe sends its signal, and choosing it still opens the matching section. The mark also leans slightly towards the mouse.
+- A pause button stops the movement. It also stops when the first screen is out of view, and visitors who ask for less motion see the finished picture straight away.
+
+This source change requires no database migration or API change. The public Studytomy website is unchanged, and this entry does not deploy the Portal.
+
 ## 26 December 2026 — Studytomy logo on the home page
 
 - The top of the public home page now shows the real Studytomy mark, traced from the logo artwork with its own shapes and colours, in place of the simplified brain.
