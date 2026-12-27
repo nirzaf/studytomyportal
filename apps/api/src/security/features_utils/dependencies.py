@@ -381,7 +381,9 @@ async def require_playgrounds_feature(
 
     from src.services.orgs.course_access import learner_plan
 
-    if await learner_plan(db_session, org_id, resolve_acting_user_id(current_user)) == "free":
+    if isinstance(current_user, (PublicUser, AnonymousUser, APITokenUser)) and await learner_plan(
+        db_session, org_id, resolve_acting_user_id(current_user)
+    ) == "free":
         raise HTTPException(403, "Upgrade to use Playgrounds")
     return await require_org_playgrounds_feature(org_id, db_session)
 

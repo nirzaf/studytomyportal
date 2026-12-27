@@ -447,7 +447,12 @@ async def create_tutor_turn(
     org_id, session_id = org.id, session.id
     await db.commit()  # The durable marker precedes cross-store or provider calls.
     try:
-        credit_used = await reserve_ai_credit(org_id, db)
+        # This reviewed tutor uses its own daily turn limit, so it does not
+        # get the learner identity from the standard AI rate limiter.
+        from src.services.security.rate_limiting import ai_acting_user
+
+        with ai_acting_user.set((actor.id, org_id)):
+            credit_used = await reserve_ai_credit(org_id, db)
     except HTTPException as error:
         if error.status_code not in (403, 404, 429):
             return await _mark_uncertain(db, org_id, session_id, body.operation_uuid)

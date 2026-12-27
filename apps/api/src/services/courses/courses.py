@@ -213,7 +213,8 @@ async def get_course_meta(
         raise_on_deny=False,
     )
 
-    if not decision.allowed and not decision.upgrade_required:
+    preview = not decision.allowed and decision.upgrade_required
+    if not decision.allowed and not preview:
         raise HTTPException(status_code=403, detail=decision.reason)
 
     # Permission check passed. Try the Redis cache for the heavy data.
@@ -241,7 +242,7 @@ async def get_course_meta(
     # Get course chapters. Pass the already-loaded course to skip the
     # duplicate SELECT inside get_course_chapters.
     chapters = []
-    if course.id is not None and not decision.upgrade_required:
+    if course.id is not None and not preview:
         chapters = await get_course_chapters(
             request,
             course.id,
@@ -268,7 +269,7 @@ async def get_course_meta(
     course_read = FullCourseRead(
         **course.model_dump(),
         org_uuid=org.org_uuid,
-        upgrade_required=decision.upgrade_required,
+        upgrade_required=preview,
         authors=authors,
         chapters=chapters
     )
