@@ -65,7 +65,7 @@ export function indexLesson(content: unknown, name: string, courseName?: string)
   }
 }
 
-const STOP = new Set(('a an the of to in on for and or is are was be it its this that these those what which who how why when where do does did can could would should will i me my you your we our please tell show give help explain about with from by as at into than then there their them they so if not no yes just more less very really some any all each one two lesson topic idea ideas another again different next similar else other me us want like know learn understand mean means meaning thing things through example examples step steps walk please').split(' '))
+const STOP = new Set(('a an the of to in on for and or is are was be it its this that these those what which who how why when where do does did can could would should will i me my you your we our please tell show give help explain about with from by as at into than then there their them they so if not no yes just more less very really some any all each one two lesson topic idea ideas another again different next similar else other me us want like know learn understand mean means meaning thing things through example examples step steps walk please let give try see own words back time').split(' '))
 
 export function keywords(text: string) {
   return [...new Set((text.toLowerCase().normalize('NFKC').match(/[\p{L}\p{N}]+/gu) ?? [])
@@ -140,10 +140,17 @@ export function planStudyCard(index: LessonIndex, query: string, seen = 0): Stud
   const pattern = INTENTS.find(([kind]) => kind === intent)?.[1]
   const topicWords = keywords(pattern ? query.replace(new RegExp(pattern.source, 'gi'), ' ') : query)
 
+  // A request that names a topic ("how do I bake a cake?") only gets lesson
+  // material when the lesson is about that topic; requests with no topic
+  // words ("walk me through an example") always do.
+  const relevant = !topicWords.length || coverage(index, topicWords) >= 0.5
+
   if (intent === 'visual') {
-    const visual = visualFor(index, query)
-    if (visual) return { kind: 'visual', ...visual }
+    const named = choosePlayground(query, index.courseName)
+    if (named.kind !== 'lesson') return { kind: 'visual', playground: named.kind, mode: named.mode }
+    if (index.visual && relevant) return { kind: 'visual', ...index.visual }
   }
+  if (!relevant) return { kind: 'outside', query }
   if (intent === 'steps' && index.examples.length) {
     const ranked = topicWords.length
       ? [...index.examples].sort((a, b) => overlap(b, topicWords) - overlap(a, topicWords))
@@ -167,6 +174,15 @@ export function planStudyCard(index: LessonIndex, query: string, seen = 0): Stud
   const visual = visualFor(index, query)
   if (visual && choosePlayground(query, index.courseName).kind !== 'lesson') return { kind: 'visual', ...visual }
   return { kind: 'outside', query }
+}
+
+/** The share of the request's topic words that appear anywhere in the lesson. */
+function coverage(index: LessonIndex, words: string[]) {
+  const vocabulary = new Set(keywords([
+    index.name, index.objective ?? '', ...index.passages.map(p => p.text),
+    ...index.examples.flatMap(e => [e.question, e.solution]), ...index.practice.map(p => p.question),
+  ].join(' ')))
+  return words.filter(word => vocabulary.has(word)).length / words.length
 }
 
 function overlap(example: WorkedExample, words: string[]) {

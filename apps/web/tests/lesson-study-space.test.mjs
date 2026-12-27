@@ -70,6 +70,11 @@ test('quizzes mix marked numeric questions with key words', () => {
 test('questions the lesson cannot answer are not guessed', () => {
   const index = indexLesson(lesson('3.4').content, lesson('3.4').name, MATHS)
   expect(planStudyCard(index, 'Who won the cricket world cup?').kind).toBe('outside')
+  expect(planStudyCard(index, 'How do I bake a chocolate cake?').kind).toBe('outside')
+  expect(planStudyCard(index, 'Show me a diagram of photosynthesis').kind).toBe('outside')
+  expect(planStudyCard(index, 'Quiz me on volcanoes').kind).toBe('outside')
+  expect(planStudyCard(index, 'How do I find vertically opposite angles?').kind).toBe('steps')
+  expect(planStudyCard(index, 'Show me opposite angles').kind).toBe('visual')
   // In a Mathematics course a named topic opens its explorer.
   expect(planStudyCard(index, 'show me fractions')).toEqual({ kind: 'visual', playground: 'fractions', mode: 'equivalent' })
   // Outside Mathematics, maths words don't open explorers.

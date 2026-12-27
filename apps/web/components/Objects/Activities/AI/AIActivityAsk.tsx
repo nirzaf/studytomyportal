@@ -49,20 +49,24 @@ type AIActivityAskProps = {
  * it opens the side panel with the question typed in, and sends nothing until
  * the learner presses send. Returns null when lesson Ask AI is unavailable.
  */
-export function useStudyAssistantHandoff() {
+export function useStudyAssistantHandoff(orgUuid: string | undefined, activityUuid: string) {
   const available = useGetAIFeatures({ feature: 'activity_ask' })
+  // Guided lesson help shows its own panel without the chat box, so a typed
+  // question would be lost there. Only the chat assistant takes a hand-off.
+  const tutor = useLessonTutor(orgUuid, activityUuid)
+  const chatMode = tutor.options?.mode === 'legacy'
   const dispatch = useAIChatBotDispatch() as React.Dispatch<
     { type: 'setSidePanelOpen' } | { type: 'setChatInputValue'; payload: string }
   > | null
   const { setMode } = useAIPanelMode()
   return React.useMemo(() => {
-    if (!available || !dispatch) return null
+    if (!available || !dispatch || !chatMode) return null
     return (question: string) => {
       setMode('side')
       dispatch({ type: 'setSidePanelOpen' })
       dispatch({ type: 'setChatInputValue', payload: question.slice(0, 500) })
     }
-  }, [available, dispatch, setMode])
+  }, [available, dispatch, setMode, chatMode])
 }
 
 /** Open a lesson-scoped practice prompt without sending anything on the learner's behalf. */
