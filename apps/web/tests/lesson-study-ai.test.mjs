@@ -22,6 +22,8 @@ test('AI cards are checked against the card catalogue before they are drawn', ()
   const quiz = parseStudyCard({ ...base, kind: 'quiz', quiz: [
     { question: 'Opposite angle to 68°?', choices: ['68°', '112°'], correct_choice: 0, explanation: 'Equal.' },
     { question: 'Bad', choices: ['A', 'B'], correct_choice: 5, explanation: '' },
+    { question: 'Blank first', choices: [' ', '68°', '112°'], correct_choice: 1, explanation: '' },
+    { question: 'Repeated', choices: ['A', 'A'], correct_choice: 0, explanation: '' },
   ] })
   expect(quiz.quiz).toHaveLength(1)
   expect(parseStudyCard({ ...base, kind: 'quiz', quiz: [] }).kind).toBe('explain')

@@ -38,10 +38,12 @@ export function parseStudyCard(value: unknown): AiStudyCard | null {
   const quiz = (Array.isArray(raw.quiz) ? raw.quiz : []).flatMap(item => {
     if (!item || typeof item !== 'object') return []
     const entry = item as Record<string, unknown>
-    const choices = texts(entry.choices, 160, 4)
+    // Keep the given order: dropping a blank choice would move the correct
+    // index onto a wrong answer, so an item with any blank choice is skipped.
+    const choices = (Array.isArray(entry.choices) ? entry.choices : []).map(choice => text(choice, 160))
     const correct = entry.correct_choice
     const question = text(entry.question, 300)
-    if (!question || choices.length < 2 || typeof correct !== 'number' || !Number.isInteger(correct) || correct < 0 || correct >= choices.length) return []
+    if (!question || choices.length < 2 || choices.length > 4 || choices.some(choice => !choice) || new Set(choices).size !== choices.length || typeof correct !== 'number' || !Number.isInteger(correct) || correct < 0 || correct >= choices.length) return []
     return [{ question, choices, correct_choice: correct, explanation: text(entry.explanation, 400) }]
   }).slice(0, 4)
   const playground = typeof raw.explorer === 'string' && raw.explorer in PLAYGROUND_MODES ? raw.explorer as PlaygroundKind : null

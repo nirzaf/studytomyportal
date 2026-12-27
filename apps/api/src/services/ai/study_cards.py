@@ -163,8 +163,13 @@ def build_card(proposal: _CardProposal, lesson_text: str) -> StudyCardResponse:
 
     quiz = []
     for item in proposal.quiz:
-        choices = [_clip(choice, 160) for choice in item.choices if str(choice).strip()]
-        if len(choices) < 2 or item.correct_choice >= len(choices) or len(set(choices)) != len(choices):
+        # Keep the model's order exactly: dropping a blank choice would shift
+        # the correct index onto a wrong answer, so such items are skipped.
+        choices = [_clip(choice, 160) for choice in item.choices]
+        if (
+            len(choices) < 2 or any(not choice for choice in choices)
+            or item.correct_choice >= len(choices) or len(set(choices)) != len(choices)
+        ):
             continue
         quiz.append(StudyCardQuiz(
             question=_clip(item.question, 300), choices=choices,

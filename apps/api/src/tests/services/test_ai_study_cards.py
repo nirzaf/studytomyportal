@@ -64,6 +64,7 @@ def test_malformed_quiz_items_are_dropped_and_empty_quiz_becomes_explanation():
         {"question": "Opposite angle to 68°?", "choices": ["68°", "112°"], "correct_choice": 0, "explanation": "Opposite angles are equal."},
         {"question": "Broken", "choices": ["A", "A"], "correct_choice": 0, "explanation": "Duplicate choices."},
         {"question": "Out of range", "choices": ["A", "B"], "correct_choice": 3, "explanation": "No such choice."},
+        {"question": "Blank first", "choices": [" ", "68°", "112°"], "correct_choice": 1, "explanation": "Would shift the answer."},
     ]), LESSON)
     assert card.kind == "quiz" and len(card.quiz) == 1
     empty = build_card(proposal(kind="quiz", quiz=[]), LESSON)
