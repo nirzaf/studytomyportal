@@ -1295,8 +1295,8 @@ def refund_ai_credit(
                 args=[str(int(amount)), str(_REFUND_IDEMPOTENCY_TTL_SECONDS)],
             )
         )
-    script = r.register_script(_REFUND_LUA)
-    return int(script(keys=[f"ai_credits_used:{org_id}"], args=[str(int(amount))]))
+    # Send this short, infrequent refund script in one atomic command even on a cold cache.
+    return int(r.eval(_REFUND_LUA, 1, f"ai_credits_used:{org_id}", str(int(amount))))
 
 
 def add_ai_credits(org_id: int, amount: int) -> int:

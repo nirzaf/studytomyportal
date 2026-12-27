@@ -179,6 +179,15 @@ describe("fetchWithRetry", () => {
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
   });
 
+  test("does not replay a cancelled read", async () => {
+    const abort = new DOMException("Cancelled", "AbortError");
+    globalThis.fetch = mock(async () => { throw abort; });
+    await expect(fetchWithRetry("http://api/x", {}, { delayMs: 0 })).rejects.toBe(abort);
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+    await expect(fetchWithRetry("http://api/x", { signal: AbortSignal.abort(abort) })).rejects.toBe(abort);
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+  });
+
   test("retries a refused connection, then gives up", async () => {
     let n = 0;
     globalThis.fetch = mock(async () => {
