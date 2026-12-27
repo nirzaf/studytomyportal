@@ -350,8 +350,11 @@ test('accessibility rules pass once the demos have been used', async ({ portal, 
   await (await visit(page, 'practice', 'Practice questions')).getByRole('group', { name: 'Answers' }).getByRole('button').first().click();
   const work = await visit(page, 'assignments', 'Sample assignment');
   await work.getByRole('radio').first().check({ force: true });
+  await work.getByRole('button', { name: 'Answer in words instead' }).click();
+  await work.getByRole('textbox', { name: 'Your answer in words' }).fill('Most of it is under water.');
   await work.getByRole('button', { name: 'Hand it in' }).click();
   await work.getByRole('button', { name: 'Hand it in anyway' }).click();
+  await work.getByRole('checkbox', { name: /most of the block/ }).check();
   const path = await visit(page, 'paths', 'Sample learning path');
   for (const step of ['Finish this course', 'Finish this course', 'Light', 'Finish this course']) await path.getByRole('button', { name: step, exact: true }).click();
   await expect(path).toContainText('Sample certificate');
