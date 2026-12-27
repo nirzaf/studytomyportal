@@ -56,9 +56,15 @@ test('the rest of the home page is still there and still works', async ({ portal
   await expect(page.locator('body')).not.toContainText(/tutor|free trial/i);
   await page.getByRole('contentinfo').getByRole('link', { name: 'Contact us' }).click();
   await expect(page).toHaveURL(/\/contact/);
-  await expect(page.getByRole('main').getByRole('link', { name: 'Message us on WhatsApp' })).toBeVisible();
-  await expect(page.getByRole('main').getByRole('link', { name: 'info@studytomy.com' })).toBeVisible();
-  await expect(page.locator('form')).toHaveCount(0);
+  const main = page.getByRole('main');
+  const whatsapp = main.getByRole('link', { name: 'Message us on WhatsApp' });
+  const email = main.getByRole('link', { name: 'info@studytomy.com' });
+  await expect(whatsapp).toBeVisible();
+  await expect(whatsapp).toHaveAttribute('href', /^https:\/\/wa\.me\/\d+\?text=/);
+  await expect(email).toBeVisible();
+  await expect(email).toHaveAttribute('href', 'mailto:info@studytomy.com');
+  if (process.env.NEXT_PUBLIC_WEBSITE_FORMS === 'true') await expect(page.locator('form')).toBeVisible();
+  else await expect(page.locator('form')).toHaveCount(0);
 });
 
 test('the cookie banner still asks first, and nothing is tracked before an answer', async ({ portal, page }) => {
