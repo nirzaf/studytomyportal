@@ -742,6 +742,12 @@ async def test_runtime_prefilter_enforces_security_co_readers_and_concurrency(
             await db.flush()
             return near
 
+        # Table statistics decide whether PostgreSQL prefers the HNSW index here,
+        # and autovacuum changes them between runs. Favor the index so the result
+        # cannot depend on that timing.
+        for setting in ("enable_seqscan", "enable_bitmapscan", "enable_sort"):
+            await db.execute(text(f"SET LOCAL {setting} = off"))
+
         monkeypatch.setenv("LEARNHOUSE_RAG_SMALL_COURSE_EXACT", "true")
         monkeypatch.setattr(query_service, "embed_single_text", expand_course_above_cap)
         rows_after_burst = await query_service.search_course_content("question", org.id, db, learner_scope, top_k=5)

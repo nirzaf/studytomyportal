@@ -140,19 +140,22 @@ async def search_course_content(
             eligible_activity_ids,
         )
 
-    sql = text(
-        selection
-        + ", ce.embedding <=> :query_embedding AS distance "
-        + scope_sql
-        + activity_clause
-        + "\n        ORDER BY ce.embedding <=> :query_embedding LIMIT :limit\n    "
-    ).bindparams(bindparam("course_ids", expanding=True), *extra_binds)
+    candidates = selection + ", ce.embedding <=> :query_embedding AS distance " + scope_sql + activity_clause
+    if prefiltered:
+        # Ordering directly by the vector column lets PostgreSQL pick the HNSW
+        # index, which filters only its nearest entries. Closer hidden rows could
+        # then leave nothing readable, so rank the readable rows themselves.
+        ranking = f"WITH readable AS MATERIALIZED ({candidates}) SELECT * FROM readable ORDER BY distance, id LIMIT :limit"
+    else:
+        ranking = candidates + "\n        ORDER BY ce.embedding <=> :query_embedding LIMIT :limit\n    "
+    sql = text(ranking).bindparams(bindparam("course_ids", expanding=True), *extra_binds)
 
     rows = (await db_session.execute(sql, {**params, **activity_params})).fetchall()
     readable_rows = _pick_chunks(await filter_readable_chunks(rows, scope, db_session), top_k)
 
-    # Keep approximate ranking as the default. Exact recovery is deliberately
-    # opt-in and bounded because it materializes the complete authorized course.
+    # The query above already ranks every readable row of a prefiltered course.
+    # This opt-in recovery only adds rows indexed since then, and stays bounded
+    # because it also materializes the authorized course.
     if (
         len(readable_rows) < top_k
         and len(scope.course_ids) == 1
