@@ -57,8 +57,10 @@ export default function LessonPlayground({ activity, courseName, askAssistant, a
             <Sparkles className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wide text-primary-foreground/75">{t('playgrounds.lesson.eyebrow', 'Lesson playground')}</p>
-            <h2 id={headingId} className="truncate text-lg font-bold">{name || t('playgrounds.lesson.study', 'Study space')}</h2>
+            {/* The page already has the lesson title as its heading; repeating it
+                as a heading here would give the page two headings of that name. */}
+            <h2 id={headingId} className="text-lg font-bold">{t('playgrounds.lesson.eyebrow', 'Lesson playground')}</h2>
+            {name && <p className="truncate text-sm text-primary-foreground/80">{name}</p>}
           </div>
         </div>
       </header>
