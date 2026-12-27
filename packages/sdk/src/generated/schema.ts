@@ -11879,6 +11879,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ai/activity/study_card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a lesson study card
+         * @description Ask about a lesson and get one interactive study card chosen by the configured text model: an explanation, worked steps, a practice quiz or a native explorer, with the lesson sentences it relied on. Uses the same access, rate limit and credit rules as lesson Ask AI. Nothing is stored.
+         */
+        post: operations["api_ai_create_study_card_api_v1_ai_activity_study_card_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ai/start/activity_chat_session": {
         parameters: {
             query?: never;
@@ -23719,6 +23739,65 @@ export interface components {
              * @default 10
              */
             limit?: number;
+        };
+        /** StudyCardQuiz */
+        StudyCardQuiz: {
+            /** Question */
+            question: string;
+            /** Choices */
+            choices: string[];
+            /** Correct Choice */
+            correct_choice: number;
+            /** Explanation */
+            explanation: string;
+        };
+        /** StudyCardRequest */
+        StudyCardRequest: {
+            /** Activity Uuid */
+            activity_uuid: string;
+            /** Question */
+            question: string;
+        };
+        /**
+         * StudyCardResponse
+         * @description An allowlisted card for the lesson playground to render with native components.
+         */
+        StudyCardResponse: {
+            /**
+             * Version
+             * @default 1
+             * @constant
+             */
+            version?: 1;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "explain" | "steps" | "quiz" | "visual" | "outside";
+            /** Title */
+            title: string;
+            /** Explanation */
+            explanation: string;
+            /** Steps */
+            steps?: string[];
+            /** Quiz */
+            quiz?: components["schemas"]["StudyCardQuiz"][];
+            /** Explorer */
+            explorer?: ("fractions" | "square-roots" | "factors" | "indices" | "mass" | "algebra" | "directed-numbers" | "perimeter" | "symmetry" | "polygon-angles" | "solids" | "angles" | "number-patterns") | null;
+            /** Explorer Mode */
+            explorer_mode?: string | null;
+            /**
+             * Quotes
+             * @description Lesson sentences the card relied on, each found in the lesson
+             */
+            quotes?: string[];
+            /**
+             * Grounded
+             * @description True when at least one quote was found in the lesson
+             */
+            grounded: boolean;
+            /** Suggestions */
+            suggestions?: string[];
         };
         /**
          * StudyConsentChoice
@@ -57155,6 +57234,81 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    api_ai_create_study_card_api_v1_ai_activity_study_card_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudyCardRequest"];
+            };
+        };
+        responses: {
+            /** @description Study card created. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyCardResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description User lacks permission or AI feature disabled for this organization */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Activity or organization not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Rate limit or AI provider quota reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The AI provider could not create the card */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No text AI provider is configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

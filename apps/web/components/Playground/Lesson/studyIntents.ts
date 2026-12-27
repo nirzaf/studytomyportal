@@ -5,6 +5,7 @@
 
 import { choosePlayground, type PlaygroundKind } from './lessonPlaygrounds'
 import { lessonBlocks, lessonCloze, lessonMaterial, type ClozeItem, type PracticeItem, type WorkedExample } from './lessonContent'
+import type { AiStudyCard } from './aiStudyCards'
 
 export type Passage = { text: string; section: string }
 
@@ -18,6 +19,7 @@ export type StudyCard =
   | { kind: 'visual'; playground: PlaygroundKind; mode: string }
   | { kind: 'recall' }
   | { kind: 'outside'; query: string }
+  | { kind: 'ai'; query: string; card: AiStudyCard }
 
 export type QuizQuestion =
   | { type: 'number'; prompt: string; item: PracticeItem }
@@ -76,6 +78,13 @@ export function keywords(text: string) {
 /** A light stemmer so "angles", "angled" and "angle" meet. */
 function stem(word: string) {
   return word.replace(/(ies)$/, 'y').replace(/(ing|ed|es|s)$/, '').replace(/(.)\1$/, '$1') || word
+}
+
+/** The lesson section a quoted sentence comes from, when it can be found. */
+export function sectionOf(index: LessonIndex, quote: string) {
+  const squash = (value: string) => value.toLowerCase().replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim()
+  const target = squash(quote)
+  return index.passages.find(passage => squash(passage.text).includes(target) || target.includes(squash(passage.text)))?.section
 }
 
 /** Ranks passages by how many of the query's words they share, rarer words counting more. */
@@ -227,8 +236,10 @@ export function followUps(card: StudyCard, index: LessonIndex) {
   const all = starterPrompts(index)
   const skip: Record<StudyIntent, string[]> = {
     overview: ['Give me the key points'], explain: [], steps: [], practice: ['Let me practise'], quiz: ['Quiz me'],
-    words: ['Key words'], visual: ['Show me visually'], recall: ['Explain it back'], outside: [],
+    words: ['Key words'], visual: ['Show me visually'], recall: ['Explain it back'], outside: [], ai: [],
   }
-  const extra = card.kind === 'steps' && index.examples.length > 1 ? [{ label: 'Another example', query: 'Walk me through another example step by step' }] : []
+  const extra = card.kind === 'steps' && index.examples.length > 1
+    ? [{ label: 'Another example', query: 'Walk me through another example step by step' }]
+    : card.kind === 'ai' ? card.card.suggestions.map(suggestion => ({ label: suggestion, query: suggestion })) : []
   return [...extra, ...all.filter(prompt => !skip[card.kind].includes(prompt.label))].slice(0, 4)
 }

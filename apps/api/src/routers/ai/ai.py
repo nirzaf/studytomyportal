@@ -25,6 +25,7 @@ from src.services.ai.llm.errors import ai_error_message, log_ai_failure
 from src.services.ai.learning_generation import start_learning_surface
 from src.services.ai.learning_actions import apply_learning_action
 from src.services.ai.learning_practice import get_learning_availability, recover_learning_surface
+from src.services.ai.study_cards import StudyCardRequest, StudyCardResponse, create_study_card
 from src.services.ai.schemas.ai import (
     ActivityAIChatSessionResponse,
     SendActivityAIChatMessage,
@@ -101,6 +102,36 @@ async def api_apply_learning_action(
 ) -> LearningSurface:
     response.headers["Cache-Control"] = "no-store"
     return await apply_learning_action(request, db_session, current_user, activity_uuid, operation)
+
+
+@router.post(
+    "/activity/study_card",
+    response_model=StudyCardResponse,
+    summary="Create a lesson study card",
+    description=(
+        "Ask about a lesson and get one interactive study card chosen by the configured text model: "
+        "an explanation, worked steps, a practice quiz or a native explorer, with the lesson sentences "
+        "it relied on. Uses the same access, rate limit and credit rules as lesson Ask AI. Nothing is stored."
+    ),
+    responses={
+        200: {"description": "Study card created.", "model": StudyCardResponse},
+        401: {"description": "Authentication required"},
+        403: {"description": "User lacks permission or AI feature disabled for this organization"},
+        404: {"description": "Activity or organization not found"},
+        429: {"description": "Rate limit or AI provider quota reached"},
+        502: {"description": "The AI provider could not create the card"},
+        503: {"description": "No text AI provider is configured"},
+    },
+)
+async def api_ai_create_study_card(
+    request: Request,
+    response: Response,
+    body: StudyCardRequest,
+    current_user: PublicUser = Depends(get_authenticated_user),
+    db_session: AsyncSession = Depends(get_db_session),
+) -> StudyCardResponse:
+    response.headers["Cache-Control"] = "no-store"
+    return await create_study_card(request, body, current_user, db_session)
 
 
 @router.post(

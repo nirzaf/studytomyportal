@@ -8,7 +8,7 @@ import { lessonMaterial } from './lessonContent'
 import { checkNumericAnswer, type AnswerCheck } from './rational'
 import { EXPLORERS } from './explorers'
 import { button, input, quietButton } from './lessonCards'
-import StudySpace, { type AskAssistant } from './StudySpace'
+import StudySpace, { type AskAssistant, type StudyAi } from './StudySpace'
 
 type Tab = 'study' | 'explore' | 'challenge'
 
@@ -25,10 +25,11 @@ export type LessonPlaygroundActivity = {
  * chosen from the lesson title. Everything runs in the browser: nothing is
  * saved or sent unless the learner chooses to ask the study assistant.
  */
-export default function LessonPlayground({ activity, courseName, askAssistant }: {
+export default function LessonPlayground({ activity, courseName, askAssistant, ai }: {
   activity: LessonPlaygroundActivity
   courseName?: string
   askAssistant?: AskAssistant | null
+  ai?: StudyAi | null
 }) {
   const { t } = useTranslation()
   const headingId = useId()
@@ -56,8 +57,10 @@ export default function LessonPlayground({ activity, courseName, askAssistant }:
             <Sparkles className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wide text-primary-foreground/75">{t('playgrounds.lesson.eyebrow', 'Lesson playground')}</p>
-            <h2 id={headingId} className="truncate text-lg font-bold">{name || t('playgrounds.lesson.study', 'Study space')}</h2>
+            {/* The page already has the lesson title as its heading; repeating it
+                as a heading here would give the page two headings of that name. */}
+            <h2 id={headingId} className="text-lg font-bold">{t('playgrounds.lesson.eyebrow', 'Lesson playground')}</h2>
+            {name && <p className="truncate text-sm text-primary-foreground/80">{name}</p>}
           </div>
         </div>
       </header>
@@ -74,12 +77,14 @@ export default function LessonPlayground({ activity, courseName, askAssistant }:
       )}
       <div id={`${headingId}-${tab}-panel`} role={tabs.length > 1 ? 'tabpanel' : undefined} aria-labelledby={tabs.length > 1 ? `${headingId}-${tab}` : undefined}
         className="px-4 py-5 sm:px-6">
-        {tab === 'study' && <StudySpace activity={activity} courseName={courseName} askAssistant={askAssistant} />}
+        {tab === 'study' && <StudySpace activity={activity} courseName={courseName} askAssistant={askAssistant} ai={ai} />}
         {topic && tab === 'explore' && <ExplorePanel kind={topic.kind} mode={topic.mode} objective={material.objective} />}
         {topic && tab === 'challenge' && <ChallengePanel key={`${topic.kind}-${topic.mode}`} kind={topic.kind} mode={topic.mode} />}
       </div>
       <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground sm:px-6">
-        {askAssistant
+        {ai
+          ? t('playgrounds.lesson.privacy_study_ai', 'Practice only: nothing is saved. Questions you type are sent with this lesson to the school’s AI provider to build your card.')
+          : askAssistant
           ? t('playgrounds.lesson.privacy_ai', 'Practice only: answers are checked on this device and nothing is saved. Only questions you choose to send to the study assistant leave this page.')
           : t('playgrounds.lesson.privacy', 'Practice only: answers are checked on this device and nothing is saved or sent.')}
       </p>

@@ -1,5 +1,15 @@
 # Studytomy Portal release notes
 
+## 27 December 2026 — AI study cards in the lesson playground
+
+- Questions a learner types in the study space now go to the organization's configured text AI model, which builds one interactive card for the lesson: an explanation, a method revealed step by step, a short multiple-choice quiz, or one of the playground explorers. The browser draws every card with its own components; the model only fills in an allowlisted card shape, and the browser checks quiz answers and does all arithmetic itself.
+- The model reads the lesson exactly as that learner may see it, as lesson Ask AI does, and must quote the lesson sentences it used. Quotes that are not in the lesson are dropped. Cards with a surviving quote show it with a link to its section; cards without one say that the answer could not be matched to the lesson.
+- Suggestion chips stay instant and lesson-based. If the model is unavailable, slow or not configured, the learner gets the lesson-based card with a short note instead of an error.
+- New endpoint `POST /api/v1/ai/activity/study_card`. It uses the same access checks, learner AI policy, rate limit and credit reservation as lesson Ask AI, refunds the credit on failure, and stores nothing. The SDK snapshots and clients are regenerated.
+- To use OpenAI, set `LEARNHOUSE_AI_PROVIDER=openai`, `LEARNHOUSE_AI_API_KEY` and `LEARNHOUSE_AI_MODEL_STANDARD=gpt-6-luna` in the API environment. The existing GPT-6 Luna setting turns reasoning off for structured output on the official OpenAI endpoint.
+
+This source change requires no database migration. The study cards appear only where lesson Ask AI is enabled for the organization and the learner's account passes the existing learner AI policy. The public Studytomy website is unchanged, and this entry does not deploy the Portal.
+
 ## 27 December 2026 — A study space in every lesson playground
 
 - The lesson playground now opens on a study space. Learners ask about the lesson in their own words, or tap a suggestion, and get an interactive card back in a conversation-style feed: the key points, a worked example revealed one step at a time, a quick quiz with a score, practice questions, key words to fill in, a hands-on explorer, or an explain-it-back exercise. Each card offers the next steps as one-tap suggestions.
