@@ -13,6 +13,39 @@
     "test:affected": "bun --no-env-file scripts/developer.mjs affected",
     "test:api": "bun --no-env-file scripts/developer.mjs api",
     "test:web": "bun --no-env-file scripts/developer.mjs web",
-    "verify": "bun --no-env-file scripts/developer.mjs verify"
+    "verify": "bun --no-env-file scripts/developer.mjs verify",
+    "dev:website": "bun run --cwd apps/website dev --port 3002",
+    "build:website": "bun run --cwd apps/website build",
+    "check:shared": "bun scripts/check-shared.mjs",
+    "test:website": "bun run --cwd apps/website test"
+  },
+  "packageManager": "bun@1.5.0",
+  "workspaces": [
+    "apps/web",
+    "apps/website"
+  ],
+  "overrides": {
+    "cross-spawn": "7.1.1",
+    "minimatch@11": "^11.0.10",
+    "@typescript-eslint/eslint-plugin": "8.73.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "lodash": ">=4.18.1",
+    "lodash-es": ">=4.18.1",
+    "preact": ">=11.1.1",
+    "js-yaml": ">=5.5.0",
+    "jspdf": ">=4.2.1",
+    "prosemirror-view": "1.42.9",
+    "prosemirror-model": "1.25.12",
+    "dompurify": ">=3.4.17",
+    "postcss": ">=8.5.32",
+    "ws": ">=8.22.1",
+    "fast-uri": "^4.2.3",
+    "brace-expansion@5": ">=5.0.12",
+    "brace-expansion@1": ">=1.1.21 <2",
+    "source-map-js": ">=1.2.2",
+    "katex": "^0.19.0",
+    "domutils": "^4.1.2",
+    "prosemirror-transform": "1.12.7"
   }
 }

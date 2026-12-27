@@ -1,0 +1,101 @@
+/* --- Human Biology - 3D Bloodstream Microscopic View --- */
+.icon-human-bio .microscope-view {
+    width: 60px;
+    height: 60px;
+    position: relative;
+    background: radial-gradient(circle, #7F1D1D 0%, #450A0A 100%);
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.8), 0 0 10px rgba(220, 38, 38, 0.3);
+    perspective: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.icon-human-bio .blood-vessel {
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    transform-style: preserve-3d;
+    transform: rotateX(60deg);
+}
+
+.icon-human-bio .rbc {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background: radial-gradient(circle at 30% 30%, #EF4444, #991B1B);
+    border-radius: 50%;
+    box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.5);
+    animation: flowBlood 3s infinite linear;
+    opacity: 0.9;
+}
+
+.icon-human-bio .rbc:nth-child(1) {
+    left: 40%;
+    top: -20%;
+    animation-delay: 0s;
+    transform: translateZ(10px) scale(1.2);
+}
+
+.icon-human-bio .rbc:nth-child(2) {
+    left: 60%;
+    top: -50%;
+    animation-delay: 1.5s;
+    transform: translateZ(0px);
+    width: 12px;
+    height: 12px;
+}
+
+.icon-human-bio .rbc:nth-child(3) {
+    left: 20%;
+    top: -80%;
+    animation-delay: 0.8s;
+    transform: translateZ(-10px) scale(0.8);
+    width: 10px;
+    height: 10px;
+    opacity: 0.6;
+}
+
+.icon-human-bio .rbc:nth-child(4) {
+    left: 70%;
+    top: -30%;
+    animation-delay: 2.2s;
+    transform: translateZ(5px);
+}
+
+@keyframes flowBlood {
+    0% {
+        top: -20%;
+        transform: rotateX(0deg) rotateY(0deg);
+    }
+
+    25% {
+        transform: rotateX(20deg) rotateY(10deg);
+    }
+
+    50% {
+        transform: rotateX(0deg) rotateY(0deg);
+    }
+
+    75% {
+        transform: rotateX(-20deg) rotateY(-10deg);
+    }
+
+    100% {
+        top: 120%;
+    }
+}
+
+.icon-human-bio .view-highlight {
+    position: absolute;
+    top: 10%;
+    left: 10%;
+    width: 40%;
+    height: 30%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.4) 0%, transparent 70%);
+    filter: blur(2px);
+    pointer-events: none;
+}

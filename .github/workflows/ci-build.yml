@@ -100,15 +100,15 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.bun/install/cache
-          key: ${{ runner.os }}-${{ runner.arch }}-bun-web-${{ hashFiles('.bun-version', 'apps/web/bun.lock') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-bun-web-${{ hashFiles('.bun-version', 'bun.lock', 'apps/web/bun.lock') }}
 
       - name: Restore Next.js build cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/web/.next/cache
-          key: ${{ runner.os }}-${{ runner.arch }}-next-${{ hashFiles('.bun-version', 'apps/web/bun.lock', 'apps/web/next.config.*') }}-${{ github.sha }}
+          key: ${{ runner.os }}-${{ runner.arch }}-next-${{ hashFiles('.bun-version', 'bun.lock', 'apps/web/bun.lock', 'apps/web/next.config.*') }}-${{ github.sha }}
           restore-keys: |
-            ${{ runner.os }}-${{ runner.arch }}-next-${{ hashFiles('.bun-version', 'apps/web/bun.lock', 'apps/web/next.config.*') }}-
+            ${{ runner.os }}-${{ runner.arch }}-next-${{ hashFiles('.bun-version', 'bun.lock', 'apps/web/bun.lock', 'apps/web/next.config.*') }}-
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -117,6 +117,7 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: "1"
           LEARNHOUSE_PUBLIC: "true"
+          NODE_OPTIONS: "--max-old-space-size=4096"
         run: bun run build
 
       - name: Check first-load JavaScript budgets
@@ -355,7 +356,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.bun/install/cache
-          key: ${{ runner.os }}-${{ runner.arch }}-bun-web-${{ hashFiles('.bun-version', 'apps/web/bun.lock') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-bun-web-${{ hashFiles('.bun-version', 'bun.lock', 'apps/web/bun.lock') }}
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -574,6 +575,7 @@ jobs:
         working-directory: apps/web
         env:
           LEARNHOUSE_PUBLIC: "true"
+          NODE_OPTIONS: "--max-old-space-size=4096"
         run: bun run build
 
       - name: Generate browser runtime config for local build

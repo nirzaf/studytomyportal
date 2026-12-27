@@ -1,4 +1,4 @@
-FROM oven/bun:1.4.5-alpine AS base
+FROM oven/bun:1.5.0-alpine AS base
 
 # Install dependencies only when needed
 FROM base AS deps
@@ -27,7 +27,7 @@ RUN if [ "$LEARNHOUSE_PUBLIC" = "true" ] || { [ -L /app/ee ] && [ ! -e /app/ee ]
 # Optional explicit build identifier; see generateBuildId in next.config.js.
 ARG BUILD_ID
 ENV BUILD_ID=$BUILD_ID
-RUN npm run build
+RUN NODE_OPTIONS=--max-old-space-size=4096 npm run build
 
 # Match the combined image’s Node runtime for the Next.js standalone server.
 FROM node:26.13.0-alpine3.24 AS runner

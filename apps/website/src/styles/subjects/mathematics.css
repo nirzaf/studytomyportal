@@ -1,0 +1,142 @@
+/* --- Mathematics - 3D Pi & Orbital Numbers --- */
+.icon-mathematics .math-container {
+    width: 60px;
+    height: 60px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 800px;
+    transform-style: preserve-3d;
+}
+
+.icon-mathematics .pi-symbol {
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--prussian-blue);
+    position: relative;
+    z-index: 10;
+    text-shadow: 1px 1px 0 #1e3a8a, 2px 2px 0 #1e3a8a, 3px 3px 0 #1e3a8a, 4px 4px 5px rgba(0, 0, 0, 0.4);
+    animation: floatPi 4s infinite ease-in-out;
+    transform: translateZ(20px);
+}
+
+.icon-mathematics .pi-symbol::before {
+    content: 'π';
+}
+
+@keyframes floatPi {
+
+    0%,
+    100% {
+        transform: translateZ(20px) translateY(0);
+    }
+
+    50% {
+        transform: translateZ(30px) translateY(-5px);
+    }
+}
+
+.icon-mathematics .orbit {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border: 1px solid rgba(0, 48, 73, 0.15);
+    border-radius: 50%;
+    transform-style: preserve-3d;
+}
+
+.icon-mathematics .orbit-1 {
+    animation: spinMathOrbit1 8s infinite linear;
+    width: 100%;
+    height: 100%;
+}
+
+.icon-mathematics .orbit-2 {
+    animation: spinMathOrbit2 6s infinite linear;
+    width: 70%;
+    height: 70%;
+    border-style: dashed;
+}
+
+.icon-mathematics .orbit-3 {
+    animation: spinMathOrbit3 10s infinite linear reverse;
+    width: 130%;
+    height: 130%;
+    border-color: rgba(252, 191, 73, 0.3);
+}
+
+@keyframes spinMathOrbit1 {
+    from {
+        transform: rotateX(60deg) rotateZ(0deg);
+    }
+
+    to {
+        transform: rotateX(60deg) rotateZ(360deg);
+    }
+}
+
+@keyframes spinMathOrbit2 {
+    from {
+        transform: rotateY(60deg) rotateZ(0deg);
+    }
+
+    to {
+        transform: rotateY(60deg) rotateZ(360deg);
+    }
+}
+
+@keyframes spinMathOrbit3 {
+    from {
+        transform: rotateX(45deg) rotateY(45deg) rotateZ(0deg);
+    }
+
+    to {
+        transform: rotateX(45deg) rotateY(45deg) rotateZ(360deg);
+    }
+}
+
+.icon-mathematics .number {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background-color: #fff;
+    border: 1px solid var(--prussian-blue);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    font-weight: bold;
+    color: var(--prussian-blue);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    animation: counterRotate 8s infinite linear;
+}
+
+.icon-mathematics .orbit-1 .number {
+    top: -7px;
+    left: 50%;
+    margin-left: -7px;
+}
+
+.icon-mathematics .orbit-2 .number {
+    bottom: -7px;
+    left: 50%;
+    margin-left: -7px;
+}
+
+.icon-mathematics .orbit-3 .number {
+    right: -7px;
+    top: 50%;
+    margin-top: -7px;
+}
+
+@keyframes counterRotate {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(-360deg);
+    }
+}

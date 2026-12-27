@@ -1,0 +1,95 @@
+/* --- Business Studies - 3D Skyscraper Chart --- */
+.icon-business .chart-container {
+    width: 65px;
+    height: 55px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    position: relative;
+    perspective: 500px;
+    transform-style: preserve-3d;
+}
+
+.icon-business .bar {
+    width: 12px;
+    background: linear-gradient(to right, var(--business-econ-orange), #D97706);
+    position: relative;
+    transform-style: preserve-3d;
+    transform-origin: bottom center;
+    box-shadow: -4px 0 0 #B45309, 0 -4px 0 #FCD34D;
+    animation: growSkyscraper 4s infinite ease-in-out alternate;
+}
+
+.icon-business .bar::before {
+    content: '';
+    position: absolute;
+    left: -4px;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: #92400E;
+    transform-origin: right;
+    transform: skewY(45deg);
+}
+
+.icon-business .bar::after {
+    content: '';
+    position: absolute;
+    left: -4px;
+    top: -4px;
+    right: 0;
+    height: 4px;
+    background: #FDE68A;
+    transform-origin: bottom;
+    transform: skewX(45deg);
+}
+
+.icon-business .bar:nth-child(1) {
+    height: 30px;
+    animation-delay: 0s;
+}
+
+.icon-business .bar:nth-child(2) {
+    height: 50px;
+    animation-delay: 0.2s;
+    background: linear-gradient(to right, #60A5FA, #2563EB);
+    box-shadow: -4px 0 0 #1D4ED8, 0 -4px 0 #93C5FD;
+}
+
+.icon-business .bar:nth-child(2)::before {
+    background: #1E40AF;
+}
+
+.icon-business .bar:nth-child(2)::after {
+    background: #BFDBFE;
+}
+
+.icon-business .bar:nth-child(3) {
+    height: 40px;
+    animation-delay: 0.4s;
+}
+
+.icon-business .bar:nth-child(4) {
+    height: 25px;
+    animation-delay: 0.6s;
+    background: linear-gradient(to right, #34D399, #059669);
+    box-shadow: -4px 0 0 #047857, 0 -4px 0 #6EE7B7;
+}
+
+.icon-business .bar:nth-child(4)::before {
+    background: #065F46;
+}
+
+.icon-business .bar:nth-child(4)::after {
+    background: #A7F3D0;
+}
+
+@keyframes growSkyscraper {
+    0% {
+        transform: scaleY(0.5);
+    }
+
+    100% {
+        transform: scaleY(1);
+    }
+}
