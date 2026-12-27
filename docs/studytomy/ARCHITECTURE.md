@@ -20,7 +20,7 @@ Manifests and locks are the dependency inventory. The [earlier README](https://g
 
 ## Trust boundaries
 
-[Public destinations](../../apps/website/src/config/portal.ts) allow fixed links to the LMS. [Website forms](../../apps/website/src/lib/api.ts) use an independently configured Supabase client. Website configuration is public in browser bundles. Keep service secrets on the owning backend. A website visit carries no Portal authority. The LMS authenticates the user and authorizes each operation against the organization and resource.
+[Public destinations](../../apps/website/src/config/portal.ts) allow fixed links to the LMS. The public site uses direct contact links by default. If enabled, [website forms](../../apps/website/src/lib/api.ts) submit to fixed same-origin paths without credentials or redirects. Website configuration is public in browser bundles. Keep service secrets on the owning backend. A website visit carries no Portal authority. The LMS authenticates the user and authorizes each operation against the organization and resource.
 
 ```mermaid
 flowchart TD

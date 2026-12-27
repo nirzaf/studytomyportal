@@ -56,7 +56,9 @@ test('the rest of the home page is still there and still works', async ({ portal
   await expect(page.locator('body')).not.toContainText(/tutor|free trial/i);
   await page.getByRole('contentinfo').getByRole('link', { name: 'Contact us' }).click();
   await expect(page).toHaveURL(/\/contact/);
-  await expect(page.locator('form').first()).toBeVisible();
+  await expect(page.getByRole('main').getByRole('link', { name: 'Message us on WhatsApp' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('link', { name: 'info@studytomy.com' })).toBeVisible();
+  await expect(page.locator('form')).toHaveCount(0);
 });
 
 test('the cookie banner still asks first, and nothing is tracked before an answer', async ({ portal, page }) => {

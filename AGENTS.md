@@ -32,7 +32,7 @@ Success is demonstrated through complete, authorized user journeys—not feature
 
 ### Application ownership
 
-- The [architecture guide](docs/studytomy/ARCHITECTURE.md) describes the Bun 1.5 workspace. Keep separate builds and lockfile contracts. Website Supabase forms belong only to `apps/website`. Never introduce Supabase into the LMS or migrate identities, sessions, data or business workflows between sites without separate approval.
+- The [architecture guide](docs/studytomy/ARCHITECTURE.md) describes the Bun 1.5 workspace. Keep separate builds and lockfile contracts. Optional website forms belong only to `apps/website`. Never introduce Supabase into the LMS or migrate identities, sessions, data or business workflows between sites without separate approval.
 - Preserve the Next.js App Router in `apps/web`, FastAPI in `apps/api`, PostgreSQL/pgvector, Redis, Yjs/Hocuspocus, private storage and native authentication. No new backend, database, broker, microservice or identity store without an approved need and measured limitation.
 - Use the [dashboard](docs/studytomy/12-project-status/README.md) for scope, the [topic contract](docs/studytomy/TOPIC-LEARNING-LOOP.md) for learner behavior and [dated evidence](docs/studytomy/IMPLEMENTATION-STATUS.md) for historical results. Completion, mastery, grading and launch approval remain separate. Preserve each feature's policy, rights, review and acceptance gates.
 

@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { formsEnabled } from '@/lib/api';
 import ContactHeader from '../components/contact/ContactHeader';
 import ContactInfo from '../components/contact/ContactInfo';
 import ContactForm from '../components/contact/ContactForm';
@@ -46,7 +47,7 @@ const Contact = () => {
       >
         <ContactHeader />
         <ContactInfo />
-        <ContactForm />
+        {formsEnabled && <ContactForm />}
         <GoogleMap />
       </motion.div>
     </EducationalBackground>

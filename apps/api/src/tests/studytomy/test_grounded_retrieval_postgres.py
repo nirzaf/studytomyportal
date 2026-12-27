@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import select, text
+from sqlalchemy import bindparam, select, text
 
 from src.db.course_embeddings import CourseEmbedding
 from src.db.courses.activities import (
@@ -581,6 +581,86 @@ async def test_exact_fallback_respects_course_chunk_and_scope_bounds(
 
 
 @pytest.mark.studytomy_postgres
+async def test_exact_ranking_keeps_ceiling_after_concurrent_indexing(
+    postgres_session_factory, monkeypatch,
+):
+    tag = uuid4().hex
+    monkeypatch.delenv("LEARNHOUSE_RAG_SMALL_COURSE_EXACT", raising=False)
+    async with postgres_session_factory() as db:
+        org = Organization(
+            name="Synthetic growing course", slug=f"grow-{tag}", org_uuid=f"grow_{tag}",
+            email=f"grow-{tag}@example.invalid",
+        )
+        db.add(org)
+        await db.flush()
+        course = Course(
+            org_id=org.id, course_uuid=f"grow-course-{tag}", name="Growing course",
+            public=True, published=True, open_to_contributors=False, studytomy_managed=False,
+        )
+        db.add(course)
+        await db.flush()
+        lesson, draft = (
+            Activity(
+                name=name, activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
+                activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE, content={}, published=published,
+                org_id=org.id, course_id=course.id, activity_uuid=f"grow-{name}-{tag}",
+            )
+            for name, published in (("lesson", True), ("draft", False))
+        )
+        db.add_all([lesson, draft])
+        await db.flush()
+        near = [1.0] + [0.0] * 767
+        far = [0.9, 0.3] + [0.0] * 766
+        space = query_service.embedding_provenance()[0]
+
+        def chunk(activity, index, embedding):
+            return CourseEmbedding(
+                org_id=org.id, course_id=course.id, activity_id=activity.id,
+                activity_uuid=activity.activity_uuid, activity_name=activity.name, course_name=course.name,
+                source_type="page", chunk_text=f"{activity.name} chunk {index}", chunk_index=index,
+                embedding=embedding, embedding_space=space,
+            )
+
+        db.add_all([chunk(lesson, 0, far), chunk(draft, 0, near)])
+        await db.flush()
+
+        # The course is small when permissions are resolved, then indexing adds
+        # readable chunks while the question is being embedded.
+        async def index_during_embed(_question):
+            db.add_all([chunk(lesson, index, far) for index in range(1, 1200)])
+            await db.flush()
+            return near
+
+        rankings = []
+        execute = db.execute
+
+        async def record_rankings(statement, params=None, **kwargs):
+            if "<=>" in str(statement):
+                rankings.append((statement, params))
+            return await execute(statement, params, **kwargs)
+
+        monkeypatch.setattr(query_service, "embed_single_text", index_during_embed)
+        monkeypatch.setattr(db, "execute", record_rankings)
+        scope = RagAccessScope(
+            request=make_synthetic_request(), current_user=AnonymousUser(), org_id=org.id,
+            courses={course.id: CourseGrant(course.course_uuid)},
+        )
+        rows = await query_service.search_course_content("question", org.id, db, scope, top_k=5)
+
+        assert len(rows) == 5
+        assert all(row.activity_id == lesson.id for row in rows)
+
+        [(statement, params)] = rankings
+        explain = text("EXPLAIN (ANALYZE, FORMAT JSON) " + statement.text).bindparams(
+            bindparam("course_ids", expanding=True), bindparam("activity_ids", expanding=True),
+        )
+        plan = (await execute(explain, params)).scalar_one()[0]["Plan"]
+        [materialized] = [node for node in plan["Plans"] if node.get("Subplan Name") == "CTE readable"]
+        assert materialized["Actual Rows"] == 1000
+        await db.rollback()
+
+
+@pytest.mark.studytomy_postgres
 async def test_runtime_prefilter_enforces_security_co_readers_and_concurrency(
     postgres_session_factory, monkeypatch,
 ):
@@ -741,6 +821,12 @@ async def test_runtime_prefilter_enforces_security_co_readers_and_concurrency(
             ])
             await db.flush()
             return near
+
+        # Table statistics decide whether PostgreSQL prefers the HNSW index here,
+        # and autovacuum changes them between runs. Favor the index so the result
+        # cannot depend on that timing.
+        for setting in ("enable_seqscan", "enable_bitmapscan", "enable_sort"):
+            await db.execute(text(f"SET LOCAL {setting} = off"))
 
         monkeypatch.setenv("LEARNHOUSE_RAG_SMALL_COURSE_EXACT", "true")
         monkeypatch.setattr(query_service, "embed_single_text", expand_course_above_cap)
