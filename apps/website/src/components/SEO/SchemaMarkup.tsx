@@ -1,3 +1,4 @@
+import Head from 'next/head';
 
 interface SchemaMarkupProps {
   type: 'Organization' | 'EducationalOrganization' | 'Course' | 'Service' | 'WebPage' | 'FAQPage' | 'BreadcrumbList';
@@ -120,10 +121,12 @@ const SchemaMarkup = ({ type, data }: SchemaMarkupProps) => {
   }
 
   return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
-    />
+    <Head>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
+      />
+    </Head>
   );
 };
 

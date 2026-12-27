@@ -1,3 +1,4 @@
+import Head from 'next/head';
 
 interface SEOProps {
   title?: string;
@@ -25,8 +26,9 @@ const SEOHead = ({
     return ensureTrailingSlash(combined);
   })();
 
+  // next/head only reads plain tags, so this component has to bring its own Head.
   return (
-    <>
+    <Head>
       <title>{title}</title>
       <meta name="description" content={description} />
       <meta name="keywords" content={keywords} />
@@ -49,7 +51,7 @@ const SEOHead = ({
       <meta name="twitter:creator" content="@studytomy" />
       <meta name="apple-mobile-web-app-title" content="Studytomy" />
       <meta name="theme-color" content="#003049" />
-    </>
+    </Head>
   );
 };
 

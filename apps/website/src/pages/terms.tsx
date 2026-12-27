@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import Head from 'next/head';
 import SEOHead from '../components/SEO/SEOHead';
 import AgreementSection from '@/components/terms/AgreementSection';
 import TableOfContents from '@/components/terms/TableOfContents';
@@ -587,13 +586,11 @@ const Terms = () => {
 
   return (
     <>
-      <Head>
-        <SEOHead
-          title="Terms & Conditions - Studytomy Online Tutoring"
-          description="Read Studytomy's terms and conditions for our online tutoring services. Understand our policies, user agreements, and service guidelines."
-          canonicalUrl="/terms"
-        />
-      </Head>
+      <SEOHead
+        title="Terms & Conditions - Studytomy Online Tutoring"
+        description="Read Studytomy's terms and conditions for our online tutoring services. Understand our policies, user agreements, and service guidelines."
+        canonicalUrl="/terms"
+      />
       <div className="max-w-4xl mx-auto px-4 py-8" style={{ scrollBehavior: 'smooth' }}>
         <h1 className="text-3xl font-bold mb-6 mt-16">Studytomy Terms of Use</h1>
         <p className="text-gray-600 mb-8">Last updated: 02 June 2024</p>

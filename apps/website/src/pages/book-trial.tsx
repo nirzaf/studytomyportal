@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import Head from 'next/head';
 import TrialLeadForm from '@/components/book-trial/TrialLeadForm';
 import SEOHead from '@/components/SEO/SEOHead';
 import { CheckCircle2, Star, Users, ShieldCheck } from 'lucide-react';
@@ -30,13 +29,11 @@ const BookTrial = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50/50 to-white pt-24 pb-12">
-      <Head>
-        <SEOHead
-          title="Book Free Trial Lesson - Start Learning Today | Studytomy"
-          description="Book your free trial lesson with expert tutors at Studytomy. Experience personalized 1-on-1 online tutoring risk-free. No commitment required. Start your learning journey today!"
-          canonicalUrl="/book-trial"
-        />
-      </Head>
+      <SEOHead
+        title="Book Free Trial Lesson - Start Learning Today | Studytomy"
+        description="Book your free trial lesson with expert tutors at Studytomy. Experience personalized 1-on-1 online tutoring risk-free. No commitment required. Start your learning journey today!"
+        canonicalUrl="/book-trial"
+      />
 
       <div className="container mx-auto px-4">
         <div className="max-w-6xl mx-auto">
