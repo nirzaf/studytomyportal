@@ -55,7 +55,17 @@ test('the rest of the home page is still there and still works', async ({ portal
   await expect(page.getByRole('link', { name: 'Contact us on WhatsApp' })).toHaveAttribute('href', /^https:\/\/wa\.me\/\d+/);
   await page.getByRole('link', { name: 'Book a free tutoring session' }).first().click();
   await expect(page).toHaveURL(/\/book-trial/);
-  await expect(page.locator('form').first()).toBeVisible();
+  if (process.env.NEXT_PUBLIC_WEBSITE_FORMS === 'true') {
+    await expect(page.locator('form')).toBeVisible();
+  } else {
+    const trial = page.getByRole('link', { name: 'Request a trial on WhatsApp' });
+    const email = page.getByRole('link', { name: 'Email info@studytomy.com' });
+    await expect(trial).toBeVisible();
+    await expect(trial).toHaveAttribute('href', /^https:\/\/wa\.me\/\d+\?text=.*free%20trial/);
+    await expect(email).toBeVisible();
+    await expect(email).toHaveAttribute('href', 'mailto:info@studytomy.com?subject=Free%20trial%20lesson');
+    await expect(page.locator('form')).toHaveCount(0);
+  }
 });
 
 test('the cookie banner still asks first, and nothing is tracked before an answer', async ({ portal, page }) => {
