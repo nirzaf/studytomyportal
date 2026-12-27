@@ -471,7 +471,12 @@ class TestDashboardContext:
 
     @pytest.fixture
     def mock_db_session(self):
-        return Mock(spec=Session)
+        # No organization overrides, including the opt-in learner plan policy.
+        session = Mock(spec=Session)
+        result = MagicMock()
+        result.scalars.return_value.first.return_value = None
+        session.execute = AsyncMock(return_value=result)
+        return session
 
     @pytest.fixture
     def mock_public_user(self):
@@ -492,7 +497,7 @@ class TestDashboardContext:
         checker._is_public_and_published = AsyncMock(
             return_value=overrides.get("public_published", (False, False))
         )
-        checker._get_resource = AsyncMock(return_value=Mock(studytomy_managed=False))
+        checker._get_resource = AsyncMock(return_value=Mock(org_id=1, studytomy_managed=False))
         checker._check_usergroup_membership = AsyncMock(
             return_value=overrides.get("usergroup", False)
         )
