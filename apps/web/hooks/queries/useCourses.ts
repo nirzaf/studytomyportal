@@ -3,15 +3,15 @@
 import { useQuery } from '@tanstack/react-query'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { queryKeys } from '@lib/query/keys'
-import { getOrgCourses, getCourseMetadata } from '@services/courses/courses'
+import { getCourseCatalog, getCourseMetadata } from '@services/courses/courses'
 
 export function useCourses(orgSlug: string) {
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token as string | undefined
 
   return useQuery({
-    queryKey: queryKeys.courses.list(orgSlug),
-    queryFn: () => getOrgCourses(orgSlug, {}, accessToken),
+    queryKey: [...queryKeys.courses.list(orgSlug), 'catalog'],
+    queryFn: ({ signal }) => getCourseCatalog(orgSlug, accessToken, signal),
     enabled: !!orgSlug,
     staleTime: 60_000,
   })

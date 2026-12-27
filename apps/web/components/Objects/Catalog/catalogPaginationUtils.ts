@@ -2,12 +2,28 @@ export const CATALOG_PAGE_SIZE = 12
 
 export type CatalogPageNumber = number | '...'
 
+export function getCatalogPage<T>(items: T[], page: number, pageSize = CATALOG_PAGE_SIZE) {
+  const totalPages = Math.ceil(items.length / pageSize)
+  const currentPage = Number.isSafeInteger(page) && page > 0 && totalPages > 0
+    ? Math.min(page, totalPages)
+    : 1
+  const startIndex = (currentPage - 1) * pageSize
+
+  return {
+    currentPage,
+    totalPages,
+    startIndex,
+    paginatedItems: items.slice(startIndex, startIndex + pageSize),
+    pageNumbers: getCatalogPageNumbers(currentPage, totalPages),
+  }
+}
+
 export function getCatalogPageNumbers(
   currentPage: number,
   totalPages: number
 ): CatalogPageNumber[] {
   const pages: CatalogPageNumber[] = []
-  const maxVisiblePages = 5
+  const maxVisiblePages = 7
 
   if (totalPages <= 0) {
     return pages

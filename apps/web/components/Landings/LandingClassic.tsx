@@ -1,6 +1,9 @@
 'use client'
 
-import React from 'react'
+import React, { useRef } from 'react'
+import { useSearchParams } from 'next/navigation'
+import CatalogPagination from '@components/Objects/Catalog/CatalogPagination'
+import { getCatalogPage } from '@components/Objects/Catalog/catalogPaginationUtils'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
 import TypeOfContentTitle from '@components/Objects/StyledElements/Titles/TypeOfContentTitle'
 import CourseThumbnail from '@components/Objects/Thumbnails/CourseThumbnail'
@@ -10,7 +13,7 @@ import ContentPlaceHolderIfUserIsNotAdmin from '@components/Objects/ContentPlace
 import Link from 'next/link'
 import { getUriWithOrg } from '@services/config/config'
 import { useTranslation } from 'react-i18next'
-import { BookCopy, LogIn } from 'lucide-react'
+import { ArrowRight, BookCopy, LogIn } from 'lucide-react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 
 interface LandingClassicProps {
@@ -24,15 +27,32 @@ function LandingClassic({ courses, orgslug, org_id }: LandingClassicProps) {
   const session = useLHSession() as any
   const isAuthenticated = session?.status === 'authenticated'
 
-  // Limit to 12 courses (4x3 grid) for the home page
-  const displayedCourses = courses.slice(0, 12)
-  const hasMoreCourses = courses.length > 12
+  const catalog = useRef<HTMLDivElement>(null)
+  const searchParams = useSearchParams()
+  const { currentPage, totalPages, startIndex, paginatedItems, pageNumbers } =
+    getCatalogPage(courses, Number(searchParams.get('page')))
+
+  function changePage(page: number) {
+    if (page === currentPage || page < 1 || page > totalPages) return
+    const url = new URL(window.location.href)
+    if (page === 1) url.searchParams.delete('page')
+    else url.searchParams.set('page', String(page))
+    window.history.pushState(null, '', url)
+    catalog.current?.focus({ preventScroll: true })
+    catalog.current?.scrollIntoView({ block: 'start' })
+  }
 
   return (
     <div className="w-full">
       <GeneralWrapperStyled>
         {/* Courses */}
-        <div className="flex flex-col space-y-2">
+        <div
+          ref={catalog}
+          role="region"
+          aria-label={t('courses.courses')}
+          tabIndex={-1}
+          className="flex flex-col space-y-2 scroll-mt-20 focus:outline-none"
+        >
           <div className="flex items-center justify-between">
             <TypeOfContentTitle title={t('courses.courses')} type="cou" />
             <AuthenticatedClientElement
@@ -47,7 +67,7 @@ function LandingClassic({ courses, orgslug, org_id }: LandingClassicProps) {
             </AuthenticatedClientElement>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {displayedCourses.map((course: any) => (
+            {paginatedItems.map((course) => (
               <div key={course.course_uuid} className="flex">
                 <CourseThumbnail course={course} orgslug={orgslug} />
               </div>
@@ -90,13 +110,31 @@ function LandingClassic({ courses, orgslug, org_id }: LandingClassicProps) {
               </div>
             )}
           </div>
-          {hasMoreCourses && (
-            <div className="mt-4 text-center">
+          {totalPages > 1 && (
+            <div className="mt-6 grid items-center gap-y-3 border-t border-border pt-5 text-sm lg:grid-cols-[1fr_auto_1fr]">
+              <p role="status" className="text-center tabular-nums text-muted-foreground lg:text-start">
+                {t('pagination.course_range', {
+                  defaultValue: '{{first}}–{{last}} of {{total}} courses',
+                  first: startIndex + 1,
+                  last: startIndex + paginatedItems.length,
+                  total: courses.length,
+                })}
+              </p>
+              <CatalogPagination
+                ariaLabel={t('pagination.courses', 'Course pages')}
+                currentPage={currentPage}
+                totalPages={totalPages}
+                pageNumbers={pageNumbers}
+                onPageChange={changePage}
+                previousLabel={t('pagination.previous')}
+                nextLabel={t('pagination.next')}
+              />
               <Link
                 href={getUriWithOrg(orgslug, '/courses')}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
+                className="inline-flex min-h-11 items-center gap-1.5 justify-self-center rounded-md font-semibold text-primary hover:underline lg:justify-self-end"
               >
-                {t('courses.view_all_courses')} ({courses.length})
+                {t('courses.view_all_courses')}
+                <ArrowRight aria-hidden className="size-4 rtl:rotate-180" />
               </Link>
             </div>
           )}

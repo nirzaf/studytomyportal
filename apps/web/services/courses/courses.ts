@@ -11,20 +11,43 @@ import {
  GET requests are called from the frontend using SWR (https://swr.vercel.app/)
 */
 
+const COURSE_BATCH_SIZE = 100
+
 export async function getOrgCourses(
   org_slug: string,
   next: any,
   access_token?: any,
-  include_unpublished: boolean = false
+  include_unpublished: boolean = false,
+  page = 1,
+  signal?: AbortSignal,
 ) {
 
   const result: any = await portalApi.apiGetCourseByOrgslug(
-    { org_slug, page: `1`, limit: `100` },
-    RequestBodyWithAuthHeader('GET', null, next, access_token),
+    { org_slug, page: String(page), limit: String(COURSE_BATCH_SIZE) },
+    { ...RequestBodyWithAuthHeader('GET', null, next, access_token), signal },
     include_unpublished ? '?include_unpublished=true' : '',
   )
   const res = await errorHandling(result)
   return res
+}
+
+// Both learner grids filter or page the same visibility-scoped list. Only
+// request a further API batch when the previous one reached the server cap.
+export async function getCourseCatalog(orgSlug: string, accessToken?: string, signal?: AbortSignal) {
+  const courses = await getOrgCourses(orgSlug, {}, accessToken, false, 1, signal)
+  if (courses.length < COURSE_BATCH_SIZE) return courses
+
+  const seen = new Set(courses.map((course: { course_uuid: string }) => course.course_uuid))
+  for (let page = 2; ; page++) {
+    const batch = await getOrgCourses(orgSlug, {}, accessToken, false, page, signal)
+    const previousSize = seen.size
+    for (const course of batch) {
+      if (seen.has(course.course_uuid)) continue
+      seen.add(course.course_uuid)
+      courses.push(course)
+    }
+    if (batch.length < COURSE_BATCH_SIZE || seen.size === previousSize) return courses
+  }
 }
 
 export async function searchOrgCourses(
