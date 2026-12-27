@@ -164,7 +164,8 @@ export function PolygonAnglesExplorer({ mode }: ExplorerProps) {
         <Controls>
           {['Angle A', 'Angle B', 'Angle C'].map((label, index) => {
             const others = quad.reduce((sum, value, i) => (i === index ? sum : sum + value), 0)
-            return <Slider key={label} label={`Interior ${label.toLowerCase()}`} value={quad[index]} min={30} max={Math.min(170, 360 - others - 30)} unit="°"
+            // Keep the fourth angle between 30° and 170° too, so the quadrilateral stays convex.
+            return <Slider key={label} label={`Interior ${label.toLowerCase()}`} value={quad[index]} min={Math.max(30, 190 - others)} max={Math.min(170, 330 - others)} unit="°"
               onChange={value => setQuad(current => current.map((old, i) => (i === index ? value : old)))} />
           })}
         </Controls>

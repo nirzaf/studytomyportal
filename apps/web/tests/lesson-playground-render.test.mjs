@@ -78,3 +78,19 @@ test('triangle drawings stay inside the picture for every allowed pair of angles
     }
   }
 })
+
+test('quadrilateral sliders keep all four angles convex', () => {
+  // Mirrors the slider limits in PolygonAnglesExplorer: each angle between
+  // max(30, 190 - others) and min(170, 330 - others).
+  for (let a = 30; a <= 170; a += 10) for (let b = 30; b <= 170; b += 10) {
+    const others = a + b
+    const low = Math.max(30, 190 - others)
+    const high = Math.min(170, 330 - others)
+    for (let c = low; c <= high; c += 5) {
+      const d = 360 - a - b - c
+      expect(d >= 30 && d <= 170, `${a} ${b} ${c}`).toBe(true)
+    }
+  }
+  const source = readFileSync(join(import.meta.dir, '../components/Playground/Lesson/ShapeExplorers.tsx'), 'utf8')
+  expect(source).toContain('min={Math.max(30, 190 - others)} max={Math.min(170, 330 - others)}')
+})
