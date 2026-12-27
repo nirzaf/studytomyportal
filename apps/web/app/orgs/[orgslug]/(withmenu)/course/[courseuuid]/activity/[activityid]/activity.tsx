@@ -57,6 +57,7 @@ import LearnerContextBanner from '@components/Studytomy/LearnerContextBanner'
 import AssessmentAppeal from '@components/Studytomy/AssessmentAppeal'
 import { formatDateTime } from '@/lib/format'
 import { getActivityLoadState } from '@/lib/courses/activityLoadState'
+import { hasLessonPlayground } from '@components/Playground/Lesson/playgroundEligibility'
 
 const ReactConfetti = dynamic(() => import('react-confetti'), { ssr: false })
 
@@ -74,6 +75,7 @@ const AIActivityAsk = lazy(() => import('@components/Objects/Activities/AI/AIAct
 const LessonKnowledgeCheck = lazy(() => import('@components/Objects/Activities/AI/AIActivityAsk').then(mod => ({ default: mod.LessonKnowledgeCheck })))
 const AdaptiveAttemptPanel = lazy(() => import('@components/Objects/Activities/AdaptiveAttemptPanel'))
 const ActivityPracticePanel = lazy(() => import('@components/Objects/Activities/AI/ActivityPracticePanel'))
+const LessonPlayground = lazy(() => import('@components/Playground/Lesson/LessonPlayground'))
 const AISidePanelContentWrapper = lazy(() => import('@components/Objects/Activities/AI/AIActivityAsk').then(mod => ({ default: mod.AISidePanelContentWrapper })))
 const AISidePanelInline = lazy(() => import('@components/Objects/Activities/AI/AIActivityAsk').then(mod => ({ default: mod.AISidePanelInline })))
 const AIChatBotProvider = lazy(() => import('@components/Contexts/AI/AIChatBotContext'))
@@ -287,6 +289,8 @@ function ActivityClient(props: ActivityClientProps) {
   const visualPractice = activity?.activity_type === 'TYPE_DYNAMIC' &&
     activity.activity_sub_type === 'SUBTYPE_DYNAMIC_PAGE'
     ? <ActivityPracticePanel activityUuid={activity.activity_uuid} /> : null
+  const lessonPlayground = hasLessonPlayground(activity)
+    ? <LessonPlayground key={activity.activity_uuid} activity={activity} courseName={course?.name} /> : null
   const session = useLHSession() as any;
   const pathname = usePathname()
   const access_token = session?.data?.tokens?.access_token;
@@ -855,6 +859,7 @@ function ActivityClient(props: ActivityClientProps) {
                                 {activityContent}
                                 <ActivitySyllabusSources activityUuid={activity.activity_uuid} />
                                 <Suspense fallback={null}>
+                                  {lessonPlayground}
                                   {visualPractice}
                                   <AdaptiveAttemptPanel orgUuid={org?.org_uuid} orgSlug={orgslug} activityUuid={activity.activity_uuid} />
                                 </Suspense>
@@ -1246,6 +1251,7 @@ function ActivityClient(props: ActivityClientProps) {
                                   </div>
                                 )}
                                 <Suspense fallback={null}>
+                                  {lessonPlayground}
                                   {visualPractice}
                                   <AdaptiveAttemptPanel orgUuid={org?.org_uuid} orgSlug={orgslug} activityUuid={activity.activity_uuid} />
                                 </Suspense>
