@@ -745,6 +745,7 @@ export const apiStartLearningSurface = /* @__PURE__ */ operation<Wire.ApiStartLe
 export const apiLearningAvailability = /* @__PURE__ */ operation<Wire.ApiLearningAvailabilityApiV1AiActivityActivityUuidLearningSurfaceGetData>('GET', 'ai/activity/{activity_uuid}/learning_surface')
 export const apiRecoverLearningSurface = /* @__PURE__ */ operation<Wire.ApiRecoverLearningSurfaceApiV1AiActivityActivityUuidLearningSurfaceSurfaceIdGetData>('GET', 'ai/activity/{activity_uuid}/learning_surface/{surface_id}')
 export const apiApplyLearningAction = /* @__PURE__ */ operation<Wire.ApiApplyLearningActionApiV1AiActivityActivityUuidLearningSurfaceActionsPostData>('POST', 'ai/activity/{activity_uuid}/learning_surface/actions')
+export const apiAiCreateStudyCard = /* @__PURE__ */ operation<Wire.ApiAiCreateStudyCardApiV1AiActivityStudyCardPostData>('POST', 'ai/activity/study_card')
 export const apiAiStartActivityChatSession = /* @__PURE__ */ operation<Wire.ApiAiStartActivityChatSessionApiV1AiStartActivityChatSessionPostData>('POST', 'ai/start/activity_chat_session')
 export const apiAiSendActivityChatMessage = /* @__PURE__ */ operation<Wire.ApiAiSendActivityChatMessageApiV1AiSendActivityChatMessagePostData>('POST', 'ai/send/activity_chat_message')
 export const apiAiStartActivityChatSessionStream = /* @__PURE__ */ operation<Wire.ApiAiStartActivityChatSessionStreamApiV1AiStreamStartActivityChatSessionPostData>('POST', 'ai/stream/start/activity_chat_session')

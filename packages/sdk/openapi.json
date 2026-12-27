@@ -44023,6 +44023,66 @@
         }
       }
     },
+    "/api/v1/ai/activity/study_card": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Create a lesson study card",
+        "description": "Ask about a lesson and get one interactive study card chosen by the configured text model: an explanation, worked steps, a practice quiz or a native explorer, with the lesson sentences it relied on. Uses the same access, rate limit and credit rules as lesson Ask AI. Nothing is stored.",
+        "operationId": "api_ai_create_study_card_api_v1_ai_activity_study_card_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudyCardRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Study card created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyCardResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "User lacks permission or AI feature disabled for this organization"
+          },
+          "404": {
+            "description": "Activity or organization not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit or AI provider quota reached"
+          },
+          "502": {
+            "description": "The AI provider could not create the card"
+          },
+          "503": {
+            "description": "No text AI provider is configured"
+          }
+        }
+      }
+    },
     "/api/v1/ai/start/activity_chat_session": {
       "post": {
         "tags": [
@@ -76224,6 +76284,168 @@
         },
         "type": "object",
         "title": "StorageOrgConfig"
+      },
+      "StudyCardQuiz": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "choices": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Choices"
+          },
+          "correct_choice": {
+            "type": "integer",
+            "title": "Correct Choice"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question",
+          "choices",
+          "correct_choice",
+          "explanation"
+        ],
+        "title": "StudyCardQuiz"
+      },
+      "StudyCardRequest": {
+        "properties": {
+          "activity_uuid": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Activity Uuid"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Question"
+          }
+        },
+        "type": "object",
+        "required": [
+          "activity_uuid",
+          "question"
+        ],
+        "title": "StudyCardRequest"
+      },
+      "StudyCardResponse": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Version",
+            "default": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "explain",
+              "steps",
+              "quiz",
+              "visual",
+              "outside"
+            ],
+            "title": "Kind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "quiz": {
+            "items": {
+              "$ref": "#/components/schemas/StudyCardQuiz"
+            },
+            "type": "array",
+            "title": "Quiz"
+          },
+          "explorer": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "fractions",
+                  "square-roots",
+                  "factors",
+                  "indices",
+                  "mass",
+                  "algebra",
+                  "directed-numbers",
+                  "perimeter",
+                  "symmetry",
+                  "polygon-angles",
+                  "solids",
+                  "angles",
+                  "number-patterns"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explorer"
+          },
+          "explorer_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explorer Mode"
+          },
+          "quotes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Quotes",
+            "description": "Lesson sentences the card relied on, each found in the lesson"
+          },
+          "grounded": {
+            "type": "boolean",
+            "title": "Grounded",
+            "description": "True when at least one quote was found in the lesson"
+          },
+          "suggestions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Suggestions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "title",
+          "explanation",
+          "grounded"
+        ],
+        "title": "StudyCardResponse",
+        "description": "An allowlisted card for the lesson playground to render with native components."
       },
       "StudyConsentChoice": {
         "type": "string",

@@ -82,6 +82,11 @@ UNAUTH_BILLING_ROUTES = [
     ),
     (
         "POST",
+        "/api/v1/ai/activity/study_card",
+        {"activity_uuid": "x", "question": "x"},
+    ),
+    (
+        "POST",
         "/api/v1/ai/stream/send/activity_chat_message",
         {"aichat_uuid": "x", "activity_uuid": "x", "message": "x"},
     ),

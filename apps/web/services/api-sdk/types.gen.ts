@@ -17058,6 +17058,98 @@ export type StorageOrgConfig = {
 };
 
 /**
+ * StudyCardQuiz
+ */
+export type StudyCardQuiz = {
+    /**
+     * Question
+     */
+    question: string;
+    /**
+     * Choices
+     */
+    choices: Array<string>;
+    /**
+     * Correct Choice
+     */
+    correct_choice: number;
+    /**
+     * Explanation
+     */
+    explanation: string;
+};
+
+/**
+ * StudyCardRequest
+ */
+export type StudyCardRequest = {
+    /**
+     * Activity Uuid
+     */
+    activity_uuid: string;
+    /**
+     * Question
+     */
+    question: string;
+};
+
+/**
+ * StudyCardResponse
+ *
+ * An allowlisted card for the lesson playground to render with native components.
+ */
+export type StudyCardResponse = {
+    /**
+     * Version
+     */
+    version?: 1;
+    /**
+     * Kind
+     */
+    kind: 'explain' | 'steps' | 'quiz' | 'visual' | 'outside';
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Explanation
+     */
+    explanation: string;
+    /**
+     * Steps
+     */
+    steps?: Array<string>;
+    /**
+     * Quiz
+     */
+    quiz?: Array<StudyCardQuiz>;
+    /**
+     * Explorer
+     */
+    explorer?: 'fractions' | 'square-roots' | 'factors' | 'indices' | 'mass' | 'algebra' | 'directed-numbers' | 'perimeter' | 'symmetry' | 'polygon-angles' | 'solids' | 'angles' | 'number-patterns' | null;
+    /**
+     * Explorer Mode
+     */
+    explorer_mode?: string | null;
+    /**
+     * Quotes
+     *
+     * Lesson sentences the card relied on, each found in the lesson
+     */
+    quotes?: Array<string>;
+    /**
+     * Grounded
+     *
+     * True when at least one quote was found in the lesson
+     */
+    grounded: boolean;
+    /**
+     * Suggestions
+     */
+    suggestions?: Array<string>;
+};
+
+/**
  * StudyConsentChoice
  */
 export type StudyConsentChoice = 'accept' | 'decline' | 'withdraw';
@@ -51809,6 +51901,55 @@ export type ApiApplyLearningActionApiV1AiActivityActivityUuidLearningSurfaceActi
 };
 
 export type ApiApplyLearningActionApiV1AiActivityActivityUuidLearningSurfaceActionsPostResponse = ApiApplyLearningActionApiV1AiActivityActivityUuidLearningSurfaceActionsPostResponses[keyof ApiApplyLearningActionApiV1AiActivityActivityUuidLearningSurfaceActionsPostResponses];
+
+export type ApiAiCreateStudyCardApiV1AiActivityStudyCardPostData = {
+    body: StudyCardRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/ai/activity/study_card';
+};
+
+export type ApiAiCreateStudyCardApiV1AiActivityStudyCardPostErrors = {
+    /**
+     * Authentication required
+     */
+    401: unknown;
+    /**
+     * User lacks permission or AI feature disabled for this organization
+     */
+    403: unknown;
+    /**
+     * Activity or organization not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Rate limit or AI provider quota reached
+     */
+    429: unknown;
+    /**
+     * The AI provider could not create the card
+     */
+    502: unknown;
+    /**
+     * No text AI provider is configured
+     */
+    503: unknown;
+};
+
+export type ApiAiCreateStudyCardApiV1AiActivityStudyCardPostError = ApiAiCreateStudyCardApiV1AiActivityStudyCardPostErrors[keyof ApiAiCreateStudyCardApiV1AiActivityStudyCardPostErrors];
+
+export type ApiAiCreateStudyCardApiV1AiActivityStudyCardPostResponses = {
+    /**
+     * Study card created.
+     */
+    200: StudyCardResponse;
+};
+
+export type ApiAiCreateStudyCardApiV1AiActivityStudyCardPostResponse = ApiAiCreateStudyCardApiV1AiActivityStudyCardPostResponses[keyof ApiAiCreateStudyCardApiV1AiActivityStudyCardPostResponses];
 
 export type ApiAiStartActivityChatSessionApiV1AiStartActivityChatSessionPostData = {
     body: StartActivityAiChatSession;

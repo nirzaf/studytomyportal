@@ -94,9 +94,12 @@ LEARNHOUSE_AI_API_KEY=...
 ```env
 LEARNHOUSE_AI_PROVIDER=openai
 LEARNHOUSE_AI_API_KEY=sk-...
-LEARNHOUSE_AI_MODEL_STANDARD=gpt-4o
-LEARNHOUSE_AI_MODEL_FAST=gpt-4o-mini
+LEARNHOUSE_AI_MODEL_STANDARD=gpt-6-luna
+LEARNHOUSE_AI_MODEL_FAST=gpt-6-luna
 ```
+
+With `gpt-6-luna` on the official OpenAI endpoint, structured features such as lesson study cards
+automatically run without reasoning, which that model requires for function-call output.
 </Tabs.Tab>
 
 <Tabs.Tab>
@@ -181,7 +184,7 @@ defaults, or override any of them with a model name valid for your provider.
 | Env variable | Used for | Default (Gemini 3) |
 | --- | --- | --- |
 | `LEARNHOUSE_AI_MODEL_FAST` | Chat titles, follow-up suggestions, course migration | `gemini-3.1-flash-lite` |
-| `LEARNHOUSE_AI_MODEL_STANDARD` | Activity chat, RAG answers, and course planning / MagicBlocks / boards / playgrounds on free & standard plans | `gemini-3.5-flash` |
+| `LEARNHOUSE_AI_MODEL_STANDARD` | Activity chat, lesson study cards, RAG answers, and course planning / MagicBlocks / boards / playgrounds on free & standard plans | `gemini-3.5-flash` |
 | `LEARNHOUSE_AI_MODEL_PRO` | Course planning / MagicBlocks / boards / playgrounds on Pro+ plans | `gemini-3.1-pro-preview` |
 
 ## RAG embeddings
