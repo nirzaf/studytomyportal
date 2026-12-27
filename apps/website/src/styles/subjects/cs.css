@@ -1,0 +1,140 @@
+/* --- Computer Science - 3D Floating Terminal --- */
+.icon-cs .terminal-window {
+    width: 65px;
+    height: 50px;
+    background-color: #1a202c;
+    border-radius: 8px;
+    padding: 10px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    border: 1px solid #2d3748;
+    transform-style: preserve-3d;
+    perspective: 800px;
+    animation: terminalFloat3D 6s infinite ease-in-out;
+}
+
+@keyframes terminalFloat3D {
+
+    0%,
+    100% {
+        transform: translateY(0) rotateX(0deg) rotateY(0deg);
+    }
+
+    50% {
+        transform: translateY(-5px) rotateX(5deg) rotateY(-5deg);
+        box-shadow: 0 15px 25px rgba(0, 0, 0, 0.4);
+    }
+}
+
+.icon-cs .window-buttons {
+    position: absolute;
+    top: 7px;
+    left: 10px;
+    display: flex;
+    gap: 6px;
+}
+
+.icon-cs .window-button {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.icon-cs .btn-red {
+    background: linear-gradient(135deg, #ff5f57, #cc4c46);
+}
+
+.icon-cs .btn-yellow {
+    background: linear-gradient(135deg, #ffbd2e, #cc9725);
+}
+
+.icon-cs .btn-green {
+    background: linear-gradient(135deg, #28c940, #20a133);
+}
+
+.icon-cs .code-area {
+    position: absolute;
+    top: 22px;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    font-family: 'Menlo', 'Courier New', Courier, monospace;
+    font-size: 8px;
+    color: #A0AEC0;
+    line-height: 1.5;
+    overflow: hidden;
+}
+
+.icon-cs .code-line {
+    white-space: pre;
+    position: relative;
+    height: 1.4em;
+    color: #E2E8F0;
+    text-shadow: 0 0 2px rgba(104, 211, 145, 0.2);
+}
+
+.icon-cs .code-line span {
+    opacity: 0;
+    animation: typeChar 0.1s forwards;
+    color: inherit;
+}
+
+.icon-cs .code-line:nth-child(1) {
+    animation-delay: 0.5s;
+    color: #68D391;
+}
+
+.icon-cs .code-line:nth-child(2) {
+    animation-delay: 2s;
+    color: #4299E1;
+}
+
+.icon-cs .code-line:nth-child(3) {
+    animation-delay: 3.5s;
+    color: #F687B3;
+}
+
+.icon-cs .code-line:nth-child(1) span {
+    --char-index: 0;
+    animation-delay: calc(0.5s + (var(--char-index) * 0.05s));
+}
+
+.icon-cs .code-line:nth-child(2) span {
+    --char-index: 0;
+    animation-delay: calc(2s + (var(--char-index) * 0.05s));
+}
+
+.icon-cs .code-line:nth-child(3) span {
+    --char-index: 0;
+    animation-delay: calc(3.5s + (var(--char-index) * 0.05s));
+}
+
+@keyframes typeChar {
+    from {
+        opacity: 0;
+        transform: translateY(1px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.icon-cs .cursor {
+    width: 5px;
+    height: 12px;
+    background-color: #48BB78;
+    position: absolute;
+    top: 1px;
+    box-shadow: 0 0 4px #48BB78;
+    animation: blink 1s infinite steps(2, start);
+}
+
+@keyframes blink {
+    to {
+        visibility: hidden;
+    }
+}

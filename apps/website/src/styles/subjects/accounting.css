@@ -1,0 +1,124 @@
+/* --- Accounting - Hyper-Realistic 3D Calculator --- */
+.icon-accounting .calculator-body {
+    width: 50px;
+    height: 64px;
+    background: linear-gradient(135deg, #e5e7eb 0%, #9ca3af 100%);
+    border-radius: 8px;
+    position: relative;
+    /* 3D Depth */
+    box-shadow:
+        inset 1px 1px 0 rgba(255, 255, 255, 0.5),
+        inset -1px -1px 0 rgba(0, 0, 0, 0.2),
+        5px 5px 15px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px;
+    transform: rotateX(10deg) rotateY(-10deg) rotateZ(2deg);
+    transform-style: preserve-3d;
+    transition: transform 0.3s ease;
+}
+
+.icon-accounting .calculator-body::before {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 4px;
+    width: 100%;
+    height: 6px;
+    background: #6b7280;
+    border-radius: 0 0 8px 8px;
+    transform: skewX(-45deg);
+    transform-origin: top left;
+    opacity: 0.5;
+}
+
+.icon-accounting .screen {
+    width: 38px;
+    height: 16px;
+    background: #1f2937;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    color: #10B981;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 4px;
+    text-shadow: 0 0 3px rgba(16, 185, 129, 0.6);
+    overflow: hidden;
+}
+
+.icon-accounting .screen::after {
+    content: '8888';
+    animation: calcTyping 4s infinite steps(5);
+}
+
+@keyframes calcTyping {
+    0% {
+        content: '';
+    }
+
+    20% {
+        content: '1';
+    }
+
+    40% {
+        content: '15';
+    }
+
+    60% {
+        content: '150';
+    }
+
+    80% {
+        content: '1500';
+    }
+
+    100% {
+        content: '1500';
+    }
+}
+
+.icon-accounting .buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+    width: 100%;
+}
+
+.icon-accounting .button {
+    width: 8px;
+    height: 6px;
+    background: linear-gradient(to bottom, #f3f4f6, #d1d5db);
+    border-radius: 2px;
+    box-shadow: 0 2px 0 #9ca3af;
+    animation: pressKey 2s infinite;
+}
+
+.icon-accounting .button:nth-child(odd) {
+    animation-delay: 0.5s;
+    background: linear-gradient(to bottom, #60A5FA, #2563EB);
+    box-shadow: 0 2px 0 #1E40AF;
+}
+
+.icon-accounting .button:nth-child(4n) {
+    background: linear-gradient(to bottom, #F87171, #DC2626);
+    box-shadow: 0 2px 0 #991B1B;
+}
+
+@keyframes pressKey {
+
+    0%,
+    100% {
+        transform: translateY(0);
+        box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+    }
+
+    50% {
+        transform: translateY(2px);
+        box-shadow: 0 0 0 rgba(0, 0, 0, 0.3);
+    }
+}

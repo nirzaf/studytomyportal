@@ -1,0 +1,143 @@
+/* --- Physics - PhD Level "Quantum Field Collision" --- */
+.icon-physics .quantum-container {
+    width: 60px;
+    height: 60px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1000px;
+    transform-style: preserve-3d;
+}
+
+.icon-physics .singularity {
+    width: 16px;
+    height: 16px;
+    background: radial-gradient(circle, #fff 0%, #3B82F6 40%, transparent 100%);
+    border-radius: 50%;
+    box-shadow: 0 0 30px #3B82F6, 0 0 60px rgba(59, 130, 246, 0.4);
+    position: absolute;
+    z-index: 20;
+    animation: singularityPulse 0.8s infinite alternate ease-in-out;
+}
+
+@keyframes singularityPulse {
+    0% {
+        transform: scale(0.8) translateZ(5px);
+        opacity: 0.8;
+    }
+
+    100% {
+        transform: scale(1.4) translateZ(15px);
+        opacity: 1;
+        filter: brightness(1.5);
+    }
+}
+
+.icon-physics .particle-trail {
+    position: absolute;
+    width: 2px;
+    height: 40px;
+    background: linear-gradient(to top, #3B82F6, transparent);
+    transform-origin: bottom center;
+    opacity: 0.6;
+}
+
+.icon-physics .trail-1 {
+    transform: rotateZ(45deg) rotateX(45deg) translateY(-20px);
+    animation: explodeTrail 2s infinite ease-out;
+}
+
+.icon-physics .trail-2 {
+    transform: rotateZ(135deg) rotateX(-45deg) translateY(-20px);
+    animation: explodeTrail 2s infinite ease-out 0.5s;
+}
+
+.icon-physics .trail-3 {
+    transform: rotateZ(225deg) rotateX(45deg) translateY(-20px);
+    animation: explodeTrail 2s infinite ease-out 1s;
+}
+
+.icon-physics .trail-4 {
+    transform: rotateZ(315deg) rotateX(-45deg) translateY(-20px);
+    animation: explodeTrail 2s infinite ease-out 1.5s;
+}
+
+@keyframes explodeTrail {
+    0% {
+        transform: scaleY(0) rotateZ(var(--r, 0deg)) translateY(0);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scaleY(1.5) rotateZ(var(--r, 0deg)) translateY(-40px);
+        opacity: 0;
+    }
+}
+
+.icon-physics .decay-spiral {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    border: 1px solid rgba(147, 197, 253, 0.1);
+    border-radius: 50%;
+    transform-style: preserve-3d;
+    animation: rotateField 10s infinite linear;
+}
+
+@keyframes rotateField {
+    0% {
+        transform: rotateX(60deg) rotateZ(0deg);
+    }
+
+    100% {
+        transform: rotateX(60deg) rotateZ(360deg);
+    }
+}
+
+.icon-physics .quark {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: #F87171;
+    border-radius: 50%;
+    box-shadow: 0 0 10px #EF4444;
+    top: 0;
+    left: 50%;
+    animation: quarkOscillate 1.5s infinite ease-in-out alternate;
+}
+
+@keyframes quarkOscillate {
+    0% {
+        transform: scale(1) translateZ(0);
+    }
+
+    100% {
+        transform: scale(2) translateZ(20px);
+    }
+}
+
+.icon-physics .jet {
+    position: absolute;
+    width: 1px;
+    height: 100px;
+    background: linear-gradient(to top, transparent, #fff, transparent);
+    box-shadow: 0 0 15px #fff;
+    opacity: 0.4;
+    transform: rotateX(90deg);
+    animation: jetFlash 3s infinite;
+}
+
+@keyframes jetFlash {
+
+    0%,
+    100% {
+        opacity: 0.1;
+        height: 60px;
+    }
+
+    50% {
+        opacity: 0.6;
+        height: 100px;
+    }
+}

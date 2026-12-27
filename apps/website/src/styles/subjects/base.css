@@ -1,0 +1,67 @@
+/* --- Base Variables and Shared Styles for Academic Icons --- */
+:root {
+    /* Primary Colors */
+    --prussian-blue: #003049;
+    --cinnabar: #D62828;
+    --orange-peel: #F77F00;
+    --maize: #FCBF49;
+    --bone: #EAE2B7;
+
+    /* Secondary Colors */
+    --burnt-sienna: #e56b49;
+    --dark-slate: #2b2e44;
+    --deep-red: #953137;
+    --gray-blue: #a1a4b0;
+    --taupe-gray: #a0949c;
+
+    /* Contrast values */
+    --white: #FFFFFF;
+    --night: #151616;
+
+    /* Subject Group Palettes */
+    --math-sci-blue: var(--prussian-blue);
+    --math-sci-blue-light: var(--gray-blue);
+    --bio-chem-green: var(--dark-slate);
+    --bio-chem-green-light: var(--bone);
+    --business-econ-orange: var(--orange-peel);
+    --business-econ-orange-light: var(--maize);
+    --humanities-purple: var(--deep-red);
+    --humanities-purple-light: var(--taupe-gray);
+    --accent-pink: var(--burnt-sienna);
+    --accent-red: var(--cinnabar);
+
+    /* Professional Greys */
+    --grey-light: #F3F4F6;
+    --grey-medium: var(--gray-blue);
+    --grey-dark: var(--dark-slate);
+    --border-light: var(--bone);
+    --text-dark: var(--prussian-blue);
+
+    /* Animation Durations */
+    --fast-duration: 2.5s;
+    --medium-duration: 4s;
+    --slow-duration: 6s;
+    --very-slow-duration: 10s;
+}
+
+/* --- Common Icon Wrapper --- */
+.icon-wrapper {
+    width: 90px;
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    font-family: 'Inter', sans-serif;
+    background-color: var(--white);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border-light);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.icon-wrapper:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.05);
+}

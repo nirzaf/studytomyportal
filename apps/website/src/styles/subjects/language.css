@@ -1,0 +1,190 @@
+/* --- Language - Hyper-Realistic Linguistic Sphere --- */
+.icon-language .language-container {
+    width: 60px;
+    height: 60px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1000px;
+}
+
+.icon-language .sphere {
+    width: 40px;
+    height: 40px;
+    position: relative;
+    transform-style: preserve-3d;
+    animation: floatSphere 6s infinite ease-in-out;
+}
+
+.icon-language .sphere-core {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #2563EB 0%, #1E40AF 50%, #111827 100%);
+    box-shadow: inset -5px -5px 15px rgba(0, 0, 0, 0.6), inset 5px 5px 15px rgba(255, 255, 255, 0.2), 0 0 25px rgba(37, 99, 235, 0.4);
+    z-index: 10;
+}
+
+.icon-language .orbit {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    left: 0;
+    top: 0;
+    transform-style: preserve-3d;
+    box-shadow: 0 0 5px rgba(255, 255, 255, 0.1);
+}
+
+.icon-language .orbit-1 {
+    animation: spinOrbit1 8s infinite linear;
+}
+
+.icon-language .orbit-2 {
+    animation: spinOrbit2 10s infinite linear reverse;
+    width: 120%;
+    height: 120%;
+    left: -10%;
+    top: -10%;
+}
+
+.icon-language .orbit-3 {
+    animation: spinOrbit3 12s infinite linear;
+    width: 80%;
+    height: 80%;
+    left: 10%;
+    top: 10%;
+}
+
+@keyframes spinOrbit1 {
+    from {
+        transform: rotateY(0deg) rotateX(60deg);
+    }
+
+    to {
+        transform: rotateY(360deg) rotateX(60deg);
+    }
+}
+
+@keyframes spinOrbit2 {
+    from {
+        transform: rotateX(0deg) rotateY(45deg);
+    }
+
+    to {
+        transform: rotateX(360deg) rotateY(45deg);
+    }
+}
+
+@keyframes spinOrbit3 {
+    from {
+        transform: rotateY(0deg) rotateZ(-30deg);
+    }
+
+    to {
+        transform: rotateY(-360deg) rotateZ(-30deg);
+    }
+}
+
+.icon-language .character {
+    position: absolute;
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    transform-style: preserve-3d;
+    backface-visibility: visible;
+    animation: floatChar3D 6s infinite ease-in-out;
+}
+
+.icon-language .char-a {
+    transform: translateZ(40px);
+    animation-delay: 0s;
+    color: var(--cinnabar);
+}
+
+.icon-language .char-b {
+    transform: translateZ(-40px);
+    animation-delay: 1s;
+    color: var(--maize);
+}
+
+.icon-language .char-c {
+    transform: translateX(40px) rotateY(90deg);
+    animation-delay: 2s;
+    color: var(--deep-red);
+}
+
+.icon-language .char-d {
+    transform: translateX(-40px) rotateY(-90deg);
+    animation-delay: 3s;
+    color: var(--prussian-blue);
+}
+
+@keyframes floatChar3D {
+
+    0%,
+    100% {
+        transform: translateZ(40px) scale(1);
+        opacity: 1;
+    }
+
+    50% {
+        transform: translateZ(45px) scale(1.1);
+        opacity: 0.8;
+    }
+}
+
+.icon-language .connection {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40px;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.8), transparent);
+    transform-origin: left center;
+    opacity: 0;
+    animation: flashConnection 4s infinite;
+}
+
+.icon-language .connection-1 {
+    transform: rotate(45deg);
+    animation-delay: 0.5s;
+}
+
+.icon-language .connection-2 {
+    transform: rotate(165deg);
+    animation-delay: 1.5s;
+}
+
+.icon-language .connection-3 {
+    transform: rotate(285deg);
+    animation-delay: 2.5s;
+}
+
+@keyframes flashConnection {
+    0% {
+        opacity: 0;
+        width: 0;
+    }
+
+    20% {
+        opacity: 0.6;
+        width: 40px;
+    }
+
+    40% {
+        opacity: 0;
+        width: 40px;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}

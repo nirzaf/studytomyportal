@@ -1,0 +1,167 @@
+/* --- Sociology - Hyper-Realistic Social Network --- */
+.icon-sociology .people-container {
+    width: 60px;
+    height: 60px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 800px;
+}
+
+.icon-sociology .social-web {
+    width: 40px;
+    height: 40px;
+    position: relative;
+    transform-style: preserve-3d;
+    animation: rotateSocialWeb 10s infinite linear;
+}
+
+@keyframes rotateSocialWeb {
+    0% {
+        transform: rotateY(0deg) rotateX(10deg);
+    }
+
+    100% {
+        transform: rotateY(360deg) rotateX(10deg);
+    }
+}
+
+.icon-sociology .person {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: radial-gradient(circle at 30% 30%, #fff, var(--deep-red));
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    transform-style: preserve-3d;
+}
+
+.icon-sociology .person-1 {
+    transform: rotateY(0deg) translateZ(20px);
+    top: 15px;
+    left: 15px;
+}
+
+.icon-sociology .person-2 {
+    transform: rotateY(72deg) translateZ(20px);
+    top: 15px;
+    right: 15px;
+}
+
+.icon-sociology .person-3 {
+    transform: rotateY(144deg) translateZ(20px);
+    bottom: 15px;
+    right: 15px;
+}
+
+.icon-sociology .person-4 {
+    transform: rotateY(216deg) translateZ(20px);
+    bottom: 15px;
+    left: 15px;
+}
+
+.icon-sociology .person-5 {
+    transform: rotateY(288deg) translateZ(20px);
+    top: 50%;
+    left: 50%;
+    margin: -5px;
+}
+
+.icon-sociology .person::before {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 4px;
+    height: 6px;
+    background: var(--deep-red);
+    transform: translateX(-50%);
+    border-radius: 2px;
+}
+
+.icon-sociology .connection {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(239, 68, 68, 0.8), transparent);
+    transform-origin: left center;
+    z-index: -1;
+    backface-visibility: visible;
+}
+
+.icon-sociology .connection-1 {
+    width: 22px;
+    transform: rotateY(0deg) rotateZ(-45deg) translateZ(0);
+}
+
+.icon-sociology .connection-2 {
+    width: 22px;
+    transform: rotateY(72deg) rotateZ(-45deg) translateZ(0);
+}
+
+.icon-sociology .connection-3 {
+    width: 22px;
+    transform: rotateY(144deg) rotateZ(45deg) translateZ(0);
+}
+
+.icon-sociology .connection-4 {
+    width: 22px;
+    transform: rotateY(216deg) rotateZ(135deg) translateZ(0);
+}
+
+.icon-sociology .connection-5 {
+    width: 22px;
+    transform: rotateY(288deg) rotateZ(225deg) translateZ(0);
+}
+
+.icon-sociology .connection-pulse {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 6px #fff;
+    opacity: 0;
+    animation: pulseTravel 2s infinite ease-in-out;
+}
+
+.icon-sociology .connection-1 .connection-pulse {
+    animation-delay: 0s;
+}
+
+.icon-sociology .connection-2 .connection-pulse {
+    animation-delay: 0.4s;
+}
+
+.icon-sociology .connection-3 .connection-pulse {
+    animation-delay: 0.8s;
+}
+
+.icon-sociology .connection-4 .connection-pulse {
+    animation-delay: 1.2s;
+}
+
+.icon-sociology .connection-5 .connection-pulse {
+    animation-delay: 1.6s;
+}
+
+@keyframes pulseTravel {
+    0% {
+        left: 0;
+        opacity: 0;
+        transform: scale(0.5);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+
+    100% {
+        left: 100%;
+        opacity: 0;
+        transform: scale(0.5);
+    }
+}

@@ -43,9 +43,12 @@ function commonAncestor(a, b) {
 // Done even when EE is off: Tailwind's `@source '../ee'` in globals.css still
 // follows the link.
 const eeRealDir = fs.existsSync(eeDir) ? fs.realpathSync(eeDir) : null
+// The standalone Docker context contains just the Portal.
+const workspace = path.resolve(__dirname, '../..')
+const webRoot = fs.existsSync(path.join(workspace, 'bunfig.toml')) ? workspace : __dirname
 const turbopackRoot =
   eeRealDir && !eeRealDir.startsWith(fs.realpathSync(__dirname) + path.sep)
-    ? commonAncestor(fs.realpathSync(__dirname), eeRealDir)
+    ? commonAncestor(fs.realpathSync(webRoot), eeRealDir)
     : undefined
 
 // Generate the public/admin English split before Next traces route bundles.
@@ -194,8 +197,9 @@ const nextConfig = {
     ]
   },
   reactStrictMode: false,
+  outputFileTracingRoot: turbopackRoot || webRoot,
   turbopack: {
-    ...(turbopackRoot ? { root: turbopackRoot } : {}),
+    root: turbopackRoot || webRoot,
     resolveAlias: {
       '@ee/*': `./${eeTarget}/*`,
     },

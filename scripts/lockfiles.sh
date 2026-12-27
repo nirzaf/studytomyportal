@@ -24,7 +24,7 @@ elif [[ -n "${1:-}" ]]; then
 fi
 
 # Every directory holding a package.json + bun.lock pair.
-BUN_WORKSPACES=(apps/web apps/collab apps/cli apps/e2e docs packages)
+BUN_WORKSPACES=(. apps/collab apps/cli apps/e2e docs packages)
 
 FAILED=()
 
@@ -83,6 +83,22 @@ for ws in "${BUN_WORKSPACES[@]}"; do
     (cd "$ws" && bun install)
   fi
 done
+
+# Docker installs the Portal independently of the root workspace.
+check_portal_lock() (
+  set -eu
+  isolated="$(mktemp -d)" || return 1
+  trap 'rm -f "$isolated/package.json" "$isolated/bun.lock"; rmdir "$isolated"' EXIT
+  cp apps/web/{package.json,bun.lock} "$isolated/" || return 1
+  cd "$isolated" || return 1
+  if (( CHECK )); then
+    bun install --lockfile-only --frozen-lockfile || return 1
+  else
+    bun install --lockfile-only || return 1
+    cp bun.lock "$ROOT/apps/web/bun.lock"
+  fi
+)
+check_portal_lock || FAILED+=("apps/web/bun.lock")
 
 # ── uv (apps/api) ──────────────────────────────────────────────────────────
 if [[ -f apps/api/pyproject.toml ]]; then
