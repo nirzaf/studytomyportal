@@ -21,7 +21,7 @@ export default function MissionVision() {
               </div>
               <h2 className="text-3xl font-bold text-gray-900 mb-4">Our Mission</h2>
               <p className="text-lg text-gray-600 leading-relaxed mb-6">
-                To democratize access to high-quality education by connecting students with expert mentors worldwide. We strive to create personalized learning environments where every student can thrive, ask questions without fear, and achieve their academic dreams.
+                To democratize access to high-quality education through clear lessons, practice and AI-assisted learning. We strive to create personalized learning environments where every student can thrive, ask questions without fear, and achieve their academic dreams.
               </p>
               <div className="flex items-center text-orange-600 font-semibold group-hover:gap-2 transition-all cursor-default">
                 <span>Driving Excellence</span>

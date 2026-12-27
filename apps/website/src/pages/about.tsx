@@ -10,15 +10,15 @@ export default function About() {
   return (
     <>
       <SEOHead
-        title="About Studytomy - Our Mission & Vision | Online Tutoring Excellence"
-        description="Learn about Studytomy's mission to provide accessible, personalized education worldwide. Discover our commitment to academic excellence and student success through expert online tutoring."
+        title="About Studytomy - Our Mission & Vision | AI-Assisted Learning"
+        description="Learn about Studytomy's mission to make good education accessible through self-paced lessons, practice and AI-assisted learning."
         canonicalUrl="/about"
       />
       <SchemaMarkup
         type="WebPage"
         data={{
           name: 'About Studytomy',
-          description: 'Learn about our mission to transform education through personalized online tutoring',
+          description: 'Learn about our mission to make good education accessible through AI-assisted learning',
           url: 'https://studytomy.com/about'
         }}
       />

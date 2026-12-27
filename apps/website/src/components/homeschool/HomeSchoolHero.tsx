@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- Static export disables Next image optimization; preserve full-bleed remote photography. */
 import { motion } from 'framer-motion';
-import Link from 'next/link';
+import { PortalLink } from '@/components/marketing/Links';
 
 const HomeSchoolHero = () => {
   return (
@@ -26,12 +26,13 @@ const HomeSchoolHero = () => {
           <p className="text-xl text-gray-700 mb-8">
             Discover the freedom of personalized education with our comprehensive homeschooling solutions.
           </p>
-          <Link
-            href="/book-trial"
+          <PortalLink
+            to="signup"
+            at="home-school"
             className="inline-block bg-orange-500 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-orange-600 transition-colors shadow-lg hover:shadow-xl"
           >
             Start Your Journey
-          </Link>
+          </PortalLink>
         </motion.div>
       </div>
     </section>

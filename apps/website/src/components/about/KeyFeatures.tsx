@@ -4,8 +4,8 @@ import { Users, BookOpen, Globe2, ShieldCheck, Clock, Zap, Target } from 'lucide
 const features = [
   {
     icon: Users,
-    title: 'Expert Mentors',
-    description: 'Learn from top-tier tutors selected through a rigorous vetting process.',
+    title: 'AI Study Help',
+    description: 'On a paid plan, ask the AI assistant to explain a lesson in different words.',
     color: 'bg-orange-500'
   },
   {
@@ -17,7 +17,7 @@ const features = [
   {
     icon: Globe2,
     title: 'Global Community',
-    description: 'Connect with educators and peers from diverse backgrounds worldwide.',
+    description: 'Learn alongside peers from diverse backgrounds worldwide.',
     color: 'bg-green-500'
   },
   {
@@ -29,7 +29,7 @@ const features = [
   {
     icon: Clock,
     title: 'Flexible Schedule',
-    description: 'Book sessions that fit your lifestyle, anytime, anywhere.',
+    description: 'Open a lesson when it suits you and review it as often as you need.',
     color: 'bg-red-500'
   },
   {
@@ -47,7 +47,7 @@ export default function KeyFeatures() {
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Why Choose Studytomy?</h2>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            We combine technology with human connection to deliver an unmatched educational experience.
+            We combine structured lessons with AI help so you can study at your own pace.
           </p>
         </div>
 

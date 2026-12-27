@@ -16,7 +16,7 @@ const HomeSchool = () => {
     <EducationalBackground variant="artistic" intensity="medium">
       <SEOHead
         title="Homeschool Support - Personalized Curriculum | Studytomy"
-        description="Comprehensive homeschool tutoring support with personalized curriculum planning. Expert online tutors to complement your homeschooling journey with flexible, tailored learning."
+        description="Support home schooling with self-paced Maths, English and Science lessons, practice quizzes and AI help from Studytomy Portal."
         canonicalUrl="/home-school"
       />
       <div className="min-h-screen bg-gradient-to-b from-white to-gray-50">

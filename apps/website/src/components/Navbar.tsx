@@ -16,18 +16,9 @@ const items = [
   ],
   ['How it works', '/#how'],
   ['Subjects', '/#subjects'],
-  ['Curriculums', '/#curriculums'],
-  [
-    'Online tutoring',
-    [
-      ['Tutoring options', '/#tutoring'],
-      ['Book a free trial', '/book-trial/'],
-    ],
-  ],
   [
     'Resources',
     [
-      ['Exam boards', '/exam-boards/'],
       ['Home schooling', '/home-school/'],
       ['FAQs', '/#faq'],
       ['Contact', '/contact/'],
@@ -131,7 +122,6 @@ export default function Navbar() {
                       key={title}
                       href={href}
                       onClick={() => {
-                        if (href === '/book-trial/') track('tutoring_trial_click', 'nav');
                         if (href === '/contact/') track('contact_click', 'nav');
                       }}
                     >

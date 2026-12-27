@@ -1,18 +1,19 @@
 import { z } from 'zod';
 import type { AttributionContext } from './attribution';
-import type { ContactLeadValues, TrialLeadValues } from './leadValidation';
+import type { ContactLeadValues } from './leadValidation';
 
-export type LeadIntakePayload = (TrialLeadValues | (ContactLeadValues & { preferredDays: string[]; preferredTime: string })) & {
-  intent: 'free_trial' | 'general_enquiry' | 'subject_on_demand' | 'homeschool';
+export type LeadIntakePayload = ContactLeadValues & {
+  preferredDays: string[];
+  preferredTime: string;
+  intent: 'general_enquiry' | 'subject_on_demand' | 'homeschool';
   turnstileToken?: string;
   attribution?: AttributionContext;
-  otherSubject?: string;
 };
 
 export const formsEnabled = process.env.NEXT_PUBLIC_WEBSITE_FORMS === 'true';
 
-const receipt = z.object({ publicCode: z.string().trim().min(1) });
-const leadReceipt = receipt.extend({
+const leadReceipt = z.object({
+  publicCode: z.string().trim().min(1),
   whatsappUrl: z.url({ protocol: /^https$/, hostname: /^(wa[.]me|api[.]whatsapp[.]com)$/ }),
   messageText: z.string(),
   reusedExistingLead: z.boolean(),
@@ -26,7 +27,7 @@ export class ApiError extends Error {
   }
 }
 
-async function postForm<T>(path: string, body: string | FormData, schema: z.ZodType<T>): Promise<T> {
+async function postForm<T>(path: string, body: string, schema: z.ZodType<T>): Promise<T> {
   if (!formsEnabled) throw new ApiError('Online forms are not configured. Please contact us by email.');
 
   try {
@@ -35,7 +36,7 @@ async function postForm<T>(path: string, body: string | FormData, schema: z.ZodT
       mode: 'same-origin',
       credentials: 'omit',
       redirect: 'error',
-      ...(typeof body === 'string' && { headers: { 'Content-Type': 'application/json' } }),
+      headers: { 'Content-Type': 'application/json' },
       body,
     });
     if (response.ok) {
@@ -50,6 +51,3 @@ async function postForm<T>(path: string, body: string | FormData, schema: z.ZodT
 
 export const submitLeadIntake = (payload: LeadIntakePayload) =>
   postForm('/api/lead-intake', JSON.stringify({ ...payload, attribution: payload.attribution || {} }), leadReceipt);
-
-export const submitCareerApplication = (form: FormData) =>
-  postForm('/api/career-intake', form, receipt);

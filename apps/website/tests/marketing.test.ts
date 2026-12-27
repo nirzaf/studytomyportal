@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { destination, portal, type Destination } from '@/config/portal';
-import { curricula, faq, plans, subjects } from '@/content/marketing';
+import { faq, plans, subjects } from '@/content/marketing';
 import { choices, correct, feedback } from '@/lib/lesson';
 import { readConsent, saveConsent, essential } from '@/lib/consent';
 import { actions, track } from '@/lib/marketingAnalytics';
@@ -16,10 +16,8 @@ describe('Studytomy public site', () => {
     expect(() => destination('https://example.com' as Destination)).toThrow();
     expect(actions.signup).toBe('portal_signup_click');
   });
-  it('keeps tutoring distinct and the Portal examples aligned', () => {
-    expect(curricula.filter((c) => c.channel === 'Portal').map((c) => c.subjects)).toEqual([
-      subjects.map((s) => s.name),
-    ]);
+  it('lists the Portal subjects, plan prices and distinct questions', () => {
+    expect(subjects.map((s) => s.name)).toEqual(['Maths', 'English', 'Science']);
     expect(plans.map((p) => p.price)).toEqual(['0', '7,000', '12,000']);
     expect(new Set(faq.map(([q]) => q)).size).toBe(faq.length);
   });

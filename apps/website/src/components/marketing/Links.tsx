@@ -17,13 +17,13 @@ export function PortalLink({ to = 'home', children, className, at }: Props & { t
   );
 }
 
-export function Enquiry({ trial, children, className, at }: Props & { trial?: boolean }) {
+export function Enquiry({ children, className, at }: Props) {
   return (
     <Link
       prefetch={false}
-      href={trial ? '/book-trial/' : '/contact/'}
+      href="/contact/"
       className={className}
-      onClick={() => track(trial ? 'tutoring_trial_click' : 'contact_click', at)}
+      onClick={() => track('contact_click', at)}
     >
       {children}
     </Link>

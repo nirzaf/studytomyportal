@@ -4,22 +4,7 @@ export const subjects = [
   { name: 'Science', sample: 'Explain an observation using evidence.' },
 ] as const;
 
-export const curricula = [
-  { name: 'Sri Lankan school subjects', channel: 'Portal', subjects: ['Maths', 'English', 'Science'] },
-  { name: 'Australian Curriculum', channel: 'Tutoring', subjects: ['Maths', 'English', 'Science'] },
-  {
-    name: 'SACE & VCE',
-    channel: 'Tutoring',
-    subjects: ['Maths', 'English', 'Biology', 'Chemistry', 'Physics'],
-  },
-  { name: 'NAPLAN preparation', channel: 'Tutoring', subjects: ['Numeracy', 'Reading', 'Writing'] },
-  {
-    name: 'Cambridge & Edexcel',
-    channel: 'Tutoring',
-    subjects: ['Maths', 'English', 'Biology', 'Chemistry', 'Physics'],
-  },
-  { name: 'International Baccalaureate', channel: 'Tutoring', subjects: ['Maths', 'English', 'Science'] },
-] as const;
+export const curriculum = 'Sri Lankan school subjects';
 
 export const plans = [
   {
@@ -52,23 +37,23 @@ export const faq = [
   ],
   [
     'Which curriculums do you support?',
-    'The Portal focuses on Sri Lankan school subjects. Our separate tutoring service supports Australian and international programmes. Ask us about your year level and exam board.',
+    'Studytomy Portal focuses on Sri Lankan school subjects. Sign in to browse courses and check your grade.',
   ],
   [
     'Which subjects can I study?',
-    'Explore Maths, English and Science in the Portal. For tutoring, tell us your subject and level so we can check tutor availability.',
+    'Explore Maths, English and Science in the Portal.',
   ],
   [
     'Can I study on my own?',
-    'Yes. You choose when to open a lesson and how often to review it. Live tutoring is optional.',
+    'Yes. You choose when to open a lesson and how often to review it.',
   ],
   [
     'Where can I see my progress?',
     'Sign in and open Progress to see your course activity. Completing an activity records the work you’ve done, without predicting an exam result.',
   ],
   [
-    'Can I work with a tutor?',
-    'Yes. Book a free trial to discuss one-to-one or group lessons. Tutoring is arranged separately from Portal plans.',
+    'How does AI help me learn?',
+    'On a paid plan, ask the AI assistant to explain a lesson in different words. Check its answer against the lesson or with a teacher. Pro includes 1,000 AI credits each month and Pro Plus includes 3,000.',
   ],
   [
     'How do I open the Portal?',
@@ -80,7 +65,7 @@ export const faq = [
   ],
   [
     'How much does Studytomy cost?',
-    'Browsing is free. Pro costs LKR 7,000 per month and Pro Plus costs LKR 12,000 per month. Contact us to arrange an upgrade or ask about tutoring fees.',
+    'Browsing is free. Pro costs LKR 7,000 per month and Pro Plus costs LKR 12,000 per month. Contact us to arrange an upgrade.',
   ],
   [
     'Can I learn on my phone?',
@@ -92,7 +77,7 @@ export const faq = [
   ],
   [
     'How can parents contact Studytomy?',
-    'Use the contact form or WhatsApp to ask about a subject, course access or a tutoring trial.',
+    'Use the contact form or WhatsApp to ask about a subject or course access.',
   ],
 ] as const;
 

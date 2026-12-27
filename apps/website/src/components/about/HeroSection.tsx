@@ -24,7 +24,7 @@ export default function HeroSection() {
             Empowering the Next Generation of <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-red-600">Learners</span>
           </h1>
           <p className="text-xl md:text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-            We are bridging the gap between ambition and achievement through personalized, world-class online tutoring.
+            We are bridging the gap between ambition and achievement through self-paced lessons, practice and AI-assisted learning.
           </p>
         </motion.div>
       </div>

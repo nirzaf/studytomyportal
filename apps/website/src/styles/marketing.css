@@ -324,8 +324,7 @@ html {
   font-size: 29px;
 }
 .demo-panel .next,
-.demo-panel progress,
-#tutoring .actions {
+.demo-panel progress {
   margin-top: 20px;
 }
 .demo-panel label {
@@ -452,20 +451,9 @@ html {
 #curriculums {
   margin: 38px 0;
 }
-#curriculums label {
-  display: block;
+#curriculums .curriculum {
   font-weight: 650;
   font-size: 15px;
-}
-#curriculums select {
-  display: block;
-  width: 100%;
-  padding: 14px;
-  margin-top: 10px;
-  background: var(--fog);
-  border: 1px solid #bacfdc;
-  border-radius: 10px;
-  font-weight: 550;
 }
 .marketing .pills button {
   border: 1px solid #c0d2dc;
@@ -851,9 +839,6 @@ body:has(.cookie-panel, .navigation .expanded) .floating-chat {
     padding: 8px 12px;
     font-size: 14px;
     gap: 6px;
-  }
-  #curriculums select {
-    font-size: 16px;
   }
   .foot-columns {
     padding-block: 40px;

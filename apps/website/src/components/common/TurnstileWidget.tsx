@@ -12,7 +12,7 @@ declare global {
 }
 
 type Props = {
-  action: 'lead_intake' | 'career_intake';
+  action: 'lead_intake';
   onToken: (token: string) => void;
   resetKey?: number;
 };

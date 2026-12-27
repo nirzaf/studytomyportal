@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import Link from 'next/link';
+import { Enquiry, PortalLink } from '@/components/marketing/Links';
 import { ArrowRight, Sparkles } from 'lucide-react';
 
 export default function CTA() {
@@ -31,24 +31,25 @@ export default function CTA() {
           </h2>
 
           <p className="text-xl text-orange-100 mb-10 max-w-2xl mx-auto leading-relaxed">
-            Whether you&apos;re looking to master a new subject or share your expertise with eager students, Studytomy is the place for you.
+            Create a free account to browse the courses, or ask us about a subject.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              href="/book-trial/"
+            <PortalLink
+              to="signup"
+              at="about"
               className="w-full sm:w-auto px-8 py-4 bg-white text-orange-600 rounded-xl font-bold text-lg shadow-lg hover:shadow-xl hover:bg-orange-50 transition-all transform hover:-translate-y-1 flex items-center justify-center group"
             >
-              Find a Tutor
+              Create a free account
               <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </Link>
+            </PortalLink>
 
-            <Link
-              href="/career/"
+            <Enquiry
+              at="about"
               className="w-full sm:w-auto px-8 py-4 bg-orange-700/50 text-white border border-orange-400/30 rounded-xl font-bold text-lg hover:bg-orange-700/70 transition-all backdrop-blur-sm flex items-center justify-center"
             >
-              Become a Tutor
-            </Link>
+              Contact us
+            </Enquiry>
           </div>
         </motion.div>
       </div>

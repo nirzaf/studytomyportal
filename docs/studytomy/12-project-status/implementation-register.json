@@ -778,11 +778,11 @@
   {
     "id": "OBJ-25",
     "title": "Tutoring and trial-session workflows",
-    "status": "Unverified",
+    "status": "Deferred",
     "priority": "P2",
-    "description": "Trial enquiry client only",
-    "remainingWork": "Confirm external handoff and tutor workflow",
-    "acceptanceCriteria": "Trace an enquiry through to an authorized session",
+    "description": "Live tutoring and trial booking withdrawn from the website",
+    "remainingWork": "None unless live tutoring is reinstated",
+    "acceptanceCriteria": "Website offers no live tutoring or trial booking",
     "specificationIds": [],
     "scenarios": [
       "AC-34"
@@ -793,12 +793,12 @@
     ],
     "guide": "docs/studytomy/SUPPORT-CONFIGURATION.md",
     "sources": [
-      "apps/website/src/lib/api.ts"
+      "apps/website/src/content/marketing.ts"
     ],
     "tests": [
-      "apps/website/tests/marketing.test.ts"
+      "apps/website/tests/boundaries.test.ts"
     ],
-    "verification": "Source reviewed",
+    "verification": "Focused checks passed",
     "deployment": "Unverified",
     "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
     "lastVerifiedDate": "2026-12-27",
