@@ -76,7 +76,7 @@ export const faq = [
   ],
   [
     'Do I need an account?',
-    'You can try the sample lesson here without signing in. Create a free account to see the course catalogue. Paid access is required to study the courses.',
+    'You can try the interactive previews and the sample lesson here without signing in. Create a free account to see the course catalogue. Paid access is required to study the courses.',
   ],
   [
     'How much does Studytomy cost?',

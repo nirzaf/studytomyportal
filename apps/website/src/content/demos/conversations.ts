@@ -1,0 +1,415 @@
+/**
+ * Everything the AI Study Assistant preview can say.
+ *
+ * These are fixed sample answers written for this page. Nothing here comes from a
+ * live model, and the "sample lesson" each answer points to is the one below.
+ */
+
+import type { PlaygroundActivityId } from './learningActivities';
+
+/** A run of text with fractions in it, drawn as MathML. */
+export type Formula = (string | { over: [string, string] })[];
+
+export type VisualId = 'fraction-split' | 'cell-diagram' | 'electron-transfer' | 'collision' | 'verb-match';
+
+export interface QuizQuestion {
+  prompt: string;
+  choices: string[];
+  answer: number;
+  explanation: string;
+}
+
+export interface Flashcard {
+  front: string;
+  back: string;
+}
+
+export interface SampleAnswer {
+  paragraphs: string[];
+  formula?: Formula;
+  /** Read aloud in place of the formula. */
+  formulaLabel?: string;
+  visual?: VisualId;
+  /** Positions in the sample lesson's key points. */
+  sources: number[];
+}
+
+export type TopicId = 'plant-cell' | 'bonding' | 'collisions' | 'fractions' | 'be-verbs';
+
+export interface Topic {
+  id: TopicId;
+  subject: 'Science' | 'Maths' | 'English';
+  /** Shown beside the subject, such as Biology within Science. */
+  strand: string;
+  question: string;
+  lesson: { title: string; points: string[] };
+  explain: SampleAnswer;
+  simpler: SampleAnswer;
+  example: SampleAnswer;
+  steps: { title: string; items: string[]; sources: number[] };
+  quiz: QuizQuestion[];
+  flashcards: Flashcard[];
+  playground?: PlaygroundActivityId;
+  lab?: 'momentum';
+}
+
+export const GREETING = 'Hi! What would you like to understand today?';
+export const PREVIEW_LABEL = 'Interactive preview · Sample responses';
+
+export const TOPICS: Topic[] = [
+  {
+    id: 'plant-cell',
+    subject: 'Science',
+    strand: 'Biology',
+    question: 'How does a plant cell work?',
+    lesson: {
+      title: 'Inside a plant cell',
+      points: [
+        'The cell wall is made mostly of cellulose. It supports the cell and gives it a fixed shape.',
+        'The cell membrane, just inside the wall, controls what enters and leaves.',
+        'Chloroplasts contain chlorophyll, which absorbs light for photosynthesis.',
+        'Mitochondria release energy from glucose during respiration.',
+        'The nucleus contains DNA and controls what the cell does.',
+        'The large central vacuole holds cell sap and keeps the cell firm.',
+      ],
+    },
+    explain: {
+      paragraphs: [
+        'A plant cell is a set of parts that each do one job, and the cell works because the jobs fit together.',
+        'Chloroplasts use light to make glucose. Mitochondria release the energy stored in that glucose. The nucleus holds the instructions, and the membrane controls what goes in and out.',
+        'The wall and the full vacuole push against each other. That keeps the cell firm, which is why a watered plant stands up and a dry one wilts.',
+      ],
+      visual: 'cell-diagram',
+      sources: [0, 1, 2, 3, 4, 5],
+    },
+    simpler: {
+      paragraphs: [
+        'Picture a small workshop. The wall is the building. The membrane is the door. The nucleus is the office with the plans.',
+        'Chloroplasts are the kitchen, because they make food using light. Mitochondria are the generators, because they release energy from that food.',
+      ],
+      sources: [0, 1, 2, 3, 4],
+    },
+    example: {
+      paragraphs: [
+        'Look at the skin of an onion under a microscope. You can see the walls and the nuclei, but no chloroplasts.',
+        'The onion bulb grows underground, where there is no light for photosynthesis, so these cells have no use for chloroplasts. A leaf cell from the same plant has many.',
+      ],
+      sources: [0, 2, 4],
+    },
+    steps: {
+      title: 'Work out what a cell part does',
+      items: [
+        'Ask what the part is made of or what it contains. Chloroplasts contain chlorophyll.',
+        'Ask what that substance does. Chlorophyll absorbs light.',
+        'Link it to a process. Light energy is needed for photosynthesis.',
+        'Say why the cell needs it. Photosynthesis makes glucose, the cell’s store of energy.',
+      ],
+      sources: [2],
+    },
+    quiz: [
+      {
+        prompt: 'Which part of a plant cell absorbs light for photosynthesis?',
+        choices: ['Mitochondrion', 'Chloroplast', 'Vacuole', 'Nucleus'],
+        answer: 1,
+        explanation: 'Chloroplasts contain chlorophyll, the green substance that absorbs light.',
+      },
+      {
+        prompt: 'A plant has not been watered and its leaves droop. Which part has lost water?',
+        choices: ['Cell wall', 'Nucleus', 'Central vacuole', 'Ribosome'],
+        answer: 2,
+        explanation: 'The vacuole shrinks as it loses water, so it stops pushing against the wall and the cell goes soft.',
+      },
+    ],
+    flashcards: [
+      { front: 'What does the cell wall do?', back: 'It supports the cell and gives it a fixed shape.' },
+      { front: 'Where does photosynthesis happen?', back: 'In the chloroplasts.' },
+      { front: 'What do mitochondria do?', back: 'They release energy from glucose during respiration.' },
+      { front: 'What keeps a plant cell firm?', back: 'A full central vacuole pushing against the cell wall.' },
+    ],
+    playground: 'cell',
+  },
+  {
+    id: 'bonding',
+    subject: 'Science',
+    strand: 'Chemistry',
+    question: 'Why do atoms form bonds?',
+    lesson: {
+      title: 'Why atoms bond',
+      points: [
+        'Atoms bond when the bonded arrangement has less energy than the separate atoms, which makes it more stable.',
+        'For many common elements, bonding leaves each atom with a full outer shell of electrons.',
+        'In ionic bonding, electrons move from one atom to another. The ions formed have opposite charges and attract.',
+        'In covalent bonding, atoms share pairs of electrons.',
+      ],
+    },
+    explain: {
+      paragraphs: [
+        'Atoms bond when they are more stable together than apart. More stable means the bonded arrangement has less energy.',
+        'For many common elements, that happens when each atom ends up with a full outer shell. Sodium has one outer electron and chlorine has seven. When sodium’s electron moves to chlorine, both are left with full outer shells.',
+        'Sodium is now positive and chlorine is negative. Opposite charges attract, and that attraction is the ionic bond.',
+      ],
+      formula: ['Na', ' + ', 'Cl', ' → ', 'Na⁺', ' + ', 'Cl⁻'],
+      formulaLabel: 'A sodium atom and a chlorine atom become a sodium ion with one positive charge and a chloride ion with one negative charge',
+      visual: 'electron-transfer',
+      sources: [0, 1, 2],
+    },
+    simpler: {
+      paragraphs: [
+        'Think of two magnets. Left near each other, they pull together, and you need to use energy to separate them. Bonded atoms are like that: being together is the lower-energy, steadier state.',
+        'Atoms get there by passing electrons across or by sharing them.',
+      ],
+      sources: [0, 2, 3],
+    },
+    example: {
+      paragraphs: [
+        'Water is held together by covalent bonds. Oxygen has six outer electrons and room for two more. Each hydrogen atom has one electron and room for one more.',
+        'Oxygen shares one pair of electrons with each hydrogen atom. Oxygen then has eight outer electrons and each hydrogen has two, so every shell is full.',
+      ],
+      formula: ['2H', ' + ', 'O', ' → ', 'H₂O'],
+      formulaLabel: 'Two hydrogen atoms and one oxygen atom form one water molecule',
+      sources: [1, 3],
+    },
+    steps: {
+      title: 'Decide how two elements will bond',
+      items: [
+        'Find how many outer electrons each atom has. Magnesium has 2 and oxygen has 6.',
+        'Check whether one is a metal. A metal and a non-metal usually form an ionic bond.',
+        'Work out what moves. Magnesium gives both outer electrons to oxygen.',
+        'Write the ions, Mg²⁺ and O²⁻. The charges balance, so the formula is MgO.',
+      ],
+      sources: [1, 2],
+    },
+    quiz: [
+      {
+        prompt: 'What holds sodium and chloride ions together in table salt?',
+        choices: ['A shared pair of electrons', 'Attraction between opposite charges', 'Gravity', 'A layer of glue-like atoms'],
+        answer: 1,
+        explanation: 'The sodium ion is positive and the chloride ion is negative, so they attract. That is an ionic bond.',
+      },
+      {
+        prompt: 'Two non-metal atoms bond with each other. What usually happens to the electrons?',
+        choices: ['They are shared', 'They disappear', 'They all move to one atom', 'They join the nucleus'],
+        answer: 0,
+        explanation: 'Non-metals usually share pairs of electrons, which makes a covalent bond.',
+      },
+    ],
+    flashcards: [
+      { front: 'Why do atoms bond?', back: 'The bonded arrangement has less energy, so it is more stable.' },
+      { front: 'What is an ionic bond?', back: 'The attraction between ions with opposite charges.' },
+      { front: 'What is a covalent bond?', back: 'A pair of electrons shared between two atoms.' },
+    ],
+  },
+  {
+    id: 'collisions',
+    subject: 'Science',
+    strand: 'Physics',
+    question: 'What happens when two objects collide?',
+    lesson: {
+      title: 'Momentum and collisions',
+      points: [
+        'Momentum is mass multiplied by velocity: p = mv. Velocity has a direction, so momentum does too.',
+        'When two objects collide, they push on each other with forces that are equal in size and opposite in direction.',
+        'If no outside force acts, the total momentum before a collision equals the total momentum after it.',
+        'Kinetic energy stays the same only in a perfectly elastic collision.',
+      ],
+    },
+    explain: {
+      paragraphs: [
+        'They push on each other, equally hard and in opposite directions, for the same length of time. Whatever momentum one object loses, the other gains.',
+        'So if nothing outside pushes on them, the total momentum is the same before and after. Momentum is mass multiplied by velocity, and direction counts.',
+        'Below, two equal carts roll towards each other at 5 m/s and 3 m/s. Run it and watch the total.',
+      ],
+      formula: ['m₁v₁', ' + ', 'm₂v₂', ' = ', 'constant'],
+      formulaLabel: 'Mass one times velocity one, plus mass two times velocity two, stays constant',
+      visual: 'collision',
+      sources: [0, 1, 2],
+    },
+    simpler: {
+      paragraphs: [
+        'Think of momentum as how hard something is to stop. A heavy or fast object has more of it.',
+        'In a collision, momentum is passed from one object to the other, like handing over coins. The coins change hands, but the total does not change.',
+      ],
+      sources: [0, 2],
+    },
+    example: {
+      paragraphs: [
+        'A 2 kg trolley moving at 3 m/s hits a 1 kg trolley that is standing still, and they stick together.',
+        'The momentum before is 2 × 3 = 6 kg m/s. Afterwards the joined trolleys have a mass of 3 kg and the same 6 kg m/s, so they move at 2 m/s.',
+      ],
+      formula: ['v', ' = ', { over: ['2 × 3', '2 + 1'] }, ' = ', '2 m/s'],
+      formulaLabel: 'v equals 2 times 3, divided by 2 plus 1, which is 2 metres per second',
+      sources: [0, 2],
+    },
+    steps: {
+      title: 'Find a speed after a collision',
+      items: [
+        'Choose a positive direction. Here, right is positive.',
+        'Work out each momentum. 2 kg × 5 m/s = 10, and 3 kg × −3 m/s = −9.',
+        'Add them. The total is 10 + (−9) = 1 kg m/s.',
+        'The carts stick, so use the joined mass. 1 ÷ (2 + 3) = 0.2 m/s to the right.',
+      ],
+      sources: [0, 2],
+    },
+    quiz: [
+      {
+        prompt: 'Two equal carts meet head-on at 5 m/s and 3 m/s in a perfectly elastic collision. What happens?',
+        choices: ['Both stop', 'They stick together', 'They swap velocities', 'Both bounce back at 4 m/s'],
+        answer: 2,
+        explanation: 'With equal masses and no kinetic energy lost, each cart leaves with the other’s velocity.',
+      },
+      {
+        prompt: 'A 2 kg cart moves at 4 m/s. What is its momentum?',
+        choices: ['2 kg m/s', '6 kg m/s', '8 kg m/s', '16 kg m/s'],
+        answer: 2,
+        explanation: 'Momentum is mass × velocity, and 2 × 4 = 8 kg m/s.',
+      },
+    ],
+    flashcards: [
+      { front: 'What is momentum?', back: 'Mass multiplied by velocity, p = mv. It has a direction.' },
+      { front: 'When is total momentum conserved?', back: 'When no outside force acts on the objects.' },
+      { front: 'What is special about an elastic collision?', back: 'Total kinetic energy is the same before and after.' },
+    ],
+    playground: 'momentum',
+    lab: 'momentum',
+  },
+  {
+    id: 'fractions',
+    subject: 'Maths',
+    strand: 'Fractions',
+    question: 'Why are 2/3 and 4/6 equal?',
+    lesson: {
+      title: 'Equivalent fractions',
+      points: [
+        'The bottom number says how many equal parts make the whole. The top number says how many of them you have.',
+        'Cutting every part into the same number of smaller parts does not change how much you have.',
+        'Multiplying the top and bottom by the same number gives an equivalent fraction.',
+      ],
+    },
+    explain: {
+      paragraphs: [
+        'Imagine dividing a chocolate bar into three equal pieces and taking two.',
+        'Now divide each piece into two smaller pieces. You still have exactly the same amount of chocolate, but you now have four pieces out of six.',
+      ],
+      formula: [{ over: ['2', '3'] }, ' = ', { over: ['2 × 2', '3 × 2'] }, ' = ', { over: ['4', '6'] }],
+      formulaLabel: 'Two thirds equals two times two over three times two, which equals four sixths',
+      visual: 'fraction-split',
+      sources: [0, 1, 2],
+    },
+    simpler: {
+      paragraphs: [
+        'Cutting food into smaller pieces does not give you more to eat.',
+        'Two big pieces out of three is the same amount as four small pieces out of six. The pieces are half the size, so you need twice as many.',
+      ],
+      sources: [1],
+    },
+    example: {
+      paragraphs: [
+        'Fold a sheet of paper into 4 equal strips and colour 3 of them. That is 3/4.',
+        'Fold it once more across the strips. There are now 8 parts and 6 are coloured, but you have not coloured anything new. So 3/4 and 6/8 are equal.',
+      ],
+      formula: [{ over: ['3', '4'] }, ' = ', { over: ['3 × 2', '4 × 2'] }, ' = ', { over: ['6', '8'] }],
+      formulaLabel: 'Three quarters equals three times two over four times two, which equals six eighths',
+      sources: [1, 2],
+    },
+    steps: {
+      title: 'Find the missing number in 3/4 = ?/12',
+      items: [
+        'Compare the bottom numbers, 4 and 12.',
+        'Find what 4 is multiplied by to make 12. It is 3, so every quarter is cut into 3.',
+        'Multiply the top number by 3 as well. 3 × 3 = 9.',
+        'Write the answer. 3/4 = 9/12.',
+      ],
+      sources: [1, 2],
+    },
+    quiz: [
+      {
+        prompt: 'Which fraction is equal to 3/5?',
+        choices: ['5/7', '6/10', '3/10', '9/12'],
+        answer: 1,
+        explanation: 'Multiplying the top and bottom of 3/5 by 2 gives 6/10.',
+      },
+      {
+        prompt: 'What number completes 2/3 = ?/12?',
+        choices: ['6', '8', '10', '11'],
+        answer: 1,
+        explanation: '3 is multiplied by 4 to make 12, so 2 is multiplied by 4 as well. That gives 8.',
+      },
+    ],
+    flashcards: [
+      { front: 'What are equivalent fractions?', back: 'Fractions that show the same amount with different-sized parts.' },
+      { front: 'How do you make an equivalent fraction?', back: 'Multiply or divide the top and bottom by the same number.' },
+      { front: 'Is 4/6 bigger than 2/3?', back: 'No. They are equal, because each third was cut into two sixths.' },
+    ],
+    playground: 'fractions',
+  },
+  {
+    id: 'be-verbs',
+    subject: 'English',
+    strand: 'Grammar',
+    question: 'What is the difference between “is”, “am” and “are”?',
+    lesson: {
+      title: 'The verb “be” in the present',
+      points: [
+        '“Am”, “is” and “are” are all present forms of the verb “be”.',
+        'Use “am” only with “I”.',
+        'Use “is” with “he”, “she”, “it”, or one person or thing.',
+        'Use “are” with “you”, “we”, “they”, or more than one person or thing.',
+      ],
+    },
+    explain: {
+      paragraphs: [
+        'They are the same verb, “be”, in the present. The subject of the sentence decides which one you need.',
+        'Use “am” with “I”. Use “is” with “he”, “she”, “it”, or one person or thing. Use “are” with “you”, “we”, “they”, or more than one.',
+        'Pick a subject below and see which word it takes.',
+      ],
+      visual: 'verb-match',
+      sources: [0, 1, 2, 3],
+    },
+    simpler: {
+      paragraphs: [
+        'Ask one question: who is the sentence about?',
+        'Me: “I am”. One other person or thing: “she is”, “the bus is”. You, or a group: “you are”, “the buses are”.',
+      ],
+      sources: [1, 2, 3],
+    },
+    example: {
+      paragraphs: [
+        '“Nimal is in the library.” Nimal is one person, so the verb is “is”.',
+        '“Nimal and Sara are in the library.” Now there are two people, so the verb changes to “are”.',
+        '“I am in the library with them.” The subject is “I”, so the verb is “am”.',
+      ],
+      sources: [1, 2, 3],
+    },
+    steps: {
+      title: 'Choose the right word',
+      items: [
+        'Find the subject. In “The books on the table ___ new”, it is “the books”.',
+        'Ignore words in between. “On the table” only says which books.',
+        'Count the subject. “Books” is more than one.',
+        'Match the verb. More than one takes “are”: “The books on the table are new.”',
+      ],
+      sources: [3],
+    },
+    quiz: [
+      {
+        prompt: 'My brother and I ___ ready.',
+        choices: ['am', 'is', 'are'],
+        answer: 2,
+        explanation: '“My brother and I” means “we”, which is more than one person, so it takes “are”.',
+      },
+      {
+        prompt: 'The box of pencils ___ on the desk.',
+        choices: ['am', 'is', 'are'],
+        answer: 1,
+        explanation: 'The subject is “the box”. There is one box, so it takes “is”, however many pencils are inside.',
+      },
+    ],
+    flashcards: [
+      { front: 'Which word goes with “I”?', back: '“Am”: I am ready.' },
+      { front: 'Which word goes with one person or thing?', back: '“Is”: the bus is late.' },
+      { front: 'Which word goes with “you” or a group?', back: '“Are”: you are early, they are late.' },
+    ],
+  },
+];
+
+export const topicById = (id: TopicId): Topic => TOPICS.find((topic) => topic.id === id)!;

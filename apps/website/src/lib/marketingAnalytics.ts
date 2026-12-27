@@ -1,5 +1,6 @@
 import { readConsent } from './consent';
 import type { Destination } from '@/config/portal';
+import type { DemoEvent } from './demos/demoAnalytics';
 
 export const actions = {
   home: 'portal_cta_click',
@@ -11,8 +12,8 @@ export const actions = {
 
 export type MarketingEvent =
   | (typeof actions)[Destination]
+  | DemoEvent
   | 'demo_started'
-  | 'demo_completed'
   | 'curriculum_selected'
   | 'subject_selected'
   | 'tutoring_trial_click'

@@ -1,5 +1,6 @@
 @import "tailwindcss" source("../");
 @import './animations.css';
+@import './demos.css';
 
 /* Preserve Tailwind v3's default border color during the v4 migration. */
 @layer base {

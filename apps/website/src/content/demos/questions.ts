@@ -1,0 +1,57 @@
+import type { CellPart } from '@/lib/demos/demoState';
+import { analyseCurve, type Coefficients, type Fraction } from '@/lib/demos/mathematics';
+
+/** Fraction challenges: shade the second bar until it matches the first. */
+export const FRACTION_ROUNDS: { known: Fraction; parts: number }[] = [
+  { known: { numerator: 3, denominator: 4 }, parts: 12 },
+  { known: { numerator: 2, denominator: 3 }, parts: 9 },
+  { known: { numerator: 3, denominator: 5 }, parts: 10 },
+  { known: { numerator: 1, denominator: 2 }, parts: 8 },
+];
+
+/** cm² and cm */
+export const RECTANGLE_TARGET = { area: 24, perimeter: 20 };
+
+export interface GraphChallenge {
+  question: string;
+  /** The conditions still to meet, in words. An empty list means the challenge is done. */
+  missing: (curve: Coefficients) => string[];
+  success: string;
+}
+
+export const GRAPH_CHALLENGES: GraphChallenge[] = [
+  {
+    question: 'Can you make the curve open downwards and cross the y-axis at 4?',
+    missing: (curve) => [
+      ...(curve.a < 0 ? [] : ['It needs to open downwards. Which slider decides that?']),
+      ...(curve.c === 4 ? [] : [`It crosses the y-axis at ${String(curve.c).replace('-', '−')}, not 4.`]),
+    ],
+    success: 'A negative a turns the curve over, and c is always where it crosses the y-axis.',
+  },
+  {
+    question: 'Can you make a curve that touches the x-axis at exactly one point?',
+    missing: (curve) => {
+      const { kind, xIntercepts } = analyseCurve(curve);
+      if (kind !== 'quadratic') return ['Give a a value other than 0, so the line is a curve.'];
+      if (xIntercepts.length === 1) return [];
+      return [xIntercepts.length === 2 ? 'It crosses in two places. Move the vertex towards the x-axis.' : 'It misses the x-axis. Move the vertex towards it.'];
+    },
+    success: 'The vertex sits exactly on the x-axis, so the equation has one solution.',
+  },
+  {
+    question: 'Can you turn the curve into a straight line that slopes downwards?',
+    missing: (curve) => [
+      ...(curve.a === 0 ? [] : ['It is still a curve. Which part of the equation makes it bend?']),
+      ...(curve.b < 0 ? [] : ['It needs to slope down from left to right.']),
+    ],
+    success: 'With a at 0 the x² term is gone. What is left is a straight line, and b is its gradient.',
+  },
+];
+
+export const CELL_QUESTIONS: { prompt: string; answer: CellPart }[] = [
+  { prompt: 'Find the organelle responsible for photosynthesis.', answer: 'chloroplast' },
+  { prompt: 'Find the part that releases energy from glucose.', answer: 'mitochondrion' },
+  { prompt: 'Find the part that keeps the cell firm when it is full.', answer: 'vacuole' },
+  { prompt: 'Find the part that contains DNA.', answer: 'nucleus' },
+  { prompt: 'Find the stack that sorts and packs proteins.', answer: 'golgi' },
+];

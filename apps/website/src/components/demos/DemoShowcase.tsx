@@ -1,0 +1,113 @@
+import dynamic from 'next/dynamic';
+import Image from 'next/image';
+import { ChevronRight, RotateCcw } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { PREVIEW_LABEL, topicById } from '@/content/demos/conversations';
+import { DEMOS, LABS, PLAYGROUND_ACTIVITIES } from '@/content/demos/learningActivities';
+import { useDemoState } from '@/hooks/useDemoState';
+import { trackDemo } from '@/lib/demos/demoAnalytics';
+import DemoCTA from './DemoCTA';
+import DemoErrorBoundary from './DemoErrorBoundary';
+import DemoFullscreen, { useFullscreen } from './DemoFullscreen';
+import DemoLoading from './DemoLoading';
+import DemoNavigation from './DemoNavigation';
+import { STAGE_ID } from './DemoProvider';
+import VirtualLabDemo from './labs/VirtualLabDemo';
+
+/* The lab is on screen first, so it comes with the page. The others load when opened. */
+const AssistantDemo = dynamic(() => import('./assistant/AssistantDemo'), { loading: () => <DemoLoading label="Opening the assistant…" /> });
+const PlaygroundDemo = dynamic(() => import('./playground/PlaygroundDemo'), { loading: () => <DemoLoading label="Opening the playground…" /> });
+
+function useBreadcrumb(): string[] {
+  const { state } = useDemoState();
+  const demo = DEMOS.find((item) => item.id === state.demo)!.name;
+  if (state.demo === 'assistant') {
+    const topic = state.assistant.topic && topicById(state.assistant.topic);
+    return topic ? [topic.subject, topic.strand, topic.lesson.title] : [demo];
+  }
+  const item = state.demo === 'labs' ? LABS.find(({ id }) => id === state.lab)! : PLAYGROUND_ACTIVITIES.find(({ id }) => id === state.playground)!;
+  return [item.subject, item.strand, item.name];
+}
+
+/** A working miniature of Studytomy Portal, holding the three previews. */
+export default function DemoShowcase() {
+  const { state, dispatch } = useDemoState();
+  const stage = useRef<HTMLElement>(null);
+  const { open, enter, close } = useFullscreen(stage);
+  const crumbs = useBreadcrumb();
+  const [assistantVisited, setAssistantVisited] = useState(false);
+  const cta = state.finished[state.demo];
+
+  // The assistant stays on the page once opened, so answers given inside a message are kept.
+  if (state.demo === 'assistant' && !assistantVisited) setAssistantVisited(true);
+
+  useEffect(() => {
+    if (open) stage.current?.scrollTo({ top: 0 });
+  }, [open, state.demo]);
+
+  return (
+    <section
+      ref={stage}
+      id={STAGE_ID}
+      tabIndex={-1}
+      aria-label="Studytomy Portal, interactive preview"
+      data-clarity-mask="true"
+      className={`demo-stage bg-white text-left outline-none ${open ? 'fixed inset-0 z-[70] overflow-y-auto' : 'overflow-hidden rounded-2xl shadow-[0_24px_60px_-24px_rgb(1_48_76/0.45)] ring-1 ring-navy/15'}`}
+    >
+      <header className="flex items-center justify-between gap-2 border-b border-navy/12 px-3 py-1.5 sm:px-4">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Image src="/apple-touch-icon.png" alt="" width={32} height={32} className="shrink-0" />
+          <h2 className="whitespace-nowrap text-[15px] font-bold text-navy">Studytomy Portal</h2>
+          <ol aria-label="Where you are" className="hidden min-w-0 items-center text-sm text-navy-soft lg:flex">
+            {crumbs.map((crumb) => (
+              <li key={crumb} className="flex min-w-0 items-center last:font-semibold last:text-navy">
+                <ChevronRight size={15} aria-hidden="true" className="mx-0.5 shrink-0 opacity-60" />
+                <span className="truncate">{crumb}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="flex shrink-0 items-center">
+          <span className="mr-2 hidden rounded-md bg-cream px-2.5 py-1 text-[13px] font-medium text-navy md:block">
+            {state.demo === 'assistant' ? PREVIEW_LABEL : 'Interactive preview'}
+          </span>
+          <button
+            type="button"
+            onClick={() => dispatch({ type: 'reset-open' })}
+            className="demo-press inline-flex size-11 items-center justify-center rounded-lg text-navy hover:bg-navy/[0.07] sm:w-auto sm:gap-2 sm:px-3 sm:text-sm sm:font-semibold"
+          >
+            <RotateCcw size={17} aria-hidden="true" />
+            <span className="max-sm:sr-only">{state.demo === 'assistant' ? 'Clear conversation' : 'Reset'}</span>
+          </button>
+          <DemoFullscreen
+            open={open}
+            onToggle={() => {
+              if (open) return close();
+              trackDemo('demo_fullscreen_opened', state.demo);
+              void enter();
+            }}
+          />
+        </div>
+      </header>
+      <div className={`grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[228px_minmax(0,1fr)] ${open ? 'lg:min-h-[calc(100dvh-57px)]' : 'lg:min-h-[720px]'}`}>
+        <DemoNavigation />
+        <div className="flex min-w-0 flex-col">
+          <div className="flex-1">
+            <DemoErrorBoundary fallback={<p className="p-6 text-navy">This preview stopped working. Choose another one, or reload the page.</p>} key={state.demo === 'assistant' ? 'labs' : state.demo}>
+              {state.demo === 'labs' && <VirtualLabDemo />}
+              {state.demo === 'playground' && <PlaygroundDemo />}
+            </DemoErrorBoundary>
+            {assistantVisited && (
+              <div hidden={state.demo !== 'assistant'} className="h-full">
+                <DemoErrorBoundary fallback={<p className="p-6 text-navy">The assistant stopped working. Choose another preview, or reload the page.</p>}>
+                  <AssistantDemo />
+                </DemoErrorBoundary>
+              </div>
+            )}
+          </div>
+          {cta && <DemoCTA demo={state.demo} cta={cta} />}
+        </div>
+      </div>
+    </section>
+  );
+}

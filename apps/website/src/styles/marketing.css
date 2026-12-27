@@ -158,13 +158,6 @@ html {
   letter-spacing: 0.115em;
   margin-bottom: 17px;
 }
-.hero {
-  background:
-    radial-gradient(ellipse at 79% 63%, #d5eef6, transparent 56%),
-    linear-gradient(115deg, #fffbf4, #f7fbff 60%, #eef8ff);
-  border-bottom: 1px solid var(--line);
-}
-.hero-grid,
 .split,
 .audience .wrap,
 #curriculums,
@@ -174,51 +167,10 @@ html {
   align-items: center;
   gap: 7%;
 }
-.hero-grid {
-  padding-block: clamp(52px, 5vw, 84px);
-  grid-template-columns: 0.97fr 1.03fr;
-  gap: 5%;
-}
-.hero-copy .eyebrow {
-  color: var(--ink);
-  margin-bottom: 23px;
-}
-.hero-copy .eyebrow svg {
-  color: #d52927;
-}
-.hero h1 {
-  font-size: clamp(52px, 6vw, 86px);
-  font-weight: 790;
-  line-height: 1.01;
-  letter-spacing: -0.055em;
-}
-.hero h1 span {
-  position: relative;
-  isolation: isolate;
-  white-space: nowrap;
-}
-.hero h1 svg {
-  position: absolute;
-  bottom: -0.07em;
-  left: 0;
-  width: 100%;
-  color: #ff892b;
-  z-index: -1;
-}
-.hero-copy > p {
-  margin-block: 33px 28px;
-  font-size: clamp(17px, 1.36vw, 20px);
-  max-width: 510px;
-  line-height: 1.6;
-}
 .actions,
 .cta,
 .plain,
 .next,
-.lesson-bar,
-.lesson-bar button,
-.lesson-base,
-.lesson-base > div,
 .choices button,
 .section-title,
 .pills,
@@ -261,12 +213,6 @@ html {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.signin {
-  font-size: 14px;
-  color: var(--muted);
-  margin-top: 20px;
-}
-.signin a,
 .text-link,
 .privacy a {
   font-weight: 650;
@@ -274,44 +220,8 @@ html {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.preview {
-  position: relative;
-  border-radius: 26px;
-  background: white;
-  box-shadow:
-    0 25px 55px -22px #003e6140,
-    0 5px 10px #134a640a;
-  border: 1px solid #dae6ea;
-  padding: 0 20px;
-}
-.lesson-bar,
-.lesson-base,
 .section-title {
   justify-content: space-between;
-}
-.lesson-bar {
-  min-height: 70px;
-  font-size: 14px;
-  font-weight: 670;
-}
-.lesson-bar button {
-  min-height: 44px;
-}
-.book {
-  background: #fff0df;
-  color: #a9420b;
-  display: grid;
-  place-items: center;
-  width: 33px;
-  height: 33px;
-  border-radius: 10px;
-}
-.lesson-bar > span {
-  font-size: 12px;
-  color: var(--sea);
-  background: #e9f8f4;
-  padding: 5px 12px;
-  border-radius: 30px;
 }
 .voyage {
   width: 100%;
@@ -321,9 +231,6 @@ html {
 }
 .sail {
   transition: transform 0.32s ease;
-}
-.quiz-body {
-  padding: 20px 5px 10px;
 }
 .marketing .question {
   font-weight: 720;
@@ -362,16 +269,6 @@ html {
   line-height: 1.5;
   min-height: 1.5em;
 }
-.lesson-base {
-  margin-top: 16px;
-  padding-top: 6px;
-  border-top: 1px solid #e2edf2;
-}
-.lesson-base > div {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--muted);
-}
 .marketing progress {
   width: 100%;
   display: block;
@@ -388,9 +285,6 @@ html {
 .marketing progress::-webkit-progress-value {
   background: #09887c;
   border-radius: 10px;
-}
-.lesson-base progress {
-  width: clamp(65px, 8vw, 118px);
 }
 .marketing .next {
   color: var(--sea);
@@ -773,15 +667,6 @@ body:has(.cookie-panel, .navigation .expanded) .floating-chat {
   .nav-actions {
     gap: 13px;
   }
-  .hero-copy .actions {
-    gap: 13px;
-  }
-  .hero-copy :is(.cta, .plain) {
-    font-size: 14px;
-  }
-  .hero-copy .cta {
-    padding: 16px;
-  }
 }
 @media (max-width: 1120px) {
   .navigation {
@@ -824,21 +709,6 @@ body:has(.cookie-panel, .navigation .expanded) .floating-chat {
     justify-content: space-between;
     width: 100%;
   }
-  .hero-grid {
-    gap: 4%;
-    grid-template-columns: 1fr 1.06fr;
-  }
-  .hero-copy .actions {
-    align-items: start;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .signin {
-    margin-top: 10px;
-  }
-  .lesson-bar {
-    font-size: 13px;
-  }
   .question + .choices {
     margin-block: 13px;
   }
@@ -860,7 +730,6 @@ body:has(.cookie-panel, .navigation .expanded) .floating-chat {
   }
 }
 @media (max-width: 900px) {
-  .hero-grid,
   .split,
   .audience .wrap,
   #curriculums,
@@ -869,24 +738,8 @@ body:has(.cookie-panel, .navigation .expanded) .floating-chat {
     grid-template-columns: 1fr;
     gap: 30px;
   }
-  .hero-grid,
   .block-space {
     max-width: 660px;
-  }
-  .hero-grid {
-    padding-block: 45px;
-  }
-  .hero h1 {
-    font-size: clamp(45px, 10vw, 72px);
-  }
-  .hero-copy .actions {
-    flex-direction: row;
-    align-items: center;
-    gap: 12px 18px;
-  }
-  .hero-copy > p {
-    margin-block: 24px;
-    max-width: 570px;
   }
   .plans {
     grid-template-columns: 1fr;
@@ -953,56 +806,6 @@ body:has(.cookie-panel, .navigation .expanded) .floating-chat {
     padding: 0 12px;
     min-height: 44px;
   }
-  .hero-grid {
-    padding-block: 32px 42px;
-    gap: 24px;
-  }
-  .hero-copy .eyebrow {
-    font-size: 11px;
-    margin-bottom: 14px;
-  }
-  .hero h1 {
-    font-size: clamp(40px, 13.1vw, 74px);
-  }
-  .hero-copy > p {
-    font-size: 16px;
-    line-height: 1.52;
-    margin-block: 20px;
-  }
-  .hero-copy .actions {
-    gap: 2px 16px;
-  }
-  .hero-copy .cta {
-    font-size: 15px;
-    padding: 15px 18px;
-  }
-  .signin {
-    font-size: 13px;
-    margin-top: 3px;
-  }
-  .preview {
-    padding: 0 12px;
-    border-radius: 19px;
-  }
-  .lesson-bar {
-    min-height: 56px;
-    font-size: 12px;
-    gap: 2px;
-  }
-  .lesson-bar button {
-    gap: 4px;
-  }
-  .lesson-bar > span {
-    font-size: 11px;
-    padding: 4px 8px;
-  }
-  .book {
-    width: 26px;
-    height: 26px;
-  }
-  .quiz-body {
-    padding: 14px 2px 6px;
-  }
   .feedback {
     font-size: 13px;
     min-height: 3em;
@@ -1013,21 +816,6 @@ body:has(.cookie-panel, .navigation .expanded) .floating-chat {
   .choices button {
     height: 44px;
     font-size: 17px;
-  }
-  .lesson-base {
-    margin-top: 6px;
-    gap: 4px;
-  }
-  .lesson-base > div {
-    font-size: 13px;
-    gap: 5px;
-  }
-  .lesson-base progress {
-    width: 48px;
-  }
-  .lesson-base .next {
-    font-size: 13px;
-    gap: 5px;
   }
   .block-space {
     padding-block: 48px;
@@ -1093,8 +881,7 @@ body:has(.cookie-panel, .navigation .expanded) .floating-chat {
   }
 }
 @media (max-width: 365px) {
-  .navigation .nav-cta svg,
-  .lesson-bar .book {
+  .navigation .nav-cta svg {
     display: none;
   }
   .navigation .nav-cta {
@@ -1102,9 +889,6 @@ body:has(.cookie-panel, .navigation .expanded) .floating-chat {
   }
   .navigation .brand {
     font-size: 19px;
-  }
-  .hero h1 {
-    font-size: 12.9vw;
   }
   .journey h3 {
     font-size: 18px;

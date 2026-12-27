@@ -8,6 +8,9 @@ import {
   Sparkles,
   MessagesSquare,
 } from 'lucide-react';
+import DemoChapters from '@/components/demos/DemoChapters';
+import DemoHero from '@/components/demos/DemoHero';
+import DemoProvider from '@/components/demos/DemoProvider';
 import Lesson from '@/components/marketing/Lesson';
 import Metadata from '@/components/marketing/Metadata';
 import { Explore, Audience } from '@/components/marketing/Explore';
@@ -160,46 +163,54 @@ function Access() {
 
 export default function Home() {
   return (
-    <div className="marketing">
+    <>
       <Metadata />
-      <Lesson />
-      <Platform />
-      <Explore />
-      <Audience />
-      <Access />
-      <section id="faq" className="wrap block-space">
-        <h2>Frequently asked questions</h2>
-        <div>
-          {faq.map(([q, a], i) => (
-            <details
-              key={q}
-              onToggle={(e) => {
-                if (e.currentTarget.open) track('faq_opened', 'question-' + i);
-              }}
-            >
-              <summary>
-                {q}
-                <Plus size={20} />
-              </summary>
-              <p>{a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-      <section className="closing">
-        <div className="wrap block-space">
-          <h2>Ready for your next lesson?</h2>
-          <p>Explore a subject on your own or tackle a question with a tutor.</p>
-          <div className="actions">
-            <PortalLink at="closing" className="cta">
-              Explore Studytomy Portal <ArrowRight size={18} />
-            </PortalLink>
-            <Enquiry at="closing" className="plain" trial>
-              Book a free tutoring session
-            </Enquiry>
+      <div className="demos">
+        <DemoProvider>
+          <DemoHero />
+          <DemoChapters />
+        </DemoProvider>
+      </div>
+      <div className="marketing">
+        <Lesson />
+        <Platform />
+        <Explore />
+        <Audience />
+        <Access />
+        <section id="faq" className="wrap block-space">
+          <h2>Frequently asked questions</h2>
+          <div>
+            {faq.map(([q, a], i) => (
+              <details
+                key={q}
+                onToggle={(e) => {
+                  if (e.currentTarget.open) track('faq_opened', 'question-' + i);
+                }}
+              >
+                <summary>
+                  {q}
+                  <Plus size={20} />
+                </summary>
+                <p>{a}</p>
+              </details>
+            ))}
           </div>
-        </div>
-      </section>
-    </div>
+        </section>
+        <section className="closing">
+          <div className="wrap block-space">
+            <h2>Ready for your next lesson?</h2>
+            <p>Explore a subject on your own or tackle a question with a tutor.</p>
+            <div className="actions">
+              <PortalLink at="closing" className="cta">
+                Explore Studytomy Portal <ArrowRight size={18} />
+              </PortalLink>
+              <Enquiry at="closing" className="plain" trial>
+                Book a free tutoring session
+              </Enquiry>
+            </div>
+          </div>
+        </section>
+      </div>
+    </>
   );
 }
