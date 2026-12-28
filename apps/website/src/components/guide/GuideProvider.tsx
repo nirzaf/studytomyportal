@@ -1,6 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { whoseTurn } from '@/lib/guide/guide';
 
+/** Saved in place of a step number once a guide is over. */
+export const FINISHED = Infinity;
+
+/** Gets a demo ready for a guide that was asked for. Returns the guide to show. */
+type Begin = (id: string) => string;
+
 interface Guides {
   /** False once the visitor has closed a guide. "Show me" turns them on again. */
   on: boolean;
@@ -11,7 +17,7 @@ interface Guides {
   /** Goes up each time a guide is asked for, so it starts afresh. */
   asked: number;
   /** Puts a demo in line for a turn. Returns a function that takes it out again. */
-  join: (place: string, element: Element) => () => void;
+  join: (place: string, element: Element, begin: Begin) => () => void;
   ask: (place: string, id: string, byKeyboard?: boolean) => void;
   follow: (id: string | null) => void;
   stop: () => void;
@@ -37,6 +43,7 @@ export default function GuideProvider({ children }: { children: ReactNode }) {
   const [asked, setAsked] = useState(0);
   const [steps] = useState(() => new Map<string, number>());
   const places = useRef(new Map<string, Element>());
+  const begins = useRef(new Map<string, Begin>());
   const hold = useRef(0);
   const followed = useRef(false);
   useEffect(() => { followed.current = following !== null; }, [following]);
@@ -66,11 +73,13 @@ export default function GuideProvider({ children }: { children: ReactNode }) {
     };
   }, [look]);
 
-  const join = useCallback((place: string, element: Element) => {
+  const join = useCallback((place: string, element: Element, begin: Begin) => {
     places.current.set(place, element);
+    begins.current.set(place, begin);
     look();
     return () => {
       places.current.delete(place);
+      begins.current.delete(place);
       look();
     };
   }, [look]);
@@ -78,10 +87,11 @@ export default function GuideProvider({ children }: { children: ReactNode }) {
   const ask = useCallback((place: string, id: string, byKeyboard = false) => {
     focus.current = byKeyboard;
     hold.current = performance.now() + HOLD_MS;
-    steps.set(id, 0);
+    const first = begins.current.get(place)?.(id) ?? id;
+    steps.set(first, 0);
     setOn(true);
     setTurn(place);
-    follow(id);
+    follow(first);
     setAsked((count) => count + 1);
   }, [steps]);
 

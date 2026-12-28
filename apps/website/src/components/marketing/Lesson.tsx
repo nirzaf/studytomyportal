@@ -189,7 +189,7 @@ export default function Lesson() {
           </div>
         </motion.div>
       </div>
-      <Guide place="lesson" id="lesson" steps={PAGE_GUIDES.lesson} />
+      <Guide place="lesson" id="lesson" steps={PAGE_GUIDES.lesson} restart={reset} />
       </div>
     </section>
   );

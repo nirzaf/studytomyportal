@@ -1,14 +1,17 @@
-import { useEffect, useState, type ComponentType } from 'react';
+import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { Pointer } from 'lucide-react';
-import type { GuideStep } from '@/lib/guide/guide';
+import { stepToResume, type GuideStep } from '@/lib/guide/guide';
 import type { OverlayProps } from './GuideOverlay';
-import { useGuides } from './GuideProvider';
+import { find } from './find';
+import { FINISHED, useGuides } from './GuideProvider';
 
 interface Props {
   /** The demo this guide belongs to. It must stay the same while the demo is on the page. */
   place: string;
   id: string;
   steps: readonly GuideStep[];
+  /** Puts the demo back to its start. It may return another guide to show, if that one no longer fits. */
+  restart: (id: string) => string | void;
   /** What to offer once this guide is finished. */
   next?: OverlayProps['next'];
   /** Height of a bar at the top of the demo that must not be covered. */
@@ -16,15 +19,25 @@ interface Props {
 }
 
 /** Points at the real controls of the demo it is placed in. That demo needs `position: relative`. */
-export default function Guide({ place, id, steps, next, top }: Props) {
+export default function Guide({ place, id, steps, restart, next, top }: Props) {
   const [layer, setLayer] = useState<HTMLDivElement | null>(null);
-  const { on, turn, asked, join } = useGuides();
+  const { on, turn, asked, join, steps: saved } = useGuides();
   const [Overlay, setOverlay] = useState<ComponentType<OverlayProps> | null>(null);
   const showing = on && turn === place;
 
   const demo = layer?.parentElement;
 
-  useEffect(() => (demo ? join(place, demo) : undefined), [join, place, demo]);
+  // A guide begins at its first step, so a demo that has been taken to its end goes back to its start.
+  // Work in progress is left alone, as long as the guide can point at some of it.
+  const begin = useRef((asked: string) => asked);
+  useEffect(() => {
+    begin.current = (asked) => {
+      const here = (step: GuideStep) => find(demo!, step.at) !== null;
+      const stuck = asked === id && !here(steps[0]) && stepToResume(steps, 0, here) === null;
+      return ((stuck || saved.get(asked) === FINISHED) && restart(asked)) || asked;
+    };
+  });
+  useEffect(() => (demo ? join(place, demo, (asked) => begin.current(asked)) : undefined), [join, place, demo]);
 
   useEffect(() => {
     // If the guide can't be fetched, the demo simply works without one.

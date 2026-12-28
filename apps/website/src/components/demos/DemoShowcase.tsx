@@ -58,6 +58,12 @@ function useWindowGuide() {
   return {
     id: `${guideId(ORDER[at])}${carried ? '-carried' : ''}`,
     steps,
+    restart: (id: string) => {
+      dispatch({ type: 'reset-open' });
+      // The carts that were brought along are gone after that.
+      setCarried(false);
+      return id.replace('-carried', '');
+    },
     next: { name, id: guideId(ORDER[(at + 1) % ORDER.length]), go: () => dispatch({ type: 'open', ...open }) },
   };
 }

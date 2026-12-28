@@ -64,7 +64,7 @@ export function Stage({ load, height, label, guide, className = '' }: { load: ()
   return (
     <div ref={place} role="group" aria-label={label} data-clarity-mask="true" className={`demo-stage relative ${Demo ? '' : height} ${className}`}>
       {Demo ? <DemoErrorBoundary key={attempt} fallback={problem}><Demo /></DemoErrorBoundary> : failed && problem}
-      {Demo && <Guide place={guide} id={guide} steps={PAGE_GUIDES[guide]} />}
+      {Demo && <Guide place={guide} id={guide} steps={PAGE_GUIDES[guide]} restart={() => setAttempt(attempt + 1)} />}
     </div>
   );
 }

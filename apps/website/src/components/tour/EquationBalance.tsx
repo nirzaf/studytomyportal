@@ -221,7 +221,7 @@ export default function EquationBalance() {
         <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
           {controls('left')}
           <div className="min-h-11 min-w-2">
-            {groups && !done && <Button look="accent" onClick={() => update(share(scale), `share into ${groups}`)}>Share into {groups}</Button>}
+            {groups && !done && <Button data-guide="take-next" look="accent" onClick={() => update(share(scale), `share into ${groups}`)}>Share into {groups}</Button>}
           </div>
           {controls('right')}
         </div>

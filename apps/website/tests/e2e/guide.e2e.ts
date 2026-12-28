@@ -15,7 +15,16 @@ async function play(page: Page) {
   }).toPass({ timeout: 50_000, intervals: [100] });
 }
 
-test.describe('every guide can be played to the end', () => {
+/** After the end, "Show me again" starts from the first step, with its control on the page. */
+async function replay(page: Page) {
+  // For a moment after its last step, the guide ignores this button, in case of a double press.
+  await page.waitForTimeout(1200);
+  await remote(page).getByRole('button', { name: 'Show me again' }).click();
+  await expect(remote(page)).toHaveAccessibleName(/^Guide, step 1 of/, { timeout: 1200 });
+  await expect(page.locator('[data-guide-hand]')).toBeAttached();
+}
+
+test.describe('every guide can be played to the end, and again', () => {
   test.setTimeout(70_000);
 
   for (const [menu, name] of [
@@ -29,6 +38,7 @@ test.describe('every guide can be played to the end', () => {
       await portal.button('Show me').click();
       await play(page);
       await expect(remote(page).getByRole('button', { name: /^Next: / })).toBeVisible();
+      await replay(page);
     });
   }
 
@@ -39,6 +49,7 @@ test.describe('every guide can be played to the end', () => {
       await page.locator('#' + id).getByRole('button', { name: 'Show me' }).first().click();
       await play(page);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      await replay(page);
     });
   }
 });
@@ -134,6 +145,43 @@ test('a guide only hints until it is used, steps aside, and stays closed once cl
   }
   // Being shown a demo is not the same as trying it.
   await expect(page.locator('#progress').getByRole('status')).toHaveText('0 of 7 finished');
+});
+
+test('the guide drags for a visitor who prefers no movement', async ({ page, portal }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await portal.open();
+  await page.locator('#activities').getByRole('button', { name: 'Show me' }).first().click();
+  await play(page);
+
+  for (const [menu, name, slider] of [['Virtual Labs', 'Light and refraction', /^Angle of incidence/], ['Playground', 'Area and perimeter', /^Width/]] as const) {
+    await portal.go(menu, name);
+    const value = portal.stage.getByRole('slider', { name: slider });
+    const before = await value.inputValue();
+    await portal.button('Show me').click();
+    await step(page, 1);
+    await remote(page).getByRole('button', { name: 'Do this step for me' }).click();
+    await step(page, 2);
+    await expect(value).not.toHaveValue(before);
+  }
+});
+
+test('a guide asked for at the end of a demo starts the demo again', async ({ page, portal }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await portal.open();
+  const paths = page.locator('#paths');
+  await paths.scrollIntoViewIfNeeded();
+  await remote(page).getByRole('button', { name: 'Close the guide' }).click();
+  for (const name of ['Finish this course', 'Finish this course', 'Light', 'Finish this course']) await paths.getByRole('button', { name, exact: true }).click();
+  await expect(paths.getByText('Sample certificate')).toBeVisible();
+  await paths.getByRole('button', { name: 'Show me' }).click();
+  await step(page, 1);
+  await expect(paths.getByRole('button', { name: 'Finish this course' })).toBeVisible();
+
+  // Unfinished work stays. The guide picks up from what is there.
+  const lesson = page.locator('#lesson');
+  await lesson.locator('[data-guide="lesson-next"]').click();
+  await lesson.getByRole('button', { name: 'Show me' }).click();
+  await step(page, 2);
 });
 
 test('the guide catches up with someone who goes ahead of it', async ({ page, portal }) => {

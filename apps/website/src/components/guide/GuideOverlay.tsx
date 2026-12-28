@@ -5,7 +5,8 @@ import { useReducedMotion } from '@/hooks/useRenderQuality';
 import {
   alreadyThere, comfortablySeen, handleAt, overlap, placeRemote, reached, stepToResume, type Avoid, type Box, type Gesture, type GuideStep, type Place, type Point,
 } from '@/lib/guide/guide';
-import { useGuides } from './GuideProvider';
+import { find } from './find';
+import { FINISHED, useGuides } from './GuideProvider';
 
 export interface OverlayProps {
   /** The demo to point inside. */
@@ -29,24 +30,13 @@ const ASIDE_MS = { following: 5000, hinting: 12_000 };
 const LOST_MS = 1500;
 const DRAG_PX = 16;
 
-/** Saved in place of a step number once a guide is over. */
-const FINISHED = Infinity;
-
 const CONTROL = 'button, input, label, [role="button"]';
 const ICONS: Record<Gesture, typeof Pointer> = { tap: Pointer, slide: MoveHorizontal, drag: Grab, type: Keyboard, watch: Eye };
 
 const isRange = (element: Element): element is HTMLInputElement => element instanceof HTMLInputElement && element.type === 'range';
 const rangeOf = (input: HTMLInputElement) => ({ min: Number(input.min), max: Number(input.max) });
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
-
-/** The newest usable thing with this name. An answer in a conversation can appear more than once. */
-function find(root: Element, name: string): Element | null {
-  const usable = (element: Element) => {
-    const { width, height } = element.getBoundingClientRect();
-    return width > 0 && height > 0 && !element.matches(':disabled') && element.getAttribute('aria-disabled') !== 'true';
-  };
-  return [...root.querySelectorAll(`[data-guide~="${name}"]`)].findLast(usable) ?? null;
-}
+const nextFrame = () => new Promise(requestAnimationFrame);
 
 /** What the hand taps: the thing itself, or the first choice in a group. */
 function tapped(root: Element, step: GuideStep, thing: Element): Element {
@@ -429,12 +419,15 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
     for (const event of events) window.addEventListener(event, ignore, { capture: true });
     now.current.dragging = true;
     send('pointerdown', tip);
+    // Without movement the whole drag would happen at once, before the demo knows that something is held.
+    await nextFrame();
     let at = tip;
     await over(800, (share) => {
       at = { x: tip.x + (end!.x - tip.x) * share, y: tip.y + (end!.y - tip.y) * share };
       send('pointermove', at);
       setView((old) => old && { ...old, tip: { x: at.x - origin.x, y: at.y - origin.y } });
     });
+    await nextFrame();
     send('pointerup', at);
     for (const event of events) window.removeEventListener(event, ignore, { capture: true });
     now.current.dragging = false;
@@ -447,7 +440,7 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
     const begun = performance.now();
     for (let share = calm ? 1 : 0; share < 1 && !now.current.gone; share = Math.min(1, (performance.now() - begun) / ms)) {
       run(share * share * (3 - 2 * share));
-      await new Promise(requestAnimationFrame);
+      await nextFrame();
     }
     if (!now.current.gone) run(1);
   };
@@ -541,7 +534,7 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
       >
         <span aria-hidden="true" className={`grid size-8 shrink-0 place-items-center rounded-full ${done ? 'demo-arrive bg-white text-navy' : ''}`}><Icon size={20} strokeWidth={done ? 3 : 2} /></span>
         {done ? next && (
-          <button type="button" title="Show me again" aria-label="Show me again" className={remoteButton} onClick={() => ask(place, id)}><RotateCcw size={18} aria-hidden="true" /></button>
+          <button type="button" title="Show me again" aria-label="Show me again" className={remoteButton} onClick={(event) => ask(place, id, event.detail === 0)}><RotateCcw size={18} aria-hidden="true" /></button>
         ) : (
           <span aria-hidden="true" className="mx-1.5 flex items-center gap-1">
             {steps.map((_, i) => <span key={i} className={`h-2 rounded-full transition-[width,background-color] duration-200 ${i === at ? 'w-4 bg-brand' : i < at ? 'w-2 bg-white' : 'w-2 bg-white/35'}`} />)}
@@ -553,12 +546,12 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
           title={label}
           aria-label={label}
           className="demo-press on-dark grid size-11 shrink-0 place-items-center rounded-full bg-brand text-navy hover:bg-[#ff8d35]"
-          onClick={() => {
+          onClick={(event) => {
             if (!done) return void perform();
             // Until a moment ago, this button meant “do this step for me”.
             if (justHelped()) return;
             next?.go();
-            ask(place, next?.id ?? id);
+            ask(place, next?.id ?? id, event.detail === 0);
           }}
         >
           <MainIcon size={20} aria-hidden="true" />
