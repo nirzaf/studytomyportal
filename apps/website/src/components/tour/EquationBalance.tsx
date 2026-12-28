@@ -244,7 +244,7 @@ export default function EquationBalance() {
             </p>
           )}
         </div>
-        <p role="status" className="mt-4 min-h-14 text-lg leading-snug text-navy">{done && <strong>Solved. </strong>}{advice(scale)}</p>
+        <p role="status" className="mt-4 min-h-14 text-lg leading-snug text-navy">{done ? <strong>Correct! Solved. </strong> : relation(scale) !== '=' && <strong>Not balanced yet. </strong>}{advice(scale)}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {done && <Button data-guide="equation-next" look="accent" onClick={() => start((level + 1) % EQUATIONS.length)}>Next equation <ArrowRight size={17} aria-hidden="true" /></Button>}
           <Button disabled={balanced && working.length === 1} onClick={() => {

@@ -115,7 +115,7 @@ function GuidedPanel({ momentum, change, start }: { momentum: MomentumLabState; 
       )}
       {done && (
         <>
-          <Feedback tone={guide.prediction === outcome ? 'right' : 'hint'}>
+          <Feedback tone={guide.prediction === outcome ? 'right' : 'wrong'}>
             {guide.prediction !== outcome && <>{OUTCOMES[outcome]}. You predicted something else, which is why it is worth testing. </>}
             Cart A ends at {formatNumber(after.velocityA)} m/s and Cart B at {formatNumber(after.velocityB)} m/s. {round.explanation}
           </Feedback>

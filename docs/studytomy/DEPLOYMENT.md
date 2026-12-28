@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | Studytomy Portal (`lms.studytomy.com`) | [Deploy Portal](../../.github/workflows/deploy-portal.yml) | After **CI Build** and **Repository security checks** pass for the commit that is still the head of `main`, or on **Run workflow** from `main` |
 | Studytomy Portal rollback | [Roll back Portal](../../.github/workflows/rollback-portal.yml) | Manually, from `main`, with the input `rollback` |
-| Public website (`studytomy.com`, Hostinger VPS) | [Deploy website](../../.github/workflows/deploy-website.yml) | After **Studytomy website** and **Repository security checks** pass for the commit that is still the head of `main`, or on **Run workflow** from `main` |
+| Public website (`studytomy.com`, Hostinger VPS) | [Deploy website](../../.github/workflows/deploy-website.yml) | After **Studytomy website**, **CI Build** and **Repository security checks** pass for the commit that is still the head of `main`, or on **Run workflow** from `main` |
 
 ### Portal deploy, step by step
 
@@ -27,7 +27,7 @@ Nothing changes on the server before the guard and the backup succeed. A missing
 
 ### Website deploy, step by step
 
-1. **Gate**: the same checks as the Portal, with the variable `STUDYTOMY_WEBSITE_DEPLOY_ENABLED` and the **Studytomy website** workflow.
+1. **Gate**: the same checks as the Portal, with the variable `STUDYTOMY_WEBSITE_DEPLOY_ENABLED` and the **Studytomy website** workflow in addition to **CI Build** and **Repository security checks**.
 2. The website environment permits only main. The job builds the checked commit, checks the static routes and rechecks main before upload.
 3. A restricted SSH command sends only the static export to the VPS. The receiver stages a separate directory, retains previous static chunks and calls the existing host promotion tool. It validates Caddy, switches the website root and build header, checks origin hashes and rolls back on failure.
 

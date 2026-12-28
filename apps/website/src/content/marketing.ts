@@ -29,23 +29,23 @@ export const plans = [
 export const faq = [
   [
     'What is Studytomy Portal?',
-    'It’s a study space for school students. Pick a course, work through the chapters and practise with quizzes.',
+    'Studytomy Portal is an online learning space for school students. Work through lessons, try interactive activities and practise with quizzes. Depending on your plan, you can also ask the AI study assistant for help and explore virtual science labs.',
   ],
   [
     'How does online learning work?',
-    'Open a lesson in your course, read the worked example and try a question. Return to the lesson if you want to check a step.',
+    'Browse courses for your curriculum, grade and subject. With a learning plan, open a lesson, follow a worked example and try a question. You can review feedback, complete assignments and track your progress as you go.',
   ],
   [
-    'Which curriculums do you support?',
-    'Studytomy Portal focuses on Sri Lankan school subjects. Sign in to browse courses and check your grade.',
+    'Which curricula do you support?',
+    'Studytomy offers courses for the Sri Lankan National Curriculum, Pearson Edexcel and Cambridge International. Available courses vary by grade and curriculum.',
   ],
   [
     'Which subjects can I study?',
-    'Explore Maths, English and Science in the Portal.',
+    'You can study English, Mathematics, Science, Biology, Physics and Chemistry. Browse the Portal to see which subjects are available for your grade and curriculum.',
   ],
   [
     'Can I study on my own?',
-    'Yes. You choose when to open a lesson and how often to review it.',
+    'Yes. Study at your own pace, revisit difficult topics and practise as often as you like. If your plan includes AI support, you can ask the study assistant to explain a step.',
   ],
   [
     'Where can I see my progress?',

@@ -88,10 +88,10 @@ export default function Practice() {
           </div>
         </div>
         <div data-guide="answer-drawing" className="min-w-0 rounded-2xl bg-soft p-4 ring-1 ring-navy/10 sm:p-7">
-          <AnswerDrawing key={key} drawing={option.drawing} answered={pick !== null} right={right} text={option.text} says={option.says} />
-          <p role="status" className="mt-4 min-h-[8rem] text-lg leading-relaxed text-navy sm:min-h-[5.5rem]">
-            {pick === null ? <span className="text-navy-soft">Pick an answer. If it’s wrong, you’ll see what it would really mean.</span> : <><strong>{right ? 'Yes. ' : 'Not quite. '}</strong>{option.says}</>}
+          <p role="status" className="mb-4 min-h-[8rem] text-lg leading-relaxed text-navy sm:min-h-[5.5rem]">
+            {pick === null ? <span className="text-navy-soft">Pick an answer. If it’s wrong, you’ll see what it would really mean.</span> : <><strong>{right ? 'Correct. ' : 'Incorrect. '}</strong>{option.says}</>}
           </p>
+          <AnswerDrawing key={key} drawing={option.drawing} answered={pick !== null} right={right} text={option.text} says={option.says} />
           {pick !== null && <Button data-guide={right ? 'answer-solved' : undefined} look={right ? 'accent' : 'primary'} onClick={another}>Try a different question <ArrowRight size={17} aria-hidden="true" /></Button>}
         </div>
       </div>

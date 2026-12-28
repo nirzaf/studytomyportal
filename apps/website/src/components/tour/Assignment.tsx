@@ -86,11 +86,11 @@ function DrawingPad({ strokes, pen, model, locked, onDraw }: { strokes: Stroke[]
 /** A tick or a cross in red pen, the points, and why. */
 function Mark({ right, outOf, note }: { right: boolean; outOf: number; note: string }) {
   return (
-    <p className="flex flex-wrap items-center gap-x-3 text-signal">
+    <p className={`flex flex-wrap items-center gap-x-3 ${right ? 'text-[#14633c]' : 'text-signal'}`}>
       <svg aria-hidden="true" viewBox="0 0 44 36" className="h-9 w-11 shrink-0">
         <path d={right ? 'M4 19 C8 23 12 28 15 32 C20 20 29 10 41 3' : 'M8 5 C16 14 25 22 35 31 M34 4 C26 13 17 23 8 33'} pathLength={1} fill="none" stroke="currentColor" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" className="tour-pen" />
       </svg>
-      <strong className="text-lg tabular-nums"><span className="sr-only">{right ? 'Correct. ' : 'Not correct. '}</span>{right ? outOf : 0}/{outOf}</strong>
+      <strong className="text-lg tabular-nums">{right ? 'Correct. ' : 'Incorrect. '}{right ? outOf : 0}/{outOf}</strong>
       <span className="text-base font-medium">{note}</span>
     </p>
   );

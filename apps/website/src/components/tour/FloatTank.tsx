@@ -203,6 +203,7 @@ export default function FloatTank() {
           <div ref={card} className="relative -top-4 mx-auto max-w-[460px] rounded-2xl bg-white p-4 shadow-[0_18px_44px_-18px_rgb(1_48_76/0.6)] sm:p-5 lg:pointer-events-auto lg:top-0 lg:mx-0 lg:w-[372px]">
             <h3 className="text-xl font-bold tracking-tight text-navy">Make the egg float</h3>
             <p role="status" className="mt-1 min-h-[3.2rem] text-[15px] leading-snug text-navy-soft">
+              {floats ? <strong>Correct! </strong> : salt > 0 && <strong>Not floating yet. </strong>}
               {floats
                 ? `The water is now denser than the egg (${liquid.toFixed(3)} vs ${EGG.density} g/cm³), so up it comes.`
                 : 'It sits on the bottom because it’s denser than fresh water. Add salt and watch the line move.'}

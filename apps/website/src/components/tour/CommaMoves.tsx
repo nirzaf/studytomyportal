@@ -28,6 +28,8 @@ export default function CommaMoves() {
   const verdict = readSentence(puzzle, places);
   const right = verdict.kind === 'reads' && verdict.solved;
   const goal = solvedGaps(puzzle);
+  const attempted = places.some((gap) => gap !== null);
+  const partial = attempted && places.includes(null) && places.every((gap) => gap === null || goal.includes(gap));
 
   const settle = useCallback(() => {
     const box = board.current?.getBoundingClientRect();
@@ -174,13 +176,16 @@ export default function CommaMoves() {
             </button>
           ))}
         </div>
+        <p role="status" className="mt-4 text-base leading-snug text-navy">
+          {attempted && <strong className={right ? 'text-[#14633c]' : partial ? 'text-navy' : 'text-[#a32b28]'}>
+            {right ? 'Correct! ' : partial ? 'One more comma. ' : 'Incorrect. '}
+          </strong>}
+          {verdict.says}
+        </p>
       </div>
       <div className="min-w-0">
         <CommaScene scene={verdict.scene} />
-        <div className="mt-4 flex min-h-[72px] flex-col justify-between gap-x-4 gap-y-3 sm:flex-row sm:items-start">
-          <p role="status" className="text-lg font-semibold leading-snug text-navy">
-            {verdict.kind === 'broken' ? <span className="font-medium text-navy-soft">{verdict.says}</span> : verdict.says}
-          </p>
+        <div className="mt-4 flex justify-end">
           <div className="flex shrink-0 gap-2">
             {places.some((place) => place !== null) && (
               <Button aria-label="Start this sentence again" className="!px-3" onClick={() => setPlaces(places.map(() => null))}><RotateCcw size={17} aria-hidden="true" /></Button>

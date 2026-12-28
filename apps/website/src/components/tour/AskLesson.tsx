@@ -41,7 +41,7 @@ function Check({ line }: { line: Line }) {
         ))}
       </div>
       <p role="status" className="mt-3 min-h-12 text-base leading-relaxed text-navy">
-        {picked !== null && (picked === right ? <><strong>Yes.</strong> {why}</> : <><strong>Not that one.</strong> Read line {numberOf(line.id)} again, then try another answer.</>)}
+        {picked !== null && (picked === right ? <><strong>Correct.</strong> {why}</> : <><strong>Incorrect.</strong> Read line {numberOf(line.id)} again, then try another answer.</>)}
       </p>
     </div>
   );

@@ -115,10 +115,12 @@ export function Reading({ label, value, colour, note }: { label: string; value: 
 }
 
 /** Says whether an attempt worked. Announced politely, and never by colour alone. */
-export function Feedback({ tone, children }: { tone: 'right' | 'hint' | 'plain'; children: ReactNode }) {
-  const look = { right: 'border-[#1c7a4a] bg-[#e9f7ef]', hint: 'border-brand bg-cream', plain: 'border-navy/20 bg-soft' }[tone];
+export function Feedback({ tone, children }: { tone: 'right' | 'wrong' | 'hint' | 'plain'; children: ReactNode }) {
+  const look = { right: 'border-[#1c7a4a] bg-[#e9f7ef]', wrong: 'border-signal bg-[#fdecec]', hint: 'border-brand bg-cream', plain: 'border-navy/20 bg-soft' }[tone];
   return (
     <div role="status" className={`rounded-r-lg border-l-4 px-3.5 py-2.5 text-sm leading-relaxed text-navy ${look}`}>
+      {tone === 'wrong' && <strong className="mr-1.5">Incorrect.</strong>}
+      {tone === 'hint' && <strong className="mr-1.5">Not there yet.</strong>}
       {tone === 'right' && <strong className="mr-1.5">Correct.</strong>}
       {children}
     </div>

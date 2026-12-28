@@ -78,7 +78,7 @@ export const LINES: readonly Line[] = [
     text: 'Salt makes water denser, so an egg that sinks in tap water can float in salty water.',
     also: 'dense sea ocean dead swim brine easy',
     simply: 'The egg hasn’t changed. The water has become denser, so it can push the egg up harder than before.',
-    example: 'A fresh egg is about 1.08 g/cm³. Water that is 15% salt by mass is about 1.11 g/cm³, so the egg floats in it.',
+    example: 'The density of a fresh egg is about 1.08 g/cm³. A solution containing 15% salt by mass has a density of about 1.11 g/cm³. The egg floats because it is less dense than the salt water. When it floats at rest, the upward force (upthrust) equals its weight.',
     check: { ask: 'Why is it easier to float in the sea than in a river?', options: ['The sea is deeper', 'Sea water is denser'], right: 1, why: 'At the same submerged volume, denser sea water gives a greater upthrust.' },
     picture: { object: 1.08, salt: 15, shape: 'egg', arrows: 'both', caption: 'An egg in water that is 15% salt.' },
   },

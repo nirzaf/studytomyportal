@@ -37,7 +37,7 @@ export default function InteractiveQuiz({ question, onRight }: { question: QuizQ
       <div aria-live="polite">
         {chosen !== null && (
           <div className="mt-3">
-            <Feedback tone={right ? 'right' : 'hint'}>{right ? question.explanation : 'Not that one. Read the question once more and try another answer.'}</Feedback>
+            <Feedback tone={right ? 'right' : 'wrong'}>{right ? question.explanation : 'Read the question once more and try another answer.'}</Feedback>
           </div>
         )}
       </div>

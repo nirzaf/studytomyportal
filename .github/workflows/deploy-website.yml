@@ -1,7 +1,7 @@
 name: Deploy website
 
 # Publishes the static export of apps/website to its Hostinger VPS after
-# "Studytomy website" and "Repository security checks" pass for the commit that
+# "Studytomy website", "Repository security checks" and "CI Build" pass for the commit that
 # is still the head of main. The upload job runs in the "website" environment.
 # Setup, secrets and rollback: docs/studytomy/DEPLOYMENT.md.
 
@@ -70,7 +70,7 @@ jobs:
             skip "Commit $RUN_SHA is no longer the head of main ($main_sha). The run for the newer commit deploys instead."
           fi
 
-          for workflow in "Studytomy website" "Repository security checks"; do
+          for workflow in "Studytomy website" "Repository security checks" "CI Build"; do
             deadline=$((SECONDS + 1500))
             while :; do
               result=$(gh api "repos/$REPO/actions/runs?head_sha=$RUN_SHA&event=push&branch=main&per_page=100" \

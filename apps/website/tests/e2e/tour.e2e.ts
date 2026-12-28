@@ -72,18 +72,19 @@ test('comma: dragging it, tapping a gap and the arrow keys all change the meanin
   await comma.hover();
   await drag(page, await middle(comma), await middle(demo.locator('.tour-gap').nth(1)));
   await page.mouse.up();
-  await expect(status).toHaveText('You’re asking Amma to cook with you.');
+  await expect(status).toHaveText('Correct! You’re asking Amma to cook with you.');
   await expect(comma).toHaveAccessibleName(/after “cook”/);
 
   await demo.getByRole('button', { name: 'Start this sentence again' }).click();
   await expect(status).toHaveText('Amma is what’s for dinner.');
   await demo.locator('.tour-gap').first().click();
+  await expect(status).toContainText('Incorrect.');
   await expect(status).toContainText('Try the other gap.');
 
   await demo.getByRole('button', { name: 'Next sentence' }).click();
   await comma.focus();
   await page.keyboard.press('ArrowRight');
-  await expect(status).toHaveText('“Can we stop?” “No. Here’s more homework.”');
+  await expect(status).toHaveText('Correct! “Can we stop?” “No. Here’s more homework.”');
   await page.keyboard.press('Delete');
   await expect(status).toHaveText('It’s finished. There’s none left.');
 });
@@ -180,17 +181,17 @@ test('practice: a wrong answer is drawn and explained, and another try is offere
   const answers = demo.getByRole('group', { name: 'Answers' }).getByRole('button');
   await expect(demo.getByRole('heading')).toHaveAccessibleName(/^What is 1 over 2 \+ 1 over 3 ?\?$/);
   await answers.filter({ hasText: /2\s*5/ }).click();
-  await expect(demo.getByRole('status')).toContainText('Not quite. Two fifths is less than the half you started with.');
+  await expect(demo.getByRole('status')).toContainText('Incorrect. Two fifths is less than the half you started with.');
   await expect(demo.getByRole('img', { name: /^Drawing of the answer 2\/5/ })).toBeVisible();
   await answers.nth(1).click();
-  await expect(demo.getByRole('status')).toContainText('Yes. Cut both into sixths');
+  await expect(demo.getByRole('status')).toContainText('Correct. Cut both into sixths');
   await demo.getByRole('button', { name: 'Try a different question' }).click();
   await expect(demo.getByRole('heading')).toHaveAccessibleName(/^What is 1 over 4 \+ 1 over 2 ?\?$/);
 
   for (const [subject, answer] of [['English', 'has lived'], ['Science', 'It keeps the same speed']] as const) {
     await demo.getByRole('button', { name: subject, exact: true }).click();
     await demo.getByRole('button', { name: answer }).click();
-    await expect(demo.getByRole('status')).toContainText('Yes.');
+    await expect(demo.getByRole('status')).toContainText('Correct.');
   }
 });
 
@@ -368,4 +369,32 @@ test('accessibility rules pass once the demos have been used', async ({ portal, 
   await page.waitForTimeout(700);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target.join(' ')).join(', ')}`)).toEqual([]);
+});
+
+test('mobile: curriculum, density and immediate feedback for both answers', async ({ portal, page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await portal.open();
+  const faq = page.locator('#faq');
+  await faq.getByText('Which curricula do you support?').click();
+  await expect(faq.getByText(/Sri Lankan National Curriculum, Pearson Edexcel and Cambridge International/)).toBeVisible();
+  await faq.getByText('Which subjects can I study?').click();
+  await expect(faq.getByText(/English, Mathematics, Science, Biology, Physics and Chemistry/)).toBeVisible();
+
+  const lesson = await visit(page, 'assistant', 'Lesson with a study assistant');
+  await lesson.getByRole('button', { name: /Salt makes water denser/ }).click();
+  await lesson.getByRole('button', { name: 'Example', exact: true }).click();
+  await expect(lesson.getByText(/The density of a fresh egg is about 1.08/)).toBeVisible();
+  await lesson.getByRole('button', { name: 'Check me' }).click();
+  await lesson.getByText('The sea is deeper').click();
+  await expect(lesson.getByRole('status')).toContainText('Incorrect.');
+  await lesson.getByText('Sea water is denser').click();
+  await expect(lesson.getByRole('status')).toContainText('Correct.');
+
+  const demo = await visit(page, 'activities', 'Move the comma');
+  const status = demo.getByRole('status');
+  await demo.locator('.tour-gap').first().click();
+  await expect(status).toContainText('Incorrect.');
+  await demo.locator('.tour-gap').nth(1).click();
+  await expect(status).toContainText('Correct!');
+  await expect(status).toBeInViewport({ ratio: 1 });
 });

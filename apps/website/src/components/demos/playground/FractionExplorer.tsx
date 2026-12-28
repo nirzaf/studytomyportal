@@ -139,7 +139,7 @@ function Challenge({ fractions, change }: { fractions: DemoState['fractions']; c
       </div>
       <div className="mt-4 min-h-14" aria-live="polite">
         {feedback === 'right' && <Feedback tone="right">Each part was cut into {factor}, so {known.numerator} parts became {right}. Both bars stop at the same place.</Feedback>}
-        {feedback === 'wrong' && <Feedback tone="hint">{answer < right ? 'The bottom bar stops too early' : 'The bottom bar goes too far'}. Compare where the orange ends. One part of the top bar covers {factor} parts below.</Feedback>}
+        {feedback === 'wrong' && <Feedback tone="wrong">{answer < right ? 'The bottom bar stops too early' : 'The bottom bar goes too far'}. Compare where the orange ends. One part of the top bar covers {factor} parts below.</Feedback>}
       </div>
     </div>
   );

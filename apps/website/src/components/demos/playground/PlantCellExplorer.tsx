@@ -78,7 +78,7 @@ export default function PlantCellExplorer() {
           <div ref={panel} aria-live="polite" className="min-h-36">
             {question && cell.quiz!.answer ? (
               <div className="space-y-3">
-                <Feedback tone={right ? 'right' : 'hint'}>
+                <Feedback tone={right ? 'right' : 'wrong'}>
                   {right ? <>The {cellPart(question.answer).name.toLowerCase()}. {cellPart(question.answer).job} {cellPart(question.answer).detail}</> : <>That is the {cellPart(cell.quiz!.answer).name.toLowerCase()}. {cellPart(cell.quiz!.answer).job} Try another part.</>}
                 </Feedback>
                 {right && (
