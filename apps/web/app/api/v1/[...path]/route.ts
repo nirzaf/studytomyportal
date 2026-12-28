@@ -1,3 +1,4 @@
+import { signedClientAddress } from '@/lib/auth/clientAddress'
 import { NextRequest, NextResponse } from 'next/server'
 import { getBackendUrl } from '@services/config/config'
 
@@ -24,6 +25,11 @@ async function proxyToBackend(request: NextRequest): Promise<Response> {
       headers.set(key, value)
     }
   })
+  // Our own signed copy of the visitor's address replaces any sent by the
+  // caller (LearnHouse #1558). Empty unless STUDYTOMY_CLIENT_ADDRESS_KEY is set.
+  for (const [key, value] of Object.entries(signedClientAddress(request.headers))) {
+    headers.set(key, value)
+  }
 
   // Forward request body as-is (no parsing/re-serializing)
   const body = request.method !== 'GET' && request.method !== 'HEAD'

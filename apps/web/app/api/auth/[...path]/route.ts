@@ -10,6 +10,7 @@ import {
   getCookieOptions,
 } from '@services/auth/cookies'
 import { isLocalhost } from '@services/utils/ts/hostUtils'
+import { signedClientAddress } from '@/lib/auth/clientAddress'
 
 const BACKEND_URL = (getConfig('NEXT_PUBLIC_LEARNHOUSE_BACKEND_URL') || 'http://localhost:1338').replace(/\/+$/, '')
 
@@ -229,6 +230,9 @@ async function proxyRequest(
   // org (and to refuse platform superadmins there).
   const clientHost = browserHost(request)
   if (clientHost) headers[CLIENT_HOST_HEADER] = clientHost
+  // The visitor's address, signed, for a proxy that rewrites X-Forwarded-For
+  // (LearnHouse #1558). Empty unless STUDYTOMY_CLIENT_ADDRESS_KEY is set.
+  Object.assign(headers, signedClientAddress(request.headers))
 
   // Login CSRF: every state-changing call here can mint or destroy session
   // cookies, and the backend never sees the browser's Origin, so its own CSRF
@@ -280,7 +284,13 @@ async function proxyRequest(
 
     // Best-effort backend token invalidation
     try {
-      const logoutHeaders: HeadersInit = {}
+      // The visitor's address goes along: the sign-out is in the audit log too
+      // (LearnHouse #1562).
+      const logoutHeaders: Record<string, string> = { ...signedClientAddress(request.headers) }
+      for (const name of CLIENT_IDENTITY_HEADERS) {
+        const value = request.headers.get(name)
+        if (value) logoutHeaders[name] = value
+      }
       // Both cookies must go: the backend identifies the session to revoke from
       // LH_access (Authorization header or the LH_access cookie, never
       // LH_refresh), so sending only the refresh cookie made every logout 401

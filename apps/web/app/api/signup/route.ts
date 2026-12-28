@@ -1,5 +1,6 @@
 import * as portalApi from '@services/api-sdk/operations.gen'
 import { NextRequest, NextResponse } from 'next/server'
+import { signedClientAddress } from '@/lib/auth/clientAddress'
 import { isSaaSMode, getCustomDomainOrgId } from '@lib/saas'
 import { verifyTurnstile, clientIpFromHeaders } from '@lib/turnstile'
 import { validateSignupEmail } from '@services/emails/disposableEmail'
@@ -145,6 +146,7 @@ export async function POST(request: NextRequest) {
     const value = request.headers.get(ipHeader)
     if (value) headers[ipHeader] = value
   }
+  Object.assign(headers, signedClientAddress(request.headers))
 
   let backendRes: Response
   try {

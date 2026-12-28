@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getConfig } from '@services/config/config'
+import { signedClientAddress } from '@/lib/auth/clientAddress'
 import {
   ACCESS_TOKEN_COOKIE,
   REFRESH_TOKEN_COOKIE,
@@ -51,7 +52,7 @@ function getClientIp(request: NextRequest): string {
 }
 
 function backendHeaders(request: NextRequest, extra: Record<string, string> = {}): Record<string, string> {
-  const headers: Record<string, string> = { ...extra }
+  const headers: Record<string, string> = { ...extra, ...signedClientAddress(request.headers) }
   const ip = getClientIp(request)
   if (ip) {
     headers['X-Forwarded-For'] = ip
