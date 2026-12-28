@@ -13,7 +13,6 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from fastapi import HTTPException
-from sqlmodel import select
 
 from src.db.folders.folders import Folder
 from src.db.usergroups import UserGroup
