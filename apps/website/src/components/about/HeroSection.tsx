@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { about } from '@/content/about';
 
 export default function HeroSection() {
   return (
@@ -21,10 +22,10 @@ export default function HeroSection() {
             About Studytomy
           </span>
           <h1 className="text-5xl md:text-6xl font-extrabold text-gray-900 mb-6 tracking-tight leading-tight">
-            Empowering the Next Generation of <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-red-600">Learners</span>
+            Helping students learn with <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-red-600">understanding</span>
           </h1>
           <p className="text-xl md:text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-            We are bridging the gap between ambition and achievement through self-paced lessons, practice and AI-assisted learning.
+            {about.intro}
           </p>
         </motion.div>
       </div>

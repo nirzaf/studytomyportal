@@ -1,32 +1,27 @@
 import HeroSection from '@/components/about/HeroSection';
 import MissionVision from '@/components/about/MissionVision';
-import KeyFeatures from '@/components/about/KeyFeatures';
-import Statistics from '@/components/about/Statistics';
+import Objectives from '@/components/about/Objectives';
 import CTA from '@/components/about/CTA';
 import SEOHead from '@/components/SEO/SEOHead';
 import SchemaMarkup from '@/components/SEO/SchemaMarkup';
+import { about } from '@/content/about';
 
 export default function About() {
   return (
     <>
-      <SEOHead
-        title="About Studytomy - Our Mission & Vision | AI-Assisted Learning"
-        description="Learn about Studytomy's mission to make good education accessible through self-paced lessons, practice and AI-assisted learning."
-        canonicalUrl="/about"
-      />
+      <SEOHead title={about.title} description={about.description} canonicalUrl="/about" />
       <SchemaMarkup
         type="WebPage"
         data={{
           name: 'About Studytomy',
-          description: 'Learn about our mission to make good education accessible through AI-assisted learning',
+          description: about.description,
           url: 'https://studytomy.com/about'
         }}
       />
       <main className="bg-white overflow-hidden">
         <HeroSection />
-        <Statistics />
         <MissionVision />
-        <KeyFeatures />
+        <Objectives />
         <CTA />
       </main>
     </>
