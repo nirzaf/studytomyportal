@@ -562,3 +562,26 @@ async def test_fetch_link_preview_stops_after_the_redirect_budget():
 
     assert result == _MINIMAL_PREVIEW
     assert len(handler.requested_urls) == hops
+
+
+@pytest.mark.asyncio
+async def test_a_compressed_page_is_unpacked_only_up_to_the_cap():
+    # Adapted from LearnHouse a184a7c9: a small gzip body must not expand to
+    # gigabytes in memory before the 5 MB cap applies.
+    import gzip
+    import tracemalloc
+
+    from src.services.utils import link_preview
+
+    def page(data):
+        return httpx.Response(200, headers={"content-encoding": "gzip"}, stream=httpx.ByteStream(gzip.compress(data)))
+
+    assert await link_preview._read_capped_text(page(b"<title>Tides</title>")) == "<title>Tides</title>"
+    bomb = page(b"\x00" * (60 * 1024 * 1024))
+    tracemalloc.start()
+    try:
+        await link_preview._read_capped_text(bomb)
+        assert tracemalloc.get_traced_memory()[1] < 25 * 1024 * 1024
+    finally:
+        tracemalloc.stop()
+    assert "br" not in link_preview._BROWSER_HEADERS["Accept-Encoding"]

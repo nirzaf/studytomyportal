@@ -44,6 +44,7 @@ from src.services.blocks.block_types.audioBlock.audioBlock import create_audio_b
 from src.services.blocks.block_types.imageBlock.imageBlock import create_image_block
 from src.services.blocks.block_types.pdfBlock.pdfBlock import create_pdf_block
 from src.services.blocks.block_types.videoBlock.videoBlock import create_video_block
+from src.services.utils.bounded_body import ACCEPT_ENCODING, body_chunks
 from src.services.utils.ssrf_guard import (
     SSRFBlockedError,
     assert_connected_peer_allowed,
@@ -216,6 +217,7 @@ async def _fetch(url: str, kind: str, media: MediaKind) -> Fetched:
                 "Host": host if port == default_port else f"{host}:{port}",
                 "User-Agent": _USER_AGENT,
                 "Accept": media.accept,
+                "Accept-Encoding": ACCEPT_ENCODING,
             }
             extensions = {"sni_hostname": host} if scheme == "https" else {}
             request = client.build_request("GET", target, headers=headers, extensions=extensions)
@@ -256,7 +258,7 @@ async def _read_body(response: httpx.Response, kind: str, media: MediaKind, url:
     head = b""
     found = None
     try:
-        async for chunk in response.aiter_bytes(64 * 1024):
+        async for chunk in body_chunks(response):
             size += len(chunk)
             if size > media.cap:
                 raise HTTPException(status_code=400, detail=f"The file is over the {media.cap // MB} MB limit for {kind}.")
