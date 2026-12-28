@@ -54,7 +54,7 @@ Never copy private Enterprise code, disable licensing safeguards to enable Enter
 | Curriculum | [Content lifecycle](docs/studytomy/CONTENT-PUBLICATION-PATHS.md), [rights](docs/studytomy/SYLLABUS-KNOWLEDGE-LIBRARY.md) |
 | Labs | [Simulation contract](docs/studytomy/VIRTUAL-LAB-MOMENTUM-PILOT-SPEC.md) and research controls below |
 | Security | [Policy](SECURITY.md), [permissions](Studytomy-ACCESS-PATH-INVENTORY.md) |
-| Deployment | [Operations](docs/studytomy/OPERATIONS.md), [rollback](docs/studytomy/MIGRATION-AND-ROLLBACK.md) |
+| Deployment | [Deploy workflows](docs/studytomy/DEPLOYMENT.md), [operations](docs/studytomy/OPERATIONS.md), [rollback](docs/studytomy/MIGRATION-AND-ROLLBACK.md) |
 | Progress | [Register](docs/studytomy/12-project-status/implementation-register.json), [acceptance](Studytomy-FAMILY-LEARNING-ATOMIC-IMPLEMENTATION-SPEC.md) |
 
 Use [developer setup](docs/studytomy/DEVELOPER-WORKFLOW.md). Start with `bun install --frozen-lockfile` and `bun run check:shared`. Run `bun run docs:verify`, `bun run test:affected` and relevant component checks. Run `bun run verify` for cross-cutting changes.

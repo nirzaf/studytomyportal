@@ -15,7 +15,7 @@ Start with the [implementation dashboard](12-project-status/README.md), [workspa
 | AI engineers | [Retrieval evaluation](GROUNDED-RETRIEVAL-EVALUATION.md) and [source permissions](SYLLABUS-KNOWLEDGE-LIBRARY.md) |
 | Curriculum specialists | [Decision baseline](SRI-LANKA-DECISION-BASELINE.md), [lesson checks](TOPIC-LEARNING-LOOP.md) and [Momentum lab](VIRTUAL-LAB-MOMENTUM-PILOT-SPEC.md) |
 | QA engineers | [Browser scenarios](../../apps/e2e/features/studytomy/ACCEPTANCE.md) and [verification log](LOCAL-VERIFICATION.md) |
-| DevOps engineers | [Operations](OPERATIONS.md), [recovery](POSTGRESQL-19-UPGRADE.md) and [security](../../SECURITY.md) |
+| DevOps engineers | [Deployment](DEPLOYMENT.md), [operations](OPERATIONS.md), [recovery](POSTGRESQL-19-UPGRADE.md) and [security](../../SECURITY.md) |
 | Product owners | [Launch gates](12-project-status/README.md) and [family checklist](../../Studytomy-FAMILY-LEARNING-ATOMIC-IMPLEMENTATION-SPEC.md) |
 | AI coding agents | [Instructions and approval boundaries](../../AGENTS.md) |
 
@@ -49,6 +49,7 @@ Read only the documents needed for the task. Source, mounted routes and tests ar
 | Support, safeguarding or privacy casework | [Support configuration](SUPPORT-CONFIGURATION.md), [safeguarding configuration](SAFEGUARDING-CONFIGURATION.md) | `services/studytomy/support.py`, `cases.py`, `safeguarding_retention.py` and their policy keys |
 | Access-path or entitlement work | [Managed-course access inventory](../../Studytomy-ACCESS-PATH-INVENTORY.md) | `services/studytomy/access_policy.py`, `entitlements.py`, route-level tests |
 | Migration, rollback or database version | [Migration and rollback notes](MIGRATION-AND-ROLLBACK.md), [PostgreSQL 19 upgrade note](POSTGRESQL-19-UPGRADE.md) | Actual Alembic graph and schema/bootstrap code; no implied production authorization |
+| Deploy or roll back the Portal | [Studytomy deployment](DEPLOYMENT.md) | The deploy workflows and `deploy/portal`; the environment reviewer and migration allowlist are the approvals |
 | Operations or incident response | [Operations record](OPERATIONS.md) | Configured schedulers, workers, retention jobs and their enablement flags |
 | Upstream security or feature review | [LearnHouse monitoring runbook](UPSTREAM-MONITORING.md) | Stable upstream source at the named commit and this fork's equivalent path. See the [2.0.1 selective integration](LEARNHOUSE-2.0.1-SELECTIVE.md) for the latest scoped work and [PR #1192](UPSTREAM-PR-1192-SECURITY-REVIEW.md) for an earlier security review. |
 | Learner login design | [Credential ADR](ADR-LEARNER-CREDENTIALS.md) | Existing identity/auth contracts and explicit decisions |
