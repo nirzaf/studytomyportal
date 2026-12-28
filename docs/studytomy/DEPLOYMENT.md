@@ -66,6 +66,10 @@ On the existing VPS install [receive.py](../../deploy/website/receive.py) under 
 
 Restrict the GitHub environment `website` to main. Store the host, user, dedicated private key and verified known-hosts entry there as `STUDYTOMY_WEBSITE_SSH_HOST`, `STUDYTOMY_WEBSITE_SSH_USER`, `STUDYTOMY_WEBSITE_SSH_PRIVATE_KEY` and `STUDYTOMY_WEBSITE_SSH_KNOWN_HOSTS`. The port defaults to 22. Set the repository variable `STUDYTOMY_WEBSITE_DEPLOY_ENABLED=true` for automatic publishing. Check the public X-Studytomy-Build header against the Deploy website run.
 
+## Manual Portal staging release
+
+See the [staging runbook](../../docker/staging/README.md) for the existing VM release command, backup and rollback procedure.
+
 ## Approving migrations
 
 Production migrations stay blocked until their business decisions are approved; see [Migration and rollback](MIGRATION-AND-ROLLBACK.md) and [Local-only development](../../LOCAL-ONLY.md) for D-04, D-12, D-13, D-14 and D-15. When the guard stops a deploy, its log lists each pending revision with its description. After the covering decision is approved, add that revision ID to `deploy/portal/approved-migrations.txt` with a comment naming the decision, approver and date, and push to `main`. The next run applies it, after the backup, through the API's normal startup migration path.

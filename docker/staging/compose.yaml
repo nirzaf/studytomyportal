@@ -1,0 +1,101 @@
+name: studytomy
+services:
+  db:
+    image: pgvector/pgvector:0.8.7-pg19@sha256:89879f41d564f67b0c1462a491d16fcbc6de39ac10db17e7a4bba2138a5e0ba5
+    restart: unless-stopped
+    env_file: .env.db
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "studytomy", "-d", "studytomy"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  redis:
+    image: redis:8.6.1-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  portal:
+    image: studytomy-portal:${REVISION:?Set REVISION to the deployed Git commit}
+    pull_policy: never
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env.portal
+      - path: .env.bootstrap
+        required: false
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      # The combined image installs production dependencies as root at build time.
+      UV_NO_SYNC: "1"
+      LEARNHOUSE_DOMAIN: lms.studytomy.com
+      LEARNHOUSE_FRONTEND_DOMAIN: lms.studytomy.com
+      LEARNHOUSE_SSL: "true"
+      LEARNHOUSE_ALLOWED_ORIGINS: https://lms.studytomy.com
+      LEARNHOUSE_TENANCY: single
+      LEARNHOUSE_SITE_NAME: Studytomy Portal
+      LEARNHOUSE_INITIAL_ORG_NAME: Studytomy Portal
+      LEARNHOUSE_INITIAL_ORG_SLUG: default
+      LEARNHOUSE_CONTENT_DELIVERY_TYPE: filesystem
+      LEARNHOUSE_ENV: production
+      LEARNHOUSE_DEVELOPMENT_MODE: "false"
+      LEARNHOUSE_DISABLE_EE: "1"
+      LEARNHOUSE_DEMO_ENABLED: "0"
+      LEARNHOUSE_IS_AI_ENABLED: "false"
+      LEARNHOUSE_MCP_ENABLED: "false"
+      LEARNHOUSE_LOGFIRE_ENABLED: "false"
+      LEARNHOUSE_INTERNAL_API_URL: http://127.0.0.1:9000
+      LEARNHOUSE_API_URL: http://127.0.0.1:9000
+      LEARNHOUSE_REDIS_CONNECTION_STRING: redis://redis:6379/0
+      LEARNHOUSE_REDIS_URL: redis://redis:6379/0
+      NEXTAUTH_URL: https://lms.studytomy.com
+      NEXT_PUBLIC_LEARNHOUSE_API_URL: https://lms.studytomy.com/api/v1/
+      NEXT_PUBLIC_LEARNHOUSE_BACKEND_URL: https://lms.studytomy.com/
+      NEXT_PUBLIC_LEARNHOUSE_DOMAIN: lms.studytomy.com
+      NEXT_PUBLIC_LEARNHOUSE_TOP_DOMAIN: lms.studytomy.com
+      NEXT_PUBLIC_LEARNHOUSE_DEFAULT_ORG: default
+      NEXT_PUBLIC_LEARNHOUSE_MULTI_ORG: "False"
+      NEXT_PUBLIC_LEARNHOUSE_HTTPS: "True"
+      NEXT_PUBLIC_COLLAB_URL: wss://lms.studytomy.com/collab
+    volumes:
+      - content:/app/api/content
+      - data:/app/api/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --max-time 4 http://127.0.0.1/api/v1/health >/dev/null && curl -fsS --max-time 4 http://127.0.0.1/api/health >/dev/null"]
+      interval: 10s
+      timeout: 9s
+      start_period: 60s
+      retries: 8
+    logging:
+      driver: local
+  caddy:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - caddy_config:/config
+    depends_on:
+      portal:
+        condition: service_healthy
+volumes:
+  postgres:
+  redis:
+  content:
+  data:
+  certificates:
+  caddy_config:

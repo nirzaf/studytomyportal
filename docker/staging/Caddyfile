@@ -1,0 +1,8 @@
+lms.studytomy.com {
+    header {
+        X-Robots-Tag "noindex, nofollow, noarchive"
+        -Server
+    }
+    encode zstd gzip
+    reverse_proxy portal:80
+}

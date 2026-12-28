@@ -1,0 +1,6 @@
+.env*
+.previous*
+.release.lock
+backups/
+logs/
+source.git/
