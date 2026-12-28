@@ -4,14 +4,14 @@ module.exports = {
   generateRobotsTxt: true,
   outDir: './out',
   generateIndexSitemap: false,
-  exclude: ['/consent-preferences', '/staff/login', '/admin', '/admin/leads', '/admin/trials', '/admin/students', '/admin/tasks', '/admin/staff', '/admin/notifications', '/tutor'],
+  exclude: ['/consent-preferences', '/staff/login', '/admin', '/admin/leads', '/admin/students', '/admin/tasks', '/admin/staff', '/admin/notifications'],
   trailingSlash: true,
   robotsTxtOptions: {
     policies: [
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/consent-preferences', '/staff/', '/admin/', '/tutor/'],
+        disallow: ['/consent-preferences', '/staff/', '/admin/'],
       },
     ],
   },

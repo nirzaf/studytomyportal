@@ -24,7 +24,7 @@ it('does not offer live tutoring or trial sessions', () => {
 
 const enquiry = {
   intent: 'general_enquiry' as const, parentName: 'Test', studentName: '', whatsappNumber: '0000000000',
-  email: '', subject: 'Maths', goal: 'Trial', country: 'Sri Lanka', timezone: 'Asia/Colombo',
+  email: '', subject: 'Maths', goal: 'Course access', country: 'Sri Lanka', timezone: 'Asia/Colombo',
   preferredDays: [], preferredTime: '', whatsappContactConsent: true,
 };
 const lead = { publicCode: 'TEST', whatsappUrl: 'https://wa.me/123', messageText: 'Hello', reusedExistingLead: false };

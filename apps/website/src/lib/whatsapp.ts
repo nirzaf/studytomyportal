@@ -20,7 +20,7 @@ export const getWhatsAppNumber = () => normalizeWhatsAppNumber(process.env.NEXT_
 
 export const buildWhatsAppMessage = ({ intent = 'general_enquiry', ...context }: WhatsAppContext = {}) => {
   const name = context.parentName ? ` I’m ${context.parentName}.` : '';
-  if (intent === 'subject_on_demand') return `Hi Studytomy!${name} I’d like help with ${context.subject || 'a subject'}${context.curriculum ? ` (${context.curriculum})` : ''}.`;
+  if (intent === 'subject_on_demand') return `Hi Studytomy!${name} I’d like to know about Studytomy lessons for ${context.subject || 'a subject'}${context.curriculum ? ` (${context.curriculum})` : ''}.`;
   if (intent === 'homeschool') return `Hi Studytomy!${name} I’d like to know more about home schooling with Studytomy${context.goal ? `: ${context.goal}` : '.'}`;
   if (intent === 'referral') return `Hi Studytomy! I’m contacting you using a referral${context.publicCode ? ` (${context.publicCode})` : ''}.`;
   return `Hi Studytomy!${name} I’d like to learn more about Studytomy${context.subject ? ` for ${context.subject}` : ''}.`;

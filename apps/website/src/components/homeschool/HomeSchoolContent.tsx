@@ -12,7 +12,7 @@ const contentSections = [
   },
   {
     title: "Understanding Homeschooling",
-    description: "Homeschooling provides education outside the conventional school system, guided by parents, guardians, or tutors - either in person or online. It offers a flexible, personalized approach where educational structures and curriculum are tailored to each child's unique needs and learning style.",
+    description: "Homeschooling provides education outside the conventional school system, guided by parents or guardians, at home or online. It offers a flexible, personalized approach where educational structures and curriculum are tailored to each child's unique needs and learning style.",
     image: "https://ik.imagekit.io/quadrate/Studytomy/photo-1585314540237-13cb52fe9998_q=80&w=2071&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA_3D_3D?updatedAt=1731864285260",
     imageAlt: "Interactive Learning",
     reverse: true,
