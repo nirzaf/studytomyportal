@@ -2,6 +2,22 @@
 
 > Historical evidence. See the [implementation dashboard](12-project-status/README.md) for the current review and remaining acceptance checks.
 
+## 28 December 2026 — Security and reliability fixes from LearnHouse
+
+Twelve selected Community Edition fixes from the LearnHouse `dev` branch, adapted to Studytomy. Details, upstream commits and rollback are in the [28 December review record](LEARNHOUSE-DEV-REVIEW-2026-12-28.md#implementation-record).
+
+- **Removing a member:** removing someone through the admin API now also ends their groups, authorship, board seats, API tokens, connected AI apps, pending invitations and Studytomy governance roles, as removal from the dashboard already did. Their submissions, grades and certificates are kept.
+- **Sign-ins made with an organization's API token** stay in that organization and can no longer change the member's password, two-step sign-in or email address, or delete the account. Email changes through the admin API now need the same permission as signing in as the member and end the member's other sessions.
+- **Files:** organization files are private unless they are branding or listing pictures (logos, landing images, favicons, previews, and thumbnails of courses, paths, boards, folders, communities, playgrounds and podcasts).
+- **Copying a course** no longer copies learners' uploaded work into the copy, and a copied assignment now works on its own, with its tasks and answer keys but no submissions.
+- **Certificates:** an unpublished draft assignment no longer stops a learner from getting a certificate or finishing a path.
+- **Assignments** can show maths ($x^2$), code and links in questions, answers, prompts, explanations, descriptions and hints. Prices such as $5 stay as typed.
+- **Reliability:** slow DNS servers no longer hold up other requests; compressed answers from outside sites are unpacked a little at a time within the existing size limits; PATCH request bodies are sent; a malformed byte-range request serves the whole file.
+- **Behind a proxy:** with `STUDYTOMY_CLIENT_ADDRESS_KEY` set to the same value on the web server and the API, sign-in, signup and sign-out limits count each visitor separately. Without it nothing changes.
+- **Images** no longer contain test tools, keys or test folders.
+
+These source changes require no database migration and change no API contract; the SDK snapshots are unchanged. Course imports now drop Studytomy's server-owned exam-paper, rendered-media and PDF-creator markers from packages. The public Studytomy website is unchanged, and this entry does not deploy the Portal.
+
 ## 27 December 2026 — A new Maths question on the home page
 
 - The sample Maths lesson now asks how many blocks are in a staircase, such as 1 + 2 + 3 + 4 + 5 + 6. It replaces the question about making 2/3 another way.
