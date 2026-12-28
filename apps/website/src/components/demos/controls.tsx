@@ -24,11 +24,13 @@ interface SliderProps {
   disabled?: boolean;
   /** Replaces the number for screen readers, when words say more. */
   valueText?: string;
+  /** The name a visual guide finds this slider by. */
+  guide?: string;
   onChange: (value: number) => void;
 }
 
 /** A labelled native slider. Arrow keys, Page Up and Page Down work without extra code. */
-export function Slider({ label, value, min, max, step, unit = '', places = 2, colour, disabled, valueText, onChange }: SliderProps) {
+export function Slider({ label, value, min, max, step, unit = '', places = 2, colour, disabled, valueText, guide, onChange }: SliderProps) {
   const id = useId();
   const reading = `${formatNumber(value, places)}${unit ? ` ${unit}` : ''}`;
   return (
@@ -39,6 +41,7 @@ export function Slider({ label, value, min, max, step, unit = '', places = 2, co
       </div>
       <input
         id={id}
+        data-guide={guide}
         type="range"
         className="demo-range"
         style={{ '--range-fill': `${((value - min) / (max - min)) * 100}%`, ...(colour ? { '--range-colour': colour } : {}) } as CSSProperties}
@@ -61,10 +64,12 @@ interface ChoiceProps<T extends string | number> {
   onChange: (value: T) => void;
   hideLabel?: boolean;
   className?: string;
+  /** A visual guide finds each option by this name, a hyphen and its value. */
+  guide?: string;
 }
 
 /** One choice from a few. Native radio buttons, so arrow keys move between them. */
-export function Choice<T extends string | number>({ label, options, value, onChange, hideLabel, className = '' }: ChoiceProps<T>) {
+export function Choice<T extends string | number>({ label, options, value, onChange, hideLabel, className = '', guide }: ChoiceProps<T>) {
   const name = useId();
   return (
     <fieldset className={`min-w-0 ${className}`}>
@@ -73,6 +78,7 @@ export function Choice<T extends string | number>({ label, options, value, onCha
         {options.map((option) => (
           <label
             key={option.value}
+            data-guide={guide && `${guide}-${option.value}`}
             className="demo-press relative flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg px-2.5 text-center text-sm font-semibold text-navy has-checked:bg-white has-checked:shadow-sm has-focus-visible:outline-3 has-focus-visible:outline-offset-1 has-focus-visible:outline-brand"
           >
             <input type="radio" name={name} className="absolute inset-0 cursor-pointer opacity-0" checked={value === option.value} onChange={() => onChange(option.value)} />
@@ -84,9 +90,9 @@ export function Choice<T extends string | number>({ label, options, value, onCha
   );
 }
 
-export function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (value: boolean) => void }) {
+export function Toggle({ label, checked, guide, onChange }: { label: string; checked: boolean; guide?: string; onChange: (value: boolean) => void }) {
   return (
-    <label className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-medium text-navy">
+    <label data-guide={guide} className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-medium text-navy">
       <input type="checkbox" role="switch" className="peer sr-only" checked={checked} onChange={(event) => onChange(event.currentTarget.checked)} />
       <span aria-hidden="true" className="relative h-6 w-10 shrink-0 rounded-full bg-[#8ba0ac] transition-colors duration-150 after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:transition-transform after:duration-150 peer-checked:bg-navy peer-checked:after:translate-x-4 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand" />
       {label}

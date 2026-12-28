@@ -20,6 +20,12 @@ export function sentenceWith(puzzle: Pick<CommaPuzzle, 'words' | 'end'>, gaps: r
   return puzzle.words.map((word, index) => (gaps.includes(index) ? `${word},` : word)).join(' ') + puzzle.end;
 }
 
+/** Where the commas go in the reading that solves the sentence. */
+export function solvedGaps(puzzle: CommaPuzzle): number[] {
+  const key = Object.keys(puzzle.readings).find((gaps) => puzzle.readings[gaps].solved);
+  return key ? key.split(',').map(Number) : [];
+}
+
 export type Verdict<Scene extends string> =
   | { kind: 'reads'; says: string; scene: Scene; solved: boolean }
   | { kind: 'broken'; says: string; scene: Scene };

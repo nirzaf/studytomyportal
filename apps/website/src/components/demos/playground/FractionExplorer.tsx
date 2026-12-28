@@ -65,8 +65,8 @@ function Explore({ fractions, change }: { fractions: DemoState['fractions']; cha
         </div>
       </div>
       <div className="space-y-3">
-        <Slider label="Cut each part into" value={factor} min={1} max={6} step={1} colour="#f27b1f" onChange={(value) => change({ factor: value })} />
-        <Slider label="Shaded parts (numerator)" value={base.numerator} min={0} max={base.denominator} step={1} onChange={(numerator) => setBase({ numerator })} />
+        <Slider guide="cut" label="Cut each part into" value={factor} min={1} max={6} step={1} colour="#f27b1f" onChange={(value) => change({ factor: value })} />
+        <Slider guide="shade" label="Shaded parts (numerator)" value={base.numerator} min={0} max={base.denominator} step={1} onChange={(numerator) => setBase({ numerator })} />
         <Slider label="Parts in the bar (denominator)" value={base.denominator} min={2} max={8} step={1} onChange={(denominator) => setBase({ denominator })} />
       </div>
       <div className="lg:col-span-2">
@@ -77,7 +77,7 @@ function Explore({ fractions, change }: { fractions: DemoState['fractions']; cha
             return (
               <li key={item}>
                 <button
-                  type="button" aria-pressed={factor === item} aria-label={`Show ${row.numerator}/${row.denominator}`} onClick={() => change({ factor: item })}
+                  type="button" data-guide={`row-${item}`} aria-pressed={factor === item} aria-label={`Show ${row.numerator}/${row.denominator}`} onClick={() => change({ factor: item })}
                   className="demo-press group flex min-h-9 w-full items-center gap-3 rounded-md px-1.5 hover:bg-soft aria-pressed:bg-cream"
                 >
                   <span className="w-12 text-right text-[15px] font-semibold tabular-nums text-navy">{row.numerator}/{row.denominator}</span>
@@ -152,7 +152,7 @@ export default function FractionExplorer() {
   return (
     <div className="p-4 sm:p-6">
       <ActivityHeading title={INFO.name} goal={INFO.goal}>
-        <Button look={challenge ? 'quiet' : 'accent'} onClick={() => change({ mode: challenge ? 'explore' : 'challenge' })}>{challenge ? 'Back to exploring' : 'Try a challenge'}</Button>
+        <Button data-guide="challenge" look={challenge ? 'quiet' : 'accent'} onClick={() => change({ mode: challenge ? 'explore' : 'challenge' })}>{challenge ? 'Back to exploring' : 'Try a challenge'}</Button>
       </ActivityHeading>
       {challenge ? <Challenge fractions={state.fractions} change={change} /> : <Explore fractions={state.fractions} change={change} />}
     </div>

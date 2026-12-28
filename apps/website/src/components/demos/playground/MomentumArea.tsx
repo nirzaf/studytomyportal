@@ -42,7 +42,7 @@ export default function MomentumArea() {
   return (
     <div className="p-4 sm:p-6">
       <ActivityHeading title={INFO.name} goal={INFO.goal}>
-        <Button look="accent" onClick={() => dispatch({ type: 'take-to-lab', setup: state.area })}>
+        <Button data-guide="to-lab" look="accent" onClick={() => dispatch({ type: 'take-to-lab', setup: state.area })}>
           <FlaskConical size={17} aria-hidden="true" />
           Run a Virtual Experiment
         </Button>
@@ -67,10 +67,10 @@ export default function MomentumArea() {
         <div className="space-y-5">
           <div>
             <Slider label="Cart A mass" unit="kg" colour={CART_A} value={massA} {...MOMENTUM_LIMITS.mass} onChange={(value) => change({ massA: value })} />
-            <Slider label="Cart A velocity" unit="m/s" colour={CART_A} value={velocityA} {...MOMENTUM_LIMITS.velocity} onChange={(value) => change({ velocityA: value })} />
+            <Slider guide="velocity-a" label="Cart A velocity" unit="m/s" colour={CART_A} value={velocityA} {...MOMENTUM_LIMITS.velocity} onChange={(value) => change({ velocityA: value })} />
           </div>
           <div>
-            <Slider label="Cart B mass" unit="kg" colour={CART_B} value={massB} {...MOMENTUM_LIMITS.mass} onChange={(value) => change({ massB: value })} />
+            <Slider guide="mass-b" label="Cart B mass" unit="kg" colour={CART_B} value={massB} {...MOMENTUM_LIMITS.mass} onChange={(value) => change({ massB: value })} />
             <Slider label="Cart B velocity" unit="m/s" colour={CART_B} value={velocityB} {...MOMENTUM_LIMITS.velocity} onChange={(value) => change({ velocityB: value })} />
           </div>
           <p className="text-[15px] leading-relaxed text-navy-soft">The lab opens with these two carts, so you can see whether they meet before reaching the ends of the track.</p>

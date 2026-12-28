@@ -127,7 +127,7 @@ export default function SceneView({ scene, label, flat, poster, className = '', 
 
   return (
     <div>
-      <div ref={frame} className={`relative isolate overflow-hidden rounded-xl bg-[#e9eff3] ${className}`} role="group" aria-label={label}>
+      <div ref={frame} data-guide={wants3d ? 'scene turnable' : 'scene'} className={`relative isolate overflow-hidden rounded-xl bg-[#e9eff3] ${className}`} role="group" aria-label={label}>
         {live ? (
           <DemoErrorBoundary key={`${scene}-${attempt}`} fallback={null} onError={failed}>
             <LiveScene name={scene} quality={plan.quality} running={running} cover={poster ?? flat} flat={flat} onUsable={onUsable} onFail={failed} />

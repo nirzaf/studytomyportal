@@ -1,0 +1,232 @@
+import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
+import { expect, test } from './portal';
+
+const remote = (page: Page) => page.getByRole('group', { name: /^Guide/ });
+const step = (page: Page, index: number) => expect(remote(page)).toHaveAccessibleName(new RegExp(`^Guide, step ${index} of`), { timeout: 15_000 });
+
+/** Lets the guide do every step, and waits for the ones that are only to be watched. */
+async function play(page: Page) {
+  const guide = remote(page);
+  await expect(async () => {
+    const act = guide.getByRole('button', { name: /^(Do this step for me|Go to this step)$/ });
+    if (await guide.locator('.lucide-eye').count() === 0 && await act.isVisible()) await act.click({ timeout: 1000 });
+    await expect(guide).toHaveAccessibleName('Guide finished', { timeout: 600 });
+  }).toPass({ timeout: 50_000, intervals: [100] });
+}
+
+test.describe('every guide can be played to the end', () => {
+  test.setTimeout(70_000);
+
+  for (const [menu, name] of [
+    ['Virtual Labs', 'Momentum'], ['Virtual Labs', 'Electric circuit'], ['Virtual Labs', 'Light and refraction'],
+    ['Playground', 'Equivalent fractions'], ['Playground', 'Area and perimeter'], ['Playground', 'Graph explorer'],
+    ['Playground', 'Plant cell'], ['Playground', 'Mass and velocity'], ['AI Assistant', ''],
+  ] as const) {
+    test(name || menu, async ({ page, portal }) => {
+      await portal.open();
+      await portal.go(menu, ...(name ? [name] : []));
+      await portal.button('Show me').click();
+      await play(page);
+      await expect(remote(page).getByRole('button', { name: /^Next: / })).toBeVisible();
+    });
+  }
+
+  for (const id of ['assistant', 'activities', 'balance', 'labs', 'practice', 'assignments', 'paths', 'lesson']) {
+    test(`#${id}, on a phone`, async ({ page, portal }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await portal.open();
+      await page.locator('#' + id).getByRole('button', { name: 'Show me' }).first().click();
+      await play(page);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    });
+  }
+});
+
+test('the guide follows what the visitor does, without written steps', async ({ page, portal }) => {
+  test.setTimeout(60_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await portal.open();
+  await expect(page.getByText('Guided walkthrough')).toHaveCount(0);
+  await portal.button('Show me').click();
+  await step(page, 1);
+  await expect(page.locator('[data-guide-hand]')).toHaveAttribute('data-guide-hand', 'predict');
+  // Nothing is written on the page: the words are there for screen readers only.
+  await expect(remote(page)).toHaveText('');
+  await expect(portal.stage.getByRole('status').filter({ hasText: 'Predict, then test' })).toHaveClass('sr-only');
+
+  await portal.button('Predict, then test').click();
+  await step(page, 2);
+  await portal.stage.getByRole('radio').nth(1).check();
+  await step(page, 3);
+  await portal.button('Test my prediction').click();
+  await step(page, 5);
+  await portal.button('Change the values myself').click();
+  await step(page, 6);
+  const bounce = portal.stage.getByRole('slider', { name: 'Bounciness (restitution)' });
+  await bounce.focus();
+  await page.keyboard.press('ArrowLeft');
+  await step(page, 6);
+  await page.keyboard.press('Home');
+  await step(page, 7);
+  await portal.button('Start').click();
+  await expect(remote(page)).toHaveAccessibleName('Guide finished', { timeout: 15_000 });
+
+  // The next activity is one press away, and its guide carries straight on.
+  await remote(page).getByRole('button', { name: 'Next: Electric circuit' }).click();
+  await expect(portal.stage.getByRole('heading', { name: 'Electric circuit' })).toBeVisible();
+  await expect(remote(page)).toHaveAccessibleName('Guide, step 1 of 6');
+});
+
+test('dragging the light and the comma moves the guide on', async ({ page, portal }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await portal.open();
+  const drag = async (from: { x: number; y: number }, to: { x: number; y: number }) => {
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 4 });
+    await page.mouse.move(to.x, to.y, { steps: 4 });
+    await page.mouse.up();
+  };
+  await portal.go('Virtual Labs', 'Light and refraction');
+  await portal.button('Show me').click();
+  await step(page, 1);
+  const light = page.locator('[data-guide="light"]');
+  await expect(page.locator('[data-guide-hand="light"]')).toBeVisible();
+  const box = (await light.boundingBox())!;
+  await drag({ x: box.x + box.width * 0.25, y: box.y + box.height * 0.2 }, { x: box.x + box.width * 0.42, y: box.y + box.height * 0.1 });
+  await step(page, 2);
+
+  const sentence = page.locator('#activities');
+  await sentence.getByRole('button', { name: 'Show me' }).first().click();
+  await step(page, 1);
+  await expect(page.locator('[data-guide-hand="comma"]')).toBeVisible();
+  const comma = (await page.locator('[data-guide="comma"]').boundingBox())!;
+  const gap = (await page.locator('[data-guide="comma-gap"]').boundingBox())!;
+  await drag({ x: comma.x + comma.width / 2, y: comma.y + comma.height / 2 }, { x: gap.x + gap.width / 2, y: gap.y + gap.height / 2 });
+  await step(page, 2);
+});
+
+test('a guide only hints until it is used, steps aside, and stays closed once closed', async ({ page, portal }) => {
+  await portal.open();
+  await portal.stage.scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 300);
+  await step(page, 1);
+  // A hint doesn't darken the page, speak to screen readers or press itself.
+  await expect(page.locator('.guide-sweep')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Show me', pressed: true })).toHaveCount(0);
+  await portal.button('Predict, then test').click();
+  await step(page, 2);
+  await expect(page.locator('.guide-sweep')).toHaveCount(0);
+
+  // It gets out of the way of someone who does something else.
+  await portal.button('Slow motion').click();
+  await expect(remote(page)).toBeHidden();
+  await portal.button('Show me').click();
+  await expect(remote(page)).toBeVisible();
+  await remote(page).getByRole('button', { name: 'Close the guide' }).click();
+  await expect(remote(page)).toHaveCount(0);
+
+  for (const id of ['assistant', 'activities', 'labs', 'practice', 'paths', 'lesson']) {
+    await page.locator('#' + id).scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 200);
+    await expect(remote(page)).toHaveCount(0);
+  }
+  // Being shown a demo is not the same as trying it.
+  await expect(page.locator('#progress').getByRole('status')).toHaveText('0 of 7 finished');
+});
+
+test('the guide catches up with someone who goes ahead of it', async ({ page, portal }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await portal.open();
+  await portal.go('Playground', 'Equivalent fractions');
+  await portal.button('Show me').click();
+  await step(page, 1);
+  await page.locator('[data-guide="row-6"]').click();
+  await step(page, 4);
+});
+
+test('pressing anything while the guide turns the 3D picture does no harm', async ({ page, portal }) => {
+  await portal.open();
+  test.skip(!(await portal.canDraw()), 'This browser can’t draw in 3D here');
+  await portal.go('Playground', 'Plant cell');
+  await portal.button('Show me').click();
+  const canvas = portal.stage.locator('canvas');
+  for (const at of [1, 2, 3, 4]) {
+    await step(page, at);
+    // Following a guide scrolls the page. Wait for that to finish, so that the button does the step.
+    await expect(async () => {
+      const before = await canvas.boundingBox();
+      await page.waitForTimeout(500);
+      expect(await canvas.boundingBox()).toEqual(before);
+    }).toPass();
+    await remote(page).getByRole('button', { name: 'Do this step for me' }).click();
+  }
+  // The guide is turning the cell now. Browsers number their pointers differently, so send one that can't match the guide's.
+  await page.evaluate(() => {
+    for (const type of ['pointerdown', 'pointerup']) document.body.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 99, pointerType: 'mouse' }));
+  });
+  await expect(remote(page)).toHaveAccessibleName('Guide, step 4 of 5', { timeout: 100 });
+  await step(page, 5);
+});
+
+test('Reset takes the guide back to a step that is there', async ({ page, portal }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await portal.open();
+  await portal.button('Show me').click();
+  await portal.button('Predict, then test').click();
+  await portal.stage.getByRole('radio').first().check();
+  await step(page, 3);
+  await portal.stage.locator('header').getByRole('button', { name: 'Reset' }).click();
+  await step(page, 1);
+});
+
+test('the guide works with the keyboard and in full screen, and passes the accessibility rules', async ({ page, portal }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await portal.open();
+  await portal.go('Playground', 'Graph explorer');
+  await portal.button('Full screen').click();
+  await portal.button('Show me').focus();
+  await page.keyboard.press('Enter');
+  await step(page, 1);
+  await expect(remote(page).getByRole('button', { name: 'Do this step for me' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(portal.stage.getByRole('slider', { name: /^a, / })).toHaveValue('-2');
+  await step(page, 2);
+  const { violations } = await new AxeBuilder({ page }).include('#try-studytomy').analyze();
+  expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
+  await remote(page).getByRole('button', { name: 'Close the guide' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(remote(page)).toHaveCount(0);
+  await expect(portal.button('Show me')).toBeFocused();
+});
+
+test('the assistant shows the electron transfer, source, study cards and grammar checks', async ({ portal, page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await portal.open();
+  await portal.go('AI Assistant');
+  const log = portal.stage.getByRole('log');
+  await portal.ask(/form bonds/);
+  await portal.button('Move the electron').click();
+  await expect(log.getByRole('img', { name: /Each ion has eight outer electrons/ })).toBeVisible();
+  await portal.button('Show another example').click();
+  await expect(log.locator('math').last()).toHaveAttribute('aria-label', /two water molecules/);
+  await portal.ask(/plant cell/);
+  await log.getByText('From the sample lesson “Inside a plant cell”', { exact: true }).click();
+  await expect(log.getByText(/Chlorophyll in chloroplasts absorbs light/)).toBeVisible();
+  await portal.button('Work through it in steps').click();
+  for (let i = 0; i < 3; i++) await portal.button('Show the next step').click();
+  await expect(log.getByText(/Say why the cell needs it/)).toBeVisible();
+  await portal.button('Create flashcards').click();
+  await log.getByText('Tap to see the answer').click();
+  await portal.button('Next').click();
+  await expect(log.getByText('Card 2 of 4')).toBeVisible();
+  await portal.ask(/difference between/);
+  await portal.button('You').click();
+  await expect(log.locator('p[aria-live]').filter({ hasText: 'You are early.' })).toBeVisible();
+  for (const answer of ['are', 'is']) {
+    await portal.button('Give me a question').click();
+    await log.getByRole('button', { name: answer, exact: true }).last().click();
+    await expect(log.getByRole('status').last()).toContainText('Correct.');
+  }
+});

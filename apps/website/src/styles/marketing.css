@@ -223,6 +223,12 @@ html {
 .section-title {
   justify-content: space-between;
 }
+.lesson-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
 .voyage {
   width: 100%;
   height: auto;

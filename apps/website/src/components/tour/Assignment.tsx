@@ -61,6 +61,7 @@ function DrawingPad({ strokes, pen, model, locked, onDraw }: { strokes: Stroke[]
   return (
     <svg
       viewBox={`0 0 ${PAD.width} ${PAD.height}`}
+      data-guide={locked ? undefined : 'sheet-pad'}
       role="img"
       aria-label={model ? `Your drawing with the model answer on top. ${WORKSHEET.drawing.note}` : 'A tank of water to draw in. Use a mouse, a pen or a finger, or choose to answer in words.'}
       className={`block h-auto w-full rounded-lg bg-white ring-2 ring-navy/20 ${locked ? '' : 'cursor-crosshair touch-none'}`}
@@ -188,7 +189,7 @@ export default function Assignment() {
 
         <ol>
           <Question number={1} ask={<p id="tour-q1" className="text-lg font-semibold text-navy">{first.ask}</p>}>
-            <fieldset disabled={handed} aria-labelledby="tour-q1" className="flex flex-col gap-x-3 sm:flex-row">
+            <fieldset data-guide="sheet-choice" disabled={handed} aria-labelledby="tour-q1" className="flex flex-col gap-x-3 sm:flex-row">
               {first.options.map((option, index) => (
                 <span key={option} className="flex min-h-16 items-center">
                   <label className="demo-press relative flex min-h-12 w-full cursor-pointer items-center rounded-lg border-2 border-navy/20 bg-white px-4 text-base font-semibold leading-snug text-navy hover:border-navy/50 has-checked:border-navy has-checked:bg-navy has-checked:text-white has-disabled:cursor-default has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand sm:w-auto">
@@ -205,6 +206,7 @@ export default function Assignment() {
             <div className="flex min-h-16 items-center gap-3">
               <input
                 id="tour-q2"
+                data-guide={handed ? undefined : 'sheet-number'}
                 type="text"
                 inputMode="decimal"
                 autoComplete="off"
@@ -240,7 +242,7 @@ export default function Assignment() {
                 {handed ? (
                   <>
                     {drawn ? (
-                      <fieldset>
+                      <fieldset data-guide="sheet-own-marks">
                         <legend className="mb-1 text-lg font-bold text-navy">Mark this one yourself</legend>
                         {drawing.checks.map((check, i) => <OwnMark key={check.drawn} label={inWords ? check.written : check.drawn} checked={own[i] === true} onChange={(checked) => markOwn(i, checked)} />)}
                       </fieldset>
@@ -282,8 +284,8 @@ export default function Assignment() {
         </div>
         <div className="mt-5">
           {handed
-            ? <Button look="primary" className="px-6! text-base!" onClick={again}>Start a clean page</Button>
-            : <Button look="accent" className="min-h-14 px-8! text-lg!" onClick={handIn}>{asked && blanks.length ? 'Hand it in anyway' : 'Hand it in'}</Button>}
+            ? <Button data-guide="sheet-marked" look="primary" className="px-6! text-base!" onClick={again}>Start a clean page</Button>
+            : <Button data-guide="sheet-hand-in" look="accent" className="min-h-14 px-8! text-lg!" onClick={handIn}>{asked && blanks.length ? 'Hand it in anyway' : 'Hand it in'}</Button>}
         </div>
       </div>
     </div>

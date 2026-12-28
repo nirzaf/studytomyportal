@@ -15,7 +15,7 @@ export function FlashcardDeck({ cards }: { cards: Flashcard[] }) {
   const face = 'demo-card-face absolute inset-0 flex flex-col items-center justify-center rounded-xl px-6 text-center';
   return (
     <div className="max-w-md">
-      <button type="button" onClick={() => setTurned(!turned)} aria-expanded={turned} className="demo-card block h-44 w-full rounded-xl">
+      <button type="button" data-guide="flashcard" onClick={() => setTurned(!turned)} aria-expanded={turned} className="demo-card block h-44 w-full rounded-xl">
         <span key={index} className="demo-card-inner relative block size-full" style={{ transform: turned ? 'rotateY(180deg)' : undefined }}>
           <span className={`${face} bg-navy text-white`} aria-hidden={turned}>
             <span className="text-lg font-semibold leading-snug">{card.front}</span>

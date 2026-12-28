@@ -1,0 +1,104 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { whoseTurn } from '@/lib/guide/guide';
+
+interface Guides {
+  /** False once the visitor has closed a guide. "Show me" turns them on again. */
+  on: boolean;
+  /** The demo whose guide may show now. */
+  turn: string | null;
+  /** The guide someone asked for, or let do a step. Any other guide only points, and never moves the page. */
+  following: string | null;
+  /** Goes up each time a guide is asked for, so it starts afresh. */
+  asked: number;
+  /** Puts a demo in line for a turn. Returns a function that takes it out again. */
+  join: (place: string, element: Element) => () => void;
+  ask: (place: string, id: string, byKeyboard?: boolean) => void;
+  follow: (id: string | null) => void;
+  stop: () => void;
+  /** True once after a guide was asked for with the keyboard. */
+  takeFocus: () => boolean;
+  /** The step each guide had got to, for a visitor who scrolls away and comes back. */
+  steps: Map<string, number>;
+}
+
+const GuideContext = createContext<Guides>({
+  on: false, turn: null, following: null, asked: 0, join: () => () => {}, ask: () => {}, follow: () => {}, stop: () => {}, takeFocus: () => false, steps: new Map(),
+});
+export const useGuides = () => useContext(GuideContext);
+
+/** How long a guide that was asked for keeps its turn while the page scrolls to it. */
+const HOLD_MS = 1500;
+
+/** Lets one guide show at a time, on whichever demo is in view. Kept in memory only. */
+export default function GuideProvider({ children }: { children: ReactNode }) {
+  const [on, setOn] = useState(true);
+  const [turn, setTurn] = useState<string | null>(null);
+  const [following, follow] = useState<string | null>(null);
+  const [asked, setAsked] = useState(0);
+  const [steps] = useState(() => new Map<string, number>());
+  const places = useRef(new Map<string, Element>());
+  const hold = useRef(0);
+  const followed = useRef(false);
+  useEffect(() => { followed.current = following !== null; }, [following]);
+  const focus = useRef(false);
+
+  const look = useCallback(() => {
+    if (performance.now() < hold.current) return;
+    const boxes = new Map([...places.current].map(([id, element]) => [id, element.getBoundingClientRect()]));
+    setTurn((now) => whoseTurn(boxes, now, window.innerHeight, followed.current));
+  }, []);
+
+  useEffect(() => {
+    let frame = 0;
+    const soon = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(look);
+    };
+    const observer = new ResizeObserver(soon);
+    observer.observe(document.body);
+    window.addEventListener('scroll', soon, { passive: true });
+    window.addEventListener('resize', soon);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener('scroll', soon);
+      window.removeEventListener('resize', soon);
+    };
+  }, [look]);
+
+  const join = useCallback((place: string, element: Element) => {
+    places.current.set(place, element);
+    look();
+    return () => {
+      places.current.delete(place);
+      look();
+    };
+  }, [look]);
+
+  const ask = useCallback((place: string, id: string, byKeyboard = false) => {
+    focus.current = byKeyboard;
+    hold.current = performance.now() + HOLD_MS;
+    steps.set(id, 0);
+    setOn(true);
+    setTurn(place);
+    follow(id);
+    setAsked((count) => count + 1);
+  }, [steps]);
+
+  const stop = useCallback(() => {
+    setOn(false);
+    follow(null);
+  }, []);
+
+  const takeFocus = useCallback(() => {
+    const wanted = focus.current;
+    focus.current = false;
+    return wanted;
+  }, []);
+
+  const value = useMemo(
+    () => ({ on, turn, following, asked, join, ask, follow, stop, takeFocus, steps }),
+    [on, turn, following, asked, join, ask, stop, takeFocus, steps],
+  );
+  return <GuideContext.Provider value={value}>{children}</GuideContext.Provider>;
+}

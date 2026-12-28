@@ -39,6 +39,7 @@ export default function PlantCellExplorer() {
     <div className="p-4 sm:p-6">
       <ActivityHeading title={INFO.name} goal={INFO.goal}>
         <Button
+          data-guide="challenge"
           look={cell.quiz ? 'quiet' : 'accent'}
           onClick={() => change(cell.quiz ? { quiz: null } : { quiz: { round: 0, answer: null }, selected: null, labels: false })}
         >
@@ -68,7 +69,7 @@ export default function PlantCellExplorer() {
           flat={<CellDiagram selected={cell.selected} labels={cell.labels} onSelect={select} />}
           tools={
             <>
-              <Toggle label="Pull the parts apart" checked={cell.exploded} onChange={(exploded) => change({ exploded })} />
+              <Toggle guide="apart" label="Pull the parts apart" checked={cell.exploded} onChange={(exploded) => change({ exploded })} />
               <button type="button" className="demo-press min-h-9 rounded-md px-1 font-semibold text-navy underline-offset-4 hover:underline" onClick={() => change({ cameraResets: cell.cameraResets + 1 })}>Reset the camera</button>
             </>
           }
@@ -102,7 +103,7 @@ export default function PlantCellExplorer() {
             {CELL_PARTS.map((part, index) => (
               <li key={part.id}>
                 <button
-                  type="button" aria-pressed={cell.selected === part.id} onClick={() => select(part.id)}
+                  type="button" data-guide={`part-${part.id}`} aria-pressed={cell.selected === part.id} onClick={() => select(part.id)}
                   className="demo-press flex size-full min-h-11 items-center gap-2 rounded-lg border border-navy/20 px-2.5 py-1.5 text-left text-[13.5px] font-medium leading-tight text-navy hover:border-navy/60 aria-pressed:border-navy aria-pressed:bg-navy aria-pressed:text-white"
                 >
                   <span aria-hidden="true" className="w-4 shrink-0 text-right tabular-nums opacity-75 sm:hidden">{index + 1}</span>

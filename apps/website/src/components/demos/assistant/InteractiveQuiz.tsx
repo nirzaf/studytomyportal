@@ -10,7 +10,7 @@ export default function InteractiveQuiz({ question, onRight }: { question: QuizQ
   return (
     <div>
       <p className="text-[17px] font-semibold leading-snug text-navy">{question.prompt}</p>
-      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+      <ul data-guide="quiz-choices" className="mt-3 grid gap-2 sm:grid-cols-2">
         {question.choices.map((choice, index) => {
           const picked = chosen === index;
           const look = !picked ? 'border-navy/25 hover:border-navy/60 hover:bg-soft' : right ? 'border-[#1c7a4a] bg-[#e9f7ef]' : 'border-signal bg-[#fdecec]';

@@ -88,7 +88,7 @@ export default function AssistantDemo() {
                 </Button>
               )}
               {FOLLOW_UPS.map(({ action, label }) => (
-                <Button key={action} className="shrink-0" onClick={() => dispatch({ type: 'ask', text: label, reply: { kind: 'answer', topic: topic.id, action } })}>{label}</Button>
+                <Button key={action} data-guide={`follow-${action}`} className="shrink-0" onClick={() => dispatch({ type: 'ask', text: label, reply: { kind: 'answer', topic: topic.id, action } })}>{label}</Button>
               ))}
             </div>
           )}

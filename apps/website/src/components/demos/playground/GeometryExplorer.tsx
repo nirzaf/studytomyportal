@@ -90,7 +90,7 @@ export default function GeometryExplorer() {
   return (
     <div className="p-4 sm:p-6">
       <ActivityHeading title={INFO.name} goal={INFO.goal}>
-        <Button look={challenge ? 'quiet' : 'accent'} onClick={() => change({ challenge: !challenge })}>{challenge ? 'Back to exploring' : 'Try a challenge'}</Button>
+        <Button data-guide="challenge" look={challenge ? 'quiet' : 'accent'} onClick={() => change({ challenge: !challenge })}>{challenge ? 'Back to exploring' : 'Try a challenge'}</Button>
       </ActivityHeading>
       {challenge && (
         <p className="mt-4 rounded-xl bg-navy px-4 py-3.5 text-lg font-semibold leading-snug text-white sm:px-5">
@@ -122,7 +122,7 @@ export default function GeometryExplorer() {
               const [x, y] = at(left + corner.x * width, bottom + corner.y * height);
               return (
                 <g
-                  key={corner.name} transform={`translate(${x} ${y})`} tabIndex={0} role="button"
+                  key={corner.name} data-guide="corner" transform={`translate(${x} ${y})`} tabIndex={0} role="button"
                   aria-label={`${corner.name}. Use the arrow keys to resize. Now ${length(width)} by ${length(height)}.`}
                   className={`touch-none outline-none [&:focus-visible>.ring]:opacity-100 ${dragging === index ? 'cursor-grabbing' : 'cursor-grab'}`}
                   onKeyDown={onKey(index)}
@@ -164,9 +164,9 @@ export default function GeometryExplorer() {
               </label>
             ))}
           </div>
-          <Slider label="Width" unit="cm" value={width} min={MIN} max={MAX.width} step={STEP} onChange={(value) => change({ width: value })} />
+          <Slider guide="width" label="Width" unit="cm" value={width} min={MIN} max={MAX.width} step={STEP} onChange={(value) => change({ width: value })} />
           <Slider label="Height" unit="cm" value={height} min={MIN} max={MAX.height} step={STEP} onChange={(value) => change({ height: value })} />
-          <Choice label="Show measurements in" options={UNITS} value={unit} onChange={(value) => change({ unit: value })} />
+          <Choice guide="unit" label="Show measurements in" options={UNITS} value={unit} onChange={(value) => change({ unit: value })} />
         </div>
         <dl className="grid gap-x-8 gap-y-3 border-t border-navy/12 pt-4 sm:grid-cols-2 lg:col-span-2" aria-live="polite">
           <Reading label="Area, the space inside" colour={done ? '#1c7a4a' : '#f27b1f'} value={square(area)} note={`${formatNumber(convertLength(width, unit), 4)} × ${formatNumber(convertLength(height, unit), 4)}`} />

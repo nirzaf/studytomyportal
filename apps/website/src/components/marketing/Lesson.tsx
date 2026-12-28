@@ -1,5 +1,5 @@
-import DemoWalkthrough from '@/components/demos/DemoWalkthrough';
-import { tourGuides } from '@/content/demos/walkthroughs';
+import Guide, { GuideButton } from '@/components/guide/Guide';
+import { PAGE_GUIDES } from '@/content/guide/steps';
 import { useRef, useState } from 'react';
 import { ArrowRight, Check, RotateCcw, Compass } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -48,7 +48,7 @@ export default function Lesson() {
   const quiz = (
     <div className="quiz" data-clarity-mask="true">
       <p className="question">What fraction of the journey is complete?</p>
-      <div role="group" aria-label="Choose the fraction" className="choices">
+      <div role="group" aria-label="Choose the fraction" data-guide="lesson-choices" className="choices">
         {choices.map((value) => (
           <button
             key={value}
@@ -77,11 +77,14 @@ export default function Lesson() {
           </p>
           <h2>Fractions at sea</h2>
         </div>
-        <button className="plain" onClick={reset}>
-          <RotateCcw size={16} /> Reset lesson
-        </button>
+        <div className="lesson-tools">
+          <GuideButton place="lesson" id="lesson" />
+          <button className="plain" onClick={reset}>
+            <RotateCcw size={16} /> Reset lesson
+          </button>
+        </div>
       </div>
-      <DemoWalkthrough guide={tourGuides.lesson} className="mb-5 rounded-xl ring-1 ring-navy/10" />
+      <div className="relative">
       <div className="tabs" role="tablist" aria-label="Lesson steps">
         {steps.map((s, i) => (
           <button
@@ -90,6 +93,7 @@ export default function Lesson() {
             aria-selected={tab === i}
             tabIndex={tab === i ? 0 : -1}
             role="tab"
+            data-guide={s === 'Explore' ? 'lesson-explore' : undefined}
             aria-controls="lesson-panel"
             onClick={() => visit(i)}
             onKeyDown={(e) => {
@@ -163,6 +167,7 @@ export default function Lesson() {
                   Distance travelled — {distance}/4
                   <input
                     type="range"
+                    data-guide="lesson-distance"
                     min={0}
                     max={4}
                     value={distance}
@@ -173,7 +178,7 @@ export default function Lesson() {
               </>
             )}
             {tab < 4 ? (
-              <button className="next" onClick={() => visit(tab === 3 && !ok ? 1 : tab + 1, true)}>
+              <button className="next" data-guide={tab === 0 ? 'lesson-next' : undefined} onClick={() => visit(tab === 3 && !ok ? 1 : tab + 1, true)}>
                 {tab === 3 && !ok ? 'Practise again' : steps[tab + 1]} <ArrowRight size={17} />
               </button>
             ) : (
@@ -183,6 +188,8 @@ export default function Lesson() {
             )}
           </div>
         </motion.div>
+      </div>
+      <Guide place="lesson" id="lesson" steps={PAGE_GUIDES.lesson} />
       </div>
     </section>
   );

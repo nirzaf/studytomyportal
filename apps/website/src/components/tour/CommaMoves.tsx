@@ -2,7 +2,7 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, ty
 import { ArrowRight, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/demos/controls';
 import { SENTENCES } from '@/content/tour/sentences';
-import { readSentence, sentenceWith } from '@/lib/tour/commas';
+import { readSentence, sentenceWith, solvedGaps } from '@/lib/tour/commas';
 import CommaScene from './CommaScenes';
 import { useTour } from './TourProvider';
 
@@ -27,6 +27,7 @@ export default function CommaMoves() {
   const last = puzzle.words.length - 2;
   const verdict = readSentence(puzzle, places);
   const right = verdict.kind === 'reads' && verdict.solved;
+  const goal = solvedGaps(puzzle);
 
   const settle = useCallback(() => {
     const box = board.current?.getBoundingClientRect();
@@ -135,6 +136,7 @@ export default function CommaMoves() {
                 {i <= last && (
                   <span
                     ref={(element) => { if (element) gaps.current.set(i, element); else gaps.current.delete(i); }}
+                    data-guide={goal.includes(i) && !places.includes(i) ? 'comma-gap' : undefined}
                     className={`tour-gap ${near === i ? 'is-near' : ''} ${held !== null ? 'is-open' : ''}`}
                     onClick={() => fill(i)}
                   >
@@ -157,6 +159,7 @@ export default function CommaMoves() {
             <button
               key={comma}
               type="button"
+              data-guide={gap === null || !goal.includes(gap) ? 'comma' : undefined}
               aria-label={gap === null ? `Comma${places.length > 1 ? ` ${comma + 1}` : ''}, not in the sentence yet. Use the arrow keys to move it.` : `Comma${places.length > 1 ? ` ${comma + 1}` : ''}, after “${puzzle.words[gap]}”. Use the arrow keys to move it.`}
               className={`tour-comma ${held === comma ? 'is-held' : ''}`}
               style={{ transform: spots[comma] && `translate(${spots[comma].x}px, ${spots[comma].y}px)`, visibility: spots[comma] ? undefined : 'hidden' }}
@@ -182,7 +185,7 @@ export default function CommaMoves() {
             {places.some((place) => place !== null) && (
               <Button aria-label="Start this sentence again" className="!px-3" onClick={() => setPlaces(places.map(() => null))}><RotateCcw size={17} aria-hidden="true" /></Button>
             )}
-            <Button look={right ? 'accent' : 'quiet'} onClick={() => go((index + 1) % SENTENCES.length)}>Next sentence <ArrowRight size={17} aria-hidden="true" /></Button>
+            <Button data-guide={right ? 'sentence-next' : undefined} look={right ? 'accent' : 'quiet'} onClick={() => go((index + 1) % SENTENCES.length)}>Next sentence <ArrowRight size={17} aria-hidden="true" /></Button>
           </div>
         </div>
       </div>

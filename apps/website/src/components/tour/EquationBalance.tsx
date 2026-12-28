@@ -134,6 +134,7 @@ export default function EquationBalance() {
   const done = solved(scale);
   const balanced = relation(scale) === '=';
   const groups = shareInto(scale);
+  const heavier: SideName = relation(scale) === '<' ? 'right' : 'left';
 
   const update = (next: Scale, did?: string) => {
     if (next === scale) return;
@@ -193,7 +194,7 @@ export default function EquationBalance() {
   const controls = (side: SideName) => (
     <div role="group" aria-label={`Take from the ${NAMES[side]} side`} className="flex flex-wrap justify-center gap-2">
       {scale[side].boxes > 0 && <Button disabled={done} className="!px-3" onClick={() => lift(side, 'boxes')}>Take off <i className="font-serif text-base">x</i><span className="sr-only"> from the {NAMES[side]}</span></Button>}
-      {scale[side].ones > 0 && <Button disabled={done} className="!px-3" onClick={() => lift(side, 'ones')}>Take off 1<span className="sr-only"> from the {NAMES[side]}</span></Button>}
+      {scale[side].ones > 0 && <Button data-guide={side === heavier ? 'take-next' : undefined} disabled={done} className="!px-3" onClick={() => lift(side, 'ones')}>Take off 1<span className="sr-only"> from the {NAMES[side]}</span></Button>}
     </div>
   );
 
@@ -245,7 +246,7 @@ export default function EquationBalance() {
         </div>
         <p role="status" className="mt-4 min-h-14 text-lg leading-snug text-navy">{done && <strong>Solved. </strong>}{advice(scale)}</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          {done && <Button look="accent" onClick={() => start((level + 1) % EQUATIONS.length)}>Next equation <ArrowRight size={17} aria-hidden="true" /></Button>}
+          {done && <Button data-guide="equation-next" look="accent" onClick={() => start((level + 1) % EQUATIONS.length)}>Next equation <ArrowRight size={17} aria-hidden="true" /></Button>}
           <Button disabled={balanced && working.length === 1} onClick={() => {
             if (!balanced) return setScale(working[working.length - 1].scale);
             setScale(working[working.length - 2].scale);

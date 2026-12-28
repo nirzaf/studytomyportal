@@ -174,3 +174,81 @@
   .tour-item, .tour-marker, .tour-comma, .tour-move, .tour-fade, .tour-fall { transition: none; }
   .tour-thread, .tour-hop, .tour-pen { animation: none; }
 }
+
+/* ------------------------------- The visual guides ------------------------------- */
+
+/* The page goes dark around the next control for a moment, then clears so nothing is hidden. */
+.guide-sweep { box-shadow: 0 0 0 4000px rgb(1 48 76 / 0.55); animation: guide-sweep 1500ms ease-out forwards; }
+@keyframes guide-sweep { 0% { opacity: 0; } 18%, 45% { opacity: 1; } 100% { opacity: 0; } }
+
+.guide-layer { transition: opacity 200ms ease; }
+.guide-layer.is-away { opacity: 0; visibility: hidden; transition: opacity 200ms ease, visibility 0s 200ms; }
+
+.guide-ring {
+  border: 3px solid var(--color-brand);
+  transition: transform 260ms cubic-bezier(0.3, 0, 0.2, 1), width 260ms cubic-bezier(0.3, 0, 0.2, 1), height 260ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+.guide-ring::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  border: 3px solid var(--color-brand);
+  animation: guide-ring 1900ms ease-out infinite;
+}
+@keyframes guide-ring { from { opacity: 0.8; transform: none; } 70%, to { opacity: 0; transform: scale(1.04, 1.16); } }
+
+/* Where a slider or a drag should end up. */
+.guide-trail { fill: none; stroke: var(--color-brand); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 9; }
+.guide-goal::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  width: 28px;
+  height: 28px;
+  border: 3px dashed var(--color-brand);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.75);
+}
+
+.guide-fingers { position: absolute; left: -15px; top: -4px; filter: drop-shadow(0 3px 5px rgb(1 48 76 / 0.45)); transform-origin: 15px 4px; }
+.guide-touch { position: absolute; left: -19px; top: -19px; width: 38px; height: 38px; border-radius: 50%; background: rgb(242 123 31 / 0.55); opacity: 0; }
+
+.guide-hand.is-tapping .guide-fingers { animation: guide-tap 1900ms ease-in-out infinite; }
+.guide-hand.is-tapping .guide-touch { animation: guide-touch 1900ms ease-out infinite; }
+@keyframes guide-tap {
+  0%, 100% { transform: translate(9px, 12px); }
+  34% { transform: none; }
+  42% { transform: scale(0.88); }
+  52%, 66% { transform: none; }
+}
+@keyframes guide-touch { 0%, 39% { opacity: 0; transform: scale(0.2); } 44% { opacity: 1; } 75%, 100% { opacity: 0; transform: scale(1.5); } }
+
+/* Press, move, let go. */
+.guide-hand.is-moving { animation: guide-move 2600ms cubic-bezier(0.5, 0, 0.3, 1) infinite; }
+.guide-hand.is-moving .guide-fingers { animation: guide-hold 2600ms ease infinite; }
+.guide-hand.is-moving .guide-touch { animation: guide-held 2600ms ease infinite; }
+@keyframes guide-move {
+  0% { opacity: 0; transform: none; }
+  12%, 24% { opacity: 1; transform: none; }
+  70%, 86% { opacity: 1; transform: translate(var(--dx), var(--dy)); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+}
+@keyframes guide-hold { 0%, 14% { transform: none; } 22%, 72% { transform: scale(0.88); } 80%, 100% { transform: none; } }
+@keyframes guide-held { 0%, 14% { opacity: 0; transform: scale(0.3); } 22%, 72% { opacity: 1; transform: none; } 82%, 100% { opacity: 0; transform: scale(1.4); } }
+
+.guide-hand.is-pressing .guide-fingers { animation: guide-press 360ms ease-in-out; }
+.guide-hand.is-pressing .guide-touch { animation: guide-touch 360ms ease-out; }
+@keyframes guide-press { 50% { transform: scale(0.82); } }
+
+.guide-remote {
+  box-shadow: 0 10px 28px -8px rgb(1 48 76 / 0.6), 0 0 0 1.5px rgb(255 255 255 / 0.55);
+  transition: transform 280ms cubic-bezier(0.3, 0, 0.2, 1), opacity 200ms ease;
+}
+.guide-remote.is-away { opacity: 0; visibility: hidden; transition: transform 280ms cubic-bezier(0.3, 0, 0.2, 1), opacity 200ms ease, visibility 0s 200ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-layer, .guide-ring, .guide-remote { transition: none; }
+  .guide-ring::after, .guide-hand, .guide-hand :is(.guide-fingers, .guide-touch) { animation: none !important; }
+}
