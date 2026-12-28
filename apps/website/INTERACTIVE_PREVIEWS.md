@@ -20,6 +20,8 @@ Everything runs in the visitor's browser. The previews and demos make no Portal 
 
 Only features that are switched on in the Portal have a demo. Check that before adding one.
 
+To test every demo step by step, and to see how its content was checked against Cambridge's syllabuses, use [DEMO-WALKTHROUGH.md](DEMO-WALKTHROUGH.md).
+
 ## Where things are
 
 | Path | What it holds |
