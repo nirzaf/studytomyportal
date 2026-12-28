@@ -19,7 +19,7 @@ export default function DemoHero() {
           <h1 className="text-[clamp(2.75rem,8.6vw,7.25rem)] font-extrabold leading-[0.95] tracking-[-0.045em]">Learning comes alive.</h1>
           <div className="mt-5 grid gap-x-10 gap-y-6 lg:mt-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
             <div>
-              <p className="text-2xl font-bold tracking-tight sm:text-3xl">Keep Learning Everyday</p>
+              <p className="text-2xl font-bold tracking-tight sm:text-3xl">Keep Learning Every Day</p>
               <p className="mt-2.5 max-w-[60ch] text-[17px] font-medium leading-relaxed">
                 Discover how Studytomy helps you understand difficult concepts, practise what you learn and explore science through interactive experiments.
               </p>
