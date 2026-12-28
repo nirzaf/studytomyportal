@@ -98,7 +98,7 @@ jobs:
     timeout-minutes: 30
     environment:
       name: website
-      url: https://www.studytomy.com
+      url: https://studytomy.com
     permissions:
       contents: read
     env:
@@ -142,6 +142,8 @@ jobs:
         run: |
           test -f out/index.html
           test -f out/sitemap.xml
+          grep -Fq 'rel="canonical" href="https://studytomy.com/"' out/index.html
+          grep -Fq '<loc>https://studytomy.com/</loc>' out/sitemap.xml
           test ! -e out/admin
           test ! -e out/staff
           test ! -e out/tutor

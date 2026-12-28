@@ -1,6 +1,6 @@
 /** @type {import('next-sitemap').IConfig} */
 module.exports = {
-  siteUrl: 'https://www.studytomy.com',
+  siteUrl: 'https://studytomy.com',
   generateRobotsTxt: true,
   outDir: './out',
   generateIndexSitemap: false,

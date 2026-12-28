@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | Studytomy Portal (`lms.studytomy.com`) | [Deploy Portal](../../.github/workflows/deploy-portal.yml) | After **CI Build** and **Repository security checks** pass for the commit that is still the head of `main`, or on **Run workflow** from `main` |
 | Studytomy Portal rollback | [Roll back Portal](../../.github/workflows/rollback-portal.yml) | Manually, from `main`, with the input `rollback` |
-| Public website (`www.studytomy.com`, Hostinger VPS) | [Deploy website](../../.github/workflows/deploy-website.yml) | After **Studytomy website** and **Repository security checks** pass for the commit that is still the head of `main`, or on **Run workflow** from `main` |
+| Public website (`studytomy.com`, Hostinger VPS) | [Deploy website](../../.github/workflows/deploy-website.yml) | After **Studytomy website** and **Repository security checks** pass for the commit that is still the head of `main`, or on **Run workflow** from `main` |
 
 ### Portal deploy, step by step
 
@@ -59,6 +59,8 @@ The server must run the Studytomy Portal as a Docker Compose install (the layout
 6. **First run**: open **Actions → Deploy Portal → Run workflow** on `main`. Expect the migration guard to list the pending revisions between the live database and `main`, and to stop there until they are approved.
 
 ### Website (Hostinger VPS)
+
+Caddy serves `https://studytomy.com`. The www host permanently redirects to the same path and query on the apex. Keep the host promotion checks pointed at the apex and verify the www redirect after every switch.
 
 On the existing VPS install [receive.py](../../deploy/website/receive.py) under `/opt/studytomy-public/` alongside the trusted host `promote.py` from a verified release. Keep both root-owned and outside the web root. The receiver expects the existing Caddy layout and release metadata. Use a dedicated SSH public key with `restrict,command="/usr/bin/python3 -I /opt/studytomy-public/receive.py"` in authorized_keys. Never give the workflow an interactive login key.
 
