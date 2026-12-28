@@ -21,6 +21,7 @@ from sqlmodel import func, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.courses.activities import Activity, ActivityTypeEnum, ActivitySubTypeEnum
+from src.services.courses.activities.activities import imported_activity_metadata
 from src.db.courses.assignments import (
     Assignment,
     AssignmentTask,
@@ -1097,7 +1098,7 @@ async def _import_activity(
         activity_uuid=new_activity_uuid,
         creation_date=str(datetime.now()),
         update_date=str(datetime.now()),
-        extra_metadata=activity_data.get("extra_metadata"),
+        extra_metadata=imported_activity_metadata(activity_data.get("extra_metadata")),
     )
 
     db_session.add(new_activity)

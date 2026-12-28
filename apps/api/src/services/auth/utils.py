@@ -254,8 +254,12 @@ async def signWithGoogle(
     )
     if untrusted_password:
         user.password = ""
-        # Whole seconds: the session minted right after this carries an
-        # integer ``iat`` and must not count as issued before the change.
+    if untrusted_account or untrusted_password:
+        # Stamped without a password too (LearnHouse #1551): an org that
+        # provisioned the account passwordless may still hold a session it
+        # opened before the owner showed up. Whole seconds: the session minted
+        # right after this carries an integer ``iat`` and must not count as
+        # issued before the change.
         user.password_changed_at = datetime.now(timezone.utc).replace(
             tzinfo=None, microsecond=0
         )
@@ -277,7 +281,7 @@ async def signWithGoogle(
         await db_session.commit()
         await db_session.refresh(user)
 
-    if untrusted_password and user.id is not None:
+    if (untrusted_account or untrusted_password) and user.id is not None:
         from src.security.auth import revoke_user_sessions_before
 
         revoke_user_sessions_before(user.id)

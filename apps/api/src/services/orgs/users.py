@@ -192,6 +192,16 @@ async def _require_rights_over_members(
             )
 
 
+async def _require_org_usergroup(db_session: AsyncSession, org_id: int, usergroup_id: int) -> None:
+    """404 unless the group is this org's (LearnHouse #1551): filtering members
+    by another org's group would tell who belongs to it."""
+    found = (await db_session.execute(
+        select(UserGroup.id).where(UserGroup.id == usergroup_id, UserGroup.org_id == org_id)
+    )).first()
+    if found is None:
+        raise HTTPException(status_code=404, detail="UserGroup not found")
+
+
 async def _revoke_org_grants(
     db_session: AsyncSession, org: Organization, user_ids: list[int]
 ) -> None:
@@ -393,6 +403,9 @@ async def get_organization_users(
         base_statement = base_statement.where(User.email_verified == True)  # noqa: E712
     elif status == "unverified":
         base_statement = base_statement.where(User.email_verified == False)  # noqa: E712
+
+    if usergroup_id is not None:
+        await _require_org_usergroup(db_session, org_id, usergroup_id)
 
     # Compute group membership counts when usergroup_id is provided (before applying filter)
     in_group_total = None
@@ -650,6 +663,9 @@ async def export_organization_users_csv(
         base_statement = base_statement.where(User.email_verified == True)  # noqa: E712
     elif status == "unverified":
         base_statement = base_statement.where(User.email_verified == False)  # noqa: E712
+
+    if usergroup_id is not None:
+        await _require_org_usergroup(db_session, org_id, usergroup_id)
 
     if usergroup_id is not None and usergroup_filter:
         if usergroup_filter == "in_group":

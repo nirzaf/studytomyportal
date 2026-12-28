@@ -383,6 +383,15 @@ class TestGooglePreHijack:
         assert user.email_verified is True
         revoke_mock.assert_called_once_with(user.id)
 
+    async def test_unproven_passwordless_account_ends_earlier_sessions(self, db):
+        # LearnHouse #1551: an account provisioned without a password may still
+        # hold a session someone opened before the owner proved the inbox.
+        user = await _make_user(db, 84, "passwordless@test.com", password="", email_verified=False)
+        revoke_mock = await self._sign_in(db, "passwordless@test.com")
+        await db.refresh(user)
+        assert user.password_changed_at is not None
+        revoke_mock.assert_called_once_with(user.id)
+
     async def test_admin_provisioned_password_is_dropped(self, db):
         user = await _make_user(db, 81, "provisioned@test.com", signup_method="admin_api")
         await self._sign_in(db, "provisioned@test.com")

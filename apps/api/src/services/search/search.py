@@ -28,6 +28,7 @@ from src.security.api_token_utils import require_token_content_read, token_has_r
 from src.security.auth import resolve_acting_user_id
 from src.services.orgs.auth_policy import viewer_for_org
 from src.security.org_auth import is_org_admin, is_org_member
+from src.services.media.media_access import load_folder_tree, viewer_folder_grants
 from src.security.superadmin import is_user_superadmin
 from src.services.communities.communities import (
     accessible_community_ids_select,
@@ -335,12 +336,21 @@ async def search_across_org(
         is_token and not token_has_right(current_user, "folders", "action_read")
     ):
         folders_q = folders_q.where(Folder.public == sa_true())
+        # LearnHouse #1551: a folder's rules reach everything below it, so a
+        # public folder inside a private one is private.
+        hidden_folders = (await load_folder_tree(db_session, org.id)).private_ids()
+        if hidden_folders:
+            folders_q = folders_q.where(Folder.id.not_in(hidden_folders))  # type: ignore[union-attr]
     elif not is_token and not await is_org_admin(acting_user_id, org.id, db_session):
         # Same visibility as the folder listing: UserGroup-restricted folders
         # only for members of a linked group (or active authors).
         folders_q = folders_q.where(
             Folder.id.in_(accessible_folder_ids_select(org.id, acting_user_id))  # type: ignore[union-attr]
         )
+        groups, authored_folders = await viewer_folder_grants(db_session, acting_user_id)
+        hidden_folders = (await load_folder_tree(db_session, org.id)).blocked_ids(groups, authored_folders)
+        if hidden_folders:
+            folders_q = folders_q.where(Folder.id.not_in(hidden_folders))  # type: ignore[union-attr]
     folders, total_folders = await _paginate_and_count(
         db_session, folders_q, page, limit
     )

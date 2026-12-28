@@ -142,9 +142,13 @@ async def evaluate_org_auth(
             domain_bound = provenance.custom_domain and provenance.org_id is not None
             # An LTI launch session is held to the org that registered the LMS
             # the same way: an LMS that org runs must never sign anyone in to
-            # their other organizations.
+            # their other organizations. So is a session minted with an org API
+            # token (LearnHouse #1551): "not a member elsewhere" is only
+            # checked when it is minted, and the account may join another org
+            # while the session lives.
             domain_bound = domain_bound or (
-                provenance.amr == AUTH_METHOD_LTI and provenance.org_id is not None
+                provenance.amr in (AUTH_METHOD_LTI, AUTH_METHOD_API_TOKEN)
+                and provenance.org_id is not None
             )
 
             # Fast path: default config (all methods, sharing on) is a pure no-op,

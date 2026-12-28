@@ -148,15 +148,27 @@ def carry_session_claims(payload: dict) -> dict:
 
 
 def refuse_lms_session() -> None:
-    """Refuse account-security changes from a session an LMS launch started.
+    """Refuse account-security changes from a session the user didn't start.
 
-    Such a session is held to the org that registered the LMS, and that org
-    runs the LMS: it may act inside the org, never on the account itself
+    An LMS launch or an org API token vouches for the user on an org's behalf:
+    such a session may act inside that org, never on the account itself
     (deleting it, its second factor, its email or password).
     """
     from fastapi import HTTPException
 
     provenance = get_session_provenance()
+    # A session minted with an org's API token (LearnHouse #1551): the org
+    # vouched for the user, the user never signed in. Letting it enroll a
+    # second factor, change the email or delete the account would turn an org
+    # token into the account itself.
+    if provenance is not None and provenance.amr == AUTH_METHOD_API_TOKEN:
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "code": "API_TOKEN_SESSION_NOT_ALLOWED",
+                "message": "Sign in to Studytomy Portal directly to change your account settings.",
+            },
+        )
     if provenance is not None and provenance.amr == AUTH_METHOD_LTI:
         raise HTTPException(
             status_code=403,
@@ -170,15 +182,15 @@ def refuse_lms_session() -> None:
 def held_org_id() -> Optional[int]:
     """The org a session is held to, or None.
 
-    Sessions an LMS launch started, and sessions signed in on an org's custom
-    domain, only count inside that org. Org-scoped routes enforce it through
+    Sessions an LMS launch or an org API token started, and sessions signed in
+    on an org's custom domain, only count inside that org. Org-scoped routes enforce it through
     the org auth policy; routes that read "my things across orgs" narrow to
     this org instead.
     """
     provenance = get_session_provenance()
     if provenance is None or provenance.org_id is None:
         return None
-    if provenance.amr == AUTH_METHOD_LTI or provenance.custom_domain:
+    if provenance.amr in (AUTH_METHOD_LTI, AUTH_METHOD_API_TOKEN) or provenance.custom_domain:
         return provenance.org_id
     return None
 

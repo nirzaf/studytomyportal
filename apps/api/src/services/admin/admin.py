@@ -1363,6 +1363,11 @@ async def provision_user(
     db_session.add(user)
     await db_session.commit()
     await db_session.refresh(user)
+    # LearnHouse #1551: sessions name the account by its address, so one left
+    # from a deleted account with the same address must not open this one.
+    from src.security.auth import revoke_user_sessions_before
+
+    revoke_user_sessions_before(user.id)
 
     membership = UserOrganization(
         user_id=user.id if user.id else 0,
@@ -2367,9 +2372,24 @@ async def update_user_profile(
     user = await _get_user_in_org(user_id, token_user.org_id, db_session)
     await _check_token_can_edit_account(user, token_user.org_id, db_session)
 
-    if "email" in updates and updates["email"] != user.email:
+    # Another spelling of the same address is not a change, as in self-service.
+    new_email = updates.get("email")
+    email_changed = (
+        new_email is not None
+        and str(new_email).strip().lower() != (user.email or "").strip().lower()
+    )
+    if email_changed:
+        # LearnHouse #1551: whoever receives the account's mail can reset its
+        # password, so a new address is worth a session: same limits as
+        # minting one.
+        await _check_token_can_impersonate(user, token_user, db_session)
+        # Case-insensitive, like signup and provisioning: otherwise a token
+        # could give this account another user's address in different case.
         existing = (await db_session.execute(
-            select(User).where(User.email == updates["email"], User.id != user_id)
+            select(User).where(
+                func.lower(User.email) == str(new_email).strip().lower(),
+                User.id != user_id,
+            )
         )).scalars().first()
         if existing:
             raise HTTPException(status_code=400, detail="Email already in use")
@@ -2400,8 +2420,7 @@ async def update_user_profile(
         )
 
     # A new address must be re-verified, same as the self-service path.
-    new_email = updates.get("email")
-    if new_email is not None and new_email != user.email:
+    if email_changed:
         user.email_verified = False
         user.email_verified_at = None
 
@@ -2413,6 +2432,13 @@ async def update_user_profile(
     db_session.add(user)
     await db_session.commit()
     await db_session.refresh(user)
+
+    if email_changed:
+        # Sessions name the account by its address: one left from whoever held
+        # the new address before must not open this account.
+        from src.security.auth import revoke_user_sessions_before
+
+        revoke_user_sessions_before(user.id)
 
     try:
         from src.routers.users import _invalidate_session_cache
@@ -2961,6 +2987,19 @@ async def anonymize_user(
 
     user = await _get_user_in_org(user_id, token_user.org_id, db_session)
     await _check_token_can_edit_account(user, token_user.org_id, db_session)
+    # LearnHouse #1551: erasing an account cannot be undone. As with signing in
+    # as it, the account may hold no write authority the token was not granted.
+    membership = (await db_session.execute(
+        select(UserOrganization).where(
+            UserOrganization.user_id == user.id, UserOrganization.org_id == token_user.org_id
+        )
+    )).scalars().first()
+    role = await db_session.get(Role, membership.role_id) if membership is not None else None
+    if role is not None and not _role_within_token_rights(role.rights, token_user.rights):
+        raise HTTPException(
+            status_code=403,
+            detail="API tokens cannot erase accounts with rights beyond the token's own",
+        )
     await _require_native_data_request_allowed(db_session, user_id)
 
     # example.com is reserved by RFC 2606 and has no MX record, so the address
