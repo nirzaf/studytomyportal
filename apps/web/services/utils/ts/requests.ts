@@ -62,7 +62,9 @@ export const RequestBodyWithAuthHeader = (
     redirect: 'follow',
     credentials: 'include',
     cache: 'no-store',
-    body: (method === 'POST' || method === 'PUT' || method === 'DELETE') && data !== null ? JSON.stringify(data) : null,
+    // Every method but these two may carry a body; fetch throws when they do
+    // (LearnHouse #1542: PATCH bodies were dropped).
+    body: method !== 'GET' && method !== 'HEAD' && data !== null ? JSON.stringify(data) : null,
   }
 }
 
@@ -73,7 +75,7 @@ export const RequestBodyForm = (method: string, data: any, next: any) => {
     headers: HeadersConfig,
     redirect: 'follow',
     credentials: 'include',
-    body: (method === 'POST' || method === 'PUT') ? JSON.stringify(data) : null,
+    body: (method === 'POST' || method === 'PUT' || method === 'PATCH') ? JSON.stringify(data) : null,
     // Next.js
     next: next,
   }
