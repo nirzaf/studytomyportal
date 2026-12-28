@@ -1,0 +1,241 @@
+name: Deploy Portal
+
+# Deploys main to lms.studytomy.com after "CI Build" and "Repository security
+# checks" pass for the same commit. The deploy job runs in the "production"
+# environment, so a required reviewer approves each run before anything reaches
+# the server. Setup, secrets and rollback: docs/studytomy/DEPLOYMENT.md.
+
+on:
+  workflow_run:
+    workflows: [CI Build]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-portal-production
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    name: Check that main passed its checks
+    if: >-
+      github.repository == 'nirzaf/studytomyportal' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      deploy: ${{ steps.decide.outputs.deploy }}
+      sha: ${{ steps.decide.outputs.sha }}
+    steps:
+      - name: Decide whether to deploy
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ENABLED: ${{ vars.STUDYTOMY_PORTAL_DEPLOY_ENABLED }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          skip() {
+            echo "::warning::$1"
+            echo "### Portal deploy skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "$1" >> "$GITHUB_STEP_SUMMARY"
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+
+          if [ "$ENABLED" != "true" ]; then
+            skip "Portal deploys are switched off. Set the repository variable STUDYTOMY_PORTAL_DEPLOY_ENABLED to true after following docs/studytomy/DEPLOYMENT.md."
+          fi
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$REF" != "refs/heads/main" ]; then
+            echo "::error::Run this workflow from main. Other branches are never deployed."
+            exit 1
+          fi
+
+          main_sha=$(gh api "repos/$REPO/commits/main" --jq .sha)
+          if [ "$RUN_SHA" != "$main_sha" ]; then
+            skip "Commit $RUN_SHA is no longer the head of main ($main_sha). The run for the newer commit deploys instead."
+          fi
+
+          # Both check workflows must have passed for this exact commit.
+          for workflow in "CI Build" "Repository security checks"; do
+            deadline=$((SECONDS + 3000))
+            while :; do
+              result=$(gh api "repos/$REPO/actions/runs?head_sha=$RUN_SHA&event=push&branch=main&per_page=100" \
+                --jq "[.workflow_runs[] | select(.name == \"$workflow\")] | sort_by(.run_number, .run_attempt) | last | if . == null then \"missing\" else \"\(.status)/\(.conclusion)\" end")
+              case "$result" in
+                completed/success) echo "$workflow passed for $RUN_SHA"; break ;;
+                completed/*) echo "::error::$workflow did not pass for $RUN_SHA ($result). Nothing was deployed."; exit 1 ;;
+              esac
+              if [ "$SECONDS" -ge "$deadline" ]; then
+                echo "::error::Timed out waiting for $workflow on $RUN_SHA ($result). Nothing was deployed."
+                exit 1
+              fi
+              sleep 30
+            done
+          done
+
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
+          echo "sha=$RUN_SHA" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build and publish the Portal image
+    needs: gate
+    if: needs.gate.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.push.outputs.image }}
+    steps:
+      - name: Check out the commit being deployed
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.gate.outputs.sha }}
+          persist-credentials: false
+
+      - name: Build the combined image
+        env:
+          SHA: ${{ needs.gate.outputs.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${REPO,,}:sha-${SHA}"
+          docker build \
+            --build-arg LEARNHOUSE_PUBLIC=true \
+            --build-arg BUILD_ID="$SHA" \
+            --label "org.opencontainers.image.source=https://github.com/$REPO" \
+            --label "org.opencontainers.image.revision=$SHA" \
+            --label "org.opencontainers.image.title=Studytomy Portal" \
+            -t "$image" -f Dockerfile .
+          echo "IMAGE_TAG=$image" >> "$GITHUB_ENV"
+
+      - name: Smoke-test the image
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --entrypoint sh "$IMAGE_TAG" -ec '
+            test "$(id -u)" -ne 0
+            command -v curl
+            test -r /app/web/server.js
+            test -r /app/api/alembic.ini
+            test -w /app/api/content
+          '
+
+      - name: Push to GitHub Container Registry
+        id: push
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          docker push --quiet "$IMAGE_TAG"
+          repo="${IMAGE_TAG%%:sha-*}"
+          digests=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$IMAGE_TAG")
+          digest=$(grep -m1 "^${repo}@sha256:" <<<"$digests")
+          docker logout ghcr.io
+          echo "image=$digest" >> "$GITHUB_OUTPUT"
+          echo "Published \`$digest\`" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Deploy to lms.studytomy.com
+    needs: [gate, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: production
+      url: https://lms.studytomy.com
+    permissions:
+      contents: read
+      packages: read
+    env:
+      SSH_HOST: ${{ secrets.STUDYTOMY_SSH_HOST }}
+      SSH_USER: ${{ secrets.STUDYTOMY_SSH_USER }}
+      SSH_PRIVATE_KEY: ${{ secrets.STUDYTOMY_SSH_PRIVATE_KEY }}
+      SSH_KNOWN_HOSTS: ${{ secrets.STUDYTOMY_SSH_KNOWN_HOSTS }}
+      DEPLOY_DIR: ${{ secrets.STUDYTOMY_DEPLOY_DIR }}
+      SSH_PORT: ${{ vars.STUDYTOMY_SSH_PORT || '22' }}
+      APP_SERVICE: ${{ vars.STUDYTOMY_APP_SERVICE || 'learnhouse-app' }}
+    steps:
+      - name: Check deploy settings
+        shell: bash
+        run: |
+          missing=()
+          [ -n "$SSH_HOST" ] || missing+=(STUDYTOMY_SSH_HOST)
+          [ -n "$SSH_USER" ] || missing+=(STUDYTOMY_SSH_USER)
+          [ -n "$SSH_PRIVATE_KEY" ] || missing+=(STUDYTOMY_SSH_PRIVATE_KEY)
+          [ -n "$SSH_KNOWN_HOSTS" ] || missing+=(STUDYTOMY_SSH_KNOWN_HOSTS)
+          [ -n "$DEPLOY_DIR" ] || missing+=(STUDYTOMY_DEPLOY_DIR)
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::Missing secrets in the production environment: ${missing[*]}. Nothing was deployed. See docs/studytomy/DEPLOYMENT.md."
+            exit 1
+          fi
+          [[ "$SSH_PORT" =~ ^[0-9]+$ ]] || { echo "::error::STUDYTOMY_SSH_PORT must be a number."; exit 1; }
+
+      - name: Check out the deploy scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.gate.outputs.sha }}
+          persist-credentials: false
+          sparse-checkout: deploy/portal
+
+      - name: Prepare SSH
+        shell: bash
+        run: |
+          set -euo pipefail
+          ssh_dir="$RUNNER_TEMP/deploy-ssh"
+          install -d -m 700 "$ssh_dir"
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          chmod 600 "$ssh_dir/key" "$ssh_dir/known_hosts"
+          echo "SSH_DIR=$ssh_dir" >> "$GITHUB_ENV"
+
+      - name: Run the guarded deploy on the server
+        env:
+          IMAGE: ${{ needs.build.outputs.image }}
+          SHA: ${{ needs.gate.outputs.sha }}
+          GHCR_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          ssh_cmd=(ssh -i "$SSH_DIR/key" -p "$SSH_PORT"
+            -o UserKnownHostsFile="$SSH_DIR/known_hosts" -o StrictHostKeyChecking=yes
+            -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30
+            "$SSH_USER@$SSH_HOST")
+          remote_dir="/tmp/studytomy-deploy-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+
+          tar -C deploy/portal -cf - deploy.sh migration_guard.py approved-migrations.txt \
+            | "${ssh_cmd[@]}" "umask 077 && rm -rf '$remote_dir' && mkdir -p '$remote_dir' && tar -C '$remote_dir' -xf -"
+
+          remote=$(printf 'bash %q deploy --dir %q --image %q --revision %q --service %q' \
+            "$remote_dir/deploy.sh" "$DEPLOY_DIR" "$IMAGE" "$SHA" "$APP_SERVICE")
+          status=0
+          printf '%s' "$GHCR_TOKEN" | "${ssh_cmd[@]}" "$remote; s=\$?; rm -rf '$remote_dir'; exit \$s" || status=$?
+          if [ "$status" -ne 0 ]; then
+            echo "::error::The server-side deploy stopped (exit $status). Read the log above; the server keeps or restores the previous build."
+            exit "$status"
+          fi
+          {
+            echo "### Portal deployed"
+            echo "- Commit: \`$SHA\`"
+            echo "- Image: \`$IMAGE\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove SSH material
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/deploy-ssh"
