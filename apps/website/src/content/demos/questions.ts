@@ -34,9 +34,9 @@ export const GRAPH_CHALLENGES: GraphChallenge[] = [
       const { kind, xIntercepts } = analyseCurve(curve);
       if (kind !== 'quadratic') return ['Give a a value other than 0, so the line is a curve.'];
       if (xIntercepts.length === 1) return [];
-      return [xIntercepts.length === 2 ? 'It crosses in two places. Move the vertex towards the x-axis.' : 'It misses the x-axis. Move the vertex towards it.'];
+      return [xIntercepts.length === 2 ? 'It crosses in two places. Move the turning point towards the x-axis.' : 'It misses the x-axis. Move the turning point towards it.'];
     },
-    success: 'The vertex sits exactly on the x-axis, so the equation has one solution.',
+    success: 'The turning point sits exactly on the x-axis, so the equation has one solution.',
   },
   {
     question: 'Can you turn the curve into a straight line that slopes downwards?',
@@ -53,5 +53,5 @@ export const CELL_QUESTIONS: { prompt: string; answer: CellPart }[] = [
   { prompt: 'Find the part that releases energy from glucose.', answer: 'mitochondrion' },
   { prompt: 'Find the part that keeps the cell firm when it is full.', answer: 'vacuole' },
   { prompt: 'Find the part that contains DNA.', answer: 'nucleus' },
-  { prompt: 'Find the stack that sorts and packs proteins.', answer: 'golgi' },
+  { prompt: 'Find the part that controls what enters and leaves the cell.', answer: 'membrane' },
 ];

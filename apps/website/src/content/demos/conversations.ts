@@ -92,7 +92,7 @@ export const TOPICS: Topic[] = [
     example: {
       paragraphs: [
         'Look at the skin of an onion under a microscope. You can see the walls and the nuclei, but no chloroplasts.',
-        'The onion bulb grows underground, where there is no light for photosynthesis, so these cells have no use for chloroplasts. A leaf cell from the same plant has many.',
+        'The layers of an onion bulb are wrapped round each other and kept out of the light, so these cells cannot photosynthesise and have no use for chloroplasts. A green leaf cell from the same plant has many.',
       ],
       sources: [0, 2, 4],
     },
@@ -102,7 +102,7 @@ export const TOPICS: Topic[] = [
         'Ask what the part is made of or what it contains. Chloroplasts contain chlorophyll.',
         'Ask what that substance does. Chlorophyll absorbs light.',
         'Link it to a process. Light energy is needed for photosynthesis.',
-        'Say why the cell needs it. Photosynthesis makes glucose, the cell’s store of energy.',
+        'Say why the cell needs it. Photosynthesis makes glucose, which the cell uses for energy in respiration.',
       ],
       sources: [2],
     },
@@ -146,7 +146,7 @@ export const TOPICS: Topic[] = [
       paragraphs: [
         'Atoms bond when they are more stable together than apart. More stable means the bonded arrangement has less energy.',
         'For many common elements, that happens when each atom ends up with a full outer shell. Sodium has one outer electron and chlorine has seven. When sodium’s electron moves to chlorine, both are left with full outer shells.',
-        'Sodium is now positive and chlorine is negative. Opposite charges attract, and that attraction is the ionic bond.',
+        'Sodium has become a positive sodium ion and chlorine a negative chloride ion. Opposite charges attract, and that attraction is the ionic bond.',
       ],
       formula: ['Na', ' + ', 'Cl', ' → ', 'Na⁺', ' + ', 'Cl⁻'],
       formulaLabel: 'A sodium atom and a chlorine atom become a sodium ion with one positive charge and a chloride ion with one negative charge',

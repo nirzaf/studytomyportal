@@ -57,8 +57,8 @@ export const LINES: readonly Line[] = [
   },
   {
     id: 'density',
-    text: 'Density is the mass of one cubic centimetre of a material.',
-    also: 'dense heavy light formula volume divide gram g cm mean definition',
+    text: 'Density is mass per unit volume: the mass of one cubic centimetre of a material.',
+    also: 'dense heavy light formula volume divide gram g cm mean definition per unit',
     simply: 'Cut a piece of the same size from two materials. The heavier piece comes from the denser material.',
     example: 'A teak block has a mass of 130 g and fills 200 cm³. Its density is 130 ÷ 200 = 0.65 g/cm³.',
     check: { ask: 'A 20 cm³ stone has a mass of 50 g. What is its density?', options: ['0.4 g/cm³', '2.5 g/cm³', '70 g/cm³'], right: 1, why: 'Divide the mass by the volume: 50 ÷ 20 = 2.5.' },

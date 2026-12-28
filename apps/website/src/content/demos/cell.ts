@@ -18,8 +18,8 @@ export const CELL_PARTS: CellPartInfo[] = [
   { id: 'mitochondrion', name: 'Mitochondrion', job: 'Releases energy from glucose during respiration.', detail: 'Its folded inner membrane gives more surface for the reactions.' },
   { id: 'vacuole', name: 'Large central vacuole', job: 'Holds cell sap and keeps the cell firm.', detail: 'When it is full it presses the cytoplasm against the wall. When it loses water, the plant wilts.' },
   { id: 'ribosome', name: 'Ribosome', job: 'Builds proteins by joining amino acids.', detail: 'Some float in the cytoplasm and others sit on the endoplasmic reticulum. They are drawn far larger here than they really are.' },
-  { id: 'er', name: 'Endoplasmic reticulum', job: 'Makes and moves proteins and lipids around the cell.', detail: 'It is a network of folded membranes joined to the nucleus. The part with ribosomes on it is called rough.' },
-  { id: 'golgi', name: 'Golgi apparatus', job: 'Sorts and packs proteins and lipids, and sends them where they are needed.', detail: 'It is a stack of flat sacs. Small bubbles called vesicles carry its packages.' },
+  { id: 'er', name: 'Endoplasmic reticulum', job: 'Makes and moves proteins and lipids around the cell.', detail: 'It is a network of folded membranes joined to the nucleus. The part with ribosomes on it is called rough. School courses up to IGCSE leave this part out. It is studied at A Level.' },
+  { id: 'golgi', name: 'Golgi apparatus', job: 'Sorts and packs proteins and lipids, and sends them where they are needed.', detail: 'It is a stack of flat sacs. Small bubbles called vesicles carry its packages. School courses up to IGCSE leave this part out. It is studied at A Level.' },
 ];
 
 export const cellPart = (id: CellPart): CellPartInfo => CELL_PARTS.find((part) => part.id === id)!;

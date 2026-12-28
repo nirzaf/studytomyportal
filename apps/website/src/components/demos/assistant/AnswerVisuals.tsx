@@ -52,7 +52,7 @@ function ElectronTransfer() {
   const chlorine = ring(8, 62, Math.PI);
   return (
     <div className="max-w-lg">
-      <svg viewBox="0 0 460 190" className="w-full" role="img" aria-label={moved ? 'The electron has moved. Sodium is a positive ion and chlorine is a negative ion with eight outer electrons.' : 'Sodium has one outer electron. Chlorine has seven.'}>
+      <svg viewBox="0 0 460 190" className="w-full" role="img" aria-label={moved ? 'The electron has moved. Sodium is now a positive sodium ion, and chlorine a negative chloride ion with eight outer electrons.' : 'Sodium has one outer electron. Chlorine has seven.'}>
         {[{ x: 110, name: moved ? 'Na⁺' : 'Na', fill: '#fff4e8' }, { x: 350, name: moved ? 'Cl⁻' : 'Cl', fill: '#e6f1ec' }].map((atom, index) => (
           <g key={atom.x} transform={`translate(${atom.x} 95)`}>
             <circle r="62" fill="none" stroke="#01304c" strokeWidth="2" strokeDasharray={index === 0 && moved ? '3 7' : undefined} />

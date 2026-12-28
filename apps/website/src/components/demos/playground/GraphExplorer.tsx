@@ -76,7 +76,7 @@ export default function GraphExplorer() {
           <path d={line} fill="none" stroke="#f27b1f" strokeWidth="6" strokeLinejoin="round" strokeLinecap="round" />
           {facts.xIntercepts.map((x) => <Mark key={x} x={x} y={0} colour="#01304c" />)}
           <Mark x={0} y={c} colour="#01304c" label={point(0, c)} below={c < 0} left={facts.vertex !== null && facts.vertex.x >= 0} />
-          {facts.vertex && facts.vertex.x !== 0 && <Mark x={facts.vertex.x} y={facts.vertex.y} colour="#d52927" label={`vertex ${point(facts.vertex.x, facts.vertex.y)}`} below={facts.opens === 'up'} />}
+          {facts.vertex && facts.vertex.x !== 0 && <Mark x={facts.vertex.x} y={facts.vertex.y} colour="#d52927" label={`turning point ${point(facts.vertex.x, facts.vertex.y)}`} below={facts.opens === 'up'} />}
           {facts.vertex && facts.vertex.x === 0 && <Mark x={0} y={facts.vertex.y} colour="#d52927" />}
         </svg>
         <div>
@@ -88,8 +88,8 @@ export default function GraphExplorer() {
           </div>
           <dl className="mt-4 divide-y divide-navy/12 border-y border-navy/12 text-[15px] [&>div]:py-2 [&_dd]:font-semibold [&_dd]:text-navy [&_dt]:text-[13px] [&_dt]:text-navy-soft">
             <div><dt>Shape</dt><dd>{shape}</dd></div>
-            <div><dt>Vertex</dt><dd>{facts.vertex ? point(facts.vertex.x, facts.vertex.y) : 'None, a straight line has no turning point'}</dd></div>
-            <div><dt>Axis of symmetry</dt><dd>{facts.vertex ? `x = ${formatNumber(facts.vertex.x)}` : 'None'}</dd></div>
+            <div><dt>Turning point</dt><dd>{facts.vertex ? point(facts.vertex.x, facts.vertex.y) : 'None, a straight line has no turning point'}</dd></div>
+            <div><dt>Line of symmetry</dt><dd>{facts.vertex ? `x = ${formatNumber(facts.vertex.x)}` : 'None'}</dd></div>
             <div><dt>Crosses the x-axis at</dt><dd>{crossings}</dd></div>
             <div><dt>Crosses the y-axis at</dt><dd>{point(0, c)}</dd></div>
           </dl>
