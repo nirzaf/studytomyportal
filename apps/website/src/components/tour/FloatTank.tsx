@@ -70,13 +70,13 @@ const rung = (density: number) => LADDER.top + ((Math.min(density, LADDER.to) - 
 function Ladder({ liquid }: { liquid: number }) {
   const line = rung(liquid);
   return (
-    <svg viewBox="0 0 320 236" className="block h-auto w-full" role="img" aria-label={`In order of density: ${MATERIALS.map(({ name, density }) => `${name} ${density}`).join(', ')}. The water is ${formatNumber(liquid)}.`}>
+    <svg viewBox="0 0 320 236" className="block h-auto w-full" role="img" aria-label={`Densities in grams per cubic centimetre: ${MATERIALS.map(({ name, density }) => `${name} ${density}`).join(', ')}. The water is ${formatNumber(liquid, 3)}.`}>
       <rect x={0} y={0} width={320} height={236} rx={10} fill="#eef6fa" />
       <path d={`M0 ${line} H320 V226 a10 10 0 0 1 -10 10 H10 a10 10 0 0 1 -10 -10 Z`} fill="#b9dcea" className="tour-level" />
       <text x={306} y={22} textAnchor="end" fontSize={13} fill="#47616f">less dense: floats</text>
       <text x={306} y={225} textAnchor="end" fontSize={13} fill="#24485b">denser: sinks</text>
       <path d={`M0 ${line} H320`} stroke="#1f7ea6" strokeWidth={3} />
-      <text x={306} y={line - 7} textAnchor="end" fontSize={14.5} fontWeight={700} fill="#0b4a6c">Water {liquid.toFixed(2)}</text>
+      <text x={306} y={line - 7} textAnchor="end" fontSize={14.5} fontWeight={700} fill="#0b4a6c">Water {liquid.toFixed(3)}</text>
       {MATERIALS.map(({ id, name, density }) => {
         const beyond = density > LADDER.to;
         const y = beyond ? 220 : rung(density);
@@ -203,7 +203,7 @@ export default function FloatTank() {
             <h3 className="text-xl font-bold tracking-tight text-navy">Make the egg float</h3>
             <p role="status" className="mt-1 min-h-[3.2rem] text-[15px] leading-snug text-navy-soft">
               {floats
-                ? `The water is now denser than the egg (${liquid.toFixed(2)} against ${EGG.density}), so up it comes.`
+                ? `The water is now denser than the egg (${liquid.toFixed(3)} vs ${EGG.density} g/cm³), so up it comes.`
                 : 'It sits on the bottom because it’s denser than fresh water. Add salt and watch the line move.'}
             </p>
             <div className="mt-2"><Slider label="Salt in the water" value={salt} min={0} max={MAX_SALT} step={1} unit="%" places={0} colour="#f27b1f" onChange={pour} /></div>
@@ -211,11 +211,12 @@ export default function FloatTank() {
               <Toggle label="Show forces" checked={forces} onChange={setForces} />
               <Button onClick={() => { setSalt(0); scene.current?.fill(); }}><RotateCcw size={16} aria-hidden="true" /> Start again</Button>
             </div>
+            <p className="mb-2 text-[13px] text-navy-soft">Salt is a percentage of the solution’s mass. Densities are in g/cm³.</p>
             <Ladder liquid={liquid} />
             <p className="mt-2 min-h-5 text-sm text-navy-soft">
               {forces
-                ? <><strong className="text-navy">Navy</strong> is weight. <strong className="text-[#a94a08]">Orange</strong> is upthrust.</>
-                : <>Under water: teak {reading.teak ?? 65}%, ice {reading.ice ?? 92}%, egg {reading.egg ?? 100}%.</>}
+                ? <><strong className="text-navy">Navy</strong> is weight. <strong className="text-[#a94a08]">Orange</strong> is upthrust. Drag and support from the bottom are omitted.</>
+                : <>Volume under water: teak {reading.teak ?? 65}%, ice {reading.ice ?? 92}%, egg {reading.egg ?? 100}%.</>}
             </p>
           </div>
         </div>

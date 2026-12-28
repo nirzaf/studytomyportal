@@ -22,13 +22,13 @@ export interface GuidedRound {
 /** The right answer to each round is worked out from its setup, not written here. */
 export const GUIDED_ROUNDS: GuidedRound[] = [
   {
-    question: 'Cart B is twice as heavy as Cart A, and it is standing still. What will happen when Cart A hits it?',
+    question: 'Cart A (2 kg) moves right at 3 m/s towards stationary Cart B (4 kg). What happens in a perfectly elastic collision?',
     setup: { massA: 2, massB: 4, velocityA: 3, velocityB: 0, restitution: 1 },
     choices: ['a-stops', 'a-bounces-back', 'both-move-on'],
-    explanation: 'Both carts feel the same size of push, but the heavy cart changes speed less. The light cart’s change is big enough to turn it round.',
+    explanation: 'The impulses are equal and opposite. The lighter cart has the greater change in velocity, enough to reverse its direction.',
   },
   {
-    question: 'Now swap them. The moving Cart A is twice as heavy as Cart B. What happens this time?',
+    question: 'Now Cart A (4 kg) moves right at 3 m/s towards stationary Cart B (2 kg). What happens in this perfectly elastic collision?',
     setup: { massA: 4, massB: 2, velocityA: 3, velocityB: 0, restitution: 1 },
     choices: ['both-move-on', 'a-stops', 'a-bounces-back'],
     explanation: 'The push slows the heavy cart without stopping it, and the light cart leaves faster than the heavy one arrived.',

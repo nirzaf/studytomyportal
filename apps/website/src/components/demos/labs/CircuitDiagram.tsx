@@ -69,7 +69,7 @@ export default function CircuitDiagram({ circuit, readings, meter, flow, running
         <text x="54" y="-14" textAnchor="middle" fontSize="24" fontWeight="800" fill={INK}>−</text>
         <text y="45" textAnchor="middle" fontSize="18" fontWeight="700" fill={INK}>{formatNumber(circuit.voltage)} V</text>
       </g>
-      <Meter x={118} y={230} letter="A" reading={`${formatNumber(readings.current)} A`} />
+      <Meter x={118} y={230} letter="A" reading={`${formatNumber(readings.current, 3)} A`} />
       <path d={place.wires} fill="none" stroke="#47616f" strokeWidth="3.5" />
       <Meter x={place.x} y={place.y} letter="V" reading={`${formatNumber(readings.volts[meter])} V`} />
     </svg>

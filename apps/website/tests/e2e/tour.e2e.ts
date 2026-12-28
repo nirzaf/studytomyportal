@@ -135,7 +135,14 @@ test('tank: salt lifts the egg, and granite sinks however it is dropped', async 
   const deep = await settled(egg);
   await expect(demo).toContainText(/ice 9[1-3]%, egg 100%/, { timeout: 15_000 });
 
-  await demo.getByRole('slider', { name: 'Salt in the water' }).fill('17');
+  const salt = demo.getByRole('slider', { name: 'Salt in the water' });
+  await salt.fill('11');
+  await expect(egg).toHaveAccessibleDescription(/Sinks/);
+  await expect(demo).toContainText('Water 1.078');
+  await salt.fill('12');
+  await expect(egg).toHaveAccessibleDescription(/Floats/);
+  await expect(demo).toContainText('1.086 vs 1.08 g/cm³');
+  await salt.fill('17');
   await expect(demo.getByText('The water is now denser than the egg')).toBeVisible();
   await expect(egg).toHaveAccessibleDescription(/Floats with \d+% under water/);
   await expect.poll(() => height(egg), { timeout: 15_000 }).toBeLessThan(deep - 150);
@@ -218,12 +225,12 @@ test('assignment: asks about blanks, marks two answers and lets learners mark th
   await demo.getByRole('button', { name: 'Start a clean page' }).click();
   await expect(demo.getByRole('textbox', { name: /mass of 54 g/ })).toHaveValue('');
   await demo.getByRole('button', { name: 'Answer in words instead' }).click();
-  await demo.getByRole('textbox', { name: 'Your answer in words' }).fill('Most of it is under water.');
+  await demo.getByRole('textbox', { name: 'Your answer in words' }).fill('Nine tenths of it is under water.');
   await demo.getByRole('button', { name: 'Hand it in' }).click();
   await expect(demo.getByRole('status')).toHaveText('Questions 1 and 2 still need an answer.');
   await demo.getByRole('button', { name: 'Hand it in anyway' }).click();
   await expect(demo.getByRole('status')).toContainText('0 of 6 points.');
-  await expect(demo.getByRole('checkbox', { name: 'I said most of the block is under water.' })).not.toBeChecked();
+  await expect(demo.getByRole('checkbox', { name: 'I said about nine tenths of the block is under water.' })).not.toBeChecked();
   await demo.getByRole('button', { name: 'Start a clean page' }).click();
   await demo.getByRole('button', { name: 'Hand it in' }).click();
   await demo.getByRole('button', { name: 'Hand it in anyway' }).click();
@@ -351,10 +358,10 @@ test('accessibility rules pass once the demos have been used', async ({ portal, 
   const work = await visit(page, 'assignments', 'Sample assignment');
   await work.getByRole('radio').first().check({ force: true });
   await work.getByRole('button', { name: 'Answer in words instead' }).click();
-  await work.getByRole('textbox', { name: 'Your answer in words' }).fill('Most of it is under water.');
+  await work.getByRole('textbox', { name: 'Your answer in words' }).fill('Nine tenths of it is under water.');
   await work.getByRole('button', { name: 'Hand it in' }).click();
   await work.getByRole('button', { name: 'Hand it in anyway' }).click();
-  await work.getByRole('checkbox', { name: /most of the block/ }).check();
+  await work.getByRole('checkbox', { name: /nine tenths of the block/ }).check();
   const path = await visit(page, 'paths', 'Sample learning path');
   for (const step of ['Finish this course', 'Finish this course', 'Light', 'Finish this course']) await path.getByRole('button', { name: step, exact: true }).click();
   await expect(path).toContainText('Sample certificate');

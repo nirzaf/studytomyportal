@@ -19,10 +19,10 @@ function ModelDrawing() {
   return (
     <g className="demo-arrive">
       <rect x={135} y={top} width={130} height={110} rx={4} fill={MODEL} fillOpacity={0.12} stroke={MODEL} strokeWidth={3} strokeDasharray="8 6" />
-      <ForceArrow x={184} y={164} length={74} colour={MODEL} />
-      <ForceArrow x={216} y={164} length={74} up colour={MODEL} />
+      <ForceArrow x={200} y={164} length={74} colour={MODEL} />
+      <ForceArrow x={200} y={169.5} length={74} up colour={MODEL} />
       <g fontSize={15} fontWeight={700} fill={MODEL}>
-        <text x={184} y={257} textAnchor="middle">weight</text>
+        <text x={200} y={257} textAnchor="middle">weight</text>
         <text x={229} y={98}>upthrust</text>
         <text x={277} y={118}>1/10 above</text>
         <text x={277} y={174}>9/10 below</text>

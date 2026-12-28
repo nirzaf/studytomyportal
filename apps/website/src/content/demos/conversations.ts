@@ -65,19 +65,20 @@ export const TOPICS: Topic[] = [
     lesson: {
       title: 'Inside a plant cell',
       points: [
-        'The cell wall is made mostly of cellulose. It supports the cell and gives it a fixed shape.',
+        'The cell wall is made mostly of cellulose. It supports the cell and helps it keep its shape.',
         'The cell membrane, just inside the wall, controls what enters and leaves.',
-        'Chloroplasts contain chlorophyll, which absorbs light for photosynthesis.',
-        'Mitochondria release energy from glucose during respiration.',
-        'The nucleus contains DNA and controls what the cell does.',
-        'The large central vacuole holds cell sap and keeps the cell firm.',
+        'Chlorophyll in chloroplasts absorbs light. Photosynthesis uses that energy to make glucose from carbon dioxide and water, releasing oxygen.',
+        'Most of the energy released in aerobic respiration is released in mitochondria.',
+        'The nucleus contains most of the cell’s DNA and controls its activities.',
+        'The central vacuole holds cell sap. Pressure against the cell wall keeps the cell firm.',
+        'Palisade cells contain many chloroplasts. The inner epidermis of a white onion bulb normally has none.',
       ],
     },
     explain: {
       paragraphs: [
-        'A plant cell is a set of parts that each do one job, and the cell works because the jobs fit together.',
-        'Chloroplasts use light to make glucose. Mitochondria release the energy stored in that glucose. The nucleus holds the instructions, and the membrane controls what goes in and out.',
-        'The wall and the full vacuole push against each other. That keeps the cell firm, which is why a watered plant stands up and a dry one wilts.',
+        'This model shows a green leaf cell. Its parts work together to make food, release energy and keep the cell firm.',
+        'In chloroplasts, light energy helps turn carbon dioxide and water into glucose and oxygen. The cell releases energy from glucose during respiration, much of it in the mitochondria. The nucleus holds the instructions, and the membrane controls what goes in and out.',
+        'As the vacuole fills with water, the cell contents press against the wall. This pressure keeps the cell firm. Leaves can wilt when cells lose water.',
       ],
       visual: 'cell-diagram',
       sources: [0, 1, 2, 3, 4, 5],
@@ -85,16 +86,16 @@ export const TOPICS: Topic[] = [
     simpler: {
       paragraphs: [
         'Picture a small workshop. The wall is the building. The membrane is the door. The nucleus is the office with the plans.',
-        'Chloroplasts are the kitchen, because they make food using light. Mitochondria are the generators, because they release energy from that food.',
+        'Chloroplasts are the kitchen, because they make food using light. Mitochondria are like generators, because they release energy from that food.',
       ],
       sources: [0, 1, 2, 3, 4],
     },
     example: {
       paragraphs: [
-        'Look at the skin of an onion under a microscope. You can see the walls and the nuclei, but no chloroplasts.',
-        'The layers of an onion bulb are wrapped round each other and kept out of the light, so these cells cannot photosynthesise and have no use for chloroplasts. A green leaf cell from the same plant has many.',
+        'Under a microscope, the thin inner skin of a white onion bulb shows cell walls. A stain can help you see the nuclei.',
+        'These cells normally develop in the dark and lack chloroplasts. By contrast, a palisade cell in a green leaf has many chloroplasts for photosynthesis.',
       ],
-      sources: [0, 2, 4],
+      sources: [0, 2, 4, 6],
     },
     steps: {
       title: 'Work out what a cell part does',
@@ -104,7 +105,7 @@ export const TOPICS: Topic[] = [
         'Link it to a process. Light energy is needed for photosynthesis.',
         'Say why the cell needs it. Photosynthesis makes glucose, which the cell uses for energy in respiration.',
       ],
-      sources: [2],
+      sources: [2, 3],
     },
     quiz: [
       {
@@ -114,17 +115,17 @@ export const TOPICS: Topic[] = [
         explanation: 'Chloroplasts contain chlorophyll, the green substance that absorbs light.',
       },
       {
-        prompt: 'A plant has not been watered and its leaves droop. Which part has lost water?',
+        prompt: 'A plant has not been watered and its leaves droop. Which part stores cell sap and shrinks as water leaves?',
         choices: ['Cell wall', 'Nucleus', 'Central vacuole', 'Ribosome'],
         answer: 2,
-        explanation: 'The vacuole shrinks as it loses water, so it stops pushing against the wall and the cell goes soft.',
+        explanation: 'When the vacuole loses water, pressure against the wall falls and the cell becomes less firm.',
       },
     ],
     flashcards: [
-      { front: 'What does the cell wall do?', back: 'It supports the cell and gives it a fixed shape.' },
+      { front: 'What does the cell wall do?', back: 'It supports the cell and helps it keep its shape.' },
       { front: 'Where does photosynthesis happen?', back: 'In the chloroplasts.' },
-      { front: 'What do mitochondria do?', back: 'They release energy from glucose during respiration.' },
-      { front: 'What keeps a plant cell firm?', back: 'A full central vacuole pushing against the cell wall.' },
+      { front: 'What do mitochondria do?', back: 'They release energy during aerobic respiration.' },
+      { front: 'What keeps a plant cell firm?', back: 'Pressure of the cell contents against the wall as the vacuole fills with water.' },
     ],
     playground: 'cell',
   },
@@ -138,7 +139,7 @@ export const TOPICS: Topic[] = [
       points: [
         'Atoms bond when the bonded arrangement has less energy than the separate atoms, which makes it more stable.',
         'For many common elements, bonding leaves each atom with a full outer shell of electrons.',
-        'In ionic bonding, electrons move from one atom to another. The ions formed have opposite charges and attract.',
+        'Electron transfer forms ions. An ionic bond is the strong electrostatic attraction between oppositely charged ions.',
         'In covalent bonding, atoms share pairs of electrons.',
       ],
     },
@@ -146,27 +147,27 @@ export const TOPICS: Topic[] = [
       paragraphs: [
         'Atoms bond when they are more stable together than apart. More stable means the bonded arrangement has less energy.',
         'For many common elements, that happens when each atom ends up with a full outer shell. Sodium has one outer electron and chlorine has seven. When sodium’s electron moves to chlorine, both are left with full outer shells.',
-        'Sodium has become a positive sodium ion and chlorine a negative chloride ion. Opposite charges attract, and that attraction is the ionic bond.',
+        'Sodium has become a positive sodium ion and chlorine a negative chloride ion. The strong electrostatic attraction between opposite ions holds a lattice of sodium chloride together. The diagram shows one transfer. The equation shows how the elements react.',
       ],
-      formula: ['Na', ' + ', 'Cl', ' → ', 'Na⁺', ' + ', 'Cl⁻'],
-      formulaLabel: 'A sodium atom and a chlorine atom become a sodium ion with one positive charge and a chloride ion with one negative charge',
+      formula: ['2Na', ' + ', 'Cl₂', ' → ', '2NaCl'],
+      formulaLabel: 'Two sodium atoms react with one chlorine molecule to give two formula units of sodium chloride',
       visual: 'electron-transfer',
       sources: [0, 1, 2],
     },
     simpler: {
       paragraphs: [
-        'Think of two magnets. Left near each other, they pull together, and you need to use energy to separate them. Bonded atoms are like that: being together is the lower-energy, steadier state.',
-        'Atoms get there by passing electrons across or by sharing them.',
+        'Think of two magnets with opposite poles facing. They pull together, and you need energy to separate them. Bonded atoms are like that: being together is the lower-energy, steadier state.',
+        'In these examples, atoms transfer electrons to form ions or share pairs of electrons.',
       ],
       sources: [0, 2, 3],
     },
     example: {
       paragraphs: [
-        'Water is held together by covalent bonds. Oxygen has six outer electrons and room for two more. Each hydrogen atom has one electron and room for one more.',
+        'In a water molecule, covalent bonds hold the atoms together. Oxygen has six outer electrons and room for two more. Each hydrogen atom has one electron and room for one more.',
         'Oxygen shares one pair of electrons with each hydrogen atom. Oxygen then has eight outer electrons and each hydrogen has two, so every shell is full.',
       ],
-      formula: ['2H', ' + ', 'O', ' → ', 'H₂O'],
-      formulaLabel: 'Two hydrogen atoms and one oxygen atom form one water molecule',
+      formula: ['2H₂', ' + ', 'O₂', ' → ', '2H₂O'],
+      formulaLabel: 'Two hydrogen molecules react with one oxygen molecule to form two water molecules',
       sources: [1, 3],
     },
     steps: {
@@ -195,7 +196,7 @@ export const TOPICS: Topic[] = [
     ],
     flashcards: [
       { front: 'Why do atoms bond?', back: 'The bonded arrangement has less energy, so it is more stable.' },
-      { front: 'What is an ionic bond?', back: 'The attraction between ions with opposite charges.' },
+      { front: 'What is an ionic bond?', back: 'Strong electrostatic attraction between ions with opposite charges.' },
       { front: 'What is a covalent bond?', back: 'A pair of electrons shared between two atoms.' },
     ],
   },
@@ -209,20 +210,20 @@ export const TOPICS: Topic[] = [
       points: [
         'Momentum is mass multiplied by velocity: p = mv. Velocity has a direction, so momentum does too.',
         'When two objects collide, they push on each other with forces that are equal in size and opposite in direction.',
-        'If no outside force acts, the total momentum before a collision equals the total momentum after it.',
+        'If the resultant external force is zero, the total momentum before a collision equals the total momentum after it.',
         'Kinetic energy stays the same only in a perfectly elastic collision.',
       ],
     },
     explain: {
       paragraphs: [
         'They push on each other, equally hard and in opposite directions, for the same length of time. Whatever momentum one object loses, the other gains.',
-        'So if nothing outside pushes on them, the total momentum is the same before and after. Momentum is mass multiplied by velocity, and direction counts.',
-        'Below, two equal carts roll towards each other at 5 m/s and 3 m/s. Run it and watch the total.',
+        'So if external forces balance, the total momentum is the same before and after. Momentum is mass multiplied by velocity, and direction counts.',
+        'The two 2 kg carts below approach at +5 m/s and −3 m/s. Right is positive. In this elastic collision they swap velocities. Watch the total momentum.',
       ],
       formula: ['m₁v₁', ' + ', 'm₂v₂', ' = ', 'constant'],
       formulaLabel: 'Mass one times velocity one, plus mass two times velocity two, stays constant',
       visual: 'collision',
-      sources: [0, 1, 2],
+      sources: [0, 1, 2, 3],
     },
     simpler: {
       paragraphs: [
@@ -258,7 +259,7 @@ export const TOPICS: Topic[] = [
         explanation: 'With equal masses and no kinetic energy lost, each cart leaves with the other’s velocity.',
       },
       {
-        prompt: 'A 2 kg cart moves at 4 m/s. What is its momentum?',
+        prompt: 'A 2 kg cart moves right at 4 m/s. What is the magnitude of its momentum?',
         choices: ['2 kg m/s', '6 kg m/s', '8 kg m/s', '16 kg m/s'],
         answer: 2,
         explanation: 'Momentum is mass × velocity, and 2 × 4 = 8 kg m/s.',
@@ -266,7 +267,7 @@ export const TOPICS: Topic[] = [
     ],
     flashcards: [
       { front: 'What is momentum?', back: 'Mass multiplied by velocity, p = mv. It has a direction.' },
-      { front: 'When is total momentum conserved?', back: 'When no outside force acts on the objects.' },
+      { front: 'When is total momentum conserved?', back: 'When the resultant external force on the system is zero.' },
       { front: 'What is special about an elastic collision?', back: 'Total kinetic energy is the same before and after.' },
     ],
     playground: 'momentum',
@@ -282,7 +283,7 @@ export const TOPICS: Topic[] = [
       points: [
         'The bottom number says how many equal parts make the whole. The top number says how many of them you have.',
         'Cutting every part into the same number of smaller parts does not change how much you have.',
-        'Multiplying the top and bottom by the same number gives an equivalent fraction.',
+        'Multiplying the top and bottom by the same non-zero number gives an equivalent fraction.',
       ],
     },
     explain: {
@@ -337,7 +338,7 @@ export const TOPICS: Topic[] = [
     ],
     flashcards: [
       { front: 'What are equivalent fractions?', back: 'Fractions that show the same amount with different-sized parts.' },
-      { front: 'How do you make an equivalent fraction?', back: 'Multiply or divide the top and bottom by the same number.' },
+      { front: 'How do you make an equivalent fraction?', back: 'Multiply or divide the top and bottom by the same non-zero number.' },
       { front: 'Is 4/6 bigger than 2/3?', back: 'No. They are equal, because each third was cut into two sixths.' },
     ],
     playground: 'fractions',
@@ -352,14 +353,14 @@ export const TOPICS: Topic[] = [
       points: [
         '“Am”, “is” and “are” are all present forms of the verb “be”.',
         'Use “am” only with “I”.',
-        'Use “is” with “he”, “she”, “it”, or one person or thing.',
-        'Use “are” with “you”, “we”, “they”, or more than one person or thing.',
+        'Use “is” with “he”, “she”, “it” or a singular noun like “the bus”.',
+        'Use “are” with “you”, “we”, “they” and plural nouns. “You” can mean one person or several.',
       ],
     },
     explain: {
       paragraphs: [
         'They are the same verb, “be”, in the present. The subject of the sentence decides which one you need.',
-        'Use “am” with “I”. Use “is” with “he”, “she”, “it”, or one person or thing. Use “are” with “you”, “we”, “they”, or more than one.',
+        'Use “am” with “I”. Use “is” with “he”, “she”, “it” or a singular noun like “the bus”. Use “are” with “you”, “we”, “they” or a plural noun. Even when speaking to one person, say “you are”.',
         'Pick a subject below and see which word it takes.',
       ],
       visual: 'verb-match',
@@ -406,8 +407,8 @@ export const TOPICS: Topic[] = [
     ],
     flashcards: [
       { front: 'Which word goes with “I”?', back: '“Am”: I am ready.' },
-      { front: 'Which word goes with one person or thing?', back: '“Is”: the bus is late.' },
-      { front: 'Which word goes with “you” or a group?', back: '“Are”: you are early, they are late.' },
+      { front: 'Which form goes with “he”, “she”, “it” or “the bus”?', back: '“Is”: the bus is late.' },
+      { front: 'Which form goes with “you”, “we” or “they”?', back: '“Are”: you are early, they are late.' },
     ],
   },
 ];

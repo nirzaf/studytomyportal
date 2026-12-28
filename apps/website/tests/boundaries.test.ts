@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
+import { join } from 'node:path';
 import { readdirSync, readFileSync } from 'node:fs';
 
 afterEach(() => {
@@ -17,7 +18,7 @@ it('limits the static export to reviewed public routes', () => {
 
 it('does not offer live tutoring or trial sessions', () => {
   const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter(name => /\.(tsx?|css)$/.test(name));
-  expect(files).toContain('pages/index.tsx');
+  expect(files).toContain(join('pages', 'index.tsx'));
   const offer = /book-trial|(free|tutoring) trial|(online|live|expert|group|home-school) tutor|1-on-1|one-(to|on)-one|find a tutor/i;
   expect(files.filter(name => offer.test(readFileSync('src/' + name, 'utf8')))).toEqual([]);
 });

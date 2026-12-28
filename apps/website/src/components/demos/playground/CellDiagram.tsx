@@ -11,9 +11,9 @@ const LABELS: Record<CellPart, { side: 'left' | 'right'; y: number; to: [number,
   ribosome: { side: 'left', y: 246, to: [322, 256] },
   chloroplast: { side: 'left', y: 330, to: [262, 336] },
   cytoplasm: { side: 'left', y: 414, to: [312, 414] },
-  membrane: { side: 'left', y: 498, to: [220, 498] },
-  er: { side: 'right', y: 84, to: [432, 112] },
-  golgi: { side: 'right', y: 165, to: [606, 160] },
+  membrane: { side: 'left', y: 498, to: [213, 498] },
+  er: { side: 'right', y: 84, to: [439, 116] },
+  golgi: { side: 'right', y: 165, to: [578, 165] },
   mitochondrion: { side: 'right', y: 326, to: [662, 330] },
   vacuole: { side: 'right', y: 408, to: [574, 392] },
 };
@@ -106,7 +106,7 @@ export default function CellDiagram({ selected, labels, onSelect, describe }: Pr
   };
   const drawing = (
     <div className="h-full overflow-hidden">
-      <svg viewBox="0 20 900 560" className="mx-auto h-full max-w-none max-sm:ml-[-34%] max-sm:w-[168%] sm:w-full" role="group" aria-label="Labelled diagram of a plant cell">
+      <svg viewBox="0 20 900 560" className="mx-auto h-full max-w-none max-sm:ml-[-34%] max-sm:w-[168%] sm:w-full" role="group" aria-label={labels ? 'Labelled diagram of a plant cell' : 'Plant cell diagram without labels'}>
         {ORDER.map((part) => (
           <g
             key={part}

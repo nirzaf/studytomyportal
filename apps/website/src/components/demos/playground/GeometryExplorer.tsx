@@ -175,7 +175,7 @@ export default function GeometryExplorer() {
         {challenge && (
           <div className="lg:col-span-2">
             {hint === 'done' ? (
-              <Feedback tone="right"><Check size={16} aria-hidden="true" className="mr-1 inline" />{formatNumber(width)} × {formatNumber(height)} = 24 and 2 × ({formatNumber(width)} + {formatNumber(height)}) = 20. Both targets are met.</Feedback>
+              <Feedback tone="right"><Check size={16} aria-hidden="true" className="mr-1 inline" />{formatNumber(width)} × {formatNumber(height)} = 24 cm² and 2 × ({formatNumber(width)} + {formatNumber(height)}) = 20 cm. Both targets are met.</Feedback>
             ) : (
               <Feedback tone="hint">{HINTS[hint]}</Feedback>
             )}

@@ -41,11 +41,15 @@ export default function RefractionLab() {
     ? 'All the light is reflected back. This is total internal reflection.'
     : { 'towards-normal': `The ray bends towards the normal, because light travels more slowly in the ${to}.`, 'away-from-normal': `The ray bends away from the normal, because light travels faster in the ${to}.`, straight: optics.angle === 0 ? 'The ray hits the surface head-on, so it goes straight through.' : 'Both materials have the same refractive index, so the ray goes straight on.', none: '' }[result.bends];
 
-  const hint = result.criticalAngle === null
-    ? 'It only works when light starts in the material with the higher refractive index. Try swapping the materials.'
-    : `Some light still gets out. Tilt the ray further from the normal.`;
+  const hint = optics.fromIndex === optics.toIndex
+    ? 'Choose different materials. Light must travel from a higher to a lower refractive index.'
+    : result.criticalAngle === null
+      ? 'It only works when light starts in the material with the higher refractive index. Try swapping the materials.'
+      : 'Some light still gets out. Tilt the ray further from the normal.';
 
-  const left = formatNumber(optics.fromIndex * sine(optics.angle), 3);
+  const product = optics.fromIndex * sine(optics.angle);
+  const left = formatNumber(product, 5);
+  const reflected = result.reflectedShare * 100;
 
   return (
     <div className="p-4 sm:p-6">
@@ -86,23 +90,23 @@ export default function RefractionLab() {
           <section aria-label="The maths" className="border-l-4 border-brand pl-4 text-[15px] leading-relaxed tabular-nums text-navy">
             <h4 className="font-bold">Snell’s law</h4>
             <p>n₁ sin θ₁ = n₂ sin θ₂</p>
-            <p>{formatNumber(optics.fromIndex)} × sin {formatNumber(optics.angle)}° = {left}</p>
+            <p>{formatNumber(optics.fromIndex)} × sin {formatNumber(optics.angle)}° ≈ {left}</p>
             {result.refraction === null ? (
-              <p>sin θ₂ would be {left} ÷ {formatNumber(optics.toIndex)} = {formatNumber((optics.fromIndex * sine(optics.angle)) / optics.toIndex, 3)}. No angle has a sine above 1, so no light gets through.</p>
+              <p>sin θ₂ would be {left} ÷ {formatNumber(optics.toIndex)}, which exceeds 1. No angle has a sine above 1, so no light gets through.</p>
             ) : (
-              <p>sin θ₂ = {left} ÷ {formatNumber(optics.toIndex)}, so <strong>θ₂ = {formatNumber(result.refraction, 1)}°</strong></p>
+              <p>sin θ₂ ≈ {left} ÷ {formatNumber(optics.toIndex)}, so <strong>θ₂ ≈ {formatNumber(result.refraction, 1)}°</strong></p>
             )}
           </section>
         </div>
         <div className="border-t border-navy/12 pt-4 lg:col-span-2">
           <p className="text-[15px] font-medium text-navy" aria-live="polite">{what}</p>
           <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
-            <Reading label="Reflected at" value={`${formatNumber(result.reflection, 1)}°`} note="equal to the angle in" />
+            <Reading label="Reflected at" value={reflected ? `${formatNumber(result.reflection, 1)}°` : 'No ray'} note={reflected ? 'equal to the angle of incidence' : 'matching indices'} />
             <Reading label="Refracted at" value={result.refraction === null ? 'No ray' : `${formatNumber(result.refraction, 1)}°`} />
-            <Reading label="Light reflected" value={`${formatNumber(result.reflectedShare * 100, 1)}%`} />
+            <Reading label="Light reflected" value={reflected > 0 && reflected < 0.05 ? '<0.05%' : `${formatNumber(reflected, 1)}%`} />
             <Reading label="Critical angle" value={result.criticalAngle === null ? 'None' : `${formatNumber(result.criticalAngle, 1)}°`} />
           </dl>
-          <p className="mt-4 text-[13px] text-navy-soft">Water is 1.33 and glass 1.5 here, the usual school values. Real glass ranges from about 1.5 to 1.9.</p>
+          <p className="mt-4 text-[13px] text-navy-soft">Measure angles from the normal, perpendicular to the surface. We use approximate refractive indices of 1 for air, 1.33 for water and 1.5 for glass. The reflected percentage models unpolarised light.</p>
         </div>
       </div>
     </div>

@@ -82,16 +82,16 @@ export default function GraphExplorer() {
         <div>
           <p className="text-2xl font-bold tracking-tight text-navy" aria-live="polite">{equation}</p>
           <div className="mt-3 space-y-1">
-            <Slider label="a, the bend" value={a} min={-3} max={3} step={0.25} colour="#f27b1f" onChange={(value) => change({ a: value })} />
-            <Slider label="b, the slant" value={b} min={-6} max={6} step={0.5} onChange={(value) => change({ b: value })} />
+            <Slider label="a, the coefficient of x²" value={a} min={-3} max={3} step={0.25} colour="#f27b1f" onChange={(value) => change({ a: value })} />
+            <Slider label="b, the gradient at x = 0" value={b} min={-6} max={6} step={0.5} onChange={(value) => change({ b: value })} />
             <Slider label="c, the height at x = 0" value={c} min={-8} max={8} step={0.5} onChange={(value) => change({ c: value })} />
           </div>
           <dl className="mt-4 divide-y divide-navy/12 border-y border-navy/12 text-[15px] [&>div]:py-2 [&_dd]:font-semibold [&_dd]:text-navy [&_dt]:text-[13px] [&_dt]:text-navy-soft">
             <div><dt>Shape</dt><dd>{shape}</dd></div>
             <div><dt>Turning point</dt><dd>{facts.vertex ? point(facts.vertex.x, facts.vertex.y) : 'None, a straight line has no turning point'}</dd></div>
-            <div><dt>Line of symmetry</dt><dd>{facts.vertex ? `x = ${formatNumber(facts.vertex.x)}` : 'None'}</dd></div>
-            <div><dt>Crosses the x-axis at</dt><dd>{crossings}</dd></div>
-            <div><dt>Crosses the y-axis at</dt><dd>{point(0, c)}</dd></div>
+            <div><dt>Vertical line of symmetry</dt><dd>{facts.vertex ? `x = ${formatNumber(facts.vertex.x)}` : b === 0 ? 'Any vertical line' : 'None'}</dd></div>
+            <div><dt>x-intercepts</dt><dd>{crossings}</dd></div>
+            <div><dt>y-intercept</dt><dd>{point(0, c)}</dd></div>
           </dl>
         </div>
         {task && (

@@ -10,7 +10,7 @@ export interface Medium {
   index: number;
 }
 
-/** Usual school values for yellow light. Real glass runs from about 1.5 to 1.9. */
+/** Rounded examples. Refractive index depends on the material and wavelength. */
 export const MEDIA: Record<Exclude<MediumId, 'custom'>, Medium> = {
   air: { id: 'air', name: 'Air', index: 1 },
   water: { id: 'water', name: 'Water', index: 1.33 },
@@ -52,9 +52,12 @@ export function traceRay(setup: OpticsSetup): OpticsResult {
   const incidence = clamp(setup.angle, 0, 90);
   const { fromIndex, toIndex } = setup;
   const criticalAngle = fromIndex > toIndex ? degrees(Math.asin(toIndex / fromIndex)) : null;
+  const base = { incidence, reflection: incidence, criticalAngle };
+  if (fromIndex === toIndex) {
+    return { ...base, refraction: incidence, totalInternalReflection: false, bends: 'straight', reflectedShare: 0 };
+  }
   // Snell's law: n₁ sin θ₁ = n₂ sin θ₂
   const sine = (fromIndex * Math.sin(radians(incidence))) / toIndex;
-  const base = { incidence, reflection: incidence, criticalAngle };
 
   if (sine > 1 + 1e-12) {
     return { ...base, refraction: null, totalInternalReflection: true, bends: 'none', reflectedShare: 1 };

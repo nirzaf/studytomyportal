@@ -73,16 +73,24 @@ test.describe('playground', () => {
   test('graph: a = 0 gives a line, and the challenge accepts −x² + 4', async ({ portal }) => {
     await portal.open();
     await portal.go('Playground', 'Graph explorer');
-    await portal.set('a, the bend', 0);
+    await portal.set('a, the coefficient of x²', 0);
     await expect(portal.stage.getByRole('img', { name: /^Graph of/ })).toHaveAttribute('aria-label', /line/i);
     await portal.button('Try a challenge').click();
-    await portal.set('a, the bend', -1);
-    await portal.set('b, the slant', 0);
+    await portal.set('a, the coefficient of x²', -1);
+    await portal.set('b, the gradient at x = 0', 0);
     await portal.set('c, the height at x = 0', 4);
-    await expect(portal.button('Next challenge')).toBeVisible();
+    await portal.button('Next challenge').click();
+    await portal.set('b, the gradient at x = 0', 0);
+    await portal.set('c, the height at x = 0', 0);
+    await expect(portal.stage).toContainText('one repeated root');
+    await portal.button('Next challenge').click();
+    await portal.set('a, the coefficient of x²', 0);
+    await portal.set('b, the gradient at x = 0', -1);
+    await portal.set('c, the height at x = 0', 0);
+    await expect(portal.stage.getByRole('img', { name: /^Graph of y = −x\./ })).toBeVisible();
   });
 
-  test('plant cell: the quiz accepts the chloroplast from the list', async ({ portal }) => {
+  test('plant cell: the quiz accepts all five parts in order', async ({ portal }) => {
     await portal.open();
     await portal.go('Playground', 'Plant cell');
     await portal.useDiagram();
@@ -93,6 +101,12 @@ test.describe('playground', () => {
     await expect(portal.stage.getByRole('link', { name: 'Explore Interactive Science' })).toHaveCount(0);
     await parts.getByRole('button', { name: 'Chloroplast' }).click();
     await expect(portal.stage.getByRole('link', { name: 'Explore Interactive Science' })).toBeVisible();
+    for (const name of ['Mitochondrion', 'Large central vacuole', 'Nucleus', 'Cell membrane']) {
+      await portal.button('Next question').click();
+      await parts.getByRole('button', { name, exact: true }).click();
+    }
+    await portal.button('Finish the quiz').click();
+    await expect(portal.button('Start the quiz')).toBeVisible();
   });
 });
 
@@ -109,12 +123,21 @@ test.describe('virtual labs', () => {
 
   test('momentum: the still picture gives way as soon as its values are no longer true', async ({ portal }) => {
     await portal.open();
+    const has3d = await portal.canDraw();
     const still = portal.stage.locator('img[src="/demos/momentum.webp"]');
-    await expect(still).toBeVisible();
+    if (has3d) await expect(still).toBeVisible();
+    else {
+      await expect(portal.stage).toContainText('This browser can’t draw in 3D');
+      await expect(still).toHaveCount(0);
+    }
     await portal.stage.getByRole('group', { name: 'Cart A' }).getByRole('slider', { name: 'Velocity' }).fill('2');
     await expect(still).toHaveCount(0);
     await portal.button('Reset').first().click();
-    await expect(still).toBeVisible();
+    if (has3d) await expect(still).toBeVisible();
+    else {
+      await expect(portal.stage).toContainText('This browser can’t draw in 3D');
+      await expect(still).toHaveCount(0);
+    }
   });
 
   test('momentum: a prediction is tested against the calculation', async ({ portal }) => {
@@ -125,7 +148,12 @@ test.describe('virtual labs', () => {
     await portal.stage.getByText('Cart A bounces back and Cart B rolls forward').click();
     await portal.button('Test my prediction').click();
     await expect(portal.stage).toContainText('Cart A ends at −1 m/s and Cart B at 2 m/s.', { timeout: 15_000 });
-    await expect(portal.button('Swap the masses')).toBeVisible();
+    await portal.button('Swap the masses').click();
+    await portal.stage.getByText('Cart A keeps going and Cart B shoots ahead', { exact: true }).click();
+    await portal.button('Test my prediction').click();
+    await expect(portal.stage).toContainText('Cart A ends at 1 m/s and Cart B at 4 m/s.', { timeout: 15_000 });
+    await portal.button('Change the values myself').click();
+    await expect(portal.button('Stick together')).toBeVisible();
   });
 
   test('circuit: 12 V with no added resistance gives 1.2 A, and opening the switch stops it', async ({ portal }) => {
@@ -134,11 +162,20 @@ test.describe('virtual labs', () => {
     await portal.useDiagram();
     await portal.set('Battery voltage', 12);
     await portal.set('Resistor', 0);
-    await expect(portal.stage).toContainText('1.2 A');
-    await expect(portal.stage).toContainText('14.4 W');
-    await portal.stage.getByText('Switch closed').click();
-    await expect(portal.stage).toContainText('Switch open');
-    await expect(portal.stage).toContainText('0 A');
+    await expect(portal.stage.locator('dd').filter({ hasText: /^1\.2 A$/ })).toBeVisible();
+    await expect(portal.stage.getByText('14.4 W', { exact: true })).toBeVisible();
+    await portal.stage.getByText('Switch closed', { exact: true }).click();
+    await expect(portal.stage.getByRole('switch', { name: 'Switch open' })).not.toBeChecked();
+    await expect(portal.stage.getByRole('img', { name: /Open circuit.*0 A at every voltage/ })).toBeVisible();
+    await expect(portal.stage).toContainText('∞ Ω');
+    await expect(portal.stage).toContainText('potential difference across the gap is 12 V');
+    await portal.set('Battery voltage', 0);
+    await expect(portal.stage).toContainText('no current flows at any voltage');
+    await portal.stage.getByText('Switch open', { exact: true }).click();
+    await portal.button('Try a challenge').click();
+    await portal.set('Battery voltage', 9);
+    await portal.set('Resistor', 20);
+    await expect(portal.stage).toContainText('0.3 A = 30 Ω');
   });
 
   test('refraction: air to glass bends to 28.1°, and glass to air at 50° reflects it all', async ({ portal }) => {
@@ -146,11 +183,16 @@ test.describe('virtual labs', () => {
     await portal.go('Light and refraction');
     await portal.useDiagram();
     await portal.set('Angle of incidence', 45);
-    await expect(portal.stage).toContainText('28.1°');
+    await expect(portal.stage.locator('dd').filter({ hasText: '28.1°' })).toBeVisible();
     await portal.button('Swap the materials').click();
     await portal.set('Angle of incidence', 50);
     await expect(portal.stage).toContainText('No ray');
-    await expect(portal.stage).toContainText('41.8°');
+    await expect(portal.stage.locator('dd').filter({ hasText: '41.8°' })).toBeVisible();
+    await portal.set('Refractive index, n₂', 1.5);
+    await expect(portal.stage).toContainText('matching indices');
+    await expect(portal.stage).toContainText('θ₂ ≈ 50°');
+    await portal.button('Try a challenge').click();
+    await expect(portal.stage).toContainText('Choose different materials');
   });
 
   test('switching previews and coming back keeps the settings, and reset clears them', async ({ portal }) => {

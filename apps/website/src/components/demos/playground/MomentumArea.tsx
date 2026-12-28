@@ -38,7 +38,7 @@ export default function MomentumArea() {
   const total = a + b;
   // Both blocks share one scale, which shrinks only when a value would not fit.
   const scale = { perKg: 330 / Math.max(5, massA, massB), perSpeed: 165 / Math.max(5, Math.abs(velocityA), Math.abs(velocityB)) };
-  const direction = total === 0 ? 'The two cancel out exactly.' : `The pair as a whole moves to the ${total > 0 ? 'right' : 'left'}.`;
+  const direction = total === 0 ? 'The total momentum is zero.' : `The total momentum points to the ${total > 0 ? 'right' : 'left'}.`;
   return (
     <div className="p-4 sm:p-6">
       <ActivityHeading title={INFO.name} goal={INFO.goal}>
@@ -57,7 +57,7 @@ export default function MomentumArea() {
             <Block x={390} mass={massB} velocity={velocityB} colour={CART_B} name="Cart B" {...scale} />
           </svg>
           <p className="mt-3 text-[15px] leading-relaxed text-navy">
-            Width is mass and height is velocity, so the <strong>area is the momentum</strong>. Each small square is 1 kg m/s. A block below the line counts as negative.
+            Width represents mass and height represents speed. The <strong>signed area represents momentum</strong>. Each full grid space represents 1 kg m/s. A block below the line counts as negative.
           </p>
           <p className="mt-3 text-xl font-bold tabular-nums text-navy" aria-live="polite">
             {formatNumber(a)} + {b < 0 ? `(${formatNumber(b)})` : formatNumber(b)} = <span className="text-signal">{formatNumber(total)} kg m/s</span>
@@ -73,7 +73,7 @@ export default function MomentumArea() {
             <Slider label="Cart B mass" unit="kg" colour={CART_B} value={massB} {...MOMENTUM_LIMITS.mass} onChange={(value) => change({ massB: value })} />
             <Slider label="Cart B velocity" unit="m/s" colour={CART_B} value={velocityB} {...MOMENTUM_LIMITS.velocity} onChange={(value) => change({ velocityB: value })} />
           </div>
-          <p className="text-[15px] leading-relaxed text-navy-soft">The lab opens with these two carts, so you can see what happens to the total when they collide.</p>
+          <p className="text-[15px] leading-relaxed text-navy-soft">The lab opens with these two carts, so you can see whether they meet before reaching the ends of the track.</p>
         </div>
       </div>
     </div>

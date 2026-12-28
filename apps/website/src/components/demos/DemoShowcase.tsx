@@ -4,6 +4,7 @@ import { ChevronRight, RotateCcw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { PREVIEW_LABEL, topicById } from '@/content/demos/conversations';
 import { DEMOS, LABS, PLAYGROUND_ACTIVITIES } from '@/content/demos/learningActivities';
+import { assistantGuides, labGuides, playgroundGuides } from '@/content/demos/walkthroughs';
 import { useDemoState } from '@/hooks/useDemoState';
 import { trackDemo } from '@/lib/demos/demoAnalytics';
 import DemoCTA from './DemoCTA';
@@ -11,6 +12,7 @@ import DemoErrorBoundary from './DemoErrorBoundary';
 import DemoFullscreen, { useFullscreen } from './DemoFullscreen';
 import DemoLoading from './DemoLoading';
 import DemoNavigation from './DemoNavigation';
+import DemoWalkthrough from './DemoWalkthrough';
 import { STAGE_ID } from './DemoProvider';
 import VirtualLabDemo from './labs/VirtualLabDemo';
 
@@ -37,6 +39,9 @@ export default function DemoShowcase() {
   const crumbs = useBreadcrumb();
   const [assistantVisited, setAssistantVisited] = useState(false);
   const cta = state.finished[state.demo];
+  const guide = state.demo === 'assistant'
+    ? assistantGuides[state.assistant.topic ?? 'welcome']
+    : state.demo === 'labs' ? labGuides[state.lab] : playgroundGuides[state.playground];
 
   // The assistant stays on the page once opened, so answers given inside a message are kept.
   if (state.demo === 'assistant' && !assistantVisited) setAssistantVisited(true);
@@ -92,6 +97,7 @@ export default function DemoShowcase() {
       <div className={`grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[228px_minmax(0,1fr)] ${open ? 'lg:min-h-[calc(100dvh-57px)]' : 'lg:min-h-[720px]'}`}>
         <DemoNavigation />
         <div className="flex min-w-0 flex-col">
+          <DemoWalkthrough guide={guide} className="border-b border-navy/10" />
           <div className="flex-1">
             <DemoErrorBoundary fallback={<p className="p-6 text-navy">This preview stopped working. Choose another one, or reload the page.</p>} key={state.demo === 'assistant' ? 'labs' : state.demo}>
               {state.demo === 'labs' && <VirtualLabDemo />}

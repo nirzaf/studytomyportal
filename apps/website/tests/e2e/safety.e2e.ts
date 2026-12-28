@@ -2,8 +2,6 @@ import { AxeBuilder } from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from './portal';
 
-const canDraw = (page: Page) => page.evaluate(() => document.createElement('canvas').getContext('webgl2') !== null);
-
 /** The 3D engine is recognised by its own class name, whatever the file is called. */
 function watchFor3d(page: Page) {
   const found: Promise<string | null>[] = [];
@@ -24,7 +22,12 @@ test('nothing is asked of the Portal, and no 3D code arrives before it is wanted
   expect(await engineFiles()).toEqual([]);
 
   await portal.go('Plant cell', 'Virtual Labs', 'Electric circuit', 'Light and refraction', 'Momentum');
-  await expect.poll(async () => (await engineFiles()).length).toBeGreaterThan(0);
+  if (await portal.canDraw()) {
+    await expect.poll(async () => (await engineFiles()).length).toBeGreaterThan(0);
+  } else {
+    await expect(portal.stage).toContainText('This browser can’t draw in 3D');
+    expect(await engineFiles()).toEqual([]);
+  }
 
   const hosts = new Set(portal.requests.map(({ hostname }) => hostname));
   expect([...hosts].filter((host) => host.endsWith('studytomy.com'))).toEqual([]);
@@ -35,7 +38,7 @@ test('nothing is asked of the Portal, and no 3D code arrives before it is wanted
 
 test('3D recovers from a lost graphics context, and offers another try', async ({ portal, page }) => {
   await portal.open();
-  test.skip(!(await canDraw(page)), 'This headless browser has no WebGL 2');
+  test.skip(!(await portal.canDraw()), 'This headless browser has no WebGL 2');
   await portal.button('Step').click();
   const canvas = portal.stage.locator('canvas');
   await expect(canvas).toBeVisible({ timeout: 15_000 });
@@ -50,7 +53,7 @@ test('3D recovers from a lost graphics context, and offers another try', async (
 
 test('everything works when the 3D files cannot be fetched', async ({ portal, page }) => {
   await portal.open();
-  test.skip(!(await canDraw(page)), 'This headless browser has no WebGL 2');
+  test.skip(!(await portal.canDraw()), 'This headless browser has no WebGL 2');
   await page.route('**/_next/static/chunks/**', (route) => route.abort());
   await portal.button('Stick together').click();
   await portal.button('Start').click();
@@ -76,7 +79,9 @@ test('reduced motion starts with the diagram and fetches no 3D code', async ({ p
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const engineFiles = watchFor3d(page);
   await portal.open();
-  await expect(portal.stage).toContainText('Showing the diagram because your device asks for less motion.');
+  await expect(portal.stage).toContainText(await portal.canDraw()
+    ? 'Showing the diagram because your device asks for less motion.'
+    : 'This browser can’t draw in 3D');
   await portal.button('Step').click();
   await page.waitForTimeout(1000);
   expect(await engineFiles()).toEqual([]);

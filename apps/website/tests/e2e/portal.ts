@@ -43,8 +43,17 @@ export class Portal {
   }
 
   /** The working diagram is quicker to draw than 3D, and shares all of its state. */
+  async canDraw() {
+    return this.page.evaluate(() => {
+      const gl = document.createElement('canvas').getContext('webgl2');
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      return gl !== null;
+    });
+  }
+
   async useDiagram() {
-    await this.button('Show the diagram').click();
+    if (await this.canDraw()) await this.button('Show the diagram').click();
+    else await expect(this.stage).toContainText('This browser can’t draw in 3D, so here is the diagram.');
   }
 
   ask(question: string | RegExp) {

@@ -1,7 +1,7 @@
 /**
  * A battery, switch, resistor and bulb joined in one loop.
  *
- * This is the simplified school model: wires, switch and ammeter have no resistance,
+ * This is the simplified school model: wires, closed switch and ammeter have no resistance,
  * the voltmeter takes no current, the battery has no internal resistance, and the
  * bulb keeps one fixed resistance. A real filament's resistance rises as it heats.
  */
@@ -50,8 +50,8 @@ const BRIGHTEST = (CIRCUIT_LIMITS.voltage.max / BULB_RESISTANCE) ** 2 * BULB_RES
 export function readCircuit(setup: CircuitSetup): CircuitReadings {
   const voltage = clamp(setup.voltage, CIRCUIT_LIMITS.voltage.min, CIRCUIT_LIMITS.voltage.max);
   const resistance = clamp(setup.resistance, CIRCUIT_LIMITS.resistance.min, CIRCUIT_LIMITS.resistance.max);
-  const totalResistance = resistance + BULB_RESISTANCE;
-  const current = setup.closed ? currentFrom(voltage, totalResistance) : 0;
+  const totalResistance = setup.closed ? resistance + BULB_RESISTANCE : Infinity;
+  const current = currentFrom(voltage, totalResistance);
   const resistor = voltageFrom(current, resistance);
   const bulb = voltageFrom(current, BULB_RESISTANCE);
   const bulbPower = powerFrom(bulb, current);

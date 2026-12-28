@@ -63,7 +63,7 @@ export default function RefractionDiagram({ optics, result }: { optics: OpticsSe
       <path d="M-700 0H700" stroke={INK} strokeWidth="2.5" />
       <path d="M0 -250V250" stroke={INK} strokeWidth="2.5" strokeDasharray="9 7" />
       <text x="10" y="-236" fontSize="16" fontWeight="600" fill={INK}>normal</text>
-      <Ray x={sin * REACH} y={-cos * REACH} strength={reflectedShare} />
+      {reflectedShare > 0 && <Ray x={sin * REACH} y={-cos * REACH} strength={reflectedShare} />}
       {refraction !== null && <Ray x={Math.sin(radians(refraction)) * REACH} y={Math.cos(radians(refraction)) * REACH} strength={1 - reflectedShare} />}
       <Ray x={-sin * REACH} y={-cos * REACH} inwards strength={1} />
       <g transform={`translate(${-sin * REACH} ${-cos * REACH}) rotate(${-incidence + 90})`}>
@@ -71,7 +71,7 @@ export default function RefractionDiagram({ optics, result }: { optics: OpticsSe
         <rect x="4" y="-8" width="8" height="16" rx="2" fill="#f27b1f" />
       </g>
       <Angle from="up" degrees={-incidence} radius={76} colour={RED} label={`${formatNumber(incidence, 1)}°`} />
-      <Angle from="up" degrees={incidence} radius={96} colour="#47616f" label={`${formatNumber(incidence, 1)}°`} />
+      {reflectedShare > 0 && <Angle from="up" degrees={incidence} radius={96} colour="#47616f" label={`${formatNumber(incidence, 1)}°`} />}
       {refraction !== null && <Angle from="down" degrees={refraction} radius={76} colour={RED} label={`${formatNumber(refraction, 1)}°`} />}
     </svg>
   );

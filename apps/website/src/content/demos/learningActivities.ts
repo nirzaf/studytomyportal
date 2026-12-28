@@ -18,7 +18,7 @@ export const PLAYGROUND_ACTIVITIES: ActivityInfo<PlaygroundActivityId>[] = [
   { id: 'fractions', name: 'Equivalent fractions', subject: 'Maths', strand: 'Fractions', goal: 'Cut the bar into smaller parts and watch what stays the same.' },
   { id: 'geometry', name: 'Area and perimeter', subject: 'Maths', strand: 'Geometry', goal: 'Drag a corner of the rectangle and watch both measurements.' },
   { id: 'graph', name: 'Graph explorer', subject: 'Maths', strand: 'Algebra', goal: 'Change a, b and c, and see what each one does to the curve.' },
-  { id: 'cell', name: 'Plant cell', subject: 'Science', strand: 'Biology', goal: 'Turn the cell around and choose a part to see what it does.' },
+  { id: 'cell', name: 'Plant cell', subject: 'Science', strand: 'Biology', goal: 'Choose a part to see what it does. In 3D you can also turn the cell.' },
   { id: 'momentum', name: 'Mass and velocity', subject: 'Science', strand: 'Physics', goal: 'See momentum as an area, then take your carts to the lab.' },
 ];
 

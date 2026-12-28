@@ -58,9 +58,10 @@ describe('worksheet', () => {
     for (const text of ['', 'nine', '0.9.1', '9/10', '1e3', '<b>0.9</b>', '0.9 kg']) expect(readNumber(text), text).toBeNull();
   });
 
-  it('marks the choice and the number, and leaves the drawing for a teacher', () => {
+  it('marks the choice and the number, and leaves the drawing for self-assessment', () => {
     expect(markSheet(2, '0.9')).toEqual({ choice: true, number: true, points: 4, outOf: 6 });
     expect(markSheet(0, '0,9')).toMatchObject({ choice: false, number: true, points: 2 });
+    expect(markSheet(2, '0.904')).toMatchObject({ number: false });
     expect(markSheet(2, '1.1')).toMatchObject({ choice: true, number: false, points: 2 });
     expect(markSheet(null, '')).toMatchObject({ points: 0 });
   });

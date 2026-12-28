@@ -66,11 +66,16 @@ export function MomentumGraph({ run, clock }: { run: MomentumRun; clock: RunCloc
   const x = (seconds: number) => LEFT + (endTime ? seconds / endTime : 0) * (WIDTH - LEFT - 50);
   const y = (value: number) => (TOP + BASE) / 2 - (value / peak) * ((BASE - TOP) / 2);
   const meet = collisionTime ?? Infinity;
+  // Spread the labels when two or three lines share the same momentum.
+  const labels = all.map((line) => ({ ...line, top: y(time >= meet ? line.after : line.before) }))
+    .sort((a, b) => a.top - b.top);
+  for (let i = 1; i < labels.length; i++) labels[i].top = Math.max(labels[i].top, labels[i - 1].top + 15);
+  const shift = Math.max(0, labels[labels.length - 1].top - BASE);
   const path = (line: (typeof all)[number]) =>
-    time <= meet ? `M${x(0)} ${y(line.before)}H${x(time)}` : `M${x(0)} ${y(line.before)}H${x(meet)}V${y(line.after)}H${x(time)}`;
+    time < meet ? `M${x(0)} ${y(line.before)}H${x(time)}` : `M${x(0)} ${y(line.before)}H${x(meet)}V${y(line.after)}H${x(time)}`;
   return (
     <figure className="max-w-[600px]">
-      <figcaption className="mb-1 text-sm font-semibold text-navy">Momentum over time</figcaption>
+      <figcaption className="mb-1 text-sm font-semibold text-navy">Momentum (kg m/s) over time (s)</figcaption>
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="w-full" role="img" aria-label={`Total momentum is ${formatNumber(all[2].before)} kilogram metres per second before and after. Cart A goes from ${formatNumber(all[0].before)} to ${formatNumber(all[0].after)}, and Cart B from ${formatNumber(all[1].before)} to ${formatNumber(all[1].after)}.`}>
         {[peak / 1.12, 0, -peak / 1.12].map((value) => (
           <g key={value}>
@@ -87,8 +92,8 @@ export function MomentumGraph({ run, clock }: { run: MomentumRun; clock: RunCloc
           </g>
         )}
         {all.map((line) => <path key={line.name} d={path(line)} fill="none" stroke={line.colour} strokeWidth={line.name === 'Total' ? 3.5 : 2.5} strokeDasharray={line.name === 'Total' ? '9 4' : undefined} />)}
-        {all.map((line) => (
-          <text key={line.name} x={WIDTH - 44} y={y(time > meet ? line.after : line.before) + 4} fontSize="13" fontWeight="700" fill={line.name === 'A' ? '#a84a00' : line.colour}>{line.name}</text>
+        {labels.map((line) => (
+          <text key={line.name} x={WIDTH - 44} y={line.top - shift + 4} fontSize="13" fontWeight="700" fill={line.name === 'A' ? '#a84a00' : line.colour}>{line.name}</text>
         ))}
       </svg>
     </figure>
@@ -107,15 +112,15 @@ export function RunComparison({ runs }: { runs: MomentumResult[] }) {
   return (
     <div className="demo-scroll overflow-x-auto" tabIndex={0} role="region" aria-label="Compare your runs">
       <table className="w-full min-w-[560px] text-left text-sm tabular-nums text-navy">
-        <caption className="mb-2 text-left text-sm font-semibold">Compare your runs</caption>
+        <caption className="mb-2 text-left text-sm font-semibold">Compare your runs (Cart A then Cart B)</caption>
         <thead className="text-[13px] text-navy-soft">
           <tr className="border-b border-navy/20 [&>th]:py-1.5 [&>th]:pr-3 [&>th]:font-medium">
             <th scope="col">Run</th>
             <th scope="col">Masses</th>
-            <th scope="col">Velocities before</th>
-            <th scope="col">Velocities after</th>
+            <th scope="col">Initial velocities</th>
+            <th scope="col">Final velocities</th>
             <th scope="col">Total momentum</th>
-            <th scope="col">Energy lost</th>
+            <th scope="col">Kinetic energy lost</th>
           </tr>
         </thead>
         <tbody>
@@ -126,7 +131,7 @@ export function RunComparison({ runs }: { runs: MomentumResult[] }) {
               <td>{formatNumber(run.before.velocityA)} and {formatNumber(run.before.velocityB)} m/s</td>
               <td>{formatNumber(run.after.velocityA)} and {formatNumber(run.after.velocityB)} m/s</td>
               <td>{formatNumber(run.before.momentum)} → {formatNumber(run.after.momentum)} kg m/s</td>
-              <td>{formatNumber(run.kineticLost)} J</td>
+              <td>{formatNumber(run.kineticLost, 4)} J</td>
             </tr>
           ))}
         </tbody>

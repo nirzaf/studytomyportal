@@ -1,3 +1,5 @@
+import DemoWalkthrough from '@/components/demos/DemoWalkthrough';
+import { tourGuides } from '@/content/demos/walkthroughs';
 import { useRef, useState } from 'react';
 import { ArrowRight, Check, RotateCcw, Compass } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -79,6 +81,7 @@ export default function Lesson() {
           <RotateCcw size={16} /> Reset lesson
         </button>
       </div>
+      <DemoWalkthrough guide={tourGuides.lesson} className="mb-5 rounded-xl ring-1 ring-navy/10" />
       <div className="tabs" role="tablist" aria-label="Lesson steps">
         {steps.map((s, i) => (
           <button

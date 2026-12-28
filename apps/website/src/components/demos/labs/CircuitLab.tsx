@@ -32,13 +32,14 @@ function CurrentGraph({ voltage, readings, onVoltage }: { voltage: number; readi
     const { min, max, step } = CIRCUIT_LIMITS.voltage;
     onVoltage(clamp(Math.round((((x - PLOT.left) / (PLOT.right - PLOT.left)) * max) / step) * step, min, max));
   };
+  const open = !Number.isFinite(readings.totalResistance);
   const most = CIRCUIT_LIMITS.voltage.max / readings.totalResistance;
   return (
     <figure>
       <figcaption className="mb-1 text-sm font-semibold text-navy">Current against voltage</figcaption>
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="w-full cursor-ew-resize touch-pan-y select-none" role="img"
-        aria-label={`A straight line through zero. With ${formatNumber(readings.totalResistance)} ohms in total, 12 volts would give ${formatNumber(most)} amps. The battery is at ${formatNumber(voltage)} volts.`}
+        aria-label={open ? 'Open circuit. The graph stays at 0 A at every voltage.' : `A straight line through zero. With ${formatNumber(readings.totalResistance)} ohms in total, 12 volts would give ${formatNumber(most)} amps. The battery is at ${formatNumber(voltage)} volts.`}
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);
           set(event);
@@ -56,7 +57,7 @@ function CurrentGraph({ voltage, readings, onVoltage }: { voltage: number; readi
         {readings.current > 0 && <path d={`M${gx(voltage)} ${gy(0)}V${gy(readings.current)}H${gx(0)}`} fill="none" stroke="#01304c" strokeWidth="1.5" strokeDasharray="4 4" />}
         <circle cx={gx(voltage)} cy={gy(readings.current)} r="8" fill="#01304c" stroke="#fff" strokeWidth="3" />
       </svg>
-      <p className="text-[13px] text-navy-soft">{readings.current === 0 && voltage > 0 ? 'The switch is open, so no current flows at any voltage.' : 'A steeper line means less resistance. Drag along the graph to change the voltage.'}</p>
+      <p className="text-[13px] text-navy-soft">{open ? 'The switch is open, so no current flows at any voltage.' : 'A steeper line means less resistance. Drag along the graph to change the voltage.'}</p>
     </figure>
   );
 }
@@ -87,7 +88,7 @@ export default function CircuitLab() {
         <Button look={circuit.challenge ? 'quiet' : 'accent'} onClick={() => change({ challenge: !circuit.challenge })}>{circuit.challenge ? 'Back to exploring' : 'Try a challenge'}</Button>
       </ActivityHeading>
       {circuit.challenge && (
-        <p className="mt-4 rounded-xl bg-navy px-4 py-3.5 text-lg font-semibold leading-snug text-white sm:px-5">Use a 9 V battery. Which resistance makes the current exactly 0.3 A?</p>
+        <p className="mt-4 rounded-xl bg-navy px-4 py-3.5 text-lg font-semibold leading-snug text-white sm:px-5">With a 9 V battery, what value of the adjustable resistor gives a current of 0.3 A?</p>
       )}
       <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-5 lg:grid-cols-[minmax(0,1fr)_268px]">
         <div ref={area} className="min-w-0">
@@ -105,7 +106,7 @@ export default function CircuitLab() {
           <Choice label="Voltmeter across" options={PLACES} value={circuit.meter} onChange={(meter) => change({ meter })} className="[&_label]:basis-[45%]" />
           <Choice label="Show the flow of" options={FLOWS} value={circuit.flow} onChange={(flow) => change({ flow })} />
           <p className="text-[13px] leading-relaxed text-navy-soft">
-            {circuit.flow === 'conventional' ? 'Conventional current runs from the positive terminal round to the negative one.' : 'Electrons are negative, so they drift the opposite way to conventional current.'}
+            {!current ? 'There is no net flow of charge.' : circuit.flow === 'conventional' ? 'Conventional current runs from the positive terminal round to the negative one.' : 'Electrons are negative, so they drift the opposite way to conventional current.'}
           </p>
         </div>
         <div className="border-t border-navy/12 pt-5 lg:col-span-2">
@@ -114,12 +115,14 @@ export default function CircuitLab() {
               <dl className="grid grid-cols-2 gap-x-5 gap-y-3" aria-live="polite">
                 <Reading label="Ammeter" value={`${formatNumber(current, 3)} A`} note="the same all round the loop" />
                 <Reading label={`Voltmeter, ${circuit.meter}`} value={`${formatNumber(volts[circuit.meter])} V`} />
-                <Reading label="Total resistance" value={`${formatNumber(readings.totalResistance)} Ω`} note={`${formatNumber(circuit.resistance)} + ${BULB_RESISTANCE} for the bulb`} />
-                <Reading label="Bulb power" value={`${formatNumber(bulbPower)} W`} />
+                <Reading label="Total resistance" value={circuit.closed ? `${formatNumber(readings.totalResistance)} Ω` : '∞ Ω'} note={circuit.closed ? `${formatNumber(circuit.resistance)} Ω plus the ${BULB_RESISTANCE} Ω bulb` : 'ideal open switch'} />
+                <Reading label="Bulb power" value={`${formatNumber(bulbPower, 4)} W`} />
               </dl>
               <div className="mt-4 space-y-1.5 border-l-4 border-brand pl-4 text-[15px] tabular-nums text-navy">
-                <p><strong>V = IR</strong>, so I = {formatNumber(circuit.closed ? circuit.voltage : 0)} ÷ {formatNumber(readings.totalResistance)} = {formatNumber(current, 3)} A</p>
-                <p><strong>P = VI</strong>, so the bulb uses {formatNumber(volts.bulb)} × {formatNumber(current, 3)} = {formatNumber(bulbPower)} W</p>
+                {circuit.closed
+                  ? <p><strong>V = IR</strong>, so I = {formatNumber(circuit.voltage)} V ÷ {formatNumber(readings.totalResistance)} Ω ≈ {formatNumber(current, 3)} A</p>
+                  : <p>The open switch breaks the circuit. I = 0 A and the potential difference across the gap is {formatNumber(volts.switch)} V.</p>}
+                <p><strong>P = VI</strong>, so bulb power ≈ {formatNumber(volts.bulb, 3)} V × {formatNumber(current, 3)} A ≈ {formatNumber(bulbPower, 4)} W</p>
               </div>
             </div>
             <CurrentGraph voltage={circuit.voltage} readings={readings} onVoltage={(voltage) => change({ voltage })} />

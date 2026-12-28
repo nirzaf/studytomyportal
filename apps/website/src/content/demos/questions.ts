@@ -32,11 +32,11 @@ export const GRAPH_CHALLENGES: GraphChallenge[] = [
     question: 'Can you make a curve that touches the x-axis at exactly one point?',
     missing: (curve) => {
       const { kind, xIntercepts } = analyseCurve(curve);
-      if (kind !== 'quadratic') return ['Give a a value other than 0, so the line is a curve.'];
+      if (kind !== 'quadratic') return ['Choose a non-zero value for a to make a quadratic curve.'];
       if (xIntercepts.length === 1) return [];
       return [xIntercepts.length === 2 ? 'It crosses in two places. Move the turning point towards the x-axis.' : 'It misses the x-axis. Move the turning point towards it.'];
     },
-    success: 'The turning point sits exactly on the x-axis, so the equation has one solution.',
+    success: 'The turning point sits exactly on the x-axis, so the equation ax² + bx + c = 0 has one repeated root.',
   },
   {
     question: 'Can you turn the curve into a straight line that slopes downwards?',
@@ -50,8 +50,8 @@ export const GRAPH_CHALLENGES: GraphChallenge[] = [
 
 export const CELL_QUESTIONS: { prompt: string; answer: CellPart }[] = [
   { prompt: 'Find the organelle responsible for photosynthesis.', answer: 'chloroplast' },
-  { prompt: 'Find the part that releases energy from glucose.', answer: 'mitochondrion' },
+  { prompt: 'Find the organelle where most of the energy in aerobic respiration is released.', answer: 'mitochondrion' },
   { prompt: 'Find the part that keeps the cell firm when it is full.', answer: 'vacuole' },
-  { prompt: 'Find the part that contains DNA.', answer: 'nucleus' },
+  { prompt: 'Find the part that contains most of this cell’s DNA and controls its activities.', answer: 'nucleus' },
   { prompt: 'Find the part that controls what enters and leaves the cell.', answer: 'membrane' },
 ];

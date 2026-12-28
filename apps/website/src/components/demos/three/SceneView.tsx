@@ -25,7 +25,7 @@ const SCENES = {
 export type SceneName = keyof typeof SCENES;
 
 const REASONS: Partial<Record<string, string>> = {
-  'no-webgl2': 'This browser can’t draw in 3D, so here is the diagram. Everything still works.',
+  'no-webgl2': 'This browser can’t draw in 3D, so here is the diagram. Use the controls below the diagram.',
   'reduced-motion': 'Showing the diagram because your device asks for less motion.',
   'save-data': 'Showing the diagram to save data.',
   failed: 'The 3D view stopped working, so here is the diagram. Your settings are unchanged.',

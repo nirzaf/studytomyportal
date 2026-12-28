@@ -1,3 +1,5 @@
+import DemoWalkthrough from '@/components/demos/DemoWalkthrough';
+import { tourGuides } from '@/content/demos/walkthroughs';
 import { ArrowRight, Check } from 'lucide-react';
 import { PortalLink } from '@/components/marketing/Links';
 import { InPortal, WRAP } from './parts';
@@ -23,7 +25,8 @@ export default function Progress() {
         <div>
           <h2 id="tour-progress" className="max-w-[12ch] text-balance text-4xl font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-5xl lg:text-6xl">Your visit so far.</h2>
           <p role="status" className="mt-6 text-2xl font-bold tracking-tight text-[#ffb27a]">{finished} of {DEMOS.length} finished</p>
-          <p className="mt-2 max-w-[44ch] text-lg leading-relaxed text-[#c3d5df]">This list shows what you’ve done, not how clever you are. It’s only on this page, and it’s gone when you leave.</p>
+          <p className="mt-2 max-w-[44ch] text-lg leading-relaxed text-[#c3d5df]">This list shows which of the seven demos you’ve tried. Your progress stays on this page and clears when you refresh.</p>
+          <DemoWalkthrough guide={tourGuides.progress} className="mt-6 rounded-xl ring-1 ring-navy/10" />
         </div>
         <ol className="border-t border-white/20 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           {DEMOS.map(({ id, at, invite }) => {

@@ -33,6 +33,7 @@ describe('circuit', () => {
 
   it('stops the current when the switch opens, with the battery voltage across the gap', () => {
     const open = readCircuit({ voltage: 9, resistance: 20, closed: false });
+    expect(open.totalResistance).toBe(Infinity);
     expect(open).toMatchObject({ current: 0, bulbPower: 0, brightness: 0, volts: { battery: 9, switch: 9, bulb: 0, resistor: 0 } });
   });
 
@@ -70,6 +71,9 @@ describe('refraction', () => {
 
   it('goes straight through along the normal or between equal materials', () => {
     expect(traceRay({ angle: 0, fromIndex: 1, toIndex: 1.5 })).toMatchObject({ refraction: 0, bends: 'straight' });
+    for (const angle of [0, 30, 50, 89]) {
+      expect(traceRay({ angle, fromIndex: 1.33, toIndex: 1.33 }).reflectedShare).toBe(0);
+    }
     expect(traceRay({ angle: 50, fromIndex: 1.33, toIndex: 1.33 }).refraction).toBeCloseTo(50, 10);
   });
 

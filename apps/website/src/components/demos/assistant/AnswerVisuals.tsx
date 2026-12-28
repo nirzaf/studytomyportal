@@ -52,20 +52,21 @@ function ElectronTransfer() {
   const chlorine = ring(8, 62, Math.PI);
   return (
     <div className="max-w-lg">
-      <svg viewBox="0 0 460 190" className="w-full" role="img" aria-label={moved ? 'The electron has moved. Sodium is now a positive sodium ion, and chlorine a negative chloride ion with eight outer electrons.' : 'Sodium has one outer electron. Chlorine has seven.'}>
-        {[{ x: 110, name: moved ? 'Na⁺' : 'Na', fill: '#fff4e8' }, { x: 350, name: moved ? 'Cl⁻' : 'Cl', fill: '#e6f1ec' }].map((atom, index) => (
+      <svg viewBox="0 0 460 190" className="w-full" role="img" aria-label={moved ? 'The electron has moved. Sodium is now a positive sodium ion and chlorine a negative chloride ion. Each ion has eight outer electrons.' : 'Sodium has one outer electron. Chlorine has seven.'}>
+        {[{ x: 110, name: moved ? 'Na⁺' : 'Na', fill: '#fff4e8' }, { x: 350, name: moved ? 'Cl⁻' : 'Cl', fill: '#e6f1ec' }].map((atom) => (
           <g key={atom.x} transform={`translate(${atom.x} 95)`}>
-            <circle r="62" fill="none" stroke="#01304c" strokeWidth="2" strokeDasharray={index === 0 && moved ? '3 7' : undefined} />
+            <circle r="62" fill="none" stroke="#01304c" strokeWidth="2" />
             <circle r="36" fill={atom.fill} stroke="#01304c" strokeWidth="2" />
             <text y="8" textAnchor="middle" fontSize="24" fontWeight="700" fill="#01304c">{atom.name}</text>
           </g>
         ))}
+        {moved && ring(8, 62).map((dot, index) => <circle key={index} cx={110 + dot.x} cy={95 + dot.y} r="7" fill="#01304c" />)}
         {chlorine.slice(1).map((dot, index) => <circle key={index} cx={350 + dot.x} cy={95 + dot.y} r="7" fill="#01304c" />)}
         <circle r="8" cx="172" cy="95" fill="#d52927" className="transition-transform duration-700 ease-in-out motion-reduce:transition-none" style={{ transform: `translateX(${moved ? 116 : 0}px)` }} />
       </svg>
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
         <Button onClick={() => setMoved(!moved)}>{moved ? 'Move it back' : 'Move the electron'}</Button>
-        <p className="text-sm text-navy" aria-live="polite">{moved ? 'Opposite charges now attract. That is the ionic bond.' : 'Outer electrons: sodium 1, chlorine 7.'}</p>
+        <p className="text-sm text-navy" aria-live="polite">{moved ? 'Each ion now has eight outer electrons. The second shell is now the outer shell of Na⁺. The ions attract.' : 'Only outer electrons are shown. Sodium has one and chlorine has seven.'}</p>
       </div>
     </div>
   );

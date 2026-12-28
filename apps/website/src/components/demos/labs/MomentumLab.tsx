@@ -54,12 +54,15 @@ function usePlayback(run: MomentumRun, usable: boolean, visible: boolean, onEnd:
 
 function resultLine({ kind, before, kineticLost, after }: MomentumResult): string {
   const total = `${formatNumber(before.momentum)} kg m/s`;
-  if (kind === 'no-collision') return 'The carts never met, so neither of them changed speed. Give Cart A more speed to the right, or Cart B more to the left.';
+  if (kind === 'no-collision') return 'The carts did not meet before an end stop. Try Cart A at +5 m/s and Cart B at −3 m/s.';
   if (kind === 'elastic') return `The carts bounced apart. Total momentum was ${total} before and after, and no kinetic energy was lost.`;
   if (kind === 'perfectly-inelastic') {
-    return `The carts stuck and moved together at ${formatNumber(after.velocityA)} m/s. Total momentum stayed at ${total}, but ${formatNumber(kineticLost)} J of kinetic energy became heat, sound and bending.`;
+    const motion = after.velocityA === 0
+      ? 'The carts stuck together and came to rest.'
+      : `The carts stuck and moved together at ${formatNumber(after.velocityA, 4)} m/s.`;
+    return `${motion} Total momentum stayed at ${total}, but ${formatNumber(kineticLost, 4)} J of kinetic energy was transferred to other forms.`;
   }
-  return `Total momentum stayed at ${total}. Some of the bounce was lost, so ${formatNumber(kineticLost)} J of kinetic energy became heat, sound and bending.`;
+  return `Total momentum stayed at ${total}. ${formatNumber(kineticLost, 4)} J of kinetic energy was transferred to other forms.`;
 }
 
 function CartSliders({ name, colour, mass, velocity, onMass, onVelocity }: {
@@ -241,7 +244,7 @@ export default function MomentumLab() {
         <div>
           <Telemetry run={run} clock={clock} />
           <div className="mt-3 flex flex-wrap gap-x-6">
-            <Toggle label="Show vectors" checked={momentum.vectors} onChange={(vectors) => change({ vectors })} />
+            <Toggle label="Show velocity vectors" checked={momentum.vectors} onChange={(vectors) => change({ vectors })} />
             <Toggle label="Show graphs" checked={momentum.graphs} onChange={(graphs) => change({ graphs })} />
           </div>
         </div>

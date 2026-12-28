@@ -13,7 +13,7 @@ export function markSheet(choice: number | null, number: string): Marks {
   const { choice: first, number: second, drawing } = WORKSHEET;
   const typed = readNumber(number);
   const firstRight = choice === first.right;
-  const secondRight = typed !== null && Math.abs(typed - second.answer) <= second.tolerance;
+  const secondRight = typed === second.answer;
   return {
     choice: firstRight,
     number: secondRight,

@@ -119,7 +119,7 @@ function Dial({ at, turn, letter, most, steps, minor, value, unit, still, termin
         </group>
       </group>
       {terminals.map((point) => <Terminal key={point.join()} at={point} material={brass} />)}
-      <Readout at={[at[0], at[1] + 1.52, at[2]]} text={`${formatNumber(value)} ${unit}`} />
+      <Readout at={[at[0], at[1] + 1.52, at[2]]} text={`${formatNumber(value, unit === 'A' ? 3 : 2)} ${unit}`} />
     </group>
   );
 }

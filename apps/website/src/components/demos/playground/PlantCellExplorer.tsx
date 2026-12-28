@@ -55,8 +55,8 @@ export default function PlantCellExplorer() {
         <p className="mt-4 flex items-start gap-2.5 rounded-lg bg-brand/15 px-3.5 py-2.5 text-[15px] font-medium leading-snug text-navy">
           <MousePointerClick size={19} aria-hidden="true" className="mt-px shrink-0" />
           <span>
-            Tap or click any part of the cell, or its label, to learn what it does.
-            <span className="sm:hidden"> Each number on the picture matches a name in the list of parts.</span>
+            Try comparing a chloroplast with a mitochondrion.
+            <span className="sm:hidden"> In the labelled diagram, match each number to the list.</span>
           </span>
         </p>
       )}
@@ -94,7 +94,7 @@ export default function PlantCellExplorer() {
               </div>
             ) : (
               <p className="text-[15px] leading-relaxed text-navy-soft">
-                {question ? 'Choose a part in the picture, or from the list.' : 'Choose a part in the picture, or from the list, to see what it does.'}
+                {question ? 'Choose a part in the picture, or from the list.' : 'The highlighted part’s name and job will appear here.'}
               </p>
             )}
           </div>

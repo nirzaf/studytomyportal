@@ -16,7 +16,7 @@ const RED = '#ff3b30';
 /** One straight beam from the meeting point, with a soft glow around it. */
 function Beam({ angle, length, strength, glow }: { angle: number; length: number; strength: number; glow: Texture }) {
   // `angle` is measured clockwise from straight up.
-  if (strength < 0.004) return null;
+  if (strength <= 0) return null;
   const direction = [Math.sin(angle), Math.cos(angle)] as const;
   const at: [number, number, number] = [(direction[0] * length) / 2, (direction[1] * length) / 2, 0];
   return (
@@ -199,7 +199,7 @@ export default function RefractionScene(props: SceneProps) {
       <mesh renderOrder={6}><sphereGeometry args={[0.2, 20, 16]} /><meshBasicMaterial color={RED} transparent opacity={0.3} blending={AdditiveBlending} depthWrite={false} toneMapped={false} /></mesh>
       <Laser angle={angle} />
       <AngleMark from={0} to={-angle} radius={0.95} text={`${formatNumber(result.incidence, 1)}°`} />
-      <AngleMark from={0} to={angle} radius={1.15} text={`${formatNumber(result.reflection, 1)}°`} />
+      {result.reflectedShare > 0 && <AngleMark from={0} to={angle} radius={1.15} text={`${formatNumber(result.reflection, 1)}°`} />}
       {out !== null && <AngleMark from={Math.PI} to={Math.PI - out} radius={0.95} text={`${formatNumber(out * (180 / Math.PI), 1)}°`} />}
       <Redraw watch={optics} />
     </SceneCanvas>

@@ -18,9 +18,29 @@ Below it is a tour of seven demos, one for each main kind of thing the Portal do
 
 Everything runs in the visitor's browser. The previews and demos make no Portal requests, store no questions or answers, and hold their state in memory only, so a refresh starts again.
 
-Only features that are switched on in the Portal have a demo. Check that before adding one.
+These are public website examples. They do not establish availability in any Portal course, plan or deployment.
 
-To test every demo step by step, and to see how its content was checked against Cambridge's syllabuses, use [DEMO-WALKTHROUGH.md](DEMO-WALKTHROUGH.md).
+The homepage itself contains the **Guided walkthrough** and **Check your result** controls. Maintain the [instructions](src/content/demos/walkthroughs.ts) alongside the activities. The [shared component](src/components/demos/DemoWalkthrough.tsx) uses native disclosures. Opening them never awards progress or submits an answer.
+
+## Content reference check, 28 December 2026
+
+Reviewed the website at Studytomy revision `63d803d8a`. The changes are confined to the static examples and their tests and documentation. The LearnHouse adoption baseline remains `144c843b`. There is no change to Portal courses, curriculum releases, assessment records or access.
+
+The references below establish topic coverage. Cambridge has not endorsed these examples. No stage placement, educator approval, examination equivalence or alignment of a whole course is implied.
+
+| Examples | Cambridge International reference | Scope and assumptions |
+|---|---|---|
+| Plant cell, photosynthesis, wilting and respiration | [IGCSE Biology 0610, 2026–28](https://www.cambridgeinternational.org/Images/697203-2026-2028-syllabus.pdf), 2.1, 3.2, 6.1, 8.3 and 12.2 | A green leaf cell is one example. The quiz uses the eight-structure list in 2.1.1. The nucleus holds most of the DNA. ER and Golgi are extensions from [AS & A Level Biology 9700, 2025–27](https://www.cambridgeinternational.org/Images/664560-2025-2027-syllabus.pdf), 1.2. |
+| Atoms and bonds | [IGCSE Chemistry 0620, 2026–28](https://www.cambridgeinternational.org/Images/697205-2026-2028-syllabus.pdf), 2.4, 2.5 and 3.1 | The outer-shell picture follows one electron. Reaction equations use diatomic chlorine, hydrogen and oxygen. Sodium chloride forms an ionic lattice. |
+| Fractions, voyage, practice, balance and rectangle | [IGCSE Mathematics 0580, 2025–27](https://www.cambridgeinternational.org/Images/662466-2025-2027-syllabus.pdf), C1.4, C1.6, C2.5 and C5.2 | Foundational exercises in equivalence, operations, linear equations, area and perimeter. Multipliers in equivalent fractions must be non-zero. |
+| Graphs | Same Mathematics syllabus, C2.10–11, C3.3, C3.5 and E2.11 | Distinguish touching from crossing. Quadratic turning points are Extended content. The gradient at zero is an additional interpretation of b. |
+| Verb forms, tenses and punctuation | [IGCSE First Language English 0500, 2024–26](https://www.cambridgeinternational.org/Images/635230-2024-2026-syllabus.pdf), writing objective W5 | W5 covers accuracy broadly. The particular items use Cambridge English Grammar Today on [be](https://dictionary.cambridge.org/grammar/british-grammar/verb-be), [since](https://dictionary.cambridge.org/grammar/british-grammar/since), the [present perfect continuous](https://dictionary.cambridge.org/grammar/british-grammar/present-perfect-continuous-i-have-been-doing) and [commas](https://dictionary.cambridge.org/grammar/british-grammar/commas). No unverified Primary or Lower Secondary objective codes are assigned. |
+| Puck, lift, floating lesson, tank and worksheet | [IGCSE Physics 0625, 2026–28](https://www.cambridgeinternational.org/Images/697209-2026-2028-syllabus.pdf), 1.4 and 1.5.1 | Constant velocity means zero resultant force. The submerged fraction uses [Archimedes’ principle](https://openstax.org/books/university-physics-volume-1/pages/14-4-archimedes-principle-and-buoyancy). The worksheet specifies 1 g/cm³. The tank uses a separate 20 °C interpolation and fixed example densities. |
+| Collisions and signed momentum areas | Same Physics syllabus, 1.6 and 1.7.1 Supplement, plus [AS & A Level Physics 9702, 2025–27](https://www.cambridgeinternational.org/Images/664565-2025-2027-syllabus.pdf), 3.3 | One-dimensional momentum and kinetic energy calculations are Supplement topics. Elastic and inelastic comparisons go further. Restitution is an exploratory model parameter. |
+| Circuit and light | Same IGCSE Physics syllabus, 4.2.4–5, 4.3.2 and 3.2.2 | Ideal series circuit and constant-resistance lamp. Refraction angles are measured from the normal. The two-index form of Snell’s law and unpolarised Fresnel percentages extend the syllabus treatment. |
+| Path, progress and self-assessment | Website interactions | No course credit, real certificate or mastery decision is issued. |
+
+Recheck these editions and obtain educator review before any school-facing alignment claim. The product’s Sri Lankan curriculum review process remains independent.
 
 ## Where things are
 
@@ -112,7 +132,7 @@ The tank moves its objects step by step from weight, upthrust and drag. Tests ch
 | Egg as salt is added | Floats from 12% salt by mass |
 | Granite (2.7 g/cm³) at the most salt, 20% | Sinks |
 
-The densities come from published tables: [salt water at 20 °C](https://www.engineeringtoolbox.com/density-aqueous-solution-inorganic-chlorides-salt-concentration-d_1955.html), [cork, teak and granite](https://engineeringtoolbox.com/density-solids-d_1265.html), [ice](https://gchem.cm.utexas.edu/data/densities.php/1000) and [eggs](https://ask.ifas.ufl.edu/publication/VM044). The slider stops at 20% salt because that is the last value confirmed.
+Reference data for the example densities include [salt water at 20 °C](https://www.engineeringtoolbox.com/density-aqueous-solution-inorganic-chlorides-salt-concentration-d_1955.html), [cork, teak and granite](https://engineeringtoolbox.com/density-solids-d_1265.html), [ice](https://gchem.cm.utexas.edu/data/densities.php/1000) and [eggs](https://ask.ifas.ufl.edu/publication/VM044). The slider models 0–20% salt by mass. The first whole-percent setting at which this egg floats is 12%. Actual samples vary.
 
 Momentum is reported as conserved only until a cart reaches an end stop, because the stop is an outside force. The bulb is treated as a fixed resistance, which a real filament is not.
 
