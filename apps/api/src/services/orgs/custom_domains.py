@@ -183,7 +183,8 @@ async def verify_domain_dns(domain: CustomDomain, db_session: AsyncSession, org_
         expected_txt = f"learnhouse-verify={domain.verification_token}"
 
         try:
-            txt_answers = dns.resolver.resolve(txt_host, 'TXT')
+            # The lookup blocks, so it runs in a thread.
+            txt_answers = await asyncio.to_thread(dns.resolver.resolve, txt_host, 'TXT')
             txt_found = False
             for rdata in txt_answers:
                 txt_value = str(rdata).strip('"')
@@ -711,15 +712,23 @@ async def check_domain_ssl_status(
             "message": "Domain must be verified before SSL can be provisioned.",
         }
 
+    return await asyncio.to_thread(_probe_ssl, domain.domain)
+
+
+def _probe_ssl(domain: str) -> dict:
+    """Try a TLS handshake with ``domain`` and describe its certificate.
+
+    Blocking (DNS, connect, handshake); async callers run it in a thread.
+    """
     # SECURITY: resolve the domain and reject private / link-local / loopback
     # addresses before opening a TCP connection. Without this, an admin can
     # register (and then verify DNS via control over the target) a custom
     # domain that points at 169.254.169.254 or 127.0.0.1 and probe internal
     # services via this endpoint's response-differential timing.
     try:
-        resolve_and_validate_url(f"https://{domain.domain}")
+        resolve_and_validate_url(f"https://{domain}")
     except SSRFBlockedError as exc:
-        logger.warning("SSL probe refused for %s: %s", domain.domain, exc)
+        logger.warning("SSL probe refused for %s: %s", domain, exc)
         return {
             "has_ssl": False,
             "status": "invalid",
@@ -730,8 +739,8 @@ async def check_domain_ssl_status(
     try:
         context = ssl.create_default_context()
         context.minimum_version = ssl.TLSVersion.TLSv1_2
-        with socket.create_connection((domain.domain, 443), timeout=5) as sock:
-            with context.wrap_socket(sock, server_hostname=domain.domain) as ssock:
+        with socket.create_connection((domain, 443), timeout=5) as sock:
+            with context.wrap_socket(sock, server_hostname=domain) as ssock:
                 cert = ssock.getpeercert()
                 not_after = cert.get("notAfter", "")
                 issuer_parts = cert.get("issuer", ())
@@ -761,7 +770,7 @@ async def check_domain_ssl_status(
             "message": "SSL certificate is being provisioned. This usually takes a few minutes after domain verification.",
         }
     except Exception as e:
-        logger.error(f"SSL check error for {domain.domain}: {str(e)}")
+        logger.error(f"SSL check error for {domain}: {str(e)}")
         return {
             "has_ssl": False,
             "status": "unknown",
