@@ -1,3 +1,4 @@
+import { MousePointerClick } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { CELL_PARTS, cellPart } from '@/content/demos/cell';
 import { CELL_QUESTIONS } from '@/content/demos/questions';
@@ -49,6 +50,15 @@ export default function PlantCellExplorer() {
           <p className="text-[13px] text-white/80">Question {cell.quiz!.round + 1} of {CELL_QUESTIONS.length}</p>
           <p className="text-lg font-semibold leading-snug" aria-live="polite">{question.prompt}</p>
         </div>
+      )}
+      {!question && (
+        <p className="mt-4 flex items-start gap-2.5 rounded-lg bg-brand/15 px-3.5 py-2.5 text-[15px] font-medium leading-snug text-navy">
+          <MousePointerClick size={19} aria-hidden="true" className="mt-px shrink-0" />
+          <span>
+            Tap or click any part of the cell, or its label, to learn what it does.
+            <span className="sm:hidden"> Each number on the picture matches a name in the list of parts.</span>
+          </span>
+        </p>
       )}
       <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-5 lg:grid-cols-[minmax(0,1fr)_292px]">
         <SceneView

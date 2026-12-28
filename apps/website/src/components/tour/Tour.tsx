@@ -16,7 +16,7 @@ export default function Tour() {
       <section id="assistant" aria-labelledby="tour-assistant" className="bg-white py-16 lg:py-24">
         <div className={WRAP}>
           <Opening id="tour-assistant" title="Meet your personal study assistant.">
-            Point at the line you don’t get. The answer stays tied to the lesson, so you can always check where it came from.
+            Tap or click the line you don’t get. The answer stays tied to the lesson, so you can always check where it came from.
           </Opening>
           <Stage load={askLesson} label="Lesson with a study assistant" height="min-h-[1650px] sm:min-h-[1390px] lg:min-h-[735px]" className="mt-10 lg:mt-14" />
           <div className="mt-10"><InPortal>every lesson has a study space like this. Suggested prompts work from the lesson’s own text. Typed questions go to the AI assistant and use the credits in a paid plan. This sample uses explanations written for this page, not a live AI.</InPortal></div>
@@ -38,7 +38,7 @@ export default function Tour() {
         <div className="bg-[#e6f2f8] pt-16 lg:pt-24">
           <div className={WRAP}>
             <Opening id="tour-labs" title="A science laboratory at your fingertips.">
-              Pick anything up and drop it in. Then change the water, and watch what happens to the egg.
+              Drag anything into the water, or tap it to drop it in. Then add salt, and watch what happens to the egg.
             </Opening>
           </div>
         </div>

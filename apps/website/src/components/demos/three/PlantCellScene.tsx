@@ -353,7 +353,10 @@ export default function PlantCellScene(props: SceneProps) {
             {CELL_PARTS.map((part, index) => (
               <div key={part.id} data-flag={part.id} className="absolute left-0 top-0">
                 <span className="absolute left-[-0.75px] top-0 w-[1.5px] origin-top bg-navy" />
-                <span className={`absolute left-0 top-0 grid -translate-x-1/2 -translate-y-1/2 place-items-center whitespace-nowrap rounded-md font-semibold ring-1 ring-navy/25 max-sm:size-6 max-sm:rounded-full max-sm:text-xs sm:px-2 sm:py-0.5 sm:text-[13px] ${cell.selected === part.id ? 'bg-brand text-navy' : 'bg-white text-navy'}`}>
+                {/* The list of parts is the keyboard route, so the tag only takes a pointer. */}
+                <span
+                  onClick={() => dispatch({ type: 'patch', slice: 'cell', value: choosePart(cell, part.id) })}
+                  className={`pointer-events-auto absolute left-0 top-0 grid -translate-x-1/2 -translate-y-1/2 cursor-pointer place-items-center whitespace-nowrap rounded-md font-semibold ring-1 ring-navy/25 max-sm:size-6 max-sm:rounded-full max-sm:text-xs sm:px-2 sm:py-0.5 sm:text-[13px] ${cell.selected === part.id ? 'bg-brand text-navy' : 'bg-white text-navy'}`}>
                   <span className="max-sm:hidden">{part.name}</span>
                   <span className="sm:hidden">{index + 1}</span>
                 </span>

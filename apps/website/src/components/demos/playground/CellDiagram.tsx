@@ -123,14 +123,15 @@ export default function CellDiagram({ selected, labels, onSelect, describe }: Pr
           </g>
         ))}
         {labels && (
-          <g aria-hidden="true" pointerEvents="none">
+          // The parts and the list are the keyboard route, so a label only takes a pointer.
+          <g aria-hidden="true">
             {CELL_PARTS.map(({ id, name }, index) => {
               const { side, y, to } = LABELS[id];
               const edge = side === 'left' ? 178 : 722;
               const words = name === 'Endoplasmic reticulum' ? ['Endoplasmic', 'reticulum'] : name === 'Large central vacuole' ? ['Large central', 'vacuole'] : [name];
               const on = selected === id;
               return (
-                <g key={id}>
+                <g key={id} onClick={() => onSelect(id)} className="cursor-pointer">
                   <g className="max-sm:hidden">
                     <path d={`M${edge} ${y}L${to[0]} ${to[1]}`} stroke={INK} strokeWidth={on ? 3 : 1.75} />
                     <circle cx={to[0]} cy={to[1]} r="4.5" fill={INK} stroke="#fff" strokeWidth="1.5" />

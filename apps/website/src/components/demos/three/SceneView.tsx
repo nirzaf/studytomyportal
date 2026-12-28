@@ -97,6 +97,8 @@ interface Props {
   className?: string;
   /** Controls that only make sense in 3D, such as the camera. */
   tools?: ReactNode;
+  /** What dragging the picture does. Without it, the 3D view says that a drag turns it. */
+  dragHint?: string;
   /** Drawn over the picture, such as a timer. */
   children?: ReactNode;
   /** Whether the picture can show an experiment yet. */
@@ -106,7 +108,7 @@ interface Props {
 const ignore = () => {};
 
 /** Shows an experiment in 3D when it can, and as a diagram when it cannot. */
-export default function SceneView({ scene, label, flat, poster, className = '', tools, children, onUsable = ignore }: Props) {
+export default function SceneView({ scene, label, flat, poster, className = '', tools, dragHint, children, onUsable = ignore }: Props) {
   const { state, dispatch } = useDemoState();
   const { plan, attempt, fail, retry } = useRenderQuality(state.picture);
   const frame = useRef<HTMLDivElement>(null);
@@ -136,7 +138,14 @@ export default function SceneView({ scene, label, flat, poster, className = '', 
         {children}
       </div>
       <div className="mt-1.5 flex min-h-9 flex-wrap items-center justify-between gap-x-4 text-[13px] text-navy-soft">
-        {wants3d ? <div className="flex flex-wrap items-center gap-x-4 gap-y-1">{tools}</div> : <span role={plan.reason === 'failed' ? 'status' : undefined}>{REASONS[plan.reason]}</span>}
+        {wants3d ? (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1"><span className="font-medium text-navy">{dragHint ?? 'Drag the picture to turn it.'}</span>{tools}</div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            {dragHint && <span className="font-medium text-navy">{dragHint}</span>}
+            <span role={plan.reason === 'failed' ? 'status' : undefined}>{REASONS[plan.reason]}</span>
+          </div>
+        )}
         {plan.canUse3d && (
           <button
             type="button"

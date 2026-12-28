@@ -59,6 +59,7 @@ export default function RefractionLab() {
             scene="refraction" className="aspect-[4/3]"
             label={`A ray of light in ${from} meets ${to} at ${optics.angle} degrees from the normal. ${what}`}
             flat={<RefractionDiagram optics={optics} result={result} />}
+            dragHint="Drag across the picture to aim the light."
           >
             <div
               ref={view} className="absolute inset-0 z-[5] cursor-grab touch-pan-y active:cursor-grabbing"
