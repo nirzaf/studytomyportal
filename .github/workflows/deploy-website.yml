@@ -1,6 +1,6 @@
 name: Deploy website
 
-# Publishes the static export of apps/website to its Hostinger web hosting after
+# Publishes the static export of apps/website to its Hostinger VPS after
 # "Studytomy website" and "Repository security checks" pass for the commit that
 # is still the head of main. The upload job runs in the "website" environment.
 # Setup, secrets and rollback: docs/studytomy/DEPLOYMENT.md.
@@ -111,8 +111,7 @@ jobs:
           SSH_USER: ${{ secrets.STUDYTOMY_WEBSITE_SSH_USER }}
           SSH_PRIVATE_KEY: ${{ secrets.STUDYTOMY_WEBSITE_SSH_PRIVATE_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.STUDYTOMY_WEBSITE_SSH_KNOWN_HOSTS }}
-          DEPLOY_PATH: ${{ secrets.STUDYTOMY_WEBSITE_DEPLOY_PATH }}
-          SSH_PORT: ${{ vars.STUDYTOMY_WEBSITE_SSH_PORT || '65002' }}
+          SSH_PORT: ${{ vars.STUDYTOMY_WEBSITE_SSH_PORT || '22' }}
         shell: bash
         run: |
           missing=()
@@ -120,20 +119,11 @@ jobs:
           [ -n "$SSH_USER" ] || missing+=(STUDYTOMY_WEBSITE_SSH_USER)
           [ -n "$SSH_PRIVATE_KEY" ] || missing+=(STUDYTOMY_WEBSITE_SSH_PRIVATE_KEY)
           [ -n "$SSH_KNOWN_HOSTS" ] || missing+=(STUDYTOMY_WEBSITE_SSH_KNOWN_HOSTS)
-          [ -n "$DEPLOY_PATH" ] || missing+=(STUDYTOMY_WEBSITE_DEPLOY_PATH)
           if [ "${#missing[@]}" -gt 0 ]; then
             echo "::error::Missing secrets in the website environment: ${missing[*]}. Nothing was deployed. See docs/studytomy/DEPLOYMENT.md."
             exit 1
           fi
           [[ "$SSH_PORT" =~ ^[0-9]+$ ]] || { echo "::error::STUDYTOMY_WEBSITE_SSH_PORT must be a number."; exit 1; }
-          case "$DEPLOY_PATH" in
-            /*|~/*) ;;
-            *) echo "::error::STUDYTOMY_WEBSITE_DEPLOY_PATH must be absolute or start with ~/."; exit 1 ;;
-          esac
-          case "${DEPLOY_PATH%/}" in
-            ""|/|"~") echo "::error::STUDYTOMY_WEBSITE_DEPLOY_PATH must name the site's folder, not a root or home directory."; exit 1 ;;
-          esac
-
       - name: Check out the commit being deployed
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -157,15 +147,15 @@ jobs:
           test ! -e out/tutor
           test ! -e out/supabase
 
-      - name: Back up the live site and upload the new build
+      - name: Publish the static export on the website VPS
         env:
           SSH_HOST: ${{ secrets.STUDYTOMY_WEBSITE_SSH_HOST }}
           SSH_USER: ${{ secrets.STUDYTOMY_WEBSITE_SSH_USER }}
           SSH_PRIVATE_KEY: ${{ secrets.STUDYTOMY_WEBSITE_SSH_PRIVATE_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.STUDYTOMY_WEBSITE_SSH_KNOWN_HOSTS }}
-          DEPLOY_PATH: ${{ secrets.STUDYTOMY_WEBSITE_DEPLOY_PATH }}
-          SSH_PORT: ${{ vars.STUDYTOMY_WEBSITE_SSH_PORT || '65002' }}
-          DELETE_STALE: ${{ vars.STUDYTOMY_WEBSITE_DELETE_STALE }}
+          SSH_PORT: ${{ vars.STUDYTOMY_WEBSITE_SSH_PORT || '22' }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           SHA: ${{ needs.gate.outputs.sha }}
         shell: bash
         run: |
@@ -178,32 +168,12 @@ jobs:
           chmod 600 "$ssh_dir/key" "$ssh_dir/known_hosts"
           ssh_opts=(-i "$ssh_dir/key" -p "$SSH_PORT" -o UserKnownHostsFile="$ssh_dir/known_hosts"
             -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20)
-          target="${DEPLOY_PATH%/}"
-          # A leading ~/ stays unexpanded locally and is expanded by the remote shell.
-          remote_target=$(printf '%q' "$target" | sed 's#^\\~/#~/#')
-          stamp=$(date -u +%Y%m%dT%H%M%SZ)
-
-          # Fail before uploading if the folder is missing; then keep a copy of it.
-          # The path and stamp are expanded here on purpose, already quoted.
-          # shellcheck disable=SC2029
-          ssh "${ssh_opts[@]}" "$SSH_USER@$SSH_HOST" \
-            "set -e; test -d $remote_target || { echo 'Deploy folder does not exist on the host.' >&2; exit 1; }; \
-             umask 077; mkdir -p ~/studytomy-website-backups; \
-             tar -C $remote_target -czf ~/studytomy-website-backups/site-$stamp.tar.gz . ; \
-             echo 'Backup: ~/studytomy-website-backups/site-$stamp.tar.gz'"
-
-          rsync_args=(-rlzc "--chmod=D755,F644" --exclude=.htaccess --exclude=.well-known/
-            -e "ssh ${ssh_opts[*]}")
-          if [ "$DELETE_STALE" = "true" ]; then
-            rsync_args+=(--delete-after)
+          if [ "$(gh api "repos/$REPO/commits/main" --jq .sha)" != "$SHA" ]; then
+            echo "::notice::A newer main commit superseded this release."
+            exit 0
           fi
-          # rsync reads a path without a leading slash relative to the home folder.
-          rsync_target="${target#\~/}"
-          rsync "${rsync_args[@]}" apps/website/out/ "$SSH_USER@$SSH_HOST:$rsync_target/"
-
-          {
-            echo "### Website deployed"
-            echo "- Commit: \`$SHA\`"
-            echo "- Backup on the host: \`~/studytomy-website-backups/site-$stamp.tar.gz\`"
-            if [ "$DELETE_STALE" = "true" ]; then echo "- Files no longer in the build were removed."; else echo "- Files no longer in the build were kept (STUDYTOMY_WEBSITE_DELETE_STALE is not true)."; fi
-          } >> "$GITHUB_STEP_SUMMARY"
+          build=$(cat apps/website/.next/BUILD_ID)
+          [[ "$build" =~ ^[a-zA-Z0-9_-]{10,64}$ ]]
+          (cd apps/website/out && find . -type f -print0 | tar -czf - --null -T -) |
+            ssh "${ssh_opts[@]}" "$SSH_USER@$SSH_HOST" "publish $SHA $build"
+          echo "Published $SHA as $build" >> "$GITHUB_STEP_SUMMARY"
