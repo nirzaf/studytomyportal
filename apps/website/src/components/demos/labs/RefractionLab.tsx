@@ -54,7 +54,7 @@ export default function RefractionLab() {
   return (
     <div className="p-4 sm:p-6">
       <ActivityHeading title={INFO.name} goal={INFO.goal}>
-        <Button look={optics.challenge ? 'quiet' : 'accent'} onClick={() => change({ challenge: !optics.challenge })}>{optics.challenge ? 'Back to exploring' : 'Try a challenge'}</Button>
+        <Button data-guide="challenge" look={optics.challenge ? 'quiet' : 'accent'} onClick={() => change({ challenge: !optics.challenge })}>{optics.challenge ? 'Back to exploring' : 'Try a challenge'}</Button>
       </ActivityHeading>
       {optics.challenge && <p className="mt-4 rounded-xl bg-navy px-4 py-3.5 text-lg font-semibold leading-snug text-white sm:px-5">Can you trap the light, so that none of it crosses the surface?</p>}
       <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-5 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -66,7 +66,7 @@ export default function RefractionLab() {
             dragHint="Drag across the picture to aim the light."
           >
             <div
-              ref={view} className="absolute inset-0 z-[5] cursor-grab touch-pan-y active:cursor-grabbing"
+              ref={view} data-guide="light" className="absolute inset-0 z-[5] cursor-grab touch-pan-y active:cursor-grabbing"
               onPointerDown={(event) => {
                 event.currentTarget.setPointerCapture(event.pointerId);
                 aim(event);
@@ -74,7 +74,7 @@ export default function RefractionLab() {
               onPointerMove={(event) => event.buttons === 1 && aim(event)}
             />
           </SceneView>
-          <Slider label="Angle of incidence" unit="°" value={optics.angle} {...OPTICS_LIMITS.angle} colour="#d52927" onChange={(angle) => change({ angle })} />
+          <Slider guide="angle" label="Angle of incidence" unit="°" value={optics.angle} {...OPTICS_LIMITS.angle} colour="#d52927" onChange={(angle) => change({ angle })} />
           {optics.challenge && <div className="mt-3">{done ? <Feedback tone="right">Past the critical angle of {formatNumber(result.criticalAngle!, 1)}°, no light can leave the {from}. Optical fibres carry light this way.</Feedback> : <Feedback tone="hint">{hint}</Feedback>}</div>}
         </div>
         <div className="space-y-4">
@@ -86,7 +86,7 @@ export default function RefractionLab() {
             <Choice label="and meets" options={MATERIALS} value={optics.toIndex} onChange={(toIndex) => change({ toIndex })} />
             <Slider label="Refractive index, n₂" value={optics.toIndex} {...OPTICS_LIMITS.index} onChange={(toIndex) => change({ toIndex })} />
           </div>
-          <Button className="w-full" onClick={() => change({ fromIndex: optics.toIndex, toIndex: optics.fromIndex })}>Swap the materials</Button>
+          <Button data-guide="swap" className="w-full" onClick={() => change({ fromIndex: optics.toIndex, toIndex: optics.fromIndex })}>Swap the materials</Button>
           <section aria-label="The maths" className="border-l-4 border-brand pl-4 text-[15px] leading-relaxed tabular-nums text-navy">
             <h4 className="font-bold">Snell’s law</h4>
             <p>n₁ sin θ₁ = n₂ sin θ₂</p>

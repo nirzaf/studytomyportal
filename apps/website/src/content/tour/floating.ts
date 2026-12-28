@@ -93,9 +93,11 @@ export const LINES: readonly Line[] = [
   },
 ];
 
+/** Asked on purpose about something this lesson does not cover. */
+export const OUTSIDE_LESSON = 'How do planes fly?';
 export const ASK_FIRST = [
   'Why does a heavy ship float?',
   'What is upthrust?',
   'Why is it easier to float in the sea?',
-  'How do planes fly?',
+  OUTSIDE_LESSON,
 ] as const;

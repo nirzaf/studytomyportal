@@ -14,7 +14,7 @@ function StatusIcon({ status }: { status: Status }) {
 
 function Certificate({ courses }: { courses: readonly CourseId[] }) {
   return (
-    <div className="demo-arrive relative rounded-md bg-white px-7 py-6 text-navy outline-2 -outline-offset-10 outline-brand/60 sm:px-10">
+    <div data-guide="path-certificate" className="demo-arrive relative rounded-md bg-white px-7 py-6 text-navy outline-2 -outline-offset-10 outline-brand/60 sm:px-10">
       <p className="text-base font-semibold text-navy-soft">Sample certificate</p>
       <p className="mt-1 text-3xl font-extrabold tracking-tight">First steps in Science</p>
       <p className="mt-1.5 pr-16 text-lg leading-snug sm:pr-24">{courses.map((course) => NAMES[course]).join(', ')}</p>
@@ -61,7 +61,7 @@ export default function LearningPath() {
             ) : choosing ? (
               <>
                 <p className="text-2xl font-bold tracking-tight">The line splits here. Which way?</p>
-                <div className="mt-5 flex flex-wrap gap-3">
+                <div data-guide="path-fork" className="mt-5 flex w-fit flex-wrap gap-3">
                   <button type="button" className={action} onClick={() => choose('light')}>Light</button>
                   <button type="button" className={action} onClick={() => choose('electricity')}>Electricity</button>
                 </div>
@@ -69,7 +69,7 @@ export default function LearningPath() {
             ) : (
               <>
                 <p className="text-2xl font-bold tracking-tight">{arrived === stop ? `You’re at ${NAMES[stop]}.` : `On the way to ${NAMES[stop]}.`}</p>
-                <button type="button" className={`${action} mt-5`} onClick={() => complete(stop)}>Finish this course <ArrowRight size={20} aria-hidden="true" /></button>
+                <button type="button" data-guide="path-go" className={`${action} mt-5`} onClick={() => complete(stop)}>Finish this course <ArrowRight size={20} aria-hidden="true" /></button>
               </>
             )}
           </div>

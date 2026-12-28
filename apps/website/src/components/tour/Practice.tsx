@@ -68,13 +68,14 @@ export default function Practice() {
       <div className="mt-8 grid items-start gap-x-14 gap-y-7 lg:grid-cols-2">
         <div className="min-w-0">
           <h3 className="min-h-[2.4em] text-balance text-2xl font-bold leading-snug tracking-tight text-navy sm:text-3xl sm:leading-snug"><Rich text={question.ask} /></h3>
-          <div role="group" aria-label="Answers" className="mt-5 flex flex-col gap-2.5">
+          <div role="group" aria-label="Answers" data-guide="answers" className="mt-5 flex flex-col gap-2.5">
             {question.options.map(({ text }, index) => {
               const on = pick === index;
               return (
                 <button
                   key={text}
                   type="button"
+                  data-guide={index === question.right ? 'answer-right' : 'answer-wrong'}
                   aria-pressed={on}
                   onClick={() => choose(index)}
                   className={`demo-press flex min-h-14 items-center justify-between gap-4 rounded-xl border-2 px-5 py-2 text-left text-lg font-semibold text-navy ${on ? (right ? 'border-[#1c7a4a] bg-[#e9f7ef]' : 'border-signal bg-[#fdf0ef]') : 'border-navy/15 bg-white hover:border-navy/50'}`}
@@ -86,12 +87,12 @@ export default function Practice() {
             })}
           </div>
         </div>
-        <div className="min-w-0 rounded-2xl bg-soft p-4 ring-1 ring-navy/10 sm:p-7">
+        <div data-guide="answer-drawing" className="min-w-0 rounded-2xl bg-soft p-4 ring-1 ring-navy/10 sm:p-7">
           <AnswerDrawing key={key} drawing={option.drawing} answered={pick !== null} right={right} text={option.text} says={option.says} />
           <p role="status" className="mt-4 min-h-[8rem] text-lg leading-relaxed text-navy sm:min-h-[5.5rem]">
             {pick === null ? <span className="text-navy-soft">Pick an answer. If it’s wrong, you’ll see what it would really mean.</span> : <><strong>{right ? 'Yes. ' : 'Not quite. '}</strong>{option.says}</>}
           </p>
-          {pick !== null && <Button look={right ? 'accent' : 'primary'} onClick={another}>Try a different question <ArrowRight size={17} aria-hidden="true" /></Button>}
+          {pick !== null && <Button data-guide={right ? 'answer-solved' : undefined} look={right ? 'accent' : 'primary'} onClick={another}>Try a different question <ArrowRight size={17} aria-hidden="true" /></Button>}
         </div>
       </div>
     </div>

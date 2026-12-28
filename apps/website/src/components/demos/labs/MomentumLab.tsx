@@ -93,7 +93,7 @@ function GuidedPanel({ momentum, change, start }: { momentum: MomentumLabState; 
   return (
     <section aria-label="Predict and test" className="space-y-3.5">
       <p className="text-[15px] font-semibold leading-snug text-navy">{round.question}</p>
-      <fieldset disabled={status !== 'ready'} className="space-y-2">
+      <fieldset data-guide="outcomes" disabled={status !== 'ready'} className="space-y-2">
         <legend className="sr-only">Your prediction</legend>
         {round.choices.map((choice) => (
           <label
@@ -109,7 +109,7 @@ function GuidedPanel({ momentum, change, start }: { momentum: MomentumLabState; 
         ))}
       </fieldset>
       {!done && (
-        <Button look="accent" className="w-full" disabled={!guide.prediction || status !== 'ready'} onClick={start}>
+        <Button data-guide="test" look="accent" className="w-full" disabled={!guide.prediction || status !== 'ready'} onClick={start}>
           {status === 'ready' ? 'Test my prediction' : 'Running the experiment'}
         </Button>
       )}
@@ -119,13 +119,13 @@ function GuidedPanel({ momentum, change, start }: { momentum: MomentumLabState; 
             {guide.prediction !== outcome && <>{OUTCOMES[outcome]}. You predicted something else, which is why it is worth testing. </>}
             Cart A ends at {formatNumber(after.velocityA)} m/s and Cart B at {formatNumber(after.velocityB)} m/s. {round.explanation}
           </Feedback>
-          <div className="flex flex-wrap gap-2">
+          <div data-guide="result" className="flex flex-wrap gap-2">
             {next && (
               <Button look="accent" onClick={() => change({ guide: { round: guide.round + 1, prediction: null }, setup: next.setup, status: 'ready' })}>
                 Swap the masses
               </Button>
             )}
-            <Button onClick={() => change({ guide: null })}>Change the values myself</Button>
+            <Button data-guide="own-values" onClick={() => change({ guide: null })}>Change the values myself</Button>
           </div>
         </>
       )}
@@ -178,7 +178,7 @@ export default function MomentumLab() {
     <div className="p-4 sm:p-6">
       <ActivityHeading title="Momentum lab" goal={INFO.goal}>
         {!guide && (
-          <Button onClick={() => change({ guide: { round: 0, prediction: null }, setup: GUIDED_ROUNDS[0].setup, status: 'ready' })}>
+          <Button data-guide="predict" onClick={() => change({ guide: { round: 0, prediction: null }, setup: GUIDED_ROUNDS[0].setup, status: 'ready' })}>
             <Lightbulb size={17} aria-hidden="true" />
             Predict, then test
           </Button>
@@ -225,7 +225,7 @@ export default function MomentumLab() {
               <CartSliders name="Cart A" colour={CART_A} mass={setup.massA} velocity={setup.velocityA} onMass={(massA) => adjust({ massA })} onVelocity={(velocityA) => adjust({ velocityA })} />
               <CartSliders name="Cart B" colour={CART_B} mass={setup.massB} velocity={setup.velocityB} onMass={(massB) => adjust({ massB })} onVelocity={(velocityB) => adjust({ velocityB })} />
               <div>
-                <Slider label="Bounciness (restitution)" value={setup.restitution} {...MOMENTUM_LIMITS.restitution} onChange={(restitution) => adjust({ restitution })} />
+                <Slider guide="bounce" label="Bounciness (restitution)" value={setup.restitution} {...MOMENTUM_LIMITS.restitution} onChange={(restitution) => adjust({ restitution })} />
                 <p className="flex justify-between text-[13px] text-navy-soft"><span>0, they stick</span><span>1, perfectly elastic</span></p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -238,7 +238,7 @@ export default function MomentumLab() {
         </div>
       </div>
       {status === 'finished' && momentum.runs[0] && !guide && (
-        <div className="mt-5"><Feedback tone="plain">{resultLine(momentum.runs[0])}</Feedback></div>
+        <div data-guide="result" className="mt-5"><Feedback tone="plain">{resultLine(momentum.runs[0])}</Feedback></div>
       )}
       <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-5 border-t border-navy/12 pt-5 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
         <div>

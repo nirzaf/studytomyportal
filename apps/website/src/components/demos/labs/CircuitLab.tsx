@@ -85,7 +85,7 @@ export default function CircuitLab() {
   return (
     <div className="p-4 sm:p-6">
       <ActivityHeading title={INFO.name} goal={INFO.goal}>
-        <Button look={circuit.challenge ? 'quiet' : 'accent'} onClick={() => change({ challenge: !circuit.challenge })}>{circuit.challenge ? 'Back to exploring' : 'Try a challenge'}</Button>
+        <Button data-guide="challenge" look={circuit.challenge ? 'quiet' : 'accent'} onClick={() => change({ challenge: !circuit.challenge })}>{circuit.challenge ? 'Back to exploring' : 'Try a challenge'}</Button>
       </ActivityHeading>
       {circuit.challenge && (
         <p className="mt-4 rounded-xl bg-navy px-4 py-3.5 text-lg font-semibold leading-snug text-white sm:px-5">With a 9 V battery, what value of the adjustable resistor gives a current of 0.3 A?</p>
@@ -100,11 +100,11 @@ export default function CircuitLab() {
           {circuit.challenge && <div className="mt-3">{done ? <Feedback tone="right">9 V ÷ 0.3 A = 30 Ω in total. The bulb is 10 Ω, so the resistor must be 20 Ω.</Feedback> : <Feedback tone="hint">{hint}</Feedback>}</div>}
         </div>
         <div className="space-y-3">
-          <Toggle label={circuit.closed ? 'Switch closed' : 'Switch open'} checked={circuit.closed} onChange={(closed) => change({ closed })} />
-          <Slider label="Battery voltage" unit="V" value={circuit.voltage} {...CIRCUIT_LIMITS.voltage} colour="#f27b1f" onChange={(voltage) => change({ voltage })} />
-          <Slider label="Resistor" unit="Ω" value={circuit.resistance} {...CIRCUIT_LIMITS.resistance} onChange={(resistance) => change({ resistance })} />
+          <Toggle guide="switch" label={circuit.closed ? 'Switch closed' : 'Switch open'} checked={circuit.closed} onChange={(closed) => change({ closed })} />
+          <Slider guide="voltage" label="Battery voltage" unit="V" value={circuit.voltage} {...CIRCUIT_LIMITS.voltage} colour="#f27b1f" onChange={(voltage) => change({ voltage })} />
+          <Slider guide="resistor" label="Resistor" unit="Ω" value={circuit.resistance} {...CIRCUIT_LIMITS.resistance} onChange={(resistance) => change({ resistance })} />
           <Choice label="Voltmeter across" options={PLACES} value={circuit.meter} onChange={(meter) => change({ meter })} className="[&_label]:basis-[45%]" />
-          <Choice label="Show the flow of" options={FLOWS} value={circuit.flow} onChange={(flow) => change({ flow })} />
+          <Choice guide="flow" label="Show the flow of" options={FLOWS} value={circuit.flow} onChange={(flow) => change({ flow })} />
           <p className="text-[13px] leading-relaxed text-navy-soft">
             {!current ? 'There is no net flow of charge.' : circuit.flow === 'conventional' ? 'Conventional current runs from the positive terminal round to the negative one.' : 'Electrons are negative, so they drift the opposite way to conventional current.'}
           </p>

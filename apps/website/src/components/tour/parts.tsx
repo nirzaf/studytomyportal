@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
 import DemoErrorBoundary from '@/components/demos/DemoErrorBoundary';
+import Guide from '@/components/guide/Guide';
+import { PAGE_GUIDES, type PageGuideId } from '@/content/guide/steps';
 
 export const WRAP = 'mx-auto w-[min(89%,1260px)]';
 
@@ -32,7 +34,7 @@ export function InPortal({ children, className = 'border-navy/15 text-navy-soft'
 }
 
 /** Loads a demo when the visitor gets close to it, and holds its place until then. */
-export function Stage({ load, height, label, className = '' }: { load: () => Promise<{ default: ComponentType }>; height: string; label: string; className?: string }) {
+export function Stage({ load, height, label, guide, className = '' }: { load: () => Promise<{ default: ComponentType }>; height: string; label: string; guide: PageGuideId; className?: string }) {
   const place = useRef<HTMLDivElement>(null);
   const [Demo, setDemo] = useState<ComponentType | null>(null);
   const [failed, setFailed] = useState(false);
@@ -60,8 +62,9 @@ export function Stage({ load, height, label, className = '' }: { load: () => Pro
     </p>
   );
   return (
-    <div ref={place} role="group" aria-label={label} data-clarity-mask="true" className={`demo-stage ${Demo ? '' : height} ${className}`}>
+    <div ref={place} role="group" aria-label={label} data-clarity-mask="true" className={`demo-stage relative ${Demo ? '' : height} ${className}`}>
       {Demo ? <DemoErrorBoundary key={attempt} fallback={problem}><Demo /></DemoErrorBoundary> : failed && problem}
+      {Demo && <Guide place={guide} id={guide} steps={PAGE_GUIDES[guide]} restart={() => setAttempt(attempt + 1)} />}
     </div>
   );
 }

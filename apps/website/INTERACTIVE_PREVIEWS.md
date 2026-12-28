@@ -20,7 +20,20 @@ Everything runs in the visitor's browser. The previews and demos make no Portal 
 
 These are public website examples. They do not establish availability in any Portal course, plan or deployment.
 
-The homepage itself contains the **Guided walkthrough** and **Check your result** controls. Maintain the [instructions](src/content/demos/walkthroughs.ts) alongside the activities. The [shared component](src/components/demos/DemoWalkthrough.tsx) uses native disclosures. Opening them never awards progress or submits an answer.
+## The visual guide
+
+Every preview and demo has a guide without written instructions. A hand shows the gesture on the real control, and the guide moves on when the visitor makes it. `#progress` has none, because its list already links to each demo.
+
+- **Hint.** When a demo comes into view, the hand points at its first control, and at the next one each time the visitor uses it. The page never moves or darkens for a hint.
+- **Following.** After **Show me**, or once the remote does a step, the page dims for a moment around each new control and scrolls to it if needed.
+- **Remote.** A small bar shows the gesture and the steps left. It can do the current step with the real control, or close every guide until the page is reloaded.
+- **Stepping aside.** The hand leaves when the visitor does something else. It catches up if they go ahead, and goes back if they reset.
+- **Screen readers and keyboards.** Each step has a sentence that is only read out. The remote takes the focus when **Show me** is used from the keyboard.
+- **Reduced motion.** The hand, the ring and the target stay still.
+
+A guide records nothing itself. Doing a step does count, the same as doing it without the guide.
+
+To change a guide, edit [its steps](src/content/guide/steps.ts). Each step names a control by its `data-guide` attribute, so keep that attribute when you change the control. Guides end at the challenge and leave its answer to the visitor.
 
 ## Content reference check, 28 December 2026
 
@@ -51,9 +64,11 @@ Recheck these editions and obtain educator review before any school-facing align
 | `src/content/demos/` | Sample lessons, answers, activities, experiments and quiz questions |
 | `src/lib/demos/` | Calculations, the answer matcher, shared state and analytics rules |
 | `src/components/tour/` | The tour. `Tour.tsx` holds the sections and `parts.tsx` loads each demo |
+| `src/components/guide/`, `src/lib/guide/` | The visual guide and its rules |
+| `src/content/guide/steps.ts` | What each guide points at |
 | `src/content/tour/` | The tour's lesson, sentences, equations, materials, questions and worksheet |
 | `src/lib/tour/` | Floating, balancing, comma reading, marking and the order of courses |
-| `tests/demos/`, `tests/tour/`, `tests/e2e/` | Unit tests and browser tests |
+| `tests/demos/`, `tests/tour/`, `tests/guide/`, `tests/e2e/` | Unit tests and browser tests |
 
 Paths are relative to `apps/website`.
 
@@ -78,6 +93,9 @@ Run these from the repository root. `test:e2e` tests the exported site, so build
 | `three` with `@react-three/fiber` | The 3D scenes | Small enough to load on demand, and it fits React's lifecycle |
 | Browser MathML | Equations | Nothing to download |
 | Hand-written SVG | Graphs and the 2D diagrams | Accessible, and they work without 3D |
+| `driver.js/headless` | Keeping track of the guide's steps | Draws nothing itself, so the hand and remote are ours. It works in full screen and leaves the arrow keys to the sliders |
+
+Driver.js is under the MIT licence. Its notice is served at `/third-party-licenses.txt`; update it with the version in `package.json`. React Joyride has the same licence but is built around text pop-ups. Shepherd.js and Intro.js are free only under the AGPL or for non-commercial use.
 
 `@react-three/drei` was tried and removed. The scenes only needed orbit controls and rounded boxes, which `three` already includes.
 
@@ -160,6 +178,8 @@ Lighthouse on a local copy of the exported site, before and after the previews w
 Mobile is three runs and desktop is one. The first 3D scene adds 253 KB and each later one 7–22 KB. All four scenes ran at 59–60 fps on an M4 Pro, and at 60 fps with the processor slowed four times.
 
 The tour adds 42 KB of scripts in total, downloaded in parts as the visitor scrolls. With it in place, all four scores stayed at 100, largest contentful paint was 0.76–0.79 s on mobile and 0.40 s on desktop, and layout shift stayed at 0. The tank and the train ran at 60 fps with the processor slowed four times.
+
+The visual guide is one more download of 12 KB, compressed. It is fetched when the first hint is due. The page works without it.
 
 ## Limitations
 

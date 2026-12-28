@@ -158,6 +158,7 @@ export default function FloatTank() {
           <button
             key={material.id}
             data-object={material.id}
+            data-guide={`tank-${material.id}`}
             type="button"
             aria-label={`${material.name}. Lift it and drop it in.`}
             aria-describedby={`tank-${material.id}`}
@@ -206,9 +207,9 @@ export default function FloatTank() {
                 ? `The water is now denser than the egg (${liquid.toFixed(3)} vs ${EGG.density} g/cm³), so up it comes.`
                 : 'It sits on the bottom because it’s denser than fresh water. Add salt and watch the line move.'}
             </p>
-            <div className="mt-2"><Slider label="Salt in the water" value={salt} min={0} max={MAX_SALT} step={1} unit="%" places={0} colour="#f27b1f" onChange={pour} /></div>
+            <div className="mt-2"><Slider guide="salt" label="Salt in the water" value={salt} min={0} max={MAX_SALT} step={1} unit="%" places={0} colour="#f27b1f" onChange={pour} /></div>
             <div className="mb-2 flex items-center justify-between gap-3">
-              <Toggle label="Show forces" checked={forces} onChange={setForces} />
+              <Toggle guide="forces" label="Show forces" checked={forces} onChange={setForces} />
               <Button onClick={() => { setSalt(0); scene.current?.fill(); }}><RotateCcw size={16} aria-hidden="true" /> Start again</Button>
             </div>
             <p className="mb-2 text-[13px] text-navy-soft">Salt is a percentage of the solution’s mass. Densities are in g/cm³.</p>

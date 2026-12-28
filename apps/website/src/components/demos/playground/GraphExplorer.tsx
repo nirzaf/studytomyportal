@@ -59,7 +59,7 @@ export default function GraphExplorer() {
   return (
     <div className="p-4 sm:p-6">
       <ActivityHeading title={INFO.name} goal={INFO.goal}>
-        <Button look={task ? 'quiet' : 'accent'} onClick={() => change({ challenge: task ? null : 0 })}>{task ? 'Back to exploring' : 'Try a challenge'}</Button>
+        <Button data-guide="challenge" look={task ? 'quiet' : 'accent'} onClick={() => change({ challenge: task ? null : 0 })}>{task ? 'Back to exploring' : 'Try a challenge'}</Button>
       </ActivityHeading>
       {task && <p className="mt-4 rounded-xl bg-navy px-4 py-3.5 text-lg font-semibold leading-snug text-white sm:px-5" aria-live="polite">{task.question}</p>}
       <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-x-7 gap-y-5 lg:grid-cols-[minmax(0,1fr)_272px]">
@@ -82,9 +82,9 @@ export default function GraphExplorer() {
         <div>
           <p className="text-2xl font-bold tracking-tight text-navy" aria-live="polite">{equation}</p>
           <div className="mt-3 space-y-1">
-            <Slider label="a, the coefficient of x²" value={a} min={-3} max={3} step={0.25} colour="#f27b1f" onChange={(value) => change({ a: value })} />
-            <Slider label="b, the gradient at x = 0" value={b} min={-6} max={6} step={0.5} onChange={(value) => change({ b: value })} />
-            <Slider label="c, the height at x = 0" value={c} min={-8} max={8} step={0.5} onChange={(value) => change({ c: value })} />
+            <Slider guide="a" label="a, the coefficient of x²" value={a} min={-3} max={3} step={0.25} colour="#f27b1f" onChange={(value) => change({ a: value })} />
+            <Slider guide="b" label="b, the gradient at x = 0" value={b} min={-6} max={6} step={0.5} onChange={(value) => change({ b: value })} />
+            <Slider guide="c" label="c, the height at x = 0" value={c} min={-8} max={8} step={0.5} onChange={(value) => change({ c: value })} />
           </div>
           <dl className="mt-4 divide-y divide-navy/12 border-y border-navy/12 text-[15px] [&>div]:py-2 [&_dd]:font-semibold [&_dd]:text-navy [&_dt]:text-[13px] [&_dt]:text-navy-soft">
             <div><dt>Shape</dt><dd>{shape}</dd></div>

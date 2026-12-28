@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowUp } from 'lucide-react';
-import { ASK_FIRST, FLOATING, LINES, type Line } from '@/content/tour/floating';
+import { ASK_FIRST, FLOATING, OUTSIDE_LESSON, LINES, type Line } from '@/content/tour/floating';
 import { buttonStyle } from '@/components/demos/controls';
 import { MAX_QUESTION, findLines } from '@/lib/tour/lessonSearch';
 import { useReducedMotion } from '@/hooks/useRenderQuality';
@@ -27,7 +27,7 @@ function Check({ line }: { line: Line }) {
   return (
     <div>
       <p className="text-lg font-semibold leading-snug text-navy">{ask}</p>
-      <div className="mt-3 flex flex-col gap-2">
+      <div data-guide="check-answers" className="mt-3 flex flex-col gap-2">
         {options.map((option, index) => (
           <button
             key={option}
@@ -67,7 +67,7 @@ function Answer({ open, mode, onMode, onLine }: { open: Open; mode: Mode; onMode
       <p className="text-sm font-semibold text-[#a94a08]">Line {numberOf(line.id)}</p>
       <div role="group" aria-label="How to explain it" className="mt-2 flex flex-wrap gap-1 rounded-xl bg-navy/[0.07] p-1">
         {MODES.map(({ id, name }) => (
-          <button key={id} type="button" aria-pressed={mode === id} onClick={() => onMode(id)} className="demo-press min-h-10 flex-1 whitespace-nowrap rounded-lg px-2.5 text-sm font-semibold text-navy hover:bg-white/60 aria-pressed:bg-white aria-pressed:shadow-sm">
+          <button key={id} type="button" data-guide={`mode-${id}`} aria-pressed={mode === id} onClick={() => onMode(id)} className="demo-press min-h-10 flex-1 whitespace-nowrap rounded-lg px-2.5 text-sm font-semibold text-navy hover:bg-white/60 aria-pressed:bg-white aria-pressed:shadow-sm">
             {name}
           </button>
         ))}
@@ -166,6 +166,7 @@ export default function AskLesson() {
               <li key={line.id} ref={(element) => { if (element) rows.current.set(line.id, element); }} className="scroll-mt-24 border-t border-navy/10 last:border-b">
                 <button
                   type="button"
+                  data-guide={`line-${line.id}`}
                   aria-expanded={on}
                   onClick={() => show({ line: line.id, asked: null, also: null })}
                   className="group flex w-full gap-4 py-3.5 text-left text-lg leading-relaxed text-navy sm:text-xl sm:leading-relaxed"
@@ -203,7 +204,7 @@ export default function AskLesson() {
         </form>
         <ul className="mt-3 flex flex-wrap gap-2">
           {ASK_FIRST.map((text) => (
-            <li key={text}><button type="button" onClick={() => ask(text)} className={`${buttonStyle.quiet} !min-h-10 !font-medium`}>{text}</button></li>
+            <li key={text}><button type="button" data-guide={text === OUTSIDE_LESSON ? 'ask-outside' : undefined} onClick={() => ask(text)} className={`${buttonStyle.quiet} !min-h-10 !font-medium`}>{text}</button></li>
           ))}
         </ul>
       </div>

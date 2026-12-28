@@ -28,7 +28,7 @@ export default function ExperimentControls({ status, playback, canStart, onStart
   const slow = playback === MOMENTUM_LIMITS.playback.min;
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Button look="accent" className="min-w-28" disabled={!canStart} onClick={status === 'playing' ? onPause : onStart}>
+      <Button data-guide={status === 'playing' ? undefined : 'start'} look="accent" className="min-w-28" disabled={!canStart} onClick={status === 'playing' ? onPause : onStart}>
         <Icon size={17} aria-hidden="true" fill="currentColor" />
         {label}
       </Button>

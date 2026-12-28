@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import DemoHero from '@/components/demos/DemoHero';
 import DemoProvider from '@/components/demos/DemoProvider';
+import GuideProvider from '@/components/guide/GuideProvider';
 import Tour from '@/components/tour/Tour';
 import TourProvider from '@/components/tour/TourProvider';
 import Lesson from '@/components/marketing/Lesson';
@@ -141,6 +142,7 @@ export default function Home() {
   return (
     <>
       <Metadata />
+      <GuideProvider>
       <div className="demos">
         <DemoProvider>
           <DemoHero />
@@ -189,6 +191,7 @@ export default function Home() {
           </div>
         </section>
       </div>
+      </GuideProvider>
     </>
   );
 }

@@ -33,7 +33,7 @@ function FractionSplit() {
         ))}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Button onClick={() => setCut(!cut)}>{cut ? 'Join the parts again' : 'Cut each part in two'}</Button>
+        <Button data-guide="visual" onClick={() => setCut(!cut)}>{cut ? 'Join the parts again' : 'Cut each part in two'}</Button>
         <p className="text-sm text-navy" aria-live="polite"><strong>{cut ? '4 out of 6' : '2 out of 3'}</strong> parts shaded. The orange length is the same.</p>
       </div>
     </div>
@@ -65,7 +65,7 @@ function ElectronTransfer() {
         <circle r="8" cx="172" cy="95" fill="#d52927" className="transition-transform duration-700 ease-in-out motion-reduce:transition-none" style={{ transform: `translateX(${moved ? 116 : 0}px)` }} />
       </svg>
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Button onClick={() => setMoved(!moved)}>{moved ? 'Move it back' : 'Move the electron'}</Button>
+        <Button data-guide="visual" onClick={() => setMoved(!moved)}>{moved ? 'Move it back' : 'Move the electron'}</Button>
         <p className="text-sm text-navy" aria-live="polite">{moved ? 'Each ion now has eight outer electrons. The second shell is now the outer shell of Na⁺. The ions attract.' : 'Only outer electrons are shown. Sodium has one and chlorine has seven.'}</p>
       </div>
     </div>
@@ -108,6 +108,7 @@ function CollisionPreview() {
       <div className="aspect-[12/5] overflow-hidden rounded-lg bg-[#e9eff3]"><MomentumDiagram run={run} clock={clock} vectors /></div>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
         <Button
+          data-guide="visual"
           disabled={playing}
           onClick={() => {
             clock.set(0);
@@ -139,7 +140,7 @@ function VerbMatch() {
   const { subject, verb, rest } = SUBJECTS[index];
   return (
     <div className="max-w-lg">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Choose a subject">
+      <div data-guide="visual" className="flex flex-wrap gap-2" role="group" aria-label="Choose a subject">
         {SUBJECTS.map((item, position) => (
           <Button key={item.subject} aria-pressed={position === index} className="aria-pressed:border-navy aria-pressed:bg-navy aria-pressed:text-white" onClick={() => setIndex(position)}>{item.subject}</Button>
         ))}
