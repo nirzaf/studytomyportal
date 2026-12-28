@@ -10,7 +10,6 @@ authors = [
 dependencies = [
     "boto3==1.43.124",
     "botocore==1.43.124",
-    "faker==40.44.0",
     "fastapi==0.162.0",
     "httpx==0.28.1",
     "google-genai==2.34.0",
@@ -20,8 +19,6 @@ dependencies = [
     "asyncpg==0.32.0",
     "aiosqlite==0.22.1",
     "pydantic[email]==2.14.3",
-    "pytest==9.2.0",
-    "pytest-cov==7.1.0",
     "python-dotenv==1.2.4",
     "python-multipart==0.0.33",
     "pyyaml==6.0.3",
@@ -42,8 +39,6 @@ dependencies = [
     "pyotp==2.10.0",
     "beautifulsoup4==4.15.0",
     "pillow==13.0.0",
-    "pytest-asyncio==1.4.1.post1",
-    "pytest-xdist==3.8.0",
     "sentry-sdk[fastapi]==2.74.0",
     "protobuf==7.36.2",
     "workos==10.7.0",
@@ -53,7 +48,6 @@ dependencies = [
     "pypdf==7.3.1",
     "regex==2026.9.29",
     "mcp==2.3.0",
-    "fakeredis==2.40.0",
     "opentelemetry-sdk==1.45.2",
     "opentelemetry-exporter-otlp-proto-http==1.45.2",
     "opentelemetry-instrumentation-fastapi==0.66b2",
@@ -118,8 +112,16 @@ exclude_lines = [
     "if __name__",
 ]
 
+# Test and lint tools only (LearnHouse #1553). `uv sync --frozen` installs
+# them for checks; images install with --no-dev and leave them out.
 [dependency-groups]
 dev = [
     "basedpyright==1.40.3",
+    "faker==40.44.0",
+    "fakeredis==2.40.0",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.4.1.post1",
+    "pytest-cov==7.1.0",
+    "pytest-xdist==3.8.0",
     "ruff==0.17.6",
 ]

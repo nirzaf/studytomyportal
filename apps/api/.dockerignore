@@ -26,6 +26,8 @@ htmlcov
 .env.*
 **/.env
 **/.env.*
+**/*.pem
+**/*.key
 
 # Node - not used by the Python image
 node_modules

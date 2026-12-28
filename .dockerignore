@@ -143,6 +143,13 @@ docs/
 *.md
 
 
+# Keys and certificates, and tests the images never run (LearnHouse #1553)
+**/*.pem
+**/*.key
+apps/e2e
+apps/*/tests
+apps/api/src/tests
+
 # Local API data, uploaded courses and generated lab artifacts stay outside images.
 apps/api/content/*
 !apps/api/content/__init__.py
