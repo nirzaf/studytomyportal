@@ -4,7 +4,7 @@ The monitor reads LearnHouse's stable `main` branch and release tags. It reports
 
 ## Current comparison
 
-The [2.0.1 selective integration record](LEARNHOUSE-2.0.1-SELECTIVE.md) covers the latest scoped review. It identifies the fetched stable and Studytomy revisions, distinguishes adopted and deferred changes, and records the checks and rollback. The [release notes](RELEASE-NOTES.md) explain the user-visible effect. The recorded upstream adoption point has not moved.
+The [2.0.1 selective integration record](LEARNHOUSE-2.0.1-SELECTIVE.md) covers the latest scoped review. It identifies the fetched stable and Studytomy revisions, distinguishes adopted and deferred changes, and records the checks and rollback. The [release notes](RELEASE-NOTES.md) explain the user-visible effect. The recorded upstream adoption point has not moved. The [28 December 2026 review](LEARNHOUSE-DEV-REVIEW-2026-12-28.md) reconciles later `dev`-only candidates and awaits approval; stable `main` was unchanged at that date.
 
 ## Local setup and review
 

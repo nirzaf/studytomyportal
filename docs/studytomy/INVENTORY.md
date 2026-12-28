@@ -56,6 +56,7 @@ Generated from tracked Markdown and MDX. Each link points to its canonical file.
 | [docs/studytomy/INVENTORY.md](INVENTORY.md) | Document index | Generated | — | Regenerate |
 | [docs/studytomy/LEARNER-PLANS.md](LEARNER-PLANS.md) | Studytomy Portal learner plans | Current | — | Maintain |
 | [docs/studytomy/LEARNHOUSE-2.0.1-SELECTIVE.md](LEARNHOUSE-2.0.1-SELECTIVE.md) | LearnHouse 2.0.1: selective Studytomy integration | Historical | — | Preserve evidence |
+| [docs/studytomy/LEARNHOUSE-DEV-REVIEW-2026-12-28.md](LEARNHOUSE-DEV-REVIEW-2026-12-28.md) | LearnHouse review of 28 December 2026: reconciliation and adoption plan | Current | — | Maintain |
 | [docs/studytomy/LEARNHOUSE-SELECTIVE-INTEGRATION.md](LEARNHOUSE-SELECTIVE-INTEGRATION.md) | LearnHouse selective integration | Historical | — | Preserve evidence |
 | [docs/studytomy/LLAMAPARSE-PILOT.md](LLAMAPARSE-PILOT.md) | Studytomy Portal: LlamaParse review pilot | Current | — | Maintain |
 | [docs/studytomy/LOCAL-VERIFICATION.md](LOCAL-VERIFICATION.md) | AUD-18 local verification record | Historical | — | Preserve evidence |
