@@ -30,25 +30,20 @@ export const LABS: ActivityInfo<LabId>[] = [
 
 export interface DemoInfo {
   id: DemoId;
-  /** The word that opens it from the headline. */
-  verb: string;
   name: string;
 }
 
 export const DEMOS: DemoInfo[] = [
   {
     id: 'assistant',
-    verb: 'Ask.',
     name: 'AI Assistant',
   },
   {
     id: 'playground',
-    verb: 'Explore.',
     name: 'Playground',
   },
   {
     id: 'labs',
-    verb: 'Experiment.',
     name: 'Virtual Labs',
   },
 ];
