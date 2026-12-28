@@ -2093,7 +2093,11 @@ class TestGetUserCoursesAndRights:
 
             _copy_storage_directory("srcdir", "dstdir")
 
-        mock_copytree.assert_called_once_with("srcdir", "dstdir", dirs_exist_ok=True)
+        mock_copytree.assert_called_once()
+        args, kwargs = mock_copytree.call_args
+        assert args == ("srcdir", "dstdir") and kwargs["dirs_exist_ok"] is True
+        # Learners' uploads stay behind (LearnHouse a184a7c9).
+        assert kwargs["ignore"]("srcdir/x", ["subs", "brief.pdf"]) == {"subs"}
 
         with patch(
             "src.services.courses.transfer.storage_utils.delete_storage_directory"
