@@ -98,6 +98,32 @@ def split_content_path(file_path: str) -> list[str]:
     ]
 
 
+# LearnHouse #1565 (d4e547c0): what anyone may open under an organization is
+# its branding and the pictures shown on listings, sign-in pages, public pages
+# and emails. A folder that is not listed is refused, so a new kind of upload
+# stays private until it is added here. Course files have their own rules.
+_PUBLIC_ORG_FOLDERS = frozenset({
+    "ai_images", "auth_backgrounds", "favicons", "landing", "logos",
+    "og_images", "previews", "square_logos", "thumbnails",
+})
+_PUBLIC_THUMBNAIL_OWNERS = frozenset({
+    "boards", "communities", "folders", "paths", "playgrounds", "podcasts",
+})
+
+
+def is_public_org_file(parts: list[str]) -> bool:
+    """True when the split path is ``orgs/{org}/{folder}/{file}`` for a listed
+    folder, or ``orgs/{org}/{resource}/{uuid}/thumbnails/{file}`` for a listed
+    resource type."""
+    if not parts or parts[0] != "orgs" or not parts[-1]:
+        return False
+    if len(parts) == 4:
+        return parts[2] in _PUBLIC_ORG_FOLDERS
+    if len(parts) == 6 and parts[4] == "thumbnails":
+        return parts[2] in _PUBLIC_THUMBNAIL_OWNERS
+    return False
+
+
 def is_private_studytomy_path(parts: list[str]) -> bool:
     """Reserve the organization Studytomy namespace for purpose-specific routes."""
     return len(parts) >= 3 and parts[0].casefold() == "orgs" and parts[2].casefold() == "studytomy"

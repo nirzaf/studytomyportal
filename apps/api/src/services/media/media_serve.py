@@ -130,17 +130,22 @@ def _headers(mime: str, is_public: bool, filename: str, download: bool) -> dict:
 
 
 def _parse_range(range_header: str, file_size: int):
+    """The (start, end) byte offsets to serve, clamped to the file. A header
+    that doesn't parse serves the whole file (LearnHouse #1565)."""
     spec = range_header.replace('bytes=', '')
-    if spec.startswith('-'):
-        start = max(0, file_size - int(spec[1:]))
-        end = file_size - 1
-    elif spec.endswith('-'):
-        start = int(spec[:-1])
-        end = file_size - 1
-    else:
-        a, _, b = spec.partition('-')
-        start = int(a)
-        end = int(b) if b else file_size - 1
+    try:
+        if spec.startswith('-'):
+            start = max(0, file_size - int(spec[1:]))
+            end = file_size - 1
+        elif spec.endswith('-'):
+            start = int(spec[:-1])
+            end = file_size - 1
+        else:
+            a, _, b = spec.partition('-')
+            start = int(a)
+            end = int(b) if b else file_size - 1
+    except ValueError:
+        return 0, file_size - 1
     start = max(0, min(start, file_size - 1))
     end = max(start, min(end, file_size - 1))
     return start, end
