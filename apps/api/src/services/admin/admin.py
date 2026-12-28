@@ -51,7 +51,12 @@ from src.services.courses.certifications import (
 )
 from src.services.email.utils import get_base_url_from_request, get_org_signup_base_url
 from src.services.orgs.join_notifications import notify_user_joined_org
-from src.services.orgs.users import _rights_within
+from src.services.orgs.users import (
+    _drop_accepted_invites,
+    _end_studytomy_owner_assignments,
+    _revoke_org_grants,
+    _rights_within,
+)
 from src.services.analytics.analytics import track
 from src.services.analytics import events as analytics_events
 from src.services.webhooks.dispatch import dispatch_webhooks
@@ -61,7 +66,7 @@ from src.services.studytomy.privacy import (
     should_suppress_studytomy_signup_webhook,
     should_suppress_studytomy_learner_webhook,
 )
-from src.security.auth import create_access_token
+from src.security.auth import create_access_token, resolve_acting_user_id
 from src.security.org_auth import org_owns_account
 from src.security.session_context import (
     AUTH_METHOD_API_TOKEN,
@@ -1442,12 +1447,21 @@ async def remove_user_from_org_admin(
             detail="Cannot remove the last admin of the organization",
         )
 
+    org = (await db_session.execute(
+        select(Organization).where(Organization.id == token_user.org_id)
+    )).scalars().one()
+    # Same clean-up as a removal from the dashboard (LearnHouse #1508,
+    # fe6af9ad): Studytomy governance roles, groups, authorship (deactivated,
+    # history kept), board seats, the member's API tokens, connected AI apps
+    # and pending invitations end with the membership. Submissions, grades and
+    # certificates are educational records and are left untouched.
+    await _end_studytomy_owner_assignments(
+        db_session, org.id, [user_id], resolve_acting_user_id(token_user)
+    )
     await db_session.delete(membership)
-    # Connected AI apps end with the membership, so rejoining starts fresh.
-    from src.services.mcp.oauth import revoke_member_grants
-
-    await revoke_member_grants(db_session, user_id, token_user.org_id)
+    await _revoke_org_grants(db_session, org, [user_id])
     await db_session.commit()
+    await _drop_accepted_invites(db_session, org, [user_id])
 
     try:
         from src.routers.users import _invalidate_session_cache
