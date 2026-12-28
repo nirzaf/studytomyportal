@@ -9926,5 +9926,10 @@
     "explore": "Explore",
     "you": "You",
     "messages": "Messages"
+  },
+  "rich_text": {
+    "code": "Code",
+    "link": "Link",
+    "math": "Math (LaTeX)"
   }
 }
