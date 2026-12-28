@@ -730,13 +730,19 @@ async def are_course_assignments_passed(
 
     # Assignments that belong to activities actually in this course. Use an
     # IN-subquery (not a join) so an activity reused across chapters isn't
-    # double-counted.
+    # double-counted. Only PUBLISHED activities count (LearnHouse #1513): a
+    # draft is closed to learners, so it must not withhold a certificate. The
+    # activity's flag decides, not the assignment's own copy of it, because
+    # that is the one that lets learners in.
     assignments = (await db_session.execute(
         select(Assignment).where(
             Assignment.course_id == course_id,
             Assignment.activity_id.in_(
-                select(ChapterActivity.activity_id).where(
-                    ChapterActivity.course_id == course_id
+                select(ChapterActivity.activity_id)
+                .join(Activity, Activity.id == ChapterActivity.activity_id)
+                .where(
+                    ChapterActivity.course_id == course_id,
+                    Activity.published == True,  # noqa: E712
                 )
             ),
         )
