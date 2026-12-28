@@ -1,0 +1,10 @@
+# Alembic revisions approved to run against the production Studytomy Portal database.
+#
+# The Portal deploy workflow stops before switching containers if any revision it
+# would apply on startup is missing from this file. List one revision ID per line,
+# with a comment naming the approval (decision ID, approver, date), for example:
+#
+#   b71f09c4e236  # D-13 approved by <owner> on <date>
+#
+# Add a revision only after the business decision and release gate that cover it
+# are approved. See docs/studytomy/DEPLOYMENT.md.
