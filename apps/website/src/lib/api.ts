@@ -5,7 +5,7 @@ import type { ContactLeadValues } from './leadValidation';
 export type LeadIntakePayload = ContactLeadValues & {
   preferredDays: string[];
   preferredTime: string;
-  intent: 'general_enquiry' | 'subject_on_demand' | 'homeschool';
+  intent: 'general_enquiry' | 'subject_on_demand';
   turnstileToken?: string;
   attribution?: AttributionContext;
 };

@@ -40,9 +40,6 @@ export default function Footer() {
             <Link prefetch={false} href="/about/">
               About us
             </Link>
-            <Link prefetch={false} href="/home-school/">
-              Home schooling
-            </Link>
           </div>
           <div>
             <strong>Support</strong>

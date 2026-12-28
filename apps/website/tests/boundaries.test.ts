@@ -11,7 +11,7 @@ afterEach(() => {
 it('limits the static export to reviewed public routes', () => {
   expect(readdirSync('src/pages').sort()).toEqual([
     '404', '_app', '_document', 'about', 'consent-preferences',
-    'contact', 'home-school', 'index', 'terms',
+    'contact', 'index', 'terms',
   ].map(name => name + '.tsx').sort());
 });
 

@@ -21,15 +21,8 @@ const items = [
   ['How it works', '/#how'],
   ['Subjects', '/#subjects'],
   ['Plans', '/#plans'],
-  [
-    'Resources',
-    [
-      ['Home schooling', '/home-school/'],
-      ['FAQs', '/#faq'],
-      ['Contact', '/contact/'],
-    ],
-  ],
   ['About', '/about/'],
+  ['Contact', '/contact/'],
 ] as const;
 
 export function Brand() {
@@ -101,7 +94,15 @@ export default function Navbar() {
         <nav id="main-nav" className={mobile ? 'expanded' : ''} aria-label="Main">
           {items.map(([label, target], i) =>
             typeof target === 'string' ? (
-              <Link prefetch={false} key={label} href={target} onFocus={() => setOpen('')}>
+              <Link
+                prefetch={false}
+                key={label}
+                href={target}
+                onFocus={() => setOpen('')}
+                onClick={() => {
+                  if (target === '/contact/') track('contact_click', 'nav');
+                }}
+              >
                 {label}
               </Link>
             ) : (
@@ -122,14 +123,7 @@ export default function Navbar() {
                 </button>
                 <div id={'nav-' + i} hidden={open !== label}>
                   {target.map(([title, href]) => (
-                    <Link
-                      prefetch={false}
-                      key={title}
-                      href={href}
-                      onClick={() => {
-                        if (href === '/contact/') track('contact_click', 'nav');
-                      }}
-                    >
+                    <Link prefetch={false} key={title} href={href}>
                       {title}
                     </Link>
                   ))}

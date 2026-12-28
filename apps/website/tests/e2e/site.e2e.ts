@@ -67,6 +67,20 @@ test('the rest of the home page is still there and still works', async ({ portal
   else await expect(page.locator('form')).toHaveCount(0);
 });
 
+for (const [size, viewport] of [['a wide screen', { width: 1440, height: 900 }], ['a phone', { width: 390, height: 780 }]] as const) {
+  test(`Contact sits in the top menu, with no Resources menu, on ${size}`, async ({ portal, page }) => {
+    await page.setViewportSize(viewport);
+    await portal.open();
+    const menu = page.getByRole('navigation', { name: 'Main' });
+    if (viewport.width < 800) await page.getByRole('button', { name: 'Open menu' }).click();
+    await expect(menu.getByRole('button', { name: 'Resources' })).toHaveCount(0);
+    await expect(menu.getByRole('link', { name: 'Home schooling' })).toHaveCount(0);
+    await menu.getByRole('link', { name: 'Contact', exact: true }).click();
+    await expect(page).toHaveURL(/\/contact\/?$/);
+    await expect(page.getByRole('main').getByRole('link', { name: 'info@studytomy.com' })).toBeVisible();
+  });
+}
+
 test('the cookie banner still asks first, and nothing is tracked before an answer', async ({ portal, page }) => {
   await portal.open(null);
   await expect(page.getByRole('button', { name: 'Accept all' })).toBeVisible();
@@ -77,7 +91,7 @@ test('the cookie banner still asks first, and nothing is tracked before an answe
   await expect(page.getByRole('button', { name: 'Accept all' })).toHaveCount(0);
 });
 
-for (const [path, title] of [['/about/', 'About'], ['/contact/', 'Contact'], ['/home-school/', 'Home'], ['/terms/', 'Terms']] as const) {
+for (const [path, title] of [['/about/', 'About'], ['/contact/', 'Contact'], ['/terms/', 'Terms']] as const) {
   test(`${path} still opens, with its own title and description`, async ({ portal, page }) => {
     await page.route((url) => url.hostname !== 'localhost', (route) => route.abort());
     await page.goto(path);
