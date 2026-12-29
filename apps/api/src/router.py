@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Request
 from src.routers import admin as admin_router_module
 from src.routers import code_execution
 from src.routers import code_submissions
-from src.routers import health
+from src.routers import health, stripe_sandbox
 from src.routers import demo as demo_router_module
 from src.routers import instance
 from src.routers import plans
@@ -68,6 +68,7 @@ from src.security.features_utils.plan_check import require_plan, require_plan_fo
 
 
 v1_router = APIRouter(prefix="/api/v1")
+v1_router.include_router(stripe_sandbox.router)
 
 # Studytomy's additive family-learning governance layer. Each endpoint requires
 # a real user session and applies organization/owner scope checks itself.

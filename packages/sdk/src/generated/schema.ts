@@ -19020,6 +19020,7 @@ export interface components {
             credits_used: number | null;
             /** Pricing Url */
             pricing_url: string;
+            sandbox?: components["schemas"]["SandboxMembership"] | null;
         };
         /** LearnerRubricRead */
         LearnerRubricRead: {
@@ -23122,6 +23123,25 @@ export interface components {
             case_uuid: string;
             /** Version */
             version: number;
+        };
+        /** SandboxMembership */
+        SandboxMembership: {
+            /**
+             * Plan
+             * @enum {string}
+             */
+            plan: "free" | "pro" | "plus";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "inactive" | "active" | "ending" | "cancelled" | "expired" | "payment_required";
+            /** Ends At */
+            ends_at?: number | null;
+            /** Pro Url */
+            pro_url?: string | null;
+            /** Plus Url */
+            plus_url?: string | null;
         };
         /**
          * SaveActivityContentRequest

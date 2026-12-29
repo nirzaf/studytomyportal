@@ -67466,6 +67466,16 @@
           "pricing_url": {
             "type": "string",
             "title": "Pricing Url"
+          },
+          "sandbox": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SandboxMembership"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -78644,6 +78654,70 @@
           "version"
         ],
         "title": "SafeguardingTriageItem"
+      },
+      "SandboxMembership": {
+        "properties": {
+          "plan": {
+            "type": "string",
+            "enum": [
+              "free",
+              "pro",
+              "plus"
+            ],
+            "title": "Plan"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "inactive",
+              "active",
+              "ending",
+              "cancelled",
+              "expired",
+              "payment_required"
+            ],
+            "title": "Status"
+          },
+          "ends_at": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          },
+          "pro_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pro Url"
+          },
+          "plus_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plus Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan",
+          "status"
+        ],
+        "title": "SandboxMembership"
       },
       "SaveActivityContentRequest": {
         "properties": {

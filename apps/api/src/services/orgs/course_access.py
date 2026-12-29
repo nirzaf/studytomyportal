@@ -13,6 +13,7 @@ from src.db.organizations import Organization
 from src.db.user_organizations import UserOrganization
 from src.db.usergroup_user import UserGroupUser
 from src.db.usergroups import UserGroup
+from src.services.orgs.stripe_sandbox import SandboxMembership
 from src.services.orgs.org_config_lookup import get_session_org_config
 
 
@@ -80,6 +81,7 @@ class LearnerPlan(BaseModel):
     monthly_credits: int | None
     credits_used: int | None
     pricing_url: str
+    sandbox: SandboxMembership | None = None
 
 
 async def learner_plan(db: AsyncSession, org_id: int, user_id: int) -> Plan:

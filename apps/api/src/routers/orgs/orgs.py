@@ -1,6 +1,7 @@
 from typing import List, Literal, Optional, Union
-from fastapi import APIRouter, Depends, Request, UploadFile, Query, Path, HTTPException
+from fastapi import APIRouter, Depends, Request, Response, UploadFile, Query, Path, HTTPException
 from sqlmodel.ext.asyncio.session import AsyncSession
+from src.services.orgs.stripe_sandbox import for_member
 from src.services.orgs.invites import (
     create_invite_code,
     delete_invite_code,
@@ -957,13 +958,18 @@ async def api_update_org_menu_config(
 
 @router.get("/{org_id}/learner-plan", response_model=LearnerPlan, summary="Read my learner plan and monthly AI usage")
 async def api_get_learner_plan(
+    response: Response,
     org_id: int,
     current_user: PublicUser = Depends(get_current_user),
     db_session: AsyncSession = Depends(get_db_session),
 ):
     if not isinstance(current_user, PublicUser):
         raise HTTPException(403, "A member session is required")
-    return await my_plan(db_session, org_id, current_user.id)
+    plan = await my_plan(db_session, org_id, current_user.id)
+    response.headers["Cache-Control"] = "private, no-store"
+    if plan.plan != "disabled":
+        plan.sandbox = await for_member(org_id, current_user.user_uuid)
+    return plan
 
 
 @router.put(

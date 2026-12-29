@@ -9624,6 +9624,7 @@ export type LearnerPlan = {
      * Pricing Url
      */
     pricing_url: string;
+    sandbox?: SandboxMembership | null;
 };
 
 /**
@@ -16061,6 +16062,32 @@ export type SafeguardingTriageItem = {
      * Version
      */
     version: number;
+};
+
+/**
+ * SandboxMembership
+ */
+export type SandboxMembership = {
+    /**
+     * Plan
+     */
+    plan: 'free' | 'pro' | 'plus';
+    /**
+     * Status
+     */
+    status: 'inactive' | 'active' | 'ending' | 'cancelled' | 'expired' | 'payment_required';
+    /**
+     * Ends At
+     */
+    ends_at?: number | null;
+    /**
+     * Pro Url
+     */
+    pro_url?: string | null;
+    /**
+     * Plus Url
+     */
+    plus_url?: string | null;
 };
 
 /**

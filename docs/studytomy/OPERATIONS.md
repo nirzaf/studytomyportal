@@ -1,5 +1,14 @@
 # Studytomy operations
 
+## Stripe learner sandbox
+
+This is an independent Studytomy test integration. Keep the Community Edition payment and SaaS billing guards in place. The sandbox on **Courses** shows a simulated Pro or Pro Plus membership for a single authorised organisation member. It never writes real roles, groups, course grants, AI credits or virtual lab permissions. Use synthetic payment details only.
+
+- Configure the server-only environment variables `STUDYTOMY_STRIPE_TEST_SECRET` (the sandbox endpoint signing secret) and `STUDYTOMY_STRIPE_TEST_CONFIG` (JSON containing `org_id`, `user_uuid`, a random 48-character lowercase hexadecimal `reference`, and `pro` and `plus` objects with `price`, `link` and `url` from separate Stripe test Payment Links). Keep these values out of source control. Removing the variables and recreating the Portal disables the integration.
+- Send Stripe snapshot events to `POST /api/v1/studytomy/stripe/sandbox/webhook` with API version `2026-12-16.endive`. Subscribe to `checkout.session.completed`, `invoice.paid`, and `customer.subscription.created`, `.updated` and `.deleted`. Start checkout from Courses so the opaque reference binds the subscription. Unbound public links cannot activate a member.
+- Verify the paid monthly LKR amount (7,000 or 12,000), the active subscription and the same plan in the learner panel. Cancel in the Stripe sandbox. A scheduled cancellation preserves the paid period. Immediate cancellation is terminal for that subscription. A later payment requires a new subscription. If delivery fails, check endpoint status and resend the signed events from Stripe.
+- Redis stores event markers and minimal test membership state under `studytomy:stripe:test:` for 100 days after writes. Paid access expires independently. Keep persistence enabled. If state is lost, the sandbox fails closed. For synthetic CLI verification, issue a temporary Redis key under that prefix with a random `fixture_` suffix followed by 32 lowercase hex characters. Supply only that suffix as `studytomy_synthetic` subscription metadata. These identities cannot match the designated member.
+
 ## Hosted video caption and transcode reliability
 
 A video-only source is recorded without generating captions or an AI transcript. Check whether the uploaded file actually contains an audio track before investigating the AI provider. An extraction error or an uncertain provider response is distinct and retains existing failure handling. Do not modify the caption record directly or broaden media access as a repair.

@@ -6,7 +6,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { apiGetLearnerPlan } from '@services/api-sdk/operations.gen'
 import type { LearnerPlan } from '@services/api-sdk/types.gen'
 import { errorHandling, RequestBodyWithAuthHeader } from '@services/utils/ts/requests'
-import { PlanComparison } from './PlanComparison'
+import { PlanComparison, SandboxPanel } from './PlanComparison'
 
 export function useLearnerPlan() {
   const { org, isUserPartOfTheOrg } = useOrgMembership()
@@ -19,6 +19,7 @@ export function useLearnerPlan() {
     queryFn: async () => errorHandling(await apiGetLearnerPlan(
       { org_id: String(org.id) }, RequestBodyWithAuthHeader('GET', null, null, token)
     )),
+    refetchInterval: query => query.state.data?.sandbox ? 30_000 : false,
     retry: false,
     staleTime: 15_000,
   })
@@ -26,8 +27,10 @@ export function useLearnerPlan() {
 }
 
 export function CatalogPlans() {
-  const { data, enabled } = useLearnerPlan()
-  if (!enabled || !data || data.plan === 'disabled' || data.plan === 'staff') return null
+  const { data, enabled, refetch } = useLearnerPlan()
+  if (!enabled || !data || data.plan === 'disabled') return null
+  if (data.sandbox) return <SandboxPanel membership={data.sandbox} refresh={() => void refetch()} />
+  if (data.plan === 'staff') return null
   return (
     <details className="mb-4 rounded-xl border bg-secondary/50 p-4">
       <summary className="cursor-pointer font-semibold">
