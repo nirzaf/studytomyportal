@@ -178,6 +178,7 @@ test('tank: less motion puts everything straight where it belongs', async ({ por
 test('practice: a wrong answer is drawn and explained, and another try is offered', async ({ portal, page }) => {
   await portal.open();
   const demo = await visit(page, 'practice', 'Practice questions');
+  await expect(demo.getByRole('group', { name: 'Sample practice questions by subject' }).getByRole('button')).toHaveText(['English', 'Mathematics', 'Science']);
   const answers = demo.getByRole('group', { name: 'Answers' }).getByRole('button');
   await expect(demo.getByRole('heading')).toHaveAccessibleName(/^What is 1 over 2 \+ 1 over 3 ?\?$/);
   await answers.filter({ hasText: /2\s*5/ }).click();
@@ -369,6 +370,23 @@ test('accessibility rules pass once the demos have been used', async ({ portal, 
   await page.waitForTimeout(700);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target.join(' ')).join(', ')}`)).toEqual([]);
+});
+
+test('subjects: each choice opens its own example and keeps course browsing available', async ({ portal, page }) => {
+  await portal.open();
+  const section = page.locator('#subjects');
+  const buttons = section.getByRole('group', { name: 'Choose a subject' }).getByRole('button');
+  const names = ['English', 'Mathematics', 'Science', 'Biology', 'Physics', 'Chemistry'];
+  await expect(buttons).toHaveText(names);
+  const examples = new Set<string>();
+  for (const [index, name] of names.entries()) {
+    await buttons.nth(index).click();
+    await expect(buttons.nth(index)).toHaveAttribute('aria-pressed', 'true');
+    await expect(section.getByRole('heading', { name, exact: true })).toBeVisible();
+    await expect(section.getByRole('link', { name: 'Browse courses' })).toHaveAttribute('href', 'https://lms.studytomy.com/courses');
+    examples.add(await section.locator('.explore-details p').innerText());
+  }
+  expect(examples.size).toBe(names.length);
 });
 
 test('mobile: curriculum, density and immediate feedback for both answers', async ({ portal, page }) => {

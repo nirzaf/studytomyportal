@@ -6,6 +6,7 @@ import {
   Target, Zap, Award, Medal, Crown, Sparkles
 } from 'lucide-react';
 import { deterministicRandom } from '@/lib/deterministicRandom';
+import { subjects as siteSubjects } from '@/content/marketing';
 
 // Educational brand colors
 export const educationalColors = {
@@ -179,16 +180,15 @@ export const KnowledgeParticles = ({
 };
 
 // Subject Badges Component
+const badgeColors = Object.values(educationalColors);
+const subjectBadges = siteSubjects.map(({ name }, index) => ({
+  name,
+  color: badgeColors[index % badgeColors.length],
+}));
+
 export const FloatingSubjectBadges = ({
-  subjects = [
-    { name: 'Math', color: educationalColors.primary },
-    { name: 'Science', color: educationalColors.secondary },
-    { name: 'English', color: educationalColors.accent },
-    { name: 'History', color: educationalColors.highlight },
-    { name: 'Art', color: educationalColors.success },
-    { name: 'Music', color: educationalColors.info }
-  ],
-  count = 6
+  subjects = subjectBadges,
+  count = subjects.length
 }: {
   subjects?: Array<{ name: string; color: string }>;
   count?: number;

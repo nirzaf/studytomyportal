@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { destination, portal, type Destination } from '@/config/portal';
 import { phoneSchema } from '@/lib/leadValidation';
-import { faq, plans, subjects } from '@/content/marketing';
+import { faq, plans, subjectList, subjects } from '@/content/marketing';
+import { about } from '@/content/about';
 import { choices, correct, feedback } from '@/lib/lesson';
 import { readConsent, saveConsent, essential } from '@/lib/consent';
 import { actions, track } from '@/lib/marketingAnalytics';
@@ -23,7 +24,10 @@ describe('Studytomy public site', () => {
     expect(actions.signup).toBe('portal_signup_click');
   });
   it('lists the Portal subjects, plan prices and distinct questions', () => {
-    expect(subjects.map((s) => s.name)).toEqual(['Maths', 'English', 'Science']);
+    expect(subjects.map((s) => s.name)).toEqual(['English', 'Mathematics', 'Science', 'Biology', 'Physics', 'Chemistry']);
+    expect(subjectList).toBe('English, Mathematics, Science, Biology, Physics and Chemistry');
+    expect(about.mission).toContain(subjectList);
+    expect(faq.find(([question]) => question === 'Which subjects can I study?')?.[1]).toContain(subjectList);
     expect(plans.map((p) => p.price)).toEqual(['0', '7,000', '12,000']);
     expect(new Set(faq.map(([q]) => q)).size).toBe(faq.length);
   });

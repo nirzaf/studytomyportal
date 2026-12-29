@@ -28,7 +28,7 @@ export default function Tour() {
       <section id="activities" aria-labelledby="tour-activities" className="bg-cream py-16 lg:py-24">
         <div className={WRAP}>
           <Opening id="tour-activities" title="Don’t just read it. Play with it.">
-            Some ideas only make sense once you’ve moved them around yourself. Here are two, one from English and one from Maths.
+            Some ideas only make sense once you’ve moved them around yourself. Here are two, one from English and one from Mathematics.
           </Opening>
           <GuideButton place="sentence" id="sentence" className="mt-6" />
           <Stage guide="sentence" load={commaMoves} label="Move the comma" height="min-h-[640px] sm:min-h-[818px] lg:min-h-[480px]" className="mt-5 lg:mt-7" />

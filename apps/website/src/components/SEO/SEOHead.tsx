@@ -1,4 +1,5 @@
 import Head from 'next/head';
+import { subjectList, subjects } from '@/content/marketing';
 
 interface SEOProps {
   title?: string;
@@ -11,8 +12,8 @@ interface SEOProps {
 
 const SEOHead = ({
   title = 'Studytomy | AI-Assisted Online Learning',
-  description = 'Study Maths, English and Science at your own pace with lessons, quizzes and AI help from Studytomy Portal.',
-  keywords = 'Studytomy, AI-assisted learning, online learning, interactive lessons, practice quizzes, Maths, English, Science, Sri Lankan school subjects',
+  description = `Study ${subjectList} at your own pace with lessons, quizzes and AI help from Studytomy Portal.`,
+  keywords = `Studytomy, AI-assisted learning, online learning, interactive lessons, practice quizzes, ${subjects.map(({ name }) => name).join(', ')}, Sri Lankan school subjects`,
   canonicalUrl,
   ogType = 'website',
   ogImage = 'https://studytomy.com/studytomy-learning.png',

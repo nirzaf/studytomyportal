@@ -87,7 +87,7 @@ describe('practice questions', () => {
   it('marks the fraction that is really the sum', () => {
     for (const { numerator, denominator, parts, right } of QUESTIONS.Maths.flatMap((question) =>
       question.options.map(({ drawing }, index) => {
-        if (drawing.kind !== 'bars') throw new Error('Maths questions are drawn as bars');
+        if (drawing.kind !== 'bars') throw new Error('Mathematics questions are drawn as bars');
         return { ...drawing.answer, parts: drawing.parts, right: index === question.right };
       }))) {
       const [a, b] = parts;

@@ -13,7 +13,7 @@ export default function DemoHero() {
 
   return (
     <div className="relative">
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[calc(100%-22rem)] bg-brand" />
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[calc(100%-22rem)] bg-[#e8e1f2]" />
       <div className="relative mx-auto px-3 pb-14 pt-9 sm:w-[min(89%,1260px)] sm:px-0 sm:pt-12 lg:pt-14">
         <div className="px-1 text-navy sm:px-0">
           <h1 className="text-[clamp(2.75rem,8.6vw,7.25rem)] font-extrabold leading-[0.95] tracking-[-0.045em]">Learning comes alive.</h1>

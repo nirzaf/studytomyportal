@@ -1,6 +1,6 @@
 # Studytomy deployment
 
-**Status:** the Portal and website workflows are in the repository but switched off until the owner completes the setup below. Nothing deploys until then. A merge to `main` does not authorize a production migration; the migration allowlist and the environment reviewer are the two approvals.
+Each site has an independent enable switch. Only the owner should enable a site after completing the setup below. A merge to `main` does not authorize a production migration; the migration allowlist and the environment reviewer are the two approvals.
 
 ## What runs
 
@@ -9,6 +9,19 @@
 | Studytomy Portal (`lms.studytomy.com`) | [Deploy Portal](../../.github/workflows/deploy-portal.yml) | After **CI Build** and **Repository security checks** pass for the commit that is still the head of `main`, or on **Run workflow** from `main` |
 | Studytomy Portal rollback | [Roll back Portal](../../.github/workflows/rollback-portal.yml) | Manually, from `main`, with the input `rollback` |
 | Public website (`studytomy.com`, Hostinger VPS) | [Deploy website](../../.github/workflows/deploy-website.yml) | After **Studytomy website**, **CI Build** and **Repository security checks** pass for the commit that is still the head of `main`, or on **Run workflow** from `main` |
+
+### Automatic selection
+
+Each push to `main` starts two read-only decision jobs. They compare the trees before and after the entire push using [the deployment selector](../../scripts/deploy-changed.sh). The jobs can appear green while the actual build and publish jobs are skipped. CI and security checks still run.
+
+| Changed inputs | Automatic release |
+| --- | --- |
+| Website app or root Bun workspace manifest, lockfile or configuration | Website |
+| Portal web or API, collaboration runtime, lab manifest, combined Docker image inputs or migration approvals | Portal |
+| Inputs for both sites, including shared visual practice components and moves between sites | Both independently |
+| Documentation, workflow definitions or test suites alone | Neither |
+
+The Portal image uses its own dependency locks. Update the selector and its tests when adding a build input. Missing comparison history fails the decision. **Run workflow** on `main` deliberately bypasses file selection for a redeploy, subject to the same enable switch, checks and approvals. If a newer push supersedes a release before it publishes, check the live revision and use this manual option for any outstanding changes from an earlier push.
 
 ### Portal deploy, step by step
 

@@ -6,9 +6,7 @@ name: Deploy website
 # Setup, secrets and rollback: docs/studytomy/DEPLOYMENT.md.
 
 on:
-  workflow_run:
-    workflows: [Studytomy website]
-    types: [completed]
+  push:
     branches: [main]
   workflow_dispatch:
 
@@ -22,12 +20,7 @@ concurrency:
 jobs:
   gate:
     name: Check that main passed its checks
-    if: >-
-      github.repository == 'nirzaf/studytomyportal' &&
-      (github.event_name == 'workflow_dispatch' ||
-       (github.event.workflow_run.event == 'push' &&
-        github.event.workflow_run.head_branch == 'main' &&
-        github.event.workflow_run.conclusion == 'success'))
+    if: github.repository == 'nirzaf/studytomyportal' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -37,6 +30,13 @@ jobs:
       deploy: ${{ steps.decide.outputs.deploy }}
       sha: ${{ steps.decide.outputs.sha }}
     steps:
+      - name: Check out push history for change detection
+        if: github.event_name == 'push'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          sparse-checkout: scripts
       - name: Decide whether to deploy
         id: decide
         env:
@@ -44,7 +44,8 @@ jobs:
           REPO: ${{ github.repository }}
           EVENT: ${{ github.event_name }}
           REF: ${{ github.ref }}
-          RUN_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          RUN_SHA: ${{ github.sha }}
+          BEFORE: ${{ github.event.before }}
           ENABLED: ${{ vars.STUDYTOMY_WEBSITE_DEPLOY_ENABLED }}
         shell: bash
         run: |
@@ -56,6 +57,16 @@ jobs:
             echo "deploy=false" >> "$GITHUB_OUTPUT"
             exit 0
           }
+
+          if [ "$EVENT" = push ]; then
+            changed=$(bash scripts/deploy-changed.sh website "$BEFORE" "$RUN_SHA")
+            if [ "$changed" = false ]; then
+              echo "No website release inputs changed." >> "$GITHUB_STEP_SUMMARY"
+              echo "deploy=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            test "$changed" = true
+          fi
 
           if [ "$ENABLED" != "true" ]; then
             skip "Website deploys are switched off. Set the repository variable STUDYTOMY_WEBSITE_DEPLOY_ENABLED to true after following docs/studytomy/DEPLOYMENT.md."
@@ -82,6 +93,9 @@ jobs:
               if [ "$SECONDS" -ge "$deadline" ]; then
                 echo "::error::Timed out waiting for $workflow on $RUN_SHA ($result). Nothing was deployed."
                 exit 1
+              fi
+              if [ "$(gh api "repos/$REPO/commits/main" --jq .sha)" != "$RUN_SHA" ]; then
+                skip "A newer main commit superseded $RUN_SHA."
               fi
               sleep 30
             done

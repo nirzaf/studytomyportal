@@ -201,7 +201,7 @@ export default function EquationBalance() {
   return (
     <div className="grid items-start gap-x-14 gap-y-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-y-0">
       <div className="min-w-0 lg:col-start-2">
-        <p className="text-sm font-medium text-navy-soft">Maths · Algebra · {level + 1} of {EQUATIONS.length}</p>
+        <p className="text-sm font-medium text-navy-soft">Mathematics · Algebra · {level + 1} of {EQUATIONS.length}</p>
         <h3 className="mt-1 text-balance text-xl font-semibold tracking-tight text-navy sm:text-2xl">What’s in the box? Keep the scales level to find out.</h3>
       </div>
       <div ref={area} className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">

@@ -1,8 +1,14 @@
 export const subjects = [
-  { name: 'Maths', sample: 'Compare fractions using equal parts of a whole.' },
-  { name: 'English', sample: 'Use a character’s actions to describe their personality.' },
-  { name: 'Science', sample: 'Explain an observation using evidence.' },
+  { name: 'English', sample: 'Use a character’s actions to describe their personality.', trackingId: 'subject-1' },
+  { name: 'Mathematics', sample: 'Compare fractions using equal parts of a whole.', trackingId: 'subject-0' },
+  { name: 'Science', sample: 'Predict what happens to a floating egg as you add salt to water.', trackingId: 'subject-2' },
+  { name: 'Biology', sample: 'Explore how chloroplasts help plants use sunlight to make food.', trackingId: 'subject-3' },
+  { name: 'Physics', sample: 'See how the mass and speed of a cart affect its momentum.', trackingId: 'subject-4' },
+  { name: 'Chemistry', sample: 'Discover how sodium and chloride ions attract each other to form salt.', trackingId: 'subject-5' },
 ] as const;
+
+export type SubjectName = (typeof subjects)[number]['name'];
+export const subjectList = new Intl.ListFormat('en-GB').format(subjects.map(({ name }) => name));
 
 export const curriculum = 'Sample subjects';
 
@@ -41,7 +47,7 @@ export const faq = [
   ],
   [
     'Which subjects can I study?',
-    'You can study English, Mathematics, Science, Biology, Physics and Chemistry. Browse the Portal to see which subjects are available for your grade and curriculum.',
+    `You can study ${subjectList}. Browse the Portal to see which subjects are available for your grade and curriculum.`,
   ],
   [
     'Can I study on my own?',

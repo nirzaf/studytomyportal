@@ -1,11 +1,11 @@
 import Head from 'next/head';
-import { faq } from '@/content/marketing';
+import { faq, subjectList } from '@/content/marketing';
 import { portal } from '@/config/portal';
 
 const url = 'https://studytomy.com/';
 const title = 'Studytomy | Online Learning, Practice & AI Study Help';
 const description =
-  'Explore Maths, English and Science with Studytomy Portal. Try working demos of lessons, practice, labs and learning paths, with no sign-up.';
+  `Explore ${subjectList} with Studytomy Portal. Try lessons, quizzes and virtual labs without signing up.`;
 const image = url + 'studytomy-learning.png';
 const org = { '@id': url + '#school' };
 const graph = [

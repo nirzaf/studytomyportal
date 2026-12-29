@@ -6,6 +6,7 @@
  */
 
 import type { PlaygroundActivityId } from './learningActivities';
+import type { SubjectName } from '@/content/marketing';
 
 /** A run of text with fractions in it, drawn as MathML. */
 export type Formula = (string | { over: [string, string] })[];
@@ -38,8 +39,7 @@ export type TopicId = 'plant-cell' | 'bonding' | 'collisions' | 'fractions' | 'b
 
 export interface Topic {
   id: TopicId;
-  subject: 'Science' | 'Maths' | 'English';
-  /** Shown beside the subject, such as Biology within Science. */
+  subject: SubjectName;
   strand: string;
   question: string;
   lesson: { title: string; points: string[] };
@@ -59,8 +59,8 @@ export const PREVIEW_LABEL = 'Interactive preview · Sample responses';
 export const TOPICS: Topic[] = [
   {
     id: 'plant-cell',
-    subject: 'Science',
-    strand: 'Biology',
+    subject: 'Biology',
+    strand: 'Cells',
     question: 'How does a plant cell work?',
     lesson: {
       title: 'Inside a plant cell',
@@ -131,8 +131,8 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'bonding',
-    subject: 'Science',
-    strand: 'Chemistry',
+    subject: 'Chemistry',
+    strand: 'Bonding',
     question: 'Why do atoms form bonds?',
     lesson: {
       title: 'Why atoms bond',
@@ -202,8 +202,8 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'collisions',
-    subject: 'Science',
-    strand: 'Physics',
+    subject: 'Physics',
+    strand: 'Mechanics',
     question: 'What happens when two objects collide?',
     lesson: {
       title: 'Momentum and collisions',
@@ -275,7 +275,7 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'fractions',
-    subject: 'Maths',
+    subject: 'Mathematics',
     strand: 'Fractions',
     question: 'Why are 2/3 and 4/6 equal?',
     lesson: {

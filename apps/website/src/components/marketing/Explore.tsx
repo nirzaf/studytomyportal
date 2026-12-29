@@ -5,14 +5,24 @@ import {
   BookOpenText,
   Microscope,
   Calculator,
+  Leaf,
+  Atom,
+  FlaskConical,
   GraduationCap,
   Users,
 } from 'lucide-react';
-import { curriculum, subjects } from '@/content/marketing';
+import { curriculum, subjects, type SubjectName } from '@/content/marketing';
 import { track } from '@/lib/marketingAnalytics';
 import { PortalLink, Enquiry } from './Links';
 
-const icons = [Calculator, BookOpenText, Microscope];
+const icons: Record<SubjectName, typeof Calculator> = {
+  English: BookOpenText,
+  Mathematics: Calculator,
+  Science: Microscope,
+  Biology: Leaf,
+  Physics: Atom,
+  Chemistry: FlaskConical,
+};
 export function Explore() {
   const [selected, setSelected] = useState(0);
   const subject = subjects[selected];
@@ -26,15 +36,15 @@ export function Explore() {
         </div>
         <div>
           <div className="pills" role="group" aria-label="Choose a subject">
-            {subjects.map(({ name }, i) => {
-              const Icon = icons[i];
+            {subjects.map(({ name, trackingId }, i) => {
+              const Icon = icons[name];
               return (
                 <button
                   key={name}
                   aria-pressed={i === selected}
                   onClick={() => {
                     setSelected(i);
-                    track('subject_selected', 'subject-' + i);
+                    track('subject_selected', trackingId);
                   }}
                 >
                   <Icon size={18} />

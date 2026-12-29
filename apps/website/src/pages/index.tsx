@@ -78,7 +78,7 @@ function Platform() {
         </div>
         <div className="example">
           <p className="eyebrow">Example study plan</p>
-          <h3>Maths · Fractions</h3>
+          <h3>Mathematics · Fractions</h3>
           <progress aria-label="Example chapter progress" value={2} max={4} />
           <p>2 of 4 activities complete</p>
           <ol>

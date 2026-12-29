@@ -17,7 +17,7 @@ export function PortalLink({ demo, location, className = '', children }: { demo:
 const LINES: Record<PortalCtaId, string> = {
   assistant: 'Take this further with lessons and practice in the Portal.',
   check: 'You got it. See what else you can learn in the Portal.',
-  maths: 'You solved the maths challenge.',
+  maths: 'You solved the Mathematics challenge.',
   cell: 'You found your way around a plant cell.',
   lab: 'You completed the experiment.',
 };

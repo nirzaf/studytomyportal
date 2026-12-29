@@ -87,7 +87,7 @@ export default function RefractionLab() {
             <Slider label="Refractive index, n₂" value={optics.toIndex} {...OPTICS_LIMITS.index} onChange={(toIndex) => change({ toIndex })} />
           </div>
           <Button data-guide="swap" className="w-full" onClick={() => change({ fromIndex: optics.toIndex, toIndex: optics.fromIndex })}>Swap the materials</Button>
-          <section aria-label="The maths" className="border-l-4 border-brand pl-4 text-[15px] leading-relaxed tabular-nums text-navy">
+          <section aria-label="Mathematics of refraction" className="border-l-4 border-brand pl-4 text-[15px] leading-relaxed tabular-nums text-navy">
             <h4 className="font-bold">Snell’s law</h4>
             <p>n₁ sin θ₁ = n₂ sin θ₂</p>
             <p>{formatNumber(optics.fromIndex)} × sin {formatNumber(optics.angle)}° ≈ {left}</p>

@@ -1,3 +1,5 @@
+import { subjectList } from './marketing';
+
 // Copy for the About page. Keep it to what Studytomy aims to do and how it works today:
 // no student counts, ratings, rankings or endorsements that the business can't back up.
 
@@ -10,7 +12,7 @@ export const about = {
   vision:
     'We want every student to have a dependable place to learn at their own pace, with clear lessons, honest feedback and a fair chance to try again until an idea makes sense. We want families and teachers to see real progress, while learners stay in control of who can see their records.',
   mission:
-    'We build self-paced lessons, practice questions and hands-on activities for Maths, English and Science, starting with Sri Lankan school subjects. Educators choose the syllabus and review the materials. AI tools help students work through lessons.',
+    `We build self-paced lessons, practice questions and hands-on activities for ${subjectList}. Educators choose the syllabus and review the materials. AI tools help students work through lessons.`,
 } as const;
 
 export const objectives = [

@@ -3,7 +3,7 @@ import { Button } from '@/components/demos/controls';
 import { QUESTIONS } from '@/content/tour/questions';
 import AnswerDrawing from '../../../../web/components/Playground/visual-practice/AnswerDrawing';
 import QuestionText from '../../../../web/components/Playground/visual-practice/QuestionText';
-import { SUBJECTS, useVisualPractice } from '../../../../web/components/Playground/visual-practice/useVisualPractice';
+import { useVisualPractice } from '../../../../web/components/Playground/visual-practice/useVisualPractice';
 import { useTour } from './TourProvider';
 
 /** Questions where every wrong answer is drawn, so the mistake can be seen. */
@@ -18,10 +18,10 @@ export default function Practice() {
 
   return (
     <div>
-      <div role="group" aria-label="Subject" className="flex gap-6 border-b border-navy/15 sm:gap-9">
-        {SUBJECTS.map((name) => (
-          <button key={name} type="button" aria-pressed={subject === name} onClick={() => setSubject(name)} className="demo-press -mb-px min-h-12 border-b-4 border-transparent text-lg font-semibold text-navy-soft hover:text-navy aria-pressed:border-brand aria-pressed:text-navy sm:text-xl">
-            {name}
+      <div role="group" aria-label="Sample practice questions by subject" className="flex flex-wrap gap-x-3 border-b border-navy/15 sm:gap-x-9">
+        {(['English', 'Maths', 'Science'] as const).map((name) => (
+          <button key={name} type="button" aria-pressed={subject === name} onClick={() => setSubject(name)} className="demo-press -mb-px min-h-12 border-b-4 border-transparent text-base font-semibold text-navy-soft hover:text-navy aria-pressed:border-brand aria-pressed:text-navy sm:text-xl">
+            {name === 'Maths' ? 'Mathematics' : name}
           </button>
         ))}
       </div>
