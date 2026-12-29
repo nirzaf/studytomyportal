@@ -60,7 +60,9 @@ The server must run the Studytomy Portal as a Docker Compose install (the layout
 
 ### Website (Hostinger VPS)
 
-Caddy serves `https://studytomy.com`. The www host permanently redirects to the same path and query on the apex. Keep the host promotion checks pointed at the apex and verify the www redirect after every switch.
+Caddy serves the same static export from a single `studytomy.com, www.studytomy.com` site block. Keep the apex as the canonical URL in page metadata and the sitemap. Both HTTPS hosts must serve pages directly. Reversing a permanent hostname redirect can trap returning browsers in a loop with an older cached redirect.
+
+The VPS promotion helper checks the apex manifest and requires HTTP 200 with matching content on www for `/` and `/about/?from=www`. Preserve these checks when replacing the helper. After a release, check both public hosts without following redirects and compare their `X-Studytomy-Build` headers. For a browser that cached both directions, open `https://studytomy.com/?refresh=1` to reach the homepage under a fresh URL.
 
 On the existing VPS install [receive.py](../../deploy/website/receive.py) under `/opt/studytomy-public/` alongside the trusted host `promote.py` from a verified release. Keep both root-owned and outside the web root. The receiver expects the existing Caddy layout and release metadata. Use a dedicated SSH public key with `restrict,command="/usr/bin/python3 -I /opt/studytomy-public/receive.py"` in authorized_keys. Never give the workflow an interactive login key.
 
