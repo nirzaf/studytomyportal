@@ -6,6 +6,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import dynamic from 'next/dynamic';
+const Tomy = dynamic(() => import('../../../web/components/Studytomy/Tomy/Tomy'), { ssr: false });
 const CookieConsent = dynamic(() => import('@/components/common/CookieConsent'), { ssr: false });
 import { trackPageView } from '@/lib/trackingEvents';
 import { initPerformanceMonitoring } from '@/lib/performance';
@@ -34,6 +35,7 @@ const PageTracker = () => {
 };
 
 export default function App({ Component, pageProps }: AppProps) {
+  const router = useRouter();
   useEffect(() => {
     const cleanup = initPerformanceMonitoring();
     return () => {
@@ -54,6 +56,13 @@ export default function App({ Component, pageProps }: AppProps) {
         </main>
         <Footer />
         <WhatsAppButton />
+        {['/about', '/contact', '/terms'].includes(router.pathname) && (
+          <Tomy area="website" topic="Getting started" clue="website" actions={[
+            { label: 'Explore the previews', run: () => void router.push('/#try-studytomy') },
+            { label: 'Try the floating lab', run: () => void router.push('/#labs') },
+            { label: 'Compare plans', run: () => void router.push('/#plans') },
+          ]} />
+        )}
         <CookieConsent />
       </div>
     </>

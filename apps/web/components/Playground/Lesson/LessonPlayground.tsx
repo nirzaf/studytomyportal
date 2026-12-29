@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Compass, MessageSquareText, Sparkles } from 'lucide-react'
@@ -9,6 +10,8 @@ import { checkNumericAnswer, type AnswerCheck } from './rational'
 import { EXPLORERS } from './explorers'
 import { button, input, quietButton } from './lessonCards'
 import StudySpace, { type AskAssistant, type StudyAi } from './StudySpace'
+
+const Tomy = dynamic(() => import('../../Studytomy/Tomy/Tomy'), { ssr: false })
 
 type Tab = 'study' | 'explore' | 'challenge'
 
@@ -25,7 +28,8 @@ export type LessonPlaygroundActivity = {
  * chosen from the lesson title. Everything runs in the browser: nothing is
  * saved or sent unless the learner chooses to ask the study assistant.
  */
-export default function LessonPlayground({ activity, courseName, askAssistant, ai }: {
+export default function LessonPlayground({ activity, courseName, askAssistant, ai, showTomy }: {
+  showTomy?: boolean
   activity: LessonPlaygroundActivity
   courseName?: string
   askAssistant?: AskAssistant | null
@@ -38,6 +42,17 @@ export default function LessonPlayground({ activity, courseName, askAssistant, a
   const material = useMemo(() => lessonMaterial(activity.content), [activity.content])
   const topic = choice.kind === 'lesson' ? null : choice
   const [tab, setTab] = useState<Tab>('study')
+
+  function goToTab(next: Tab) {
+    setTab(next)
+    requestAnimationFrame(() => {
+      const control = document.getElementById(headingId + '-' + next + '-panel')
+        ?.querySelector<HTMLElement>('input:not(:disabled), button:not(:disabled), [tabindex="0"]')
+      const target = control ?? document.getElementById(headingId + '-' + next)
+      target?.focus({ preventScroll: true })
+      target?.scrollIntoView({ block: 'center' })
+    })
+  }
 
   const tabs: { id: Tab; label: string; Icon: typeof Compass }[] = [
     { id: 'study', label: t('playgrounds.lesson.study', 'Study space'), Icon: MessageSquareText },
@@ -77,9 +92,16 @@ export default function LessonPlayground({ activity, courseName, askAssistant, a
       )}
       <div id={`${headingId}-${tab}-panel`} role={tabs.length > 1 ? 'tabpanel' : undefined} aria-labelledby={tabs.length > 1 ? `${headingId}-${tab}` : undefined}
         className="px-4 py-5 sm:px-6">
-        {tab === 'study' && <StudySpace activity={activity} courseName={courseName} askAssistant={askAssistant} ai={ai} />}
+        {tab === 'study' && <StudySpace showTomy={showTomy} activity={activity} courseName={courseName} askAssistant={askAssistant} ai={ai} />}
+        {showTomy && topic && tab === 'explore' && (
+          <Tomy area="lesson" topic={EXPLORERS[topic.kind].title} clue="explorer" actions={[
+            { label: 'Find the controls', run: () => goToTab('explore') },
+            { label: 'Try a challenge', run: () => goToTab('challenge') },
+            { label: 'Back to Study space', run: () => goToTab('study') },
+          ]} />
+        )}
         {topic && tab === 'explore' && <ExplorePanel kind={topic.kind} mode={topic.mode} objective={material.objective} />}
-        {topic && tab === 'challenge' && <ChallengePanel key={`${topic.kind}-${topic.mode}`} kind={topic.kind} mode={topic.mode} />}
+        {topic && tab === 'challenge' && <ChallengePanel showTomy={showTomy} key={`${topic.kind}-${topic.mode}`} kind={topic.kind} mode={topic.mode} />}
       </div>
       <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground sm:px-6">
         {ai
@@ -110,7 +132,7 @@ function feedbackText(check: AnswerCheck | null, hint: string) {
   return null
 }
 
-function ChallengePanel({ kind, mode }: { kind: PlaygroundKind; mode: string }) {
+function ChallengePanel({ kind, mode, showTomy }: { kind: PlaygroundKind; mode: string; showTomy?: boolean }) {
   const { t } = useTranslation()
   const inputId = useId()
   const [completed, setCompleted] = useState(0)
@@ -121,6 +143,20 @@ function ChallengePanel({ kind, mode }: { kind: PlaygroundKind; mode: string }) 
   const challenge = playgroundChallenge(kind, mode, completed)
   const done = check === 'correct'
 
+  function focusQuestion() {
+    const field = document.getElementById(inputId)
+    field?.focus({ preventScroll: true })
+    field?.scrollIntoView({ block: 'center' })
+  }
+
+  function nextChallenge() {
+    setCompleted(value => value + 1)
+    setResponse('')
+    setCheck(null)
+    setTries(0)
+    requestAnimationFrame(focusQuestion)
+  }
+
   return (
     <form className="grid gap-4" onSubmit={event => {
       event.preventDefault()
@@ -130,6 +166,12 @@ function ChallengePanel({ kind, mode }: { kind: PlaygroundKind; mode: string }) 
       if (result === 'retry') setTries(value => value + 1)
       if (result === 'correct') setStreak(value => value + 1)
     }}>
+      {showTomy && (
+        <Tomy area="lesson" topic="This challenge" clue={{ text: feedbackText(check, challenge.hint) ?? challenge.hint }}
+          actions={done
+            ? [{ label: 'Next challenge', run: nextChallenge }]
+            : [{ label: 'Back to the question', run: focusQuestion }]} />
+      )}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex gap-1" aria-label={t('playgrounds.lesson.level', 'Level {{level}} of 3', { level: challenge.level })} role="img">
           {[1, 2, 3].map(level => (
@@ -151,7 +193,7 @@ function ChallengePanel({ kind, mode }: { kind: PlaygroundKind; mode: string }) 
       </p>
       <div className="flex flex-wrap gap-2">
         {done ? (
-          <button type="button" className={button} onClick={() => { setCompleted(value => value + 1); setResponse(''); setCheck(null); setTries(0) }}>
+          <button type="button" className={button} onClick={nextChallenge}>
             {t('playgrounds.lesson.next', 'Next challenge')}
           </button>
         ) : (

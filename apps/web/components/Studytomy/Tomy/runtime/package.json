@@ -1,0 +1,13 @@
+{
+  "name": "@studytomy/tomy",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./core.ts",
+    "./react": "./react.ts"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  }
+}

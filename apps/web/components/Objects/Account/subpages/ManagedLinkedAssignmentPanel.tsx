@@ -1,5 +1,6 @@
 'use client'
 
+import FeedbackTip from '@components/Studytomy/Tomy/FeedbackTip'
 import * as portalApi from '@services/api-sdk/operations.gen'
 import type * as Api from '@services/api-sdk/types.gen'
 import { useEffect, useState } from 'react'
@@ -473,6 +474,8 @@ export function ManagedLinkedAssignmentPanel({
             <strong>Teacher feedback:</strong> {assignment.overall_feedback}
           </p>
         )}
+        {assignment.submission_status === 'GRADED' && assignment.overall_feedback &&
+          <FeedbackTip comment={assignment.overall_feedback} />}
         {fileTasks && <p className="text-muted-foreground">
           <strong>{standalone ? 'Accepted upload formats:' : 'Accepted practical upload formats:'}</strong>{' '}
           {assignment.accepted_file_formats.join(', ')} (max 50 MiB).
@@ -682,6 +685,7 @@ export function ManagedLinkedAssignmentPanel({
                   <strong>Task feedback:</strong> {task.teacher_feedback}
                 </p>
               )}
+              {assignment.submission_status === 'GRADED' && task.teacher_feedback && <FeedbackTip comment={task.teacher_feedback} />}
             </li>
           )
         })}

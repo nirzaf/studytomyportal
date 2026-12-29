@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import * as portalApi from '@services/api-sdk/operations.gen'
 import type * as Api from '@services/api-sdk/types.gen'
 import Link from 'next/link'
@@ -27,6 +28,8 @@ import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope'
 import { formatDateTime } from '@/lib/format'
 import { AdaptiveRequestError, adaptiveRequest, type ManagedLessonTarget } from '@services/studytomy/adaptive'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
+
+const ManagedCoach = dynamic(() => import('@components/Studytomy/Tomy/ManagedCoach'), { ssr: false })
 
 type Release = Api.ManagedReleaseOverview
 type Lesson = Api.ManagedLessonSummary
@@ -646,6 +649,7 @@ function LearningView({
         {lessons.some(lesson => lesson.completion?.course_completed) && <p role="status">Course completed.</p>}
         {!firstUse && <ReleaseStudySequence
           orgUuid={orgUuid} token={token} release={view.release} lessons={lessons}
+          index={view.assessmentRefresh ? undefined : view.index}
           onOpen={lesson => act(() => openReleasedLesson(view.release, lesson, false))}
         />}
         {!lessons.length && !assessments?.length && <p>No lessons are available for this release.</p>}
@@ -772,6 +776,7 @@ function LearningView({
           scope={activityScope(orgUuid, view.release, view.lesson.activity_uuid)}
           token={token} citations={view.lesson.syllabus_citations ?? []} />}
         {adaptiveRelease && <ManagedLessonTutor
+          paragraphs={view.lesson.paragraphs}
           orgUuid={orgUuid}
           activityUuid={view.lesson.activity_uuid}
           release={adaptiveRelease}
@@ -917,7 +922,8 @@ function LearningView({
   </section>
 }
 
-function ReleaseStudySequence({ orgUuid, token, release, lessons, onOpen }: {
+function ReleaseStudySequence({ orgUuid, token, release, lessons, onOpen, index }: {
+  index?: Index
   orgUuid: string; token: string; release: Release; lessons: Lesson[]; onOpen: (_lesson: Lesson) => void
 }) {
   const { t } = useTranslation()
@@ -989,10 +995,12 @@ function ReleaseStudySequence({ orgUuid, token, release, lessons, onOpen }: {
   }
 
   if (result?.client !== client || result.query !== query) return null
+  const planner = index && <ManagedCoach key={query} kind="plan" index={index} open={onOpen}
+    step={result.sequence?.status === 'ready' ? result.sequence.steps?.[0] : undefined} />
   const reviewed = result.sequence?.reviewed_steps ?? []
   const actionRequest = completion?.client === client && completion.query === query ? completion : undefined
   const ready = result.sequence?.status === 'ready'
-  if (!result.failed && !ready && reviewed.length === 0) return null
+  if (!result.failed && !ready && reviewed.length === 0) return planner || null
   const labels = {
     prerequisite_gap: t('adaptiveProgress.prerequisite', 'Build a prerequisite skill'),
     practice_needed: t('adaptiveProgress.practice', 'Practise this concept'),
@@ -1001,6 +1009,7 @@ function ReleaseStudySequence({ orgUuid, token, release, lessons, onOpen }: {
     review_due: t('adaptiveProgress.review', 'Review this concept'),
   }
   return <section aria-labelledby={heading} className="space-y-3 rounded-lg border p-4">
+    {planner}
     <h2 id={heading} className="font-semibold">{t('adaptiveProgress.studySequence', 'Study sequence')}</h2>
     {reviewed.length > 0 && <div className="space-y-2 rounded-md bg-blue-50/70 p-3">
       <h3 className="text-sm font-semibold">{t('adaptiveProgress.educatorNextSteps', 'Educator next steps')}</h3>
@@ -1050,6 +1059,7 @@ function ReleaseStudySequence({ orgUuid, token, release, lessons, onOpen }: {
 }
 
 function ManagedLessonTutor({
+  paragraphs,
   orgUuid,
   activityUuid,
   release,
@@ -1058,10 +1068,19 @@ function ManagedLessonTutor({
   orgUuid: string
   activityUuid: string
   release: { course_uuid: string; course_release_uuid: string }
+  paragraphs: string[]
   syllabusEvidence?: { endpoint: string; token: string }
 }) {
   const tutor = useLessonTutor(orgUuid, activityUuid, release)
-  return <LessonTutorContent tutor={tutor} activityUuid={activityUuid} syllabusEvidence={syllabusEvidence} />
+  const guidance = useRef<HTMLDivElement>(null)
+  return <>
+    <div ref={guidance} tabIndex={-1} className="focus:outline-2 focus:outline-primary">
+      <LessonTutorContent tutor={tutor} activityUuid={activityUuid} syllabusEvidence={syllabusEvidence} />
+    </div>
+    {tutor.key && tutor.options && <ManagedCoach kind="lesson" key={JSON.stringify([tutor.key, tutor.options])}
+      paragraphs={paragraphs} options={tutor.options}
+      open={() => { guidance.current?.focus(); guidance.current?.scrollIntoView({block:'center'}) }} />}
+  </>
 }
 
 function ManagedLessonSyllabusEvidence({ scope, token, citations }: {
@@ -1257,6 +1276,12 @@ function ManagedVirtualLabFrame({ lab }: { lab: VirtualLabLesson }) {
           {expanded ? 'Exit fullscreen' : 'Fullscreen lab'}
         </Button>
       </div>
+      {!expanded && lab.experiment_id === 'conservation-momentum' && <ManagedCoach kind="lab" key={lab.activity_uuid}
+        focus={() => {
+          const frame = containerRef.current?.querySelector('iframe')
+          frame?.scrollIntoView({block:'center'})
+          frame?.focus()
+        }} />}
       <div className="relative h-[70vh] min-h-[480px] w-full overflow-hidden rounded-md bg-slate-950">
         <iframe
           key={`${lab.release_uuid}:${lab.activity_uuid}:${lab.build_sha256}`}

@@ -13,6 +13,7 @@ import { MessagingProvider } from '@components/Messaging/MessagingProvider'
 import ChatDock from '@components/Messaging/Dock/ChatDock'
 import GlobalShortcuts from '@components/Objects/Shortcuts/GlobalShortcuts'
 import dynamic from 'next/dynamic'
+const PortalTomy = dynamic(() => import('@components/Studytomy/Tomy/PortalTomy'), { ssr: false })
 const PodcastPlayer = dynamic(() => import('@components/Objects/Podcasts/PodcastPlayer'), { ssr: false })
 const SiteCommandPalette = dynamic(() => import('@components/Objects/Search/SiteCommandPalette'), { ssr: false })
 const ShortcutHelp = dynamic(() => import('@components/Objects/Shortcuts/ShortcutHelp'), { ssr: false })
@@ -121,6 +122,7 @@ function LayoutContent({ children, orgslug }: { children: ReactNode; orgslug: st
         {children}
       </div>
       {!isFullBleedPage && !chromeless && <OrgFooter />}
+      {!chromeless && <PortalTomy orgslug={orgslug} />}
       {!chromeless && <SiteCommandPalette />}
       {!chromeless && <GlobalShortcuts />}
       {!chromeless && <ShortcutHelp />}

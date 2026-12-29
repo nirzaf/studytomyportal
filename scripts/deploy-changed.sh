@@ -9,7 +9,10 @@ after=${3:?missing push head}
 case "$target" in
   website)
     # The website installs the root Bun workspace, then exports apps/website.
-    inputs=(apps/website apps/web/components/Playground/visual-practice package.json bun.lock bunfig.toml .bun-version
+    inputs=(apps/website apps/web/components/Playground/visual-practice
+      apps/web/components/Studytomy/Tomy
+      ':!apps/web/components/Studytomy/Tomy/PortalTomy.tsx' ':!apps/web/components/Studytomy/Tomy/scope.ts'
+      package.json bun.lock bunfig.toml .bun-version
       ':!apps/website/tests' ':!apps/website/playwright.config.ts'
       ':!apps/website/vitest.config.ts' ':!apps/website/eslint.config.mjs')
     ;;

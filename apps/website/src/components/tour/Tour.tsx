@@ -20,7 +20,8 @@ export default function Tour() {
             Tap or click the line you don’t get. The answer stays tied to the lesson, so you can always check where it came from.
           </Opening>
           <GuideButton place="assistant" id="assistant" className="mt-6" />
-          <Stage guide="assistant" load={askLesson} label="Lesson with a study assistant" height="min-h-[1650px] sm:min-h-[1390px] lg:min-h-[735px]" className="mt-5 lg:mt-7" />
+          {/* Keep the first two slots stable while lazy content mounts above the balance guide button. */}
+          <Stage guide="assistant" load={askLesson} label="Lesson with a study assistant" className="mt-5 lg:mt-7 min-h-[2070px] min-[350px]:min-h-[1930px] min-[385px]:min-h-[1830px] min-[450px]:min-h-[1690px] min-[540px]:min-h-[1520px] sm:min-h-[1460px] lg:min-h-[970px] xl:min-h-[775px]" />
           <div className="mt-10"><InPortal>study tools depend on the lesson and your access. Live AI questions can use plan credits. This sample uses explanations written for this page, not a live AI.</InPortal></div>
         </div>
       </section>
@@ -31,7 +32,7 @@ export default function Tour() {
             Some ideas only make sense once you’ve moved them around yourself. Here are two, one from English and one from Mathematics.
           </Opening>
           <GuideButton place="sentence" id="sentence" className="mt-6" />
-          <Stage guide="sentence" load={commaMoves} label="Move the comma" height="min-h-[640px] sm:min-h-[818px] lg:min-h-[480px]" className="mt-5 lg:mt-7" />
+          <Stage guide="sentence" load={commaMoves} label="Move the comma" className="mt-5 lg:mt-7 min-h-[650px] min-[540px]:min-h-[690px] sm:min-h-[830px] lg:min-h-[370px] xl:min-h-[480px]" />
           <div id="balance" className="mt-16 lg:mt-24">
             <GuideButton place="equation" id="equation" className="mt-6" />
             <Stage className="mt-5 lg:mt-7" guide="equation" load={equationBalance} label="Equation balance" height="min-h-[825px] sm:min-h-[956px] lg:min-h-[496px]" />

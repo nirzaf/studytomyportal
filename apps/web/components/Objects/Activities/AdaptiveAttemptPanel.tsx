@@ -2,13 +2,14 @@
 
 import * as portalApi from '@services/api-sdk/operations.gen'
 import type * as Api from '@services/api-sdk/types.gen'
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSWRConfig } from 'swr'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { Button } from '@components/ui/button'
 import AdaptiveLessonProgress, { type LessonRecommendation } from './AdaptiveLessonProgress'
 import { Input } from '@components/ui/input'
+import { tutorScopeKey } from '@/lib/auth/tutorScope'
 import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope'
 import {
   AdaptiveRequestError, adaptiveRequest, getCurrentAdaptiveAttempt,
@@ -39,7 +40,7 @@ export default function AdaptiveAttemptPanel({ orgUuid, orgSlug, activityUuid, r
   if (session?.status !== 'authenticated' || !token || !orgUuid || !activityUuid) return null
   const user = session.data?.user
   const identity = getAuthenticatedSessionIdentity(user?.id ?? user?.user_uuid, session.data)
-  const tutorScope = JSON.stringify([identity, orgUuid, activityUuid])
+  const tutorScope = tutorScopeKey(identity, orgUuid, activityUuid, release)
   return <RecoveredAttempts key={JSON.stringify([tutorScope, orgSlug, release?.course_uuid, release?.course_release_uuid])}
     {...{ orgUuid, orgSlug, activityUuid, token, tutorScope, release, onOpenRecommendation, onViewStudySequence,
       allowedPurposes, presentation, timeLimitSeconds, onCompleted }} />
@@ -84,9 +85,9 @@ function RecoveredAttempt({ client, activityUuid, purpose, options, tutorScope, 
 }) {
   const { t } = useTranslation()
   const { mutate } = useSWRConfig()
-  const refreshTutor = () => void mutate(
+  const refreshTutor = useCallback(() => void mutate(
     key => Array.isArray(key) && key[0] === 'lesson-tutor' && key[1] === tutorScope, undefined, { revalidate: true },
-  )
+  ), [mutate, tutorScope])
   const [attempt, setAttempt] = useState<AdaptiveAttempt | null>(null)
   const [recovered, setRecovered] = useState(false)
   const [unconfirmedStart, setUnconfirmedStart] = useState<{ uuid: string; key: string } | null>(null)
@@ -124,12 +125,15 @@ function RecoveredAttempt({ client, activityUuid, purpose, options, tutorScope, 
       setNotice('')
     })
     getCurrentAdaptiveAttempt(client, activityUuid, purpose, lifetime.signal, release?.course_release_uuid).then(current => {
-      if (!lifetime.signal.aborted) { setAttempt(current); setRecovered(true) }
+      if (lifetime.signal.aborted) return
+      setAttempt(current)
+      setRecovered(true)
+      if (current?.status === 'active') refreshTutor()
     }).catch(() => {
       if (!lifetime.signal.aborted) setAttempt(null)
     })
     return () => { lifetime.abort(); requests.current = null; sending.current = false }
-  }, [client, activityUuid, purpose, release])
+  }, [client, activityUuid, purpose, release, refreshTutor])
   useEffect(() => { if (error) alert.current?.focus() }, [error])
 
   const currentItemUuid = attempt?.current_item?.uuid
@@ -184,6 +188,7 @@ function RecoveredAttempt({ client, activityUuid, purpose, options, tutorScope, 
         const current = await getCurrentAdaptiveAttempt(client, activityUuid, purpose, lifetime.signal, release?.course_release_uuid).catch(() => null)
         if (lifetime.signal.aborted) return
         setAttempt(current)
+        refreshTutor()
         if (!current) setError(reason.message)
       } else {
         setUnconfirmedStart({ uuid, key })
@@ -247,7 +252,7 @@ function RecoveredAttempt({ client, activityUuid, purpose, options, tutorScope, 
         setRetry(null)
         setConfirmEnd(false)
         const current = await getCurrentAdaptiveAttempt(client, activityUuid, purpose, lifetime.signal, release?.course_release_uuid).catch(() => null)
-        if (!lifetime.signal.aborted) setAttempt(current)
+        if (!lifetime.signal.aborted) { setAttempt(current); refreshTutor() }
       } else if (!(reason instanceof AdaptiveRequestError) || reason.status >= 500 || reason.status === 429) {
         setRetry(operation)
         setError('end' in operation

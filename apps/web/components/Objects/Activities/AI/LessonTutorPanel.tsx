@@ -8,6 +8,7 @@ import useSWR from 'swr'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { Button } from '@components/ui/button'
 import SyllabusFigurePreview from '@components/Studytomy/SyllabusFigurePreview'
+import { tutorScopeKey } from '@/lib/auth/tutorScope'
 import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope'
 import { AdaptiveRequestError, adaptiveRequest, type AdaptiveRequest } from '@services/studytomy/adaptive'
 
@@ -38,7 +39,7 @@ export function useLessonTutor(
   const user = session?.data?.user
   const identity = getAuthenticatedSessionIdentity(user?.id ?? user?.user_uuid, session?.data)
   const key = session?.status === 'authenticated' && token && orgUuid && activityUuid
-    ? JSON.stringify([identity, orgUuid, activityUuid, release?.course_uuid, release?.course_release_uuid]) : null
+    ? tutorScopeKey(identity, orgUuid, activityUuid, release) : null
   const client = useMemo(() => key && orgUuid && token ? adaptiveRequest(orgUuid, token) : null, [key, orgUuid, token])
   const optionRequests = useRef(new Map<AdaptiveRequest, Set<AbortController>>())
   useEffect(() => {

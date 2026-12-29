@@ -7,6 +7,8 @@ import {
   CircleCheck,
   Sparkles,
 } from 'lucide-react';
+import dynamic from 'next/dynamic';
+const WebsiteTomy = dynamic(() => import('@/components/guide/WebsiteTomy'), { ssr: false });
 import DemoHero from '@/components/demos/DemoHero';
 import DemoProvider from '@/components/demos/DemoProvider';
 import GuideProvider from '@/components/guide/GuideProvider';
@@ -148,6 +150,7 @@ export default function Home() {
           <DemoHero />
           <TourProvider>
             <Tour />
+            <WebsiteTomy />
           </TourProvider>
         </DemoProvider>
       </div>

@@ -1,11 +1,14 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowUp, BookOpenText, Brain, CircleHelp, Footprints, Lightbulb, ListChecks, MessageCircleQuestion,
   PencilLine, Shapes, Sparkles, Trophy,
 } from 'lucide-react'
+import { drafts } from '../../Studytomy/Tomy/policy'
+import { practiceLink } from '../../Studytomy/Tomy/runtime/core'
 import { EXPLORERS } from './explorers'
 import { button, ClozeCard, input, PracticeCard, quietButton, RecallCard } from './lessonCards'
 import { matchesWord } from './lessonContent'
@@ -21,6 +24,8 @@ export type AskAssistant = (_question: string) => void
 
 /** Asks the configured AI model for a study card about this lesson. */
 export type StudyAi = (_question: string, _signal: AbortSignal) => Promise<AiStudyCard>
+
+const Tomy = dynamic(() => import('../../Studytomy/Tomy/Tomy'), { ssr: false })
 
 type Entry = { id: number; query: string | null; card: StudyCard; notice?: string }
 
@@ -355,7 +360,8 @@ function AssistantCard({ entry, lesson, onAsk, askAssistant }: {
  * explain-it-back exercise. Answers come only from the lesson; anything it
  * cannot answer is handed to the study assistant when that is available.
  */
-export default function StudySpace({ activity, courseName, askAssistant, ai }: {
+export default function StudySpace({ activity, courseName, askAssistant, ai, showTomy }: {
+  showTomy?: boolean
   activity: { activity_uuid: string; name?: string; content?: unknown }
   courseName?: string
   askAssistant?: AskAssistant | null
@@ -397,7 +403,7 @@ export default function StudySpace({ activity, courseName, askAssistant, ai }: {
   const ask = (raw: string, typed = false) => {
     const query = raw.trim().slice(0, 300)
     if (!query || thinking) return
-    setDraft('')
+    if (typed) setDraft('')
     setThinking(true)
     const stepsSeen = entries.filter(entry => entry.card.kind === 'steps').length
     const local = () => planStudyCard(lesson, query, stepsSeen)
@@ -420,6 +426,21 @@ export default function StudySpace({ activity, courseName, askAssistant, ai }: {
 
   return (
     <div className="grid gap-4">
+      {showTomy && (
+        <Tomy area="lesson" topic="Study tip" clue="lesson" busy={thinking}
+          contextKey={activity.activity_uuid} reading={lesson.passages.map(item => item.text)}
+          actions={starters.map(({ label, query }) => ({
+            capability: 'explain', label, disabled: thinking, run: () => ask(query),
+          }))}
+          tools={<>
+            {lesson.visual?.playground === 'fractions' && <a href={practiceLink('fractions')} referrerPolicy="no-referrer">Practise equivalent fractions</a>}
+            {askAssistant && <details><summary>Prepare a question for the AI assistant</summary>
+              <p>Choose a draft. Review it before sending. The assistant uses your existing AI access.</p>
+              {drafts.map(([label, text]) => <button type="button" key={label} disabled={thinking}
+                onClick={() => askAssistant(text)}>{label}</button>)}
+            </details>}
+          </>} />
+      )}
       <p className="sr-only" aria-live="polite">{announcement}</p>
       <div className="grid gap-4">
         {entries.map(entry => (

@@ -32,6 +32,7 @@ Generated from tracked Markdown and MDX. Each link points to its canonical file.
 | [apps/web/ee-stub/README.md](../../apps/web/ee-stub/README.md) | ee-stub | Current | — | Maintain |
 | [apps/website/INTERACTIVE_PREVIEWS.md](../../apps/website/INTERACTIVE_PREVIEWS.md) | Interactive Portal previews | Current | — | Maintain |
 | [apps/website/README.md](../../apps/website/README.md) | Studytomy website | Current | — | Maintain |
+| [apps/website/TOMY.md](../../apps/website/TOMY.md) | Tomy across Studytomy | Current | — | Maintain |
 | [docker/staging/README.md](../../docker/staging/README.md) | Studytomy Portal staging | Current | — | Maintain |
 | [docker/staging/loglane/README.md](../../docker/staging/loglane/README.md) | Studytomy Portal staging logs | Current | — | Maintain |
 | [docs/LOCAL_END_TO_END_TESTING.md](../LOCAL_END_TO_END_TESTING.md) | Local end-to-end testing on Mac | Current | — | Maintain |

@@ -3,7 +3,7 @@ import { PortalLink } from '@/components/marketing/Links';
 import { InPortal, WRAP } from './parts';
 import { useTour, type TourId } from './TourProvider';
 
-const DEMOS: readonly { id: TourId; at: string; invite: string }[] = [
+export const DEMOS: readonly { id: TourId; at: string; invite: string }[] = [
   { id: 'assistant', at: '#assistant', invite: 'Ask a lesson why things float' },
   { id: 'sentence', at: '#activities', invite: 'Move a comma and change the meaning' },
   { id: 'equation', at: '#balance', invite: 'Work out what’s in the box' },

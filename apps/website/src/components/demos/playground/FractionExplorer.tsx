@@ -46,16 +46,16 @@ function Explore({ fractions, change }: { fractions: DemoState['fractions']; cha
   return (
     <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_260px]">
       <div className="min-w-0">
-        <div className="relative" role="img" aria-label={`Two bars of the same length. The top one has ${say(base)} parts shaded. The bottom one has ${say(scaled)} parts shaded. Both shaded lengths end at the same place.`}>
+        <div data-tomy-avoid className="relative" role="img" aria-label={`Two bars of the same length. The top one has ${say(base)} parts shaded. The bottom one has ${say(scaled)} parts shaded. Both shaded lengths end at the same place.`}>
           <Bar base={base} factor={1} height="h-16 sm:h-20" />
           <div className="h-4" />
           <Bar base={base} factor={factor} height="h-16 sm:h-20" />
           <span aria-hidden="true" className="absolute -bottom-2 -top-2 border-l-[3px] border-dashed border-signal transition-[left] duration-300 ease-out motion-reduce:transition-none" style={{ left: edge }} />
         </div>
-        <p className="mt-4 text-[15px] text-navy">
+        <p data-tomy-avoid className="mt-4 text-[15px] text-navy">
           {factor === 1 ? 'Raise the slider to cut every part into smaller ones.' : `Each part is cut into ${factor}. There are ${factor} times as many parts, and ${factor} times as many are shaded. The shaded length has not moved.`}
         </p>
-        <div className="mt-3 text-[1.15rem] sm:text-[1.45rem]">
+        <div className="mt-3 min-h-14 text-[1.15rem] sm:min-h-0 sm:text-[1.45rem]">
           <Formula
             parts={factor === 1
               ? [{ over: [`${base.numerator}`, `${base.denominator}`] }]

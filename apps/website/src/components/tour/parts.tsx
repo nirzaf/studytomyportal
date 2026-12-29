@@ -34,7 +34,7 @@ export function InPortal({ children, className = 'border-navy/15 text-navy-soft'
 }
 
 /** Loads a demo when the visitor gets close to it, and holds its place until then. */
-export function Stage({ load, height, label, guide, className = '' }: { load: () => Promise<{ default: ComponentType }>; height: string; label: string; guide: PageGuideId; className?: string }) {
+export function Stage({ load, height = '', label, guide, className = '' }: { load: () => Promise<{ default: ComponentType }>; height?: string; label: string; guide: PageGuideId; className?: string }) {
   const place = useRef<HTMLDivElement>(null);
   const [Demo, setDemo] = useState<ComponentType | null>(null);
   const [failed, setFailed] = useState(false);

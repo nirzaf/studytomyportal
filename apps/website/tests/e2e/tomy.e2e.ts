@@ -1,0 +1,273 @@
+import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
+import { expect, test } from './portal';
+
+function companion(page: Page) {
+  const dock = page.getByRole('complementary', { name: 'Tomy, study companion' });
+  const button = (name: string) => dock.getByRole('button', { name, exact: true });
+  return { dock, button, avatar: button('Ask Tomy'), panel: dock.getByRole('region') };
+}
+
+test('Tomy starts the current walkthrough and opens the real activities', async ({ portal, page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await portal.open();
+  const { avatar, button, panel } = companion(page);
+  await avatar.click();
+  await panel.getByRole('button', { name: /^Guide me through/ }).click();
+  await expect(page.getByRole('group', { name: /^Guide, step 1 of/ })).toBeVisible();
+  await portal.button('Predict, then test').click();
+  await expect(page.getByRole('group', { name: /^Guide, step 2 of/ })).toBeVisible();
+  await portal.stage.locator('header').getByRole('button', { name: 'Reset' }).click();
+  await expect(page.getByRole('group', { name: /^Guide, step 1 of/ })).toBeVisible();
+  await avatar.click();
+  await button('Stop walkthrough').click();
+  await expect(page.getByRole('group', { name: /^Guide,/ })).toHaveCount(0);
+  await avatar.click();
+  await button('Explore fractions').click();
+  await expect(portal.stage.getByRole('slider', { name: 'Shaded parts' })).toBeVisible();
+  await avatar.click();
+  await button('Clue · Equivalent fractions').click();
+  await expect(panel).toContainText('without changing the shaded length');
+  await expect(button('Quick challenge')).toHaveCount(0);
+  await button('Hide clue').click();
+  await button('Open sample assistant').click();
+  await expect(portal.stage.getByRole('textbox', { name: 'Your question' })).toBeVisible();
+  expect(portal.requests.filter(url => url.hostname === 'lms.studytomy.com')).toEqual([]);
+});
+
+test('mini practice gives a visual explanation and reviews missed questions only', async ({ portal, page }) => {
+  await page.setViewportSize({ width: 320, height: 560 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await portal.open();
+  const { avatar, dock, button, panel } = companion(page);
+  const storage = () => page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]));
+  const before = await storage();
+  await avatar.press('Enter');
+  await expect(panel).toBeFocused();
+  await expect(dock.locator('canvas')).toHaveCount(0);
+  await button('Quick challenge').click();
+  await button('Maths').click();
+  await button('Give me a clue').click();
+  await expect(panel).toContainText('halves and thirds');
+  await button('2 over 5').click();
+  await expect(panel.getByRole('img', { name: /^Drawing of the answer 2\/5/ })).toBeVisible();
+  await expect(button('Next question')).toHaveCount(0);
+  await button('Give me a clue').click();
+  await expect(panel).toContainText('six squares');
+  await button('Hide clue').click();
+  await expect(panel.getByRole('img', { name: /^Drawing of the answer 2\/5/ })).toBeVisible();
+  await button('5 over 6').press('Enter');
+  await expect(button('Next question')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await button('3 over 4').click();
+  await button('Review missed questions').click();
+  await expect(panel).toContainText('Try again · 1 of 1');
+  await button('5 over 6').click();
+  await button('Finish round').click();
+  await expect(button('Play again')).toBeVisible();
+  await expect(dock).toHaveAttribute('data-clarity-mask', 'true');
+  expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().right <= document.documentElement.clientWidth)).toBe(true);
+  expect(await storage()).toEqual(before);
+  expect(portal.requests.filter(url => /tomy-.*mp3|lms\.studytomy|\/api\//.test(url.href))).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(avatar).toBeFocused();
+});
+
+test('Tomy can be dragged, moved by keyboard, reset and minimised', async ({ portal, page }) => {
+  await portal.open();
+  const { avatar, dock, button, panel } = companion(page);
+  await avatar.hover();
+  await page.mouse.down();
+  await page.mouse.move(430, 420, { steps: 6 });
+  await page.mouse.up();
+  await expect(dock).toHaveAttribute('data-pinned', 'true');
+  await expect(panel).toHaveCount(0);
+  await avatar.press('Home');
+  await expect(dock).toHaveAttribute('data-pinned', 'false');
+  await avatar.press('ArrowUp');
+  await expect(dock).toHaveAttribute('data-pinned', 'true');
+  await avatar.click();
+  await button('Reset position').click();
+  await expect(dock).toHaveAttribute('data-pinned', 'false');
+  await button('Minimise Tomy').click();
+  await button('Show Tomy').click();
+  await expect(panel).toBeVisible();
+});
+
+test('voice is opt-in, uses grouped files on this site and stops on dismissal', async ({ portal, page }) => {
+  await portal.open();
+  const { avatar, dock, button } = companion(page);
+  await avatar.click();
+  expect(portal.requests.some(url => url.pathname.endsWith('.mp3'))).toBe(false);
+  const audio = page.waitForResponse(r => r.url().endsWith('/tomy-welcome-v1.mp3'));
+  await button('Read to me').click();
+  const response = await audio;
+  expect(response.ok()).toBe(true);
+  expect(new URL(response.url()).origin).toBe(new URL(page.url()).origin);
+  await button('Stop').click();
+  await expect(dock).toHaveAttribute('data-speaking', 'false');
+  await button('Auto voice').click();
+  await expect(dock).toHaveAttribute('data-speaking', 'true');
+  await button('Close help').click();
+  await expect(dock).toHaveAttribute('data-speaking', 'false');
+});
+
+test('Tomy keeps text and diagrams when graphics and audio are unavailable', async ({ page, portal, browserName }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'AudioContext', { value: undefined });
+    Object.defineProperty(window, 'speechSynthesis', { value: undefined });
+    Object.defineProperty(navigator, 'connection', { value: { saveData: true } });
+  });
+  await portal.open();
+  const { avatar, dock, button, panel } = companion(page);
+  await avatar.click();
+  await button('Read to me').click();
+  await expect(panel).toContainText('Audio unavailable');
+  await expect(dock.locator('.tg-svg')).toBeVisible();
+  await expect(dock.locator('canvas')).toHaveCount(0);
+  await button('Quick challenge').click();
+  await button('English').click();
+  await panel.getByRole('group').getByRole('button').first().click();
+  await expect(panel.getByRole('status')).toBeVisible();
+  if (browserName === 'chromium') {
+    const audit = await new AxeBuilder({ page }).include('aside[data-area="website"]').analyze();
+    expect(audit.violations).toEqual([]);
+  }
+});
+
+test('Tomy respects cookie choices and follows the sample sailing lesson', async ({ page, portal }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await portal.open(null);
+  const { avatar, panel, button } = companion(page);
+  await expect(page.getByRole('button', { name: 'Reject all' })).toBeVisible();
+  await expect(avatar).not.toBeVisible();
+  await page.getByRole('button', { name: 'Reject all' }).click();
+  await page.locator('#lesson').evaluate(el => el.scrollIntoView({ block: 'center' }));
+  await avatar.click();
+  await button('Clue · Fractions at sea').click();
+  await expect(panel).toContainText('stretches of sea');
+  await expect(button('Quick challenge')).toHaveCount(0);
+  await button('Hide clue').click();
+  await button('Guide me through this').click();
+  await expect(page.locator('[data-guide-hand="lesson-next"]')).toBeAttached();
+});
+
+test('losing the character’s graphics context leaves the controls usable', async ({ page, portal }) => {
+  await portal.open();
+  const { dock, avatar, button } = companion(page);
+  await avatar.click();
+  await dock.locator('canvas').evaluate(el => el.dispatchEvent(new Event('webglcontextlost', { cancelable: true })));
+  await expect(dock.locator('.tg-svg')).toBeVisible();
+  await button('Quick challenge').click();
+  await button('Science').click();
+  await button('Give me a clue').click();
+  await expect(dock.getByRole('status')).toContainText('change of speed');
+});
+
+test('Tomy offers board and plan choices, an anonymous activity and just one tour', async ({portal,page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await portal.open();
+  const {avatar,button,panel} = companion(page);
+  await avatar.click();
+  await panel.getByText('Find my curriculum').click();
+  await button('Teacher').click();
+  await expect(panel.getByRole('link',{name:'See the sample assignment'})).toHaveAttribute('href','#assignments');
+  await button('Cambridge International').click();
+  await expect(panel).toContainText('Look for Cambridge International');
+  await panel.getByText('Compare plans').click();
+  await button('Pro Plus').click();
+  await expect(panel).toContainText('separate permission');
+  await panel.getByText('Start free practice').click();
+  await expect(panel.getByRole('link',{name:'Practise equivalent fractions'})).toHaveAttribute('href','https://practice.studytomy.com/practice/L17');
+  await button('Show me around').click();
+  await expect(portal.stage.getByRole('textbox',{name:'Your question'})).toBeVisible();
+  await expect(page.getByRole('group',{name:/^Guide, step/})).toHaveCount(1);
+  await expect(panel).toHaveCount(0);
+  expect(portal.requests.filter(u=>/^(lms|practice)\./.test(u.hostname))).toEqual([]);
+});
+
+test('voice can pause and resume and hiding Tomy clears speech',async({page,portal})=>{
+  await portal.open();
+  const {avatar,button,panel,dock}=companion(page);
+  await avatar.click();
+  await panel.getByText('Voice settings').click();
+  await panel.getByLabel('Narration speed').selectOption('0.75');
+  await panel.getByLabel(/Follow words/).check();
+  await button('Read to me').click();
+  await expect(panel.locator('mark')).toBeVisible();
+  await button('Pause').click();
+  await button('Resume').click();
+  await button('Hide for this tab').click();
+  await expect(dock).toHaveCount(0);
+  await page.getByRole('button',{name:'Enable Tomy'}).click();
+  await expect(dock).toHaveAttribute('data-speaking','false');
+  expect(portal.requests.filter(u=>/\.onnx|tomy-worker|tomy-style|tomy-wasm/.test(u.href))).toEqual([]);
+});
+
+test('the floating guide yields to an answer control and dismisses on keyboard focus outside', async ({portal, page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await portal.open();
+  const { avatar, panel } = companion(page);
+  await expect(avatar).toBeVisible();
+  await avatar.evaluate(button => {
+    const {left,top,width,height} = button.getBoundingClientRect();
+    const input = document.createElement('input');
+    input.id = 'test-answer';
+    Object.assign(input.style, {position:'fixed',top:top+'px',left:left+'px',width:width+'px',height:height+'px'});
+    document.body.append(input);
+  });
+  await expect.poll(() => avatar.evaluate(button => {
+    const a = button.getBoundingClientRect(), b = document.getElementById('test-answer')!.getBoundingClientRect();
+    return a.left >= b.right || b.left >= a.right || a.top >= b.bottom || b.top >= a.bottom;
+  })).toBe(true);
+  await avatar.click();
+  await expect(panel).toBeVisible();
+  await page.locator('#test-answer').focus();
+  await expect(panel).toHaveCount(0);
+  await expect(page.locator('#test-answer')).toBeFocused();
+});
+
+test('loading adjacent demos preserves the phone tap target for the balance walkthrough', async ({page, portal}) => {
+  await page.setViewportSize({width:390, height:844});
+  await portal.open();
+  await expect(companion(page).avatar).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  const button = page.locator('#balance [data-guide-button="equation"]');
+  const original = await button.evaluate(element => {
+    element.scrollIntoView({behavior:'instant',block:'center'});
+    return element.getBoundingClientRect().top + scrollY;
+  });
+  await expect(page.locator('#activities [data-guide-layer]')).toHaveCount(2);
+  const loaded = await button.evaluate(element => element.getBoundingClientRect().top + scrollY);
+  expect(Math.abs(original - loaded)).toBeLessThan(20);
+  await button.click();
+  await expect(page.getByRole('group', {name:/^Guide, step 1 of/})).toBeVisible();
+});
+
+test('closing the fraction clue keeps the formula, bars and slider labels visible on a phone', async ({ portal, page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await portal.open();
+  const { avatar, button, panel } = companion(page);
+  await avatar.click();
+  await button('Explore fractions').click();
+  await expect(portal.stage.getByRole('slider', { name: 'Cut each part into' })).toBeVisible();
+  await avatar.click();
+  await button('Clue · Equivalent fractions').click();
+  await expect(panel).toContainText('without changing the shaded length');
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+  await expect(avatar).toBeVisible();
+  const unobstructed = () => avatar.evaluate(button => {
+    const a = button.getBoundingClientRect();
+    const targets = document.querySelectorAll('#try-studytomy :is(.demo-formula, [role="img"], [role="img"] + p, label, output, input[type="range"])');
+    return targets.length >= 12 && Array.from(targets).every(target => {
+      const b = target.getBoundingClientRect();
+      return a.left >= b.right || b.left >= a.right || a.top >= b.bottom || b.top >= a.bottom;
+    });
+  });
+  await expect.poll(unobstructed).toBe(true);
+  await portal.stage.getByRole('slider', { name: 'Cut each part into' }).press('ArrowRight');
+  await expect(portal.stage.getByText(/The shaded length has not moved/)).toBeVisible();
+  await expect.poll(unobstructed).toBe(true);
+});

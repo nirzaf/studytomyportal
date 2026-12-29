@@ -1,0 +1,253 @@
+'use client'
+
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { ArrowLeft, ChevronRight, Lightbulb, ListChecks, Minus, RotateCcw, Square, Volume2, VolumeX, X } from 'lucide-react'
+import Figure from './Figure'
+import { useTomyPosition } from './tomy-position'
+import { pickTrick, TRICK_MS, type Reaction, type Trick } from './reaction'
+import { clues, welcome } from './lines'
+import { current, startRound, SUBJECTS, type Round } from './challenge'
+import { QuickCheck } from './QuickCheck'
+import { NarrationTools, SpokenText } from './runtime/narration'
+import { useVoice } from './useVoice'
+import styles from './Tomy.module.css'
+
+import { useClearance, useIdleTime } from './runtime/clearance'
+import { register, expression, moods, type Action as TomyAction } from './runtime/core'
+export type { TomyAction }
+
+export type TomyProps = {
+  area: 'website' | 'landing' | 'portal' | 'lesson'
+  topic: string
+  // Challenge-specific hints are text-only.
+  clue: keyof typeof clues | { text: string }
+  actions: TomyAction[]
+  tools?: ReactNode
+  restricted?: boolean
+  intro?: string
+  reading?: readonly string[]
+  busy?: boolean
+  contextKey?: string
+}
+
+// The Portal landing and lesson panels form their own stacking contexts.
+export default function Tomy(props: TomyProps) {
+  if (props.area === 'website') return <Companion key={props.contextKey} {...props} />
+  if (typeof document === 'undefined' || new URLSearchParams(window.location.search).get('chrome') === 'none') return null
+  return createPortal(<Companion key={props.contextKey} {...props} />, document.body)
+}
+
+function Companion({ area, topic, clue, actions, tools, busy, restricted, intro, reading }: TomyProps) {
+  const host = register({
+    platform: area === 'website' ? 'website' : 'portal', page: area,
+    role: area === 'lesson' || area === 'portal' ? 'learner' : 'visitor',
+    assessment: false, language: 'en-GB',
+  }, actions)
+  const id = useId()
+  const moveId = useId()
+  const avatar = useRef<HTMLButtonElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false)
+  const [small, setSmall] = useState(false)
+  const [disabled, setDisabled] = useState(() => {
+    try { return sessionStorage.getItem('studytomy:hide-tomy') === 'yes' } catch { return false }
+  })
+  function disable(value: boolean) {
+    setDisabled(value)
+    stop()
+    setAuto(false)
+    setOpen(false)
+    setScreen('home')
+    setRound(startRound('Maths'))
+    try {
+      if (value) sessionStorage.setItem('studytomy:hide-tomy','yes')
+      else sessionStorage.removeItem('studytomy:hide-tomy')
+    } catch { /* memory only */ }
+  }
+  const [screen, setScreen] = useState<'home' | 'subjects' | 'round'>('home')
+  const [passage, setPassage] = useState<number | null>(null)
+  const paragraph = passage === null ? undefined : reading?.[passage]
+  const [hint, setHint] = useState(false)
+  const [round, setRound] = useState<Round>(() => startRound('Maths'))
+  const [calm, setCalm] = useState(true)
+  const [auto, setAuto] = useState(false)
+  const [reaction, setReaction] = useState<Reaction | null>(null)
+  const previous = useRef<Trick>(undefined)
+  const position = useTomyPosition(avatar, small || disabled, false)
+  const idleMs = useIdleTime()
+  useClearance(avatar, open || disabled || !!position.pinned || position.dragging)
+  const voice = useVoice()
+  const { speaking, say, stop, mouth, failed, react } = voice
+  const item = current(round)
+  const localHint = typeof clue !== 'string'
+  const message = screen === 'home' ? (paragraph ?? (hint ? (localHint ? clue.text : clues[clue]) : intro ?? welcome[area]))
+    : screen === 'subjects' ? null : !item ? welcome.finish
+    : round.hint ? item.hint : item.option?.says ?? item.question.ask
+  const narration = screen === 'home' && hint && localHint ? null : message
+  const successful = screen === 'round' && (!item || item.right)
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    const update = () => setCalm(media.matches || !!connection?.saveData)
+    update()
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+
+  useEffect(() => {
+    if (!reaction) return
+    const timeout = window.setTimeout(() => setReaction(null), TRICK_MS)
+    return () => clearTimeout(timeout)
+  }, [reaction])
+
+  useEffect(() => {
+    if (!open) return
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation()
+        setOpen(false)
+        avatar.current?.focus({ preventScroll: true })
+      }
+    }
+    const outside = (event: Event) => {
+      if (event.target instanceof Node && !avatar.current?.parentElement?.contains(event.target)) setOpen(false)
+    }
+    document.addEventListener('keydown', escape, true)
+    document.addEventListener('pointerdown', outside, true)
+    document.addEventListener('focusin', outside, true)
+    return () => {
+      document.removeEventListener('keydown', escape, true)
+      document.removeEventListener('pointerdown', outside, true)
+      document.removeEventListener('focusin', outside, true)
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (open) {
+      panel.current?.focus({ preventScroll: true })
+      panel.current?.scrollTo(0, 0)
+    }
+  }, [open, screen, round.count, round.reviewing])
+
+  useEffect(() => {
+    if (open && screen === 'round' && (round.choice !== null || round.hint)) {
+      const next = panel.current?.querySelector<HTMLButtonElement>('[data-next-question]')
+      next?.focus({ preventScroll: true })
+      const target = next ?? panel.current?.querySelector('[role="status"]')
+      target?.scrollIntoView({ block: 'nearest' })
+    }
+  }, [screen, open, round.choice, round.hint])
+
+  useEffect(() => {
+    if (open && auto && narration && !Array.from(document.querySelectorAll<HTMLMediaElement>('video, audio')).some(media => !media.paused)) void say(narration)
+    return stop
+  }, [auto, narration, open, say, stop])
+
+  useEffect(() => {
+    if (auto && open && reaction && !calm) react(reaction.trick)
+  }, [auto, open, reaction, calm, react])
+
+  function toggle() {
+    if (!calm) {
+      const trick = pickTrick(previous.current)
+      previous.current = trick
+      setReaction({ start: performance.now(), trick })
+    }
+    setPassage(null)
+    setSmall(false)
+    setHint(false)
+    setOpen(!open)
+  }
+
+  function close() {
+    setOpen(false)
+    avatar.current?.focus({ preventScroll: true })
+  }
+
+  function move(next: Round) {
+    setRound(next)
+    setScreen('round')
+  }
+
+  const pinned = !small && position.pinned
+  const state = expression({ idleMs, talking: speaking && !voice.paused, loading: busy || voice.loading, cheer: open && successful, mistake: open && screen==='round' && !round.hint && !!item?.option && !item.right,
+    help: open && (screen === 'round' ? round.hint : hint), question: open && screen==='round', open, quiet: small })
+  const mood = position.dragging ? 'move' : moods[state]
+  if (disabled) return <button type="button" className={styles.restore} onClick={() => disable(false)}>Enable Tomy</button>
+  return (
+    <aside lang="en" dir="ltr" aria-label="Tomy, study companion" data-clarity-mask="true" className={styles.dock + ' ph-no-capture sentry-mask'}
+      data-expression={state} data-area={area} data-speaking={speaking} data-small={small} data-pinned={!!pinned} data-dragging={position.dragging}
+      style={pinned ? pinned.dock : undefined}>
+      <button ref={avatar} type="button" aria-label={small ? 'Show Tomy' : open ? 'Close Tomy' : 'Ask Tomy'}
+        aria-describedby={small ? undefined : moveId} className={styles.avatar} aria-expanded={open} aria-controls={open ? id : undefined}
+        title="Tomy · Drag or use arrow keys to move. Home resets position."
+        data-trick={calm ? undefined : reaction?.trick}
+        {...(small ? {} : position.controls)}
+        onClick={event => { if (small || event.detail === 0 || !position.wasDragged()) toggle() }}>
+        <Figure active={open && !calm} mood={mood} reaction={reaction} mouth={mouth} />
+        {!small && <span className={styles.tag}>{area === 'website' && !open ? 'Ask Tomy' : 'Tomy'}</span>}
+      </button>
+      <span hidden id={moveId}>Drag or use arrow keys to move Tomy. Press Home to reset.</span>
+      {open && (
+        <div id={id} ref={panel} tabIndex={-1} role="region" aria-label="Tomy’s help" onClick={e => { if (e.target instanceof Element && e.target.closest('a[href]')) setOpen(false) }} className={styles.panel} style={{ ...(pinned ? pinned.bubble : {}), width: position.width }}>
+          <div className={styles.head}>
+            {screen !== 'home' && <button type="button" aria-label="Back" onClick={() => setScreen(screen === 'round' ? 'subjects' : 'home')}><ArrowLeft /></button>}
+            <strong>{screen !== 'home' ? 'Quick challenge' : hint ? topic : 'Tomy'}</strong>
+            <button type="button" aria-label="Minimise Tomy" title="Minimise Tomy" onClick={() => { close(); setSmall(true) }}><Minus /></button>
+            <button type="button" aria-label="Close help" onClick={close}><X /></button>
+          </div>
+          <div className={styles.content}>
+            {screen === 'home' ? <>
+              <p role="status">{message && <SpokenText text={message} voice={voice} />}</p>
+              {reading?.length && !hint ? <div className={styles.links}>
+                {passage === null ? <button type="button" onClick={() => setPassage(0)}>Read the lesson with me</button>
+                  : <>
+                    <p>Passage {passage + 1} of {reading.length}</p>
+                    {passage > 0 && <button type="button" onClick={() => setPassage(passage - 1)}>Previous passage</button>}
+                    {passage + 1 < reading.length && <button type="button" onClick={() => setPassage(passage + 1)}>Next passage</button>}
+                    <button type="button" onClick={() => setPassage(null)}>Back to lesson tools</button>
+                  </>}
+              </div> : null}
+              {!restricted && passage === null && <button className={styles.tip} type="button" aria-pressed={hint} onClick={() => setHint(!hint)}>
+                <Lightbulb />{hint ? 'Hide clue' : 'Clue · ' + topic}
+              </button>}
+              {!hint && passage === null && <>
+                <div className={styles.links}>
+                  {host.actions.map(action => (
+                    <button key={action.label} type="button" disabled={action.disabled} onClick={() => { close(); host.select(action) }}>
+                      {action.label}<ChevronRight />
+                    </button>
+                  ))}
+                </div>
+                {tools}
+                {!restricted && <button className={styles.primary} type="button" onClick={() => setScreen('subjects')}><ListChecks /> Quick challenge</button>}
+              </>}
+            </> : screen === 'subjects' ? <>
+              <p>Pick a subject. Try two questions, then revisit any you missed.</p>
+              <div className={styles.links}>
+                {SUBJECTS.map(name => (
+                  <button type="button" key={name} onClick={() => move(startRound(name))}>{name}<ChevronRight /></button>
+                ))}
+              </div>
+              <p className={styles.note}>Sample practice only. No grades or saved answers.</p>
+            </> : <QuickCheck round={round} change={move} />}
+          </div>
+          <div className={styles.tools}>
+            {narration && <button type="button" onClick={() => speaking ? stop() : void say(narration)}>
+              {speaking ? <><Square /> Stop</> : <><Volume2 /> Read to me</>}
+            </button>}
+            <button type="button" aria-pressed={auto} title="Read new prompts aloud" onClick={() => setAuto(!auto)}>
+              {auto ? <Volume2 /> : <VolumeX />} Auto voice
+            </button>
+            <button type="button" onClick={() => disable(true)}>Hide for this tab</button>
+            <NarrationTools voice={voice} />
+            {pinned && <button type="button" title="Reset position" aria-label="Reset position" onClick={position.reset}><RotateCcw /></button>}
+          </div>
+          {failed && <p role="status" className={styles.error}>Audio unavailable. You can still read the text or try again.</p>}
+        </div>
+      )}
+    </aside>
+  )
+}

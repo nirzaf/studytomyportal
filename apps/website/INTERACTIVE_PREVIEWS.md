@@ -26,6 +26,23 @@ The [question bank](../web/components/Playground/visual-practice/questions.ts), 
 
 To add a question, append it to the subject list with a prompt, a zero-based correct option index and a distinct explanation and drawing for every option. For a different set, pass a `QuestionBank` to `VisualPractice` and change the React key when replacing the set. Keep these client-visible answers for ungraded practice only. Check the content with `bun run test:website` and the interactions with `bun test --isolate ./tests/visual-practice.test.mjs` from `apps/web`.
 
+## Tomy
+
+See [Tomy across Studytomy](TOMY.md) for the package boundary, diagrams, permissions, speech benchmarks and rollout.
+
+[Tomy](../web/components/Studytomy/Tomy/Tomy.tsx) is a Studytomy addition to the LearnHouse Community Edition baseline `144c843b`. The artwork, WebGL and SVG figures, poses, tap reactions and drag controls are adapted from the owner's Practice guide at `eb7c4e58e15b67de1e7eafe0d056b0d61a392c22`. The two apps compile the client components separately. Both builds use the pinned shared package. Each host keeps its own session and data.
+
+- On the [homepage](src/components/guide/WebsiteTomy.tsx), Tomy offers a clue for the current activity, starts or stops the actual guide, opens the sample assistant or fractions and suggests an unfinished activity. Find my curriculum, Compare plans and Start free practice use local catalogue choices and approved destinations. About, Contact and Terms link back to the previews and plans.
+- On the standard signed-out Portal landing, Tomy selects the real English, Maths and Science activities. On signed-in learning pages, Tomy links to progress and enabled internal menu items. The route list excludes assessments and staff tools. Embedded, white-label and multi-organisation views keep their existing interfaces.
+- In eligible lesson playgrounds, Tomy uses the existing Study space prompts. AI drafts require a separate learner submission. Guided lessons hand off to their existing authorised actions. Maths explorers link to their controls and challenges. The challenge shows its own hint on request. Tomy never checks in a response, assigns a mark or sends lesson text to a voice service.
+- **Quick challenge** uses the shared visual practice bank. It revisits first-attempt misses once. This practice has no effect on grades or saved progress. Position, answers and audio choices stay in component memory. Hiding Tomy for the tab stores one preference in session storage. Use arrow keys or drag to move Tomy, Home to restore the position and Escape to dismiss the panel. The SVG remains usable with reduced motion, data saving or loss of a WebGL context.
+
+**Voice** starts off. Read to me plays a single line and Auto voice reads new prompts while the panel is open. The local audio is grouped by purpose to keep answer choices out of request URLs. If a clip fails, Tomy can use an English device voice marked local. Lesson-specific hints stay as text. Only fixed public prompts belong in [the recordings](../web/components/Studytomy/Tomy/recordings.ts).
+
+After changing the question bank or [Tomy's lines](../web/components/Studytomy/Tomy/lines.ts), run `uv run scripts/record-tomy.py /path/to/model-directory` from the repository root with Bun, FFmpeg and the local Kokoro files `kokoro-v1.0.int8.onnx` and `voices-v1.0.bin`. The offline script generates 24 kHz British English narration with `bf_emma` at 0.90 speed, updates the offset table and writes matching MP3 files to each app's public directory. Keep the audio and table together in each build.
+
+Run `bun test --isolate tests/tomy*.test.mjs` in `apps/web` for the component, route, voice and round tests. Run `bun run build` and `bun run test:e2e tests/e2e/tomy.e2e.ts` in `apps/website` for the export. Changes to the shared character are build inputs for both apps. Portal navigation remains a Portal-only input. Each site retains its own release controls.
+
 ## The visual guide
 
 Every preview and demo has a guide without written instructions. A hand shows the gesture on the real control, and the guide moves on when the visitor makes it. `#progress` has none, because its list already links to each demo.

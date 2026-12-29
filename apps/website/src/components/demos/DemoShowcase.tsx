@@ -6,6 +6,7 @@ import { PREVIEW_LABEL, topicById } from '@/content/demos/conversations';
 import { DEMOS, LABS, PLAYGROUND_ACTIVITIES } from '@/content/demos/learningActivities';
 import { ASSISTANT_GUIDE, LAB_GUIDES, PLAYGROUND_GUIDES } from '@/content/guide/steps';
 import Guide, { GuideButton } from '@/components/guide/Guide';
+import { useGuides } from '@/components/guide/GuideProvider';
 import { useDemoState } from '@/hooks/useDemoState';
 import { trackDemo } from '@/lib/demos/demoAnalytics';
 import { DEFAULT_MOMENTUM } from '@/lib/demos/momentumPhysics';
@@ -70,7 +71,8 @@ function useWindowGuide() {
 
 /** A working miniature of Studytomy Portal, holding the three previews. */
 export default function DemoShowcase() {
-  const { state, dispatch } = useDemoState();
+  const { state } = useDemoState();
+  const { following, ask } = useGuides();
   const stage = useRef<HTMLElement>(null);
   const { open, enter, close } = useFullscreen(stage);
   const crumbs = useBreadcrumb();
@@ -117,7 +119,12 @@ export default function DemoShowcase() {
           <GuideButton place="window" id={guide.id} look="bar" />
           <button
             type="button"
-            onClick={() => dispatch({ type: 'reset-open' })}
+            onClick={() => {
+              // A reset can remove the control Tomy was pointing at. Restart an
+              // active walkthrough explicitly, including after carrying carts.
+              const id = guide.restart(guide.id);
+              if (following === guide.id) ask('window', id);
+            }}
             className="demo-press inline-flex size-11 items-center justify-center rounded-lg text-navy hover:bg-navy/[0.07] sm:w-auto sm:gap-2 sm:px-3 sm:text-sm sm:font-semibold"
           >
             <RotateCcw size={17} aria-hidden="true" />

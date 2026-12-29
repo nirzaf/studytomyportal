@@ -101,6 +101,10 @@ test('deployment gates compare the whole push before requesting checks or deploy
     expect(targets(image, removed)).toEqual(['portal'])
     const shared = commit('apps/web/components/Playground/visual-practice/questions.ts')
     expect(targets(removed, shared)).toEqual(['website', 'portal'])
+    const companion = commit('apps/web/components/Studytomy/Tomy/Tomy.tsx')
+    expect(targets(shared, companion)).toEqual(['website', 'portal'])
+    const learner = commit('apps/web/components/Studytomy/Tomy/PortalTomy.tsx')
+    expect(targets(companion, learner)).toEqual(['portal'])
     expect(() => changed('website', '0'.repeat(40), docs)).toThrow()
 
     for (const name of ['portal', 'website']) {

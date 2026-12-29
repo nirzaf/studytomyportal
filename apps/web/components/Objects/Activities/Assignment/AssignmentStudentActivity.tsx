@@ -1,3 +1,4 @@
+import FeedbackTip from '@components/Studytomy/Tomy/FeedbackTip'
 import { useAssignments } from '@components/Contexts/Assignments/AssignmentContext';
 import { useAssignmentSubmission, useAssignmentTaskSubmissions } from '@components/Contexts/Assignments/AssignmentSubmissionContext';
 import { useCourse } from '@components/Contexts/CourseContext';
@@ -377,6 +378,7 @@ function AssignmentStudentActivity() {
               <div className='mx-4 sm:mx-5 mt-3 flex items-start gap-2 rounded-xl bg-neutral-50 p-3'>
                 <MessageSquare size={14} className='mt-0.5 shrink-0 text-neutral-400' />
                 <p className='text-sm leading-relaxed text-neutral-700 whitespace-pre-wrap'>{taskFeedback}</p>
+                <FeedbackTip comment={taskFeedback} />
               </div>
             )}
 

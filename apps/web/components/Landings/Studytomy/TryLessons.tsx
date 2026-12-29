@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as Tabs from '@radix-ui/react-tabs'
@@ -13,6 +14,7 @@ import TrolleyActivity from './TrolleyActivity'
 import styles from './StudytomyLanding.module.css'
 import type { LessonWorld } from './world/engine'
 
+const Tomy = dynamic(() => import('../../Studytomy/Tomy/Tomy'), { ssr: false })
 const ACTIVITIES: Record<Subject, React.ComponentType> = {
   english: JoiningWordActivity,
   maths: StaircaseActivity,
@@ -33,7 +35,7 @@ const OPENING_GROUND = 'bg-secondary'
 interface TryLessonsProps {
   id: string
   subject: Subject
-  onSubjectChange: (subject: Subject) => void
+  onSubjectChange: (_subject: Subject) => void
 }
 
 function Panels() {
@@ -53,7 +55,22 @@ export default function TryLessons({ id }: { id: string }) {
   const canRun = useCanRunWorld()
   const [failed, setFailed] = useState(false)
   const props = { id, subject, onSubjectChange: setSubject }
-  return canRun && !failed ? <WorldLessons {...props} onFail={() => setFailed(true)} /> : <FlatLessons {...props} />
+  const { t } = useTranslation()
+  const label = (item: Subject) => t(`landing.home.subjects.${item}`)
+  const choose = (item: Subject) => {
+    setSubject(item)
+    requestAnimationFrame(() => {
+      const tab = document.getElementById(id)?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+      tab?.focus({ preventScroll: true })
+      tab?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+    })
+  }
+  return <>
+    {canRun && !failed ? <WorldLessons {...props} onFail={() => setFailed(true)} /> : <FlatLessons {...props} />}
+    <Tomy area="landing" topic={label(subject)} clue={subject} actions={SUBJECTS.map(item => ({
+      label: 'Try ' + label(item), run: () => choose(item),
+    }))} />
+  </>
 }
 
 function FlatLessons({ id, subject, onSubjectChange }: TryLessonsProps) {

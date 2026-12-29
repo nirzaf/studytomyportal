@@ -34,7 +34,7 @@ export function Slider({ label, value, min, max, step, unit = '', places = 2, co
   const id = useId();
   const reading = `${formatNumber(value, places)}${unit ? ` ${unit}` : ''}`;
   return (
-    <div>
+    <div data-tomy-avoid>
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <label htmlFor={id} className="font-medium text-navy">{label}</label>
         <output htmlFor={id} className="font-bold tabular-nums text-navy">{reading}</output>
@@ -130,7 +130,7 @@ export function Feedback({ tone, children }: { tone: 'right' | 'wrong' | 'hint' 
 /** Maths drawn by the browser itself, so no typesetting library has to be downloaded. */
 export function Formula({ parts, label, className = '' }: { parts: FormulaParts; label: string; className?: string }) {
   return (
-    <span className={`demo-formula inline-block text-navy ${className}`}>
+    <span data-tomy-avoid className={`demo-formula inline-block text-navy ${className}`}>
       <math aria-label={label}>
         <mrow>
           {parts.map((part, index) =>
