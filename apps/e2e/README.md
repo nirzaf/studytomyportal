@@ -10,7 +10,7 @@ not contain unpublished changes from this repository.
 #### CI browser acceptance
 
 The `Browser acceptance (Studytomy)` CI job provisions a disposable PostgreSQL
-19/pgvector database and Redis service, bootstraps a synthetic organization
+19/pgvector database and Redis service, bootstraps a synthetic organisation
 and administrator, and starts the API and production web build from the exact
 checked-out source. It runs these three focused Chromium scenarios:
 
@@ -23,10 +23,10 @@ checked-out source. It runs these three focused Chromium scenarios:
 
 The job does not use the local syllabus PDFs or a non-disposable database. It
 is focused acceptance evidence, not proof that the complete browser matrix,
-external AI providers, syllabus ingestion, or every authorization workflow
+external AI providers, syllabus ingestion, or every authorisation workflow
 passes. The full suite and dedicated live syllabus tests remain separate.
 
-It is organized as a **modular, multi-feature** harness: shared infrastructure
+It is organised as a **modular, multi-feature** harness: shared infrastructure
 lives in `core/`, and each product area is a self-contained module under
 `features/<area>/`. Assignments is the first module; adding more (courses,
 communities, …) is a copy-the-pattern affair (see below).
@@ -118,7 +118,7 @@ absent.
 
 `19-explore-topics.spec.ts` is a deterministic browser-interaction test. It
 intercepts syllabus, topic, PDF, and educator-access responses; it does not prove
-FastAPI, PostgreSQL, private PDF storage, indexing, or authorization behavior.
+FastAPI, PostgreSQL, private PDF storage, indexing, or authorisation behaviour.
 Global setup still provisions a shared synthetic learner, so the test-database
 guard applies to this mocked UI test as well as the live API test.
 
@@ -136,11 +136,11 @@ source record:
   opt-in API runtime identity. The API derives its digest from its active
   connection URL and `current_database()`; credentials and the connection URL
   are never returned. Never point it at shared or production data.
-* One pre-provisioned synthetic organization member with syllabus author scope
+* One pre-provisioned synthetic organisation member with syllabus author scope
   and a separate educational reviewer with review scope, an education owner
   assignment, and active source-approval policy. The test checks those
   capabilities through the API and does not seed or bypass them.
-* At least one published synthetic curriculum in the isolated organization.
+* At least one published synthetic curriculum in the isolated organisation.
   The shared learner is created by existing global setup.
 * Private storage and a test-approved embedding provider available to the API.
   Upload runs the normal ingestion and indexing path. Do not enable a chargeable
@@ -179,7 +179,7 @@ review, runs release preflight, and replays the idempotent release operation to
 check that its UUID and revision digest match the fixture. It then checks a
 wrong initial answer, idempotent replay, reload/recheck, scoped administrator
 and lesson-author timeline access, and denial for unrelated staff, another
-learner, and a confirmed member of a different organization. At the end it
+learner, and a confirmed member of a different organisation. At the end it
 reads the exact D-16 curriculum source right and lesson-review binding, then
 proposes and independently approves a D-16 version that removes only that
 source reference. A fresh topic-check read is denied while the learner's
@@ -272,7 +272,7 @@ Driven through the UI, verified against the REST API (`features/assignments/veri
 | --- | --- |
 | `01-lifecycle` | Student completes an all-task-types assignment; auto-graded; visible to teacher |
 | `02-quiz` / `03-short-answer` / `04-number` / `05-form` | Each auto-gradable task type: answer → save → submit → auto-grade 100 |
-| `06-manual-grading` | Teacher grades a submission (Full / feedback / Finalize & Complete) |
+| `06-manual-grading` | Teacher grades a submission (Full / feedback / Finalise & Complete) |
 | `07-reject` | Teacher rejects a submission (it is removed) |
 | `08-submissions-dashboard` | Stats, status filters, search |
 | `09-retry` | Student retries a graded submission; it resets to a fresh attempt |
@@ -291,12 +291,12 @@ Driven through the UI, verified against the REST API (`features/assignments/veri
 | `23-anti-copy-paste` | Anti-copy-paste deterrent blocks pasting into a form blank |
 | `24-formative` | Formative mode: handing in a document unlocks the model answer without grading, and a retry re-locks it until the next hand-in |
 
-Complemented by 367 assignment-behavior tests in the ten `apps/api/src/tests/services/test_assignment*.py` modules (grading math, matching modes, tolerance, server-verify dispatch, CODE grading, retry caps, due dates, permissions); the directory as a whole collects 5,459 tests.
+Complemented by 367 assignment-behaviour tests in the ten `apps/api/src/tests/services/test_assignment*.py` modules (grading math, matching modes, tolerance, server-verify dispatch, CODE grading, retry caps, due dates, permissions); the directory as a whole collects 5,459 tests.
 
 ### Bugs found & fixed
 
 1. **Manual grades discarded for auto-gradable task types** (backend): server-side
-   re-verification overwrote a teacher's explicit per-task grade on finalize.
+   re-verification overwrote a teacher's explicit per-task grade on finalise.
    Fixed in `apps/api/.../assignments.py` (gate re-verification to the auto-grade
    path). Covered by `test_assignment_manual_grading.py` + `06-manual-grading`.
 2. **Save button hidden on retries** (frontend): the student "Save your progress"

@@ -10,11 +10,11 @@ The public contact endpoint reads the current D-04 policy and checks named-owner
 
 Keep staff names, private contacts, and internal routing information outside these fields. The endpoint returns only the three public text fields. Missing, invalid, expired, or unapproved guidance is unavailable.
 
-Authenticated reports require current safeguarding policy and organization membership. Paid lesson access is independent of reporting. Configure the lead and backup using the approved D-04 `staffing.safeguarding` value with `lead_owner_assignment_uuid` and `backup_owner_assignment_uuid`. Both must refer to distinct active safeguarding assignments in the organization. The reviewer still needs the safeguarding capability and independent case authorization.
+Authenticated reports require current safeguarding policy and organisation membership. Paid lesson access is independent of reporting. Configure the lead and backup using the approved D-04 `staffing.safeguarding` value with `lead_owner_assignment_uuid` and `backup_owner_assignment_uuid`. Both must refer to distinct active safeguarding assignments in the organisation. The reviewer still needs the safeguarding capability and independent case authorisation.
 
 D-13 must specify a `safeguarding_evidence_retention_category` under retention. Staff file attachments also use approved D-15 file formats and limits. Keep real-user reporting gated pending the required approvals and end-to-end acceptance.
 
-The staff triage workspace is at `/studytomy/cases` within the organization. Designated reviewers can see unassigned case references and record exclusions after independent verification. The verification reference is an opaque UUID for the approved verification record held outside this workspace. Keep identifying details and narratives out of the triage form.
+The staff triage workspace is at `/studytomy/cases` within the organisation. Designated reviewers can see unassigned case references and record exclusions after independent verification. The verification reference is an opaque UUID for the approved verification record held outside this workspace. Keep identifying details and narratives out of the triage form.
 
 ## Local verification
 

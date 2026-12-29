@@ -331,7 +331,7 @@ function ScheduleEditor(props: {
             <div className="grid sm:grid-cols-2 gap-3 mt-3">
               <AnchorCard
                 icon={UserRoundCheck}
-                title={t('dashboard.courses.schedule.anchor.enrollment', 'When each learner enrolls')}
+                title={t('dashboard.courses.schedule.anchor.enrollment', 'When each learner enrols')}
                 description={t(
                   'dashboard.courses.schedule.anchor.enrollment_description',
                   'Everyone gets their own clock. Best for evergreen, self-paced courses.'
@@ -424,7 +424,7 @@ function ScheduleEditor(props: {
                 </h3>
                 <p className="text-xs text-gray-400 mt-0.5">
                   {settings.anchor === 'enrollment'
-                    ? t('dashboard.courses.schedule.chapters.preview_enrollment', 'Dates shown for someone who enrolls today.')
+                    ? t('dashboard.courses.schedule.chapters.preview_enrollment', 'Dates shown for someone who enrols today.')
                     : t('dashboard.courses.schedule.chapters.preview_cohort', 'Dates shown for the cohort.')}
                 </p>
               </div>

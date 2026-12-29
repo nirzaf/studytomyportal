@@ -185,7 +185,7 @@ export function RendererPipeline() {
     <FlowDiagram
       nodes={[
         { label: 'Activity JSON', sub: 'What the editor saves', icon: FileText, ...neutralNode, edge: { label: 'static render' } },
-        { label: 'Studytomy Portal blocks', sub: 'Quiz, flipcards, code, math… the editor’s own components', icon: PuzzlePiece, ...neutralNode, edge: { label: 'your theme' } },
+        { label: 'Studytomy Portal blocks', sub: 'Quizzes, flashcards, code and maths blocks', icon: PuzzlePiece, ...neutralNode, edge: { label: 'your theme' } },
         { label: 'Your page', sub: 'Embed or use the activity renderer', icon: AppWindow, ...neutralNode },
       ]}
       caption="No editor is started to show an activity: the saved document is turned straight into the same block components as the Studytomy Portal editor, and each block’s code loads only when the document contains that block."

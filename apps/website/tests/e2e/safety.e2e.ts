@@ -103,7 +103,7 @@ for (const consent of [null, false, true]) {
 
 test('the keyboard alone is enough', async ({ portal, page }) => {
   await portal.open();
-  await page.getByRole('button', { name: 'Try It Now — No Sign-Up Required' }).focus();
+  await page.getByRole('button', { name: 'Try the momentum lab' }).focus();
   await page.keyboard.press('Enter');
   await expect(portal.stage).toBeFocused();
   await portal.menu('Playground').focus();

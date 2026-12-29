@@ -10,8 +10,8 @@ export async function generateMetadata({ params }: { params: PageParams }): Prom
   const { orgslug } = await params
   const org = await getOrganizationContextInfo(orgslug, { revalidate: 120, tags: ['organizations'] })
   const seoConfig = getOrgSeoConfig(org)
-  const title = buildPageTitle('Live sessions', org?.name || 'Organization', seoConfig)
-  const description = `Upcoming live classes, office hours and events from ${org?.name || 'this organization'}`
+  const title = buildPageTitle('Live sessions', org?.name || 'Organisation', seoConfig)
+  const description = `Upcoming live classes, office hours and events from ${org?.name || 'this organisation'}`
   return {
     title,
     description,

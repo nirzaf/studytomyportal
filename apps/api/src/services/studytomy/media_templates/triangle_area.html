@@ -36,20 +36,20 @@
   <section id="triangle-height" class="clip scene triangle" data-start="0" data-duration="4" data-track-index="1">
     <h2><span class="lesson-brand">Studytomy · Mathematics</span><strong class="lesson-title">Area of a triangle</strong><span>The height meets the base at 90°</span></h2>
     <svg viewBox="0 0 640 230" role="img" aria-labelledby="triangle-title triangle-description">
-      <title id="triangle-title">Triangle with a perpendicular altitude</title>
+      <title id="triangle-title">Triangle with its perpendicular height marked</title>
       <desc id="triangle-description">The dashed altitude is perpendicular to the horizontal base.</desc>
       <polygon points="$triangle_points" />
       <line class="altitude" x1="$apex_x" y1="$apex_y" x2="$apex_x" y2="$base_y" />
       <path class="right-angle" d="M$apex_x $right_angle_top h18 v18" />
       <text class="dimension" x="$apex_x" y="220" text-anchor="middle">base = $base units</text>
-      <text class="dimension" x="$right" y="150" text-anchor="end">height = $height</text>
+      <text class="dimension" x="120" y="104" text-anchor="end">height = $height<tspan x="120" dy="22">units</tspan></text>
     </svg>
   </section>
   <section id="rectangle-halves" class="clip scene rectangle second" data-start="4" data-duration="4" data-track-index="1">
-    <h2><span class="lesson-brand">Studytomy · Mathematics</span><strong class="lesson-title">Area of a triangle</strong><span>Two triangles make one rectangle</span></h2>
+    <h2><span class="lesson-brand">Studytomy · Mathematics</span><strong class="lesson-title">Area of a triangle</strong><span>A diagonal halves the rectangle</span></h2>
     <svg class="rectangle" viewBox="0 0 640 230" role="img" aria-labelledby="rectangle-title rectangle-description">
-      <title id="rectangle-title">Two matching triangles form a rectangle</title>
-      <desc id="rectangle-description">A dashed diagonal separates two congruent triangles.</desc>
+      <title id="rectangle-title">A rectangle split into two equal areas</title>
+      <desc id="rectangle-description">A diagonal divides the rectangle into two congruent right-angled triangles. Each has the same base and perpendicular height as the first triangle.</desc>
       <polygon class="bottom-triangle" points="$rectangle_left,$rect_top $rectangle_left,$rect_bottom $rectangle_right,$rect_bottom" />
       <polygon class="top-triangle" points="$rectangle_left,$rect_top $rectangle_right,$rect_top $rectangle_right,$rect_bottom" />
       <line class="diagonal" x1="$rectangle_left" y1="$rect_top" x2="$rectangle_right" y2="$rect_bottom" />
@@ -57,10 +57,10 @@
     </svg>
   </section>
   <section id="area-formula" class="clip scene formula" data-start="8" data-duration="4" data-track-index="1">
-    <h2><span class="lesson-brand">Studytomy · Mathematics</span><strong class="lesson-title">Area of a triangle</strong><span>One triangle is half the rectangle</span></h2>
+    <h2><span class="lesson-brand">Studytomy · Mathematics</span><strong class="lesson-title">Area of a triangle</strong><span>The triangle has half the area</span></h2>
     <p class="equation">$base × $height ÷ 2 = $area square units</p>
   </section>
-  <p id="triangle-area-caption" class="clip caption" data-start="0" data-duration="12" data-track-index="2">Triangle area uses half of base times perpendicular height.</p>
+  <p id="triangle-area-caption" class="clip caption" data-start="0" data-duration="12" data-track-index="2">Area = ½ × base × perpendicular height. Diagrams not to scale.</p>
 </main>
 </body>
 </html>

@@ -42,7 +42,7 @@ const DEFAULT_STEPS: Omit<OnboardingStep, 'completed'>[] = [
   {
     id: 'create_course',
     title: 'Your first course is live',
-    description: 'Publish a course so there’s something real for learners to enroll in.',
+    description: 'Publish a course so learners can enrol.',
     action: 'Create a course',
     href: '/dash/courses?new=true',
     minutes: 2,
@@ -50,7 +50,7 @@ const DEFAULT_STEPS: Omit<OnboardingStep, 'completed'>[] = [
   {
     id: 'add_content',
     title: 'A lesson worth showing up for',
-    description: 'Add a video, page or quiz to give learners a real reason to enroll.',
+    description: 'Add a video, page or quiz to your course.',
     action: 'Add content',
     href: '/dash/courses',
     minutes: 5,
@@ -58,7 +58,7 @@ const DEFAULT_STEPS: Omit<OnboardingStep, 'completed'>[] = [
   {
     id: 'brand_school',
     title: 'A school learners trust',
-    description: 'Add your logo and colors so it looks like a credible, professional school.',
+    description: 'Choose a logo and colours that represent your school.',
     action: 'Brand it',
     href: '/dash/org/settings/branding',
     minutes: 2,

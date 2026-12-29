@@ -213,7 +213,7 @@ export default function RetentionReview({ orgUuid, token }: { orgUuid: string; t
           {receipt ? (
             <div role="status" className="break-words">
               <p>Removal review approved for {receipt.candidate_count} {receipt.candidate_count === 1 ? 'file' : 'files'}. Approval reference {receipt.approval_reference}.</p>
-              <p className="mt-1">A different authorized reviewer must execute removal. Unsupported storage remains blocked by the server.</p>
+              <p className="mt-1">A different authorised reviewer must carry out the removal. The server blocks removal from unsupported storage.</p>
             </div>
           ) : hasCandidates && (
             <form onSubmit={approve} className="space-y-2 border-t pt-3">

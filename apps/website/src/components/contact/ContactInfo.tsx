@@ -34,7 +34,7 @@ const ContactInfo = () => {
           <MapPin className="w-6 h-6 text-orange-600" />
         </div>
         <h3 className="text-lg font-semibold mb-2">Location</h3>
-        <p className="text-gray-600">Melbourne, Australia</p>
+        <p className="text-gray-600">Australia</p>
       </div>
     </div>
   );

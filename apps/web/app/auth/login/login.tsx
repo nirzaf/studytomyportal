@@ -456,9 +456,9 @@ const LoginClient = (props: LoginClientProps) => {
     <AuthLayout
       org={props.org}
       welcomeText={t('auth.login_to')}
-      title={t('auth.image_title_login', { defaultValue: 'Welcome back to Studytomy.' })}
+      title={t('auth.image_title_login', { defaultValue: 'Welcome back to Studytomy Portal.' })}
       subtitle={t('auth.image_subtitle_login', {
-        defaultValue: 'Pick up where you left off. Your courses, students, and tools are waiting.',
+        defaultValue: 'Sign in to access your courses and tools.',
       })}
     >
         {/* Error Top Bar */}
@@ -533,7 +533,7 @@ const LoginClient = (props: LoginClientProps) => {
               <>
                 {/* Second-factor challenge */}
                 <h1 className="text-[28px] md:text-[32px] font-bold text-foreground tracking-tight leading-tight">
-                  {t('auth.mfa_title', { defaultValue: 'Two-step verification' })}
+                  {t('auth.mfa_title', { defaultValue: 'Two-factor authentication' })}
                 </h1>
                 <p className="mt-2 text-muted-foreground text-[15px] font-medium">
                   {useBackupCode
@@ -647,7 +647,7 @@ const LoginClient = (props: LoginClientProps) => {
                       <p className="mt-2 text-muted-foreground text-[15px] font-medium max-w-sm">
                         {t('auth.magic_sent_body', {
                           defaultValue:
-                            'If an account exists for {{email}}, we just sent it a secure link to sign in. It expires shortly, so use it soon.',
+                            'If there’s an account for {{email}}, we’ve sent a sign-in link to that address. The link expires shortly.',
                           email: magicEmail.trim(),
                         })}
                       </p>
@@ -671,7 +671,7 @@ const LoginClient = (props: LoginClientProps) => {
                     <p className="mt-2 text-muted-foreground text-[15px] font-medium">
                       {t('auth.magic_subtitle', {
                         defaultValue:
-                          'Enter your email and we’ll send you a link that signs you in, no password needed.',
+                          'Enter your email address to request a sign-in link. You won’t need a password.',
                       })}
                     </p>
                     <form onSubmit={handleMagicLinkRequest} className="mt-8">
@@ -719,7 +719,7 @@ const LoginClient = (props: LoginClientProps) => {
                         ) : (
                           <span className="flex items-center gap-2">
                             <Send size={15} />
-                            {t('auth.magic_send', { defaultValue: 'Email me a login link' })}
+                            {t('auth.magic_send', { defaultValue: 'Email me a sign-in link' })}
                           </span>
                         )}
                       </button>
@@ -894,7 +894,7 @@ const LoginClient = (props: LoginClientProps) => {
                   className="flex justify-center items-center w-full bg-background hover:bg-muted text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 space-x-3 font-medium p-3 rounded-lg border border-input transition-all text-sm disabled:opacity-50"
                 >
                   <Mail size={16} />
-                  <span>{t('auth.magic_send', { defaultValue: 'Email me a login link' })}</span>
+                  <span>{t('auth.magic_send', { defaultValue: 'Email me a sign-in link' })}</span>
                 </button>
                 )}
               </div>
@@ -907,7 +907,7 @@ const LoginClient = (props: LoginClientProps) => {
                   <p className="text-sm text-muted-foreground">
                     {t('auth.no_sign_in_method_available', {
                       defaultValue:
-                        'This organization has restricted how members sign in, and none of the allowed methods are available here. Contact an administrator.',
+                        'This organisation has restricted how members sign in, and none of the allowed methods are available here. Contact an administrator.',
                     })}
                   </p>
                 </div>

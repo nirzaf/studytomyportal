@@ -237,7 +237,7 @@ function InsertTemplate({ editor, activity, onClose, onSaveNew }: TemplatesModal
       isDialogOpen
       onOpenChange={(open) => !open && onClose()}
       dialogTitle={t('editor.templates.title', 'Templates')}
-      dialogDescription={t('editor.templates.description', 'Reusable blocks and pages shared by your organization.')}
+      dialogDescription={t('editor.templates.description', 'Reusable blocks and pages shared by your organisation.')}
       minWidth="lg"
       noPadding
       dialogContent={body}
@@ -350,7 +350,7 @@ function SaveTemplate({ editor, onClose }: TemplatesModalProps) {
       isDialogOpen
       onOpenChange={(open) => !open && onClose()}
       dialogTitle={t('editor.templates.save_title', 'Save as template')}
-      dialogDescription={t('editor.templates.save_description', 'Everyone who authors courses in your organization can reuse it.')}
+      dialogDescription={t('editor.templates.save_description', 'Everyone who authors courses in your organisation can reuse it.')}
       minWidth="sm"
       dialogContent={body}
     />

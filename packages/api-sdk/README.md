@@ -4,7 +4,7 @@ This private Bun workspace follows the Community Edition FastAPI application. Th
 
 ## Change an endpoint
 
-1. Follow the [backend guide](../../docs/studytomy/API-PRODUCTIVITY.md). Define constrained Pydantic input, an authorized response projection and stable, unique operation IDs. Keep existing IDs, methods, URLs, nullability, defaults, error formats and permissions for existing clients. Include tests for denial, cross-organization access and invalid input.
+1. Follow the [backend guide](../../docs/studytomy/API-PRODUCTIVITY.md). Define constrained Pydantic input, an authorised response projection and stable, unique operation IDs. Keep existing IDs, methods, URLs, nullability, defaults, error formats and permissions for existing clients. Include tests for denial, cross-organisation access and invalid input.
 2. Install the [frozen dependencies](../../docs/studytomy/DEVELOPER-WORKFLOW.md). From the root, run the commands below. For continuous editing use `bun run sdk:watch` or `bun run dev`. Stop the watcher before running a separate generator.
 3. Inspect the diff in `openapi.json`, generated functions, types and web bindings. Commit them with the endpoint and adapter tests. If the public API also changed, run `bun run --cwd packages/sdk generate` and `bun run --cwd packages/sdk generate:check`. Preserve its exclusions.
 
@@ -23,7 +23,7 @@ The committed snapshot preserves FastAPI output. For code generation only, [cont
 
 ## Use a generated client
 
-For a trusted server-side workspace consumer, create a fresh client for each request. The operation owns the API prefix. Use a configured origin, never a host from a request header. Keep the token in the authenticated server context and pass it only to the intended API. The example assumes an authorized session and validated route parameters.
+For a trusted server-side workspace consumer, create a fresh client for each request. The operation owns the API prefix. Use a configured origin, never a host from a request header. Keep the token in the authenticated server context and pass it only to the intended API. The example assumes an authorised session and validated route parameters.
 
 ```ts
 import {
@@ -59,8 +59,8 @@ export function requestCourse(course_uuid: string, token: string, signal: AbortS
 ```
 
 - Supply raw path segments once. The adapter encodes each segment. Keep the existing query encoder for arrays, pagination, ordering and optional fields. The adapter checks path types and HTTP methods. The full workspace client additionally types body and query options.
-- For SWR or React Query, use `.url(params, suffix)` in the existing fetcher or cache-key flow. Use the existing null key, `skipToken` or enabled condition until the scope is available. A URL builder makes no request. Preserve identity-aware cache invalidation and avoid starting a second fetch. Server-only gateways that need an absolute URL use `.serverUrl(params)`. Adaptive helpers use `.adaptive(params)` inside the existing organization-bound request.
-- Keep auth rotation and session cookies in the Next.js auth proxy. Preserve CSRF, no-store, redirect rules, idempotency headers, timeouts, validation details, refresh events and abort signals. Keep multipart boundaries browser-managed. For XHR progress, downloads, SSE and WebSockets retain the specialized transport and use a generated URL where the contract allows. Never configure a shared singleton with a user's credentials.
+- For SWR or React Query, use `.url(params, suffix)` in the existing fetcher or cache-key flow. Use the existing null key, `skipToken` or enabled condition until the scope is available. A URL builder makes no request. Preserve identity-aware cache invalidation and avoid starting a second fetch. Server-only gateways that need an absolute URL use `.serverUrl(params)`. Adaptive helpers use `.adaptive(params)` inside the existing organisation-bound request.
+- Keep auth rotation and session cookies in the Next.js auth proxy. Preserve CSRF, no-store, redirect rules, idempotency headers, timeouts, validation details, refresh events and abort signals. Keep multipart boundaries browser-managed. For XHR progress, downloads, SSE and WebSockets retain the specialised transport and use a generated URL where the contract allows. Never configure a shared singleton with a user's credentials.
 - Import privileged operations only from `@services/api-sdk/server.gen` in server modules. Its `server-only` import enforces the Next.js build boundary. Billing keys must stay in their existing server-only adapters. Route availability in a generated file does not confer deployment or licensing rights.
 - Check [adapter coverage](../../docs/studytomy/SDK-TYPES.md) and test one successful request plus rejection, encoding, cancellation and session isolation. Contract types cannot grant access, hide answer keys or validate untrusted JSON by themselves.
 
@@ -68,4 +68,4 @@ export function requestCourse(course_uuid: string, token: string, signal: AbortS
 
 The generator accounts for every operation, validates internal references and requires nonempty responses and unique IDs. A drift failure lists the affected files. Reinstall from the lock and regenerate locally with the CI versions. The compatibility check reads a Git revision, falling back to the public SDK snapshot only for revisions predating this package. Fetch the comparison ref if Git cannot resolve it.
 
-Removed endpoints, changed IDs, modified security, incompatible parameters and changed response or schema shapes need review. The comparison intentionally flags some safe changes too. Prefer additive endpoints and optional fields. For a genuine breaking change keep the old contract available, version the new behavior and follow the project approval process. Never replace the comparison base to turn a failing check green. Re-run the contract suite and the authorized journeys after each selective upstream change. See [migration and recovery](../../docs/studytomy/PORTAL-SDK-MIGRATION.md).
+Removed endpoints, changed IDs, modified security, incompatible parameters and changed response or schema shapes need review. The comparison intentionally flags some safe changes too. Prefer additive endpoints and optional fields. For a genuine breaking change keep the old contract available, version the new behaviour and follow the project approval process. Never replace the comparison base to turn a failing check green. Re-run the contract suite and the authorised journeys after each selective upstream change. See [migration and recovery](../../docs/studytomy/PORTAL-SDK-MIGRATION.md).

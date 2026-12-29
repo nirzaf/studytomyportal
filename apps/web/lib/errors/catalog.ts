@@ -15,9 +15,9 @@ import type { ErrorCategory } from './types'
 export const ERROR_CATALOG: ErrorCategory[] = [
   {
     kind: 'version_mismatch',
-    title: 'The app just updated',
+    title: 'This page may be out of date',
     description:
-      'A new version of Studytomy was released while this page was open, so it briefly fell out of sync. Reloading will pick up the latest version.',
+      'Reload the page to get the latest version of Studytomy Portal.',
     matchers: {
       statuses: [],
       messageIncludes: [
@@ -31,9 +31,9 @@ export const ERROR_CATALOG: ErrorCategory[] = [
   },
   {
     kind: 'chunk_load',
-    title: "Part of the page didn't load",
+    title: "Part of the page didn’t load",
     description:
-      "Your browser was holding onto an older copy of the app and couldn't load a piece of it. A quick reload usually clears it right up.",
+      "Check your connection and reload the page.",
     matchers: {
       statuses: [],
       messageIncludes: [
@@ -49,9 +49,9 @@ export const ERROR_CATALOG: ErrorCategory[] = [
   },
   {
     kind: 'auth_session',
-    title: 'Your session expired',
+    title: 'Sign in again',
     description:
-      "You've been signed out or your sign-in needs refreshing. Logging back in will restore your access.",
+      "Your session may have expired. Sign in again to continue.",
     matchers: {
       statuses: [401],
       messageIncludes: [
@@ -77,9 +77,9 @@ export const ERROR_CATALOG: ErrorCategory[] = [
   },
   {
     kind: 'plan_limit',
-    title: 'This needs a plan upgrade',
+    title: 'This feature is unavailable',
     description:
-      "The feature you tried to use isn't included on your current plan, or it's turned off for your organization. Upgrading or enabling it unlocks access.",
+      "This feature may be disabled for your organisation or unavailable on your plan. Ask an administrator to check your access.",
     matchers: {
       statuses: [402],
       messageIncludes: [
@@ -100,9 +100,9 @@ export const ERROR_CATALOG: ErrorCategory[] = [
   },
   {
     kind: 'permission',
-    title: "You don't have access to this",
+    title: "Access denied",
     description:
-      "Your account doesn't have permission for this page or action. If you think it should, an admin for your organization can grant access.",
+      "You don’t have permission to view this page or perform this action. Contact your organisation’s administrator if you need access.",
     matchers: {
       statuses: [403],
       messageIncludes: [
@@ -121,9 +121,9 @@ export const ERROR_CATALOG: ErrorCategory[] = [
   },
   {
     kind: 'rate_limit',
-    title: "Let's slow down for a moment",
+    title: "Too many requests",
     description:
-      "You've made a lot of requests in a short time, so we've paused things briefly to keep your account safe. It'll free up shortly.",
+      "Please wait a moment before trying again.",
     matchers: {
       statuses: [429],
       messageIncludes: ['too many', 'rate limit', 'rate_limited', 'slow down', 'try again in', 'retry-after'],
@@ -133,9 +133,9 @@ export const ERROR_CATALOG: ErrorCategory[] = [
   },
   {
     kind: 'not_found',
-    title: "We couldn't find that",
+    title: "Item not found",
     description:
-      "The item you're looking for may have been moved, deleted, or isn't available to your organization. It's not something you did wrong.",
+      "This item may have moved, been deleted or become unavailable to your organisation.",
     matchers: {
       statuses: [404],
       messageIncludes: [
@@ -153,9 +153,9 @@ export const ERROR_CATALOG: ErrorCategory[] = [
   },
   {
     kind: 'conflict',
-    title: 'That already exists',
+    title: 'This change conflicts with existing data',
     description:
-      "This conflicts with something that's already there; for example an account or item with the same name or email already exists.",
+      "Check whether the item already exists or someone else has updated it.",
     matchers: {
       statuses: [409],
       messageIncludes: ['already exists', 'already taken', 'already registered', 'already a member', 'duplicate', 'conflict'],
@@ -165,9 +165,9 @@ export const ERROR_CATALOG: ErrorCategory[] = [
   },
   {
     kind: 'validation',
-    title: 'Something needs a quick fix',
+    title: 'Check your details',
     description:
-      'A field is missing, out of range, or in the wrong format. Adjust the highlighted input and try again.',
+      'Check for missing information, values outside the allowed range or incorrect formats.',
     matchers: {
       statuses: [400, 422],
       messageIncludes: [
@@ -193,9 +193,9 @@ export const ERROR_CATALOG: ErrorCategory[] = [
   },
   {
     kind: 'org_config',
-    title: 'This workspace needs setup',
+    title: 'Organisation setup is incomplete',
     description:
-      "This organization isn't fully configured yet. An administrator may need to finish setting it up before it can be used.",
+      "Ask an administrator to finish setting up your organisation.",
     matchers: {
       statuses: [],
       messageIncludes: ['organization has no config', 'has no config', 'config not found'],
@@ -205,9 +205,9 @@ export const ERROR_CATALOG: ErrorCategory[] = [
   },
   {
     kind: 'payment',
-    title: "We couldn't complete that billing step",
+    title: "We couldn’t confirm the billing change",
     description:
-      'Something interrupted checkout, the billing portal, or a subscription change. No charge is lost; you can safely try again.',
+      'Check your payment or subscription status before trying again. Contact support if you are unsure whether you were charged.',
     matchers: {
       statuses: [],
       messageIncludes: [
@@ -228,9 +228,9 @@ export const ERROR_CATALOG: ErrorCategory[] = [
   },
   {
     kind: 'upload',
-    title: "That upload didn't go through",
+    title: "Upload failed",
     description:
-      'Your file may be too large or in an unsupported format, or the connection dropped mid-upload. Check the file and give it another try.',
+      'Check the file size, format and your connection before trying again.',
     matchers: {
       statuses: [413],
       messageIncludes: [
@@ -248,9 +248,9 @@ export const ERROR_CATALOG: ErrorCategory[] = [
   },
   {
     kind: 'ai',
-    title: 'The AI assistant ran into trouble',
+    title: 'Couldn’t generate a response',
     description:
-      'An AI or generation request was interrupted or returned an incomplete response. These can be temporary, so trying again often works.',
+      'The request was interrupted or the response was incomplete. Please try again.',
     matchers: {
       statuses: [],
       messageIncludes: [
@@ -268,9 +268,9 @@ export const ERROR_CATALOG: ErrorCategory[] = [
   },
   {
     kind: 'offline',
-    title: 'You appear to be offline',
+    title: 'Couldn’t connect to Studytomy Portal',
     description:
-      "We couldn't reach our servers, which usually means a network hiccup on the way. Check your connection and try again.",
+      "Check your internet connection and try again.",
     matchers: {
       statuses: [],
       messageIncludes: [
@@ -293,9 +293,9 @@ export const ERROR_CATALOG: ErrorCategory[] = [
   },
   {
     kind: 'service_unavailable',
-    title: 'A service is temporarily down',
+    title: 'Service unavailable',
     description:
-      "A feature we rely on isn't responding or hasn't been set up for your deployment yet. It's on our side and usually clears on its own.",
+      "The service may be offline or not yet configured. If the problem continues, contact support.",
     matchers: {
       statuses: [503],
       messageIncludes: [
@@ -313,9 +313,9 @@ export const ERROR_CATALOG: ErrorCategory[] = [
   },
   {
     kind: 'timeout',
-    title: 'That took too long',
+    title: 'The request timed out',
     description:
-      'The request timed out before it finished. The server may be busy; trying again usually works.',
+      'Check whether your changes were saved before trying again.',
     matchers: {
       statuses: [408, 504],
       messageIncludes: ['timeout', 'timed out', 'deadline exceeded', 'gateway timeout'],
@@ -325,9 +325,9 @@ export const ERROR_CATALOG: ErrorCategory[] = [
   },
   {
     kind: 'server',
-    title: 'We hit a snag on our end',
+    title: 'Server error',
     description:
-      "Our servers returned an unexpected error while handling your request. This is on us, not you; trying again in a moment usually helps.",
+      "The server couldn’t complete your request. Check for saved changes before trying again.",
     matchers: {
       statuses: [500, 502],
       messageIncludes: [
@@ -351,9 +351,9 @@ export const ERROR_CATALOG: ErrorCategory[] = [
 // a bare "Something went wrong": it owns the problem and offers real next steps.
 export const UNKNOWN_CATEGORY: ErrorCategory = {
   kind: 'unknown',
-  title: "Something didn't go as planned",
+  title: "Something went wrong",
   description:
-    "We ran into an unexpected problem completing your request. It's been logged automatically and is likely temporary; trying again often clears it. If it keeps happening, tell us exactly what you were doing below.",
+    "We couldn’t confirm whether your request was completed. If the problem continues, report what happened without including any private information.",
   matchers: { statuses: [], messageIncludes: [], names: [] },
   resolutions: ['retry', 'report', 'home', 'signout'],
 }

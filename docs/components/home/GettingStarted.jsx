@@ -4,10 +4,10 @@ import { TABS } from '../site/sections'
 import './home.css'
 
 const CONCEPTS = [
-  { icon: Buildings, title: 'Organization', text: 'Your academy: its branding, members, roles and settings.' },
-  { icon: BookOpen, title: 'Course', text: 'What learners enroll in. Public or private, free or paid.' },
-  { icon: ListBullets, title: 'Chapter', text: 'Groups the lessons of a course in order.' },
-  { icon: FileText, title: 'Activity', text: 'One lesson: a page with blocks, a video, a PDF, an assignment.' },
+  { icon: Buildings, title: 'Organisation', text: 'Your academy’s branding, members, roles and settings.' },
+  { icon: BookOpen, title: 'Course', text: 'A public or private collection of chapters.' },
+  { icon: ListBullets, title: 'Chapter', text: 'A group of activities within a course.' },
+  { icon: FileText, title: 'Activity', text: 'A lesson page, video, PDF or assignment.' },
 ]
 
 /** Organization → Course → Chapter → Activity, as a row of cards. */
@@ -35,8 +35,8 @@ const DESCRIPTIONS = {
   platform: 'Using Studytomy Portal: courses, the editor, AI, users, payments, and the Enterprise Edition.',
   'self-hosting': 'Installing, configuring, updating and backing up your own instance, and the CLI.',
   developers: 'Building on Studytomy Portal: embeds, the React and Vue components, the SDK, the REST API and webhooks.',
-  demos: 'Fifty apps built on the API, live, with the code to start from.',
-  reference: 'Every API endpoint, with examples in your language and a live playground.',
+  demos: 'Examples of applications built with the API.',
+  reference: 'API routes, request examples and an interactive playground.',
   releases: 'What changed in each version of Studytomy Portal, the CLI and the packages.',
 }
 

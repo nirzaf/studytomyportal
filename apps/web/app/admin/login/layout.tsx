@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Login',
+  title: 'Sign in',
 }
 
 export default function LoginLayout({

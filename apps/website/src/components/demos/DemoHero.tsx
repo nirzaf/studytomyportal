@@ -27,13 +27,13 @@ export default function DemoHero() {
             <div className="lg:text-right">
               <div className="flex flex-wrap gap-3 lg:justify-end">
                 <button type="button" onClick={tryIt} className="demo-press demo-focus min-h-13 rounded-lg bg-navy px-5 text-base font-semibold text-white hover:bg-[#024469] focus-visible:!outline-navy sm:px-6">
-                  Try It Now — No Sign-Up Required
+                  Try the momentum lab
                 </button>
                 <PortalLink demo={state.demo} location="hero" className="demo-press demo-focus inline-flex min-h-13 items-center gap-2 rounded-lg border-2 border-navy px-5 text-base font-semibold text-navy hover:bg-navy hover:text-white focus-visible:!outline-navy">
                   Explore Studytomy Portal
                 </PortalLink>
               </div>
-              <p className="mt-3 text-sm font-medium">Free interactive previews. No account required. No credit card.</p>
+              <p className="mt-3 text-sm font-medium">Try the previews for free. You won’t need an account or a payment card.</p>
             </div>
           </div>
         </div>

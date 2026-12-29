@@ -17,11 +17,12 @@ See [System requirements](/self-hosting/installation/requirements) before starti
 From the repository root, build the checked-out CLI and run its development command:
 
 ```bash
+bun install --cwd apps/cli --frozen-lockfile
 bun --cwd apps/cli run build
 node apps/cli/dist/bin/learnhouse.js dev
 ```
 
-This checked-out CLI starts the repository's local development services. Open the web app at `http://localhost:3000`.
+The CLI starts the local services. Follow the prompts to set up your administrator account on the first run. Open the web app at `http://localhost:3000`.
 
 </Steps>
 
@@ -62,10 +63,10 @@ Open the course's **Content** tab. A first chapter is already there. Click **Add
 New activities start as drafts. Click **Publish** on the activity, and publish the course from its header, when you are ready for learners to see it. See [Publishing](/platform/courses/chapters-and-activities#publishing).
 
 ### Make it look like your brand
-1. Click **Organization** in the sidebar.
+1. Click **Organisation** in the sidebar.
 2. On the **General** tab, give your academy a name and a short description.
-3. On the **Branding** tab, open **Logos** and click **Replace wide logo** and **Replace square logo**. The wide logo sits in the public header and on certificates. The square logo is used on the sign-in page, in the organization switcher and in the dashboard sidebar.
-4. Open **Theme** to pick a **Primary color** and a **Font**.
+3. On the **Branding** tab, open **Logos** and click **Replace wide logo** and **Replace square logo**. The wide logo sits in the public header and on certificates. The square logo is used on the sign-in page, in the organisation switcher and in the dashboard sidebar.
+4. Open **Theme** to pick a **Primary colour** and a **Font**.
 
 <img src="/img/pages/getting-started/branding-logos.webp" alt="The Branding tab on Logos, with the wide and square logos and previews of where each one appears" width={1600} height={900} style={{ borderRadius: 10 }} />
 
@@ -99,7 +100,7 @@ See [Communities](/platform/discussions). In deployments that enable plan entitl
 
 ## What to do next
 
-- Read the [Key Concepts](/getting-started/key-concepts) page on organizations, courses, activities, and more.
+- Read the [Key Concepts](/getting-started/key-concepts) page on organisations, courses, activities, and more.
 - Explore the [Editor](/platform/editor) to see how content authoring works.
 - Release a course over time with [Drip Content](/platform/courses/drip-content).
 - Set up [AI features](/self-hosting/configuration/ai-setup) if you self-host and want built-in AI assistance for students and teachers.

@@ -1,6 +1,6 @@
 ---
 title: SCORM
-description: Import SCORM 1.2 and 2004 packages into Studytomy Portal courses, check package size limits, and see how completion, scores and results are tracked.
+description: "Enterprise Edition — Import SCORM 1.2 and 2004 packages into Studytomy Portal courses, check package size limits, and see how completion, scores and results are tracked."
 ---
 
 import { Callout } from '@/components/mdx'
@@ -23,14 +23,14 @@ Studytomy Portal reads the version from the package manifest. Packages that don'
 ## Adding a package to a course
 
 1. In the course editor, add a new activity and choose **Scorm** ("SCORM-compliant learning package").
-2. Upload the **SCORM Package (.zip)** and click **Analyze Package**. Studytomy Portal detects the version, the title and the SCOs (the launchable units inside the package).
+2. Upload the **SCORM Package (.zip)** and click **Analyse Package**. Studytomy Portal detects the version, the title and the SCOs (the launchable units inside the package).
 3. Name the activity and pick the chapter. Each SCO becomes its own activity.
 
 ## Importing a package as a new course
 
 On the **Courses** page of the dashboard, choose **Import SCORM** ("Import a SCORM package to create a new course").
 
-1. **Upload SCORM Package**, then click **Analyze Package**.
+1. **Upload SCORM Package**, then click **Analyse Package**.
 2. **Configure**: fill in the **Course Details** and **Assign Activities to Chapters**.
 3. Click **Create Course**.
 
@@ -43,7 +43,7 @@ On the **Courses** page of the dashboard, choose **Import SCORM** ("Import a SCO
 | Total uncompressed size | 25 GB | `LEARNHOUSE_SCORM_MAX_UNCOMPRESSED_MB` |
 | Files in the package | 50,000 | |
 | Manifest (`imsmanifest.xml`) size | 5 MB | |
-| How long an analyzed package waits to be imported | 120 minutes | `LEARNHOUSE_SCORM_TEMP_TTL_MINUTES` |
+| How long an analysed package waits to be imported | 120 minutes | `LEARNHOUSE_SCORM_TEMP_TTL_MINUTES` |
 
 Sizes in the variables are in megabytes.
 

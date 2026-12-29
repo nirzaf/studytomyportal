@@ -58,13 +58,13 @@ function UsersSettingsPage(props: { params: Promise<SettingsParams> }) {
     if (params.subpage == 'two-factor') {
       setH1Label(t('dashboard.users.settings.pages.two_factor.title', { defaultValue: 'Two-factor' }))
       setH2Label(t('dashboard.users.settings.pages.two_factor.subtitle', {
-        defaultValue: 'Require two-factor authentication for members of this organization',
+        defaultValue: 'Require two-factor authentication for members of this organisation',
       }))
     }
     if (params.subpage == 'sign-in') {
       setH1Label(t('dashboard.users.settings.pages.sign_in.title', { defaultValue: 'Sign-in' }))
       setH2Label(t('dashboard.users.settings.pages.sign_in.subtitle', {
-        defaultValue: 'Choose how members are allowed to sign in to this organization',
+        defaultValue: 'Choose how members are allowed to sign in to this organisation',
       }))
     }
   }

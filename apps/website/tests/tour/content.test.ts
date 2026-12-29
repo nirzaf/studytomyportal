@@ -37,8 +37,8 @@ describe('asking about the lesson', () => {
   it('quotes the same densities as the tank', () => {
     const density = (id: string) => MATERIALS.find((item) => item.id === id)!.density;
     const all = LINES.map(({ text, simply, example }) => `${text} ${simply} ${example}`).join(' ');
-    expect(all).toContain(`Cork is about ${density('cork')} g/cm³`);
-    expect(all).toContain(`Granite is about ${density('granite')} g/cm³`);
+    expect(all).toContain(`density of cork is about ${density('cork')} g/cm³`);
+    expect(all).toContain(`density of granite is about ${density('granite')} g/cm³`);
     expect(all).toContain(`egg is about ${density('egg')} g/cm³`);
     expect(all).toContain(`= ${density('teak')} g/cm³`);
   });

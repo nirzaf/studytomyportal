@@ -19,9 +19,9 @@ export async function generateMetadata({ params }: { params: PageParams }): Prom
     ? getOrgOgImageMediaDirectory(org?.org_uuid, seoConfig.default_og_image)
     : null
   const imageUrl = ogImageUrl || (org ? getOrgThumbnailMediaDirectory(org.org_uuid, org.thumbnail_image) : undefined)
-  const title = buildPageTitle('Paths', org?.name || 'Organization', seoConfig)
+  const title = buildPageTitle('Paths', org?.name || 'Organisation', seoConfig)
   const description =
-    org?.description || seoConfig.default_meta_description || `Learning paths from ${org?.name || 'this organization'}`
+    org?.description || seoConfig.default_meta_description || `Learning paths from ${org?.name || 'this organisation'}`
 
   return {
     title,

@@ -41,7 +41,7 @@ export default async function HelpPage({ params }: { params: Promise<{ orgslug: 
           )}
           <p className="whitespace-pre-line">{guidance.service_limits}</p>
         </section>
-      ) : <p>Online support instructions are currently unavailable for this organization.</p>}
+      ) : <p>Online support instructions are currently unavailable for this organisation.</p>}
       <SupportCase orgUuid={organization.org_uuid} topics={[...new Set(guidance?.categories ?? [])]}
         intakeAvailable={guidance?.intake_available === true}
         guestAvailable={guidance?.guest_verification_available === true} />

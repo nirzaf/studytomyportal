@@ -671,7 +671,7 @@ export const ToolbarButtons = React.memo(({ editor }: any) => {
         id="dynamic"
         openMenu={openMenu}
         setOpenMenu={setOpenMenu}
-        label={t('editor.dynamic.toolbar.menu_label', 'Personalize')}
+        label={t('editor.dynamic.toolbar.menu_label', 'Personalise')}
         icon={<BracketsCurly size={15} weight="bold" />}
         variant="editor-tool-btn-dynamic"
         active={showVariables}

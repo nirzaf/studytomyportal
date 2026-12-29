@@ -27,6 +27,12 @@ class RateLimitExceeded(Exception):
         super().__init__(self.message)
 
 
+def retry_delay_text(seconds: int) -> str:
+    """Round up for display so the message never prompts a premature retry."""
+    minutes = max(1, (seconds + 59) // 60)
+    return "1 minute" if minutes == 1 else f"{minutes} minutes"
+
+
 def get_redis_connection():
     """Get Redis connection from shared pool."""
     r = _get_redis_pool_client()

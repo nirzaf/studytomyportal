@@ -17,10 +17,10 @@ const NotFound = () => {
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] px-4">
       <Head>
-        <title>404 - Page Not Found | Studytomy</title>
+        <title>404 – Page not found | Studytomy</title>
         <meta name="robots" content="noindex, nofollow" />
       </Head>
-      <h1 className="text-4xl font-bold text-gray-800 mb-4">404 - Page Not Found</h1>
+      <h1 className="text-4xl font-bold text-gray-800 mb-4">404 – Page not found</h1>
       <p className="text-lg text-gray-600 mb-8 text-center">
         The page you&apos;re looking for doesn&apos;t exist. You&apos;ll be redirected to the homepage in 5 seconds.
       </p>
@@ -28,7 +28,7 @@ const NotFound = () => {
         href="/"
         className="px-6 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600 transition-colors"
       >
-        Go to Homepage
+        Go to the homepage
       </Link>
     </div>
   );

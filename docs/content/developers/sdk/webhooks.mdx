@@ -75,7 +75,7 @@ The event has these fields, all read from the signed body:
 | `event` | The event name, e.g. `course_completed`. See the [Event Catalogue](/platform/automations/events) |
 | `deliveryId` | The delivery's id (`dlv_…`). Retries of one delivery share it |
 | `timestamp` | When Studytomy Portal first tried the delivery, in ISO 8601 UTC |
-| `orgId` | The organization the event belongs to |
+| `orgId` | The organisation the event belongs to |
 | `data` | The event's payload. Pass a type to describe it: `parseWebhook<MyEvent>(…)` |
 
 When it throws, answer with `err.status`:

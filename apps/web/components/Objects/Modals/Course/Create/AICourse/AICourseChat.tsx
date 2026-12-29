@@ -19,7 +19,7 @@ interface AICourseChatProps {
 
 const SUGGESTION_CHIPS = [
   { labelKey: 'courses.create.ai.chip_web_development', prompt: 'Create a comprehensive web development course covering HTML, CSS, and JavaScript from basics to advanced topics' },
-  { labelKey: 'courses.create.ai.chip_data_science', prompt: 'Create a data science course covering Python, statistics, machine learning, and data visualization' },
+  { labelKey: 'courses.create.ai.chip_data_science', prompt: 'Create a data science course covering Python, statistics, machine learning, and data visualisation' },
   { labelKey: 'courses.create.ai.chip_marketing', prompt: 'Create a digital marketing course covering SEO, social media marketing, content strategy, and analytics' },
   { labelKey: 'courses.create.ai.chip_language', prompt: 'Create a language learning course with vocabulary, grammar, conversation practice, and cultural insights' },
   { labelKey: 'courses.create.ai.chip_business', prompt: 'Create a business fundamentals course covering entrepreneurship, finance, marketing, and management' },

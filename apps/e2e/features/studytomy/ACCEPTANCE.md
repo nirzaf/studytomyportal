@@ -9,7 +9,7 @@ supporting evidence only. There is no live acceptance pass recorded here.
 Use the guarded loopback setup in the [E2E runbook](../../README.md).
 Spec numbers below refer to files in [tests](./tests). Where a prerequisite
 policy is missing, `BLOCKED` refers to the approved business scenario.
-Negative authorization checks can still be executed with synthetic records.
+Negative authorisation checks can still be executed with synthetic records.
 
 The momentum rehearsal passed on an isolated real stack. Separate Chromium
 sessions saved the pinned lab draft, recorded the independent approval and
@@ -44,7 +44,7 @@ other activity formats remains open. See the
 | 19 | NOT_RUN | Learner uses ungraded practice and staff reconciles graded attempts separately | 17 live lab and 21 live topic check cover separate paths |
 | 20 | NOT_RUN | Learner interrupts a submission and staff applies an approved adjustment | 17 live lab covers persistence and manual submission feedback |
 | 21 | NOT_RUN | Staff corrects a mark or certificate and learner reopens retained history | 17 live lab covers initial grading |
-| 22 | NOT_RUN | Reviewer publishes a reviewed report and authorized guardian opens it | 05 account reports and 06 staff reports cover separate surfaces |
+| 22 | NOT_RUN | Reviewer publishes a reviewed report and authorised guardian opens it | 05 account reports and 06 staff reports cover separate surfaces |
 | 23 | NOT_RUN | Reviewer records wrong disclosure or result and verifies correction or incident receipt | No combined journey |
 | 24 | NOT_RUN | Learner changes optional reminder choice and checks delivery and completion evidence | No approved delivery journey |
 | 25 | NOT_RUN | Learner reports harmful contact and the implicated adult receives no case access | 11 support case is supplementary |

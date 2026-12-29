@@ -186,7 +186,7 @@ export default function ReadinessPanel({
     setWorkspaceError('')
     try {
       if (adminMode) setOwners(await listServiceOwners(orgUuid, accessToken))
-      if (showMessage) setWorkspaceMessage('Governance records refreshed from the organization API.')
+      if (showMessage) setWorkspaceMessage('Governance records refreshed from the organisation API.')
     } catch (reason) {
       setWorkspaceError(reason instanceof Error ? reason.message : 'Unable to load governance records.')
     } finally {
@@ -323,7 +323,7 @@ export default function ReadinessPanel({
           Governance and private offer drafts
         </summary>
         <p className="mt-2 max-w-3xl text-sm text-gray-600">
-          The API checks organization roles, current owner assignments, scoped capabilities, policy completeness and approvals for every change. Drafts never activate sales. No policy review date is stored by the current policy contract.
+          For every change, the API checks roles, ownership, permissions, policy details and approvals. Drafts do not activate sales. The system does not store a policy review date.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           {adminMode && <button className={smallButton} type="button" disabled={workspaceBusy} onClick={() => void refreshGovernance()}>
@@ -345,7 +345,7 @@ export default function ReadinessPanel({
             {adminMode && <section aria-labelledby="owners-title" className="border-t border-gray-100 pt-4">
               <h3 id="owners-title" className="font-semibold text-gray-900">Service owners</h3>
               <form className="mt-3 grid gap-3" onSubmit={createOwner}>
-                <Field label="Organization user UUID"><input className={fieldClass} name="owner_user_uuid" required /></Field>
+                <Field label="Organisation user UUID"><input className={fieldClass} name="owner_user_uuid" required /></Field>
                 <Field label="Responsibility"><select className={fieldClass} name="owner_responsibility">{ownerFunctions.map(role => <option key={role}>{role}</option>)}</select></Field>
                 <Field label="Assignment evidence"><input className={fieldClass} name="owner_evidence" required maxLength={500} /></Field>
                 <Field label="Effective from"><input className={fieldClass} name="owner_effective_from" type="datetime-local" required defaultValue={localDateTimeNow()} /></Field>

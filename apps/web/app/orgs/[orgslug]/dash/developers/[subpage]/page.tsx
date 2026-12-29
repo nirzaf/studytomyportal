@@ -60,13 +60,13 @@ function DevelopersPage(props: { params: Promise<DevParams> }) {
       setH2Label(t('dashboard.organization.automations.webhooks_subtitle', { defaultValue: 'Connect external services with webhooks' }))
     } else if (params.subpage == 'domains') {
       setH1Label(t('dashboard.organization.settings.pages.domains.title', { defaultValue: 'Custom Domains' }))
-      setH2Label(t('dashboard.organization.settings.pages.domains.subtitle', { defaultValue: 'Configure custom domains for your organization' }))
+      setH2Label(t('dashboard.organization.settings.pages.domains.subtitle', { defaultValue: 'Configure custom domains for your organisation' }))
     } else if (params.subpage == 'seo') {
       setH1Label('SEO')
-      setH2Label(t('dashboard.organization.settings.pages.seo.subtitle', { defaultValue: 'Manage search engine optimization settings' }))
+      setH2Label(t('dashboard.organization.settings.pages.seo.subtitle', { defaultValue: 'Manage search engine optimisation settings' }))
     } else if (params.subpage == 'sso') {
       setH1Label(t('dashboard.organization.settings.pages.sso.title', { defaultValue: 'Single Sign-On' }))
-      setH2Label(t('dashboard.organization.settings.pages.sso.subtitle', { defaultValue: 'Configure SSO for your organization' }))
+      setH2Label(t('dashboard.organization.settings.pages.sso.subtitle', { defaultValue: 'Configure SSO for your organisation' }))
     } else if (params.subpage == 'lti') {
       setH1Label(t('lti.admin.page_title'))
       setH2Label(t('lti.admin.page_subtitle'))

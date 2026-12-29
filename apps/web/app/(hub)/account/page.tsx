@@ -69,7 +69,7 @@ function AccountClient() {
                 <Link
                   href="/home"
                   className="flex items-center justify-center w-9 h-9 rounded-xl bg-white nice-shadow text-black/50 hover:text-black transition-colors flex-shrink-0"
-                  aria-label={t('account.back_home', { defaultValue: 'Back to organizations' })}
+                  aria-label={t('account.back_home', { defaultValue: 'Back to organisations' })}
                 >
                   <ArrowLeft size={16} />
                 </Link>
@@ -235,7 +235,7 @@ function DangerZone({ user, access_token }: { user: any; access_token: string })
             <DialogDescription className="mt-3">
               {t('account.delete.warning', {
                 defaultValue:
-                  'This permanently deletes your account and all associated data. This action cannot be undone.',
+                  'Deleting your account is permanent. Any organisation where you’re the only administrator will also be deleted.',
               })}
             </DialogDescription>
           </DialogHeader>

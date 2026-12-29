@@ -6,8 +6,8 @@ for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: width < 768 ? 780 : 1000 });
     await portal.open();
     await expect(page.getByRole('heading', { level: 1, name: 'Learning comes alive.' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Try It Now — No Sign-Up Required' })).toBeVisible();
-    await expect(page.getByText('Free interactive previews. No account required. No credit card.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Try the momentum lab' })).toBeVisible();
+    await expect(page.getByText('Try the previews for free. You won’t need an account or a payment card.')).toBeVisible();
     const fits = async (what: string) => {
       const over = await page.evaluate(() => {
         const stage = document.querySelector('#try-studytomy')!;
@@ -91,10 +91,16 @@ test('the cookie banner still asks first, and nothing is tracked before an answe
   await expect(page.getByRole('button', { name: 'Accept all' })).toHaveCount(0);
 });
 
-for (const [path, title] of [['/about/', 'About'], ['/contact/', 'Contact'], ['/terms/', 'Terms']] as const) {
+for (const [path, title] of [['/about/', 'About'], ['/contact/', 'Contact'], ['/terms/', 'Terms'], ['/consent-preferences/', 'Cookie preferences']] as const) {
   test(`${path} still opens, with its own title and description`, async ({ portal, page }) => {
     await page.route((url) => url.hostname !== 'localhost', (route) => route.abort());
     await page.goto(path);
+    if (path === '/terms/') {
+      const links = page.locator('section nav a[href^="#"]');
+      await expect(links).toHaveCount(19);
+      const headings = page.locator('section[id] > h2').filter({ hasText: /^\d+\./ });
+      await expect(headings).toHaveText(await links.allTextContents());
+    }
     await expect(page.locator('main').first()).toBeVisible();
     await page.waitForTimeout(400);
     await expect(page).toHaveTitle(new RegExp(title, 'i'));

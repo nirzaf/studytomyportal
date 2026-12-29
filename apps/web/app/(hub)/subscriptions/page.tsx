@@ -54,7 +54,7 @@ function StatusPill({ subscription, t }: { subscription: any; t: any }) {
     active: t('subscriptions.status_active', { defaultValue: 'Active' }),
     trialing: t('subscriptions.status_trialing', { defaultValue: 'Trialing' }),
     past_due: t('subscriptions.status_past_due', { defaultValue: 'Past due' }),
-    canceled: t('subscriptions.status_canceled', { defaultValue: 'Canceled' }),
+    canceled: t('subscriptions.status_canceled', { defaultValue: 'Cancelled' }),
     unpaid: t('subscriptions.status_unpaid', { defaultValue: 'Unpaid' }),
   }
   const cls = styles[status] ?? 'bg-black/[0.05] text-black/50'
@@ -224,7 +224,7 @@ function SubscriptionsClient() {
                 </h1>
                 <p className="mt-1.5 text-sm text-black/40">
                   {t('subscriptions.subtitle', {
-                    defaultValue: 'Plans and billing across your organizations',
+                    defaultValue: 'Plans and billing across your organisations',
                   })}
                 </p>
               </div>
@@ -259,7 +259,7 @@ function SubscriptionsClient() {
                   <TentTree className="text-black/10" size={64} />
                   <p className="mt-4 text-sm font-semibold text-black/50 text-center">
                     {t('common.no_orgs_message', {
-                      defaultValue: 'You are not part of any organization yet.',
+                      defaultValue: 'You are not part of any organisation yet.',
                     })}
                   </p>
                 </div>

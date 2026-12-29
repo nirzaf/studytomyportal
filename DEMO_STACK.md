@@ -9,7 +9,7 @@ The commands below are for local execution only; they do not establish that any 
 | | |
 |---|---|
 | Sign in | http://lvh.me:3010/login |
-| The demo organization | http://demo.lvh.me:3010/dash |
+| The demo organisation | http://demo.lvh.me:3010/dash |
 | Org picker (has the "Explore a live demo" card) | http://lvh.me:3010/home |
 | Onboarding (also has the card) | http://lvh.me:3010/new |
 | API | http://lvh.me:1348/api/v1 |
@@ -58,7 +58,7 @@ The demo builds itself on API startup and refreshes every 10 minutes after that.
 
 ## Why multi tenancy
 
-The demo is a **second** organization. In single tenancy every path resolves to
+The demo is a **second** organisation. In single tenancy every path resolves to
 the one default org, so the demo is unreachable: clicking into it lands you on
 the default org's dashboard. `run_demo_api.sh` therefore sets
 `LEARNHOUSE_TENANCY=multi` with `LEARNHOUSE_DOMAIN=lvh.me:3010`, which is how
@@ -66,7 +66,7 @@ the default org's dashboard. `run_demo_api.sh` therefore sets
 
 Multi tenancy is gated on "EE available OR SaaS mode". The script sets
 `LEARNHOUSE_SAAS=true` for this synthetic upstream demo. That flag is not
-a license grant or an approved Studytomy operating mode. An EE symlink is not
+a licence grant or an approved Studytomy operating mode. An EE symlink is not
 required by this guide, and its availability must be checked rather than assumed.
 
 ## Watching it work

@@ -23,10 +23,10 @@ export async function sendPlanSwitchMail(args: {
   const { email, oldPlan, newPlan, isDowngrade } = args;
   await send(email, `Your plan changed to ${prettyPlan(newPlan)}`, {
     accentColor: planColor(newPlan),
-    heading: isDowngrade ? "Your plan was changed" : "Your plan is upgraded 🎉",
+    heading: isDowngrade ? "Your plan has changed" : "Your plan has been upgraded",
     subtitle: isDowngrade
       ? `You're now on the ${prettyPlan(newPlan)} plan.`
-      : `You now have access to everything in ${prettyPlan(newPlan)}.`,
+      : `Your new plan is ${prettyPlan(newPlan)}.`,
     transition: {
       fromLabel: "Previous",
       fromValue: prettyPlan(oldPlan),
@@ -44,13 +44,13 @@ export async function sendSubscriptionCanceledMail(args: {
   orgSlug?: string;
 }): Promise<void> {
   const { email, planName, orgSlug } = args;
-  await send(email, "Your subscription was canceled", {
+  await send(email, "Your subscription was cancelled", {
     accentColor: "#ef4444",
-    heading: "Your subscription was canceled",
+    heading: "Your subscription was cancelled",
     subtitle: `Your ${prettyPlan(planName)} subscription won't renew. You keep access until the end of the current billing period.`,
     body: "Changed your mind? You can resubscribe any time from your billing settings.",
     card: orgSlug
-      ? { label: "Organization", title: orgSlug, color: "#ef4444" }
+      ? { label: "Organisation", title: orgSlug, color: "#ef4444" }
       : undefined,
   });
 }
@@ -63,7 +63,7 @@ export async function sendPurchaseCompleteMail(args: {
   const { email, plan, orgSlug } = args;
   await send(email, `Welcome to ${prettyPlan(plan)} 🎉`, {
     accentColor: planColor(plan),
-    heading: "Payment received. You're all set!",
+    heading: "Payment received",
     subtitle: `Your ${prettyPlan(plan)} plan is now active. Thanks for supporting Studytomy.`,
     card: {
       label: "Your plan",
@@ -72,8 +72,8 @@ export async function sendPurchaseCompleteMail(args: {
       color: planColor(plan),
     },
     bulletPoints: [
-      "All your new plan features are unlocked right away.",
-      "Manage or change your plan any time from billing settings.",
+      "Your plan settings show which features are available.",
+      "Manage your plan in billing settings.",
     ],
   });
 }
@@ -86,8 +86,8 @@ export async function sendPackActivatedMail(args: {
   const { email, packId, orgSlug } = args;
   await send(email, "Your add-on is active", {
     accentColor: "#7c3aed",
-    heading: "Add-on activated ⚡",
-    subtitle: "Your add-on pack is now active and ready to use.",
+    heading: "Add-on activated",
+    subtitle: "Your add-on is ready to use.",
     card: {
       label: "Add-on",
       title: packId || "Pack",
@@ -106,10 +106,10 @@ export async function sendPaymentFailedMail(args: {
   await send(email, "Action needed: payment failed", {
     accentColor: "#ef4444",
     heading: "We couldn't process your payment",
-    subtitle: `A payment for your ${prettyPlan(planName)} plan didn't go through. Your access continues for a short grace period.`,
+    subtitle: planName ? `We couldn’t collect your payment for the ${prettyPlan(planName)} plan.` : "We couldn’t collect your subscription payment.",
     body: "Please update your payment method to avoid losing access to your plan features.",
     card: orgSlug
-      ? { label: "Organization", title: orgSlug, color: "#ef4444" }
+      ? { label: "Organisation", title: orgSlug, color: "#ef4444" }
       : undefined,
   });
 }

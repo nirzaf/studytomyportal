@@ -105,7 +105,7 @@ async def _require_human_user(
             status_code=status.HTTP_403_FORBIDDEN,
             detail={
                 "code": "API_TOKEN_NOT_ALLOWED",
-                "message": "Two-factor settings can only be changed from a signed-in session.",
+                "message": "Sign in to change your two-factor authentication settings.",
             },
         )
 
@@ -254,7 +254,7 @@ async def api_mfa_setup(
             status_code=status.HTTP_409_CONFLICT,
             detail={
                 "code": "MFA_ALREADY_ENABLED",
-                "message": "Two-factor authentication is already enabled. Disable it first to re-enroll.",
+                "message": "Two-factor authentication is already enabled. Turn it off before setting it up again.",
             },
         )
 
@@ -310,19 +310,19 @@ async def api_mfa_confirm(
     if mfa is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail={"code": "NO_ENROLLMENT", "message": "Start enrollment before confirming."},
+            detail={"code": "NO_ENROLLMENT", "message": "Start setting up two-factor authentication before confirming your code."},
         )
     if mfa.confirmed_at is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail={"code": "MFA_ALREADY_ENABLED", "message": "Two-factor is already enabled."},
+            detail={"code": "MFA_ALREADY_ENABLED", "message": "Two-factor authentication is already enabled."},
         )
 
     secret = decrypt_secret(mfa.secret_encrypted)
     if secret is None:  # pragma: no cover - defensive: only a rotated encryption key hits this
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"code": "MFA_SECRET_UNREADABLE", "message": "Could not read the enrollment secret. Please restart setup."},
+            detail={"code": "MFA_SECRET_UNREADABLE", "message": "We could not read the setup key. Please start again."},
         )
 
     # Burn the timestep atomically before activating, so the very code used to
@@ -335,7 +335,7 @@ async def api_mfa_confirm(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={
                 "code": "INVALID_CODE",
-                "message": "That code isn't right. Check your device's clock is set automatically, then try the next code.",
+                "message": "The code is incorrect. Check that your device sets the time automatically, then try the next code.",
             },
         )
 
@@ -374,7 +374,7 @@ async def api_mfa_disable(
     if mfa is None or mfa.confirmed_at is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail={"code": "MFA_NOT_ENABLED", "message": "Two-factor is not enabled."},
+            detail={"code": "MFA_NOT_ENABLED", "message": "Two-factor authentication is not enabled."},
         )
 
     secret = decrypt_secret(mfa.secret_encrypted)
@@ -391,7 +391,7 @@ async def api_mfa_disable(
     if not accepted:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail={"code": "INVALID_CODE", "message": "That code isn't right."},
+            detail={"code": "INVALID_CODE", "message": "The code is incorrect."},
         )
 
     await disable_mfa(db_session, user.id)
@@ -420,7 +420,7 @@ async def api_mfa_regenerate_backup_codes(
     if mfa is None or mfa.confirmed_at is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail={"code": "MFA_NOT_ENABLED", "message": "Two-factor is not enabled."},
+            detail={"code": "MFA_NOT_ENABLED", "message": "Two-factor authentication is not enabled."},
         )
 
     secret = decrypt_secret(mfa.secret_encrypted)
@@ -432,7 +432,7 @@ async def api_mfa_regenerate_backup_codes(
     if not is_valid:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail={"code": "INVALID_CODE", "message": "That code isn't right."},
+            detail={"code": "INVALID_CODE", "message": "The code is incorrect."},
         )
 
     codes = await replace_backup_codes(db_session, user.id)
@@ -467,7 +467,7 @@ async def api_login_mfa(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail={
                 "code": "MFA_SESSION_EXPIRED",
-                "message": "That took too long. Please sign in again.",
+                "message": "Your session has expired. Please sign in again.",
             },
         )
 
@@ -556,7 +556,7 @@ async def api_login_mfa(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail={
                     "code": "INVALID_CODE",
-                    "message": "That code isn't right. Check your device's clock is set automatically, then try the next code.",
+                    "message": "The code is incorrect. Check that your device sets the time automatically, then try the next code.",
                 },
             )
 
@@ -661,7 +661,7 @@ async def api_get_org_security_policy(
     if not await is_org_admin(user.id, org_id, db_session):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail={"code": "NOT_ORG_ADMIN", "message": "Only org admins can view this setting."},
+            detail={"code": "NOT_ORG_ADMIN", "message": "Only organisation administrators can view this setting."},
         )
 
     return await _org_security_policy_payload(db_session, org_id)
@@ -710,7 +710,7 @@ async def api_set_org_mfa_policy(
     if not await is_org_admin_role(user.id, org_id, db_session):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail={"code": "NOT_ORG_ADMIN", "message": "Only org admins can change this setting."},
+            detail={"code": "NOT_ORG_ADMIN", "message": "Only organisation administrators can change this setting."},
         )
 
     # Every demo visitor is an admin; letting one rewrite the sign-in policy
@@ -730,7 +730,7 @@ async def api_set_org_mfa_policy(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail={
                     "code": "ADMIN_MFA_REQUIRED_FIRST",
-                    "message": "Enable two-factor on your own account before requiring it for the organization.",
+                    "message": "Enable two-factor authentication on your account before requiring it for the organisation.",
                 },
             )
 
@@ -790,9 +790,8 @@ async def api_set_org_mfa_policy(
                 detail={
                     "code": "AUTH_METHOD_SELF_LOCKOUT",
                     "message": (
-                        "That would lock you out: this session isn't signed in with one of "
-                        "the methods you're allowing. Sign in to this organization again with "
-                        "an allowed method, then save."
+                        "This change would lock you out. Sign in to this organisation using "
+                        "one of the methods you want to allow, then save your changes."
                     ),
                 },
             )
@@ -808,7 +807,7 @@ async def api_set_org_mfa_policy(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail={
                     "code": "SESSION_SHARING_SELF_LOCKOUT",
-                    "message": "Sign in from this organization's own login page before turning off session sharing, otherwise your current session would be locked out.",
+                    "message": "To avoid losing access, sign in from this organisation's own sign-in page before turning off session sharing.",
                 },
             )
         security["allow_central_session_sharing"] = form.allow_central_session_sharing
@@ -845,7 +844,7 @@ async def api_org_mfa_compliance_list(
     if not await is_org_admin(user.id, org_id, db_session):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail={"code": "NOT_ORG_ADMIN", "message": "Only org admins can view this."},
+            detail={"code": "NOT_ORG_ADMIN", "message": "Only organisation administrators can view this."},
         )
 
     statement = (
@@ -930,7 +929,7 @@ async def api_org_reset_member_mfa(
     if not await is_org_admin_role(admin.id, org_id, db_session):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail={"code": "NOT_ORG_ADMIN", "message": "Only org admins can reset a member's two-factor."},
+            detail={"code": "NOT_ORG_ADMIN", "message": "Only organisation administrators can reset a member's two-factor authentication."},
         )
 
     # Two-factor is a property of the account, not of a membership: UserMFA and
@@ -950,28 +949,28 @@ async def api_org_reset_member_mfa(
     if user_id == admin.id:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail={"code": "CANNOT_RESET_SELF", "message": "Use the disable flow (with a code) to reset your own two-factor."},
+            detail={"code": "CANNOT_RESET_SELF", "message": "To reset two-factor authentication on your own account, use a code to turn it off, then set it up again."},
         )
 
     target_membership = await get_user_org(user_id, org_id, db_session)
     if target_membership is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail={"code": "NOT_A_MEMBER", "message": "That user is not a member of this organization."},
+            detail={"code": "NOT_A_MEMBER", "message": "That user is not a member of this organisation."},
         )
 
     # One admin must not be able to strip another admin's factor.
     if target_membership.role_id == ADMIN_ROLE_ID and not await is_user_superadmin(admin.id, db_session):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail={"code": "TARGET_IS_ADMIN", "message": "You cannot reset another administrator's two-factor."},
+            detail={"code": "TARGET_IS_ADMIN", "message": "You cannot reset another administrator's two-factor authentication."},
         )
 
     # An org admin must not be able to clear a platform superadmin's factor.
     if await is_user_superadmin(user_id, db_session) and not await is_user_superadmin(admin.id, db_session):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail={"code": "TARGET_IS_SUPERADMIN", "message": "You cannot reset this user's two-factor."},
+            detail={"code": "TARGET_IS_SUPERADMIN", "message": "You cannot reset this user's two-factor authentication."},
         )
 
     # The factor protects the whole account. An org only gets to clear it for
@@ -979,7 +978,7 @@ async def api_org_reset_member_mfa(
     if not await org_owns_account(user_id, org_id, db_session):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail={"code": "ACCOUNT_SHARED", "message": "This account also belongs to other organizations; only the user can reset their two-factor."},
+            detail={"code": "ACCOUNT_SHARED", "message": "This account belongs to more than one organisation. Only the account holder can reset two-factor authentication."},
         )
 
     had_factor = await get_user_mfa(db_session, user_id) is not None

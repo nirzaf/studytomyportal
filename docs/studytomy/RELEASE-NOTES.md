@@ -7,8 +7,8 @@
 Twelve selected Community Edition fixes from the LearnHouse `dev` branch, adapted to Studytomy. Details, upstream commits and rollback are in the [28 December review record](LEARNHOUSE-DEV-REVIEW-2026-12-28.md#implementation-record).
 
 - **Removing a member:** removing someone through the admin API now also ends their groups, authorship, board seats, API tokens, connected AI apps, pending invitations and Studytomy governance roles, as removal from the dashboard already did. Their submissions, grades and certificates are kept.
-- **Sign-ins made with an organization's API token** stay in that organization and can no longer change the member's password, two-step sign-in or email address, or delete the account. Email changes through the admin API now need the same permission as signing in as the member and end the member's other sessions.
-- **Files:** organization files are private unless they are branding or listing pictures (logos, landing images, favicons, previews, and thumbnails of courses, paths, boards, folders, communities, playgrounds and podcasts).
+- **Sign-ins made with an organisation's API token** stay in that organisation and can no longer change the member's password, two-step sign-in or email address, or delete the account. Email changes through the admin API now need the same permission as signing in as the member and end the member's other sessions.
+- **Files:** organisation files are private unless they are branding or listing pictures (logos, landing images, favicons, previews, and thumbnails of courses, paths, boards, folders, communities, playgrounds and podcasts).
 - **Copying a course** no longer copies learners' uploaded work into the copy, and a copied assignment now works on its own, with its tasks and answer keys but no submissions.
 - **Certificates:** an unpublished draft assignment no longer stops a learner from getting a certificate or finishing a path.
 - **Assignments** can show maths ($x^2$), code and links in questions, answers, prompts, explanations, descriptions and hints. Prices such as $5 stay as typed.
@@ -28,13 +28,13 @@ This source change requires no database migration or API change. The public Stud
 
 ## 27 December 2026 — AI study cards in the lesson playground
 
-- Questions a learner types in the study space now go to the organization's configured text AI model, which builds one interactive card for the lesson: an explanation, a method revealed step by step, a short multiple-choice quiz, or one of the playground explorers. The browser draws every card with its own components; the model only fills in an allowlisted card shape, and the browser checks quiz answers and does all arithmetic itself.
+- Questions a learner types in the study space now go to the organisation's configured text AI model, which builds one interactive card for the lesson: an explanation, a method revealed step by step, a short multiple-choice quiz, or one of the playground explorers. The browser draws every card with its own components; the model only fills in an allowlisted card shape, and the browser checks quiz answers and does all arithmetic itself.
 - The model reads the lesson exactly as that learner may see it, as lesson Ask AI does, and must quote the lesson sentences it used. Quotes that are not in the lesson are dropped. Cards with a surviving quote show it with a link to its section; cards without one say that the answer could not be matched to the lesson.
 - Suggestion chips stay instant and lesson-based. If the model is unavailable, slow or not configured, the learner gets the lesson-based card with a short note instead of an error.
 - New endpoint `POST /api/v1/ai/activity/study_card`. It uses the same access checks, learner AI policy, rate limit and credit reservation as lesson Ask AI, refunds the credit on failure, and stores nothing. The SDK snapshots and clients are regenerated.
 - To use OpenAI, set `LEARNHOUSE_AI_PROVIDER=openai`, `LEARNHOUSE_AI_API_KEY` and `LEARNHOUSE_AI_MODEL_STANDARD=gpt-6-luna` in the API environment. The existing GPT-6 Luna setting turns reasoning off for structured output on the official OpenAI endpoint.
 
-This source change requires no database migration. The study cards appear only where lesson Ask AI is enabled for the organization and the learner's account passes the existing learner AI policy. The public Studytomy website is unchanged, and this entry does not deploy the Portal.
+This source change requires no database migration. The study cards appear only where lesson Ask AI is enabled for the organisation and the learner's account passes the existing learner AI policy. The public Studytomy website is unchanged, and this entry does not deploy the Portal.
 
 ## 27 December 2026 — A study space in every lesson playground
 
@@ -69,7 +69,7 @@ This source change requires no database migration or API change. The public Stud
 - The top of the public home page now shows the real Studytomy mark, traced from the logo artwork with its own shapes and colours, in place of the simplified brain.
 - The mark's circuit lines lead to what the Portal is for: teachers lead, you learn by doing, and parents can follow along. Pointing at, tapping or tabbing to one lights its path, and choosing it opens the matching section.
 - The page now ends with a small footer: the Studytomy wordmark, the year, and links to courses, About, contact and the terms. It includes the owner's own footer text when there is any, and replaces the default footer on this page only.
-- The mark grows once when the page opens and then stays still. Visitors who ask for less motion see it complete straight away. Progress reports are mentioned only when the organization's settings have them on.
+- The mark grows once when the page opens and then stays still. Visitors who ask for less motion see it complete straight away. Progress reports are mentioned only when the organisation's settings have them on.
 
 This source change requires no database migration or API change. The public Studytomy website is unchanged, and this entry does not deploy the Portal.
 
@@ -94,8 +94,8 @@ This source change requires no database migration or API change. The public Stud
 
 - Signed-out visitors now see a Studytomy page for students and parents instead of an empty course list. It explains how learning on the Portal works and answers common questions from parents.
 - Visitors can try three small activities without an account: an English joining word, an equivalent fraction in Maths, and a trolley collision in Science. Answers are calculated in the browser. Nothing is saved or sent.
-- The study assistant, family progress reports and invitation wording appear only when the organization's settings have them on. Public courses are listed when there are any.
-- Signed-in learners and staff keep the course list. A custom landing page set up in organization settings still takes priority, and multi-organization and white-label installs are unchanged.
+- The study assistant, family progress reports and invitation wording appear only when the organisation's settings have them on. Public courses are listed when there are any.
+- Signed-in learners and staff keep the course list. A custom landing page set up in organisation settings still takes priority, and multi-organisation and white-label installs are unchanged.
 
 This source change requires no database migration or API change. The public Studytomy website is unchanged, and this entry does not deploy the Portal.
 
@@ -103,7 +103,7 @@ This source change requires no database migration or API change. The public Stud
 
 - The login page now uses the Studytomy identity: the full-colour wordmark on a cream panel, artwork drawn from the logo, and brand colours for buttons, links, fields and keyboard focus. Signup, forgot password, reset password and email verification share the same look. Phones get a compact version.
 - Learners can show the characters they typed in the login password field. Login errors and icon-only buttons now have names and announcements for screen readers, and secondary text has stronger contrast.
-- Organizations with their own logo, welcome message or background photo keep them. The default background replaces the previous black gradient, and the text colour setting now applies only over a photo. The branding preview in organization settings matches.
+- Organisations with their own logo, welcome message or background photo keep them. The default background replaces the previous black gradient, and the text colour setting now applies only over a photo. The branding preview in organisation settings matches.
 
 Sign-in methods, validation, redirects and session handling are unchanged. This source change requires no database migration, the public Studytomy website is unchanged, and this entry does not deploy the Portal.
 
@@ -120,7 +120,7 @@ This source change requires no database migration. The public Studytomy website 
 
 - The family eligibility form now submits the server's accepted decision and review values. Existing eligibility and access checks still run on the server.
 - The web app uses generated FastAPI operations and models across learning, assessment, reports, content, account and administration workflows. The existing public LearnHouse SDK keeps its own release and filtering rules.
-- Owner and staff directory lookups batch identities within the selected organization. API startup defers loading installation commands until bootstrap needs them.
+- Owner and staff directory lookups batch identities within the selected organisation. API startup defers loading installation commands until bootstrap needs them.
 - The [developer commands](DEVELOPER-WORKFLOW.md) regenerate contracts offline, select affected tests and run verification. CI checks client drift, compatibility and the full regression suite.
 
 This source change requires no database migration. The public Studytomy website is unchanged. See the [migration report](PORTAL-SDK-MIGRATION.md) for scope, measurements, limitations and recovery.
@@ -131,16 +131,16 @@ This entry describes a selective update for [Studytomy Portal](https://github.co
 
 ### For learners and educators
 
-- **More reliable course images.** Course cards and the course header use the existing placeholder while the organization or item details are still loading. Folder and learning-path thumbnails also wait for valid identifiers instead of requesting an incomplete URL. Existing thumbnails and private lesson posters still follow their existing routes. [Upstream #1448](https://github.com/learnhouse/learnhouse/pull/1448)
+- **More reliable course images.** Course cards and the course header use the existing placeholder while the organisation or item details are still loading. Folder and learning-path thumbnails also wait for valid identifiers instead of requesting an incomplete URL. Existing thumbnails and private lesson posters still follow their existing routes. [Upstream #1448](https://github.com/learnhouse/learnhouse/pull/1448)
 - **Less friction when two educators edit a course.** If one educator removes a chapter while another still has the course open, the second editor can refresh the course structure without a false deletion error. Permission failures and other genuine errors remain visible. The server still applies the same permissions and managed-content retention rules. [Upstream #1453](https://github.com/learnhouse/learnhouse/pull/1453)
 - **More room for complete AI follow-ups.** The existing suggestion generator has a larger output budget, but still shows at most three short questions. The approved material available to AI, learner consent, educator review, and rules for revealing assessment answers and feedback are unchanged. [Upstream #1458](https://github.com/learnhouse/learnhouse/pull/1458)
 - **Clearer caption handling.** A video confirmed to have no audio track is marked as having nothing to transcribe; it uses no AI credits and produces no transcript. An audio track with unclear speech, a decode failure, or an empty provider response is not treated as confirmed video-only media. [Upstream #1470](https://github.com/learnhouse/learnhouse/pull/1470)
 
 ### For operators
 
-- The automatic video worker and scheduled backfill leave timed-out conversions alone rather than repeatedly queuing them. Other retryable failures and explicit operator retries retain their existing behavior. [Operations: video reliability](OPERATIONS.md#hosted-video-caption-and-transcode-reliability).
+- The automatic video worker and scheduled backfill leave timed-out conversions alone rather than repeatedly queuing them. Other retryable failures and explicit operator retries retain their existing behaviour. [Operations: video reliability](OPERATIONS.md#hosted-video-caption-and-transcode-reliability).
 - Native search indexing rechecks the source after embedding work. A regression test confirmed that deleting a source during that work does not publish stale vectors. This tests an existing local safeguard rather than importing another implementation. [Upstream #1452](https://github.com/learnhouse/learnhouse/pull/1452)
-- No database migration, API schema change, new service, or upstream instance telemetry was introduced. The only dependency change is the React packages development tool Vite: 8.3.5 to the fixed 8.3.7 version for [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7). Community licensing and the adopted upstream baseline remain unchanged. Learner reporting and blocking, multilingual course publication, multi-organization MCP changes, and paid-plan feature grants remain outside this update.
+- No database migration, API schema change, new service, or upstream instance telemetry was introduced. The only dependency change is the React packages development tool Vite: 8.3.5 to the fixed 8.3.7 version for [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7). Community licensing and the adopted upstream baseline remain unchanged. Learner reporting and blocking, multilingual course publication, multi-organisation MCP changes, and paid-plan feature grants remain outside this update.
 - The GitHub dependency scan also flagged [Pillow 13.0.0](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) in the API and RAG benchmark lockfiles. Pillow has no patched release listed as of this review. Those pins are unchanged, and the dependency gate must pass before merge. Reassess both lockfiles when a compatible fix is released.
 
 ### Verification and rollout

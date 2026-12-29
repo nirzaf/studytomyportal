@@ -89,6 +89,6 @@ To switch an existing installation from HTTP to HTTPS, or to another domain, re-
 The `LEARNHOUSE_COOKIE_DOMAIN` variable controls which domain cookies are scoped to. This is important for authentication to work correctly.
 
 - The setup wizard sets it to `.<top domain>`, for example `.example.com` for `learn.example.com`, and to `.localhost` for local installs
-- A leading dot (`.example.com`) lets cookies work across subdomains, which is required if you use multi-organization mode with subdomains
+- A leading dot (`.example.com`) lets cookies work across subdomains, which is required if you use multi-organisation mode with subdomains
 - Outside development mode, the API logs a warning for a parent cookie domain such as `.example.com`, because every subdomain then shares the session cookie. Set `LEARNHOUSE_COOKIE_DOMAIN_ALLOW_BROAD=true` to acknowledge it. A single-label value such as `.com` stops the API from starting.
 - The wizard uses the last two labels of your domain. For a domain under a two-part suffix such as `learn.school.co.uk`, that gives `.co.uk`; set `LEARNHOUSE_COOKIE_DOMAIN` to `.school.co.uk` or `learn.school.co.uk` instead.

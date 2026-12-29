@@ -79,7 +79,7 @@ export default function AccountDangerZone() {
         <p className="text-sm text-gray-500 max-w-xl">
           {t('account.delete.zone_body', {
             defaultValue:
-              'This removes your account and access. Any organization you are the sole admin of (and all of its courses and content) will be deleted too. Organizations with other admins are kept; you are simply removed from them.',
+              'Deleting your account also deletes any organisation where you’re the only administrator, including its courses and content. Organisations with other administrators keep their content and lose only your membership.',
           })}
         </p>
         <div className="mt-4 sm:mt-0 flex-shrink-0">
@@ -123,7 +123,7 @@ export default function AccountDangerZone() {
             <DialogDescription className="mt-3">
               {t('account.delete.warning', {
                 defaultValue:
-                  'This permanently deletes your account and all associated data, including any organization you solely own. This action cannot be undone.',
+                  'Deleting your account is permanent. Any organisation where you’re the only administrator will also be deleted.',
               })}
             </DialogDescription>
           </DialogHeader>

@@ -39,7 +39,7 @@ export default function RefractionLab() {
 
   const what = result.totalInternalReflection
     ? 'All the light is reflected back. This is total internal reflection.'
-    : { 'towards-normal': `The ray bends towards the normal, because light travels more slowly in the ${to}.`, 'away-from-normal': `The ray bends away from the normal, because light travels faster in the ${to}.`, straight: optics.angle === 0 ? 'The ray hits the surface head-on, so it goes straight through.' : 'Both materials have the same refractive index, so the ray goes straight on.', none: '' }[result.bends];
+    : { 'towards-normal': `The ray bends towards the normal, because light travels more slowly in the ${to}.`, 'away-from-normal': `The ray bends away from the normal, because light travels faster in the ${to}.`, straight: optics.angle === 0 ? 'The ray meets the surface at right angles. The transmitted light continues in the same direction.' : 'Both materials have the same refractive index, so the ray goes straight on.', none: '' }[result.bends];
 
   const hint = optics.fromIndex === optics.toIndex
     ? 'Choose different materials. Light must travel from a higher to a lower refractive index.'

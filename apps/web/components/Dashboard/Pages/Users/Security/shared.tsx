@@ -109,7 +109,7 @@ export const AUTH_METHOD_OPTIONS: {
   {
     key: 'magic_login',
     labelKey: 'dashboard.organization.security.method_magic_login',
-    labelDefault: 'Magic login link',
+    labelDefault: 'Email sign-in link',
     hintKey: 'dashboard.organization.security.method_magic_login_hint',
     hintDefault: 'Sign in through a one-time link sent by email.',
   },
@@ -407,13 +407,13 @@ export function AdminMfaCallout({ href, message }: { href: string; message?: str
           {message ||
             t('dashboard.organization.security.admin_mfa_first', {
               defaultValue:
-                'Enable two-factor on your own account before requiring it for the organization.',
+                'Enable two-factor on your own account before requiring it for the organisation.',
             })}
         </p>
         <p className="text-xs text-amber-800/80 leading-relaxed">
           {t('dashboard.organization.security.admin_mfa_first_why', {
             defaultValue:
-              'Otherwise the policy would lock you out of your own organization the moment it saves, and no admin would be left to turn it back off.',
+              'Otherwise the policy would lock you out of your own organisation the moment it saves, and no admin would be left to turn it back off.',
           })}
         </p>
         <Link
@@ -464,7 +464,7 @@ export function NotAdminNotice() {
           <p className="text-sm text-gray-500 mt-1">
             {t('dashboard.organization.security.not_admin_body', {
               defaultValue:
-                'Only organization admins can view or change the two-factor requirement.',
+                'Only organisation admins can view or change the two-factor requirement.',
             })}
           </p>
         </div>
@@ -481,7 +481,7 @@ export function ReadOnlyNotice() {
       <p className="text-sm text-amber-800">
         {t('dashboard.organization.security.read_only', {
           defaultValue:
-            'You can review this page, but only an organization admin can change the policy.',
+            'You can review this page, but only an organisation admin can change the policy.',
         })}
       </p>
     </div>

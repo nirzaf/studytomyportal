@@ -18,9 +18,9 @@ export async function generateMetadata({ params }: { params: PageParams }): Prom
   ])
   const seoConfig = getOrgSeoConfig(org)
   if (!path) {
-    return { title: buildPageTitle('Path', org?.name || 'Organization', seoConfig), robots: { index: false } }
+    return { title: buildPageTitle('Path', org?.name || 'Organisation', seoConfig), robots: { index: false } }
   }
-  const title = buildPageTitle(path.name, org?.name || 'Organization', seoConfig)
+  const title = buildPageTitle(path.name, org?.name || 'Organisation', seoConfig)
   const description = path.description || `A learning path from ${org?.name}`
   const image = path.thumbnail_image
     ? getPathThumbnailMediaDirectory(org.org_uuid, path.path_uuid, path.thumbnail_image)

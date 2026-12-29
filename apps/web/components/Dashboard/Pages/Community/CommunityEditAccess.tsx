@@ -35,7 +35,7 @@ const CommunityEditAccess: React.FC = () => {
         RequestBodyWithAuthHeader('GET', null, null, accessToken),
         `?org_id=${org.id}`,
       )
-      if (!res.ok) throw new Error('Failed to fetch usergroups')
+      if (!res.ok) throw new Error('Couldn’t load user groups.')
       return res.json()
     },
     enabled: !!(community?.community_uuid && org?.id),

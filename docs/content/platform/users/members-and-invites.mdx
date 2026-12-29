@@ -9,7 +9,7 @@ import { Callout } from '@/components/mdx'
 This page covers the **Users**, **Signups & Invite Codes** and **Invite Members** tabs under **Users** in the dashboard.
 ## The Users list
 
-The **Users** tab lists everyone in the organization, 10 per page. Use **Search users...** to find someone, and **Filters** to narrow by role, by verification status (**Verified** or **Unverified**) or by user group. Each row shows the member's groups, role and how they signed up (Email, Google, and so on).
+The **Users** tab lists everyone in the organisation, 10 per page. Use **Search users...** to find someone, and **Filters** to narrow by role, by verification status (**Verified** or **Unverified**) or by user group. Each row shows the member's groups, role and how they signed up (Email, Google, and so on).
 
 <img src="/img/pages/users/users-list.webp" alt="The Users tab with filters for role, status and group, and each member's groups, join date, status and role" width={1600} height={900} style={{ borderRadius: 10 }} />
 
@@ -17,28 +17,28 @@ For each member you can:
 
 - **Change their role** with the role dropdown. You cannot change your own role.
 - **Analytics**: open a quick view of the learner's record, or **Open full analytics page**. See [Learner Analytics](/platform/users/learner-analytics).
-- **Remove from organization**: takes them out of this organization. Their account and their other organizations are kept.
+- **Remove from organisation**: takes them out of this organisation. Their account and their other organisations are kept.
 
 Select several rows to act on them together: **Compare analytics** shows a side-by-side table, **Export analytics** downloads their records, and **Remove selected** removes them all.
 
 The download icon next to the search box exports the member list as CSV.
 
 <Callout type="info">
-Only roles that can manage the organization (Admin and Maintainer by default) can change roles or remove members.
+Only roles that can manage the organisation (Admin and Maintainer by default) can change roles or remove members.
 </Callout>
 
 ## Signup mode
 
 On **Signups & Invite Codes**, **Join method** decides how new people can join:
 
-| Option | Behavior |
+| Option | Behaviour |
 | --- | --- |
 | **Open** | Users can join freely from the signup page. This is the default. |
 | **Closed** | Users can join only by invitation: an email invite or an invite code. Google sign-up is refused without a valid invite. |
 
 ## Invite codes
 
-Invite codes are shareable links for a **Closed** organization. The section is greyed out while the join method is **Open**.
+Invite codes are shareable links for a **Closed** organisation. The section is greyed out while the join method is **Open**.
 
 1. Click **Generate invite code**.
 2. Choose **Normal Invite Code**, or **Invite Code linked to a UserGroup** to add everyone who signs up with it to that group.
@@ -46,7 +46,7 @@ Invite codes are shareable links for a **Closed** organization. The section is g
 
 | Limit | Value |
 | --- | --- |
-| Codes per organization | 6 at a time |
+| Codes per organisation | 6 at a time |
 | Code format | 8 letters and digits |
 | Lifetime | 1 year, then the code stops working |
 
@@ -73,7 +73,7 @@ On **Invite Members**, enter email addresses separated by commas and click **Sen
 | Limit | Value |
 | --- | --- |
 | Emails per batch | 25 |
-| Invites per day | 100 per organization and 100 per inviting user |
+| Invites per day | 100 per organisation and 100 per inviting user |
 | Invitation lifetime | 60 days |
 
 Duplicates and malformed addresses are skipped. The result tells you how many invites were sent, failed or were already pending.

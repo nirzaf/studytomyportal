@@ -1,5 +1,5 @@
 ---
-description: "Turn on two-factor authentication for your Studytomy Portal account with an authenticator app, save backup codes and require 2FA across your organization."
+description: "Turn on two-factor authentication for your Studytomy Portal account with an authenticator app, save backup codes and require 2FA across your organisation."
 ---
 
 import { Callout, Steps } from '@/components/mdx'
@@ -41,27 +41,27 @@ Each backup code works once, in place of an app code. The Security page shows ho
 To turn 2FA off, click **Disable** and confirm with your password and an app code or a backup code. This also deletes your backup codes.
 
 <Callout type="warning">
-If you lose your phone and your backup codes, an organization admin can reset your 2FA from the **Two-factor** tab (see below).
+If you lose your phone and your backup codes, an organisation admin can reset your 2FA from the **Two-factor** tab (see below).
 </Callout>
 
-## Requiring 2FA in your organization
+## Requiring 2FA in your organisation [#requiring-2fa-in-your-organization]
 
 Go to **Users** → **Two-factor** and turn on **Require two-factor authentication**.
 
 | Setting | Options |
 | --- | --- |
 | **Grace period** | **Immediately**, **7 days**, **14 days** or **30 days**. New members get the same window, counted from the day they join. |
-| **Exempt users who sign in via Google or SSO** | On by default. Their identity provider already handles multi-factor. |
+| **Exempt users who sign in via Google or SSO** | On by default. The Portal checks how the member signed in. It does not verify whether the provider required a second factor. |
 
-<img src="/img/pages/users/two-factor-policy.webp" alt="The Two-factor tab with Require two-factor authentication on, a 14 days grace period and the Google or SSO exemption ticked" width={1600} height={900} style={{ borderRadius: 10 }} />
+<img src="/img/pages/users/two-factor-policy.webp" alt="The Two-factor tab with Require two-factor authentication on, a 14-day grace period and the Google or SSO exemption ticked" width={1600} height={900} style={{ borderRadius: 10 }} />
 
-When the grace period ends, members without 2FA are blocked from your organization until they enroll. They keep their account and access to any other organization they belong to, and get access back as soon as they set up 2FA. Turning the requirement off restores access immediately.
+When the grace period ends, members without 2FA who are not exempt are blocked from your organisation until they enrol. They keep their account and access to any other organisation they belong to, and get access back as soon as they set up 2FA. Turning the requirement off restores access immediately.
 
 Saving an active policy again does not restart anyone's countdown. Turning it off and on again does.
 
 ### Two-factor coverage
 
-The **Two-factor coverage** panel shows how many members have 2FA, with counts for **Enrolled**, **Exempt (external sign-in)** and **Would be blocked**, and a list of members with members who are not enrolled at the top. Use **Reset 2FA** on a member to clear their second factor, for example after they lose their device.
+The **Two-factor coverage** panel lists members without 2FA first. It shows how many have enrolled and estimates how many are **Possibly exempt** or **At risk of losing access**. These estimates use the sign-up method. The current sign-in method can change the outcome. Use **Reset 2FA** on a member to clear their second factor, for example after they lose their device.
 
 <Callout type="info">
 Only the **Admin** role can change the policy, and you must have 2FA enabled on your own account before you can require it for others.

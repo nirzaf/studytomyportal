@@ -12,7 +12,7 @@ Webhooks deliver real-time event notifications to any endpoint you control. When
 <WebhookFlowDiagram />
 
 <Callout type="info">
-Webhooks are available on the **Pro plan** or higher. Manage endpoints under **Developers → Automations** in the organization dashboard, or through the [REST API](#api-reference) while signed in. API tokens cannot manage webhooks.
+Deployments that enforce organisation plan limits require **Pro** or higher for webhooks. Manage endpoints under **Developers → Automations** in the organisation dashboard, or through the [REST API](#api-reference) while signed in. API tokens cannot manage webhooks.
 </Callout>
 
 ## How it works
@@ -38,9 +38,9 @@ Each endpoint card has a switch to make it **Active** or **Inactive**. Expand th
 
 ### Limits
 
-- At most **20 endpoints per organization**. Endpoints created by Zapier count toward this limit.
-- Creating endpoints and sending test events share a rate limit of **20 per hour** per organization.
-- Creating, updating and rotating secrets need a role that can update the organization.
+- At most **20 endpoints per organisation**. Endpoints created by Zapier count toward this limit.
+- Creating endpoints and sending test events share a rate limit of **20 per hour** per organisation.
+- Creating, updating and rotating secrets need a role that can update the organisation.
 
 ## Payload format
 
@@ -178,7 +178,7 @@ If your framework parses the body into a dict before you see it (Express without
 - **Success**: A response with an HTTP status in `2xx` marks the delivery as successful and stops further retries.
 - **Ordering**: Deliveries are fire-and-forget and may arrive slightly out of order under load. Use the `timestamp` field if you need strict ordering.
 - **Delivery logs**: The most recent **200 attempts per endpoint** are retained. Each log entry records the HTTP status, the start of the response body (Studytomy Portal reads up to 8 KB and stores the first 500 characters), the attempt number, and any transport-level error.
-- **Plan**: If the organization drops below the Pro plan, deliveries stop.
+- **Plan**: Where plan limits apply, deliveries stop if the organisation drops below Pro.
 
 In the dashboard, the **View delivery logs** icon on an endpoint card opens **Delivery Logs** with the last 30 attempts (status, event, response, attempt and time). The API returns up to 200 through `GET /api/v1/orgs/{org_id}/webhooks/{webhook_uuid}/deliveries`.
 
@@ -194,7 +194,7 @@ In the dashboard, the **View delivery logs** icon on an endpoint card opens **De
 - **Schemes.** Only `https://` and `http://` URLs are accepted. Use `http://` for local testing only, since payloads would travel unencrypted.
 - **Private address protection (SSRF guard).** Studytomy Portal resolves every webhook URL to an IP when you save it and again before every delivery, and refuses private and reserved ranges (`10.0.0.0/8`, `127.0.0.0/8`, `169.254.0.0/16`, `172.16.0.0/12`, `192.168.0.0/16`, `::1`, link-local, etc.) and `localhost`, in every environment. The check is repeated **after** the connection is established to defeat DNS rebinding.
 - **Signing secret at rest.** Secrets start with `whsec_`. They are stored encrypted (Fernet, key derived from the application's JWT secret) and are returned in plaintext **only** at creation and when you rotate the secret. Studytomy Portal cannot recover a lost secret. You can only rotate it.
-- **Scope.** A webhook endpoint is scoped to a single organization. It can only subscribe to events fired for that org.
+- **Scope.** A webhook endpoint is scoped to a single organisation. It can only subscribe to events fired for that org.
 
 ## Regenerating a secret
 
@@ -202,7 +202,7 @@ If a secret leaks, expand the endpoint's card under **Developers → Automations
 
 ## API reference
 
-All endpoints require a signed-in session (API tokens are rejected), the Pro plan, and are scoped to `org_id`. Creating, updating and rotating need a role that can update the organization.
+Management endpoints require a signed-in session and are scoped to `org_id`. The organisation must meet any applicable plan requirements. Creating or updating an endpoint or rotating its secret requires permission to update the organisation.
 
 ### List available events
 

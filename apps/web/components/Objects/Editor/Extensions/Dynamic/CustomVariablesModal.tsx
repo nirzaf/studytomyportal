@@ -293,7 +293,7 @@ export default function CustomVariablesModal({ onClose, onInsert }: { onClose: (
       dialogTitle={t('editor.dynamic.custom.title', 'Custom variables')}
       dialogDescription={t(
         'editor.dynamic.custom.description',
-        'Values your organization defines once and uses in any course. Change one and every page using it updates.'
+        'Values your organisation defines once and uses in any course. Change one and every page using it updates.'
       )}
       minWidth="md"
       dialogContent={<div className="p-1">{form || list}</div>}

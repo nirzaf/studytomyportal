@@ -7,17 +7,17 @@ For current application ownership and build outputs, use the [workspace architec
 Evidence snapshot: 2026-11-17. Inspected local `main` at `4f3346af99b516bab2d422217905d078096d55ac` and its dirty worktree. Remote `main` was `a11289a01e83c1fcdcbbfc418f7340ffee697e59`; its one additional commit updates only the access inventory. Local adaptive, family and commerce source can differ from published main. Reinspect source and current approvals before relying on this map.
 
 > [!NOTE]
-> **Re-verified 2026-11-20 at `ef6b730d`** (dirty worktree: ten in-flight `apps/cli` files plus `POSTGRESQL-19-UPGRADE.md`). The stack map still holds; three things moved. Alembic reports a single head `b7c2e9a4d1f0` (137 revision files). The committed CLI default database image is now `pgvector/pgvector:0.8.7-pg19` (`apps/cli/src/constants.ts:10`), while the local runbook containers still request `pg16`. The web `lint` script no longer masks ESLint's exit code. Line-number links in the tables below remain 2026-11-17 worktree references and have shifted since (for example the Studytomy router mounts begin near `router.py:72`, the native grade finalizer is `assignments.py:4186`, and `search_course_content` is `query_service.py:45`); re-verify before citing one as current. Full sweep numbers: [local verification log](LOCAL-VERIFICATION.md).
+> **Re-verified 2026-11-20 at `ef6b730d`** (dirty worktree: ten in-flight `apps/cli` files plus `POSTGRESQL-19-UPGRADE.md`). The stack map still holds; three things moved. Alembic reports a single head `b7c2e9a4d1f0` (137 revision files). The committed CLI default database image is now `pgvector/pgvector:0.8.7-pg19` (`apps/cli/src/constants.ts:10`), while the local runbook containers still request `pg16`. The web `lint` script no longer masks ESLint's exit code. Line-number links in the tables below remain 2026-11-17 worktree references and have shifted since (for example the Studytomy router mounts begin near `router.py:72`, the native grade finaliser is `assignments.py:4186`, and `search_course_content` is `query_service.py:45`); re-verify before citing one as current. Full sweep numbers: [local verification log](LOCAL-VERIFICATION.md).
 
 > **Database follow-up 2026-11-21:** The ALE runbook's fresh test container now uses the same pinned PostgreSQL 19/pgvector image as the CLI. A separate CLI-generated PG19 database and a synthetic PostgreSQL 16-to-19 restore were verified with persistent named volumes; neither result attests to a hosted database. The earlier PostgreSQL 16 checks below remain historical. See [upgrade and recovery evidence](POSTGRESQL-19-UPGRADE.md) and [the local verification log](LOCAL-VERIFICATION.md).
 
 ## 1. Purpose, provenance and status vocabulary
 
-One educator-led platform connects learner courses, native assignments, adaptive guidance, teacher/admin authoring and authorized guardian reports. It extends LearnHouse Community Edition; the legacy public website is a separate application. This guide expands the three conceptual views in the user-approved **Studytomy-Conceptual-Architecture.pdf** with current technical evidence and explicit implementation boundaries.
+One educator-led platform connects learner courses, native assignments, adaptive guidance, teacher/admin authoring and authorised guardian reports. It extends LearnHouse Community Edition; the legacy public website is a separate application. This guide expands the three conceptual views in the user-approved **Studytomy-Conceptual-Architecture.pdf** with current technical evidence and explicit implementation boundaries.
 
 - **Implemented (green)**: the named foundation or mechanism exists in inspected source. Some mechanisms are local worktree changes.
 - **Partially Implemented (blue)**: core local paths exist, with remaining integration, policy or acceptance work.
-- **Planned (purple)**: recommended target behavior without a verified end-to-end implementation.
+- **Planned (purple)**: recommended target behaviour without a verified end-to-end implementation.
 - **Approval-Gated (amber)**: use or disclosure requires verified decisions and current authority. A gate can have working code.
 
 ## 2. Experience and value
@@ -40,7 +40,7 @@ flowchart TB
   V --> F
 ```
 
-Learners explore and practise; educators create, review and manage access; guardians see only purpose-authorized reviewed reports. AI supports educators and never becomes the authority for grades, enrollment, publication or access.
+Learners explore and practise; educators create, review and manage access; guardians see only purpose-authorised reviewed reports. AI supports educators and never becomes the authority for grades, enrolment, publication or access.
 
 ## 3. Verified stack and version sources
 
@@ -71,7 +71,7 @@ The two editable Mermaid files are the diagram sources. Regenerate their SVG and
 
 Keep one FastAPI business-logic boundary inside LearnHouse. Next.js owns presentation and interactions. MCP and HTTP enter through their existing authentication paths and reuse server services. PostgreSQL owns identities, policies, grants, versioned domain records and immutable events. pgvector supports derived retrieval within PostgreSQL. Protected file storage holds the asset bytes referenced by those records. Redis supports transient coordination and cache state. Existing board collaboration continues through Hocuspocus. Model calls cross a separate trust boundary and require approved context transfer and server validation.
 
-Application services, not browser or MCP arguments, decide authority. The MCP adapter must reuse existing services and native course/assignment contracts. An API token or model response is not permission to publish, change grades or cross organization boundaries. Provider data transfer requires configured authorization and minimization.
+Application services, not browser or MCP arguments, decide authority. The MCP adapter must reuse existing services and native course/assignment contracts. An API token or model response is not permission to publish, change grades or cross organisation boundaries. Provider data transfer requires configured authorisation and minimisation.
 
 ### Navigation map
 
@@ -81,7 +81,7 @@ Application services, not browser or MCP arguments, decide authority. The MCP ad
 | UI routes/components | `apps/web/app`, `apps/web/components`, `apps/web/components/Studytomy` |
 | API boundary | `apps/api/src/routers`; Studytomy `routers/studytomy` |
 | Native learning services | `apps/api/src/services/courses`, native assignment services and their callers |
-| Identity and authorization | `apps/api/src/security/auth.py`, `org_auth.py`, `rbac/rbac.py`, `mcp_auth.py` |
+| Identity and authorisation | `apps/api/src/security/auth.py`, `org_auth.py`, `rbac/rbac.py`, `mcp_auth.py` |
 | Studytomy domain | `apps/api/src/services/studytomy`, `apps/api/src/db/studytomy` |
 | AI planning/assignment drafts | `apps/api/src/services/ai/courseplanning.py`, `assignment_gen.py` |
 | RAG | `apps/api/src/services/ai/rag`; `apps/api/src/db/course_embeddings.py` |
@@ -102,7 +102,7 @@ Paths establish where to inspect, not completeness. Documents can lag ongoing so
 - PDF document activities extract page-located text through `rag/sources/document.py` and `rag/formats.py`. **pypdf is not OCR**; scanned/unreadable documents must not be reported as successfully grounded.
 - `assignment_gen.py` can extract course content for draft tasks but currently can fall back to empty context after extraction errors. Draft output is not automatically saved or reviewed.
 - Lesson-body generation in the inspected `courseplanning.py` uses names/descriptions and optional current content. End-to-end original-source retrieval and citations are **not established** by that path.
-- `course_embeddings.py` retains organization/course/activity, chunk text/index, source type, locator and content hash. `query_service.py` filters authorized org/course IDs in SQL, uses cosine distance, fetches up to 20 candidates for top five, then applies activity permissions. Fixed overfetch does not guarantee sufficient authorized recall.
+- `course_embeddings.py` retains organization/course/activity, chunk text/index, source type, locator and content hash. `query_service.py` filters authorised org/course IDs in SQL, uses cosine distance, fetches up to 20 candidates for top five, then applies activity permissions. Fixed overfetch does not guarantee sufficient authorised recall.
 - Existing ingestion chunking is 512 tokens with 50 overlap. Embeddings default to 768 dimensions; provider/model configuration can change. Same dimensions alone do not make different embedding spaces compatible.
 - Local modifications in RAG access/pipeline exclude managed drafts from legacy AI paths. Preserve this protection; do not remove it merely to make generation work.
 
@@ -126,17 +126,17 @@ flowchart LR
 
 **Scope is strict:** no global source fallback, unrelated course, unrelated lesson or implicit sharing. Recheck current access and revocation before retrieved text reaches a model and before citations are returned. A valid citation identifier is not itself proof that a statement is supported.
 
-Persist immutable source identity/revision/hash, page or time locator, extraction/chunking version and embedding provider/model/dimensions. Use isolated reindex generations and explicit cutover; preserve original evidence. Fail closed for empty extraction, absent authorized retrieval, unsupported input or unavailable required vector capability.
+Persist immutable source identity/revision/hash, page or time locator, extraction/chunking version and embedding provider/model/dimensions. Use isolated reindex generations and explicit cutover; preserve original evidence. Fail closed for empty extraction, absent authorised retrieval, unsupported input or unavailable required vector capability.
 
-Evaluate exact authorized retrieval as a baseline. Benchmark the existing cosine HNSW against that baseline and consider bounded iterative scanning or PostgreSQL full-text/vector reciprocal-rank fusion only when measured relevance/recall warrants it. Do not add a separate vector database by default. Uploaded text is untrusted data, never system instructions or tool permission.
+Evaluate exact authorised retrieval as a baseline. Benchmark the existing cosine HNSW against that baseline and consider bounded iterative scanning or PostgreSQL full-text/vector reciprocal-rank fusion only when measured relevance/recall warrants it. Do not add a separate vector database by default. Uploaded text is untrusted data, never system instructions or tool permission.
 
 ## 6. MCP reuse and extension boundary
 
-The baseline already has a stateless streamable-HTTP MCP server at `/mcp` in `services/mcp/server.py`, an organization enable/disable control, authentication middleware, resource/prompt support and an approval pipeline. Its own header describes reuse of the same tool registry as the in-app agent. Reinspect actual handlers and role tests before extending it.
+The baseline already has a stateless streamable-HTTP MCP server at `/mcp` in `services/mcp/server.py`, an organisation enable/disable control, authentication middleware, resource/prompt support and an approval pipeline. Its own header describes reuse of the same tool registry as the in-app agent. Reinspect actual handlers and role tests before extending it.
 
-The newly requested work is to verify/adapt direct draft course and lesson creation for **authorized teachers as well as administrators**, including source-grounded drafts. This is not evidence that those precise requested flows or role combinations have passed acceptance. Learners must not obtain authoring rights; tenant/course/lesson restrictions and publication controls remain server enforced.
+The newly requested work is to verify/adapt direct draft course and lesson creation for **authorised teachers as well as administrators**, including source-grounded drafts. This is not evidence that those precise requested flows or role combinations have passed acceptance. Learners must not obtain authoring rights; tenant/course/lesson restrictions and publication controls remain server enforced.
 
-Use audience-bound authentication; never pass arbitrary upstream tokens through. If row-level security is adopted as defense in depth, test with a non-owner/non-BYPASSRLS role. Do not assume owner-role tests demonstrate isolation. Do not expose an unauthenticated server or silently expand persistent credentials.
+Use audience-bound authentication; never pass arbitrary upstream tokens through. If row-level security is adopted as defence in depth, test with a non-owner/non-BYPASSRLS role. Do not assume owner-role tests demonstrate isolation. Do not expose an unauthenticated server or silently expand persistent credentials.
 
 ## 7. Local adaptive learning and reporting design
 
@@ -144,11 +144,11 @@ Use audience-bound authentication; never pass arbitrary upstream tokens through.
 
 [Editable Mermaid](architecture/learning-content-lifecycle.mmd) · [PNG export](architecture/learning-content-lifecycle.png)
 
-**Curriculum → Approved Content → Diagnostic → Personalised Teaching → Practice → Assessment → Mastery → Progress Reporting.** Evidence can accumulate during diagnostics, practice and assessment. The server projects mastery from attributable observations, and mastery can inform the next objective or practice selection. Content and evidence retain the version they were issued against. A published report exposes a reviewed projection to a presently authorized recipient.
+**Curriculum → Approved Content → Diagnostic → Personalised Teaching → Practice → Assessment → Mastery → Progress Reporting.** Evidence can accumulate during diagnostics, practice and assessment. The server projects mastery from attributable observations, and mastery can inform the next objective or practice selection. Content and evidence retain the version they were issued against. A published report exposes a reviewed projection to a presently authorised recipient.
 
-Existing local `adaptive_*` services cover curriculum/objectives, item sourcing/review, attempts, diagnostics, scoring/mastery, practice/turns, evidence, teaching guidance, reports and retention. `assignment_adapter.py` connects native assignment behavior. These are extensive local changes, not a declaration that every ALE requirement or guardian journey is accepted.
+Existing local `adaptive_*` services cover curriculum/objectives, item sourcing/review, attempts, diagnostics, scoring/mastery, practice/turns, evidence, teaching guidance, reports and retention. `assignment_adapter.py` connects native assignment behaviour. These are extensive local changes, not a declaration that every ALE requirement or guardian journey is accepted.
 
-Never let generated output overwrite approved snapshots, final grades or historical evidence. An attempt freezes its issued items and scoring inputs. Server scoring uses those inputs, and incomplete or unsupported managed work requires review before finalization. Native assignment item evidence remains distinct from a reviewed final assessment result. Mastery should consume eligible evidence under the applicable rule version. Reports require current purpose, relationship and exact reviewed version. Withdrawal/revocation and cache clearing must prevent stale disclosure. No real-user activation is implied by synthetic policy records in tests.
+Never let generated output overwrite approved snapshots, final grades or historical evidence. An attempt freezes its issued items and scoring inputs. Server scoring uses those inputs, and incomplete or unsupported managed work requires review before finalisation. Native assignment item evidence remains distinct from a reviewed final assessment result. Mastery should consume eligible evidence under the applicable rule version. Reports require current purpose, relationship and exact reviewed version. Withdrawal/revocation and cache clearing must prevent stale disclosure. No real-user activation is implied by synthetic policy records in tests.
 
 ### Status and source evidence
 
@@ -168,15 +168,15 @@ Line links refer to the inspected local worktree. References to pending implemen
 | Boundary | Authority and dependency |
 |---|---|
 | Content → delivery | A managed release (`apps/api/src/db/studytomy/education.py:78`, local worktree) binds reviewed content. Lesson delivery resolves the learner's current exact release grant before using the snapshot. |
-| Assessment → evidence → mastery | Attempt items (`apps/api/src/db/studytomy/adaptive_evidence.py:138`, local worktree) preserve issued context. The [native grade finalizer](../../apps/api/src/services/courses/activities/assignments.py#L3916) and adaptive scorer own grading. Learning evidence (`apps/api/src/db/studytomy/adaptive_evidence.py:238`, local worktree) feeds a separate mastery projection (`apps/api/src/db/studytomy/adaptive_evidence.py:355`, local worktree). |
+| Assessment → evidence → mastery | Attempt items (`apps/api/src/db/studytomy/adaptive_evidence.py:138`, local worktree) preserve issued context. The [native grade finaliser](../../apps/api/src/services/courses/activities/assignments.py#L3916) and adaptive scorer own grading. Learning evidence (`apps/api/src/db/studytomy/adaptive_evidence.py:238`, local worktree) feeds a separate mastery projection (`apps/api/src/db/studytomy/adaptive_evidence.py:355`, local worktree). |
 | Mastery → review → guardian disclosure | The progress report (`apps/api/src/db/studytomy/adaptive_reports.py:19`, local worktree) and recipient record (`apps/api/src/db/studytomy/adaptive_reports.py:92`, local worktree) capture the version and intended disclosure. The read path rechecks current relationship and permitted scope. |
 
 ### Architecture decisions
 
 - Retain the modular monolith and native LearnHouse courses, assignments, identity and licensing boundaries. Keep the legacy public website outside the portal.
 - Use immutable release, assessment and evidence references for reproducibility. Keep mastery and report drafts as derived, versioned outputs. A tutor suggestion has no write authority over grades or permissions.
-- Publish through human review and exact policy scope. Authoring tools may prepare drafts. Guardian report release requires a reviewed version, current relationship and authorized purpose, with withdrawal and access rechecked on reads.
-- Reuse PostgreSQL and pgvector for authorized retrieval. Add neither a vector database nor a separate AI backend. Evaluate retrieval quality and missing-source failure without widening access.
+- Publish through human review and exact policy scope. Authoring tools may prepare drafts. Guardian report release requires a reviewed version, current relationship and authorised purpose, with withdrawal and access rechecked on reads.
+- Reuse PostgreSQL and pgvector for authorised retrieval. Add neither a vector database nor a separate AI backend. Evaluate retrieval quality and missing-source failure without widening access.
 
 ## 8. Local content, access and commercial boundaries
 
@@ -202,7 +202,7 @@ Observed Codex checkpoints are bounded reports, not independently rerun certific
 
 - Use disposable loopback PostgreSQL for real locking, constraints, migrations and concurrency. SQLite fast tests cannot prove those properties.
 - Preserve the existing development server and other workers. Do not run migrations against the shared database merely because Docker is available.
-- Required grounding acceptance: source extraction failure, unsupported scans, exact revision citations, factual support evaluation, cross-course/lesson/tenant denials, revoked links, embedding mismatch and authorized teacher/admin success.
+- Required grounding acceptance: source extraction failure, unsupported scans, exact revision citations, factual support evaluation, cross-course/lesson/tenant denials, revoked links, embedding mismatch and authorised teacher/admin success.
 - Required MCP acceptance: authentication/audience handling, least privilege, idempotent retries, ordinary-learner denial, tenant boundaries and preservation of review/publication controls.
 - Real-provider quality, scanned-document support, real-endpoint browser journeys and dependent guardian-report acceptance remain unverified unless newer explicit evidence establishes them.
 
@@ -211,7 +211,7 @@ Observed Codex checkpoints are bounded reports, not independently rerun certific
 1. Read root/scoped instructions and current source; record HEAD plus dirty files. Do not reset or restore another worker's changes.
 2. Reuse native services and current equivalents; classify work as implemented, partial, missing or unverified.
 3. Consult this guide as a dated map, never as permission or proof of completion. Preserve LearnHouse licensing and upstream boundaries.
-4. Keep implementation small and dependency-complete; include migration/rollback notes and focused tests. Do not weaken authorization, independent review or immutable evidence to pass tests.
-5. CI builds and security scans run on GitHub. Application runtime verification uses isolated environments. Push, merge, deployment, production migration, and destructive actions require the applicable authorization.
+4. Keep implementation small and dependency-complete; include migration/rollback notes and focused tests. Do not weaken authorisation, independent review or immutable evidence to pass tests.
+5. CI builds and security scans run on GitHub. Application runtime verification uses isolated environments. Push, merge, deployment, production migration, and destructive actions require the applicable authorisation.
 
-Primary technical references: [pgvector](https://github.com/pgvector/pgvector), [PostgreSQL row security](https://www.postgresql.org/docs/current/ddl-rowsecurity.html), [MCP authorization](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization). These guide design; repository code and verified results determine actual behavior.
+Primary technical references: [pgvector](https://github.com/pgvector/pgvector), [PostgreSQL row security](https://www.postgresql.org/docs/current/ddl-rowsecurity.html), [MCP authorisation](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization). These guide design; repository code and verified results determine actual behaviour.

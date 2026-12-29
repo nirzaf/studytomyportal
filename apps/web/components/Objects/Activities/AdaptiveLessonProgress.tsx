@@ -144,7 +144,7 @@ export default function AdaptiveLessonProgress({ client, activityUuid, orgSlug, 
 
   if (!available && !failure && !open) return null
   const masteryNotAvailable = {
-    disabled: t('adaptiveProgress.disabled', 'Concept tracking is not enabled for this organization.'),
+    disabled: t('adaptiveProgress.disabled', 'Concept tracking is not enabled for this organisation.'),
     approval: t('adaptiveProgress.approvalRequired', 'Concept tracking requires current learning approval and consent.'),
     no_record: curriculumRevision
       ? t('adaptiveProgress.noCurriculumRecord', 'No concept progress record is available for this curriculum and account.')

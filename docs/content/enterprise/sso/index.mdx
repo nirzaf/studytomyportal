@@ -1,13 +1,13 @@
 ---
 title: "Single Sign-On (SSO)"
-description: "Set up single sign-on for your Studytomy Portal organization: pick a provider, limit email domains, auto-provision accounts and set the callback URL."
+description: "Enterprise Edition — Set up single sign-on for your Studytomy Portal organisation: pick a provider, limit email domains, auto-provision accounts and set the callback URL."
 ---
 
 import { Callout } from '@/components/mdx'
 
 # Single Sign-On (SSO)
 
-SSO lets members sign in to your organization through your company's identity provider. They use their work credentials and do not need a Studytomy Portal password.
+SSO lets members sign in to your organisation through your company's identity provider. They use their work credentials and do not need a Studytomy Portal password.
 
 <Callout>
 SSO needs the Enterprise plan in deployments that enable plan entitlements, or the [Enterprise Edition](/enterprise) when self-hosted.
@@ -22,7 +22,7 @@ SSO needs the Enterprise plan in deployments that enable plan entitlements, or t
 
 ## Setting up SSO
 
-Go to **Developers** → **SSO**. Only the **Admin** role can change SSO, and the organization's [two-factor policy](/platform/users/two-factor) applies.
+Go to **Developers** → **SSO**. Only the **Admin** role can change SSO, and the organisation's [two-factor policy](/platform/users/two-factor) applies.
 
 1. Pick the **SSO Provider** and fill in its settings (see the provider pages).
 2. Set the options below.
@@ -34,7 +34,7 @@ The provider cannot be changed once the configuration is saved. To switch provid
 
 | Option | Description |
 | --- | --- |
-| **Enable SSO** | Allow users to authenticate using your organization's identity provider. |
+| **Enable SSO** | Allow users to authenticate using your organisation's identity provider. |
 | **Allowed Email Domains** | Comma-separated list of email domains allowed to sign in through SSO, for example `example.com, company.org`. Leave empty to allow all domains. Domains must match exactly: `example.com` does not cover `mail.example.com`. |
 | **Auto-provision Users** | On by default. Automatically create accounts for first-time SSO sign-ins. When off, only people who already have an account can sign in. |
 
@@ -52,20 +52,20 @@ With **Auto-provision Users** on, a member's first SSO sign-in creates their Stu
 
 - First name, last name, email and avatar come from the identity provider.
 - They get the **User** role. A different default role can only be set through the API.
-- The organization's member limit still applies.
-- Their email counts as verified only if your organization has a verified [custom domain](/platform/organizations/custom-domains) for that email domain.
+- The organisation's member limit still applies.
+- Their email counts as verified only if your organisation has a verified [custom domain](/platform/organizations/custom-domains) for that email domain.
 
 ## Existing accounts
 
 Studytomy Portal does **not** link an SSO identity to an existing account just because the email matches. An existing account is accepted only when:
 
 - it was linked to this SSO identity before, or
-- it has never signed in any other way and belongs only to this organization.
+- it has never signed in any other way and belongs only to this organisation.
 
 Otherwise the sign-in is refused, and the member is asked to sign in with their usual method. Superadmin accounts can never sign in through SSO.
 
 <Callout type="info">
-Members who sign in through SSO can be exempted from your two-factor requirement, since the identity provider handles it. See [Two-Factor Authentication](/platform/users/two-factor#requiring-2fa-in-your-organization).
+You can exempt members who sign in through SSO from the Portal’s two-factor requirement. Confirm the identity provider’s policy separately. See [Two-Factor Authentication](/platform/users/two-factor#requiring-2fa-in-your-organization).
 </Callout>
 
 ## Callback URL

@@ -34,10 +34,10 @@ The report's comparison anchor is the adopted LearnHouse commit in the [baseline
 
 ## Integrating an approved change
 
-1. Select the exact upstream commit or release with the maintainer. Review the upstream source, license notices, and the affected Studytomy paths before proposing an integration.
+1. Select the exact upstream commit or release with the maintainer. Review the upstream source, licence notices, and the affected Studytomy paths before proposing an integration.
 2. Create a dedicated integration branch or worktree from current `origin/main`. Prefer a selective port for bounded fixes. Consider a full merge only after confirming shared ancestry and reviewing the entire change set. If histories are unrelated, port or reimplement the approved change against current Studytomy source.
-3. Review overlaps in authentication, authorization, migrations, dependencies, frontend code, adaptive learning, privacy, and rights controls. Keep Studytomy policy checks, database history, and AGPL attribution intact. Resolve each overlap against current callers and tests.
-4. Open a pull request for review when authorized. Compare the approved patch against the current Studytomy baseline. Verify affected backend and frontend checks, authorization and tenant isolation, browser workflows, required security checks, and migrations or restore on a disposable database where applicable. Resolve any regressions before integration.
+3. Review overlaps in authentication, authorisation, migrations, dependencies, frontend code, adaptive learning, privacy, and rights controls. Keep Studytomy policy checks, database history, and AGPL attribution intact. Resolve each overlap against current callers and tests.
+4. Open a pull request for review when authorised. Compare the approved patch against the current Studytomy baseline. Verify affected backend and frontend checks, authorisation and tenant isolation, browser workflows, required security checks, and migrations or restore on a disposable database where applicable. Resolve any regressions before integration.
 5. Record the integration SHA, retained local patches, migration requirements, and rollback steps. Before release, abandon the unpublished integration branch if necessary. After release, use a reviewed forward fix or revert and validate schema and data compatibility before changing the runtime. Database recovery needs separate approval and a verified backup.
 
 Path overlap is a review signal. A passing monitor run does not certify a merge, an upgrade, or upstream security fixes. For the project's review and approval requirements, see [AGENTS.md](../../AGENTS.md#4-upstream-monitoring-and-change-control).
@@ -50,7 +50,7 @@ Path overlap is a review signal. A passing monitor run does not certify a merge,
 
 - Review upstream at least weekly. The read-only LearnHouse workflow reports stable branch changes after it reaches the default branch. Use the local review procedure above.
 - Check on demand when requested, before any planned upgrade, and when relevant upstream changes could solve an approved Studytomy requirement.
-- Prioritize tagged stable releases, security advisories, migrations, and bug fixes. Follow the upstream `dev` branch for discovery only; never merge it directly into production.
+- Prioritise tagged stable releases, security advisories, migrations, and bug fixes. Follow the upstream `dev` branch for discovery only; never merge it directly into production.
 - Compare against the last adopted upstream tag and exact SHA recorded in the Studytomy fork (currently `144c843b`). If this baseline is absent, report `BASELINE UNKNOWN` and establish it read-only before suggesting an upgrade.
 - If the scheduled check cannot access the fork, report upstream candidates and mark fork-specific compatibility `UNVERIFIED`. Do not assume its state.
 
@@ -58,9 +58,9 @@ Path overlap is a review signal. A passing monitor run does not certify a merge,
 
 1. Verify the remote URL and inspect the Studytomy branch, commit SHA, dirty worktree and applicable `AGENTS.md` files.
 2. Inspect upstream latest releases/tags, release notes, commits/PRs since the recorded baseline, security notices, changes to licensing and prerequisites.
-3. Confirm changed behavior in source, relevant tests, configuration, API routes, deployment files and Alembic migrations. Release notes are orientation, not implementation proof.
+3. Confirm changed behaviour in source, relevant tests, configuration, API routes, deployment files and Alembic migrations. Release notes are orientation, not implementation proof.
 4. Compare each candidate to Studytomy's current implementation, approved roadmap and actual user journeys; identify duplicative work that can be avoided.
-5. Categorize: **Security fix**, **Bug fix**, **Useful feature**, **Performance/reliability**, **Breaking change**, **Enterprise-only**, or **Irrelevant**.
+5. Categorise: **Security fix**, **Bug fix**, **Useful feature**, **Performance/reliability**, **Breaking change**, **Enterprise-only**, or **Irrelevant**.
 6. Produce the decision report below. Never automatically upgrade packages, fetch-and-merge, cherry-pick, rebase, alter DB schema, open PRs, deploy, or change production. Read-only fetching of upstream history is allowed.
 
 With the upstream remote configured as described in the runbook:
@@ -91,20 +91,20 @@ For each meaningful candidate, include:
 | **Rollout and rollback** | Proposed sequence, reversible steps, backups and rollback constraints |
 | **Decision** | `RECOMMEND` / `DEFER` / `REJECT` / `UNVERIFIED`, priority, owner and `APPROVAL PENDING` |
 
-**Reporting behavior**: Return a short comparison table across candidates, then detailed analysis for only the most relevant changes. Clearly identify security-critical updates. When there are no relevant updates, report **No actionable upstream changes found** with the compared SHAs and check date. Do not fabricate benefit percentages or performance results.
+**Reporting behaviour**: Return a short comparison table across candidates, then detailed analysis for only the most relevant changes. Clearly identify security-critical updates. When there are no relevant updates, report **No actionable upstream changes found** with the compared SHAs and check date. Do not fabricate benefit percentages or performance results.
 
 ### Approval-controlled adoption process
 
 - **Stage A — Discover and report (no approval required)**: Inspect the upstream change, evaluate evidence, produce a proposed minimal integration plan and acceptance tests. No product code changes.
 - **Stage B — Request approval**: Ask the designated Studytomy decision-maker to select the precise candidate tag/commit/PR, agreed scope, and intended release. Approval of a review is not approval to implement.
-- **Stage C — Implement only after explicit implementation approval**: Work in an isolated feature branch; preserve unrelated code; use the smallest viable patch rather than automatically merging upstream wholesale; run focused tests; produce a reviewable diff and PR only if authorized.
-- **Stage D — Merge/release**: Merges, pushes, and releases proceed on the user's explicit instruction. For production migrations, force pushes, history rewrites, or other irreversible actions, the user must name the action they authorize. No unattended auto-merge or auto-deploy of newly discovered upstream changes.
-- **Stage E — Record baseline**: After an authorized release and verified acceptance, update the adopted upstream tag/SHA and Studytomy release record. Record any local patches still carried forward, release notes, rollback points and the next evaluation baseline.
+- **Stage C — Implement only after explicit implementation approval**: Work in an isolated feature branch; preserve unrelated code; use the smallest viable patch rather than automatically merging upstream wholesale; run focused tests; produce a reviewable diff and PR only if authorised.
+- **Stage D — Merge/release**: Merges, pushes, and releases proceed on the user's explicit instruction. For production migrations, force pushes, history rewrites, or other irreversible actions, the user must name the action they authorise. No unattended auto-merge or auto-deploy of newly discovered upstream changes.
+- **Stage E — Record baseline**: After an authorised release and verified acceptance, update the adopted upstream tag/SHA and Studytomy release record. Record any local patches still carried forward, release notes, rollback points and the next evaluation baseline.
 
 ### Change priority
 
-- **P0**: Confirmed, applicable security advisory or serious data-loss issue; escalate immediately for emergency review, still no unauthorized production change.
-- **P1**: Clear correctness, authorization, or reliability improvement in an active Studytomy workflow.
+- **P0**: Confirmed, applicable security advisory or serious data-loss issue; escalate immediately for emergency review, still no unauthorised production change.
+- **P1**: Clear correctness, authorisation, or reliability improvement in an active Studytomy workflow.
 - **P2**: Approved feature with evidenced user benefit or meaningful reduction in custom code.
 - **P3**: Cosmetic, speculative, upstream-only or irrelevant changes; normally defer.
 

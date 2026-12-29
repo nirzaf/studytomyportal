@@ -1,15 +1,15 @@
 ---
-description: "Serve your Studytomy Portal organization from your own domain: add it, create the TXT and CNAME DNS records, verify it and check that HTTPS is active."
+description: "Serve your Studytomy Portal organisation from your own domain: add it, create the TXT and CNAME DNS records, verify it and check that HTTPS is active."
 ---
 
 import { Callout, Steps } from '@/components/mdx'
 
 # Custom Domains
 
-Serve your organization from your own domain, such as `learn.mycompany.com`, instead of the default Studytomy Portal address.
+Serve your organisation from your own domain, such as `learn.mycompany.com`, instead of the default Studytomy Portal address.
 
 <Callout type="info">
-Custom domains are shown from the **Pro** plan in deployments that enable plan entitlements. Changing them needs a role that can update the organization.
+Custom domains are shown from the **Pro** plan in deployments that enable plan entitlements. Changing them needs a role that can update the organisation.
 </Callout>
 
 ## Adding a domain
@@ -48,13 +48,13 @@ After verification, the **SSL Certificate** column shows the HTTPS status: **SSL
 | Status | Meaning |
 | --- | --- |
 | **Pending** | Waiting for the TXT record |
-| **Verified** / **Active** | The TXT record was found and the domain serves your organization |
+| **Verified** / **Active** | The TXT record was found and the domain serves your organisation |
 | **Failed** | Verification failed |
 
 To stop using a domain, click **Remove**. This cannot be undone.
 
 ## Good to know
 
-- Sessions started on your custom domain are always tied to your organization. See [Authentication](/platform/users/authentication#sharing-sessions-with-the-central-sign-in-domain Portalio).
-- If another organization added the same domain but never verified it, you can still claim it by completing verification.
+- Sessions started on your custom domain are always tied to your organisation. See [Authentication](/platform/users/authentication#sharing-sessions-with-the-central-sign-in-domain Portalio).
+- If another organisation added the same domain but never verified it, you can still claim it by completing verification.
 - On a self-hosted instance, the CNAME target uses your `LEARNHOUSE_DOMAIN`. See [Environment Variables](/self-hosting/configuration/environment-variables).

@@ -62,7 +62,7 @@
         "content": [
           {
             "type": "text",
-            "text": "A Platonic solid has congruent regular polygonal faces with the same number of faces meeting at every vertex. The five are the regular tetrahedron, cube, regular octahedron, regular dodecahedron and regular icosahedron. A typical rectangular cuboid is not Platonic."
+            "text": "A Platonic solid is a convex polyhedron with identical regular polygonal faces and the same number of faces meeting at each vertex. The five are the regular tetrahedron, cube, regular octahedron, regular dodecahedron and regular icosahedron. A cuboid is a Platonic solid only if it is a cube."
           }
         ]
       },

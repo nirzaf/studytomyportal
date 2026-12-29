@@ -2,7 +2,7 @@
   "assignment_uuid": "assignment_5288be40-7b08-5491-8653-80b166bacf17",
   "assignment": {
     "title": "Practical assignment — Discover polygon angle sums",
-    "description": "Draw two different triangles and two different convex quadrilaterals. Measure each interior angle with a protractor. Record the sums. For one triangle and one quadrilateral extend a side at each vertex consistently to mark exterior angles; measure and record their sums. Explain the relationship between an interior angle and its adjacent exterior angle. Include labelled working or photos.\n\nUpload clear photographs or a PDF of your own work. Your teacher will assess the work.",
+    "description": "Draw two different triangles and two different convex quadrilaterals. Measure each interior angle with a protractor. Record the sums and explain why the interior angles should add up to those totals. For one triangle and one quadrilateral, extend a side at each vertex in the same direction. Measure the exterior angles and record their sum for each shape. Explain the relationship between an interior angle and its adjacent exterior angle. Include labelled working or photos.\n\nUpload clear photographs or a PDF of your own work. Your teacher will assess the work.",
     "due_date": null,
     "published": false,
     "grading_type": "PERCENTAGE",
@@ -20,7 +20,7 @@
     {
       "assignment_task_uuid": "assignmenttask_2e282346-bfec-5f5b-b2ab-dde63bd6f803",
       "title": "Submit your work",
-      "description": "Draw two different triangles and two different convex quadrilaterals. Measure each interior angle with a protractor. Record the sums. For one triangle and one quadrilateral extend a side at each vertex consistently to mark exterior angles; measure and record their sums. Explain the relationship between an interior angle and its adjacent exterior angle. Include labelled working or photos.\n\nUpload clear photographs or a PDF of your own work. Your teacher will assess the work.",
+      "description": "Draw two different triangles and two different convex quadrilaterals. Measure each interior angle with a protractor. Record the sums and explain why the interior angles should add up to those totals. For one triangle and one quadrilateral, extend a side at each vertex in the same direction. Measure the exterior angles and record their sum for each shape. Explain the relationship between an interior angle and its adjacent exterior angle. Include labelled working or photos.\n\nUpload clear photographs or a PDF of your own work. Your teacher will assess the work.",
       "hint": "",
       "reference_file": null,
       "assignment_type": "FILE_SUBMISSION",

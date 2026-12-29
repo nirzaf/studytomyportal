@@ -70,7 +70,7 @@ $env:NEXT_PUBLIC_LEARNHOUSE_DEFAULT_ORG = 'default'
 bun x next dev --webpack --hostname localhost --port 3421
 ```
 
-Confirm the API health and login page respond. Follow the [E2E isolation and identity checks](../../apps/e2e/README.md) before running global setup. The E2E process needs the matching loopback test database URL and runtime identity. Stop the local servers and labeled disposable containers after the run.
+Confirm the API health and login page respond. Follow the [E2E isolation and identity checks](../../apps/e2e/README.md) before running global setup. The E2E process needs the matching loopback test database URL and runtime identity. Stop the local servers and labelled disposable containers after the run.
 
 ```powershell
 # Run from apps/e2e, using the bound ports of the isolated portal.
@@ -86,9 +86,9 @@ The browser specs use the real local lesson, dashboard and sign-in routes with i
 
 `uv run --no-sync alembic history -r 9b2c7e4a16d3:head` reports the current graph. The following ALE/publication revisions are a recorded historical checkpoint, not the entire current graph: `472f0b3ca571 → 5e071b3aaf62 → 19c0a82d4fe6 → 7bfc5ca4ad19 → d6b2beaf0c43 → 37e0adb59ca1 → 950ec32a74bf → ef0b241a1c57 → 8617afa045b0 → 91948e1f3a2d → b2460ac8149e → 448cf67b5309 → dfa43c51b792 → dc48e62a7b91 → 8a91ce74f623 → 627b1fd4a981 → 08fd9332b6ac → 7be224c591a6 → b043fde62c98`.
 
-Use the organization configuration value `admin_toggles.studytomy_adaptive_enabled` to keep processing off. Missing, malformed and false values disable adaptive actions. The flag alone does not grant eligibility, consent, staff scope, or recipient authority. Verify signed availability, protected read and write denial, and stopped report delivery for the affected organization after a disable.
+Use the organisation configuration value `admin_toggles.studytomy_adaptive_enabled` to keep processing off. Missing, malformed and false values disable adaptive actions. The flag alone does not grant eligibility, consent, staff scope, or recipient authority. Verify signed availability, protected read and write denial, and stopped report delivery for the affected organisation after a disable.
 
-For an unconfirmed answer or tutor operation, recover the current attempt or receipt using its existing operation reference before retrying. For an ambiguous provider or email result, preserve the reconciliation state and review the restricted operation record. For stale report evidence, open the staff view and create a replacement draft or withdraw the publication. Confirm authorization before any replacement disclosure.
+For an unconfirmed answer or tutor operation, recover the current attempt or receipt using its existing operation reference before retrying. For an ambiguous provider or email result, preserve the reconciliation state and review the restricted operation record. For stale report evidence, open the staff view and create a replacement draft or withdraw the publication. Confirm authorisation before any replacement disclosure.
 
 For a local application rollback, first disable adaptive processing, preserve the database and rehearse against a disposable copy. Normal startup refuses an unknown migration head. The existing compatibility override is an explicit operator decision for a verified additive schema. It must not substitute for the applicable approval or a rollback rehearsal. The report downgrade steps refuse to remove populated correction or review-request records. Preserve the authoritative journal and report history.
 

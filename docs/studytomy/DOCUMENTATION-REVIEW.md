@@ -8,7 +8,7 @@ This is a bounded independent documentation reconciliation, not a full applicati
 
 - Inspected development checkout: `main`, HEAD `4f3346af99b516bab2d422217905d078096d55ac`, with substantial staged, unstaged and untracked implementation. The original index/worktree was not edited by this documentation task.
 - Publishing base: remote `main` at `d34ebb50b7191730a37452fe3324679b2f5e7a47`, in an isolated checkout. Documentation-only publication does not publish the local implementation described below.
-- The inventory contained 30 tracked/indexed Markdown files and four untracked Studytomy evidence documents. Review depth varies as recorded below. MDX pages, generated/vendor documentation and complete application behavior are outside this pass.
+- The inventory contained 30 tracked/indexed Markdown files and four untracked Studytomy evidence documents. Review depth varies as recorded below. MDX pages, generated/vendor documentation and complete application behaviour are outside this pass.
 
 ## Corrected current claims
 
@@ -17,13 +17,13 @@ This is a bounded independent documentation reconciliation, not a full applicati
 | Root instructions labelled all Studytomy-specific work unimplemented | `apps/api/src/router.py:105` mounts adaptive routes; `services/studytomy/adaptive_attempts.py:545` starts diagnostics | Replace blanket label with mixed local implementation/planned scope; preserve all safety/approval rules |
 | README diagnostic and progress rows lagged local implementation | `adaptive_mastery.py:117,163` evaluates policy-bound evidence and reduces mastery; `adaptive_reports.py:385,546,752,1047,1199` implements draft, review, publish, read and withdrawal/supersession paths | Mark these areas partial/local, not completed or deployed |
 | Access inventory's old absence claim looked current | `apps/api/src/db/courses/courses.py:69-77` constrains managed-course visibility; `services/studytomy/access_policy.py:80-180` checks eligibility/release access | Preserve historical table with prominent scope/date warning; no assertion every access path is fixed |
-| Documentation site claimed Nextra and a nonexistent MIT license file | `docs/package.json:16-19` declares Fumadocs/Next.js; `docs/LICENSE` absent; root LICENSE begins AGPL v3 | Correct stack and license reference; retain upstream attribution |
-| Contributor instructions cloned upstream rather than this fork | Actual authorized project is `nirzaf/studytomyportal` | Correct setup target and label upstream contribution procedure |
+| Documentation site claimed Nextra and a nonexistent MIT licence file | `docs/package.json:16-19` declares Fumadocs/Next.js; `docs/LICENSE` absent; root LICENSE begins AGPL v3 | Correct stack and license reference; retain upstream attribution |
+| Contributor instructions cloned upstream rather than this fork | Actual authorised project is `nirzaf/studytomyportal` | Correct setup target and label upstream contribution procedure |
 | Portal/E2E guides could be read as current deployment or local acceptance evidence | `apps/e2e/global-setup.ts:1-8`, `core/instance.ts:14-20` distinguish published-image boot from explicit existing instance | Add local-only and test-target applicability notes |
 
 Paths in shortened evidence cells are beneath `apps/api/src/services/studytomy/`. Line numbers are inspection-time references in a changing dirty worktree, not permalinks to remote source.
 
-The empty web README now provides scoped navigation and warns that the convenience lint command masks exit failures (`apps/web/package.json:11-14`). The CLI README retains useful upstream commands while clearly separating them from Studytomy deployment authorization.
+The empty web README now provides scoped navigation and warns that the convenience lint command masks exit failures (`apps/web/package.json:11-14`). The CLI README retains useful upstream commands while clearly separating them from Studytomy deployment authorisation.
 
 > [!NOTE]
 > **2026-11-20:** that masking no longer exists. `apps/web/package.json` declares `"lint": "eslint ."`, the `|| true` suffix having been removed in `029f1af1`. The web README and the root README's testing section were corrected the same day; `lint:strict` remains the scoped gate, and an unweighted whole-app run currently reports 0 errors with 975 warnings.
@@ -67,15 +67,15 @@ Documentation diff/whitespace and local links in changed files are checked befor
 
 ## Extended active-document pass
 
-All repository-owned Markdown files in the tracked inventory were considered for purpose and currency, including component/package guides, tenancy, demo operation, licensing/proposals and the active local evidence logs. This is documentation coverage, not exhaustive verification of every historical test result or every application behavior. MDX pages and vendored/generated dependency docs remain excluded.
+All repository-owned Markdown files in the tracked inventory were considered for purpose and currency, including component/package guides, tenancy, demo operation, licensing/proposals and the active local evidence logs. This is documentation coverage, not exhaustive verification of every historical test result or every application behaviour. MDX pages and vendored/generated dependency docs remain excluded.
 
 | Additional area | Source inspected and resulting correction |
 |---|---|
-| Demo operation | `apps/api/run_demo_api.sh`, `apps/collab/run_demo_collab.sh`, `apps/web/services/config/config.ts:155`, `apps/api/src/routers/instance.py:44-84` and `services/orgs/cache.py`: distinguish generated Compose prerequisites, separate terminals and explicit web API config; remove destructive Redis-wide cache advice; label fixture-only SaaS/verification behavior |
+| Demo operation | `apps/api/run_demo_api.sh`, `apps/collab/run_demo_collab.sh`, `apps/web/services/config/config.ts:155`, `apps/api/src/routers/instance.py:44-84` and `services/orgs/cache.py`: distinguish generated Compose prerequisites, separate terminals and explicit web API config; remove destructive Redis-wide cache advice; label fixture-only SaaS/verification behaviour |
 | Security test guide | Actual test inventory and `apps/api/src/tests/conftest.py:14-52`: replace stale six-file/mock-only/CI claims with focused test navigation, correct API working directory and local fixture limitations |
 | E2E subguides | `apps/e2e/core/instance.ts:13-36`, SCORM fixture generator: correct relative fixture destination and split API origin; retain EE requirements and local disposable scope |
-| EE stubs | `apps/web/next.config.js:8-35`: document known-entrypoint detection and forced-off flags, not directory-exists-only behavior |
-| Tenancy | `apps/api/config/config.py:308-397,637-660`, web proxy/auth and resource authorization paths: qualify EE/SaaS selection and remove blanket all-endpoints-use-one-membership-helper claim |
+| EE stubs | `apps/web/next.config.js:8-35`: document known-entrypoint detection and forced-off flags, not directory-exists-only behaviour |
+| Tenancy | `apps/api/config/config.py:308-397,637-660`, web proxy/auth and resource authorisation paths: qualify EE/SaaS selection and remove blanket all-endpoints-use-one-membership-helper claim |
 | Migration notes | Actual local revision files continue beyond the old foundation head; mark old 169-test rehearsal historical and require inspection of actual graph/target DB before operations |
 | SDK/renderers | Package manifests, SDK HTTP/auth/generator sources, React custom-element and Vue exports: preserve upstream API docs; clarify published-package/local-fork distinction and Windows Python resolution; keep unresolved licensing decisions intact |
 | Architecture evidence links | Nineteen references led to unpublished local source, not files in published main. Convert to explicit local path:line references without losing evidence or claiming code was published |
@@ -107,9 +107,9 @@ The tracked inventory contains **53 `.md` files and 138 `.mdx` files (191 Markdo
 | `README.md`, `AGENTS.md`, `LOCAL-ONLY.md` | Project scope, current source vs approval status, association-backed order, latest hosted verification, and no-deployment boundary. |
 | `docs/studytomy/IMPLEMENTATION-STATUS.md`, `TOPIC-LEARNING-LOOP.md`, `GENUI-IMPLEMENTATION.md`, `README.md` | Managed-PDF topic-check status and acceptance limits; tutor enum-only status; guardian welcome/study-path and legacy-migration gaps; precise lesson-ordering contract. |
 | `apps/e2e/README.md`, `docs/LOCAL_END_TO_END_TESTING.md` | Specs 21/22 guarantees, fixture and global-setup prerequisites, topic-check runner commands, and Docker Engine context options including OrbStack. |
-| `docs/content/developers/migration/index.mdx`, `programmatic.mdx` | Course, chapter and activity hierarchy and the actual association-owned ordering/tie-break behavior. |
+| `docs/content/developers/migration/index.mdx`, `programmatic.mdx` | Course, chapter and activity hierarchy and the actual association-owned ordering/tie-break behaviour. |
 | `docs/content/self-hosting/installation/requirements.mdx`, `docs/content/developers/contributing/dev-environment.mdx` | Engine-neutral Compose/runtime requirements and resource-setting wording. |
-| `packages/sdk/README.md` | Removed an obsolete MIT-license placeholder; it now links the existing package license and matches `packages/sdk/package.json`. |
+| `packages/sdk/README.md` | Removed an obsolete MIT-licence placeholder; it now links the existing package licence and matches `packages/sdk/package.json`. |
 
 The current source check confirms `LessonTutorAction` is only defined in `learning_surface.py` and used by its enum unit tests, not a production route. `families/page.tsx` mounts the family workspace, but no guardian welcome/study-path email flow was found. `studytomy_backfill.py` is read-only inventory, not a data migration. These gaps are recorded explicitly; no launch/business approval was inferred.
 

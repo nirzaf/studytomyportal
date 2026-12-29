@@ -2,29 +2,29 @@
 
 <img src="apps/web/public/studytomy-logo.png" alt="Studytomy" width="180" />
 
-Studytomy helps learners study a topic, check their understanding and try again with guidance from reviewed teaching materials.
+Studytomy helps learners study a topic and check their understanding with lessons and quizzes.
 This repository contains the public website and Studytomy Portal, an educator-led learning platform built on LearnHouse Community Edition.
 
 ## Overview
 
 Our initial educational focus is English, Maths and Science for Sri Lankan learners.
 Educators choose the syllabus edition, review materials and decide what counts as evidence of learning.
-Families and teachers need reliable progress information while learners retain control over who can see their records.
+Access to learner records depends on permissions and, for family access, verified relationships.
 
 ## Core Capabilities
 
-- Visitors can explore the public website and follow links to Portal sign-in and registration.
-- Learners can browse courses, open authorized lessons and submit quizzes and assignments.
-- Educators can organize chapters, review teaching materials and assess work against a rubric.
-- The [topic learning loop](docs/studytomy/TOPIC-LEARNING-LOOP.md) connects a reviewed question, a cited explanation, a different retry and a learner history.
-- Administrators manage membership, roles, groups and learning access within an organization.
+- Visitors can try sample activities on the public website and follow links to sign in or register on Studytomy Portal.
+- Learners can browse courses, open authorised lessons and submit quizzes and assignments.
+- Educators can organise chapters, review teaching materials and assess work against a rubric.
+- The [topic learning loop](docs/studytomy/TOPIC-LEARNING-LOOP.md) describes how learners should be able to answer a reviewed question, read a cited explanation and try a different question.
+- Administrators manage membership, roles, groups and learning access within an organisation.
 
 ## Current Implementation Status
 
 | Area | Evidence and limits |
 | --- | --- |
 | Website and Portal | Two Next.js applications share a workspace and build separately. |
-| Course catalog | Pagination was verified in production at [d336f3ef0](https://github.com/nirzaf/studytomyportal/commit/d336f3ef0a79d89827a06a0d8587ababe804d9a8). |
+| Course catalogue | Pagination was verified in production at [d336f3ef0](https://github.com/nirzaf/studytomyportal/commit/d336f3ef0a79d89827a06a0d8587ababe804d9a8). |
 | Adaptive learning and AI | Source and focused tests exist. Educator review and permitted sources govern each rollout. |
 | Family services and commerce | Partial. Guardian authority, payment handling and launch decisions need end-to-end evidence. |
 | Virtual labs | Momentum is a bounded pilot awaiting scientific and classroom validation. |
@@ -90,7 +90,7 @@ Use synthetic accounts and isolated databases.
 
 ## Roadmap
 
-Prioritize same-version lesson checks, accessible recovery after interruptions and independent review of learner outcomes.
+Prioritise same-version lesson checks, accessible recovery after interruptions and independent review of learner outcomes.
 Agree on [curriculum scope](docs/studytomy/SRI-LANKA-DECISION-BASELINE.md) and [family service decisions](Studytomy-FAMILY-LEARNING-ATOMIC-IMPLEMENTATION-SPEC.md) before expanding a pilot.
 
 ## Contributing

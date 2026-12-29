@@ -13,7 +13,7 @@ export default function TermsSection({ id, title, content }: TermsSectionProps) 
         return (
           <div key={index} className="mb-4">
             <h3 className="text-xl font-semibold mb-2">{subTitle.trim()}</h3>
-            <p className="text-gray-700">{subContent.join(':').trim()}</p>
+            <p className="whitespace-pre-line text-gray-700">{subContent.join(':').trim()}</p>
           </div>
         );
       }

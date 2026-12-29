@@ -56,7 +56,7 @@ export const PLAYGROUND_GUIDES: Record<PlaygroundActivityId, readonly GuideStep[
   graph: [
     { at: 'a', gesture: 'slide', to: -2, shows: '−2', say: 'Move a down to minus 2 and watch the curve turn over.' },
     { at: 'c', gesture: 'slide', to: 6, shows: '6', say: 'Raise c to 6 and watch the curve move up.' },
-    { at: 'b', gesture: 'slide', to: 4, shows: '4', say: 'Raise b to 4 and watch the curve lean.' },
+    { at: 'b', gesture: 'slide', to: 4, shows: '4', say: 'Raise b to 4 and watch the turning point move.' },
     challenge,
   ],
   cell: [

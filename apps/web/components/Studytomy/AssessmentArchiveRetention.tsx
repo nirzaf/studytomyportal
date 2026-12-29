@@ -62,7 +62,7 @@ export default function AssessmentArchiveRetention({ orgUuid, token }: { orgUuid
 
   return <details className="space-y-3 rounded-lg border bg-white p-4">
     <summary className="cursor-pointer font-semibold">Assessment archive retention</summary>
-    <p className="text-sm">An authorized privacy reviewer records approval. A different authorized reviewer executes it.</p>
+    <p className="text-sm">One authorised privacy reviewer approves the request. A different authorised reviewer carries it out.</p>
     <form className="space-y-3" onSubmit={submit}>
       <fieldset disabled={busy} className="space-y-3">
         <label className="grid gap-1 text-sm">Action

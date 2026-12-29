@@ -84,7 +84,7 @@ function LandingClassic({ courses, orgslug, org_id }: LandingClassicProps) {
                 <h1 className="text-xl font-bold text-gray-600 mb-2">
                   {isAuthenticated
                     ? t('courses.no_courses')
-                    : t('courses.sign_in_to_see_courses', 'Log in to see your courses')}
+                    : t('courses.sign_in_to_see_courses', 'Sign in to see your courses')}
                 </h1>
                 {/* Anonymous visitors only ever receive PUBLIC courses from the API,
                     so an empty list here usually means "sign in", not "empty academy". */}

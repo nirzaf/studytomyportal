@@ -13,7 +13,7 @@ learner access. The existing retrieval stack and structured import remain unchan
    processing before anyone submits a public document to an external service.
    Public access alone does not establish rights. Never submit student work,
    names, restricted papers, answer keys or staff-only files.
-2. An authorized operator separately saves a completed [LlamaParse v2 result](https://developers.llamaindex.ai/llamaparse/parse/guides/response-format/)
+2. An authorised operator separately saves a completed [LlamaParse v2 result](https://developers.llamaindex.ai/llamaparse/parse/guides/response-format/)
    expanded with `markdown` for those exact physical pages. Leave the PDF page
    numbering intact and keep the export outside version control. Record the
    tier, parser revision and elapsed time in the review notes.

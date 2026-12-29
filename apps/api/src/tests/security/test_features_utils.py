@@ -109,7 +109,7 @@ class TestFeaturesUtils:
                 )
 
             assert exc_info.value.status_code == 403
-            assert "Ai is not enabled for this organization" in exc_info.value.detail
+            assert "AI is not enabled for this organization" in exc_info.value.detail
 
     @pytest.mark.asyncio
     async def test_check_limits_with_usage_no_org_config(self, mock_db_session):

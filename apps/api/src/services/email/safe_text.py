@@ -9,7 +9,7 @@ breaks.
 import re
 from typing import Optional
 
-from src.services.security.profile_validation import sanitize_display_name
+from src.services.security.profile_validation import sanitize_display_name, strip_urls
 
 _HEADER_BREAKS = re.compile(r"[\x00-\x1f\x7f-\x9f  ]")
 _WHITESPACE_RUN = re.compile(r"\s+")
@@ -17,12 +17,17 @@ _WHITESPACE_RUN = re.compile(r"\s+")
 
 def email_org_name(value: Optional[str]) -> str:
     """Link-free org name for email copy and subjects."""
-    return sanitize_display_name(value, fallback="A Studytomy Portal organization")
+    return sanitize_display_name(value, fallback="A Studytomy Portal organisation")
 
 
 def email_user_name(value: Optional[str]) -> str:
     """Link-free user display name for email copy and subjects."""
     return sanitize_display_name(value)
+
+
+def email_content_title(value: Optional[str], fallback: str) -> str:
+    """Keep single-character titles such as chapter 1 after scrubbing links."""
+    return header_safe(strip_urls(value)) or fallback
 
 
 def header_safe(value: Optional[str]) -> str:

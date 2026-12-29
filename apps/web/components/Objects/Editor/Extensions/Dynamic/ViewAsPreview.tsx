@@ -132,7 +132,7 @@ export default function ViewAsPreview({ activity, getContent, onClose }: ViewAsP
         </div>
       )}
       <p className="text-xs text-gray-400">
-        {t('editor.dynamic.persona.learner_hint', 'Uses their real groups, progress and enrollment.')}
+        {t('editor.dynamic.persona.learner_hint', 'Uses their real groups, progress and enrolment.')}
       </p>
     </div>
   )
@@ -183,7 +183,7 @@ export default function ViewAsPreview({ activity, getContent, onClose }: ViewAsP
 
           <Field label={t('editor.dynamic.fields.user_groups', 'User group')}>
             {lookups.usergroups.length === 0 ? (
-              <p className="text-xs text-gray-400">{t('editor.dynamic.no_usergroups', 'This organization has no user groups.')}</p>
+              <p className="text-xs text-gray-400">{t('editor.dynamic.no_usergroups', 'This organisation has no user groups.')}</p>
             ) : (
               <Chips
                 options={lookups.usergroups}
@@ -199,7 +199,7 @@ export default function ViewAsPreview({ activity, getContent, onClose }: ViewAsP
           </label>
 
           {persona.enrolled && (
-            <Field label={`${t('editor.dynamic.fields.enrollment_days', 'Days since enrollment')}: ${persona.days_enrolled ?? 0}`}>
+            <Field label={`${t('editor.dynamic.fields.enrollment_days', 'Days since enrolment')}: ${persona.days_enrolled ?? 0}`}>
               <input type="range" min={0} max={90} className="w-full" value={persona.days_enrolled ?? 0}
                 onChange={(e) => set('days_enrolled', Number(e.target.value))} />
             </Field>

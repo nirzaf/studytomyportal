@@ -130,7 +130,7 @@ export default function BoardsPublicClient({
                   {t('boards.no_boards', 'No boards yet')}
                 </h1>
                 <p className="text-md text-gray-400 mb-6 text-center max-w-xs">
-                  {t('boards.no_boards_description', 'There are no boards available in this organization yet.')}
+                  {t('boards.no_boards_description', 'There are no boards available in this organisation yet.')}
                 </p>
               </div>
             )}

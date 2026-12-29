@@ -53,7 +53,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Convert a mixed mass into kg before multiplying by a whole number or dividing by a nonzero whole number. Convert the result to the requested unit. The t/kg column method is an alternative when you carry or regroup at 1000 kg."
+            "text": "Convert a mixed mass into kg before multiplying by a whole number or dividing by a non-zero whole number. Convert the result to the requested unit. The t/kg column method is an alternative when you carry or regroup at 1000 kg."
           }
         ]
       },

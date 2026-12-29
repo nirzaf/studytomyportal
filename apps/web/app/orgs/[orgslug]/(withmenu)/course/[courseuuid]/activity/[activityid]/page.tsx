@@ -24,7 +24,7 @@ export async function generateMetadata(props: MetadataProps): Promise<Metadata> 
   if (!activity?.name) {
     return {
       title: `Activity | ${org?.name || 'Studytomy'}`,
-      description: 'View this activity on Studytomy',
+      description: 'View this activity on Studytomy Portal.',
       robots: { index: false, follow: false },
     }
   }

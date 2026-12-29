@@ -121,7 +121,7 @@ const OrgTwoFactorPolicy: React.FC = () => {
           getErrorMessage(
             complianceRes.data?.detail,
             t('dashboard.organization.security.load_error', {
-              defaultValue: 'Could not load your organization’s two-factor status.',
+              defaultValue: 'Could not load your organisation’s two-factor status.',
             })
           )
         )
@@ -133,7 +133,7 @@ const OrgTwoFactorPolicy: React.FC = () => {
     } catch {
       setLoadError(
         t('dashboard.organization.security.load_error', {
-          defaultValue: 'Could not load your organization’s two-factor status.',
+          defaultValue: 'Could not load your organisation’s two-factor status.',
         })
       )
     } finally {
@@ -162,7 +162,7 @@ const OrgTwoFactorPolicy: React.FC = () => {
         if (!res.success) {
           setResetError(
             getErrorMessage(res.data?.detail, t('dashboard.organization.security.reset_error', {
-              defaultValue: 'Could not reset this member’s two-factor.',
+              defaultValue: 'Could not reset two-factor authentication for this member.',
             }))
           )
         } else {
@@ -171,7 +171,7 @@ const OrgTwoFactorPolicy: React.FC = () => {
       } catch {
         setResetError(
           t('dashboard.organization.security.reset_error', {
-            defaultValue: 'Could not reset this member’s two-factor.',
+            defaultValue: 'Could not reset two-factor authentication for this member.',
           })
         )
       } finally {
@@ -292,7 +292,7 @@ const OrgTwoFactorPolicy: React.FC = () => {
           <p className="text-sm text-gray-500">
             {t('dashboard.organization.security.subtitle', {
               defaultValue:
-                'Require two-factor authentication for everyone in this organization.',
+                'Require two-factor authentication for everyone in this organisation.',
             })}
           </p>
         </div>
@@ -365,7 +365,7 @@ const OrgTwoFactorPolicy: React.FC = () => {
             icon={<ExternalLink className="w-4 h-4" />}
             value={exemptMembers.length}
             label={t('dashboard.organization.security.stat_exempt', {
-              defaultValue: 'Exempt (external sign-in)',
+              defaultValue: 'Possibly exempt',
             })}
           />
           <StatTile
@@ -373,7 +373,7 @@ const OrgTwoFactorPolicy: React.FC = () => {
             icon={<ShieldOff className="w-4 h-4" />}
             value={blockedMembers.length}
             label={t('dashboard.organization.security.stat_blocked', {
-              defaultValue: 'Would be blocked',
+              defaultValue: 'At risk of losing access',
             })}
           />
         </div>
@@ -382,7 +382,7 @@ const OrgTwoFactorPolicy: React.FC = () => {
           <p className="text-xs text-gray-500 leading-relaxed">
             {t('dashboard.organization.security.blocked_hint_active', {
               defaultValue:
-                'These members lose access to this organization when their grace period ends, unless they enroll.',
+                'These members may lose access when their grace period ends. The estimate uses their sign-up method. Their actual sign-in method can affect the result.',
             })}
           </p>
         )}
@@ -423,7 +423,7 @@ const OrgTwoFactorPolicy: React.FC = () => {
             <Users className="w-6 h-6 text-gray-300 mx-auto" />
             <p className="text-sm text-gray-500 mt-2">
               {t('dashboard.organization.security.members_empty', {
-                defaultValue: 'No members in this organization yet.',
+                defaultValue: 'No members in this organisation yet.',
               })}
             </p>
           </div>
@@ -458,7 +458,7 @@ const OrgTwoFactorPolicy: React.FC = () => {
                       ) : exempt ? (
                         <Badge tone="blue" icon={<ExternalLink className="w-3 h-3" />}>
                           {t('dashboard.organization.security.badge_exempt', {
-                            defaultValue: 'Exempt: {{method}}',
+                            defaultValue: 'Possibly exempt ({{method}})',
                             method: m.signup_method || 'external',
                           })}
                         </Badge>
@@ -481,7 +481,7 @@ const OrgTwoFactorPolicy: React.FC = () => {
                               : 'text-gray-400 hover:text-red-600 hover:bg-red-50'
                           }`}
                           title={t('dashboard.organization.security.reset_hint', {
-                            defaultValue: 'Clear this member’s two-factor so they can set it up again',
+                            defaultValue: 'Reset two-factor authentication for this member so they can set it up again',
                           })}
                         >
                           {resettingId === m.user_id
@@ -539,7 +539,7 @@ const OrgTwoFactorPolicy: React.FC = () => {
             <p className="text-sm text-gray-500 mt-0.5 max-w-2xl leading-relaxed">
               {t('dashboard.organization.security.policy_description', {
                 defaultValue:
-                  'Members without a second factor are blocked from this organization once their grace period ends. They keep their account and any other organization they belong to, and regain access the moment they enroll.',
+                  'After the grace period, members who are not exempt must set up two-factor authentication to access this organisation. They keep their accounts and other memberships.',
               })}
             </p>
           </div>
@@ -617,11 +617,11 @@ const OrgTwoFactorPolicy: React.FC = () => {
             {draftGrace === 0
               ? t('dashboard.organization.security.grace_hint_immediate', {
                   defaultValue:
-                    'Members without two-factor are blocked as soon as the policy is saved.',
+                    'Once saved, this policy blocks members who have neither a second factor nor an exemption.',
                 })
               : t('dashboard.organization.security.grace_hint_days', {
                   defaultValue:
-                    'Members get {{count}} days to enroll before they are blocked. New members get the same window from the day they join.',
+                    'Days to set up two-factor authentication: {{count}}. For new members, this period starts when they join.',
                   count: draftGrace,
                 })}
           </p>
@@ -645,7 +645,7 @@ const OrgTwoFactorPolicy: React.FC = () => {
             <p className="text-xs text-gray-500 leading-relaxed max-w-xl">
               {t('dashboard.organization.security.exempt_hint', {
                 defaultValue:
-                  'Their identity provider already handles multi-factor, so asking them for a second factor here adds nothing.',
+                  'Members who sign in through an eligible external provider can skip the additional check here. Check whether the provider requires two-factor authentication before enabling this exemption.',
               })}
             </p>
           </div>
@@ -674,11 +674,11 @@ const OrgTwoFactorPolicy: React.FC = () => {
               {selfState.blocking
                 ? t('dashboard.organization.security.self_blocking', {
                     defaultValue:
-                      'Your own deadline has passed. Enroll now to keep access to this organization.',
+                      'Your deadline has passed. Set up two-factor authentication to regain access to this organisation.',
                   })
                 : t('dashboard.organization.security.self_days_left', {
                     defaultValue:
-                      'You have {{count}} days left to enroll in two-factor yourself.',
+                      'Days left to set up two-factor authentication: {{count}}',
                     count: selfState.days_remaining ?? 0,
                   })}
             </p>
@@ -726,7 +726,7 @@ const OrgTwoFactorPolicy: React.FC = () => {
         minWidth="sm"
         customWidth="sm:max-w-[640px]"
         dialogTitle={t('dashboard.organization.security.confirm_title', {
-          defaultValue: 'Require two-factor for everyone?',
+          defaultValue: 'Require two-factor authentication?',
         })}
         dialogContent={
           <div className="space-y-4 tracking-tight">
@@ -736,13 +736,13 @@ const OrgTwoFactorPolicy: React.FC = () => {
                 {blockedMembers.length === 0 ? (
                   t('dashboard.organization.security.confirm_none', {
                     defaultValue:
-                      'Everyone in this organization either has two-factor enabled or is exempt. No one loses access.',
+                      'No members are expected to lose access based on their settings and sign-up methods. Exemptions depend on how they sign in.',
                   })
                 ) : draftGrace === 0 ? (
                   <span>
                     {t('dashboard.organization.security.confirm_immediate', {
                       defaultValue:
-                        '{{count}} of {{total}} members will lose access to this organization immediately, as soon as you save.',
+                        'An estimated {{count}} of {{total}} members may lose access when you save. Actual access depends on how members sign in.',
                       count: blockedMembers.length,
                       total,
                     })}
@@ -751,7 +751,7 @@ const OrgTwoFactorPolicy: React.FC = () => {
                   <span>
                     {t('dashboard.organization.security.confirm_deadline', {
                       defaultValue:
-                        '{{count}} of {{total}} members will lose access to this organization on {{date}} unless they enable two-factor before then.',
+                        'An estimated {{count}} of {{total}} members may lose access on {{date}} unless they set up two-factor authentication or qualify for an exemption.',
                       count: blockedMembers.length,
                       total,
                       date: formatDate(addDays(draftGrace).toISOString()),
@@ -765,7 +765,7 @@ const OrgTwoFactorPolicy: React.FC = () => {
               <div className="rounded-xl border border-gray-100 overflow-hidden">
                 <div className="px-4 py-2 bg-gray-50 text-xs font-medium text-gray-500">
                   {t('dashboard.organization.security.confirm_list_title', {
-                    defaultValue: 'Who is affected',
+                    defaultValue: 'Members who may be affected',
                   })}
                 </div>
                 <ul className="max-h-48 overflow-y-auto divide-y divide-gray-50">
@@ -783,7 +783,7 @@ const OrgTwoFactorPolicy: React.FC = () => {
               <p className="text-xs text-gray-500 leading-relaxed">
                 {t('dashboard.organization.security.confirm_exempt_note', {
                   defaultValue:
-                    '{{count}} members are exempt because they sign in through an external identity provider.',
+                    'Possible exemptions based on sign-up method: {{count}}. The actual exemption depends on how each member signs in.',
                   count: exemptMembers.length,
                 })}
               </p>
@@ -792,7 +792,7 @@ const OrgTwoFactorPolicy: React.FC = () => {
             <p className="text-xs text-gray-500 leading-relaxed">
               {t('dashboard.organization.security.confirm_reversible', {
                 defaultValue:
-                  'This is reversible: turning the requirement off restores access immediately.',
+                  'You can turn off this requirement later. Other access restrictions will still apply.',
               })}
             </p>
 
@@ -805,7 +805,7 @@ const OrgTwoFactorPolicy: React.FC = () => {
               >
                 {saving && <Loader2 className="w-4 h-4 me-2 animate-spin" />}
                 {t('dashboard.organization.security.confirm_button', {
-                  defaultValue: 'Yes, require two-factor',
+                  defaultValue: 'Require two-factor authentication',
                 })}
               </Button>
               <Button

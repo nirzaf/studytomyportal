@@ -8,7 +8,7 @@ export interface OrgConfig {
 
 export async function promptOrganization(): Promise<OrgConfig> {
   const orgName = await p.text({
-    message: 'Organization name?',
+    message: 'Organisation name?',
     placeholder: 'My School',
     defaultValue: 'My School',
     validate: validateRequired,
@@ -19,7 +19,7 @@ export async function promptOrganization(): Promise<OrgConfig> {
   // until the LEARNHOUSE_INITIAL_ORG_SLUG-aware build ships. Users can opt
   // into a custom slug, but the prompt doesn't push them off the safe path.
   const orgSlug = await p.text({
-    message: 'Organization slug? (used in URLs like /orgs/<slug>; keep "default" unless you know you need to change it)',
+    message: 'Organisation slug for URLs such as /orgs/<slug> (keep "default" unless you need a different address)',
     placeholder: 'default',
     defaultValue: 'default',
     // Use the canonical slug rule (rejects leading/trailing/double hyphens) so

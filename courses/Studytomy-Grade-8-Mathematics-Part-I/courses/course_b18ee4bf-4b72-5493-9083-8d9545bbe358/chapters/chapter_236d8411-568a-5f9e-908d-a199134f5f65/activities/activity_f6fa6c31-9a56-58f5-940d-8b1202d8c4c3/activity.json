@@ -62,7 +62,7 @@
         "content": [
           {
             "type": "text",
-            "text": "To add numbers with the same sign, add magnitudes and keep the sign. For opposite signs, subtract the smaller magnitude from the larger and keep the sign of the larger magnitude. Equal opposite magnitudes sum to zero."
+            "text": "To add numbers with the same sign, add their magnitudes and keep that sign. For opposite signs, subtract the smaller magnitude from the larger and use the sign of the number with the greater magnitude. If the signs are opposite and the magnitudes are equal, the sum is zero."
           }
         ]
       },

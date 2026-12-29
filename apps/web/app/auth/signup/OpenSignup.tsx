@@ -436,7 +436,7 @@ function OpenSignUpComponent({ org: propOrg }: OpenSignUpComponentProps = {}) {
             <p className="text-sm text-muted-foreground">
               {t('auth.no_sign_up_method_available', {
                 defaultValue:
-                  'This organization has restricted how members sign in, so accounts can’t be created here. Contact an administrator.',
+                  'This organisation has restricted how members sign in, so accounts can’t be created here. Contact an administrator.',
               })}
             </p>
           </div>

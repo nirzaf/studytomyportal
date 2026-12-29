@@ -59,7 +59,7 @@ npx learnhouse@1.0.0 setup
 | `learnhouse env` | Edit environment variables |
 | `learnhouse dev` | Start local development environment |
 
-When running this checkout's source, build the local CLI with `bun run build` from `apps/cli`, then run `node apps/cli/dist/bin/learnhouse.js dev` from the repository root. The `npx learnhouse@latest` package and its default runtime image are separately published upstream artifacts.
+When running this checkout's source, build the local CLI with `bun run build` from `apps/cli`, then run `node apps/cli/dist/bin/learnhouse.js dev` from the repository root. The `npx learnhouse@latest` package and its default runtime image are separately published upstream artefacts.
 
 ## Setup
 
@@ -68,7 +68,7 @@ The setup wizard walks through:
 1. **Install directory**: where files are generated
 2. **Domain**: hostname, port, HTTPS/SSL
 3. **Database & Redis**: local (Docker) or external. New Community installs use Redis 8.6.1. Reconfiguration keeps the existing Redis image to avoid an implicit upgrade of persistent data.
-4. **Organization**: name for your instance
+4. **Organisation**: name for your instance
 5. **Admin account**: email and password
 6. **Features**: AI, email, S3, OAuth
 
@@ -87,7 +87,7 @@ npx learnhouse update
 npx learnhouse update --to 1.2.0
 ```
 
-The update command first takes a backup, pulls the new image, runs the database migrations with it before it starts, then restarts services. The artifact depends on the installation: a Community update writes a `backups/learnhouse-backup-<timestamp>.tar.gz` bundle (`src/commands/backup.ts:118`), while an Enterprise update writes `backups/db-pre-upgrade-<timestamp>.sql.gz` (`src/commands/update-ee.ts:81`). Pass `--no-backup` to skip that step (not recommended). If a step fails, the previous version keeps running. To roll back, restore the archive this installation produced, for example `npx learnhouse restore backups/learnhouse-backup-<timestamp>.tar.gz --yes`.
+The update command first takes a backup, pulls the new image, runs the database migrations with it before it starts, then restarts services. The artefact depends on the installation: a Community update writes a `backups/learnhouse-backup-<timestamp>.tar.gz` bundle (`src/commands/backup.ts:118`), while an Enterprise update writes `backups/db-pre-upgrade-<timestamp>.sql.gz` (`src/commands/update-ee.ts:81`). Pass `--no-backup` to skip that step (not recommended). If a step fails, the previous version keeps running. To roll back, restore the archive this installation produced, for example `npx learnhouse restore backups/learnhouse-backup-<timestamp>.tar.gz --yes`.
 
 ## Choosing an installation
 

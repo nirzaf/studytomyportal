@@ -47,6 +47,11 @@ class DocumentationTests(unittest.TestCase):
                 self.render()
             self.rows[0][field] = original
 
+    def test_mdx_heading_keeps_its_explicit_fragment(self):
+        with patch.object(Path, "read_text", return_value="## Organisation [#organization]"):
+            self.assertEqual(anchors("guide.mdx"), {"organization"})
+            self.assertNotIn("organization", anchors("guide.md"))
+
     def test_internal_links(self):
         with patch.object(
             Path,

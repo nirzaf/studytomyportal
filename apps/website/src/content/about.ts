@@ -2,15 +2,15 @@
 // no student counts, ratings, rankings or endorsements that the business can't back up.
 
 export const about = {
-  title: 'About Studytomy: Our Vision and Objectives',
+  title: 'About Studytomy | Our vision and objectives',
   description:
-    'Studytomy’s vision and objectives: self-paced lessons, practice, hands-on activities and careful AI help for school students studying Maths, English and Science in Sri Lanka.',
+    'Learn how Studytomy combines self-paced lessons, hands-on activities and AI study help for school students in Sri Lanka.',
   intro:
-    'Studytomy is a study space for school students in Sri Lanka. Learners study a topic, check their understanding and try again, with teaching materials that educators have reviewed.',
+    'Studytomy helps school students in Sri Lanka explore a topic, check their understanding and practise at their own pace.',
   vision:
     'We want every student to have a dependable place to learn at their own pace, with clear lessons, honest feedback and a fair chance to try again until an idea makes sense. We want families and teachers to see real progress, while learners stay in control of who can see their records.',
   mission:
-    'We build self-paced lessons, practice questions and hands-on activities for Maths, English and Science, starting with Sri Lankan school subjects. Educators choose the syllabus, review the materials and decide what counts as evidence of learning, and AI help supports that teaching rather than replacing it.',
+    'We build self-paced lessons, practice questions and hands-on activities for Maths, English and Science, starting with Sri Lankan school subjects. Educators choose the syllabus and review the materials. AI tools help students work through lessons.',
 } as const;
 
 export const objectives = [
@@ -24,7 +24,7 @@ export const objectives = [
   },
   {
     title: 'Learn by doing',
-    description: 'Explore ideas through playground activities and virtual labs, so students can see how a concept behaves, not only read about it.',
+    description: 'Try a Playground activity or a virtual lab demo to see what happens when you change one thing at a time.',
   },
   {
     title: 'Teach from reviewed materials',
@@ -36,6 +36,6 @@ export const objectives = [
   },
   {
     title: 'Report progress honestly',
-    description: 'Progress shows the work a student has completed, without predicting an exam result, and learners keep control of who can see their records.',
+    description: 'Show students which activities they have completed and what they can work on next. A completion record does not predict an exam result.',
   },
 ] as const;

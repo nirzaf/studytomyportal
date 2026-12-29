@@ -237,7 +237,7 @@ export async function analyzeImportPackage(
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ detail: 'Analysis failed' }))
-    throw new Error(error.detail || 'Failed to analyze package')
+    throw new Error(error.detail || 'Failed to analyse package')
   }
 
   return response.json()

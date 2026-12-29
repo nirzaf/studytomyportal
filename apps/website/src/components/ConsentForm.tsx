@@ -4,7 +4,7 @@ import { essential, readConsent, saveConsent, type Preferences } from '@/lib/con
 
 const options = [
   ['analytics', 'Analytics', 'Measure visits and interactions to improve the website.'],
-  ['functional', 'Functional', 'Remember preferences and how you found us across visits.'],
+  ['functional', 'Functional', 'Recognise this browser across visits.'],
   ['marketing', 'Marketing', 'Allow advertising partners to personalise content.'],
 ] as const;
 
@@ -22,7 +22,7 @@ export function Choices({ onSave }: { onSave: (preferences: Preferences) => void
       }}
     >
       <p>
-        Essential cookies are always on. See our{' '}
+        We store your choices in this browser. See our{' '}
         <Link prefetch={false} href="/terms/#privacy-policy">
           privacy policy
         </Link>
@@ -55,7 +55,7 @@ export default function ConsentForm() {
           else setError(true);
         }}
       />
-      {error && <p role="alert">Your browser blocked saving these preferences.</p>}
+      {error && <p role="alert">We couldn’t save your preferences. Check your browser’s storage settings and try again.</p>}
     </section>
   );
 }

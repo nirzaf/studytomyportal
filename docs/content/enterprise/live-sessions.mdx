@@ -1,33 +1,33 @@
 ---
 title: Live Sessions
-description: Schedule Studytomy Portal live sessions in Studytomy Portal Meet, Google Meet, Zoom or any link, with chat, Q&A, polls, attendance, recordings and self-hosted setup.
+description: Learn about live session options in LearnHouse Enterprise Edition and the configuration they require.
 ---
 
 import { Callout } from '@/components/mdx'
 
 # Live Sessions
 
-Live sessions let you schedule classes, office hours and events with chat, Q&A, polls, breakout rooms and attendance tracking. Sessions run in **Studytomy Portal Meet**, the built-in video room, or in Google Meet, Zoom, Webex, BigBlueButton or any other link. Microsoft Teams integration is coming soon; until then, hosts can paste a Teams link.
+Live sessions let you schedule classes, office hours and events with chat, Q&A, polls, breakout rooms and attendance tracking. Sessions run in **Meet**, the built-in video room, or in Google Meet, Zoom, Webex, BigBlueButton or any other link. Microsoft Teams integration is coming soon; until then, hosts can paste a Teams link.
 <Callout>
-Live sessions are included from the Pro plan in deployments that enable plan entitlements. Self-hosted, they need an [Enterprise license](/enterprise). An admin also has to turn them on under **Live sessions** → **Settings**.
+Live sessions are included from the Pro plan in deployments that enable plan entitlements. Self-hosted, they need an [Enterprise licence](/enterprise). An admin also has to turn them on under **Live sessions** → **Settings**.
 </Callout>
 
 ## Where to find them
 
-- **Live** in your organization's top menu opens the public list of sessions (`/live`). It has an **Upcoming** tab, with **Happening now** at the top when a session is running, and a **Past & recordings** tab.
+- **Live** in your organisation's top menu opens the public list of sessions (`/live`). It has an **Upcoming** tab, with **Happening now** at the top when a session is running, and a **Past & recordings** tab.
 - **Live sessions** in the dashboard is where hosts manage sessions (`/dash/live-sessions`), with **Upcoming**, **Past** and **Cancelled** lists, and **Settings** for admins.
 
 When a session you can join is live or about to start, a **Live now** banner with **Join** appears at the bottom of the site.
 
 ## Scheduling a session
 
-Organization admins can schedule a session from either page. People who can edit a course can schedule sessions for that course from the course editor (see [Live sessions in a course](#live-sessions-in-a-course)).
+Organisation admins can schedule a session from either page. People who can edit a course can schedule sessions for that course from the course editor (see [Live sessions in a course](#live-sessions-in-a-course)).
 
 1. Click **Schedule session**.
 2. Give it a **Title** and an optional **Description**.
 3. Under **When**, pick the **Date**, **Time**, **Duration** (15 minutes to 4 hours) and **Time zone**. The time is read in the time zone you pick, and every learner sees it in their own.
 4. Under **Repeat**, keep **Does not repeat** or choose **Every day**, **Every week** or **Every month**, and how many sessions the series has (2 to 52).
-5. Under **Where**, choose the **Meeting tool**. With Studytomy Portal Meet nobody needs another account. For other tools, paste the **Meeting link**, unless the provider is connected, in which case Studytomy Portal creates the meeting for you.
+5. Under **Where**, choose the **Meeting tool**. With Meet nobody needs another account. For other tools, paste the **Meeting link**, unless the provider is connected, in which case Studytomy Portal creates the meeting for you.
 6. Optionally pick a **Board**. Participants can open it from the room and draw on it together during the session.
 7. Set **Who can join**, a **Course** and an optional **Capacity** (see below).
 8. Click **Schedule session**.
@@ -39,7 +39,7 @@ Organization admins can schedule a session from either page. People who can edit
 | Option | Who can see and join |
 | --- | --- |
 | **Public** | Anyone with the link can see the session. Joining still needs an account. |
-| **Members** | Anyone in the organization. |
+| **Members** | Anyone in the organisation. |
 | **Course learners** | Only people enrolled in the course you pick. |
 | **User groups** | Only the user groups you pick. |
 
@@ -109,11 +109,11 @@ The side panel has these tabs:
 | **People** | Who is in the room, and who is waiting. |
 | **Rooms** | Breakout rooms (host). |
 
-<img src="/img/pages/live-sessions/room-chat.webp" alt="A Studytomy Portal Meet room with two participants, a raised hand and the chat panel after the host muted everyone" width={1600} height={900} style={{ borderRadius: 10 }} />
+<img src="/img/pages/live-sessions/room-chat.webp" alt="A Meet room with two participants, a raised hand and the chat panel after the host muted everyone" width={1600} height={900} style={{ borderRadius: 10 }} />
 
-### Studytomy Portal Meet controls
+### Meet controls
 
-In Studytomy Portal Meet, everyone can turn their microphone and camera on and off, pick devices, share their screen and **Raise hand**. Hosts can also:
+In Meet, everyone can turn their microphone and camera on and off, pick devices, share their screen and **Raise hand**. Hosts can also:
 
 - **Mute everyone**, or mute one person.
 - **Remove from call**: the person leaves the video, but keeps chat and Q&A in the side panel.
@@ -123,7 +123,7 @@ With another meeting tool, the room shows **Join on** the provider with a button
 
 ### The board
 
-If the session has a board, **Board** opens it in the room. Organization members in the room can edit it for as long as they stay in the class, even if they are not members of the board. Guests of a public session only watch. See [Boards](/platform/boards).
+If the session has a board, **Board** opens it in the room. Organisation members in the room can edit it for as long as they stay in the class, even if they are not members of the board. Guests of a public session only watch. See [Boards](/platform/boards).
 
 <img src="/img/pages/live-sessions/room-board.webp" alt="The session board open inside the room, with sticky notes added by the host and a learner" width={1600} height={900} style={{ borderRadius: 10 }} />
 
@@ -147,11 +147,11 @@ With Google Meet or Zoom connected, attendance from the meeting is imported afte
 
 The **Recordings** tab holds the session's recordings:
 
-- Studytomy Portal Meet recordings are added automatically.
-- **Add a recording** with **Upload** (a video or audio file, stored with your organization's media) or **Link** (YouTube, Vimeo, a Zoom, Meet or Teams share link, or a direct video file).
+- Meet recordings are added automatically.
+- **Add a recording** with **Upload** (a video or audio file, stored with your organisation's media) or **Link** (YouTube, Vimeo, a Zoom, Meet or Teams share link, or a direct video file).
 - With Zoom connected, **Import from Zoom** brings in the meeting's cloud recordings.
 
-Add a transcript (paste text or a WebVTT file), or click **Transcribe with AI** on an uploaded recording. Then **Summarize with AI** writes an **AI summary** with **Key points** and **Action items**. **Add to course** publishes the recording to a chapter of the linked course.
+Add a transcript (paste text or a WebVTT file), or click **Transcribe with AI** on an uploaded recording. Then **Summarise with AI** writes an **AI summary** with **Key points** and **Action items**. **Add to course** publishes the recording to a chapter of the linked course.
 
 <img src="/img/pages/live-sessions/recording-ai-summary.webp" alt="A recording in the Recordings tab with its AI summary, key points and action items" width={1600} height={900} style={{ borderRadius: 10 }} />
 
@@ -164,10 +164,10 @@ A session linked to a course can appear in its outline as a **Live session** act
 Learners open the activity to RSVP, join, and later watch the recording. With **Attendance completes the activity** on, the activity counts as done once they stay long enough.
 ## Settings
 
-Organization admins manage live sessions under **Live sessions** → **Settings**:
+Organisation admins manage live sessions under **Live sessions** → **Settings**:
 
 - **Live sessions**: turn the feature on or off. Turning it off hides sessions from learners. Nothing is deleted.
-- **Meeting providers**: turn each provider on or off, and **Make default** the one new sessions start with. Studytomy Portal Meet is always on. Connect Google or Zoom here (see below).
+- **Meeting providers**: turn each provider on or off, and **Make default** the one new sessions start with. Meet is always on. Connect Google or Zoom here (see below).
 - **Defaults**: who can join new sessions by default.
 - **Reminders** and **Calendar invites**.
 
@@ -175,9 +175,9 @@ In deployments that enable plan entitlements, everything below is already set up
 
 ## Self-hosted setup
 
-### Studytomy Portal Meet
+### Meet
 
-Studytomy Portal Meet is the built-in video room. Its media server ships with the Enterprise package: a [LiveKit](https://livekit.io) server, with its own Docker Compose file and `.env.example`, that you run once for the whole instance. Organizations never see or configure it.
+Meet is the built-in video room. Its media server ships with the Enterprise package: a [LiveKit](https://livekit.io) server, with its own Docker Compose file and `.env.example`, that you run once for the whole instance. Organisations never see or configure it.
 
 ```bash
 # In the Meet folder of the Enterprise package
@@ -198,7 +198,7 @@ Put TLS in front of port 7880 and open TCP 7881, UDP 3478, TCP 5349 and UDP 5000
 
 Every participant gets a room token signed by the API for one room, valid for four hours; only the session's hosts get host rights. Muting, removing people and recording go through the API, never through a browser. Finished recordings are uploaded to your storage and attached to the session automatically.
 
-Until these are set, sessions on Studytomy Portal Meet show **Video isn't set up on this server yet**; chat, Q&A and polls still work, and Google Meet, Zoom and pasted links keep working.
+Until these are set, sessions on Meet show **Video isn't set up on this server yet**; chat, Q&A and polls still work, and Google Meet, Zoom and pasted links keep working.
 
 ### Google Meet and Zoom
 

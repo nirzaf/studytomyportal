@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { destination, portal, type Destination } from '@/config/portal';
+import { phoneSchema } from '@/lib/leadValidation';
 import { faq, plans, subjects } from '@/content/marketing';
 import { choices, correct, feedback } from '@/lib/lesson';
 import { readConsent, saveConsent, essential } from '@/lib/consent';
@@ -9,6 +10,11 @@ import { captureAttribution } from '@/lib/attribution';
 afterEach(() => vi.unstubAllGlobals());
 
 describe('Studytomy public site', () => {
+  it('counts digits, not formatting, when checking a WhatsApp number', () => {
+    expect(phoneSchema.safeParse('-------').success).toBe(false);
+    expect(phoneSchema.safeParse('+12 (34) 56').success).toBe(false);
+    expect(phoneSchema.safeParse('+12 345-6789').success).toBe(true);
+  });
   it('limits handoff to the verified, signed-out routes without forwarding any data', () => {
     expect(Object.keys(portal).map((k) => destination(k as Destination))).toEqual(
       ['/', '/login', '/signup', '/courses', '/trail'].map((path) => 'https://lms.studytomy.com' + path),

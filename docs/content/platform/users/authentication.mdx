@@ -1,12 +1,12 @@
 ---
-description: "Choose which sign-in methods your Studytomy Portal organization allows, and learn about email verification, password resets, session lifetimes and login limits."
+description: "Choose which sign-in methods your Studytomy Portal organisation allows, and learn about email verification, password resets, session lifetimes and login limits."
 ---
 
 import { Callout } from '@/components/mdx'
 
 # Authentication
 
-Studytomy Portal supports several ways to sign in. As an admin you choose which ones your organization accepts, and you can add a second factor on top.
+Studytomy Portal supports several ways to sign in. As an admin you choose which ones your organisation accepts, and you can add a second factor on top.
 
 ## Sign-in methods
 
@@ -25,15 +25,15 @@ Go to **Users** → **Sign-in**. Under **Allowed sign-in methods**, tick the met
 
 <img src="/img/pages/users/signin-methods.webp" alt="The Sign-in tab with Email + password, Magic login link, Google and SSO checked, and the session-sharing switch" width={1600} height={900} style={{ borderRadius: 10 }} />
 
-- Unchecked methods disappear from your organization's login page.
+- Unchecked methods disappear from your organisation's login page.
 - Members already signed in with a method you turned off are asked to sign in again with an allowed one.
 - You must keep at least one method. You also cannot turn off the method you are signed in with, so you do not lock yourself out.
 
 ### Sharing sessions with the central sign-in domain
 
-**Allow sharing sessions with the central sign-in domain** is on by default: someone signed in at the configured central login can open your organization without signing in again. This matters when one account spans many organizations. Turn it off to make members sign in from your organization's own login page with an allowed method. You can only turn it off from a session that started on your organization's login page.
+**Allow sharing sessions with the central sign-in domain** is on by default: someone signed in at the configured central login can open your organisation without signing in again. This matters when one account spans many organisations. Turn it off to make members sign in from your organisation's own login page with an allowed method. You can only turn it off from a session that started on your organisation's login page.
 
-Sessions started on your [custom domain](/platform/organizations/custom-domains) are always tied to your organization.
+Sessions started on your [custom domain](/platform/organizations/custom-domains) are always tied to your organisation.
 
 <Callout type="info">
 Only the **Admin** role can change sign-in methods. Other roles with dashboard access can view the page.

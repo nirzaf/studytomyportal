@@ -1,6 +1,6 @@
 # Multi-Tenancy
 
-**Applicability:** LearnHouse-derived tenancy design, not Studytomy deployment authorization. Verify current `apps/api/config/config.py`, auth/cookie helpers and `apps/web/proxy.ts` before changing routing. Preserve licensing gates; SaaS flags are not permission to enable commercial features. Historical rollout notes below refer to the upstream cookie transition, not a new rollout instruction.
+**Applicability:** LearnHouse-derived tenancy design, not Studytomy deployment authorisation. Verify current `apps/api/config/config.py`, auth/cookie helpers and `apps/web/proxy.ts` before changing routing. Preserve licensing gates; SaaS flags are not permission to enable commercial features. Historical rollout notes below refer to the upstream cookie transition, not a new rollout instruction.
 
 LearnHouse supports two tenancy modes, selected by a single environment variable: `LEARNHOUSE_TENANCY`.
 
@@ -25,7 +25,7 @@ The backend validates at boot:
 
 ### Default inference (when `LEARNHOUSE_TENANCY` is unset)
 
-To preserve existing deployment behavior without forcing every operator to set a new env var, the backend infers the default from existing flags:
+To preserve existing deployment behaviour without forcing every operator to set a new env var, the backend infers the default from existing flags:
 
 | Signal                                                                                       | Inferred tenancy |
 |----------------------------------------------------------------------------------------------|------------------|
@@ -33,7 +33,7 @@ To preserve existing deployment behavior without forcing every operator to set a
 | EE folder present + `LEARNHOUSE_COOKIE_DOMAIN` starts with `.` + real domain + not self/dev  | `multi`          |
 | Anything else                                                                                | `single`         |
 
-The strong signal for "I want subdomain tenancy" is a dotted cookie domain (`LEARNHOUSE_COOKIE_DOMAIN=.foo.com`). Operators only set that when they want subdomains to share auth. This means an EE deployment on a single VPS domain (no dotted cookie domain) defaults to `single`, which is the right behavior for the self-host-EE case (one org, EE features locally available).
+The strong signal for "I want subdomain tenancy" is a dotted cookie domain (`LEARNHOUSE_COOKIE_DOMAIN=.foo.com`). Operators only set that when they want subdomains to share auth. This means an EE deployment on a single VPS domain (no dotted cookie domain) defaults to `single`, which is the right behaviour for the self-host-EE case (one org, EE features locally available).
 
 **Recommended:** set `LEARNHOUSE_TENANCY` explicitly in production. Inference is a backward-compat convenience, not a long-term contract.
 
@@ -60,7 +60,7 @@ Required env:
 - `LEARNHOUSE_COOKIE_DOMAIN=.your-domain.tld` (so subdomains share the session)
 - `ee/` folder present (or unset `LEARNHOUSE_DISABLE_EE`)
 
-Behavior:
+Behaviour:
 - Request `acme.your-domain.tld` → the middleware rewrites internally to `/orgs/acme/...`.
 - Cookies set with `Domain=.your-domain.tld` so a user logged in on `acme.your-domain.tld` is also logged in on `beta.your-domain.tld`.
 - Per-org **custom domains** (e.g. `learn.acme-academy.com` mapped to org `acme`) are resolved via the `CustomDomain` table at request time. Cookies on a custom domain are host-only; that org's session does not roam to the platform's own subdomains.
@@ -72,8 +72,8 @@ Behavior:
 Required env:
 - `LEARNHOUSE_TENANCY=single` (or just leave unset; this is the default)
 
-Behavior:
-- The middleware always rewrites to `/orgs/{default_org_slug}/...`. There is one organization, identified by its slug (default: `"default"`, falling back to the row with the lowest `id` if no `default` org exists).
+Behaviour:
+- The middleware always rewrites to `/orgs/{default_org_slug}/...`. There is one organisation, identified by its slug (default: `"default"`, falling back to the row with the lowest `id` if no `default` org exists).
 - Cookies are **host-only**, with no `Domain=` attribute. Same code path on `localhost:3000` and on a VPS at `learn.example.org`. The browser pins the cookie to whichever Host the request arrived on.
 - The `Secure` flag on cookies follows the request scheme: `false` on `http://localhost`, `true` on `https://learn.example.org`. There is no separate "dev mode" branching here.
 - Email/invite links are derived from the request. Whatever Host the user came in on is what the email links back to.
@@ -118,11 +118,11 @@ Cookies are hints; the backend is the security boundary. Per-cookie:
 
 - **`LH_access` / `LH_refresh`**: signed JWTs (HS256, server-side secret). Tampering invalidates the signature → API rejects. Also bound to `password_changed_at` and a Redis revocation list, so stale-but-valid tokens get rejected after logout/password change.
 - **`LH_tenancy`, `LH_default_org`, `LH_frontend_domain`, `LH_top_domain`, `LH_mode`, `LH_custom_domain`**: UX hints only. The middleware fetches authoritative tenancy/mode from the backend (`/instance/info`, server-side config). Editing these cookies only affects the rendered UI in that user's browser; they cannot redirect routing to a different deployment shape.
-- **`LH_org`**: also a hint. The proxy may rewrite to `/orgs/{tampered-slug}/...`, but server authorization must independently resolve the resource, organization and caller. Public native content intentionally has different rules from private content; managed Studytomy content adds eligibility and reviewed grant checks. Do not infer that every route calls one membership helper or that a routing-cookie test proves all data paths safe.
+- **`LH_org`**: also a hint. The proxy may rewrite to `/orgs/{tampered-slug}/...`, but server authorisation must independently resolve the resource, organisation and caller. Public native content intentionally has different rules from private content; managed Studytomy content adds eligibility and reviewed grant checks. Do not infer that every route calls one membership helper or that a routing-cookie test proves all data paths safe.
 - **`LH_session`**: non-httpOnly boolean. Setting it to `1` without a valid JWT just triggers the "redirect logged-in users away from /login" branch. The dashboard then fails real auth and redirects back. Annoyance, not breach.
 - **`LH_region`**: changes which currency Stripe shows. **Stripe enforces server-side prices at checkout**, so the user can change the display but not the charge.
 
-Defense in depth: cookies tell us what UI to render, the JWT tells us who you are, the database tells us what you're allowed to do. Each sensitive route must enforce identity and resource authorization independently of those hints; verify its actual dependency and service path rather than treating this architecture note as a complete route audit.
+Defence in depth: cookies tell us what UI to render, the JWT tells us who you are, the database tells us what you're allowed to do. Each sensitive route must enforce identity and resource authorisation independently of those hints; verify its actual dependency and service path rather than treating this architecture note as a complete route audit.
 
 ### Cookie domain rules
 
@@ -139,7 +139,7 @@ The cookie `Domain` attribute is computed by `auth.py:get_cookie_domain_for_requ
 
 The cookie naming convention changed in this release. **All cookies now use the `LH_` prefix and legacy names are no longer read.** Old cookie names (`access_token_cookie`, `refresh_token_cookie`, `learnhouse_orgslug`, `learnhouse_tenancy`, `learnhouse_multi_org`, `learnhouse_current_orgslug`, `learnhouse_has_session`, `lh_region`, etc.) are dropped entirely. There is no read-fallback window.
 
-**Impact on rollout:** existing logged-in users will be signed out when this version deploys, because their browsers hold cookies the new code does not recognize. They will re-authenticate once and the new `LH_*` cookies will be set. There is no data loss; only an interactive sign-in.
+**Impact on rollout:** existing logged-in users will be signed out when this version deploys, because their browsers hold cookies the new code does not recognise. They will re-authenticate once and the new `LH_*` cookies will be set. There is no data loss; only an interactive sign-in.
 
 If you cannot tolerate forced logouts, deploy this change during a maintenance window or notify users in advance.
 
@@ -260,13 +260,13 @@ With `single`, no EE imports are attempted at runtime.
 
 ## Upgrading from versions before `LEARNHOUSE_TENANCY` existed
 
-Prior versions decided multi-vs-single behavior implicitly from `is_multi_org_allowed()` (deployment mode in `ee`/`saas`), `self_hosted`, `development_mode`, and `LEARNHOUSE_USE_DEFAULT_ORG`. After the introduction of `LEARNHOUSE_TENANCY` these flags are deprecated and the new env var is the source of truth.
+Prior versions decided multi-vs-single behaviour implicitly from `is_multi_org_allowed()` (deployment mode in `ee`/`saas`), `self_hosted`, `development_mode`, and `LEARNHOUSE_USE_DEFAULT_ORG`. After the introduction of `LEARNHOUSE_TENANCY` these flags are deprecated and the new env var is the source of truth.
 
 The boot-time inference (above) is designed so that **you do not need to change anything for existing deployments**. Your current env vars produce the same tenancy mode you had before. To verify after upgrade:
 
 1. Check the boot log for any deprecation warnings about `LEARNHOUSE_USE_DEFAULT_ORG`, `LEARNHOUSE_SELF_HOSTED`, or `LEARNHOUSE_COOKIE_DOMAIN` being set in single mode.
 2. Hit `GET /api/v1/instance/info` and confirm `tenancy` matches your expectation.
-3. Set `LEARNHOUSE_TENANCY` explicitly in your env config to lock the behavior. Inference is a backward-compat convenience, not a long-term contract.
+3. Set `LEARNHOUSE_TENANCY` explicitly in your env config to lock the behaviour. Inference is a backward-compat convenience, not a long-term contract.
 
 ## Operations checklist
 

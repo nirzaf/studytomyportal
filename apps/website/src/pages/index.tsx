@@ -56,7 +56,7 @@ function Platform() {
               <div>
                 <h3>Check your understanding</h3>
                 <p>
-                  Use quiz results to decide which parts to revisit. Open Progress to see the activities
+                  Use quiz results to decide which parts to revisit. Open your progress page to see the activities
                   you’ve completed.
                 </p>
               </div>

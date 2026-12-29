@@ -50,10 +50,10 @@ export const DEMOS: DemoInfo[] = [
 
 /** What the invitation says after each kind of finished preview. */
 export const PORTAL_CTA = {
-  assistant: 'Continue Learning in Studytomy',
+  assistant: 'Open Studytomy Portal',
   check: 'Explore Studytomy Portal',
-  maths: 'Explore More Practice Activities',
-  cell: 'Explore Interactive Science',
-  lab: 'Discover More Experiments',
+  maths: 'Open Studytomy Portal',
+  cell: 'Open Studytomy Portal',
+  lab: 'Open Studytomy Portal',
 } as const;
 export type PortalCtaId = keyof typeof PORTAL_CTA;

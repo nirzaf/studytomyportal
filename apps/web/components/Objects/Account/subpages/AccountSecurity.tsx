@@ -632,7 +632,7 @@ function TwoFactorAuthSection() {
         </p>
         <div>
           <Label htmlFor="mfa-password">
-            {t('user.settings.password.current_password', { defaultValue: 'Current Password' })}
+            {t('user.settings.password.current_password', { defaultValue: 'Current password' })}
           </Label>
           <Input
             id="mfa-password"
@@ -960,7 +960,7 @@ function TwoFactorAuthSection() {
               <div>
                 <Label htmlFor="mfa-disable-password">
                   {t('user.settings.password.current_password', {
-                    defaultValue: 'Current Password',
+                    defaultValue: 'Current password',
                   })}
                 </Label>
                 <Input

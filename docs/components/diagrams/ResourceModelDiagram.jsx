@@ -87,7 +87,7 @@ export default function ResourceModelDiagram() {
       <Chain title="Content you read" nodes={content} />
       <Chain title="Progress you write" nodes={progress} />
       <p style={{ fontSize: 12, color: '#64748b', margin: '0 2px', lineHeight: 1.5 }}>
-        The two chains connect through enrollment: a <strong>Run</strong> records a learner&apos;s enrollment in a <strong>Course</strong>, and each <strong>Step</strong> records completion of an <strong>Activity</strong>.
+        The two chains connect through enrolment: a <strong>Run</strong> records a learner&apos;s enrolment in a <strong>Course</strong>, and each <strong>Step</strong> records completion of an <strong>Activity</strong>.
       </p>
     </div>
   )

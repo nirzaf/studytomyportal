@@ -292,7 +292,9 @@ async def test_reserve_raises_403_on_free_plan_with_zero_credits(fake_redis):
         with pytest.raises(HTTPException) as exc:
             await usage.reserve_ai_credit(org_id=1, db_session=MagicMock(), amount=1)
     assert exc.value.status_code == 403
-    assert "free plan" in exc.value.detail.lower()
+    assert exc.value.detail == (
+        "The current plan does not include AI credits. Check the available plans with your administrator."
+    )
 
 
 async def test_reserve_in_non_saas_mode_increments_without_limit(fake_redis):

@@ -2,7 +2,7 @@
   "assignment_uuid": "assignment_3fd534e3-c886-514b-a7a6-2b9e18c04a5a",
   "assignment": {
     "title": "Chapter 11 checkpoint — Symmetry",
-    "description": "Answer all 4 questions independently. Enter numerical answers without a unit when the unit is shown separately. Each question has equal weight. Submit when finished; use the reviewed feedback to improve.",
+    "description": "Answer all 4 questions independently. If a unit is shown, enter only the number. Each question carries the same mark. Check your answers before you submit them. You have one attempt.",
     "due_date": null,
     "published": false,
     "grading_type": "PERCENTAGE",
@@ -13,7 +13,7 @@
     "max_retries": 0,
     "pass_threshold_percentage": 70,
     "ungraded": false,
-    "solution": "1. 2 — The horizontal and vertical lines through its centre.\n2. Both halves coincide when folded along the proposed axis — Reflection must match the entire figure.\n3. 5 — 360 ÷ 72 = 5.\n4. A general parallelogram that is neither a rectangle nor a rhombus — A half-turn matches it, but no reflection axis exists.",
+    "solution": "1. 2 — Each axis passes through the midpoints of two opposite sides.\n2. Both halves coincide when folded along the proposed axis — Reflection must match the entire figure.\n3. 5 — 360 ÷ 72 = 5.\n4. A general parallelogram that is neither a rectangle nor a rhombus — A half-turn matches it, but no reflection axis exists.",
     "solution_reveal": "NEVER"
   },
   "tasks": [
@@ -29,7 +29,7 @@
         "correct_value": 2,
         "tolerance": 0,
         "unit": "",
-        "explanation": "The horizontal and vertical lines through its centre."
+        "explanation": "Each axis passes through the midpoints of two opposite sides."
       },
       "max_grade_value": 100,
       "order": 0

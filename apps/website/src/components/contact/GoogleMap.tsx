@@ -9,7 +9,7 @@ const GoogleMap = () => {
         allowFullScreen
         loading="lazy"
         referrerPolicy="no-referrer-when-downgrade"
-        title="Studytomy Location"
+        title="Studytomy on Google Maps"
         className="rounded-lg"
       />
     </div>

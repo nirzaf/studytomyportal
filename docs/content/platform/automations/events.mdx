@@ -40,7 +40,7 @@ Triggered when a user completes all activities in a course.
 
 ### `course_enrolled`
 
-Triggered when a user enrolls in a course.
+Triggered when a user enrols in a course.
 
 ```json
 {
@@ -148,7 +148,7 @@ Triggered when a user finishes a learning path: every required course plus the e
 
 ### `user_signed_up`
 
-Triggered when a new user signs up for the organization.
+Triggered when a new user signs up for the organisation.
 
 ```json
 {
@@ -167,7 +167,7 @@ Triggered when a user verifies their email address.
 
 ### `user_role_changed`
 
-Triggered when a user's role is changed in the organization.
+Triggered when a user's role is changed in the organisation.
 
 ```json
 {
@@ -179,7 +179,7 @@ Triggered when a user's role is changed in the organization.
 
 ### `user_invited_to_org`
 
-Triggered when users are invited to the organization.
+Triggered when users are invited to the organisation.
 
 ```json
 {
@@ -192,7 +192,7 @@ Triggered when users are invited to the organization.
 
 ### `user_removed_from_org`
 
-Triggered when a user is removed from the organization.
+Triggered when a user is removed from the organisation.
 
 ```json
 { "user_id": "integer", "org_id": "integer" }
@@ -491,11 +491,11 @@ Triggered when a subscription pack is cancelled.
 }
 ```
 
-## Organization
+## Organisation [#organization]
 
 ### `org_signup_method_changed`
 
-Triggered when the organization signup method is changed.
+Triggered when the organisation signup method is changed.
 
 ```json
 { "signup_mechanism": "string" }
@@ -503,7 +503,7 @@ Triggered when the organization signup method is changed.
 
 ### `org_ai_config_changed`
 
-Triggered when the organization AI configuration is updated.
+Triggered when the organisation AI configuration is updated.
 
 ```json
 { "ai_enabled": "boolean", "copilot_enabled": "boolean" }
@@ -511,7 +511,7 @@ Triggered when the organization AI configuration is updated.
 
 ### `org_payments_config_changed`
 
-Triggered when the organization payments configuration is updated.
+Triggered when the organisation payments configuration is updated.
 
 ```json
 { "payments_enabled": "boolean" }

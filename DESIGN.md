@@ -2,7 +2,7 @@
 version: alpha
 name: Studytomy Portal
 description: A clear, educator-led interface for curriculum learning and teaching.
-colors:
+colours:
   light:
     primary: "hsl(201 100% 14%)"
     primary-foreground: "hsl(0 0% 98%)"
@@ -77,7 +77,7 @@ Studytomy Portal is an educator-led learning workspace. Its interface should fee
 
 ## Colors
 
-The light theme pairs a deep blue primary with white surfaces, quiet blue-gray secondary text, and warm cream or amber accents. Reserve the warm focus color for keyboard focus and meaningful highlights. Use destructive colors only for errors or destructive actions. Dark mode uses deep blue surfaces and a warm primary action color. Keep status meaning visible in text or icons as well as color.
+The light theme pairs a deep blue primary with white surfaces, quiet blue-grey secondary text, and warm cream or amber accents. Reserve the warm focus colour for keyboard focus and meaningful highlights. Use destructive colours only for errors or destructive actions. Dark mode uses deep blue surfaces and a warm primary action colour. Keep status meaning visible in text or icons as well as colour.
 
 ## Typography
 
@@ -85,7 +85,7 @@ Wix Madefor Text is the Latin UI family for headings, body copy, buttons, and la
 
 ## Layout
 
-Use the existing responsive organization shell and Tailwind breakpoints: compact navigation and stacked content on small screens, with side navigation and multi-column work areas on larger screens. The organization mobile tab bar is available below the large breakpoint; phone lesson and dialog surfaces account for safe areas. Course lists progress from one column on narrow screens to two, three, and four columns as room allows. Keep the primary task and its status near the top of each screen. The spacing scale follows Tailwind's four-pixel base rhythm. Source evidence: @apps/web/styles/mobile.css, @apps/web/components/Objects/Menus/MobileNav.tsx, and @apps/web/components/Landings/LandingClassic.tsx.
+Use the existing responsive organisation shell and Tailwind breakpoints: compact navigation and stacked content on small screens, with side navigation and multi-column work areas on larger screens. The organisation mobile tab bar is available below the large breakpoint; phone lesson and dialog surfaces account for safe areas. Course lists progress from one column on narrow screens to two, three, and four columns as room allows. Keep the primary task and its status near the top of each screen. The spacing scale follows Tailwind's four-pixel base rhythm. Source evidence: @apps/web/styles/mobile.css, @apps/web/components/Objects/Menus/MobileNav.tsx, and @apps/web/components/Landings/LandingClassic.tsx.
 
 ## Elevation & Depth
 
@@ -97,7 +97,7 @@ The shared controls use compact rounded corners, with larger corners reserved fo
 
 ## Motion & Micro-interaction
 
-Use motion to confirm a state change, reveal a surface, or show direct manipulation. Keep frequent controls immediate; use short transitions for hover, focus, and pressed states. Prefer transform and opacity for movement, and honor `prefers-reduced-motion` for newly authored animation. Do not add page-load choreography to dashboards or learning flows. Existing mobile sheets and board interactions have specialized motion rules in @apps/web/styles/mobile.css and @apps/web/styles/globals.css.
+Use motion to confirm a state change, reveal a surface, or show direct manipulation. Keep frequent controls immediate; use short transitions for hover, focus, and pressed states. Prefer transform and opacity for movement, and honour `prefers-reduced-motion` for newly authored animation. Do not add page-load choreography to dashboards or learning flows. Existing mobile sheets and board interactions have specialised motion rules in @apps/web/styles/mobile.css and @apps/web/styles/globals.css.
 
 ## Voice & Content Strategy
 
@@ -105,14 +105,14 @@ Write the brand as **Studytomy** and the product as **Studytomy Portal**. Use sh
 
 ## Components
 
-- **Navigation:** Keep desktop and mobile navigation destinations consistent. Provide a clear selected state and accessible names for icon-only controls. Mobile tab labels maintain at least 4.5:1 contrast against the translucent bar's worst-case surface; darken a tenant accent only when its original color does not meet that threshold.
+- **Navigation:** Keep desktop and mobile navigation destinations consistent. Provide a clear selected state and accessible names for icon-only controls. Mobile tab labels maintain at least 4.5:1 contrast against the translucent bar's worst-case surface; darken a tenant accent only when its original colour does not meet that threshold.
 - **Buttons:** Use the shared button variants and preserve visible keyboard focus, disabled, loading, and error states. Compact desktop controls may stay dense; controls intended for touch should provide at least a 44 by 44 CSS-pixel target.
 - **Inputs:** Place a visible label before each field. Use helper text for format guidance and associate it with the input. Never rely on placeholder text as the field's only name.
-- **Public home page:** Signed-out visitors see a marketing page unless the owner has built a custom landing page. It uses flat full-width bands in brand tokens, the Studytomy mark in the hero, and small working activities whose answers are calculated in code. The hero mark is traced from the logo artwork (@apps/web/components/Landings/Studytomy/studytomyMark.ts) and keeps its exact shapes and gradients, which are the one exception to flat colour. On the first screen its circuit lines are drawn at page size: three stripes in brand orange, red and navy cross the yellow ground, each carries one thing the Portal is for, and they turn up into the brain and leave on the other side. Keep an edge in the ground colour around the mark wherever it crosses a stripe. One signal at a time travels through, never behind text, and a visitor can pick a stripe or pause it. Other motion belongs to the activities and the learning-steps trace, and all of it stops under `prefers-reduced-motion`. The activities run in one WebGL2 world of small solid blocks (@apps/web/components/Landings/Studytomy/world/engine.ts): the same blocks form the brain and then each lesson, on the subject's flat brand colour. Its movement must show the idea being taught, such as equal bars lining up or dominoes running from a cause to its result, and then settle. Physical scenes follow real laws of motion, worked out in code, and their objects hold together. The controls beside the scene must do everything a drag can. The code loads separately, and visitors without WebGL2, with a slow device or with reduced motion get the flat pictures with the same controls and answers. Describe a feature only when the organization's settings have it on, and never add testimonials, learner numbers or results that aren't real. Source evidence: @apps/web/components/Landings/Studytomy/StudytomyLanding.tsx.
-- **Sign-in and account pages:** Pair the form with a flat cream (`accent`) brand panel that shows the full-colour Studytomy wordmark and a close crop of its lobes and circuit traces in brand tokens. Never invert or recolor the wordmark. An organization's own photo or logo replaces the wordmark; over a photo, the small Studytomy mark is a single-colour silhouette. Keep one page-level heading, in the form. Source evidence: @apps/web/components/Auth/AuthBrandingPanel.tsx and @apps/web/components/Auth/AuthBrandArt.tsx.
-- **Organization recovery:** Keep the Studytomy Portal identity visible, label the organization field, show the tenant domain beside the slug, and explain invalid slugs next to the field. Keep redirects constrained to the validated tenant pattern and preserve the existing safe redirect check.
+- **Public home page:** Signed-out visitors see a marketing page unless the owner has built a custom landing page. It uses flat full-width bands in brand tokens, the Studytomy mark in the hero, and small working activities whose answers are calculated in code. The hero mark is traced from the logo artwork (@apps/web/components/Landings/Studytomy/studytomyMark.ts) and keeps its exact shapes and gradients, which are the one exception to flat colour. On the first screen its circuit lines are drawn at page size: three stripes in brand orange, red and navy cross the yellow ground, each carries one thing the Portal is for, and they turn up into the brain and leave on the other side. Keep an edge in the ground colour around the mark wherever it crosses a stripe. One signal at a time travels through, never behind text, and a visitor can pick a stripe or pause it. Other motion belongs to the activities and the learning-steps trace, and all of it stops under `prefers-reduced-motion`. The activities run in one WebGL2 world of small solid blocks (@apps/web/components/Landings/Studytomy/world/engine.ts): the same blocks form the brain and then each lesson, on the subject's flat brand colour. Its movement must show the idea being taught, such as equal bars lining up or dominoes running from a cause to its result, and then settle. Physical scenes follow real laws of motion, worked out in code, and their objects hold together. The controls beside the scene must do everything a drag can. The code loads separately, and visitors without WebGL2, with a slow device or with reduced motion get the flat pictures with the same controls and answers. Describe a feature only when the organisation's settings have it on, and never add testimonials, learner numbers or results that aren't real. Source evidence: @apps/web/components/Landings/Studytomy/StudytomyLanding.tsx.
+- **Sign-in and account pages:** Pair the form with a flat cream (`accent`) brand panel that shows the full-colour Studytomy wordmark and a close crop of its lobes and circuit traces in brand tokens. Never invert or recolor the wordmark. An organisation's own photo or logo replaces the wordmark; over a photo, the small Studytomy mark is a single-colour silhouette. Keep one page-level heading, in the form. Source evidence: @apps/web/components/Auth/AuthBrandingPanel.tsx and @apps/web/components/Auth/AuthBrandArt.tsx.
+- **Organisation recovery:** Keep the Studytomy Portal identity visible, label the organisation field, show the tenant domain beside the slug, and explain invalid slugs next to the field. Keep redirects constrained to the validated tenant pattern and preserve the existing safe redirect check.
 - **Learning lists and empty states:** Use one page-level heading, then section headings. Explain why content is unavailable and offer the next safe action without implying an empty course catalogue when visibility depends on sign-in.
-- **Dialogs:** Follow the existing responsive dialog behavior, including bottom sheets and safe-area padding on phones. Keep keyboard focus managed by the dialog primitive.
+- **Dialogs:** Follow the existing responsive dialog behaviour, including bottom sheets and safe-area padding on phones. Keep keyboard focus managed by the dialog primitive.
 
 ## Do's and Don'ts
 

@@ -13,7 +13,7 @@ until the applicable decisions and release gates are approved.
 
 ## 22 December 2026 reliability update
 
-The [28 December 2026 LearnHouse adaptations](LEARNHOUSE-DEV-REVIEW-2026-12-28.md#implementation-record) add no Alembic revision either; each candidate is one commit to revert, and none needs a database rollback. The [LearnHouse 2.0.1 selective change](LEARNHOUSE-2.0.1-SELECTIVE.md#verification-and-rollback) introduces no Alembic revision, dependency migration, schema downgrade, or production data change. Use the two independent code reverts if rollback is needed; retain existing media, caption files, completion records, and audit history. A routine GitHub merge does not authorize a production migration.
+The [28 December 2026 LearnHouse adaptations](LEARNHOUSE-DEV-REVIEW-2026-12-28.md#implementation-record) add no Alembic revision either; each candidate is one commit to revert, and none needs a database rollback. The [LearnHouse 2.0.1 selective change](LEARNHOUSE-2.0.1-SELECTIVE.md#verification-and-rollback) introduces no Alembic revision, dependency migration, schema downgrade, or production data change. Use the two independent code reverts if rollback is needed; retain existing media, caption files, completion records, and audit history. A routine GitHub merge does not authorise a production migration.
 
 ## Database paths
 
@@ -51,14 +51,14 @@ feature-level old-application compatibility acceptance.
 | Result | Direct inspection of `alembic_version` confirmed the target revision `61e73f9b4c20`. The test container was removed. |
 
 A follow-up run at `2124b593516a546bff11c4b95527ba69a5c425b2` seeded a
-synthetic organization, user and public published course at `f5a8b3d0c2e4`.
+synthetic organisation, user and public published course at `f5a8b3d0c2e4`.
 After upgrade to `61e73f9b4c20`, all three rows were present, the course still
-belonged to the same organization, and the new managed-course flag was false.
+belonged to the same organisation, and the new managed-course flag was false.
 A custom-format PostgreSQL dump taken before the upgrade restored into a
 separate database in the disposable container. The restored sample and parent
 revision matched. This verifies one local backup-and-restore path. Historical
 business-data backfill, production snapshot restore, and older application
-behavior at this target revision still require separate evidence.
+behaviour at this target revision still require separate evidence.
 
 ## Determine the current graph before changing a database
 
@@ -73,8 +73,8 @@ counts/heads are also checkpoint evidence, not universal current facts.
 
 ## Older-application rollback
 
-An older app does not recognize a newer Alembic revision and therefore fails
-startup by default. Keep that fail-closed behavior for normal operation.
+An older app does not recognise a newer Alembic revision and therefore fails
+startup by default. Keep that fail-closed behaviour for normal operation.
 
 For a reviewed rollback to an app version that includes the forward-schema
 compatibility change, an operator may explicitly set
@@ -91,7 +91,7 @@ Use the option only after confirming the newer migrations are additive and the
 older app is compatible with the retained schema. It does not reverse or mark
 down a migration, remove new tables, approve a business decision, or make a
 production rollback safe by itself. Disable it after returning to a version
-that recognizes the database head. A deployed older version that predates this
+that recognises the database head. A deployed older version that predates this
 compatibility option still cannot start against an unknown newer Alembic head.
 
 ## Synthetic PostgreSQL migration and recovery rehearsal on 18 November 2026
@@ -130,11 +130,11 @@ rehearsal databases and dump files were removed after verification.
 
 At repository revision `85686f3cd7fea3b9234f34f1fa7515d742caae59`, a custom-format `pg_dump` of `studytomy_aud03_test` was restored with `pg_restore --exit-on-error --single-transaction` into a fresh `template0` database named `studytomy_aud19_full_restore_test`. Both databases were inside the same disposable Docker PostgreSQL instance bound to `127.0.0.1:60607`. The restore completed successfully. The source and restored database matched on Alembic head `b91d2f6a08c3`, pgvector `0.8.7`, row counts for 137 public tables and definitions for 42 public user triggers. The compared counts included 3,041 business events, 253 consent events, 205 course releases and 229 learning evidence records.
 
-The follow-up compared counts and order-independent fingerprints of JSON-serialized rows for all 137 public tables in read-only transactions. The fingerprints matched. On the restored database, a rollback-protected probe also confirmed that the business-event trigger rejected both an update and a delete of a retained synthetic event.
+The follow-up compared counts and order-independent fingerprints of JSON-serialised rows for all 137 public tables in read-only transactions. The fingerprints matched. On the restored database, a rollback-protected probe also confirmed that the business-event trigger rejected both an update and a delete of a retained synthetic event.
 
-At `a088b7ef66c34228117ede0dc6bf33c58a620c97`, `python -m pytest -q src/tests/studytomy/test_checkout_router.py -m studytomy_postgres -k 'free-reentry or free-release-media'` targeted only `studytomy_aud19_full_restore_test` and passed **2 tests, 10 deselected** in 29.13 seconds. The API exercised re-entry, retention replay and authenticated media delivery with newly seeded synthetic records and temporary files on the restored schema. Behavior for pre-existing restored records through the application, external object recovery and restore from a production snapshot remain unverified. The local dump and restored test database were retained for follow-up.
+At `a088b7ef66c34228117ede0dc6bf33c58a620c97`, `python -m pytest -q src/tests/studytomy/test_checkout_router.py -m studytomy_postgres -k 'free-reentry or free-release-media'` targeted only `studytomy_aud19_full_restore_test` and passed **2 tests, 10 deselected** in 29.13 seconds. The API exercised re-entry, retention replay and authenticated media delivery with newly seeded synthetic records and temporary files on the restored schema. Behaviour for pre-existing restored records through the application, external object recovery and restore from a production snapshot remain unverified. The local dump and restored test database were retained for follow-up.
 
-At `0c8d16e77231c3ad888a3cd834f97fef8ffad361`, a read-only application service probe resolved one already-present synthetic grant from the source database and called `read_managed_release_overview` for the same learner, course and release in both databases. The authorized response matched exactly. This exercised current eligibility, consent, policy and grant checks using an actor resolved from the fixture. HTTP authentication and recovery of the original media objects were outside this probe.
+At `0c8d16e77231c3ad888a3cd834f97fef8ffad361`, a read-only application service probe resolved one already-present synthetic grant from the source database and called `read_managed_release_overview` for the same learner, course and release in both databases. The authorised response matched exactly. This exercised current eligibility, consent, policy and grant checks using an actor resolved from the fixture. HTTP authentication and recovery of the original media objects were outside this probe.
 
 The retention/replay check covers synthetic database evidence and local test
 fixtures only. It does not verify deletion, versioning or restoration in the
@@ -147,11 +147,11 @@ migration, downgrade or destructive recovery was run.
 
 At `661294ca8a2365937713753c4299d9eef5e4e4a9`, the TASK-069 outbox and report delivery selection (`python -m pytest -q src/tests/studytomy/test_concurrency_postgres.py -k 'outbox or report_delivery'`) passed **4 tests, 9 deselected** in 4.60 seconds on the disposable full restore. It exercised parallel claims, lease expiry with unknown outcome, rejection of a stale sender, and an opted-in scheduler processing PostgreSQL outbox rows under synthetic recipient and provider conditions. No live provider, process restart, or service target was verified.
 
-The read-only inventory also checks finalized managed native submission rows for a frozen response event matching the organization and exact current attempt identity. At `fc966faeb7ec36f0262a218382b762bda7c99388`, two invocations on the disposable older-app clone returned identical output. Six of 18 submitted, graded or late rows lacked that evidence. The CLI rejected malformed, remote, non-test and query-routed targets. The inventory counts missing evidence without printing identifiers or responses. An event's presence alone does not establish that its contents are still valid. Earlier attempts and cleared responses are outside this count.
+The read-only inventory also checks finalised managed native submission rows for a frozen response event matching the organisation and exact current attempt identity. At `fc966faeb7ec36f0262a218382b762bda7c99388`, two invocations on the disposable older-app clone returned identical output. Six of 18 submitted, graded or late rows lacked that evidence. The CLI rejected malformed, remote, non-test and query-routed targets. The inventory counts missing evidence without printing identifiers or responses. An event's presence alone does not establish that its contents are still valid. Earlier attempts and cleared responses are outside this count.
 
-For TASK-068, `python scripts/studytomy_backfill.py --dry-run` (also the default without arguments) from `apps/api` reports aggregate mapping counts against the explicit `STUDYTOMY_TEST_DATABASE_URL`. It requires a numeric loopback host, a database ending in `_test`, and no URL query options. All queries run in a read-only transaction. Memberships without a profile are counted as distinct organization and user pairs, including staff. These counts do not identify eligible learners or authorize creating profiles. On the disposable older-app clone at `b91d2f6a08c3`, the inventory reported 304 managed courses, 84 native courses, 354 existing profiles and 669 memberships without a profile. The approved mapping and historical evidence rules are still needed before a write-capable backfill can be rehearsed.
+For TASK-068, `python scripts/studytomy_backfill.py --dry-run` (also the default without arguments) from `apps/api` reports aggregate mapping counts against the explicit `STUDYTOMY_TEST_DATABASE_URL`. It requires a numeric loopback host, a database ending in `_test`, and no URL query options. All queries run in a read-only transaction. Memberships without a profile are counted as distinct organisation and user pairs, including staff. These counts do not identify eligible learners or authorise creating profiles. On the disposable older-app clone at `b91d2f6a08c3`, the inventory reported 304 managed courses, 84 native courses, 354 existing profiles and 669 memberships without a profile. The approved mapping and historical evidence rules are still needed before a write-capable backfill can be rehearsed.
 
-An older-code probe used an archived copy of `69e2e562baf7ce0c741d3d04cf565a11ddc8fd49`, the parent of the commit that added `b91d2f6a08c3`. On a separate disposable clone of the synthetic restore, `ensure_schema` with the explicit compatibility option reported `forward-compatible`, preserved `b91d2f6a08c3`, and reconciled zero items. The older `Course` model read an existing course, flushed and refreshed a synthetic description edit, and rolled the edit back. The initial probe stopped after schema startup because it read the wrong report attribute. The corrected probe checked `state` and `after` and passed. Afterward, the clone and its source matched on row counts and row fingerprints across 137 public tables, all 42 public user trigger definitions, and SHA-256 fingerprints of schema-only dumps after excluding the dump session delimiters. This covers one native ORM write path. HTTP authorization and broader product compatibility still need rehearsal.
+An older-code probe used an archived copy of `69e2e562baf7ce0c741d3d04cf565a11ddc8fd49`, the parent of the commit that added `b91d2f6a08c3`. On a separate disposable clone of the synthetic restore, `ensure_schema` with the explicit compatibility option reported `forward-compatible`, preserved `b91d2f6a08c3`, and reconciled zero items. The older `Course` model read an existing course, flushed and refreshed a synthetic description edit, and rolled the edit back. The initial probe stopped after schema startup because it read the wrong report attribute. The corrected probe checked `state` and `after` and passed. Afterward, the clone and its source matched on row counts and row fingerprints across 137 public tables, all 42 public user trigger definitions, and SHA-256 fingerprints of schema-only dumps after excluding the dump session delimiters. This covers one native ORM write path. HTTP authorisation and broader product compatibility still need rehearsal.
 
 - Rehearse the actual deployed pre-migration snapshot and restore process in an
   isolated environment before any production approval.
@@ -160,7 +160,7 @@ An older-code probe used an archived copy of `69e2e562baf7ce0c741d3d04cf565a11dd
   compatibility.
 - Complete approved retention/backfill decisions before writing historical
   identity, consent, guardian, purchase, or assessment data.
-- Keep production activation, destructive recovery, and release authorization as
+- Keep production activation, destructive recovery, and release authorisation as
   separate decisions from code review and local test success.
 
 ### Edition boundaries in the shared schema
@@ -168,8 +168,8 @@ An older-code probe used an archived copy of `69e2e562baf7ce0c741d3d04cf565a11dd
 Retain the shared upstream migration chain in Community Edition, including payments
 (`0314ec7791e1`, `f2a3b4c5d6e7`), analytics (`f5a8b3d0c2e4`), LTI
 (`bea69132ae0f`), documents (`j0e1f2a3b4c5`), and SSO (`a1b2c3d4e5f6`).
-Their tables are schema compatibility artifacts. Feature access is determined by
-the installed edition, server-side feature checks, and resource authorization.
+Their tables are schema compatibility artefacts. Feature access is determined by
+the installed edition, server-side feature checks, and resource authorisation.
 Keep these migrations and their tables in backup, restore, and upgrade rehearsals.
 
 ### Populated PostgreSQL 19 rehearsal
@@ -183,7 +183,7 @@ application at `4f3346af99b516bab2d422217905d078096d55ac` to create the
 
 The local PostgreSQL 19 run restored a custom-format backup into a separate
 empty database. Both copies upgraded to the single head `2d6a1b7c9e40`, retained
-the same synthetic organization, user, published course and completed trail,
+the same synthetic organisation, user, published course and completed trail,
 and had the course-release digest constraint after upgrade. The complete
 migration PostgreSQL module passed five tests. This exercise used no production
 snapshot or business records.

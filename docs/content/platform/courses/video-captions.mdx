@@ -55,12 +55,12 @@ Once at least one language is ready, learners get a **CC / subtitles button** in
 
 ## AI usage & credits
 
-Caption generation uses your organization's **AI credits**, the same pool used by the AI chat and course tools. Self-hosted instances have no credit limit.
+Caption generation uses your organisation's **AI credits**, the same pool used by the AI chat and course tools. Self-hosted instances have no credit limit.
 
 - One credit per started 10 minutes of audio, plus one per translated language, with a minimum of 1.
 - If the source language is among your chosen languages, it is reused directly and not re-translated, so it costs nothing extra.
 - If the video was already transcribed for AI search, only the translations are charged.
-- If your organization has AI disabled or no credits left, generation is refused. If a job starts but can't complete, it is marked failed and the credits it reserved are returned.
+- If your organisation has AI disabled or no credits left, generation is refused. If a job starts but can't complete, it is marked failed and the credits it reserved are returned.
 
 <Callout type="warning">
   AI captions are a strong first draft, but automatic transcription and translation
@@ -79,6 +79,6 @@ Captions are available automatically wherever these are in place. There is no ex
 feature flag:
 
 - A configured AI provider (Gemini by default; see [AI Setup](/self-hosting/configuration/ai-setup)) with AI
-  enabled for the organization.
+  enabled for the organisation.
 - `ffmpeg` available to the API (already included in the official image).
 - Redis (used to queue and process caption jobs).

@@ -12,6 +12,7 @@ from src.services.users.password_reset import (
     send_reset_password_code_platform,
 )
 from src.services.security.rate_limiting import (
+    retry_delay_text,
     check_password_reset_rate_limit,
     check_invite_acceptance_rate_limit,
     check_signup_rate_limit,
@@ -57,12 +58,10 @@ def _enforce_signup_rate_limit(request: Request) -> None:
     # Plain-string ``detail`` and ``Retry-After``, like the invite limiter.
     is_allowed, retry_after = check_signup_rate_limit(request)
     if not is_allowed:
-        minutes = max(1, retry_after // 60)
         raise HTTPException(
             status_code=429,
             detail=(
-                f"Too many signups from this address. Please try again in about "
-                f"{minutes} minute{'s' if minutes != 1 else ''}."
+                f"Too many signups from this address. Please try again in about {retry_delay_text(retry_after)}."
             ),
             headers={"Retry-After": str(retry_after)},
         )
@@ -262,13 +261,11 @@ async def api_create_user_with_orgid_and_invite(
     # so the frontend's generic error path renders it as-is.
     is_allowed, retry_after = check_invite_acceptance_rate_limit(request, org_id)
     if not is_allowed:
-        minutes = max(1, retry_after // 60)
         raise HTTPException(
             status_code=429,
             detail=(
-                f"Too many invite-code attempts. "
-                f"Please try again in about {minutes} minute"
-                f"{'s' if minutes != 1 else ''}."
+                "Too many invite-code attempts. "
+                f"Please try again in about {retry_delay_text(retry_after)}."
             ),
             headers={"Retry-After": str(retry_after)},
         )
@@ -534,7 +531,7 @@ async def api_change_password_with_reset_code_v2(
     if not is_allowed:
         raise HTTPException(
             status_code=429,
-            detail=f"Too many password reset attempts. Please try again in {retry_after // 60} minutes.",
+            detail=f"Too many password reset attempts. Please try again in {retry_delay_text(retry_after)}.",
         )
 
     return await change_password_with_reset_code(
@@ -572,7 +569,7 @@ async def api_change_password_with_reset_code(
     if not is_allowed:
         raise HTTPException(
             status_code=429,
-            detail=f"Too many password reset attempts. Please try again in {retry_after // 60} minutes.",
+            detail=f"Too many password reset attempts. Please try again in {retry_delay_text(retry_after)}.",
         )
 
     return await change_password_with_reset_code(
@@ -604,7 +601,7 @@ async def api_send_password_reset_email_v2(
     if not is_allowed:
         raise HTTPException(
             status_code=429,
-            detail=f"Too many password reset attempts. Please try again in {retry_after // 60} minutes.",
+            detail=f"Too many password reset attempts. Please try again in {retry_delay_text(retry_after)}.",
         )
     return await send_reset_password_code(
         request, db_session, current_user, body.org_id, body.email
@@ -636,7 +633,7 @@ async def api_send_password_reset_email(
     if not is_allowed:
         raise HTTPException(
             status_code=429,
-            detail=f"Too many password reset attempts. Please try again in {retry_after // 60} minutes.",
+            detail=f"Too many password reset attempts. Please try again in {retry_delay_text(retry_after)}.",
         )
     return await send_reset_password_code(
         request, db_session, current_user, org_id, email
@@ -674,7 +671,7 @@ async def api_send_password_reset_email_platform_v2(
     if not is_allowed:
         raise HTTPException(
             status_code=429,
-            detail=f"Too many password reset attempts. Please try again in {retry_after // 60} minutes.",
+            detail=f"Too many password reset attempts. Please try again in {retry_delay_text(retry_after)}.",
         )
     return await send_reset_password_code_platform(
         request, db_session, current_user, body.email
@@ -703,7 +700,7 @@ async def api_send_password_reset_email_platform(
     if not is_allowed:
         raise HTTPException(
             status_code=429,
-            detail=f"Too many password reset attempts. Please try again in {retry_after // 60} minutes.",
+            detail=f"Too many password reset attempts. Please try again in {retry_delay_text(retry_after)}.",
         )
 
     return await send_reset_password_code_platform(
@@ -734,7 +731,7 @@ async def api_change_password_with_reset_code_platform_v2(
     if not is_allowed:
         raise HTTPException(
             status_code=429,
-            detail=f"Too many password reset attempts. Please try again in {retry_after // 60} minutes.",
+            detail=f"Too many password reset attempts. Please try again in {retry_delay_text(retry_after)}.",
         )
     return await change_password_with_reset_code_platform(
         request, db_session, current_user, body.new_password, body.email, body.reset_code
@@ -764,7 +761,7 @@ async def api_change_password_with_reset_code_platform(
     if not is_allowed:
         raise HTTPException(
             status_code=429,
-            detail=f"Too many password reset attempts. Please try again in {retry_after // 60} minutes.",
+            detail=f"Too many password reset attempts. Please try again in {retry_delay_text(retry_after)}.",
         )
 
     return await change_password_with_reset_code_platform(

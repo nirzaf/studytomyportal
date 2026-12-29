@@ -1,6 +1,6 @@
 # Studytomy website
 
-This Next.js static website shares the Bun workspace with Studytomy Portal in `apps/web`. Each app has its own build output, hosting, data and authentication. The Portal Docker images use the separate `apps/web/bun.lock`. Keep the root and standalone lockfiles synchronized when changing shared packages.
+This Next.js static website shares the Bun workspace with Studytomy Portal in `apps/web`. Each app has its own build output, hosting, data and authentication. The Portal Docker images use the separate `apps/web/bun.lock`. Keep the root and standalone lockfiles synchronised when changing shared packages.
 
 From the repository root with Bun 1.5.0, run the following commands.
 

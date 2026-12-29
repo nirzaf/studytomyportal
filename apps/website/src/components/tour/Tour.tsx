@@ -36,7 +36,7 @@ export default function Tour() {
             <GuideButton place="equation" id="equation" className="mt-6" />
             <Stage className="mt-5 lg:mt-7" guide="equation" load={equationBalance} label="Equation balance" height="min-h-[825px] sm:min-h-[956px] lg:min-h-[496px]" />
           </div>
-          <div className="mt-12"><InPortal>Playground activities depend on the course, publication and your plan. These two were made for this page.</InPortal></div>
+          <div className="mt-12"><InPortal>Playground activities depend on your plan and what your course offers. These two were made for this page.</InPortal></div>
         </div>
       </section>
 
@@ -51,7 +51,7 @@ export default function Tour() {
         </div>
         <Stage guide="tank" load={floatTank} label="Floating and sinking tank" height="min-h-[880px] sm:min-h-[1010px] lg:min-h-[564px]" className="bg-[#e6f2f8]" />
         <div className="bg-navy pb-16 pt-10 lg:pb-20">
-          <div className={WRAP}><InPortal className="border-white/20 text-[#c3d5df]">Virtual Labs require publication and separate access. This tank was made for this page.</InPortal></div>
+          <div className={WRAP}><InPortal className="border-white/20 text-[#c3d5df]">You need Pro Plus and separate permission to use published Virtual Labs. This tank was made for this page.</InPortal></div>
         </div>
       </section>
 
@@ -69,7 +69,7 @@ export default function Tour() {
       <section id="assignments" aria-labelledby="tour-assignments" className="bg-cream py-16 lg:py-24">
         <div className={WRAP}>
           <Opening id="tour-assignments" title="Hand it in. See what comes back.">
-            Some answers are marked the moment you’re done. For the drawing, you get a model answer and a red pen.
+            Hand in your work to check the first two answers. Compare your drawing or written answer with the model and mark it yourself.
           </Opening>
           <GuideButton place="assignment" id="assignment" className="mt-6" />
           <Stage guide="assignment" load={assignment} label="Sample assignment" height="min-h-[1420px] sm:min-h-[943px] lg:min-h-[810px]" className="mt-5 lg:mt-7" />

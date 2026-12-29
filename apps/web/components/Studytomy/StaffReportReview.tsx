@@ -110,7 +110,7 @@ export default function StaffReportReview({ client, courseUuid, curricula }: {
             ],
             queued: ['adaptive.staffReport.delivery.queued', 'Queued; not yet accepted by provider'],
             retry: ['adaptive.staffReport.delivery.retry', 'Retry scheduled after provider did not accept'],
-            suppressed: ['adaptive.staffReport.delivery.suppressed', 'Suppressed by current authorization checks'],
+            suppressed: ['adaptive.staffReport.delivery.suppressed', 'Suppressed by current authorisation checks'],
             reconciliation_required: [
               'adaptive.staffReport.delivery.outcomeUnknown',
               'Provider outcome unknown; reconciliation is required',
@@ -628,12 +628,12 @@ function RecipientRelease({ client, report, busy, publish }: {
     <h5 className="font-semibold">{t('adaptive.staffReport.recipients', 'Publication recipients')}</h5>
     <div className="flex flex-wrap gap-2">
       <Button type="button" variant="outline" disabled={busy || checking} className="min-h-11"
-        onClick={() => { void findRecipients(0) }}>{t('adaptive.staffReport.findRecipients', 'Find authorized recipients')}</Button>
+        onClick={() => { void findRecipients(0) }}>{t('adaptive.staffReport.findRecipients', 'Find authorised recipients')}</Button>
       {options?.next_offset != null && <Button type="button" variant="outline" disabled={busy || checking} className="min-h-11"
         onClick={() => { void findRecipients(options.next_offset!) }}>{t('adaptive.staffReport.moreRecipients', 'Next recipients')}</Button>}
     </div>
     {checking && <p role="status">{t('adaptive.staffReport.previewing', 'Checking recipients…')}</p>}
-    {options && !options.items.length && <p>{t('adaptive.staffReport.noRecipients', 'There are no authorized recipients on this page.')}</p>}
+    {options && !options.items.length && <p>{t('adaptive.staffReport.noRecipients', 'There are no authorised recipients on this page.')}</p>}
     {!!options?.items.length && <form onSubmit={preview} className="flex flex-wrap items-end gap-2">
       <label className="grid min-w-0 flex-1 gap-1">{t('adaptive.staffReport.recipient', 'Recipient')}
         <select name="sharing_grant" required value={choice} onChange={event => setChoice(event.target.value)}

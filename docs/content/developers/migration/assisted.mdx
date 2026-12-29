@@ -11,7 +11,7 @@ Studytomy Portal exposes a three-call API that uploads a folder of media files, 
 
 The same flow is available without code in the dashboard: **Create Course** > **From Existing Content** opens the **Migrate Content** wizard. See [Import & Export](/platform/courses/import-export#from-existing-content). The suggest step uses 1 [AI credit](/platform/ai#ai-credits).
 
-All three endpoints live under `/api/v1/courses/migrate/`. They require an **authenticated user session (JWT)** with permission to create courses in the target organization.
+All three endpoints live under `/api/v1/courses/migrate/`. They require an **authenticated user session (JWT)** with permission to create courses in the target organisation.
 
 <Callout type="warning">
 **API tokens are blocked here.** Unlike the standard course/chapter/activity endpoints, the migration endpoints reject requests authenticated with an `lh_*` API token (`HTTP 403: API tokens cannot access this resource. Only user authentication is allowed.`). If you only have an API token, use the **admin token-swap** to mint a JWT first:
@@ -29,7 +29,7 @@ curl -X POST "http://localhost:1338/api/v1/courses/migrate/upload?org_id=1" \
   -H "Authorization: Bearer ${ACCESS_TOKEN}" -F 'files=@./video.mp4'
 ```
 
-The API token needs the **Update** right on **Users (Admin API)**. The target must be a member of your organization only, with a role that can create courses but is not Admin or Maintainer (for example Instructor). The JWT lasts 1 hour. See [the swap rules](/developers/migration#authentication).
+The API token needs the **Update** right on **Users (Admin API)**. The target must be a member of your organisation only, with a role that can create courses but is not Admin or Maintainer (for example Instructor). The JWT lasts 1 hour. See [the swap rules](/developers/migration#authentication).
 </Callout>
 
 ## When to use this vs. programmatic migration

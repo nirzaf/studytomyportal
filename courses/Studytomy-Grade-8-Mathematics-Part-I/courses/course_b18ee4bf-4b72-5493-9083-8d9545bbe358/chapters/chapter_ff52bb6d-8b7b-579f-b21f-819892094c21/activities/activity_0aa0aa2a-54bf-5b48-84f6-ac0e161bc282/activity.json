@@ -32,7 +32,7 @@
           },
           {
             "type": "text",
-            "text": "Choose appropriate mass units and convert between metric tons (t), kilogrammes (kg), and mixed units."
+            "text": "Choose suitable units of mass and convert between tonnes (t), kilograms (kg) and a combination of the two."
           }
         ]
       },
@@ -53,7 +53,7 @@
         "content": [
           {
             "type": "text",
-            "text": "The units milligramme (mg), gramme (g), kilogramme (kg) and metric ton (t) are related by factors of 1000: 1 g = 1000 mg; 1 kg = 1000 g; 1 t = 1000 kg. Multiply by 1000 when converting one step to a smaller unit, and divide by 1000 for a larger unit."
+            "text": "The units milligram (mg), gram (g), kilogram (kg) and tonne (t) are related by factors of 1000: 1 g = 1000 mg; 1 kg = 1000 g; 1 t = 1000 kg. Multiply by 1000 when converting one step to a smaller unit, and divide by 1000 for a larger unit."
           }
         ]
       },
@@ -62,7 +62,7 @@
         "content": [
           {
             "type": "text",
-            "text": "For mixed t and kg, the kilogramme component must be between 0 and 999. In decimal metric tons, three decimal places represent kilogrammes: 2.035 t = 2 t 35 kg."
+            "text": "When you write a mass in tonnes and kilograms, the kilogram part must be less than 1,000 kg. One thousandth of a tonne is one kilogram, so 2.035 t = 2 t 35 kg."
           }
         ]
       },
@@ -134,7 +134,7 @@
           },
           {
             "type": "text",
-            "text": "Express 7036 kg in t and kg and in decimal t."
+            "text": "Write 7036 kg in tonnes and kilograms, then in tonnes as a decimal."
           }
         ]
       },
@@ -209,7 +209,7 @@
           },
           {
             "type": "text",
-            "text": "Convert 12 t 5 kg into decimal metric tons."
+            "text": "Express 12 t 5 kg in tonnes as a decimal."
           }
         ]
       },

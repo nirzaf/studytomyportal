@@ -1,6 +1,6 @@
 ---
 title: LTI 1.3
-description: Add Studytomy Portal courses and content to Moodle, Canvas, Open edX and other LMSs with LTI 1.3, including deep linking, grade sync and class lists.
+description: "Enterprise Edition — Add Studytomy Portal courses and content to Moodle, Canvas, Open edX and other LMSs with LTI 1.3, including deep linking, grade sync and class lists."
 ---
 
 import { Callout } from '@/components/mdx'
@@ -57,14 +57,14 @@ See the [LMS setup guides](/enterprise/lti/lms-setup) for step-by-step instructi
 
 ## Accounts and access
 
-- A learner is matched by the LMS user ID first. On the first launch, an existing Studytomy Portal account with the same email is linked only if it belongs to your organization alone and was created through LTI; otherwise a new account is created and added to your organization with the platform's default role.
-- If the email belongs to any other Studytomy Portal account (one with its own password or sign-in, or one that is also in another organization), the person is asked to sign in to that account once and confirm with its password to link it, in the browser that opened the activity. Studytomy Portal never hands over such an account based on an email asserted by an LMS, and an LMS stops signing in as an account once it joins another organization unless its owner linked it.
+- A learner is matched by the LMS user ID first. On the first launch, an existing Studytomy Portal account with the same email is linked only if it belongs to your organisation alone and was created through LTI; otherwise a new account is created and added to your organisation with the platform's default role.
+- If the email belongs to any other Studytomy Portal account (one with its own password or sign-in, or one that is also in another organisation), the person is asked to sign in to that account once and confirm with its password to link it, in the browser that opened the activity. Studytomy Portal never hands over such an account based on an email asserted by an LMS, and an LMS stops signing in as an account once it joins another organisation unless its owner linked it.
 - Platform administrator accounts can't be used from an LMS.
-- A sign-in that starts from an LMS only works in your organization, never in other organizations the same person belongs to, and it can't change account security settings (password, email, two-factor, deleting the account). Someone already signed in to Studytomy Portal as themselves keeps that session when they open an activity.
+- A sign-in that starts from an LMS only works in your organisation, never in other organisations the same person belongs to, and it can't change account security settings (password, email, two-factor, deleting the account). Someone already signed in to Studytomy Portal as themselves keeps that session when they open an activity.
 - People with two-factor authentication enrolled are asked for their code after the launch.
-- An email sent by the LMS counts as verified only when it is on a domain your organization has verified as a custom domain, the same rule as SSO.
+- An email sent by the LMS counts as verified only when it is on a domain your organisation has verified as a custom domain, the same rule as SSO.
 - If the LMS doesn't share an email address, Studytomy Portal creates an account with a placeholder address.
-- Learners get access to private content through one user group per platform and content (`LTI · <platform name> · <content>`), which you can see and edit under **Users → User groups**. A learner placed in one course doesn't get into other private content placed from the same LMS. Content that isn't limited to user groups is already open to every member of your organization, so Studytomy Portal leaves it as it is. Boards add the learner as an editor instead.
+- Learners get access to private content through one user group per platform and content (`LTI · <platform name> · <content>`), which you can see and edit under **Users → User groups**. A learner placed in one course doesn't get into other private content placed from the same LMS. Content that isn't limited to user groups is already open to every member of your organisation, so Studytomy Portal leaves it as it is. Boards add the learner as an editor instead.
 - LMS administrators can't be given the Studytomy Portal admin or maintainer role through LTI.
 
 ## Grades
@@ -128,13 +128,13 @@ Each LMS course link that has launched Studytomy Portal appears under its platfo
 
 ## Signing keys
 
-Studytomy Portal signs deep linking responses and grade requests with a key per organization. **Rotate signing key** creates a new key; the previous keys stay published for a while, so LMSs that use the keyset URL keep working. LMSs where you pasted the public key need the new one.
+Studytomy Portal signs deep linking responses and grade requests with a key per organisation. **Rotate signing key** creates a new key; the previous keys stay published for a while, so LMSs that use the keyset URL keep working. LMSs where you pasted the public key need the new one.
 
 ## Embedded launches
 
 Many LMSs open tools inside a frame. Browsers don't keep a sign-in made inside another site's frame, so Studytomy Portal shows a **Continue in a new tab** button. Where the LMS allows it, set the tool to open in a new window instead.
 
-A launch signs in straight away only in the browser that started it. If the sign-in link reaches Studytomy Portal any other way (for example a forwarded link, or a browser that blocks the cookie Studytomy Portal uses to recognize it), the learner is asked to confirm the account first.
+A launch signs in straight away only in the browser that started it. If the sign-in link reaches Studytomy Portal any other way (for example a forwarded link, or a browser that blocks the cookie Studytomy Portal uses to recognise it), the learner is asked to confirm the account first.
 
 ## Self-hosted: LMS on a private network
 

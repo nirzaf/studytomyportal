@@ -27,7 +27,7 @@ export default async function SafeguardingReportPage({ params }: { params: Promi
             <p className="whitespace-pre-line"><strong>Monitored hours</strong> {contact.monitored_hours}</p>
           </section>
         </>
-      ) : <p>Online safety reporting is currently unavailable for this organization.</p>}
+      ) : <p>Online safety reporting is currently unavailable for this organisation.</p>}
       {contact && !reportingAvailable && <p>Use the contact instructions above to report a concern.</p>}
       <SafeguardingReportForm orgUuid={org.org_uuid} reportingAvailable={reportingAvailable} />
     </main>

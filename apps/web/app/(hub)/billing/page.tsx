@@ -275,7 +275,7 @@ function BillingClient() {
                 <Link
                   href="/organizations"
                   className="flex items-center justify-center w-9 h-9 rounded-xl bg-white nice-shadow text-black/50 hover:text-black transition-colors flex-shrink-0"
-                  aria-label={t('billing.back_to_orgs', { defaultValue: 'Back to organizations' })}
+                  aria-label={t('billing.back_to_orgs', { defaultValue: 'Back to organisations' })}
                 >
                   <ArrowLeft size={16} />
                 </Link>
@@ -307,7 +307,7 @@ function BillingClient() {
             ) : orgsError ? (
               <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center">
                 <p className="text-rose-700 font-semibold">
-                  {t('billing.load_failed', { defaultValue: "We couldn't load your organizations." })}
+                  {t('billing.load_failed', { defaultValue: "We couldn't load your organisations." })}
                 </p>
                 <button
                   onClick={() => refetchOrgs()}
@@ -320,12 +320,12 @@ function BillingClient() {
               <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center">
                 <p className="text-amber-800 font-semibold">
                   {t('billing.no_permission', {
-                    defaultValue: "You don't have permission to manage billing for this organization.",
+                    defaultValue: "You don't have permission to manage billing for this organisation.",
                   })}
                 </p>
                 <p className="mt-1 text-sm text-amber-700/80">
                   {t('billing.no_permission_hint', {
-                    defaultValue: 'Only an organization admin can view or change the plan.',
+                    defaultValue: 'Only an organisation admin can view or change the plan.',
                   })}
                 </p>
                 <Link

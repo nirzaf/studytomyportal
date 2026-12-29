@@ -41,8 +41,8 @@ export async function generateMetadata({
 
   const seoConfig = getOrgSeoConfig(org)
 
-  const title = buildPageTitle(podcastMeta?.podcast?.name || 'Podcast', org?.name || 'Organization', seoConfig)
-  const description = podcastMeta?.podcast?.description || seoConfig.default_meta_description || `Listen to this podcast from ${org?.name || 'this organization'}`
+  const title = buildPageTitle(podcastMeta?.podcast?.name || 'Podcast', org?.name || 'Organisation', seoConfig)
+  const description = podcastMeta?.podcast?.description || seoConfig.default_meta_description || `Listen to this podcast from ${org?.name || 'this organisation'}`
   const ogImageUrl = seoConfig.default_og_image
     ? getOrgOgImageMediaDirectory(org?.org_uuid, seoConfig.default_og_image)
     : undefined

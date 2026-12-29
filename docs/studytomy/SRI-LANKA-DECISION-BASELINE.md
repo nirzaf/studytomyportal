@@ -1,11 +1,11 @@
 # Studytomy — Sri Lankan National School Syllabus Decision Baseline (T-03)
 
 > [!IMPORTANT]
-> This document records the engineering scope alignment and open governance decisions for the initial Sri Lankan specialization. It is **not** a substitute for live signed policy approvals (`D-01`–`D-18`), legal review, or publisher/NIE rights grants.
+> This document records the engineering scope alignment and open governance decisions for the initial Sri Lankan specialisation. It is **not** a substitute for live signed policy approvals (`D-01`–`D-18`), legal review, or publisher/NIE rights grants.
 
 ## 1. Confirmed Programme Scope
 
-| Dimension | Initial Specialization | Engineering Enforcement Boundary |
+| Dimension | Initial Specialisation | Engineering Enforcement Boundary |
 |---|---|---|
 | Authority | National Institute of Education (NIE) / Ministry of Education — Sri Lanka | Stored in `StudyCurriculumRevision.jurisdiction` and optional `programme_metadata.authority`; validated against approved `D-02` `programme_manifest` when configured. |
 | School Structure | Grades 6–13 (`junior_secondary`: Grades 6–9; `gce_ol`: Grades 10–11; `gce_al`: Grades 12–13) | Grade is a school curriculum stage, **never** a proxy for legal capacity or account control mode (`independent` vs. `dependent`). |
@@ -19,7 +19,7 @@
 - **Official accreditation or exam equivalence:** Platform completion records, diagnostics, and adaptive playgrounds are not official NIE / Department of Examinations G.C.E. O/L or A/L results.
 - **Automated subjective or practical marking:** Objective scoring remains strictly bounded to choice and numeric contracts; essays, worked proofs, speaking/listening, and supervised science practicals require human review.
 - **Copyright/reproduction clearance:** Existing textbook/resource-book PDFs carry copyright/all-rights-reserved or free-distribution notices; operational reproduction, adaptation, translation, or AI processing requires an explicit rights approval recorded in `D-16` and `StudyDraftMaterial.source_provenance`.
-- **Automatic Dropbox sync / OCR / live-class booking / public-site migration:** Out of scope for this specialization.
+- **Automatic Dropbox sync / OCR / live-class booking / public-site migration:** Out of scope for this specialisation.
 
 ## 3. Open Owner Decisions Required Before Live Student Rollout
 

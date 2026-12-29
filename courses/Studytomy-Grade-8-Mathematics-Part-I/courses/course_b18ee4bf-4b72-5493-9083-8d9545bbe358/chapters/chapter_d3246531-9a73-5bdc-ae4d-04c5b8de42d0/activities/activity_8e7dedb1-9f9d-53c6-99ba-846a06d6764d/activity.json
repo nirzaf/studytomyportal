@@ -62,7 +62,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Distinguish (−a)² from −a²: the first squares a negative base, while the second applies a minus sign after squaring a."
+            "text": "In (−a)², you square the entire value −a. In −a², you square a first and then apply the minus sign."
           }
         ]
       },

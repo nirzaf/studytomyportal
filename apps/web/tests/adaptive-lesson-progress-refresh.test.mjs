@@ -169,7 +169,7 @@ test('completed adaptive attempts refresh visible mastery and recommendation dat
     masteryDisabled = true
     await act(async () => render(7))
     const panel = container.querySelector('[role="region"]')
-    expect(panel.textContent).toContain('Concept tracking is not enabled for this organization.')
+    expect(panel.textContent).toContain('Concept tracking is not enabled for this organisation.')
     expect(panel.textContent).not.toContain('Not yet assessed')
     expect(panel.textContent).not.toContain('Retry concept progress')
   } finally {

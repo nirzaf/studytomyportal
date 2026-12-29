@@ -110,7 +110,7 @@
           },
           {
             "type": "text",
-            "text": "400 < 729 < 900, so root is between 20 and 30. Last digit 9 gives 23 or 27; 27²=729."
+            "text": "400 < 729 < 900, so the square root is between 20 and 30. Since 729 ends in 9, the possible whole-number roots are 23 and 27. As 27² = 729, √729 = 27."
           }
         ]
       },

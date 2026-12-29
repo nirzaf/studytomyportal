@@ -688,7 +688,7 @@ function LearningView({
                       : lesson.unavailable_reason === 'captions_or_text_alternative_not_retained'
                         ? 'Video is unavailable until captions or an approved accessible alternative are included in the release.'
                         : lesson.unavailable_reason === 'release_lab_unavailable'
-                          ? 'This virtual laboratory build is not currently authorized in this release.'
+                          ? 'This virtual laboratory build is not currently authorised in this release.'
                           : lesson.unavailable_reason === 'unsupported_release_format'
                             ? 'This activity format is not supported in the managed lesson player.'
                           : lesson.unavailable_reason === 'release_format_conflict'

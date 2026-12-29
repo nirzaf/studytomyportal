@@ -31,11 +31,18 @@ def clean(path):
     )
 
 
+MDX_HEADING_ID = re.compile(r"\s*\[#([^\]\s]+)\]\s*$")
+
+
 @cache
 def anchors(path):
     body = clean(path)
     ids = set(re.findall(r'(?:id|name)=["\x27]([^"\x27]+)', body))
     for heading in re.findall(r"^#{1,6}\s+(.+)$", body, re.MULTILINE):
+        # Fumadocs uses an explicit ID instead of deriving one from the title.
+        if Path(path).suffix == ".mdx" and (marker := MDX_HEADING_ID.search(heading)):
+            ids.add(marker[1])
+            continue
         heading = re.sub(r"<[^>]+>|\]\([^)]*\)", "", heading)
         base = re.sub(r"[^\w -]", "", heading.lower().strip()).replace(" ", "-")
         slug, n = base, 0

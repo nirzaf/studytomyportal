@@ -3,9 +3,9 @@ import { ArrowUpRight, Check, LockKeyhole } from 'lucide-react'
 import type { LearnerPlan } from '@services/api-sdk/types.gen'
 
 const tiers = [
-  { id: 'free', name: 'Free', price: '0', features: ['Browse the course catalog', 'Preview course descriptions'] },
+  { id: 'free', name: 'Free', price: '0', features: ['Browse the course catalogue', 'Preview course descriptions', 'No AI access'] },
   { id: 'pro', name: 'Pro', price: '7,000', features: ['Lessons and quizzes', 'AI assistant and Playgrounds', '1,000 AI credits per month'] },
-  { id: 'plus', name: 'Pro Plus', price: '12,000', features: ['Everything in Pro', '3,000 AI credits per month', 'Virtual Labs'] },
+  { id: 'plus', name: 'Pro Plus', price: '12,000', features: ['All Pro features', '3,000 AI credits per month in total', 'Virtual Labs with separate approval'] },
 ] as const
 
 export function safePricingUrl(value?: string) {

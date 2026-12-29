@@ -20,7 +20,7 @@ test('readiness workspace exposes real governance and private-draft workflows wi
   expect(markup).toContain('Staff scopes and financial delegation')
   expect(markup).toContain('Staff scopes and financial delegation')
   expect(markup).toContain('Save private offer draft')
-  expect(markup).toContain('No policy review date is stored by the current policy contract.')
+  expect(markup).toContain('The system does not store a policy review date.')
   expect(markup).toContain('private and non-purchasable')
   expect(markup).not.toContain('Approve and activate')
   expect(markup).not.toContain('synthetic-token')

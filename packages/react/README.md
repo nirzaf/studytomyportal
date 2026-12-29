@@ -1,6 +1,6 @@
 # @learnhouse/react
 
-**Studytomy fork scope:** retained upstream package API documentation. Installing the published `@learnhouse/*` package does not include unpublished Studytomy changes. Inspect this package’s manifest, source and generated/synced output before relying on version parity. Package names and upstream attribution are intentionally retained; this documentation update does not authorize npm publication or resolve licensing decisions.
+**Studytomy fork scope:** retained upstream package API documentation. Installing the published `@learnhouse/*` package does not include unpublished Studytomy changes. Inspect this package’s manifest, source and generated/synced output before relying on version parity. Package names and upstream attribution are intentionally retained; this documentation update does not authorise npm publication or resolve licensing decisions.
 
 Render Studytomy Portal activities inside any React app. Pages, quizzes, flipcards, scenarios, code playgrounds, math, video and PDFs all look and behave as they do in Studytomy Portal.
 
@@ -121,4 +121,4 @@ Attributes: `activity-id`, `activity-name`, `course-id`, `base-url`, `media-url`
 
 - Blocks render without an editor: the document goes through TipTap's static renderer into Studytomy Portal's block components. A block's code loads only when a document contains that block.
 - One Studytomy Portal instance per page: media URLs come from the most recently mounted provider's `baseUrl`.
-- License: TODO (to be confirmed by the maintainers before the first publish).
+- Licence: TODO (to be confirmed by the maintainers before the first publish).

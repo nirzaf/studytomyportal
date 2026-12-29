@@ -14,7 +14,7 @@ Below it is a tour of seven demos, one for each main kind of thing the Portal do
 | `#assignments` | Hands in a worksheet, then marks their own drawing against a model answer | Assignments and model answers |
 | `#paths` | Finishes courses to turn signals green for a train, and chooses a branch | Learning paths and certificates |
 
-`#progress` then lists what the visitor did. It counts what was tried, not marks, and never calls that mastery. Each section ends with a note on what the real feature does.
+`#progress` then lists what the visitor did. It counts completed demos. It does not award marks or assess mastery. Each section ends with a note on what the real feature does.
 
 Everything runs in the visitor's browser. The previews and demos make no Portal requests, store no questions or answers, and hold their state in memory only, so a refresh starts again.
 
@@ -156,7 +156,7 @@ Momentum is reported as conserved only until a cart reaches an end stop, because
 
 ## Analytics
 
-Events are sent only after the visitor accepts analytics cookies. They go through the site's own `track` function and carry the event name and which preview it was, never a question, an answer or a setting.
+Events are sent only after the visitor opts in to analytics. They go through the site's own `track` function and carry the event name and which preview it was, never a question, an answer or a setting.
 
 `demo_opened`, `assistant_preview_started`, `playground_started`, `virtual_lab_started`, `experiment_completed`, `demo_completed`, `demo_fullscreen_opened`, `portal_cta_clicked`
 

@@ -44,7 +44,7 @@ const STEP_NAMES = [
   'Install Directory',
   'Domain Configuration',
   'Database & Redis',
-  'Organization Setup',
+  'Organisation Setup',
   'Admin Account',
   'Optional Features',
 ]
@@ -207,7 +207,7 @@ async function stepDatabase() {
 }
 
 async function stepOrganization() {
-  p.log.step(pc.cyan(`Step 4/6`) + ' Organization Setup')
+  p.log.step(pc.cyan(`Step 4/6`) + ' Organisation Setup')
   return await promptOrganization()
 }
 
@@ -295,7 +295,7 @@ function summaryLines(config: SetupConfig): string {
     `  ${pc.dim('HTTPS:')}         ${config.autoSsl ? 'Auto SSL (Caddy)' : config.useHttps ? 'Manual' : 'Disabled'}`,
     `  ${pc.dim('Database:')}      ${config.useExternalDb ? 'External' : config.useAiDatabase ? 'Local (Docker, AI-enabled)' : 'Local (Docker)'}`,
     `  ${pc.dim('Redis:')}         ${config.useExternalRedis ? 'External' : 'Local (Docker)'}`,
-    `  ${pc.dim('Organization:')} ${config.orgName}`,
+    `  ${pc.dim('Organisation:')} ${config.orgName}`,
     `  ${pc.dim('Admin:')}        ${config.adminEmail}`,
     `  ${pc.dim('AI:')}           ${config.aiEnabled ? 'Enabled' : 'Disabled'}`,
     `  ${pc.dim('Email:')}        ${config.emailEnabled ? 'Enabled' : 'Disabled'}`,
@@ -498,8 +498,8 @@ export async function setupCommand(rawOptions: SetupOptions) {
       const seeded = await waitForAppOrgSeed(config, config.orgSlug)
       if (!seeded) {
         console.error('')
-        console.error(`API is healthy but organization "${config.orgSlug}" was not seeded.`)
-        console.error('Run `npx learnhouse logs` to inspect; pin a different image tag and re-run.')
+        console.error(`The API is running, but setup could not verify the organisation "${config.orgSlug}".`)
+        console.error('Check the organisation slug and run `npx learnhouse logs` for details.')
         console.error('')
         process.exit(1)
       }
@@ -522,8 +522,8 @@ export async function setupCommand(rawOptions: SetupOptions) {
     const choice = await p.select({
       message: 'Which edition do you want to deploy?',
       options: [
-        { value: 'community', label: 'Community', hint: 'free, open-source; single organization' },
-        { value: 'enterprise', label: 'Enterprise', hint: 'license key; SSO, payments, multi-tenant' },
+        { value: 'community', label: 'Community', hint: 'free and open source for one organisation' },
+        { value: 'enterprise', label: 'Enterprise', hint: 'licence key required for SSO, payments and multiple organisations' },
       ],
     })
     if (p.isCancel(choice)) { p.cancel(); process.exit(0) }
@@ -593,7 +593,7 @@ export async function setupCommand(rawOptions: SetupOptions) {
       }
       case 3: {
         orgConfig = await stepOrganization()
-        const nav = await confirmOrBack('Organization configured. Continue?')
+        const nav = await confirmOrBack('Organisation configured. Continue?')
         if (nav === BACK) { step--; break }
         step++
         break
@@ -786,11 +786,8 @@ export async function setupCommand(rawOptions: SetupOptions) {
       if (seeded) {
         s3.stop('The configured runtime API is ready.')
       } else {
-        s3.stop(`API is healthy but organization "${config.orgSlug}" was not seeded`)
-        p.log.error(
-          `\`/api/v1/orgs/slug/${config.orgSlug}\` returns no org. Run \`learnhouse logs\` to inspect, ` +
-          'pin a different image tag, and re-run setup.',
-        )
+        s3.stop(`The API is running, but setup could not verify the organisation "${config.orgSlug}"`)
+        p.log.error('Check the organisation slug and run `learnhouse logs` for details.')
         process.exit(1)
       }
     } else {

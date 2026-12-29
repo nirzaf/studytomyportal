@@ -64,7 +64,7 @@ export const TONES: { value: AgentTone; label: string; hint: string }[] = [
   { value: 'concise', label: 'Concise', hint: 'Straight to the point, bullets over prose.' },
   { value: 'socratic', label: 'Socratic tutor', hint: 'Guides with questions instead of giving answers away.' },
   { value: 'expert', label: 'Expert', hint: 'Precise terms, depth and nuance.' },
-  { value: 'playful', label: 'Playful', hint: 'Upbeat, a little humor, still accurate.' },
+  { value: 'playful', label: 'Playful', hint: 'Upbeat, a little humour, still accurate.' },
 ]
 
 const INSTRUCTION_TEMPLATES = [
@@ -360,7 +360,7 @@ export default function AgentBuilderDialog({ open, onOpenChange, agent, orgslug,
             </div>
 
             {!isDefault && (
-            <Field label="Colors">
+            <Field label="Colours">
               <div className="flex flex-wrap gap-2">
                 {GRADIENT_PRESETS.map((p) => {
                   const active = p.color === draft.color && p.secondary === draft.secondary_color
@@ -379,8 +379,8 @@ export default function AgentBuilderDialog({ open, onOpenChange, agent, orgslug,
                 })}
               </div>
               <div className="grid grid-cols-2 gap-2 pt-1">
-                <ColorInput key={draft.color} label="Main color" value={draft.color} onChange={(v) => set('color', v)} />
-                <ColorInput key={draft.secondary_color} label="Second color" value={draft.secondary_color} onChange={(v) => set('secondary_color', v)} />
+                <ColorInput key={draft.color} label="Main colour" value={draft.color} onChange={(v) => set('color', v)} />
+                <ColorInput key={draft.secondary_color} label="Second colour" value={draft.secondary_color} onChange={(v) => set('secondary_color', v)} />
               </div>
             </Field>
             )}

@@ -23,13 +23,13 @@ The checker covers ordinary internal links and explicit anchors. It cannot inter
 
 ## Keep generated files intentional
 
-Use [lockfile verification](../../scripts/lockfiles.sh) for all components. Keep committed SDK contracts, versioned Momentum artifacts, SCORM fixtures, branding, licences and the API content package marker. Collaboration output under `apps/collab/dist` is disposable. Both [image builds](../../apps/collab/Dockerfile) and the [combined build](../../Dockerfile) compile from source. Rebuild locally with `bun run --cwd apps/collab build`.
+Use [lockfile verification](../../scripts/lockfiles.sh) for all components. Keep committed SDK contracts, versioned Momentum artefacts, SCORM fixtures, branding, licences and the API content package marker. Collaboration output under `apps/collab/dist` is disposable. Both [image builds](../../apps/collab/Dockerfile) and the [combined build](../../Dockerfile) compile from source. Rebuild locally with `bun run --cwd apps/collab build`.
 
 Review every match before changing the index. Use `git ls-files -ci --exclude-standard` and `git check-ignore -v --no-index` for diagnosis. Use the existing [security workflow](../../.github/workflows/repository-security.yml) for secret and dependency scans. Never commit reports containing sensitive matches.
 
 ## Recovery and history
 
-For a normal rollback revert the maintenance commit on a clean checkout and rerun CI. No runtime migration is involved. Before any separately authorized history replacement, verify a private all-ref bundle, review exact paths and renames in a disposable mirror, compare retained blobs and authors, check signatures and validate a fresh build. A rewritten commit changes downstream IDs and can invalidate signature and secret-scanner fingerprints. Never auto-approve changed fingerprints. Preserve access restrictions and protections. Coordinate resynchronization and rollback with maintainers. Remote pull references, cached views, forks and local copies may retain old objects.
+For a normal rollback revert the maintenance commit on a clean checkout and rerun CI. No runtime migration is involved. Before any separately authorised history replacement, verify a private all-ref bundle, review exact paths and renames in a disposable mirror, compare retained blobs and authors, check signatures and validate a fresh build. A rewritten commit changes downstream IDs and can invalidate signature and secret-scanner fingerprints. Never auto-approve changed fingerprints. Preserve access restrictions and protections. Coordinate resynchronization and rollback with maintainers. Remote pull references, cached views, forks and local copies may retain old objects.
 
 ---
 

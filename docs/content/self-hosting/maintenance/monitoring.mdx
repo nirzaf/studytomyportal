@@ -36,7 +36,7 @@ curl http://localhost/api/v1/health
 
 The endpoint needs no authentication. It rejects API tokens, so call it without one. The generated `docker-compose.yml` uses the same endpoint for the app container's Docker health check (every 30 seconds after a 60-second start period).
 
-The endpoint `GET /api/v1/instance/info` is also public and returns the instance's configuration (edition mode, tenancy, default organization slug, frontend and top domains), which is useful to check that the API answers with the settings you expect.
+The endpoint `GET /api/v1/instance/info` is also public and returns the instance's configuration (edition mode, tenancy, default organisation slug, frontend and top domains), which is useful to check that the API answers with the settings you expect.
 
 ## Error Tracking
 
@@ -85,5 +85,5 @@ For production deployments, consider setting up:
 
 - **Uptime monitoring**: an external service that checks `https://your-domain/api/v1/health`
 - **Disk space alerts**: get notified before disk space runs out
-- **Log aggregation**: ship logs to a centralized logging system for easier analysis
+- **Log aggregation**: ship logs to a centralised logging system for easier analysis
 - **Container monitoring**: tools like `docker stats`, cAdvisor, or Prometheus with node-exporter can track resource usage over time

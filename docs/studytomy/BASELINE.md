@@ -28,7 +28,7 @@
 
 - **Preserved stack:** Next.js `^16.4.5` / React `19.3.1` / TypeScript `6.0.3` / Bun `1.4.4` frontend (`apps/web`); Python `3.14.7` / FastAPI `0.162.0` / SQLModel `0.0.44` / Alembic `1.20.1` / PostgreSQL (`asyncpg` + `pgvector`) / Redis `8.1.0` backend (`apps/api`).
 - **Public website separation (`BR-GOV-01`, `AGENTS.md` §5):** `nirzaf/studytomy-react` (`studytomy.com` / `www.studytomy.com`) is completely untouched. No Supabase dependencies, shared sessions, or cross-app database couplings are introduced.
-- **OSS / Enterprise boundary (`AGENTS.md` §2):** `LEARNHOUSE_DISABLE_EE=1` in tests; Community Edition paid-access hooks (`src/core/ee_hooks.py`) default to free/no-op in OSS mode. Studytomy family-learning and commerce controls **are planned** (not yet implemented at baseline) as independent, additive modules under `src/db/studytomy/`, `src/services/studytomy/`, `src/routers/studytomy/`, and `src/security/studytomy_access.py` without unlocking private Enterprise modules or altering license checks.
+- **OSS / Enterprise boundary (`AGENTS.md` §2):** `LEARNHOUSE_DISABLE_EE=1` in tests; Community Edition paid-access hooks (`src/core/ee_hooks.py`) default to free/no-op in OSS mode. Studytomy family-learning and commerce controls **are planned** (not yet implemented at baseline) as independent, additive modules under `src/db/studytomy/`, `src/services/studytomy/`, `src/routers/studytomy/`, and `src/security/studytomy_access.py` without unlocking private Enterprise modules or altering licence checks.
 - **Explicit pilot boundary (`D-17`, `BR-GOV-01`, `BR-GOV-06`):**
   - **Course-only staffed pilot (Launch scope):** Eligible families, reviewed course content, verified guardian/consent processes, confirmed paid or approved-free allocations, supported assessments with immutable attempt/result history, recoverable work, support/safeguarding/privacy casework, and any explicitly sold staff-led reporting.
   - **Conditional Launch capabilities:** Membership renewals (`TASK-031`–`TASK-033`), promotions (`TASK-035`), assessed-pass prerequisites (`TASK-039`), interactive/board boundaries (`TASK-046`), AI lesson guidance (`TASK-047`–`TASK-050`), staff-led progress reports (`TASK-051`–`TASK-052`), and course communities (`TASK-055`) remain gated off until their specific decisions, readiness checks, and owners are approved.
@@ -38,7 +38,7 @@
 
 ## 3. Immutable Code Seams Inspected at `0d3b439436c69553bf32b69067b06dad13011df5`
 
-| Ref | Path & Lines | Baseline Behavior Verified |
+| Ref | Path & Lines | Baseline Behaviour Verified |
 |---|---|---|
 | `[E01]` | `AGENTS.md:1–191` | Engineering rules, public website separation, AGPL-3.0 boundary, and approval gates. |
 | `[E02]` | `apps/web/package.json:1–16` | `lint` runs `eslint . \|\| true` (masks exit code); `lint:strict` runs `eslint`; `test` runs `bun test --isolate ./tests`. |
@@ -100,14 +100,14 @@ The `TASK-001` baseline regression contract suite in `apps/api/src/tests/studyto
 2. `TestMigrationAndMetadataBaseline::test_core_models_registered_in_metadata` — Verifies core tables (`user`, `organization`, `role`, `course`, `activity`, `assignment`, `assignmenttask`, `assignmentusersubmission`, `assignmenttasksubmission`, `certifications`, `certificateuser`, `user_audit_event`) are registered in `SQLModel.metadata`.
 3. `TestExistingLoginContract::test_login_returns_user_and_tokens_shape` — Pins `POST /api/v1/auth/login` response shape (`user` without `password`, `tokens` with `access_token`, `refresh_token`, `expiry`).
 4. `TestExistingCourseReadContract::test_course_read_returns_expected_contract` — Pins `GET /api/v1/courses/{course_uuid}` response contract.
-5. `TestExistingAssignmentLifecycleContract::test_learner_save_submit_freeze_grade_and_retry_contract` — Pins assignment creation, task creation, learner draft save, final submission (`SUBMITTED`, `attempt_number=1`), post-submit answer freeze (`403`), instructor grading (`grade=100`, `passed=True`, persisted `AssignmentUserSubmission.submission_status == GRADED`, durable `ASSIGNMENT_SUBMITTED` & `ASSIGNMENT_GRADED` rows in `user_audit_event`), and live retry behavior (returns reset dict, resets persisted row to `PENDING` with `attempt_number=2` and `grade=0`, deletes `AssignmentTaskSubmission` rows, and revokes previously issued `CertificateUser`).
+5. `TestExistingAssignmentLifecycleContract::test_learner_save_submit_freeze_grade_and_retry_contract` — Pins assignment creation, task creation, learner draft save, final submission (`SUBMITTED`, `attempt_number=1`), post-submit answer freeze (`403`), instructor grading (`grade=100`, `passed=True`, persisted `AssignmentUserSubmission.submission_status == GRADED`, durable `ASSIGNMENT_SUBMITTED` & `ASSIGNMENT_GRADED` rows in `user_audit_event`), and live retry behaviour (returns reset dict, resets persisted row to `PENDING` with `attempt_number=2` and `grade=0`, deletes `AssignmentTaskSubmission` rows, and revokes previously issued `CertificateUser`).
 6. `TestExistingCertificateReadContract::test_own_certificate_readable_when_course_unpublished` — Pins `get_user_certificates_for_course` and `GET /api/v1/certifications/user/course/{course_uuid}` returning the learner's issued certificate after the course is unpublished and made private.
 7. `TestExistingCertificateReadContract::test_assignments_passed_gate_blocks_ungraded_or_failed_work` — Pins `are_course_assignments_passed` with a gradable `AssignmentTask` (`max_grade_value=100`), returning `False` when unsubmitted, `False` when `SUBMITTED` (ungraded), `False` when `GRADED` below pass threshold (`20/100`), and `True` when `GRADED` at or above pass threshold (`80/100`).
 
 ### 5.3 Test Environment Limitations
 
 - **Synthetic in-memory SQLite (`TESTING=true`):** Exercises FastAPI routers, service logic, and SQLModel metadata via `sqlite+aiosqlite://` with `JSONB`-to-`JSON` remapping (`apps/api/src/tests/conftest.py`). SQLite ignores `SELECT ... FOR UPDATE` row locks and does not execute PostgreSQL-specific DDL/triggers or Alembic migration scripts directly against a live PostgreSQL instance.
-- **Isolated audit session binding:** `src/services/audit/audit.py::record_audit_event` opens its own session from `src.core.events.database._async_session_factory`. In SQLite unit tests, `_bind_audit_session_factory` binds `_async_session_factory` to the per-test SQLite `engine` so `user_audit_event` writes are tested against an initialized schema instead of an uninitialized default in-memory connection.
+- **Isolated audit session binding:** `src/services/audit/audit.py::record_audit_event` opens its own session from `src.core.events.database._async_session_factory`. In SQLite unit tests, `_bind_audit_session_factory` binds `_async_session_factory` to the per-test SQLite `engine` so `user_audit_event` writes are tested against an initialised schema instead of an uninitialized default in-memory connection.
 - **PostgreSQL-only tests (`studytomy_postgres` marker):** Tests requiring a live PostgreSQL instance remain separated under `-m studytomy_postgres` and are not claimed as executed when running `-m "not studytomy_postgres"`.
 
 ### 5.4 Rolling Migration Head After Wave 1 / Wave 3 Start
@@ -138,7 +138,7 @@ The §1 and §4 records above are the frozen pre-modification baseline. Each Stu
 
 - **Business decisions `D-01` through `D-20`:** All 20 decisions remain `UNAPPROVED`. No default age threshold, market jurisdiction, price, currency, pass mark, retry rule, AI provider policy, or retention duration may be silently activated in production.
 - **Child credential gate (`TASK-010`):** `User.email` is required by the current schema and auth router. Until an approved credential ADR and verification flow are established, learners without an approved individual login model cannot be activated via fabricated emails or shared adult sessions.
-- **Approval (`AGENTS.md` §4 Stage D):** Merges and releases require explicit user authorization.
+- **Approval (`AGENTS.md` §4 Stage D):** Merges and releases require explicit user authorisation.
 
 ---
 
@@ -153,4 +153,4 @@ The §1 and §4 records above are the frozen pre-modification baseline. Each Stu
 | Authoritative specification digest (`§1`) | SHA-256 `5afe84a7fb3ea1300d0727676ca55a34610304c25c0c8634f4df44af8cf358ea` | the file was condensed to a status checklist on 2026-11-20 (6,248 lines to 209; SHA-256 `738228947778b613105d6a7f923cd0b560ec091d5c1dcfe9d512e344d2343251`). Identifiers `TASK-0NN`, `AC-NN`, `D-NN`, `BR-*` and `V-NN` and their anchors were preserved; the removed prose, evidence register and traceability remain in git history at the frozen digest |
 | Web `lint` script (`[E02]`) | `eslint . \|\| true`, masking the exit code | accurate at `0d3b4394`; the mask was removed in `029f1af1`. `lint` is now `eslint .`, so it fails on errors but not on warnings, and `lint:strict . --max-warnings=0` currently reports 0 errors with 975 warnings |
 
-Post-change regression totals for this date, against a migrated disposable PostgreSQL 16 database, are in the [local verification log](LOCAL-VERIFICATION.md#documentation-refresh-verification-sweep-20-november-2026). None of the above changes the `D-01`–`D-20` approval state or authorizes a deployment.
+Post-change regression totals for this date, against a migrated disposable PostgreSQL 16 database, are in the [local verification log](LOCAL-VERIFICATION.md#documentation-refresh-verification-sweep-20-november-2026). None of the above changes the `D-01`–`D-20` approval state or authorises a deployment.

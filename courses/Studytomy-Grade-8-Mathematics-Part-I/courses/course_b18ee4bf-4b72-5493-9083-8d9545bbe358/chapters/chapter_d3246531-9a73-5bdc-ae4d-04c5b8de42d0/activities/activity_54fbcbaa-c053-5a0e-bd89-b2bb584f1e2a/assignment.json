@@ -2,7 +2,7 @@
   "assignment_uuid": "assignment_843f9bde-1477-531b-ae1c-60ad16d1d986",
   "assignment": {
     "title": "First Term Revision — Chapters 1–10",
-    "description": "Answer all 20 questions independently. Enter numerical answers without a unit when the unit is shown separately. Each question has equal weight. Submit when finished; use the reviewed feedback to improve.",
+    "description": "Answer all 20 questions independently. If a unit is shown, enter only the number. Each question carries the same mark. Check your answers before you submit them. You have one attempt.",
     "due_date": null,
     "published": false,
     "grading_type": "PERCENTAGE",
@@ -13,7 +13,7 @@
     "max_retries": 0,
     "pass_threshold_percentage": 70,
     "ungraded": false,
-    "solution": "1. 45 — 2 × 23 − 1 = 45.\n2. 171 — 18 × 19 ÷ 2 = 171.\n3. 70 m — 2(21 + 14) = 70.\n4. 60 cm — 5 × 12 = 60.\n5. 41 ° — 180 − 139 = 41.\n6. 75 ° — 360 − 80 − 110 − 95 = 75.\n7. 9 — −15 + 24 = 9.\n8. -9 — Opposite signs give −9.\n9. 7x − 15 — 6x − 15 + x = 7x − 15.\n10. 3 — −4 − 5 + 12 = 3.\n11. 30 — 12 × 5 ÷ 2 = 30.\n12. 7 — F = 15 + 2 − 10 = 7.\n13. 12x — Coefficient HCF 12; only x is common.\n14. 8a(2a − 3b) — HCF = 8a; divide both terms.\n15. 25 — 25² = 625.\n16. 592 — No perfect square ends in 2.\n17. 18009 kg — 18.009 × 1000 = 18009.\n18. 14550 kg — 4850 × 3 = 14550.\n19. (4mn)³ — 64 = 4³.\n20. -64 — An odd power of a negative base is negative.",
+    "solution": "1. 45 — 2 × 23 − 1 = 45.\n2. 171 — 18 × 19 ÷ 2 = 171.\n3. 70 m — 2(21 + 14) = 70.\n4. 60 cm — 5 × 12 = 60.\n5. 41° — 180 − 139 = 41.\n6. 75° — 360 − 80 − 110 − 95 = 75.\n7. 9 — −15 + 24 = 9.\n8. -9 — Opposite signs give −9.\n9. 7x − 15 — 6x − 15 + x = 7x − 15.\n10. 3 — −4 − 5 + 12 = 3.\n11. 30 — 12 × 5 ÷ 2 = 30.\n12. 7 — F = 15 + 2 − 10 = 7.\n13. 12x — Coefficient HCF 12; only x is common.\n14. 8a(2a − 3b) — HCF = 8a; divide both terms.\n15. 25 — 25² = 625.\n16. 592 — No perfect square ends in 2.\n17. 18009 kg — 18.009 × 1000 = 18009.\n18. 14550 kg — 4850 × 3 = 14550.\n19. (4mn)³ — 64 = 4³.\n20. -64 — An odd power of a negative base is negative.",
     "solution_reveal": "NEVER"
   },
   "tasks": [
@@ -245,7 +245,7 @@
       "reference_file": null,
       "assignment_type": "NUMBER_ANSWER",
       "contents": {
-        "prompt": "A convex polyhedron has 10 vertices and 15 edges. Find its faces.",
+        "prompt": "A convex polyhedron has 10 vertices and 15 edges. How many faces does it have?",
         "correct_value": 7,
         "tolerance": 0,
         "unit": "",
@@ -446,7 +446,7 @@
       "reference_file": null,
       "assignment_type": "NUMBER_ANSWER",
       "contents": {
-        "prompt": "Three beams each weigh 4 t 850 kg. Find their combined mass in kg.",
+        "prompt": "Three beams each have a mass of 4 t 850 kg. Find their combined mass in kg.",
         "correct_value": 14550,
         "tolerance": 0,
         "unit": "kg",

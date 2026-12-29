@@ -37,7 +37,7 @@ export const FIELDS: FieldDef[] = [
   { field: 'user.account_days', type: 'number', label: 'Days since sign-up' },
   { field: 'course.enrolled', type: 'bool', label: 'Enrolled in course' },
   { field: 'course.completed', type: 'bool', label: 'Completed the course' },
-  { field: 'enrollment.days', type: 'number', label: 'Days since enrollment' },
+  { field: 'enrollment.days', type: 'number', label: 'Days since enrolment' },
   { field: 'progress.percent', type: 'number', label: 'Course progress (%)' },
   { field: 'progress.completed_count', type: 'number', label: 'Activities completed' },
   { field: 'progress.completed_activities', type: 'set', label: 'Completed activities', picker: 'activities' },
@@ -100,7 +100,7 @@ export const VARIABLES: VariableDef[] = [
   { path: 'user.username', label: 'Username', group: 'user', sample: 'ada' },
   { path: 'user.email', label: 'Email', group: 'user', sample: 'ada@example.com' },
   { path: 'user.groups', label: 'User groups', group: 'user', sample: 'Team Leads' },
-  { path: 'org.name', label: 'Organization name', group: 'course', sample: 'Acme' },
+  { path: 'org.name', label: 'Organisation name', group: 'course', sample: 'Acme' },
   { path: 'course.name', label: 'Course name', group: 'course', sample: 'Intro course' },
   { path: 'activity.name', label: 'Activity name', group: 'course', sample: 'Lesson 1' },
   { path: 'course.chapter', label: 'Chapter name', group: 'course', sample: 'Getting started' },
@@ -109,8 +109,8 @@ export const VARIABLES: VariableDef[] = [
   { path: 'progress.completed', label: 'Completed activities', group: 'progress', sample: '4' },
   { path: 'progress.total', label: 'Total activities', group: 'progress', sample: '10' },
   { path: 'progress.remaining', label: 'Activities left', group: 'progress', sample: '6' },
-  { path: 'enrollment.days', label: 'Days since enrollment', group: 'progress', sample: '12' },
-  { path: 'enrollment.date', label: 'Enrollment date', group: 'progress', sample: '2026-10-19' },
+  { path: 'enrollment.days', label: 'Days since enrolment', group: 'progress', sample: '12' },
+  { path: 'enrollment.date', label: 'Enrolment date', group: 'progress', sample: '2026-10-19' },
   { path: 'certificate.date', label: 'Certificate date', group: 'progress', sample: '2026-10-02' },
   { path: 'assignments.submitted', label: 'Assignments submitted', group: 'progress', sample: '2' },
   { path: 'assignments.total', label: 'Assignments in course', group: 'progress', sample: '4' },
@@ -443,7 +443,7 @@ export const PRESETS: RulePreset[] = [
   {
     id: 'drip',
     label: 'After a week',
-    description: 'Unlocks 7 days after the learner enrolls',
+    description: 'Unlocks 7 days after the learner enrols',
     rules: () => ({
       match: 'all',
       conditions: [

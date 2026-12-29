@@ -43,6 +43,7 @@ export default function Metadata() {
       <link rel="canonical" href={url} />
       <meta name="description" content={description} />
       <meta name="robots" content="index,follow" />
+      <meta property="og:locale" content="en_GB" />
       <meta property="og:type" content="website" />
       <meta property="og:url" content={url} />
       <meta property="og:title" content={title} />

@@ -53,7 +53,7 @@
         "content": [
           {
             "type": "text",
-            "text": "For a convex quadrilateral, one exterior angle at each vertex, taken consistently, sums to 360°. There are four interior/exterior pairs, each totalling 180°. Thus the combined total is 720°; subtract the 360° interior sum to obtain 360° for the exterior angles."
+            "text": "In a convex quadrilateral, the four exterior angles add up to 360° when you take one at each vertex in the same direction. There are four interior/exterior pairs, each totalling 180°. Thus the combined total is 720°; subtract the 360° interior sum to obtain 360° for the exterior angles."
           }
         ]
       },

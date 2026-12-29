@@ -38,7 +38,7 @@ The command splits infrastructure and application services:
 5. **Admin setup and infrastructure**: when the `learnhouse-db-dev` and `learnhouse-redis-dev` containers are not already running, prompts for an admin email (default `admin@school.dev`) and password, then starts them. When they are running, they are reused and the prompt is skipped. Pass `--admin-email` and `--admin-password` to skip the prompt.
 6. **Health checks**: waits for PostgreSQL and Redis to be ready
 7. **Install dependencies**: runs `bun install` in `apps/web` and `apps/collab` when `node_modules` is missing, and `uv sync` in `apps/api` when `.venv` is missing
-8. **Start services**: launches the API, web, and collab servers with color-coded output
+8. **Start services**: launches the API, web, and collab servers with colour-coded output
 
 ## Env files
 

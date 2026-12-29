@@ -113,7 +113,7 @@ describe('organization and authentication redirects', () => {
     browserAt()
     const before = window.location.href
     globalThis.fetch = async () => Response.json({ authorization_url: 'javascript:alert(1)' })
-    await expect(redirectToSSOLogin('school')).rejects.toThrow('Invalid SSO authorization URL')
+    await expect(redirectToSSOLogin('school')).rejects.toThrow('Invalid SSO authorisation URL')
     expect(window.location.href).toBe(before)
   })
 

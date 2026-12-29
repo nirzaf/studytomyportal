@@ -306,7 +306,7 @@ export default function GuardianConsentPanel({
           Guardian Consent for Dependent Learners
         </h2>
         <p className="mt-1 text-sm leading-6 text-gray-600">
-          Review server-approved notices and record or withdraw your guardian consent choices for each authorized dependent learner.
+          Review the notices and give or withdraw consent for each learner you’re authorised to represent.
         </p>
       </div>
 
@@ -315,7 +315,7 @@ export default function GuardianConsentPanel({
           htmlFor="guardian-dependent-select"
           className="block text-xs font-semibold uppercase tracking-wide text-gray-600"
         >
-          Authorized dependent learner
+          Learner you represent
         </label>
         <select
           id="guardian-dependent-select"

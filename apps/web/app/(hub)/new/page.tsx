@@ -244,14 +244,14 @@ function StepUseType({
           Icon: GraduationCap,
           title: t('hub_new.useCases.personal.title', { defaultValue: 'Self learning' }),
           description: t('hub_new.useCases.personal.description', {
-            defaultValue: 'Organize courses for yourself.',
+            defaultValue: 'Organise courses for yourself.',
           }),
         },
       ],
     },
     {
       id: 'organization' as UseType,
-      label: t('hub_new.useType.organization.label', { defaultValue: 'Organization' }),
+      label: t('hub_new.useType.organization.label', { defaultValue: 'Organisation' }),
       subtitle: t('hub_new.useType.organization.subtitle', {
         defaultValue: 'Teach a team, school or audience.',
       }),
@@ -413,7 +413,7 @@ function StepUsageOrg({
     { id: 'employee_training', label: t('hub_new.orgUseCases.employeeTraining', { defaultValue: 'Employee training' }), Icon: Briefcase },
     { id: 'online_courses', label: t('hub_new.orgUseCases.onlineCourses', { defaultValue: 'Online courses' }), Icon: ShoppingBag },
     { id: 'customer_education', label: t('hub_new.orgUseCases.customerEducation', { defaultValue: 'Customer education' }), Icon: Megaphone },
-    { id: 'academic_programs', label: t('hub_new.orgUseCases.academicPrograms', { defaultValue: 'Academic programs' }), Icon: GraduationCap },
+    { id: 'academic_programs', label: t('hub_new.orgUseCases.academicPrograms', { defaultValue: 'Academic programmes' }), Icon: GraduationCap },
     { id: 'developer_docs', label: t('hub_new.orgUseCases.developerDocs', { defaultValue: 'Developer docs' }), Icon: Code },
     { id: 'community_learning', label: t('hub_new.orgUseCases.communityLearning', { defaultValue: 'Community learning' }), Icon: Globe },
   ]
@@ -480,7 +480,7 @@ function TestHint({ t }: { t: any }) {
           <span className="font-semibold">
             {t('hub_new.createOrg.testHint.link', { defaultValue: 'different name' })}
           </span>{' '}
-          {t('hub_new.createOrg.testHint.suffix', { defaultValue: 'for your organization.' })}
+          {t('hub_new.createOrg.testHint.suffix', { defaultValue: 'for your organisation.' })}
         </span>
       </div>
     </div>
@@ -560,7 +560,7 @@ function CreateOrgForm({
         <Form.Root onSubmit={formik.handleSubmit} className="space-y-5">
           <Form.Field name="name">
             <FormLabelAndMessage
-              label={t('hub_new.createOrg.fields.name', { defaultValue: 'Organization name' })}
+              label={t('hub_new.createOrg.fields.name', { defaultValue: 'Organisation name' })}
               message={formik.errors.name === 'test_hint' ? undefined : (formik.errors.name as string)}
             />
             <Form.Control asChild>
@@ -587,7 +587,7 @@ function CreateOrgForm({
                 value={formik.values.description}
                 type="text"
                 placeholder={t('hub_new.createOrg.placeholders.description', {
-                  defaultValue: 'What is your organization about?',
+                  defaultValue: 'What is your organisation about?',
                 })}
               />
             </Form.Control>
@@ -635,7 +635,7 @@ function CreateOrgForm({
                 <>
                   {needsPayment
                     ? t('hub_new.createOrg.submitPaid', { defaultValue: 'Create & continue to payment' })
-                    : t('hub_new.createOrg.submit', { defaultValue: 'Create organization' })}
+                    : t('hub_new.createOrg.submit', { defaultValue: 'Create organisation' })}
                   <ArrowRight size={15} data-dir-flip />
                 </>
               )}
@@ -692,7 +692,7 @@ function CreateOrgSuccess({ slug, t }: { slug: string; t: any }) {
         <Check size={32} className="text-emerald-600" />
       </motion.div>
       <h2 className="text-xl font-bold text-gray-900 mb-2">
-        {t('hub_new.success.title', { defaultValue: 'Your organization is ready' })}
+        {t('hub_new.success.title', { defaultValue: 'Your organisation is ready' })}
       </h2>
       <p className="text-sm text-gray-500 mb-6">
         {t('hub_new.success.description', { defaultValue: 'Jump in and start building your courses.' })}
@@ -706,11 +706,11 @@ function CreateOrgSuccess({ slug, t }: { slug: string; t: any }) {
           {going ? (
             <>
               <Loader size={15} className="animate-spin" />
-              {t('hub_new.success.goToOrg', { defaultValue: 'Go to organization' })}
+              {t('hub_new.success.goToOrg', { defaultValue: 'Go to organisation' })}
             </>
           ) : (
             <>
-              {t('hub_new.success.goToOrg', { defaultValue: 'Go to organization' })}
+              {t('hub_new.success.goToOrg', { defaultValue: 'Go to organisation' })}
               <ArrowRight size={15} data-dir-flip />
             </>
           )}
@@ -719,7 +719,7 @@ function CreateOrgSuccess({ slug, t }: { slug: string; t: any }) {
           href="/home"
           className="inline-flex items-center gap-2 text-sm font-semibold text-gray-500 hover:text-gray-700 px-4 py-2.5 rounded-xl hover:bg-gray-100 transition-colors"
         >
-          {t('hub_new.success.cta', { defaultValue: 'Back to organizations' })}
+          {t('hub_new.success.cta', { defaultValue: 'Back to organisations' })}
         </Link>
       </div>
     </div>
@@ -808,7 +808,7 @@ export default function CreateNewOrgPage() {
     setSubmitting(true)
     setError('')
     track(AnalyticsEvent.OrgCreateSubmitted, { plan: selectedPlan, billing, use_type: useType })
-    const toastId = toast.loading(t('hub_new.toast.creating', { defaultValue: 'Creating organization…' }))
+    const toastId = toast.loading(t('hub_new.toast.creating', { defaultValue: 'Creating organisation…' }))
     try {
       const newOrg = await createNewOrganization(
         {
@@ -853,7 +853,7 @@ export default function CreateNewOrgPage() {
       }
       queryClient.invalidateQueries({ queryKey: ['orgs', 'user'] })
       toast.dismiss(toastId)
-      toast.success(t('hub_new.toast.created', { defaultValue: 'Organization created!' }))
+      toast.success(t('hub_new.toast.created', { defaultValue: 'Organisation created!' }))
 
       const plan = findPlan(selectedPlan ?? '')
       const needsCheckout = plan && isPaidPlan(plan.id) && plan.id !== 'enterprise'
@@ -878,13 +878,13 @@ export default function CreateNewOrgPage() {
           }
           toast.error(
             t('hub_new.toast.checkoutFailed', {
-              defaultValue: 'Organization created. You can upgrade from Plan & Usage.',
+              defaultValue: 'Organisation created. You can upgrade from Plan & Usage.',
             })
           )
         } catch {
           toast.error(
             t('hub_new.toast.checkoutFailed', {
-              defaultValue: 'Organization created. You can upgrade from Plan & Usage.',
+              defaultValue: 'Organisation created. You can upgrade from Plan & Usage.',
             })
           )
         }
@@ -894,7 +894,7 @@ export default function CreateNewOrgPage() {
       setStep('success')
     } catch (e: any) {
       toast.dismiss(toastId)
-      const fallback = t('hub_new.toast.failed', { defaultValue: 'Failed to create organization' })
+      const fallback = t('hub_new.toast.failed', { defaultValue: 'Failed to create organisation' })
       const msg = friendlyCreateError(e, fallback)
       track(AnalyticsEvent.OrgCreateFailed, { plan: selectedPlan, use_type: useType, error: msg })
       toast.error(msg)
@@ -942,7 +942,7 @@ export default function CreateNewOrgPage() {
       subtitle: t('hub_new.steps.choosePlan.subtitle', { defaultValue: 'You can change this anytime.' }),
     },
     'create-org': {
-      title: t('hub_new.steps.createOrg.title', { defaultValue: 'Name your organization' }),
+      title: t('hub_new.steps.createOrg.title', { defaultValue: 'Name your organisation' }),
       subtitle: t('hub_new.steps.createOrg.subtitle', { defaultValue: 'Pick a name and a web address.' }),
     },
     success: {
@@ -981,7 +981,7 @@ export default function CreateNewOrgPage() {
               className="flex items-center gap-1.5 text-sm font-semibold text-black/35 hover:text-black transition-colors w-fit"
             >
               <ArrowLeft size={14} data-dir-flip />
-              {t('hub_new.topBar.back', { defaultValue: 'Organizations' })}
+              {t('hub_new.topBar.back', { defaultValue: 'Organisations' })}
             </Link>
             <div className="flex justify-center">
               <Link href="/home">

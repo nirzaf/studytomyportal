@@ -4,13 +4,13 @@ export const subjects = [
   { name: 'Science', sample: 'Explain an observation using evidence.' },
 ] as const;
 
-export const curriculum = 'Sri Lankan school subjects';
+export const curriculum = 'Sample subjects';
 
 export const plans = [
   {
     name: 'Free',
     price: '0',
-    detail: 'Sign in to browse course descriptions. Lessons and quizzes require an upgrade.',
+    detail: 'Browse course descriptions for free. Upgrade to open paid lessons and quizzes. The Free plan does not include AI help.',
   },
   {
     name: 'Pro',
@@ -22,18 +22,18 @@ export const plans = [
     name: 'Pro Plus',
     price: '12,000',
     detail:
-      'Everything in Pro with 3,000 AI credits in total each month. Virtual Labs need a separate access grant once published.',
+      'Includes all Pro features and a total of 3,000 AI credits each month. You need separate permission to use published Virtual Labs.',
   },
 ];
 
 export const faq = [
   [
     'What is Studytomy Portal?',
-    'Studytomy Portal is an online learning space for school students. Work through lessons, try interactive activities and practise with quizzes. Depending on your plan, you can also ask the AI study assistant for help and explore virtual science labs.',
+    'Studytomy Portal is an online learning space for school students. Work through lessons, explore examples and check your understanding with quizzes. Paid plans include AI study help. Pro Plus learners also need separate permission to use published Virtual Labs.',
   ],
   [
     'How does online learning work?',
-    'Browse courses for your curriculum, grade and subject. With a learning plan, open a lesson, follow a worked example and try a question. You can review feedback, complete assignments and track your progress as you go.',
+    'Browse courses for your curriculum, grade and subject. With a paid plan, open a lesson, follow a worked example and try a question. You can track your progress and complete any assignments in your course.',
   ],
   [
     'Which curricula do you support?',
@@ -45,11 +45,11 @@ export const faq = [
   ],
   [
     'Can I study on my own?',
-    'Yes. Study at your own pace, revisit difficult topics and practise as often as you like. If your plan includes AI support, you can ask the study assistant to explain a step.',
+    'Yes. Study at your own pace and revisit difficult topics. The number of attempts you can make depends on the activity. If your plan includes AI support, you can ask the study assistant to explain a step.',
   ],
   [
     'Where can I see my progress?',
-    'Sign in and open Progress to see your course activity. Completing an activity records the work you’ve done, without predicting an exam result.',
+    'Sign in and go to your progress page to see which activities you’ve completed in each course.',
   ],
   [
     'How does AI help me learn?',
@@ -57,11 +57,11 @@ export const faq = [
   ],
   [
     'How do I open the Portal?',
-    'Choose Explore Studytomy Portal, then sign in with your existing account or create one.',
+    'Select “Explore Studytomy Portal” on the homepage, then sign in or create an account.',
   ],
   [
     'Do I need an account?',
-    'You can try every demo and the sample lesson on this page without signing in. Create a free account to see the course catalogue. Paid access is required to study the courses.',
+    'You can try every demo and the sample lesson on this page without signing in. Create a free account to see the course catalogue. If a course shows “Upgrade to start learning”, you’ll need a paid plan to open its lessons.',
   ],
   [
     'How much does Studytomy cost?',
@@ -77,7 +77,7 @@ export const faq = [
   ],
   [
     'How can parents contact Studytomy?',
-    'Use the contact form or WhatsApp to ask about a subject or course access.',
+    'Email info@studytomy.com or use the WhatsApp link on our contact page to ask about subjects or course access.',
   ],
 ] as const;
 

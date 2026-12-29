@@ -1,28 +1,28 @@
 ---
-description: "See how learners find, enroll in, move through and finish one Studytomy Portal course with the course analytics tab, its widgets and its exports."
+description: "Enterprise Edition — See how learners find, enrol in, move through and finish one Studytomy Portal course with the course analytics tab, its widgets and its exports."
 ---
 
 import { Callout } from '@/components/mdx'
 
 # Course Analytics
 
-Every course has its own analytics. Open the course in the dashboard and go to the **Analytics** tab. You see how learners find, enroll in, move through and finish that one course.
+Where course analytics is enabled, administrators can view a separate report for each course. Open the course in the dashboard and go to the **Analytics** tab. You see how learners find, enrol in, move through and finish that one course.
 <Callout type="info">
-Course analytics needs the **Pro** plan or higher in deployments that enable plan entitlements. On self-hosted instances it needs the [Enterprise Edition](/enterprise). The API only returns course analytics to organization admins.
+Course analytics needs the **Pro** plan or higher in deployments that enable plan entitlements. On self-hosted instances it needs the [Enterprise Edition](/enterprise). The API only returns course analytics to organisation admins.
 </Callout>
 
 ## Widgets
 
-A **7d** / **30d** / **90d** picker at the top sets the time range (30 days by default). The top row shows **Views**, **Enrollments**, **Completions** and **Completion Rate** for the course.
+A **7d** / **30d** / **90d** picker at the top sets the time range (30 days by default). The top row shows **Views**, **Enrolments**, **Completions** and **Completion Rate** for the course.
 
 <img src="/img/pages/analytics/course-analytics.webp" alt="The Analytics tab of a course with Views, Enrollments, Completions, Completion Rate and the trend charts below" width={1600} height={900} style={{ borderRadius: 10 }} />
 
 | Widget | Description |
 | --- | --- |
-| **Enrollment Trend** | Daily new enrollments over time |
+| **Enrolment Trend** | Daily new enrolments over time |
 | **Active Learners** | Daily unique active learners in this course |
 | **Course Viewers** | Daily unique visitors to this course page |
-| **View → Enrollment** | How many viewers become enrolled learners |
+| **View → Enrolment** | How many viewers become enrolled learners |
 | **Daily Completions** | Activity completions per day |
 | **Activity Completion Funnel** | Views vs completions per activity |
 | **Time Spent per Activity** | Average time learners spend on each activity |
@@ -37,7 +37,7 @@ A **7d** / **30d** / **90d** picker at the top sets the time range (30 days by d
 | **Peak Learning Hours** | When learners are most active in this course |
 | **Learner Retention** | % of learners returning after first activity |
 | **Top Learners** | Most active learners by completions |
-| **Recent Enrollments** | Latest learners who enrolled in this course |
+| **Recent Enrolments** | Latest learners who enrolled in this course |
 
 Use the expand icon on a widget to open its detail view. For example, **Drop-off Points** lists each activity with the number of learners for whom it is the last one they finished. Learners who finished the course count on its last activity, so the final lesson usually shows a bar too.
 
@@ -47,4 +47,4 @@ Use **Export** to download the course data as JSON or CSV.
 
 ## Who can open the tab
 
-The tab appears for users who can update the course. The data itself comes from admin-only API endpoints, so in practice you need a role that can update the organization (the Admin role by default).
+The tab appears for users who can update the course. The data itself comes from admin-only API endpoints, so in practice you need a role that can update the organisation (the Admin role by default).

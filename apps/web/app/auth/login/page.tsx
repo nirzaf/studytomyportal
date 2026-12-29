@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   if (!orgslug) {
     // Apex (org-less) login.
-    return { title: 'Login', robots: { index: false, follow: false } }
+    return { title: 'Sign in', robots: { index: false, follow: false } }
   }
 
   let org: any = null
@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 
   return {
-    title: org?.name ? `Login | ${org.name}` : 'Login',
+    title: org?.name ? `Sign in | ${org.name}` : 'Sign in',
     robots: { index: false, follow: false },
   }
 }

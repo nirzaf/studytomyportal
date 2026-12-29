@@ -35,6 +35,7 @@ from src.services.audit.audit import record_audit_event
 from src.db.user_audit_events import UserAuditEventType
 from src.services.dev.dev import isDevModeEnabled
 from src.services.security.rate_limiting import (
+    retry_delay_text,
     check_login_rate_limit,
     check_rate_limit,
     check_refresh_rate_limit,
@@ -645,7 +646,7 @@ async def login(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail={
                 "code": "RATE_LIMITED",
-                "message": f"Too many login attempts. Please try again in {retry_after // 60} minutes.",
+                "message": f"Too many login attempts. Please try again in {retry_delay_text(retry_after)}.",
                 "retry_after": retry_after,
             },
         )
@@ -1256,7 +1257,7 @@ async def magic_link_verify(
     if user is None:
         raise HTTPException(
             status_code=status.HTTP_410_GONE,
-            detail={"code": "MAGIC_LINK_INVALID", "message": "This login link is no longer valid."},
+            detail={"code": "MAGIC_LINK_INVALID", "message": "This sign-in link is no longer valid."},
         )
 
     org_id, on_custom_domain = await _bind_session_to_custom_domain(
@@ -1411,7 +1412,7 @@ async def api_verify_email(
     if not is_allowed:
         raise HTTPException(
             status_code=429,
-            detail=f"Too many verification attempts. Please try again in {retry_after // 60} minutes.",
+            detail=f"Too many verification attempts. Please try again in {retry_delay_text(retry_after)}.",
         )
 
     # On invalid/expired/mismatched tokens this raises (4xx) and no session is

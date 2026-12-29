@@ -1,27 +1,27 @@
 ---
 title: "Audit Logs"
-description: "Review who changed what in your Studytomy Portal organization with audit logs: what is recorded, how payloads are redacted, filters, CSV export and the API."
+description: "Enterprise Edition — Review who changed what in your Studytomy Portal organisation with audit logs: what is recorded, how payloads are redacted, filters, CSV export and the API."
 ---
 
 import { Callout } from '@/components/mdx'
 
 # Audit Logs
 
-Audit logs record the changes people make in your organization, so administrators can see who did what and when. Use them for compliance, security reviews and troubleshooting.
+Audit logs record the changes people make in your organisation, so administrators can see who did what and when. Use them for compliance, security reviews and troubleshooting.
 
 <Callout>
-Audit logs need the Enterprise plan in deployments that enable plan entitlements, or the [Enterprise Edition](/enterprise) when self-hosted. On a self-hosted EE instance every organization is logged, whatever its plan.
+Audit logs need the Enterprise plan in deployments that enable plan entitlements, or the [Enterprise Edition](/enterprise) when self-hosted. On a self-hosted EE instance every organisation is logged, whatever its plan.
 </Callout>
 
 ## Where to find them
 
-Go to **Users** → **Audit Logs** in the dashboard. Only the **Admin** role can open them (Maintainers cannot), and the organization's [two-factor policy](/platform/users/two-factor) applies.
+Go to **Users** → **Audit Logs** in the dashboard. Only the **Admin** role can open them (Maintainers cannot), and the organisation's [two-factor policy](/platform/users/two-factor) applies.
 
 <img src="/img/pages/enterprise/audit-logs.webp" alt="The Audit Logs tab listing changes with their time, user, resource, path and method, IP address and status" width={1600} height={900} style={{ borderRadius: 10 }} />
 
 ## What gets recorded
 
-Studytomy Portal records every `POST`, `PUT`, `PATCH` and `DELETE` request made by a signed-in member of the organization, by a superadmin, or by one of the organization's API tokens. Read-only requests are not recorded, and neither are anonymous requests or health checks.
+Studytomy Portal records every `POST`, `PUT`, `PATCH` and `DELETE` request made by a signed-in member of the organisation, by a superadmin, or by one of the organisation's API tokens. Read-only requests are not recorded, and neither are anonymous requests or health checks.
 
 | Field | Description |
 | --- | --- |
@@ -50,7 +50,7 @@ Some payloads are not stored in full:
 | Control | Options |
 | --- | --- |
 | **Search by** | **Path & Method**, **Resource**, **User** (username, name or ID) or **IP Address** |
-| Resource | **All Resources**, **User**, **Course** or **Organization** |
+| Resource | **All Resources**, **User**, **Course** or **Organisation** |
 | Status | **All**, **200 OK**, **403**, **404** or **500** |
 | Date | **All Time**, **Today**, **Last 7 Days**, **Last 30 Days** or **Custom Range** |
 

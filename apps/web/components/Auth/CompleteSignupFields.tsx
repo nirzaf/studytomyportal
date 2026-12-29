@@ -116,7 +116,7 @@ export default function CompleteSignupFields() {
               </p>
               <p className="text-[13px] text-muted-foreground mt-1 font-normal">
                 {t('auth.complete_profile.subtitle', {
-                  defaultValue: `${org?.name ?? 'This organization'} needs a little more information before you continue.`,
+                  defaultValue: `${org?.name ?? 'This organisation'} needs a little more information before you continue.`,
                   org: org?.name ?? '',
                 })}
               </p>

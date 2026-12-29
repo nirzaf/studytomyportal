@@ -21,7 +21,7 @@ const START = [
     icon: HardDrives,
     label: 'Start here',
     title: 'Run locally',
-    text: 'Build the checked-out CLI, then start local services from this source checkout.',
+    text: 'Build the command-line tool and start the local services.',
     code: 'bun --cwd apps/cli run build',
     action: 'Quickstart',
   },
@@ -30,7 +30,7 @@ const START = [
     icon: Code,
     label: 'Headless',
     title: 'Build with Studytomy',
-    text: 'Embed lessons, render them in React, or drive everything from the API and SDK.',
+    text: 'Embed lessons, render them in React or use the API and SDK.',
     action: 'Developer docs',
   },
 ]
@@ -40,17 +40,17 @@ const TOPICS = [
   { href: '/platform/editor', icon: PencilSimpleLine, title: 'Editor', text: 'Blocks, quizzes, collaboration' },
   { href: '/platform/ai', icon: Sparkle, title: 'AI', text: 'Tutoring and course assistants' },
   { href: '/platform/users', icon: Users, title: 'Users & roles', text: 'Permissions, groups, sign-in' },
-  { href: '/platform/payments', icon: CreditCard, title: 'Payments', text: 'Sell courses and memberships' },
+  { href: '/platform/payments', icon: CreditCard, title: 'Payments', text: 'Enterprise checkout options' },
   { href: '/self-hosting/configuration', icon: GearSix, title: 'Configuration', text: 'Domains, email, storage, AI keys' },
   { href: '/self-hosting/maintenance/updates', icon: ArrowsClockwise, title: 'Updates & backups', text: 'Keep an instance current' },
-  { href: '/reference', icon: BracketsCurly, title: 'API reference', text: 'Every endpoint, with a playground' },
+  { href: '/reference', icon: BracketsCurly, title: 'API reference', text: 'API routes and request examples' },
 ]
 
 export function HomeHero() {
   return (
     <section className="lhh-hero">
     <span className="lhh-label">Studytomy Portal documentation</span>
-      <h1 className="lhh-title">Learn, teach, and build with Studytomy.</h1>
+      <h1 className="lhh-title">Learn, teach and build with Studytomy.</h1>
       <p className="lhh-lede">
         Guides for using Studytomy Portal, self-hosting the codebase, and building with its API and activity components.
       </p>

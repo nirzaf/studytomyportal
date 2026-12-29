@@ -35,7 +35,7 @@ export default function TurnstileWidget({ action, onToken, resetKey = 0 }: Props
       appearance: 'interaction-only',
       callback: (token: string) => { setError(''); onToken(token); },
       'expired-callback': () => onToken(''),
-      'error-callback': () => { onToken(''); setError('Security verification failed to load. Please retry.'); },
+      'error-callback': () => { onToken(''); setError('The security check failed. Please try again.'); },
     });
   }, [action, onToken, siteKey]);
 
@@ -57,7 +57,7 @@ export default function TurnstileWidget({ action, onToken, resetKey = 0 }: Props
 
   if (!siteKey) {
     return isTurnstileRequired
-      ? <p role="alert" className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">Security verification is not configured. Please contact StudyToMy on WhatsApp.</p>
+      ? <p role="alert" className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">The security check is unavailable. Please contact Studytomy on WhatsApp.</p>
       : null;
   }
   return (

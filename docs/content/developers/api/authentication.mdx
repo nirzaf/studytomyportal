@@ -10,7 +10,7 @@ import { Callout } from '@/components/mdx'
 The Studytomy Portal API accepts two kinds of credentials:
 
 - **User sessions** (JWT), for browsers and for scripts acting as a specific user.
-- **API tokens** (prefixed `lh_`), for server-to-server integrations scoped to one organization.
+- **API tokens** (prefixed `lh_`), for server-to-server integrations scoped to one organisation.
 
 ## User sessions (JWT)
 
@@ -61,7 +61,7 @@ The two-factor management endpoints (`/api/v1/auth/mfa/...`) are listed in the [
 API tokens need the **Pro** plan or higher in deployments that enable plan entitlements. They are available on every self-hosted instance.
 </Callout>
 
-API tokens let your own servers call Studytomy Portal without a user session. Each token belongs to one organization and carries its own permissions.
+API tokens let your own servers call Studytomy Portal without a user session. Each token belongs to one organisation and carries its own permissions.
 
 ```bash
 curl http://localhost:1338/api/v1/courses/... \
@@ -71,7 +71,7 @@ curl http://localhost:1338/api/v1/courses/... \
 ### Creating a token
 
 1. In the dashboard go to **Developers** → **API Access** and click **Create Token**.
-2. Fill in the **Token Name** (required, up to 100 characters, unique among the organization's active tokens) and an optional **Description**.
+2. Fill in the **Token Name** (required, up to 100 characters, unique among the organisation's active tokens) and an optional **Description**.
 3. Optionally set an **Expiration Date**. Leave it empty for a token that never expires.
 4. Under **Permissions**, choose **Read Only**, **Full Access** or **Custom**.
 5. Click **Create Token** and copy the token. **This is the only time you'll see it.** Studytomy Portal only keeps a hash and the first 12 characters, shown as the **Token Prefix**.
@@ -112,9 +112,9 @@ Creating and regenerating tokens is limited to 10 per hour per IP address.
 
 - Its expiration date has passed.
 - It was revoked.
-- The organization's configured feature entitlements no longer include API access.
-- Its creator is no longer a member of the organization.
+- The organisation's configured feature entitlements no longer include API access.
+- Its creator is no longer a member of the organisation.
 
 ### What tokens cannot do
 
-Tokens only work on the content and admin endpoints listed above, plus the [Zapier endpoints](/platform/automations/zapier) and the [MCP server](/platform/ai/connect-ai-apps) for AI apps. They are refused by organization settings, user accounts, roles, API token management, webhooks, analytics, AI, boards, playgrounds, audit logs, SCORM and code execution endpoints. Use a user session for those.
+Tokens only work on the content and admin endpoints listed above, plus the [Zapier endpoints](/platform/automations/zapier) and the [MCP server](/platform/ai/connect-ai-apps) for AI apps. They are refused by organisation settings, user accounts, roles, API token management, webhooks, analytics, AI, boards, playgrounds, audit logs, SCORM and code execution endpoints. Use a user session for those.

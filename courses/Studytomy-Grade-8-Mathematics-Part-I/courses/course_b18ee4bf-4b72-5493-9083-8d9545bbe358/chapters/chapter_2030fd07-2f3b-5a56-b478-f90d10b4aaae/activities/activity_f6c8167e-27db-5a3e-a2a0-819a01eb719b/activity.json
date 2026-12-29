@@ -62,7 +62,7 @@
         "content": [
           {
             "type": "text",
-            "text": "For formal polynomial factorisation, common factors are removed algebraically; when cancelling factors in a numerical quotient, a divisor must be nonzero. Verify factorisation by expansion and term-by-term comparison."
+            "text": "For formal polynomial factorisation, common factors are removed algebraically; when cancelling factors in a numerical quotient, a divisor must be non-zero. Verify factorisation by expansion and term-by-term comparison."
           }
         ]
       },

@@ -42,13 +42,13 @@ The [setup wizard](/cli/setup-wizard) generates a complete Docker Compose deploy
 - **Redis** (unless you use an external Redis)
 - **Caddy** (automatic SSL) or **nginx** reverse proxy
 
-Each installation gets a unique ID, so you can run several installations on the same machine. The wizard can also configure the separately licensed Enterprise Edition, which uses a different set of images and a license key.
+Each installation gets a unique ID, so you can run several installations on the same machine. The wizard can also configure the separately licensed Enterprise Edition, which uses a different set of images and a licence key.
 
 New CLI-managed local databases use the pinned `pgvector/pgvector:0.8.7-pg19` image and mount the parent data directory at `/var/lib/postgresql`; the image's default `PGDATA` is `/var/lib/postgresql/19/docker`. Reconfiguring an existing installation preserves its database image and mount. Moving PostgreSQL 16 data to PostgreSQL 19 requires the separate backup-and-restore migration procedure documented in `docs/studytomy/POSTGRESQL-19-UPGRADE.md`.
 
 ### Local source development
 
-The [`dev` command](/cli/dev-mode), when run from this repository using its checked-out CLI build, starts PostgreSQL and Redis in Docker and runs the API, web, and collaboration servers locally with hot reload. The `npx learnhouse@latest` CLI and its published application image are separate upstream artifacts.
+The [`dev` command](/cli/dev-mode), when run from this repository using its checked-out CLI build, starts PostgreSQL and Redis in Docker and runs the API, web, and collaboration servers locally with hot reload. The `npx learnhouse@latest` CLI and its published application image are separate upstream artefacts.
 
 ## Choosing an Installation
 

@@ -15,7 +15,7 @@ const SEOHead = ({
   keywords = 'Studytomy, AI-assisted learning, online learning, interactive lessons, practice quizzes, Maths, English, Science, Sri Lankan school subjects',
   canonicalUrl,
   ogType = 'website',
-  ogImage = 'https://ik.imagekit.io/studytomy/minimal%20primary%20logo%20mini.png?updatedAt=1732379724951',
+  ogImage = 'https://studytomy.com/studytomy-learning.png',
 }: SEOProps) => {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://studytomy.com';
   const ensureTrailingSlash = (url: string) => (url.endsWith('/') ? url : `${url}/`);
@@ -40,8 +40,8 @@ const SEOHead = ({
       <meta property="og:image" content={ogImage} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta property="og:image:alt" content={title} />
-      <meta property="og:locale" content="en_US" />
+      <meta property="og:image:alt" content="Studytomy fractions lesson with a sailing boat and lighthouse" />
+      <meta property="og:locale" content="en_GB" />
       <meta property="og:site_name" content="Studytomy" />
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />

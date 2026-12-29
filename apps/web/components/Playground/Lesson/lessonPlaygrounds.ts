@@ -185,7 +185,7 @@ function squareRootChallenge(mode: string, level: number, v: number): Challenge 
     prompt: `Find √${n * n}.`,
     hint: mode === 'prime-factors'
       ? `Write ${n * n} as a product of prime factors, pair the equal factors, and take one from each pair.`
-      : `Think of a whole number that multiplied by itself gives ${n * n}. Its units digit must square to ${(n * n) % 10}.`,
+      : `Find the positive whole number whose square is ${n * n}. The square of its units digit must end in ${(n * n) % 10}.`,
   }
 }
 
@@ -196,8 +196,8 @@ function factorChallenge(mode: string, level: number, v: number): Challenge {
     return {
       level, answer: r(k),
       prompt: level === 3
-        ? `Factorise ${expression} using a negative common factor. What number goes outside the brackets?`
-        : `Factorise ${expression}. What number goes outside the brackets?`,
+        ? `Factorise ${expression} fully using a negative common factor. What number goes outside the brackets?`
+        : `Factorise ${expression} using the highest positive common factor. What number goes outside the brackets?`,
       hint: level === 3
         ? 'Take out the highest common factor with a minus sign. Each sign inside the brackets then changes.'
         : `Find the highest common factor of ${Math.abs(k * a)} and ${Math.abs(k * b)}.`,
@@ -302,7 +302,7 @@ function algebraChallenge(mode: string, level: number, v: number): Challenge {
     return {
       level, answer: r(k * a),
       prompt: `Expand ${signed(k)}(${a}x ${b < 0 ? '−' : '+'} ${Math.abs(b)}). What is the coefficient of x?`,
-      hint: k < 0 ? `Multiply ${k} by ${a}. A negative times a positive is negative; two negatives make a positive.` : `Multiply ${k} by ${a}.`,
+      hint: k < 0 ? `Multiply ${k} by ${a}. Multiplying a negative number by a positive number gives a negative result. Multiplying two negative numbers gives a positive result.` : `Multiply ${k} by ${a}.`,
     }
   }
   if (mode === 'collect') {
@@ -310,7 +310,7 @@ function algebraChallenge(mode: string, level: number, v: number): Challenge {
     return {
       level, answer: r(a + c),
       prompt: `Simplify (${a}x ${b < 0 ? '−' : '+'} ${Math.abs(b)}y) + (${c}x ${d < 0 ? '−' : '+'} ${Math.abs(d)}y). What is the coefficient of x?`,
-      hint: 'Only like terms can be added: add the numbers in front of x together.',
+      hint: 'Combine the terms in x by adding their coefficients. Keep the terms in y separate.',
     }
   }
   const [a, b, c] = pick([[[3, 2, 5], [4, 7, 1], [2, 9, 6]], [[-5, 3, 2], [6, -2, 4], [-3, -4, 7]], [[7, -1, -8], [-2, 5, -9], [-6, -3, 4]]][level - 1], v)
@@ -353,7 +353,7 @@ function perimeterChallenge(mode: string, level: number, v: number): Challenge {
     return {
       level, answer: r(2 * (w + h)), unit: 'cm',
       prompt: `An L-shape is cut from a ${w} cm by ${h} cm rectangle by removing a ${cw} cm by ${ch} cm corner. What is its perimeter?`,
-      hint: 'Find any missing sides first, then add all six sides. Cutting a corner out of a rectangle leaves the perimeter unchanged.',
+      hint: 'Find any missing sides first, then add all six sides. Removing a rectangular corner replaces two lengths with equal lengths, so the perimeter stays the same.',
     }
   }
   if (level === 3) {
@@ -387,14 +387,14 @@ function symmetryChallenge(mode: string, level: number, v: number): Challenge {
   if (mode === 'rotational') {
     return {
       level, answer: r(shape.order),
-      prompt: `What is the order of rotational symmetry of a ${shape.name.toLowerCase()}?`,
+      prompt: `What is the order of rotational symmetry of the ${shape.name.toLowerCase()}?`,
       hint: 'Count how many times the shape fits onto itself during one full turn, including the turn back to the start.',
     }
   }
   return {
     level, answer: r(shape.axes),
-    prompt: `How many axes of symmetry does a ${shape.name.toLowerCase()} have?`,
-    hint: 'An axis of symmetry folds the shape into two halves that match exactly.',
+    prompt: `How many axes of symmetry does the ${shape.name.toLowerCase()} have?`,
+    hint: 'Imagine folding the shape along each axis of symmetry. The two halves must match exactly.',
   }
 }
 
@@ -405,7 +405,7 @@ function polygonChallenge(mode: string, level: number, v: number): Challenge {
   }
   if (mode === 'quad-exterior') {
     const [a, b, c] = pick([[[90, 90, 90], [80, 100, 70], [95, 85, 100]], [[60, 110, 75], [125, 40, 90], [70, 70, 100]], [[48, 112, 87], [101, 59, 134], [77, 93, 66]]][level - 1], v)
-    return { level, answer: r(360 - a - b - c), unit: '°', prompt: `Three exterior angles of a quadrilateral are ${a}°, ${b}° and ${c}°. Find the fourth exterior angle.`, hint: 'The exterior angles of any polygon, one at each vertex, add up to 360°.' }
+    return { level, answer: r(360 - a - b - c), unit: '°', prompt: `Three exterior angles of a quadrilateral are ${a}°, ${b}° and ${c}°. Find the fourth exterior angle.`, hint: 'For a convex polygon, the exterior angles, one at each vertex, add up to 360°.' }
   }
   if (mode === 'triangle-exterior') {
     const [a, b] = pick([[[40, 60], [50, 70], [30, 90]], [[47, 68], [72, 39], [55, 85]], [[63, 58], [29, 104], [81, 44]]][level - 1], v)

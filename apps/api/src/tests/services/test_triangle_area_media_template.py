@@ -49,6 +49,8 @@ def test_triangle_area_project_has_exact_math_perpendicular_geometry_and_review_
     assert '<line class="altitude"' in html
     assert '<path class="right-angle"' in html
     assert 'data-duration="12"' in html
+    assert "A diagonal halves the rectangle" in html
+    assert "Area = ½ × base × perpendicular height. Diagrams not to scale." in html
     assert manifest["template"] == "triangle-area"
     assert manifest["parameters"]["area_square_units"] == area
     assert manifest["review_state"] == "teacher_review_required"

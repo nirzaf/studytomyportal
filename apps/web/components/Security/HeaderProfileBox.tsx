@@ -285,7 +285,7 @@ export const HeaderProfileBox = ({ primaryColor = '' }: { primaryColor?: string 
                     <DropdownMenuSub>
                       <DropdownMenuSubTrigger className="flex items-center gap-2 space-x-2">
                         <Buildings size={16} weight="fill" />
-                        <span>{t('common.organizations', { defaultValue: 'Organizations' })}</span>
+                        <span>{t('common.organizations', { defaultValue: 'Organisations' })}</span>
                       </DropdownMenuSubTrigger>
                       <DropdownMenuPortal>
                         <DropdownMenuSubContent className="max-h-72 overflow-auto">
@@ -311,7 +311,7 @@ export const HeaderProfileBox = ({ primaryColor = '' }: { primaryColor?: string 
                               <DropdownMenuItem asChild>
                                 <Link href={getMainDomainUri('/new')} className="flex items-center space-x-2 font-semibold">
                                   <Plus size={16} weight="bold" />
-                                  <span>{t('common.create_organization', { defaultValue: 'Create organization' })}</span>
+                                  <span>{t('common.create_organization', { defaultValue: 'Create organisation' })}</span>
                                 </Link>
                               </DropdownMenuItem>
                             </>

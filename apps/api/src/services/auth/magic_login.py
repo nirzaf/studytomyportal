@@ -112,7 +112,7 @@ def send_magic_login_email(
         </p>
         <a href="{login_url}" style="{_button_style(brand_color if white_label else None)}">{cta}</a>
         <p style="{STYLES['link_text']}">
-            {copy_paste}<br />{login_url}
+            <span style="word-break: normal;">{copy_paste}</span><br />{login_url}
         </p>
     """
     return send_email(
@@ -143,27 +143,27 @@ async def consume_magic_login_token(token: str, db_session: AsyncSession) -> Tup
     try:
         payload = decode_jwt(token)
     except Exception:
-        raise HTTPException(status_code=401, detail={"code": "MAGIC_LINK_INVALID", "message": "This login link is invalid or has expired."})
+        raise HTTPException(status_code=401, detail={"code": "MAGIC_LINK_INVALID", "message": "This sign-in link is invalid or has expired."})
 
     # Links are minted by create_access_token, which stamps type "access".
     if not payload or payload.get("purpose") != MAGIC_LOGIN_PURPOSE or payload.get("type") != "access":
-        raise HTTPException(status_code=410, detail={"code": "MAGIC_LINK_INVALID", "message": "This is not a valid login link."})
+        raise HTTPException(status_code=410, detail={"code": "MAGIC_LINK_INVALID", "message": "This sign-in link is invalid."})
 
     email = payload.get("sub")
     if not email:
-        raise HTTPException(status_code=401, detail={"code": "MAGIC_LINK_INVALID", "message": "This login link is invalid."})
+        raise HTTPException(status_code=401, detail={"code": "MAGIC_LINK_INVALID", "message": "This sign-in link is invalid."})
 
     jti = payload.get("jti")
     exp = payload.get("exp")
     if not jti or not isinstance(exp, int):
-        raise HTTPException(status_code=410, detail={"code": "MAGIC_LINK_INVALID", "message": "This is not a valid login link."})
+        raise HTTPException(status_code=410, detail={"code": "MAGIC_LINK_INVALID", "message": "This sign-in link is invalid."})
 
     # Spend the link only once it is known to be well formed, and before
     # anything else is read or written.
     if not await redeem_link_token(db_session, jti, MAGIC_LOGIN_PURPOSE, exp):
         raise HTTPException(
             status_code=410,
-            detail={"code": "MAGIC_LINK_USED", "message": "This login link has already been used. Please request a new one."},
+            detail={"code": "MAGIC_LINK_USED", "message": "This sign-in link has already been used. Please request a new one."},
         )
 
     org_raw = payload.get("org_id")

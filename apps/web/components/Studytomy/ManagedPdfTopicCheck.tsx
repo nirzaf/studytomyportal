@@ -256,7 +256,7 @@ export function StaffTopicTimeline({ client, courseUuid }: { client: AdaptiveReq
       <label className="block">Lesson reference<Input name="activity" maxLength={89} required /></label>
       <Button disabled={status === 'loading'}>{status === 'loading' ? 'Loading…' : 'View timeline'}</Button>
     </form>
-    {status === 'unavailable' && <p role="status">No authorized topic check is available for those references.</p>}
+    {status === 'unavailable' && <p role="status">No authorised topic check is available for those references.</p>}
     {result && <div className="space-y-2">
       <p className="text-sm text-muted-foreground">Topic-check results do not award independent mastery.</p>
       <p>Lesson revision {result.activity_version} · PDF page {result.pdf_page} · {result.complete ? 'Complete' : 'Not complete'}</p>

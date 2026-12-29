@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { getWhatsAppNumber } from '@/lib/whatsapp';
 import { formsEnabled } from '@/lib/api';
 import ContactHeader from '../components/contact/ContactHeader';
 import ContactInfo from '../components/contact/ContactInfo';
@@ -9,11 +10,12 @@ import SEOHead from '../components/SEO/SEOHead';
 import SchemaMarkup from '../components/SEO/SchemaMarkup';
 
 const Contact = () => {
+  const telephone = `+${getWhatsAppNumber()}`;
   return (
     <EducationalBackground variant="minimal" intensity="low">
       <SEOHead
-        title="Contact Studytomy - Get in Touch | Melbourne, Australia"
-        description="Ask Studytomy about a subject, a plan or course access. Located in Melbourne, Australia. Reach us at +61 461 367 702 or info@studytomy.com."
+        title="Contact Studytomy | Course and plan enquiries"
+        description="Contact Studytomy by phone, email or WhatsApp for help with subjects, plans and course access."
         canonicalUrl="/contact"
       />
       <SchemaMarkup
@@ -22,17 +24,15 @@ const Contact = () => {
           name: 'Studytomy',
           description: 'AI-assisted online learning for school students',
           url: 'https://studytomy.com',
-          telephone: '+61 461 367 702',
+          telephone,
           email: 'info@studytomy.com',
           address: {
             '@type': 'PostalAddress',
-            addressLocality: 'Melbourne',
-            addressRegion: 'VIC',
             addressCountry: 'Australia'
           },
           contactPoint: {
             '@type': 'ContactPoint',
-            telephone: '+61 461 367 702',
+            telephone,
             contactType: 'customer service',
             email: 'info@studytomy.com',
             availableLanguage: ['English']

@@ -216,7 +216,7 @@ export const ENTERPRISE_PLAN: Plan = {
   id: "enterprise",
   name: "Enterprise",
   tagline:
-    "Custom pricing for large organizations with advanced security, compliance, and support needs.",
+    "Custom pricing for large organisations with advanced security, compliance, and support needs.",
   monthlyPrice: 0,
   badge: BADGE.enterprise,
   ctaStyle: "bg-neutral-900 text-white hover:bg-neutral-800",

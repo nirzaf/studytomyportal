@@ -14,7 +14,7 @@ Studytomy Portal relies on several supporting services that run alongside the ma
 
 Fresh local CLI-managed databases and the isolated development profile use PostgreSQL 19 with pgvector 0.8.7, pinned by a multi-architecture image digest. PostgreSQL stores all persistent application data including:
 
-- Organizations and their configurations
+- Organisations and their configurations
 - User accounts and authentication records
 - Courses, chapters, and activities
 - Library folders, trails, and progress tracking
@@ -75,7 +75,7 @@ Document state follows a two-tier persistence strategy:
 
 ### Key Features
 
-- **Real-time document synchronization**: Multiple users can edit the same board simultaneously.
+- **Real-time document synchronisation**: Multiple users can edit the same board simultaneously.
 - **Conflict resolution**: Yjs CRDTs handle concurrent edits without conflicts.
 - **Durable persistence**: Document state survives server restarts through Redis and PostgreSQL.
 

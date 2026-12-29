@@ -45,7 +45,7 @@ export default function Progress() {
           })}
         </ol>
         <div className="lg:self-end">
-          <InPortal className="border-white/25 text-[#c3d5df]">your Progress page keeps the courses, activities, paths and certificates in your own account. Nothing from this page is copied there.</InPortal>
+          <InPortal className="border-white/25 text-[#c3d5df]">your progress page shows your course activity. These demos do not count towards your courses.</InPortal>
           <PortalLink at="tour" to="signup" className="demo-press demo-focus mt-6 inline-flex min-h-13 items-center gap-2 rounded-lg bg-brand px-6 text-base font-bold text-navy hover:bg-[#ff8d35]">
             Create a free account <ArrowRight size={18} aria-hidden="true" />
           </PortalLink>

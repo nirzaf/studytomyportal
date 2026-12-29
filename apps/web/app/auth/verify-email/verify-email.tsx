@@ -64,7 +64,7 @@ function VerifyEmailClient({ org }: VerifyEmailClientProps) {
                     // Verification also signs the user in (session cookies were
                     // set via the auth proxy). Send them into their school's home
                     // page, or the hub when verifying on the org-less apex (whose
-                    // '/' is the login page). A full navigation lets auth
+                    // '/' is the sign-in page). A full navigation lets auth
                     // bootstrap from the new cookies.
                     setTimeout(() => {
                         window.location.assign(homePath)
@@ -94,9 +94,9 @@ function VerifyEmailClient({ org }: VerifyEmailClientProps) {
         <AuthLayout
           org={org}
           welcomeText={t('auth.verifying_your_email')}
-          title={t('auth.image_title_verify', { defaultValue: 'Verify your email.' })}
+          title={t('auth.image_title_verify', { defaultValue: 'Verify your email address.' })}
           subtitle={t('auth.image_subtitle_verify', {
-            defaultValue: 'One quick step to secure your account and get started.',
+            defaultValue: 'Confirm that this email address belongs to you.',
           })}
         >
                 {/* Message Top Bar */}
@@ -113,7 +113,7 @@ function VerifyEmailClient({ org }: VerifyEmailClientProps) {
                                 </span>
                                 {success && (
                                     <span className="text-sm ms-2">
-                                        · <Link href={homePath} className="underline hover:no-underline">{t('auth.continue_to_dashboard', { defaultValue: 'Continue to your dashboard' })}</Link>
+                                        · <Link href={homePath} className="underline hover:no-underline">{t('auth.continue_to_dashboard', { defaultValue: 'Continue to Studytomy Portal' })}</Link>
                                     </span>
                                 )}
                             </div>
@@ -178,7 +178,7 @@ function VerifyEmailClient({ org }: VerifyEmailClientProps) {
                                     href={homePath}
                                     className="box-border w-full inline-flex h-[44px] rounded-lg items-center justify-center bg-primary hover:bg-primary/90 text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 px-[15px] font-bold text-[14px] leading-none transition-all"
                                 >
-                                    {t('auth.continue_to_dashboard', { defaultValue: 'Continue to your dashboard' })}
+                                    {t('auth.continue_to_dashboard', { defaultValue: 'Continue to Studytomy Portal' })}
                                 </Link>
                             </div>
                         )}

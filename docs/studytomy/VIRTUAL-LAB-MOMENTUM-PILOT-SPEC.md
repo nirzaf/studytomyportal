@@ -2,7 +2,7 @@
 
 > [!IMPORTANT]
 > **Approval status**: **DRAFT — AWAITING QUALIFIED EDUCATOR SIGN-OFF AND RIGHTS VERIFICATION.**
-> This specification defines the bounded technical, scientific, and pedagogical contract for Pilot 01. No student launch, Ministry of Education / NIE endorsement, physical-laboratory equivalence, or independent-mastery claim is authorized until an accountable qualified Sri Lankan Physics educator completes the sign-off record below.
+> This specification defines the bounded technical, scientific, and pedagogical contract for Pilot 01. No student launch, Ministry of Education / NIE endorsement, physical-laboratory equivalence, or independent-mastery claim is authorised until an accountable qualified Sri Lankan Physics educator completes the sign-off record below.
 
 ---
 
@@ -29,10 +29,10 @@
 
 - **Curated build location**: `apps/labs/momentum-pilot/`
 - **Pinned experiment ID**: `conservation-momentum`
-- **Upstream engine provenance**: `danielw-sudo/agentuto` commit `697025a14aabbd391072fbedc522d1d68bebcbc4` (MIT License)
+- **Upstream engine provenance**: `danielw-sudo/agentuto` commit `697025a14aabbd391072fbedc522d1d68bebcbc4` (MIT Licence)
 - **Governing physics assumptions**:
   - Two rigid circular pucks moving on a frictionless horizontal plane (`F_ext = 0` prior to arena wall contact).
-  - Exact event-time collision resolution along the line of centers with coefficient of restitution $e \in [0, 1]$.
+  - Exact event-time collision resolution along the line of centres with coefficient of restitution $e \in [0, 1]$.
   - System isolation (`isSystemIsolated = true`) holds **only** while `wallContactCount === 0` **and** no mid-run parameter mutation has altered body masses or velocities.
   - All telemetry channels use explicit SI units: time (`s`), position (`m`), velocity (`m/s`), mass (`kg`), linear momentum (`kg·m/s`), kinetic energy (`J`).
 
@@ -69,7 +69,7 @@
 Investigate how total linear momentum ($P_{\text{total}} = m_1 v_1 + m_2 v_2$) and total kinetic energy ($K_{\text{total}} = \tfrac{1}{2}m_1 v_1^2 + \tfrac{1}{2}m_2 v_2^2$) behave across elastic ($e = 1.0$) and inelastic ($e = 0.0$) head-on collisions in an isolated system, and explain the effect of external wall impulses.
 
 ### Student Practical Procedure
-1. Open the authorized **Conservation of Linear Momentum** Virtual Lab inside your managed Studytomy Physics release.
+1. Open the authorised **Conservation of Linear Momentum** Virtual Lab inside your managed Studytomy Physics release.
 2. **Trial 1 (Elastic, $e = 1.0$)**: Set $m_1 = 2.0\text{ kg}$, $m_2 = 2.0\text{ kg}$, $v_{1i} = 4.0\text{ m/s}$, $v_{2i} = 0.0\text{ m/s}$, $b = 0.0\text{ m}$, $e = 1.0$. Start recording, run until after the first puck-to-puck collision (before wall contact), pause, and export Trial 1 CSV.
 3. **Trial 2 (Inelastic, $e = 0.0$)**: Reset/start a new run with $m_1 = 2.0\text{ kg}$, $m_2 = 4.0\text{ kg}$, $v_{1i} = 6.0\text{ m/s}$, $v_{2i} = 0.0\text{ m/s}$, $b = 0.0\text{ m}$, $e = 0.0$. Record through collision before wall contact, pause, and export Trial 2 CSV.
 4. **Trial 3 (Wall impulse observation)**: Continue Trial 2 until a puck strikes the arena wall and observe `isSystemIsolated` changing to `false` and total momentum changing.

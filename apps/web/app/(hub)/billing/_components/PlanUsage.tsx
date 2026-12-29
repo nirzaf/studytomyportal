@@ -162,7 +162,7 @@ export default function PlanUsage({
     setCancelLoading(true)
     try {
       await billingCancel({ orgId: org.id })
-      toast.success(t('billing.cancel_success', { defaultValue: 'Subscription will be canceled at the end of the billing period.' }))
+      toast.success(t('billing.cancel_success', { defaultValue: 'Subscription will be cancelled at the end of the billing period.' }))
       onChanged()
     } catch {
       toast.error(t('billing.cancel_error', { defaultValue: 'Failed to cancel subscription. Please try again.' }))
@@ -213,7 +213,7 @@ export default function PlanUsage({
       {isOrgActive === false && (
         <div className="bg-red-50 border border-red-200 rounded-xl px-5 py-3.5 flex items-center justify-between">
           <p className="text-[13px] font-medium text-red-700">
-            {t('billing.org_inactive', { defaultValue: 'Your organization is inactive. Upgrade your plan to restore access.' })}
+            {t('billing.org_inactive', { defaultValue: 'Your organisation is inactive. Check your plan or contact support for help.' })}
           </p>
           <button
             onClick={onSwitch}
@@ -313,7 +313,7 @@ export default function PlanUsage({
                   }`}
                 >
                   {subscription.cancelAtPeriodEnd
-                    ? t('billing.canceling', { defaultValue: 'Canceling' })
+                    ? t('billing.canceling', { defaultValue: 'Cancelling' })
                     : isOrgActive
                       ? t('billing.active', { defaultValue: 'Active' })
                       : t('billing.inactive', { defaultValue: 'Inactive' })}
@@ -355,7 +355,7 @@ export default function PlanUsage({
                 >
                   <X size={12} />
                   {cancelLoading
-                    ? t('billing.canceling_ellipsis', { defaultValue: 'Canceling...' })
+                    ? t('billing.canceling_ellipsis', { defaultValue: 'Cancelling...' })
                     : t('billing.cancel_plan', { defaultValue: 'Cancel plan' })}
                 </button>
               )}
@@ -389,7 +389,7 @@ export default function PlanUsage({
                   {t('billing.status', { defaultValue: 'Status' })}
                 </p>
                 <p className="mt-1 text-sm font-semibold text-black capitalize">
-                  {subscription.cancelAtPeriodEnd ? t('billing.canceling', { defaultValue: 'Canceling' }) : subscription.status}
+                  {subscription.cancelAtPeriodEnd ? t('billing.canceling', { defaultValue: 'Cancelling' }) : subscription.status}
                 </p>
               </div>
             </div>
@@ -493,7 +493,7 @@ export default function PlanUsage({
                 />
                 <p className="text-[10px] text-black/25 font-medium mt-1.5">
                   {t('billing.members_hint', {
-                    defaultValue: 'Everyone who has joined your organization.',
+                    defaultValue: 'Everyone who has joined your organisation.',
                   })}
                 </p>
               </div>
@@ -755,7 +755,7 @@ export default function PlanUsage({
                     <li className="text-[12px] text-black/60 flex items-start gap-2">
                       <span className="text-emerald-500 mt-0.5">&#10003;</span>
                       {t('billing.pack_ai_desc', {
-                        defaultValue: `${disclaimerPack.quantity.toLocaleString()} additional AI credits added to your organization`,
+                        defaultValue: `${disclaimerPack.quantity.toLocaleString()} additional AI credits added to your organisation`,
                         quantity: disclaimerPack.quantity.toLocaleString(),
                       })}
                     </li>

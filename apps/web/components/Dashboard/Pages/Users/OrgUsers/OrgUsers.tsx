@@ -504,7 +504,7 @@ function OrgUsers() {
                     <p className="text-gray-400 text-sm font-medium">
                       {searchValue || hasActiveFilters
                         ? t('dashboard.users.active_users.no_results') || 'No users found matching your filters'
-                        : t('dashboard.users.active_users.no_users') || 'No users in this organization yet'
+                        : t('dashboard.users.active_users.no_users') || 'No users in this organisation yet'
                       }
                     </p>
                     {hasActiveFilters && (

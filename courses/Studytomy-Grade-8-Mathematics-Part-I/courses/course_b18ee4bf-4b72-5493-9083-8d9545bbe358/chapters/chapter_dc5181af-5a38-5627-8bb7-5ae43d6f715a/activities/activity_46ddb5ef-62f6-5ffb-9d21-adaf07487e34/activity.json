@@ -62,7 +62,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Cross-cancellation is valid because the whole expression is a product of fractions: divide any numerator and any denominator by a shared nonzero factor. Multiplying by a proper positive fraction less than 1 reduces a positive quantity. Multiplying by 1 leaves it unchanged; multiplying by zero gives zero."
+            "text": "Cross-cancellation is valid because the whole expression is a product of fractions: divide any numerator and any denominator by a shared non-zero factor. Multiplying by a proper positive fraction less than 1 reduces a positive quantity. Multiplying by 1 leaves it unchanged; multiplying by zero gives zero."
           }
         ]
       },

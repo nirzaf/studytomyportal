@@ -48,8 +48,8 @@ npx learnhouse@latest setup
 | `--port <port>` | HTTP port (default: `80`). Without this flag, `--ci` falls back to another free port when 80 is taken. |
 | `--admin-email <email>` | Admin email (default: `admin@school.dev`) |
 | `--admin-password <password>` | Admin password, at least 8 characters. Required in `--ci` mode, or set `LEARNHOUSE_ADMIN_PASSWORD`. |
-| `--org-name <name>` | Organization display name (default: `Default Organization`) |
-| `--org-slug <slug>` | Organization slug used in URLs (default: `default`) |
+| `--org-name <name>` | Organisation display name (default: `Default Organization`) |
+| `--org-slug <slug>` | Organisation slug used in URLs (default: `default`) |
 | `--channel <channel>` | Release channel: `stable` or `dev` (default: `stable`) |
 | `--no-start` | Write the files but don't start services |
 | `--external-db <uri>` | Use an external PostgreSQL (for example Supabase) instead of the in-container database. Or set `LEARNHOUSE_EXTERNAL_DB`. |
@@ -62,7 +62,7 @@ Enterprise Edition flags:
 | Flag | Description |
 |---|---|
 | `--edition <edition>` | `community` (default) or `enterprise` |
-| `--license <key>` | Enterprise license key, also used as the image registry password. Or set `LEARNHOUSE_LICENSE_KEY`. |
+| `--license <key>` | Enterprise licence key, also used as the image registry password. Or set `LEARNHOUSE_LICENSE_KEY`. |
 | `--tenancy <mode>` | `single` (default) or `agency` (multi-tenant) |
 | `--acme-email <email>` | Let's Encrypt contact email (default: the admin email) |
 | `--ee-image-tag <tag>` | Enterprise image tag (default: `prod`) |
@@ -139,7 +139,7 @@ npx learnhouse logs
 
 ## `config`
 
-Display installation metadata: CLI version that created it, creation date, directory, edition, URL and organization slug, plus the paths of `learnhouse.config.json` and `.env`.
+Display installation metadata: CLI version that created it, creation date, directory, edition, URL and organisation slug, plus the paths of `learnhouse.config.json` and `.env`.
 
 ```bash
 npx learnhouse config
@@ -181,7 +181,7 @@ npx learnhouse update -v 1.4.2
 If the pull or the migrations fail, the CLI puts the previous image back in `docker-compose.yml` and starts the previous version again. To roll the database back, restore the pre-upgrade dump with `npx learnhouse restore backups/db-pre-upgrade-<timestamp>.sql.gz`.
 </Callout>
 
-On an Enterprise installation, `update` logs in to the Enterprise registry with your license, backs up the database, runs migrations with the new images before they start, and waits for the API to report Enterprise mode.
+On an Enterprise installation, `update` logs in to the Enterprise registry with your licence, backs up the database, runs migrations with the new images before they start, and waits for the API to report Enterprise mode.
 
 ## `backup`
 
@@ -293,7 +293,7 @@ Community categories:
 - S3 Storage
 - OAuth
 
-Enterprise installations get their own categories: License & Images, Domain & TLS, Database, and Security.
+Enterprise installations get their own categories: Licence & Images, Domain & TLS, Database, and Security.
 
 Secret values are always masked and are entered without echo. Only the variables you change are rewritten; the rest of the file stays as it was. When you change `HTTP_PORT`, `learnhouse.config.json` is updated to match. At the end the CLI offers to restart services so the change takes effect.
 

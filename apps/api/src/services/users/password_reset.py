@@ -234,7 +234,7 @@ async def send_reset_password_code(
         logging.error(f"Failed to send password reset email to user: {user.user_uuid}")
         raise HTTPException(
             status_code=500,
-            detail="Issue with sending reset code",
+            detail="We could not send the password reset code. Please try again.",
         )
 
     logging.info(f"Password reset code sent to user: {user.user_uuid}")
@@ -418,7 +418,7 @@ async def send_reset_password_code_platform(
         logging.error(f"Failed to send password reset email to user: {user.user_uuid}")
         raise HTTPException(
             status_code=500,
-            detail="Issue with sending reset code",
+            detail="We could not send the password reset code. Please try again.",
         )
 
     logging.info(f"Password reset code sent to user: {user.user_uuid}")

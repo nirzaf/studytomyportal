@@ -2,7 +2,7 @@
   "assignment_uuid": "assignment_299c0ce1-66ed-5f0e-adf9-1cacca89cfa1",
   "assignment": {
     "title": "Chapter 6 checkpoint — Solids",
-    "description": "Answer all 6 questions independently. Enter numerical answers without a unit when the unit is shown separately. Each question has equal weight. Submit when finished; use the reviewed feedback to improve.",
+    "description": "Answer all 6 questions independently. If a unit is shown, enter only the number. Each question carries the same mark. Check your answers before you submit them. You have one attempt.",
     "due_date": null,
     "published": false,
     "grading_type": "PERCENTAGE",
@@ -125,7 +125,7 @@
               },
               {
                 "optionUUID": "option_c85beb0e-eeac-5291-99d6-6e5f1e3e97f9",
-                "text": "Non-square rectangular cuboid",
+                "text": "A cuboid that is not a cube",
                 "fileID": "",
                 "type": "text",
                 "assigned_right_answer": false

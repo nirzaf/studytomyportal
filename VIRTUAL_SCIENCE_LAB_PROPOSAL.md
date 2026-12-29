@@ -1,6 +1,6 @@
 # Studytomy Virtual Science Lab — Agentuto Integration Proposal
 
-**Status**: Pilot specification and bounded local integration (local development only; awaiting qualified Sri Lankan NIE educator sign-off and deployment authorization).
+**Status**: Pilot specification and bounded local integration (local development only; awaiting qualified Sri Lankan NIE educator sign-off and deployment authorisation).
 
 ## Recommended for integration
 
@@ -43,10 +43,10 @@ Based on the inspected Agentuto source and documentation:
 | **Adjustable scientific parameters** | Students can change conditions and observe outcomes |
 | **Virtual instruments** | Photogate, caliper, oscilloscope, and telemetry readings |
 | **Lab notebook and Inquiry Log** | Students record predictions, measurements, and conclusions |
-| **CSV data export** | Results can be reviewed or analyzed externally |
+| **CSV data export** | Results can be reviewed or analysed externally |
 | **Optional Socratic AI tutor** | Foundation for contextual questions about experiment readings |
 | **Headless TypeScript simulation engines** | Scientific calculations can be tested separately from the UI |
-| **MIT license** | Allows modification and commercial reuse, subject to license conditions |
+| **MIT licence** | Allows modification and commercial reuse, subject to license conditions |
 
 > [!NOTE]
 > These capabilities do not mean Agentuto already provides LMS-integrated grading, persistent learner records, guardian dashboards, or curriculum-certified practical assessments.
@@ -75,7 +75,7 @@ flowchart TD
 1. Learn the theory of momentum and collisions.
 2. Open the virtual laboratory from the course.
 3. Adjust the objects' masses and starting velocities.
-4. Observe elastic and inelastic collision behavior.
+4. Observe elastic and inelastic collision behaviour.
 5. Record the initial and final momentum values.
 6. Submit measurements and explanations through an assignment.
 7. Receive teacher feedback or supported objective-question grading.
@@ -110,10 +110,10 @@ Agentuto's [routing implementation](https://github.com/danielw-sudo/agentuto/blo
 
 **Three limitations to test**:
 1. The static host must permit iframe embedding from `lms.studytomy.com`.
-2. The iframe's sandbox and browser-storage behavior must allow the simulation to function.
+2. The iframe's sandbox and browser-storage behaviour must allow the simulation to function.
 3. The existing Embed activity uses a relatively compact frame; a full-screen lab option is preferable for serious experiments.
 
-At the Stage-A embed level, lab data is not automatically saved in Studytomy; students export single-condition CSV files and submit their practical report (PDF or ZIP containing CSV + written observations) plus numerical answers through an existing authorized Studytomy assignment for manual teacher review. The Stage-B managed path described below is implemented locally for the momentum pilot and does retain submission and evidence records server-side. Simulation completion or CSV export is never treated as independent mastery or physical-laboratory equivalence.
+At the Stage-A embed level, lab data is not automatically saved in Studytomy; students export single-condition CSV files and submit their practical report (PDF or ZIP containing CSV + written observations) plus numerical answers through an existing authorised Studytomy assignment for manual teacher review. The Stage-B managed path described below is implemented locally for the momentum pilot and does retain submission and evidence records server-side. Simulation completion or CSV export is never treated as independent mastery or physical-laboratory equivalence.
 
 ### Stage B — Native Studytomy integration
 
@@ -129,7 +129,7 @@ flowchart TD
   API --> Feedback["Guided explanation, progress, and feedback"]
 ```
 
-Scientific calculations stay in the simulator. The Studytomy FastAPI backend validates submitted evidence, authorizes the student, and controls grading. The AI tutor explains readings and asks follow-up questions; it does not independently determine scientific truth or final marks.
+Scientific calculations stay in the simulator. The Studytomy FastAPI backend validates submitted evidence, authorises the student, and controls grading. The AI tutor explains readings and asks follow-up questions; it does not independently determine scientific truth or final marks.
 
 ---
 
@@ -166,12 +166,12 @@ Studytomy's current [assignment model](apps/api/src/db/courses/assignments.py) s
 | **Topic** | Conservation of Linear Momentum |
 | **Simulation** | Curated pinned Agentuto `conservation-momentum` (`apps/labs/momentum-pilot/`, derived from `697025a14aabbd391072fbedc522d1d68bebcbc4`, standalone AI disabled, temporary notebook, single-condition runs) |
 | **Integration** | Governed retained `virtual_lab` descriptor in managed course releases (not arbitrary external embeds) |
-| **Assessment** | Existing authorized assignment with numerical questions and a PDF/ZIP practical report |
+| **Assessment** | Existing authorised assignment with numerical questions and a PDF/ZIP practical report |
 | **Student output** | Measurements, single-condition CSV inside ZIP or PDF lab report, observations, conclusions |
 | **Review** | Tutor evaluates submitted work manually (manual grades do not auto-promote to independent mastery) |
 
 **Pilot acceptance criteria**:
-- A student can open the laboratory from an authorized course, change parameters, observe scientifically correct outcomes for agreed reference cases, export results, submit an assignment, and receive feedback.
+- A student can open the laboratory from an authorised course, change parameters, observe scientifically correct outcomes for agreed reference cases, export results, submit an assignment, and receive feedback.
 - Test on desktop and mobile, including full-screen use and browsers without WebGL support.
 - Verify that external access to the standalone laboratory is acceptable for the pilot (restricting access to a Studytomy lesson does not automatically restrict a publicly hosted static simulation).
 
@@ -198,7 +198,7 @@ Once a validated collection of experiments exists, a dedicated **Virtual Labs** 
 | **P5** | Integrate server-side Socratic AI guidance | Medium |
 | **P6** | Expand into a native, searchable Virtual Labs module | Medium–High |
 
-**Recommendation**: Implement **P1** and **P2** as the first proof of concept to deliver a useful student experience while preserving the Studytomy architecture and minimizing changes to the Studytomy Portal-based codebase.
+**Recommendation**: Implement **P1** and **P2** as the first proof of concept to deliver a useful student experience while preserving the Studytomy architecture and minimising changes to the Studytomy Portal-based codebase.
 
 ### Licensing & scope note
 

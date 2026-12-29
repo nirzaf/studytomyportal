@@ -332,7 +332,7 @@ export default function SwitchWizard({
                       {selectedPlan === 'free'
                         ? t('billing.cancel_desc', {
                             defaultValue:
-                              "Your subscription will be canceled at the end of the current billing period. You'll keep full access until then.",
+                              "Your subscription will be cancelled at the end of the current billing period. You'll keep full access until then.",
                           })
                         : t('billing.downgrade_desc', {
                             defaultValue:
@@ -421,7 +421,7 @@ export default function SwitchWizard({
                   <>
                     <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
                     {hasExistingSub && selectedPlan === 'free'
-                      ? t('billing.canceling_subscription', { defaultValue: 'Canceling subscription...' })
+                      ? t('billing.canceling_subscription', { defaultValue: 'Cancelling subscription...' })
                       : hasExistingSub
                         ? t('billing.switching_plan', { defaultValue: 'Switching plan...' })
                         : t('billing.redirecting', { defaultValue: 'Redirecting to Stripe...' })}
@@ -471,7 +471,7 @@ export default function SwitchWizard({
               {isUpgrade
                 ? t('billing.plan_updated', { defaultValue: 'Plan updated!' })
                 : selectedPlan === 'free'
-                  ? t('billing.subscription_canceled', { defaultValue: 'Subscription canceled' })
+                  ? t('billing.subscription_canceled', { defaultValue: 'Subscription cancelled' })
                   : t('billing.downgrade_scheduled', { defaultValue: 'Downgrade scheduled' })}
             </h2>
             <p className="mt-2 text-sm text-black/40 leading-relaxed">
@@ -483,7 +483,7 @@ export default function SwitchWizard({
                 : selectedPlan === 'free'
                   ? t('billing.canceled_desc', {
                       defaultValue:
-                        "Your subscription will be canceled at the end of your current billing period. You'll keep full access until then.",
+                        "Your subscription will be cancelled at the end of your current billing period. You'll keep full access until then.",
                     })
                   : t('billing.scheduled_desc', {
                       defaultValue: `Your plan will switch to ${selectedPlanData.name} at the end of your current billing cycle. You'll keep full access to your current plan until then.`,

@@ -45,9 +45,9 @@ export function Explore() {
           </div>
           <div className="explore-details" aria-live="polite">
             <h3>{subject.name}</h3>
-            <p>{subject.sample} Sign in to browse courses and check your grade.</p>
+            <p>{subject.sample} Sign in to see which courses are available for your grade.</p>
             <PortalLink to="courses" className="plain" at="subjects">
-              Browse after sign-in <ArrowRight size={17} />
+              Browse courses <ArrowRight size={17} />
             </PortalLink>
           </div>
         </div>

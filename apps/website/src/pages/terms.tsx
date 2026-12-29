@@ -13,8 +13,8 @@ const tableOfContents = [
   { id: 'intellectual-property', title: '2. INTELLECTUAL PROPERTY RIGHTS' },
   { id: 'user-representations', title: '3. USER REPRESENTATIONS' },
   { id: 'prohibited-activities', title: '4. PROHIBITED ACTIVITIES' },
-  { id: 'user-generated', title: '5. USER GENERATED CONTRIBUTIONS' },
-  { id: 'contribution-license', title: '6. CONTRIBUTION LICENSE' },
+  { id: 'user-generated', title: '5. USER-GENERATED CONTRIBUTIONS' },
+  { id: 'contribution-license', title: '6. CONTRIBUTION LICENCE' },
   { id: 'guidelines', title: '7. GUIDELINES FOR REVIEWS' },
   { id: 'social-media', title: '8. SOCIAL MEDIA' },
   { id: 'submissions', title: '9. SUBMISSIONS' },
@@ -50,7 +50,7 @@ const additionalSections = [
     • Services are available 24/7 through our platform
     • Lessons can be studied at your convenience
     • Technical support is provided during business hours
-    • Emergency support available for critical issues
+    • Emergency support is available for critical issues
 
     Service Quality:
     • Regular quality assessments and feedback
@@ -72,7 +72,7 @@ const additionalSections = [
 
     User Content Rights:
     • Users retain ownership of their original content
-    • Users grant us license to use their content
+    • Users grant us a licence to use their content
     • We may modify content for platform compatibility
     • Users can remove their content at any time
 
@@ -92,12 +92,12 @@ const additionalSections = [
     • Commercial distribution without permission
     • Modification of our proprietary content
     • Reverse engineering of our platform
-    • Unauthorized copying or reproduction`
+    • Unauthorised copying or reproduction`
   },
   {
     id: 'user-generated',
-    title: '5. USER GENERATED CONTRIBUTIONS',
-    content: `User Generated Contributions:
+    title: '5. USER-GENERATED CONTRIBUTIONS',
+    content: `User-generated Contributions:
 
     Types of Contributions:
     • Reviews and testimonials
@@ -121,34 +121,34 @@ const additionalSections = [
     • We may share your content with other users as appropriate
 
     Your Responsibilities:
-    • Ensure you have rights to share the content
+    • Ensure you have the right to share the content
     • Maintain appropriate and respectful language
     • Report any inappropriate content you encounter
-    • Respect intellectual property rights of others`
+    • Respect the intellectual property rights of others`
   },
   {
     id: 'contribution-license',
-    title: '6. CONTRIBUTION LICENSE',
-    content: `By submitting content to our platform, you grant us a worldwide, non-exclusive, royalty-free license to:
+    title: '6. CONTRIBUTION LICENCE',
+    content: `By submitting content to our platform, you grant us a worldwide, non-exclusive, royalty-free licence to:
 
-    License Scope:
+    Licence Scope:
     • Use, reproduce, and distribute your content
     • Modify and adapt your content for our services
     • Display your content on our platform and related services
     • Use your content for marketing and promotional purposes
     • License your content to other users for educational purposes
 
-    License Duration:
-    • The license remains in effect while your content is on our platform
-    • The license continues for archived or cached versions
-    • You may revoke the license by removing your content
+    Licence Duration:
+    • The licence remains in effect while your content is on our platform
+    • The licence continues for archived or cached versions
+    • You may revoke the licence by removing your content
     • We may retain copies for legal and administrative purposes
 
     Your Rights:
     • You retain ownership of your original content
     • You can use your content elsewhere
     • You can modify or remove your content
-    • You can revoke the license at any time`
+    • You can revoke the licence at any time`
   },
   {
     id: 'guidelines',
@@ -192,7 +192,7 @@ const additionalSections = [
     • Participate in educational discussions
 
     Social Media Guidelines:
-    • Maintain appropriate and respectful behavior
+    • Maintain appropriate and respectful behaviour
     • Protect your privacy and personal information
     • Respect intellectual property rights
     • Follow platform-specific terms of service
@@ -207,7 +207,7 @@ const additionalSections = [
     • Be mindful of what you share publicly
     • Consider the privacy of other users
     • Review privacy settings on social media platforms
-    • Report inappropriate social media behavior`
+    • Report inappropriate social media behaviour`
   },
   {
     id: 'submissions',
@@ -311,7 +311,7 @@ const additionalSections = [
     Technical Maintenance:
     • Regular platform updates and improvements
     • Security patches and vulnerability fixes
-    • Performance optimization and monitoring
+    • Performance optimisation and monitoring
     • Backup and disaster recovery procedures
 
     User Support:
@@ -335,7 +335,7 @@ const additionalSections = [
     • We collect information necessary for service provision
     • Personal information is collected with consent
     • Usage data helps improve our services
-    • We minimize data collection to essential information
+    • We minimise data collection to essential information
 
     Data Usage:
     • Personal data is used to provide our services
@@ -432,7 +432,7 @@ const additionalSections = [
     Your Responsibilities:
     • Maintaining accurate and up-to-date information
     • Protecting your account credentials
-    • Reporting unauthorized access
+    • Reporting unauthorised access
     • Backing up your own data
 
     Data Retention:
@@ -472,11 +472,11 @@ const additionalSections = [
     • Push notifications
     • Website announcements
 
-    Your Acknowledgment:
+    Your Acknowledgement:
     • Electronic communications satisfy legal requirements
     • You can retain copies for your records
     • You can withdraw marketing consent at any time
-    • Essential service communications cannot be opted out
+    • You cannot opt out of essential service communications
 
     Electronic Signatures:
     • Digital agreements are legally binding
@@ -496,7 +496,7 @@ const additionalSections = [
 
     Severability:
     • If any provision is found invalid, other provisions remain in effect
-    • Invalid provisions will be modified to achieve intended purpose
+    • Invalid provisions will be modified to achieve their intended purpose
 
     Force Majeure:
     • We are not liable for events beyond our reasonable control
@@ -518,6 +518,10 @@ const additionalSections = [
     • International users are subject to local laws`
   }
 ];
+
+const sections = additionalSections.map(section => (
+  <TermsSection key={section.id} {...section} />
+));
 
 const Terms = () => {
   useEffect(() => {
@@ -587,7 +591,7 @@ const Terms = () => {
   return (
     <>
       <SEOHead
-        title="Terms & Conditions - Studytomy"
+        title="Terms of use | Studytomy"
         description="Read Studytomy's terms and conditions for our online learning services. Understand our policies, user agreements, and service guidelines."
         canonicalUrl="/terms"
       />
@@ -595,23 +599,12 @@ const Terms = () => {
         <h1 className="text-3xl font-bold mb-6 mt-16">Studytomy Terms of Use</h1>
         <p className="text-gray-600 mb-8">Last updated: 27 December 2026</p>
 
-
-
         <AgreementSection />
         <TableOfContents items={tableOfContents} />
+        {sections.slice(0, 2)}
         <UserRepresentations />
         <ProhibitedActivities />
-
-        {/* Render additional sections */}
-        {additionalSections.map(section => (
-          <TermsSection
-            key={section.id}
-            id={section.id}
-            title={section.title}
-            content={section.content}
-          />
-        ))}
-
+        {sections.slice(2)}
         <ContactSection />
       </div>
     </>

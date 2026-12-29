@@ -15,7 +15,7 @@ export default function About() {
         data={{
           name: 'About Studytomy',
           description: about.description,
-          url: 'https://studytomy.com/about'
+          url: 'https://studytomy.com/about/'
         }}
       />
       <main className="bg-white overflow-hidden">

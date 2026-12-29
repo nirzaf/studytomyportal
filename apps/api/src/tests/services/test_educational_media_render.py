@@ -114,7 +114,7 @@ async def test_narration_uses_caption_text_and_includes_timed_source_audio(monke
 
     monkeypatch.setattr(render, "_run_render_tool", tool)
     bundle = await render.render_fraction_project(project, narrate=True)
-    assert spoken == ["2 of 3 equal parts are shaded.", "6 of 9 equal parts shade the same amount."]
+    assert spoken == ["2 of 3 equal parts are shaded.", "6 of 9 equal parts cover the same area."]
     with ZipFile(BytesIO(bundle)) as files:
         assert {"narration-1.wav", "narration-2.wav"} <= set(files.namelist())
         assert json.loads(files.read("studytomy-media.json"))["narration"]["source"] == "local_synthesis"
@@ -174,7 +174,7 @@ async def test_triangle_area_narration_uses_its_three_caption_windows_and_filena
     bundle = await render.render_triangle_area_project(project, narrate=True)
     assert spoken == [
         "The perpendicular height meets the base at a right angle.",
-        "Two matching triangles form a rectangle.",
+        "A diagonal divides the rectangle into two equal areas.",
         "Area is 6 times 4 divided by two: 12 square units.",
     ]
     with ZipFile(BytesIO(bundle)) as files:

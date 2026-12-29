@@ -63,7 +63,7 @@ function ForgotPasswordClient({ org }: ForgotPasswordClientProps) {
                 let res = await sendResetLink(values.email)
                 if (res.status == 200) {
                     track(AnalyticsEvent.PasswordResetLinkRequested, { success: true })
-                    setMessage(res.data + ', ' + t('auth.check_email_message'))
+                    setMessage(res.data + '. ' + t('auth.check_email_message'))
                     setShowMessage(true)
                 } else {
                     track(AnalyticsEvent.PasswordResetLinkRequested, { success: false })
@@ -86,7 +86,7 @@ function ForgotPasswordClient({ org }: ForgotPasswordClientProps) {
           welcomeText={t('auth.reset_your_password')}
           title={t('auth.image_title_forgot', { defaultValue: 'Reset your password.' })}
           subtitle={t('auth.image_subtitle_forgot', {
-            defaultValue: "We'll help you get back into your account in no time.",
+            defaultValue: "Request a link to reset your password.",
           })}
         >
                 {/* Notification: soft, rounded, inset to match the auth page style */}

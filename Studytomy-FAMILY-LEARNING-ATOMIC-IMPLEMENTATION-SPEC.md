@@ -4,7 +4,7 @@ See the [implementation dashboard](docs/studytomy/12-project-status/README.md) f
 
 **Checklist checkpoint (2026-12-27): in progress. 29/73 tasks have verified implementation, 0 are accepted for launch, 20/20 business decisions are unapproved, 0/34 acceptance scenarios have been executed end to end.**
 
-Test results re-run 2026-12-23 at `20e5f2aac` on a fresh local PostgreSQL 16.16 database (pgvector 0.6.0, single Alembic head `e91a6f4c2b7d`): the focused Studytomy suite passes 683 of 709 and the rest of the API suite 10,478 of 10,527. Every failure traced to that check environment (blocked tokenizer download, pgvector older than the pinned 0.8.7, an unset benchmark variable) or to a role ID sequence bug with a separate fix, except one slow-index timing test; the three focused failures recorded on 20 November now pass. Task checkboxes and status notes were re-audited 2026-12-27 at `dad797bd5` against current source, tests, and local verification records. The [verification log](docs/studytomy/LOCAL-VERIFICATION.md#test-re-run-on-postgresql-16-23-december-2026) has the details; the 20 November sweep stays as recorded there. `[x]` below means implementation plus focused evidence — never acceptance — and where a focused check now fails, the task says so.
+Test results re-run 2026-12-23 at `20e5f2aac` on a fresh local PostgreSQL 16.16 database (pgvector 0.6.0, single Alembic head `e91a6f4c2b7d`): the focused Studytomy suite passes 683 of 709 and the rest of the API suite 10,478 of 10,527. Every failure traced to that check environment (blocked tokeniser download, pgvector older than the pinned 0.8.7, an unset benchmark variable) or to a role ID sequence bug with a separate fix, except one slow-index timing test; the three focused failures recorded on 20 November now pass. Task checkboxes and status notes were re-audited 2026-12-27 at `dad797bd5` against current source, tests, and local verification records. The [verification log](docs/studytomy/LOCAL-VERIFICATION.md#test-re-run-on-postgresql-16-23-december-2026) has the details; the 20 November sweep stays as recorded there. `[x]` below means implementation plus focused evidence — never acceptance — and where a focused check now fails, the task says so.
 
 Source: business requirements draft D2 (`BR-*`, `AC-*`, `D-*` identifiers preserved). Prose removed from this file — the detailed specification, data contracts, API inventory, rule traceability and evidence register remain in this file's git history. Current status detail: [IMPLEMENTATION-STATUS](docs/studytomy/IMPLEMENTATION-STATUS.md), [CONTENT-PUBLICATION-PATHS](docs/studytomy/CONTENT-PUBLICATION-PATHS.md), [LOCAL-VERIFICATION](docs/studytomy/LOCAL-VERIFICATION.md).
 
@@ -105,7 +105,7 @@ Approval record per decision: scope, selected policy, rationale, effective date,
 - [x] <a id="task-037"></a>**TASK-037** Preserve committed content and assessment-policy revisions
 - [ ] <a id="task-038"></a>**TASK-038** Show goals, accessible formats and the first learning step — partial: reviewed learning goals, first available lesson, accessible formats/captions/transcripts and study sequence exist; estimated effort, per-lesson required/optional labels, in-course help link and orientation accessibility E2E remain open
 - [x] <a id="task-039"></a>**TASK-039** Add explicit assessed-pass prerequisites and reliable dates · cond:gated offer
-- [ ] <a id="task-040"></a>**TASK-040** Make draft saving and submission acknowledgments truthful — partial: idempotent managed draft/upload/submit, hand-in locking and topic-check IndexedDB drafts exist; draft `expected_version` fencing, retry idempotency-key reuse in UI and persistent local assignment draft recovery remain open
+- [ ] <a id="task-040"></a>**TASK-040** Make draft saving and submission acknowledgements truthful — partial: idempotent managed draft/upload/submit, hand-in locking and topic-check IndexedDB drafts exist; draft `expected_version` fencing, retry idempotency-key reuse in UI and persistent local assignment draft recovery remain open
 - [x] <a id="task-041"></a>**TASK-041** Keep immutable submitted attempts while retaining current API projections
 - [x] <a id="task-042"></a>**TASK-042** Version grading outcomes and preserve educator judgement
 - [ ] <a id="task-043"></a>**TASK-043** Implement fair adjustments, misconduct review and appeals — partial: deadline adjustments, retry grants, integrity concern intake/dismissal and independent appeals are implemented; format adjustments, upheld integrity adjudication and outbox notifications remain open
@@ -154,7 +154,7 @@ Approval record per decision: scope, selected policy, rationale, effective date,
 
 Syllabus-aligned exam generation, advanced rubric-based marking, AI marketing and
 demand analysis, and virtual science lab phases P3–P6 are also outside launch
-scope. Any Phase 2 work requires separate authorization, applicable educator and
+scope. Any Phase 2 work requires separate authorisation, applicable educator and
 privacy review, and its own acceptance criteria.
 
 ## 4. Acceptance scenarios — none executed end to end

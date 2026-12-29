@@ -1192,7 +1192,7 @@ function DashLeftMenu() {
                 <HoverMenuContent className="w-64 max-h-96 overflow-y-auto">
                   <HoverMenuLabel className="flex items-center gap-2 text-white/70 font-medium">
                     <Buildings size={16} weight="fill" />
-                    <span>{t('common.organizations', { defaultValue: 'Organizations' })}</span>
+                    <span>{t('common.organizations', { defaultValue: 'Organisations' })}</span>
                   </HoverMenuLabel>
                   <HoverMenuSeparator />
                   {managesAnyOrg && (
@@ -1230,7 +1230,7 @@ function DashLeftMenu() {
                       <HoverMenuItem asChild>
                         <a href={getMainDomainUri('/new')} className="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-white/80 hover:text-white hover:bg-white/[0.08] cursor-pointer transition-colors">
                           <Plus size={16} weight="bold" />
-                          <span>{t('common.create_organization', { defaultValue: 'Create organization' })}</span>
+                          <span>{t('common.create_organization', { defaultValue: 'Create organisation' })}</span>
                         </a>
                       </HoverMenuItem>
                     </>
@@ -1244,7 +1244,7 @@ function DashLeftMenu() {
               )}>
                 <Buildings size={20} weight="fill" />
                 {!isCollapsed && (
-                  <span className="text-sm font-medium">{t('common.organizations', { defaultValue: 'Organizations' })}</span>
+                  <span className="text-sm font-medium">{t('common.organizations', { defaultValue: 'Organisations' })}</span>
                 )}
               </button>
             </HoverMenu>

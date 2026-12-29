@@ -35,7 +35,7 @@ Exact versions are pinned in `apps/api/pyproject.toml` and `uv.lock`.
 - **boto3**: S3-compatible storage
 - **resend**: Transactional email (SMTP is also supported)
 - **sentry-sdk**: Error tracking and monitoring
-- **mcp**: The MCP server that lets AI apps work with an organization
+- **mcp**: The MCP server that lets AI apps work with an organisation
 
 ## Configuration
 
@@ -48,26 +48,26 @@ The API prefix for all endpoints is `/api/v1/`. See the [environment variable re
 
 ## Command-line tasks
 
-`apps/api/cli.py` holds maintenance commands that run against the configured database, for example `migrate` (bring the schema up to date; the API also does this on startup unless `LEARNHOUSE_AUTO_MIGRATE=false`), `install` (create the first organization and admin), `lms-import` (convert exports from another LMS), `backfill`, `index-backfill`, `transcode-backfill` and `chapters-backfill`. Run them with `uv run python cli.py <command>` from `apps/api`, or inside the app container from `/app/api`.
+`apps/api/cli.py` holds maintenance commands that run against the configured database, for example `migrate` (bring the schema up to date; the API also does this on startup unless `LEARNHOUSE_AUTO_MIGRATE=false`), `install` (create the first organisation and admin), `lms-import` (convert exports from another LMS), `backfill`, `index-backfill`, `transcode-backfill` and `chapters-backfill`. Run them with `uv run python cli.py <command>` from `apps/api`, or inside the app container from `/app/api`.
 
 ## Responsibilities
 
 The backend handles all core platform operations:
 
-- **Authentication and authorization**: JWT-based token authentication with role-based access control
-- **Course management**: CRUD operations for organizations, courses, chapters, and activities
+- **Authentication and authorisation**: JWT-based token authentication with role-based access control
+- **Course management**: CRUD operations for organisations, courses, chapters, and activities
 - **User management**: Registration, profiles, and permissions
 - **File storage and uploads**: Handling media uploads with support for local filesystem and S3-compatible storage (via boto3)
 - **AI features**: Provider-agnostic generation through Pydantic AI, and RAG over course content with pgvector
 - **Search**: Content indexing and search across courses and activities
-- **Payments**: Stripe integration for course monetization
+- **Payments**: Stripe integration for course monetisation
 - **Email**: Transactional email via Resend or SMTP
 - **MCP server**: Served at `/mcp` with its own OAuth flow, so AI apps can read and change content with a member's permissions
 - **Background jobs**: AI search indexing, HLS video transcoding, AI captions and scheduled backfills, run inside the API process with Redis as the queue
 
 ## Database Layer
 
-SQLModel is used as the ORM, connecting to PostgreSQL with the pgvector extension for AI embeddings. New CLI-managed local installs in this repository use the pinned PostgreSQL 19.0 / pgvector 0.8.7 image. Its data volume mounts at `/var/lib/postgresql`, with default `PGDATA=/var/lib/postgresql/19/docker`. Existing PostgreSQL 16 data stays on its original volume until it is migrated through a separately initialized PostgreSQL 19 cluster and verified logical restore; setup reconfiguration does not repoint it. Database models define the schema for all entities: organizations, users, courses, chapters, activities, folders, and more. Migrations are managed with **Alembic** and applied by `cli.py migrate` or on API startup.
+SQLModel is used as the ORM, connecting to PostgreSQL with the pgvector extension for AI embeddings. New CLI-managed local installs in this repository use the pinned PostgreSQL 19.0 / pgvector 0.8.7 image. Its data volume mounts at `/var/lib/postgresql`, with default `PGDATA=/var/lib/postgresql/19/docker`. Existing PostgreSQL 16 data stays on its original volume until it is migrated through a separately initialised PostgreSQL 19 cluster and verified logical restore; setup reconfiguration does not repoint it. Database models define the schema for all entities: organisations, users, courses, chapters, activities, folders, and more. Migrations are managed with **Alembic** and applied by `cli.py migrate` or on API startup.
 
 ## Caching
 

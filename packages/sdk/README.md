@@ -1,6 +1,6 @@
 # @learnhouse/sdk
 
-**Studytomy fork scope:** retained upstream package API documentation. Installing the published `@learnhouse/*` package does not include unpublished Studytomy changes. Inspect this package’s manifest, source and generated/synced output before relying on version parity. Package names and upstream attribution are intentionally retained; this documentation update does not authorize npm publication or resolve licensing decisions.
+**Studytomy fork scope:** retained upstream package API documentation. Installing the published `@learnhouse/*` package does not include unpublished Studytomy changes. Inspect this package’s manifest, source and generated/synced output before relying on version parity. Package names and upstream attribution are intentionally retained; this documentation update does not authorise npm publication or resolve licensing decisions.
 
 Typed client for the Studytomy Portal API. No runtime
 dependencies: it only uses `fetch`, `AbortController`, `Headers` and
@@ -178,4 +178,4 @@ left out.
 
 ## License
 
-This package is licensed under the [MIT License](LICENSE), as declared in `package.json`.
+This package is licensed under the [MIT Licence](LICENSE), as declared in `package.json`.

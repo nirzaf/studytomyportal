@@ -406,8 +406,8 @@ export const slashCommands: SlashCommandItem[] = [
   },
   {
     id: 'mathEquation',
-    title: 'Math Equation',
-    description: 'Add a LaTeX math equation',
+    title: 'Maths equation',
+    description: 'Add an equation using LaTeX',
     titleKey: 'editor.slash_menu.items.math_equation.title',
     descriptionKey: 'editor.slash_menu.items.math_equation.description',
     icon: <Sigma size={18} />,

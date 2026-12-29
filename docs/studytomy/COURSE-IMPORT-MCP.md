@@ -1,6 +1,6 @@
 # Import private course drafts from a terminal
 
-The [course importer](../../apps/api/scripts/studytomy_course_import.py) runs locally on macOS or Linux. It targets the live [Studytomy Portal](https://lms.studytomy.com/dash/courses) organization named Studytomy Portal, slug `default`, ID `1`. It uses the native course import endpoints and leaves the hosted MCP server, database schema and publication workflow unchanged.
+The [course importer](../../apps/api/scripts/studytomy_course_import.py) runs locally on macOS or Linux. It targets the live [Studytomy Portal](https://lms.studytomy.com/dash/courses) organisation named Studytomy Portal, slug `default`, ID `1`. It uses the native course import endpoints and leaves the hosted MCP server, database schema and publication workflow unchanged.
 
 ## Import a course or folder
 
@@ -16,15 +16,15 @@ bun run courses verify "$source_path" --check-activities
 
 * `catalog` works offline. Use native 1.0.0 exports with exactly one course per ZIP. Include any artwork in the course's `thumbnails/` directory and reference the filename in `course.json`. Activities and assignments must be drafts.
 * `plan` compares titles with the live catalogue, including unpublished courses. Review the `new`, `existing` and `review` results. Pick one distribution when both individual lessons and books contain the same content.
-* `import` requires `--apply`. It uploads new courses individually, checks each analysis, requests private and unpublished status, and confirms the saved course and chapter count. It skips existing titles after normalizing case and whitespace. It never updates, publishes or deletes an existing course.
-* `verify` checks the saved title, organization, privacy, publication state, chapter count and presence of an expected thumbnail. Add `--check-activities` to `verify`, `import` or `serve` to check the activity count and draft flags. That option needs permission to see unpublished activities. The command does not assess teaching quality or compare individual file contents.
+* `import` requires `--apply`. It uploads new courses individually, checks each analysis, requests private and unpublished status, and confirms the saved course and chapter count. It skips existing titles after normalising case and whitespace. It never updates, publishes or deletes an existing course.
+* `verify` checks the saved title, organisation, privacy, publication state, chapter count and presence of an expected thumbnail. Add `--check-activities` to `verify`, `import` or `serve` to check the activity count and draft flags. That option needs permission to see unpublished activities. The command does not assess teaching quality or compare individual file contents.
 * To operate on one item while sharing a directory's journal, pass the directory and `--package` followed by a catalogue SHA-256 or relative ZIP filename.
 
 Keep these packages with staff. They can include quiz keys. Use only a trusted directory containing the material approved for this portal. The server validates permissions and usage limits. A course import does not approve learner access, rights, curriculum mapping or grades.
 
 ## Credentials
 
-The terminal reads an organization API token from `~/.config/studytomy/course-import.token`. Use **Developers → API Access** with an expiry and **Courses → Read and Create** for normal imports. Seeing unpublished activities also requires **Courses → Update**. The importer never reads browser credentials. Keep the token out of arguments, MCP configuration, logs and version control.
+The terminal reads an organisation API token from `~/.config/studytomy/course-import.token`. Use **Developers → API Access** with an expiry and **Courses → Read and Create** for normal imports. Seeing unpublished activities also requires **Courses → Update**. The importer never reads browser credentials. Keep the token out of arguments, MCP configuration, logs and version control.
 
 For a new setup, use a hidden prompt in zsh. The example refuses to overwrite a file.
 
@@ -59,7 +59,7 @@ Run `bun run courses serve "$source_path"` for a read-only stdio server. An MCP 
 }
 ```
 
-Call `list_course_packages` for local metadata and `plan_course_import` to check live titles. After reviewing a package, call `import_course_package` with its exact `sha256`. The tool accepts one hash. The caller cannot specify a URL, alternate organization, credential, publication option or arbitrary filesystem path.
+Call `list_course_packages` for local metadata and `plan_course_import` to check live titles. After reviewing a package, call `import_course_package` with its exact `sha256`. The tool accepts one hash. The caller cannot specify a URL, alternate organisation, credential, publication option or arbitrary filesystem path.
 
 ## Recovery
 

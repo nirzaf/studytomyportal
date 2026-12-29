@@ -147,7 +147,7 @@ def build_equivalent_fractions_project(
         "WEBVTT\n\n"
         f"00:00:00.000 --> 00:00:02.000\n{numerator} of {denominator} equal parts {verb} shaded.\n\n"
         f"00:00:02.000 --> 00:00:06.000\n{scaled_numerator} of {scaled_denominator} equal parts "
-        "shade the same amount.\n"
+        "cover the same area.\n"
     )
     manifest = {
         "template": "equivalent-fractions",
@@ -210,7 +210,7 @@ def build_triangle_area_project(
         "00:00:00.000 --> 00:00:04.000\n"
         "The perpendicular height meets the base at a right angle.\n\n"
         "00:00:04.000 --> 00:00:08.000\n"
-        "Two matching triangles form a rectangle.\n\n"
+        "A diagonal divides the rectangle into two equal areas.\n\n"
         f"00:00:08.000 --> 00:00:12.000\nArea is {base} times {height} divided by two: "
         f"{area} square units.\n"
     )

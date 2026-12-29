@@ -261,14 +261,14 @@ function BlockingInterstitial({
           <p className="text-gray-600 text-sm max-w-prose">
             {t('mfa.policy.blocked_description', {
               defaultValue:
-                'The deadline set by {{org}} for enabling two-factor authentication has passed. To keep using {{org}}, add a second factor to your account; it only takes a minute.',
+                'The deadline for setting up two-factor authentication in {{org}} has passed. Set it up to regain access to {{org}}.',
               org: orgName,
             })}
           </p>
           <p className="text-gray-400 text-xs max-w-prose">
             {t('mfa.policy.blocked_scope_note', {
               defaultValue:
-                'This only affects {{org}}. Your other organizations are unaffected.',
+                'This only affects {{org}}. Your other organisations are unaffected.',
               org: orgName,
             })}
           </p>
@@ -332,7 +332,7 @@ function OrgAuthMethodBanner({
         >
           <LogIn size={14} />
           {t('mfa.policy.sign_in_to_org', {
-            defaultValue: 'Sign in to this organization',
+            defaultValue: 'Sign in to this organisation',
           })}
         </a>
       </div>

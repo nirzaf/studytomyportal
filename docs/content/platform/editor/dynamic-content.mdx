@@ -1,5 +1,5 @@
 ---
-description: Personalize lessons with variables, conditional blocks and community tags, preview a page as any learner, and save blocks or pages as reusable templates.
+description: Personalise lessons with variables, conditional blocks and community tags, preview a page as any learner, and save blocks or pages as reusable templates.
 ---
 
 import { Callout, Steps } from '@/components/mdx'
@@ -7,31 +7,31 @@ import { Callout, Steps } from '@/components/mdx'
 # Dynamic Content and Templates
 
 Dynamic content makes one page read differently for every learner. Variables fill in values like the learner's name or progress, conditional blocks show content only to the learners who match your rules, and community tags bring a community's discussions into the lesson. Templates let you save blocks or whole pages and reuse them across courses.
-Variables, conditional blocks and community tags are in the **Personalize** menu of the editor toolbar (the braces icon). Everything, templates included, is also in the **Dynamic content** group of the `/` menu:
+Variables, conditional blocks and community tags are in the **Personalise** menu of the editor toolbar (the braces icon). Everything, templates included, is also in the **Dynamic content** group of the `/` menu:
 
 | Slash command | What it inserts |
 | --- | --- |
 | **Variable** | A value that changes per learner. |
 | **Conditional content** | A block only some learners see. |
 | **Show to a group** | A conditional block for members of a user group. |
-| **Unlock later** | A conditional block that appears 7 days after the learner enrolls. |
+| **Unlock later** | A conditional block that appears 7 days after the learner enrols. |
 | **A/B test** | Two versions of a block, each shown to half of the learners. |
 | **Insert template** | A saved block or page. |
 | **Save as template** | Saves the selection or the page for reuse. |
 
 ## Variables
 
-A variable is a placeholder that each learner reads as their own value. To insert one, open **Personalize** and pick the variable option, or type `{{` in the page. Search the list, pick a variable, and it drops in as a chip.
+A variable is a placeholder that each learner reads as their own value. To insert one, open **Personalise** and pick the variable option, or type `{{` in the page. Search the list, pick a variable, and it drops in as a chip.
 
 <img src="/img/pages/dynamic-content/variable-picker.webp" alt="The variable picker filtered by a search, listing First name, Full name, Activities left and Certificate date with sample values" width={1600} height={900} style={{ borderRadius: 10 }} />
 
 | Group | Variables |
 | --- | --- |
 | **Learner** | First name, Last name, Full name, Username, Email, User groups |
-| **Course** | Organization name, Course name, Activity name, Chapter name, Next activity |
-| **Progress** | Progress (%), Completed activities, Total activities, Activities left, Days since enrollment, Enrollment date, Certificate date, Assignments submitted, Assignments in course, Average grade, Community posts |
+| **Course** | Organisation name, Course name, Activity name, Chapter name, Next activity |
+| **Progress** | Progress (%), Completed activities, Total activities, Activities left, Days since enrolment, Enrolment date, Certificate date, Assignments submitted, Assignments in course, Average grade, Community posts |
 | **Date** | Today's date, Current year |
-| **Custom** | Values your organization defines. See below. |
+| **Custom** | Values your organisation defines. See below. |
 
 Click a variable chip to set a **Fallback when empty** (for example "there", so "Hi there" shows when a visitor is not signed in) and a **Format** (**As is**, **UPPER**, **lower**, **Capitalize** or **Title Case**). Use **Show values** in the picker to see sample values in the editor instead of variable names.
 
@@ -39,7 +39,7 @@ You can also write `{{ user.first_name }}` straight into the text. It resolves t
 
 ### Custom variables
 
-Custom variables are values you set once and use in every course: a support email, a meeting link, a manager per team. Open **Personalize**, choose the variable option, then click **Custom variables** at the bottom of the list.
+Custom variables are values you set once and use in every course: a support email, a meeting link, a manager per team. Open **Personalise**, choose the variable option, then click **Custom variables** at the bottom of the list.
 
 1. Click **New variable**.
 2. Enter a **Name**, a **Key** (lowercase letters and underscores, for example `support_email`) and a **Value**.
@@ -52,7 +52,7 @@ Change a custom variable and every page that uses it updates. Only admins and ma
 
 ## Conditional content
 
-A conditional block wraps blocks that only some learners see. Insert one from **Personalize** or with `/conditional`. The **Who sees this content?** window opens.
+A conditional block wraps blocks that only some learners see. Insert one from **Personalise** or with `/conditional`. The **Who sees this content?** window opens.
 
 <Steps>
 
@@ -63,7 +63,7 @@ Start from a **Quick start** preset, or click one of **Your user groups**:
 | Preset | Who sees the block |
 | --- | --- |
 | **Members of a group** | Learners in the user groups you pick. |
-| **After a week** | Learners 7 days after they enroll. |
+| **After a week** | Learners 7 days after they enrol. |
 | **Halfway through** | Learners with 50% or more of the course done. |
 | **Finished the course** | Learners who completed the course. |
 | **Earned the certificate** | Learners who earned this course's certificate. |
@@ -74,7 +74,7 @@ Start from a **Quick start** preset, or click one of **Your user groups**:
 
 ### Adjust the rules
 
-Choose **Show this content when** or **Hide this content when**, then **all of these are true** or **any of these is true**, and click **Add condition**. Conditions can use the learner's user group, role, language, email domain, days since sign-up, enrollment, days since enrollment, course progress, completed activities, completion of the course, the certificate, submitted assignments, average assignment grade, community posts, communities they are active in, and the date.
+Choose **Show this content when** or **Hide this content when**, then **all of these are true** or **any of these is true**, and click **Add condition**. Conditions can use the learner's user group, role, language, email domain, days since sign-up, enrolment, days since enrolment, course progress, completed activities, completion of the course, the certificate, submitted assignments, average assignment grade, community posts, communities they are active in, and the date.
 
 Switch from **Visual** to **Code** to write rules as text, combined with `and`, `or`, `not` and parentheses.
 
@@ -100,7 +100,7 @@ Rules run on the server. A learner who does not match never receives the hidden 
 
 ## Community tags
 
-Type `#` in a page (or pick the community option in **Personalize**) and choose one of your organization's communities. It becomes a live tag.
+Type `#` in a page (or pick the community option in **Personalise**) and choose one of your organisation's communities. It becomes a live tag.
 
 When learners hover the tag, they see the community's latest discussions. They can open a discussion, read the replies and answer without leaving the lesson, or start a new discussion. Signed-out visitors are asked to sign in first.
 
@@ -112,8 +112,8 @@ Community tags need [communities](/platform/discussions), which in deployments t
 
 Open the menu next to the preview button in the editor header and click **View as**. It shows the page the way a learner gets it, unsaved changes included.
 
-- **Persona**: set the viewer's role, first name, user groups, enrollment, days since enrollment, progress, completed activities, submitted assignments, certificate, community posts, language and date by hand.
-- **Real learner**: search the course's enrolled learners and see the page with their real groups, progress and enrollment.
+- **Persona**: set the viewer's role, first name, user groups, enrolment, days since enrolment, progress, completed activities, submitted assignments, certificate, community posts, language and date by hand.
+- **Real learner**: search the course's enrolled learners and see the page with their real groups, progress and enrolment.
 
 The preview is rendered on the server and shows how many conditional blocks are shown and hidden.
 
@@ -121,7 +121,7 @@ The preview is rendered on the server and shows how many conditional blocks are 
 
 ## Templates
 
-Templates are blocks or pages that your organization's authors save and reuse.
+Templates are blocks or pages that your organisation's authors save and reuse.
 
 ### Saving a template
 
@@ -130,7 +130,7 @@ Templates are blocks or pages that your organization's authors save and reuse.
 3. Choose **Selected blocks** (insert anywhere) or **Whole page**, enter a **Template name** and an optional description.
 4. Click **Save template**.
 
-Everyone who authors courses in your organization can then use it. To leave blanks that authors fill in when they insert the template, write a field such as `{{field.company}}` in it.
+Everyone who authors courses in your organisation can then use it. To leave blanks that authors fill in when they insert the template, write a field such as `{{field.company}}` in it.
 
 ### Inserting a template
 

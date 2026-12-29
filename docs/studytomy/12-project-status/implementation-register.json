@@ -97,7 +97,7 @@
     "title": "Roles, permissions and tenant isolation",
     "status": "Implemented",
     "priority": "P0",
-    "description": "Access policy and organization checks",
+    "description": "Access policy and organisation checks",
     "remainingWork": "Recheck every reader and submission route",
     "acceptanceCriteria": "Deny unrelated users across two tenants",
     "specificationIds": [
@@ -259,7 +259,7 @@
     "title": "Course, chapter and lesson management",
     "status": "Implemented",
     "priority": "P1",
-    "description": "Ordered lesson content and paginated catalog",
+    "description": "Ordered lesson content and paginated catalogue",
     "remainingWork": "Check published order after edits",
     "acceptanceCriteria": "Verify chapter order and access after reordering",
     "specificationIds": [
@@ -279,7 +279,7 @@
       "apps/web/tests/catalog-pagination.test.mjs"
     ],
     "verification": "Source reviewed",
-    "deployment": "Catalog pagination only at d336f3ef0",
+    "deployment": "Catalogue pagination only at d336f3ef0",
     "lastVerifiedRevision": "d336f3ef0a79d89827a06a0d8587ababe804d9a8",
     "lastVerifiedDate": "2026-12-27",
     "dependencies": [
@@ -355,7 +355,7 @@
     "priority": "P1",
     "description": "Private syllabus package import",
     "remainingWork": "Check OCR accuracy and withdrawal",
-    "acceptanceCriteria": "Reject unauthorized files and revoke removed sources",
+    "acceptanceCriteria": "Reject unauthorised files and revoke removed sources",
     "specificationIds": [],
     "scenarios": [
       "AC-17"
@@ -712,7 +712,7 @@
     "priority": "P1",
     "description": "Progress projections from learning evidence",
     "remainingWork": "Review personalized reminder scope",
-    "acceptanceCriteria": "Base guidance on current authorized evidence",
+    "acceptanceCriteria": "Base guidance on current authorised evidence",
     "specificationIds": [
       "TASK-073"
     ],
@@ -844,7 +844,7 @@
     "status": "Partial",
     "priority": "P1",
     "description": "Plan groups and server access checks",
-    "remainingWork": "Decide renewal and failed collection behavior",
+    "remainingWork": "Decide renewal and failed collection behaviour",
     "acceptanceCriteria": "Verify plan limits and independent overlapping grants",
     "specificationIds": [
       "TASK-008",
@@ -1115,7 +1115,7 @@
     "title": "UI/UX and accessibility",
     "status": "Partial",
     "priority": "P1",
-    "description": "Accessible catalog navigation controls",
+    "description": "Accessible catalogue navigation controls",
     "remainingWork": "Check assistive technologies across learning journeys",
     "acceptanceCriteria": "Complete keyboard and mobile learning journeys",
     "specificationIds": [],

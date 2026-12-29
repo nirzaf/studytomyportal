@@ -134,8 +134,8 @@ on origins it trusts:
 
 | Instance | Browser requests are accepted from |
 | --- | --- |
-| Self-hosted, single organization | The instance's own domain, and `localhost` |
-| Self-hosted, multi-organization | Origins matching `LEARNHOUSE_ALLOWED_REGEXP` (by default the instance domain and its subdomains) |
+| Self-hosted, single organisation | The instance's own domain, and `localhost` |
+| Self-hosted, multi-organisation | Origins matching `LEARNHOUSE_ALLOWED_REGEXP` (by default the instance domain and its subdomains) |
 
 So if your app runs on another domain, **fetch on your server and pass `activity`** (or `content`), as in
 [Fetch on the server](#fetch-on-the-server-render-with-no-client-round-trip) above. It is also the faster option:

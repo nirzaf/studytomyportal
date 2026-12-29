@@ -296,7 +296,7 @@ async def check_feature_enabled(
     if not resolved["enabled"]:
         raise HTTPException(
             status_code=403,
-            detail=f"{feature.capitalize()} is not enabled for this organization",
+            detail=f"{'AI' if feature == 'ai' else feature.capitalize()} is not enabled for this organization",
         )
 
     return True
@@ -327,7 +327,7 @@ async def check_limits_with_usage(
     if not resolved["enabled"]:
         raise HTTPException(
             status_code=403,
-            detail=f"{feature.capitalize()} is not enabled for this organization",
+            detail=f"{'AI' if feature == 'ai' else feature.capitalize()} is not enabled for this organization",
         )
 
     # Unlimited (limit=0): no usage check needed
@@ -397,7 +397,7 @@ async def check_members_limit_with_pending(
     if not resolved["enabled"]:
         raise HTTPException(
             status_code=403,
-            detail="Members is not enabled for this organization",
+            detail="Member management is not enabled for this organization",
         )
 
     feature_limit = resolved["limit"]
@@ -826,7 +826,7 @@ async def check_admin_seat_limit(
     if current >= limit:
         raise HTTPException(
             status_code=403,
-            detail="Usage Limit has been reached for Admin_seats",
+            detail="Usage limit has been reached for administrator seats",
         )
     return True
 
@@ -898,7 +898,7 @@ async def enforce_admin_seat_limit_for_role_rights_change(
     if current + holders > limit:
         raise HTTPException(
             status_code=403,
-            detail="Usage Limit has been reached for Admin_seats",
+            detail="Usage limit has been reached for administrator seats",
         )
 
 
@@ -1021,7 +1021,7 @@ async def check_ai_credits(
     if base_credits == 0:
         raise HTTPException(
             status_code=403,
-            detail="AI credits are not available on the free plan. Please upgrade to Standard or Pro.",
+            detail="The current plan does not include AI credits. Check the available plans with your administrator.",
         )
 
     # Include override extra_limit
@@ -1045,7 +1045,7 @@ async def check_ai_credits(
     if remaining_credits <= 0:
         raise HTTPException(
             status_code=403,
-            detail=f"AI credit limit reached. You have used all {total_credits} credits.",
+            detail=f"AI credit limit reached. You have used your full allowance of {total_credits}.",
         )
 
     return True
@@ -1212,7 +1212,7 @@ def _reserve_org_credit(org_id: int, org_config: OrganizationConfig, amount: int
         if extra + purchased <= 0:
             raise HTTPException(
                 status_code=403,
-                detail="AI credits are not available on the free plan. Please upgrade to Standard or Pro.",
+                detail="The current plan does not include AI credits. Check the available plans with your administrator.",
             )
 
     unlimited = "1" if base_credits == -1 else "0"
@@ -1243,7 +1243,7 @@ def _reserve_org_credit(org_id: int, org_config: OrganizationConfig, amount: int
         total = (0 if base_credits == -1 else base_credits) + extra + purchased
         raise HTTPException(
             status_code=403,
-            detail=f"AI credit limit reached. You have used all {total} credits.",
+            detail=f"Not enough AI credits for this request. The total allowance is {total}.",
         )
 
     return int(new_used)

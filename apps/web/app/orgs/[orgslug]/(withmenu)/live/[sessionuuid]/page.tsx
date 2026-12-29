@@ -8,7 +8,7 @@ type PageParams = Promise<{ orgslug: string; sessionuuid: string }>
 export async function generateMetadata({ params }: { params: PageParams }): Promise<Metadata> {
   const { orgslug } = await params
   const org = await getOrganizationContextInfo(orgslug, { revalidate: 120, tags: ['organizations'] })
-  const title = buildPageTitle('Live session', org?.name || 'Organization', getOrgSeoConfig(org))
+  const title = buildPageTitle('Live session', org?.name || 'Organisation', getOrgSeoConfig(org))
   return { title, robots: { index: false, follow: true }, openGraph: { title } }
 }
 

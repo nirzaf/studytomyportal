@@ -535,7 +535,7 @@ export default function Thread({
         <BookOpen size={12} /> {conversation.course.name} · {conversation.member_count} people
       </Link>
     ) : (
-      `Organization announcements · ${conversation.member_count} people`
+      `Organisation announcements · ${conversation.member_count} people`
     )
   else if (conversation.kind === 'agent') subtitle = conversation.agent?.description || 'AI agent'
 
@@ -664,7 +664,7 @@ export default function Thread({
         </DropdownMenu>
         {dock && (
           <>
-            <button onClick={onMinimize} className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100" aria-label="Minimize" title="Minimize">
+            <button onClick={onMinimize} className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100" aria-label="Minimise" title="Minimise">
               <Minus size={16} weight="bold" />
             </button>
             <button onClick={onExpand} className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100" aria-label="Open in Messages" title="Open in Messages">

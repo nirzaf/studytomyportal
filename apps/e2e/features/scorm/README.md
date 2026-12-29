@@ -1,8 +1,8 @@
 # SCORM e2e
 
-Use an authorized, disposable EE development fixture only. Set both browser and API URLs to its actual ports; the split-port example below is not a claim that the stack is running. Do not enable EE or use real student accounts merely to run these tests.
+Use an authorised, disposable EE development fixture only. Set both browser and API URLs to its actual ports; the split-port example below is not a claim that the stack is running. Do not enable EE or use real student accounts merely to run these tests.
 
-End-to-end coverage of the EE SCORM feature: upload → analyze → import →
+End-to-end coverage of the EE SCORM feature: upload → analyse → import →
 runtime tracking → resume → instructor reporting, plus a browser smoke of the
 player.
 

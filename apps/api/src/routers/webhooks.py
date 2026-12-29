@@ -12,7 +12,7 @@ from src.db.webhooks import (
 )
 from src.db.users import PublicUser
 from src.security.auth import get_current_user
-from src.services.security.rate_limiting import check_webhook_mutation_rate_limit
+from src.services.security.rate_limiting import check_webhook_mutation_rate_limit, retry_delay_text
 from src.services.webhooks.webhooks import (
     create_webhook_endpoint,
     delete_webhook_endpoint,
@@ -36,13 +36,11 @@ def _enforce_webhook_rate_limit(org_id: int, action: str) -> None:
     """
     is_allowed, retry_after = check_webhook_mutation_rate_limit(org_id, action)
     if not is_allowed:
-        minutes = max(1, retry_after // 60)
         raise HTTPException(
             status_code=429,
             detail=(
                 f"Too many webhook {action} requests. "
-                f"Please try again in about {minutes} minute"
-                f"{'s' if minutes != 1 else ''}."
+                f"Please try again in about {retry_delay_text(retry_after)}."
             ),
             headers={"Retry-After": str(retry_after)},
         )

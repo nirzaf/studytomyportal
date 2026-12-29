@@ -13,7 +13,7 @@ export const metadata = {
     template: '%s – Studytomy Portal Docs',
   },
   description:
-    'Documentation for Studytomy Portal, including self-hosting, course workflows, AI features, and API reference.',
+    'Learn to set up Studytomy Portal, create courses, configure AI features and use the API.',
   keywords: [
     'Studytomy Portal',
     'open source LMS',
@@ -41,7 +41,7 @@ export const metadata = {
     ...(docsSiteUrl ? { url: docsSiteUrl } : {}),
     siteName: 'Studytomy Portal Docs',
     description:
-      'Documentation for Studytomy Portal, including self-hosting, course workflows, AI features, and API reference.',
+      'Learn to set up Studytomy Portal, create courses, configure AI features and use the API.',
     ...(docsSiteUrl ? { images: [{ url: '/og', alt: 'Studytomy Portal Docs', width: 1200, height: 630 }] } : {}),
   },
   twitter: {
@@ -65,7 +65,7 @@ const wix = Wix_Madefor_Text({
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" dir="ltr" className={wix.variable} suppressHydrationWarning>
+    <html lang="en-GB" dir="ltr" className={wix.variable} suppressHydrationWarning>
       <body>
         <PostHogProvider>
           <CustomNavbar />

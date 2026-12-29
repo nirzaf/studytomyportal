@@ -6,19 +6,12 @@ import { send } from './resend'
 
 export async function sendWelcomeAccountMail(args: { email: string; username?: string }): Promise<void> {
   const { email, username } = args
-  await send(email, 'Welcome to Studytomy 👋', {
+  await send(email, 'Welcome to Studytomy Portal', {
     accentColor: '#171717',
-    heading: 'Welcome to Studytomy!',
-    subtitle: username
-      ? `Hey ${username}, we're thrilled to have you on board.`
-      : "We're thrilled to have you on board.",
-    body: "You're ready to build and share courses. Here's how to get the most out of it:",
-    bulletPoints: [
-      'Create your first course and add content in minutes.',
-      'Invite learners and track their progress.',
-      'Brand your school and share it with the world.',
-    ],
-    cta: { label: 'Get started', href: 'https://lms.studytomy.com/home' },
+    heading: 'Welcome to Studytomy Portal',
+    subtitle: username ? `Hello ${username}!` : 'Thank you for joining.',
+    body: "Sign in to explore the courses and tools available to your account.",
+    cta: { label: 'Open Studytomy Portal', href: 'https://lms.studytomy.com/home' },
   })
 }
 

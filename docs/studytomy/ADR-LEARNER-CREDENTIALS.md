@@ -19,7 +19,7 @@ The current LearnHouse identity contract requires an email address:
   `User` table inherits that field.
 - `apps/api/src/routers/auth.py` authenticates with an email username.
 - `apps/api/src/routers/users.py` scopes password reset requests by email and
-  organization. The existing reset-code flow is not authority-reviewed
+  organisation. The existing reset-code flow is not authority-reviewed
   recovery for a managed learner.
 
 The new Studytomy learner profile deliberately references an existing user and
@@ -38,15 +38,15 @@ grant login access.
    uniqueness, abuse resistance, guardian-assisted recovery, independence
    transitions, session revocation and recovery disputes. Any nullable-email or
    identifier change requires a migration and authentication contract tests.
-   No schema or auth change is authorized by this ADR.
+   No schema or auth change is authorised by this ADR.
 3. **Use a guardian's credentials, a shared password, or a second identity
    database.** Rejected by the source requirements. These approaches obscure
    the acting learner, enable inappropriate account takeover and split
-   authorization from the platform's existing identity boundary.
+   authorisation from the platform's existing identity boundary.
 
 ## Decision
 
-**No credential option is selected.** The authorized approvers have not supplied
+**No credential option is selected.** The authorised approvers have not supplied
 the market, cohort, guardian/recovery authority or information-use decisions
 required by D-01, D-03 and D-12. A future decision must name the selected
 option, approved cohort and scope, accountable approver, rationale, effective

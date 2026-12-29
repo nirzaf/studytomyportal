@@ -166,3 +166,11 @@ test('only lessons learners work through get a playground', async () => {
   expect(hasLessonPlayground({ activity_type: 'TYPE_DYNAMIC', published: false })).toBe(false)
   expect(hasLessonPlayground(null)).toBe(false)
 })
+
+test('square-root hints describe the final digit of the square, not the entire square', () => {
+  for (const completed of [0, 1, 2, 3, 4]) {
+    const { answer, hint } = playgroundChallenge('square-roots', 'observation', completed)
+    const digit = answer.n % 10
+    expect(hint).toContain(`must end in ${(digit * digit) % 10}.`)
+  }
+})

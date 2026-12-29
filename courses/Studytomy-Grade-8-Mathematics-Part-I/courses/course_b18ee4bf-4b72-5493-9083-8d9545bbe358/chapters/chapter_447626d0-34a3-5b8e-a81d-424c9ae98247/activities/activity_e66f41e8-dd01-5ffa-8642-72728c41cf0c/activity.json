@@ -53,7 +53,7 @@
         "content": [
           {
             "type": "text",
-            "text": "The square root of a positive perfect square is the positive number whose square equals it. The symbol √ indicates the principal square root, not both solutions of an equation."
+            "text": "The symbol √ gives the non-negative (principal) square root. For example, √25 = 5, although both 5 and −5 solve x² = 25."
           }
         ]
       },

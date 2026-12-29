@@ -316,7 +316,7 @@ export default function ExploreTopics() {
           )}
         </section>
       )}
-      {!result && <p className="mt-5 flex items-center gap-2 px-1 text-xs text-slate-500"><BookMarked size={14} aria-hidden /> Searching does not enroll you in a course or change learning records.</p>}
+      {!result && <p className="mt-5 flex items-center gap-2 px-1 text-xs text-slate-500"><BookMarked size={14} aria-hidden /> Searching does not enrol you in a course or change learning records.</p>}
       <SyllabusPdfDialog source={pdf} token={token} onClose={() => setPdf(null)} onAccessLost={pdfAccessLost} />
     </main>
   )

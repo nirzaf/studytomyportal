@@ -29,7 +29,7 @@ export default function SupportStaffWorkspace() {
   const token = session?.data?.tokens?.access_token
   const user = session?.data?.user
   if (!org?.org_uuid || session?.status !== 'authenticated' || !token) {
-    return <p role="status">Sign in with an authorized support account.</p>
+    return <p role="status">Sign in with an authorised support account.</p>
   }
   const identity = getAuthenticatedSessionIdentity(user?.id ?? user?.user_uuid, session.data)
   return <div key={JSON.stringify([org.org_uuid, identity])} className="space-y-5">

@@ -9,7 +9,7 @@ test('free preview offers both plans without rendering a learning action', () =>
     description: 'Explore character',
     pricingUrl: 'https://example.org/plans',
   }))
-  for (const text of ['Grade 10 English', 'Explore character', 'Free', 'LKR 7,000', 'LKR 12,000', '1,000 AI credits', '3,000 AI credits', 'Virtual Labs', 'Upgrade to start learning', 'href="https://example.org/plans"']) {
+  for (const text of ['Grade 10 English', 'Explore character', 'Free', 'LKR 7,000', 'LKR 12,000', '1,000 AI credits', 'No AI access', '3,000 AI credits per month in total', 'Virtual Labs with separate approval', 'Upgrade to start learning', 'href="https://example.org/plans"']) {
     expect(html).toContain(text)
   }
   expect(html).not.toMatch(/\/activity\/|Start course|Continue course/)

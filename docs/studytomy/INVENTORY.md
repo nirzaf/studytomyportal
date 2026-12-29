@@ -113,12 +113,12 @@ Generated from tracked Markdown and MDX. Each link points to its canonical file.
 | [docs/content/developers/migration/from-another-lms.mdx](../content/developers/migration/from-another-lms.mdx) | Import from Another LMS | Upstream reference | — | Check against pinned source |
 | [docs/content/developers/migration/index.mdx](../content/developers/migration/index.mdx) | "Migrating Content into Studytomy Portal" | Upstream reference | — | Check against pinned source |
 | [docs/content/developers/migration/programmatic.mdx](../content/developers/migration/programmatic.mdx) | "Programmatic Migration" | Upstream reference | — | Check against pinned source |
-| [docs/content/developers/react/customization.mdx](../content/developers/react/customization.mdx) | Customize the React Component | Upstream reference | — | Check against pinned source |
+| [docs/content/developers/react/customization.mdx](../content/developers/react/customization.mdx) | Customise the React Component | Upstream reference | — | Check against pinned source |
 | [docs/content/developers/react/events.mdx](../content/developers/react/events.mdx) | React Component Events | Upstream reference | — | Check against pinned source |
 | [docs/content/developers/react/frameworks.mdx](../content/developers/react/frameworks.mdx) | React Component in Next.js & Vite | Upstream reference | — | Check against pinned source |
 | [docs/content/developers/react/how-it-works.mdx](../content/developers/react/how-it-works.mdx) | How the React Component Works | Upstream reference | — | Check against pinned source |
 | [docs/content/developers/react/index.mdx](../content/developers/react/index.mdx) | Studytomy Portal React Component | Upstream reference | — | Check against pinned source |
-| [docs/content/developers/react/localization.mdx](../content/developers/react/localization.mdx) | Localize the React Component | Upstream reference | — | Check against pinned source |
+| [docs/content/developers/react/localization.mdx](../content/developers/react/localization.mdx) | Localise the React Component | Upstream reference | — | Check against pinned source |
 | [docs/content/developers/react/reference.mdx](../content/developers/react/reference.mdx) | React Component Props Reference | Upstream reference | — | Check against pinned source |
 | [docs/content/developers/sdk/authentication.mdx](../content/developers/sdk/authentication.mdx) | SDK Authentication | Upstream reference | — | Check against pinned source |
 | [docs/content/developers/sdk/index.mdx](../content/developers/sdk/index.mdx) | Studytomy Portal JavaScript SDK | Upstream reference | — | Check against pinned source |
@@ -189,12 +189,12 @@ Generated from tracked Markdown and MDX. Each link points to its canonical file.
 | [docs/content/platform/messages/index.mdx](../content/platform/messages/index.mdx) | Messages | Upstream reference | — | Check against pinned source |
 | [docs/content/platform/organizations/admin-dashboard.mdx](../content/platform/organizations/admin-dashboard.mdx) | Admin Dashboard | Upstream reference | — | Check against pinned source |
 | [docs/content/platform/organizations/custom-domains.mdx](../content/platform/organizations/custom-domains.mdx) | Custom Domains | Upstream reference | — | Check against pinned source |
-| [docs/content/platform/organizations/index.mdx](../content/platform/organizations/index.mdx) | Organizations | Upstream reference | — | Check against pinned source |
+| [docs/content/platform/organizations/index.mdx](../content/platform/organizations/index.mdx) | Organisations | Upstream reference | — | Check against pinned source |
 | [docs/content/platform/organizations/landing-page.mdx](../content/platform/organizations/landing-page.mdx) | Landing Page | Upstream reference | — | Check against pinned source |
 | [docs/content/platform/organizations/multi-tenancy.mdx](../content/platform/organizations/multi-tenancy.mdx) | Multi-Tenancy | Upstream reference | — | Check against pinned source |
 | [docs/content/platform/organizations/plans.mdx](../content/platform/organizations/plans.mdx) | Plans and Feature Availability | Upstream reference | — | Check against pinned source |
 | [docs/content/platform/organizations/seo.mdx](../content/platform/organizations/seo.mdx) | SEO | Upstream reference | — | Check against pinned source |
-| [docs/content/platform/organizations/settings.mdx](../content/platform/organizations/settings.mdx) | Organization Settings | Upstream reference | — | Check against pinned source |
+| [docs/content/platform/organizations/settings.mdx](../content/platform/organizations/settings.mdx) | Organisation Settings | Upstream reference | — | Check against pinned source |
 | [docs/content/platform/paths/index.mdx](../content/platform/paths/index.mdx) | Learning Paths | Upstream reference | — | Check against pinned source |
 | [docs/content/platform/payments/api.mdx](../content/platform/payments/api.mdx) | Sell with Any Tool | Upstream reference | — | Check against pinned source |
 | [docs/content/platform/payments/discounts.mdx](../content/platform/payments/discounts.mdx) | Promotion Codes | Upstream reference | — | Check against pinned source |

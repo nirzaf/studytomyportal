@@ -12,7 +12,7 @@ The [root manifest](../../package.json) and [lock](../../bun.lock) install two N
 | --- | --- | --- |
 | Website | [Website manifest](../../apps/website/package.json), root lock | [Static export](../../apps/website/next.config.mjs) under `apps/website/out`. Website operators own form submissions. |
 | Portal | [Web manifest](../../apps/web/package.json), [standalone lock](../../apps/web/bun.lock) for image builds | Next.js server and browser assets. The [combined image](../../Dockerfile) excludes the public site. |
-| API | [Python project](../../apps/api/pyproject.toml), [uv lock](../../apps/api/uv.lock) | FastAPI services own Portal data and authorization. |
+| API | [Python project](../../apps/api/pyproject.toml), [uv lock](../../apps/api/uv.lock) | FastAPI services own Portal data and authorisation. |
 | Collaboration | [Source entry](../../apps/collab/src/index.ts), [lock](../../apps/collab/bun.lock) | TypeScript compiles during the build. Node runs the server. |
 | Tooling | [CLI](../../apps/cli/package.json), [E2E](../../apps/e2e/package.json), [docs](../package.json), [packages](../../packages/package.json) | Independent frozen installs. Use [lockfile checks](../../scripts/lockfiles.sh) after manifest edits. |
 
@@ -20,7 +20,7 @@ Manifests and locks are the dependency inventory. The [earlier README](https://g
 
 ## Trust boundaries
 
-[Public destinations](../../apps/website/src/config/portal.ts) allow fixed links to the LMS. The public site uses direct contact links by default. If enabled, [website forms](../../apps/website/src/lib/api.ts) submit to fixed same-origin paths without credentials or redirects. Website configuration is public in browser bundles. Keep service secrets on the owning backend. A website visit carries no Portal authority. The LMS authenticates the user and authorizes each operation against the organization and resource.
+[Public destinations](../../apps/website/src/config/portal.ts) allow fixed links to the LMS. The public site uses direct contact links by default. If enabled, [website forms](../../apps/website/src/lib/api.ts) submit to fixed same-origin paths without credentials or redirects. Website configuration is public in browser bundles. Keep service secrets on the owning backend. A website visit carries no Portal authority. The LMS authenticates the user and authorises each operation against the organisation and resource.
 
 ```mermaid
 flowchart TD
@@ -37,9 +37,9 @@ flowchart TD
   L --> A[Scoped staff review]
 ```
 
-This diagram describes the [acceptance target](TOPIC-LEARNING-LOOP.md). The [router](../../apps/api/src/router.py) mounts [adaptive handlers](../../apps/api/src/routers/studytomy/adaptive.py) under `/studytomy/adaptive`. GET and POST on `/orgs/{org_uuid}/me/topic-check` delegate to [read_topic_check and submit_topic_check](../../apps/api/src/services/studytomy/topic_check.py). Check membership, release access, retry history and fallback behavior against the [browser scenario](../../apps/e2e/features/studytomy/tests/21-managed-pdf-topic-check-live.spec.ts).
+This diagram describes the [acceptance target](TOPIC-LEARNING-LOOP.md). The [router](../../apps/api/src/router.py) mounts [adaptive handlers](../../apps/api/src/routers/studytomy/adaptive.py) under `/studytomy/adaptive`. GET and POST on `/orgs/{org_uuid}/me/topic-check` delegate to [read_topic_check and submit_topic_check](../../apps/api/src/services/studytomy/topic_check.py). Check membership, release access, retry history and fallback behaviour against the [browser scenario](../../apps/e2e/features/studytomy/tests/21-managed-pdf-topic-check-live.spec.ts).
 
-[CourseChapter](../../apps/api/src/db/courses/course_chapters.py) orders chapters within a course and organization. [Activities](../../apps/api/src/db/courses/activities.py) hold lesson content. [Evidence](../../apps/api/src/db/studytomy/adaptive_evidence.py) and [reports](../../apps/api/src/db/studytomy/adaptive_reports.py) require separate review and disclosure checks. Verify schema changes against [Alembic revisions](../../apps/api/migrations/versions) and [rollback guidance](MIGRATION-AND-ROLLBACK.md).
+[CourseChapter](../../apps/api/src/db/courses/course_chapters.py) orders chapters within a course and organisation. [Activities](../../apps/api/src/db/courses/activities.py) hold lesson content. [Evidence](../../apps/api/src/db/studytomy/adaptive_evidence.py) and [reports](../../apps/api/src/db/studytomy/adaptive_reports.py) require separate review and disclosure checks. Verify schema changes against [Alembic revisions](../../apps/api/migrations/versions) and [rollback guidance](MIGRATION-AND-ROLLBACK.md).
 
 [Private syllabus ingestion](SYLLABUS-KNOWLEDGE-LIBRARY.md) requires rights, approved use and source review. [Grounding](../../apps/api/src/services/studytomy/grounding.py) limits retrieval to permitted evidence. Recheck permissions at delivery. Generated drafts require educator review and cannot grant access or determine final grades.
 

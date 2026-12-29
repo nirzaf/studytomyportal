@@ -1,5 +1,5 @@
 ---
-description: Walk through the Studytomy Portal setup wizard step by step, from edition, domain and HTTPS to database, Redis, organization, admin and features.
+description: Walk through the Studytomy Portal setup wizard step by step, from edition, domain and HTTPS to database, Redis, organisation, admin and features.
 ---
 
 import { Callout } from '@/components/mdx'
@@ -16,7 +16,7 @@ The wizard needs a terminal. For scripts and CI, use `setup --ci` with flags ins
 
 ## Before the steps
 
-1. **Edition**: choose **Community** (free, single organization) or **Enterprise** (license key; SSO, payments, multi-tenant). Pass `--edition` to skip this question. The rest of this page covers the Community edition.
+1. **Edition**: choose **Community** (free, single organisation) or **Enterprise** (licence key; SSO, payments, multi-tenant). Pass `--edition` to skip this question. The rest of this page covers the Community edition.
 2. **Prerequisites**: the CLI checks that Docker is installed, the Docker daemon is running, and the `docker compose` plugin works.
 3. **Release channel**:
    - **Stable** (recommended): the newest versioned release of `ghcr.io/learnhouse/app`, or `:latest` if no versioned image can be found
@@ -55,10 +55,10 @@ Choose a name for the installation. Installations live in `~/.learnhouse/<name>`
 - **Create a new Redis instance (Docker)** (recommended): `redis:7.4-alpine`
 - **Use an external Redis**: enter a connection string starting with `redis://` or `rediss://`. The wizard checks that it is reachable.
 
-## Step 4: Organization Setup
+## Step 4: Organisation Setup [#step-4-organization-setup]
 
-- **Organization name** (default: `My School`)
-- **Organization slug**, used in URLs like `/orgs/<slug>` (default: `default`). Lowercase letters, digits and single hyphens, up to 63 characters. Keep `default` unless you need a custom slug.
+- **Organisation name** (default: `My School`)
+- **Organisation slug**, used in URLs like `/orgs/<slug>` (default: `default`). Lowercase letters, digits and single hyphens, up to 63 characters. Keep `default` unless you need a custom slug.
 
 ## Step 5: Admin Account
 
@@ -88,7 +88,7 @@ The wizard shows a summary of your configuration. You can:
 - **Edit**: go back and change any step
 - **Cancel**: stop without generating anything
 
-It then asks whether to start the configured runtime services. If you accept, it runs `docker compose up -d`, waits up to 3 minutes for `/api/v1/health` to respond, and checks that your organization was created. If you decline, start it later with `npx learnhouse start`.
+It then asks whether to start the configured runtime services. If you accept, it runs `docker compose up -d`, waits up to 3 minutes for `/api/v1/health` to respond, and checks that your organisation was created. If you decline, start it later with `npx learnhouse start`.
 
 ## Generated Files
 

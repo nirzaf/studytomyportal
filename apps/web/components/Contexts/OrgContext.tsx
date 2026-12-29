@@ -74,7 +74,7 @@ export function OrgProvider({
   if (!isLoading && org && !isOrgActive) return (
     <ErrorUI
       message={inactiveMessage ?? t('org.inactive')}
-      submessage="The workspace has been deactivated. If you believe this is a mistake, contact the organization's owner or our support team."
+      submessage="The workspace has been deactivated. If you believe this is a mistake, contact the organisation's owner or our support team."
       resolutions={['home', 'signout', 'contact_support']}
     />
   )

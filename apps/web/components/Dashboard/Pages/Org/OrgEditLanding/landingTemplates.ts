@@ -103,7 +103,7 @@ export const LANDING_TEMPLATES: LandingTemplate[] = [
         contentAlign: 'center',
       },
       // Empty target: the editor fills in "a week from now" when the template is applied.
-      { type: 'countdown', heading: 'Doors close in', text: '', target: '', doneText: 'Enrollment is closed. Join the waitlist!', buttons: [], style: { spacing: 'small' } },
+      { type: 'countdown', heading: 'Doors close in', text: '', target: '', doneText: 'Enrolment is closed. Join the waitlist!', buttons: [], style: { spacing: 'small' } },
       {
         type: 'steps',
         title: 'How the cohort works',

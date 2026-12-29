@@ -28,7 +28,7 @@ export default function CookieConsent() {
       ) : (
         <div className="cookie-summary wrap">
           <p>
-            We use optional cookies for analytics, personalisation and marketing.{' '}
+            Choose whether to allow optional cookies and browser storage for analytics, personalisation and marketing.{' '}
             <Link prefetch={false} href="/terms/#privacy-policy">
               Privacy policy
             </Link>

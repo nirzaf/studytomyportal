@@ -117,7 +117,7 @@ function HomeClient() {
               </h1>
               <p className="mt-1.5 text-sm text-black/40 text-center">
                 {t('common.choose_an_organization_to_continue', {
-                  defaultValue: 'Choose an organization to continue',
+                  defaultValue: 'Choose an organisation to continue',
                 })}
               </p>
             </div>
@@ -205,7 +205,7 @@ function HomeClient() {
                   className="w-full flex items-center justify-center gap-2 px-5 py-3.5 bg-gray-900 text-white rounded-2xl font-semibold text-sm nice-shadow hover:bg-gray-800 transition-colors"
                 >
                   <Plus size={16} />
-                  {t('common.create_organization', { defaultValue: 'Create organization' })}
+                  {t('common.create_organization', { defaultValue: 'Create organisation' })}
                 </Link>
               )}
 
@@ -220,7 +220,7 @@ function HomeClient() {
                   className="w-full flex items-center justify-center gap-1.5 pt-3 text-xs font-medium text-black/35 hover:text-black/70 transition-colors"
                 >
                   <Plus size={13} />
-                  {t('common.start_your_own_organization', { defaultValue: 'Start your own organization' })}
+                  {t('common.start_your_own_organization', { defaultValue: 'Start your own organisation' })}
                 </Link>
               )}
             </div>
@@ -281,7 +281,7 @@ function OrgRow({ org, access_token }: { org: any; access_token: string }) {
     } catch {
       setError(
         t('common.delete_organization_error', {
-          defaultValue: 'Could not delete this organization. Please try again.',
+          defaultValue: 'Could not delete this organisation. Please try again.',
         })
       )
     } finally {
@@ -301,7 +301,7 @@ function OrgRow({ org, access_token }: { org: any; access_token: string }) {
       setError(
         e?.data?.detail ||
           t('common.leave_organization_error', {
-            defaultValue: 'Could not leave this organization. Please try again.',
+            defaultValue: 'Could not leave this organisation. Please try again.',
           })
       )
     } finally {
@@ -356,7 +356,7 @@ function OrgRow({ org, access_token }: { org: any; access_token: string }) {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button
-            aria-label={t('common.org_actions', { defaultValue: 'Organization actions' })}
+            aria-label={t('common.org_actions', { defaultValue: 'Organisation actions' })}
             className="ms-1.5 p-2 rounded-lg text-black/30 hover:text-black hover:bg-black/[0.04] transition-colors flex-shrink-0"
           >
             <MoreVertical size={16} />
@@ -410,7 +410,7 @@ function OrgRow({ org, access_token }: { org: any; access_token: string }) {
               className="flex items-center space-x-2 text-red-600 focus:text-red-600"
             >
               <LogOut size={14} />
-              <span>{t('common.leave_organization', { defaultValue: 'Leave organization' })}</span>
+              <span>{t('common.leave_organization', { defaultValue: 'Leave organisation' })}</span>
             </DropdownMenuItem>
           )}
         </DropdownMenuContent>
@@ -435,7 +435,7 @@ function OrgRow({ org, access_token }: { org: any; access_token: string }) {
                 <AlertTriangle size={18} />
               </div>
               <DialogTitle>
-                {t('common.delete_organization', { defaultValue: 'Delete organization' })}
+                {t('common.delete_organization', { defaultValue: 'Delete organisation' })}
               </DialogTitle>
             </div>
             <DialogDescription className="mt-3">
@@ -487,7 +487,7 @@ function OrgRow({ org, access_token }: { org: any; access_token: string }) {
             >
               {deleting
                 ? t('common.deleting', { defaultValue: 'Deleting…' })
-                : t('common.delete_organization', { defaultValue: 'Delete organization' })}
+                : t('common.delete_organization', { defaultValue: 'Delete organisation' })}
             </button>
           </DialogFooter>
         </DialogContent>
@@ -509,13 +509,13 @@ function OrgRow({ org, access_token }: { org: any; access_token: string }) {
                 <LogOut size={16} />
               </div>
               <DialogTitle className="text-lg">
-                {t('common.leave_organization_title', { defaultValue: 'Leave organization?' })}
+                {t('common.leave_organization_title', { defaultValue: 'Leave organisation?' })}
               </DialogTitle>
             </div>
           </DialogHeader>
           <p className="text-sm text-black/60 mt-1">
             {t('common.leave_organization_desc', {
-              defaultValue: 'You will lose access to {{org}} and be removed from its members. You can re-join later if invited.',
+              defaultValue: 'You’ll lose access to {{org}}. You can rejoin if you’re invited again.',
               org: org.name || org.slug,
             })}
           </p>
@@ -535,7 +535,7 @@ function OrgRow({ org, access_token }: { org: any; access_token: string }) {
             >
               {leaving
                 ? t('common.leaving', { defaultValue: 'Leaving…' })
-                : t('common.leave_organization', { defaultValue: 'Leave organization' })}
+                : t('common.leave_organization', { defaultValue: 'Leave organisation' })}
             </button>
           </DialogFooter>
         </DialogContent>

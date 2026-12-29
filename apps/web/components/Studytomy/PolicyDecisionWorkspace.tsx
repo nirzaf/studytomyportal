@@ -29,7 +29,7 @@ export default function PolicyDecisionWorkspace({ orgUuid }: { orgUuid: string }
   if (session?.status === 'loading') return <p role="status">Loading policy decisions…</p>
   const user = session?.data?.user
   const accessToken = session?.status === 'authenticated' ? session.data?.tokens?.access_token : undefined
-  if (!accessToken) return <p role="status">Sign in to view organization policy decisions.</p>
+  if (!accessToken) return <p role="status">Sign in to view organisation policy decisions.</p>
   const identity = getAuthenticatedSessionIdentity(user?.user_uuid ?? user?.id, session?.data)
   return <PolicyDecisions key={JSON.stringify([orgUuid, identity])} orgUuid={orgUuid}
     accessToken={accessToken} actorUuid={user?.user_uuid} />

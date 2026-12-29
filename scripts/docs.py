@@ -9,7 +9,7 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
-from doc_links import check, clean, files
+from doc_links import MDX_HEADING_ID, check, clean, files
 
 HUB = Path("docs/studytomy")
 STATUS = HUB / "12-project-status"
@@ -269,6 +269,8 @@ def inventory(paths):
             text = "" if generated else clean(p)
             purpose = re.search(r"^(?:# |title: *|name: *)(.+)$", text, re.MULTILINE)
             label = purpose[1].strip().replace("|", "/") if purpose else name.stem
+            if name.suffix == ".mdx":
+                label = MDX_HEADING_ID.sub("", label)
             if p == "docs/README.md":
                 label = "Documentation site setup"
             if generated:

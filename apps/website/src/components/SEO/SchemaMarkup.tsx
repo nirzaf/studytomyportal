@@ -10,7 +10,7 @@ const SchemaMarkup = ({ type, data }: SchemaMarkupProps) => {
   const organizationData = {
     name: 'Studytomy',
     url: 'https://studytomy.com',
-    logo: 'https://ik.imagekit.io/studytomy/minimal%20primary%20logo%20mini.png?updatedAt=1732379724951',
+    logo: 'https://studytomy.com/studytomy-mark.png',
     sameAs: [
       'https://www.facebook.com/studytomy',
       'https://www.instagram.com/studytomy',
@@ -19,8 +19,6 @@ const SchemaMarkup = ({ type, data }: SchemaMarkupProps) => {
     ],
     address: {
       '@type': 'PostalAddress',
-      addressLocality: 'Melbourne',
-      addressRegion: 'VIC',
       addressCountry: 'Australia'
     },
     contactPoint: {

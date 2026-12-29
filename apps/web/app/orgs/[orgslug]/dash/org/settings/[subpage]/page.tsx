@@ -112,19 +112,19 @@ function OrgPage(props: { params: Promise<OrgParams> }) {
       setH2Label(t('dashboard.organization.settings.pages.course_end.subtitle'))
     } else if (params.subpage == 'ai') {
       setH1Label(t('dashboard.organization.settings.pages.ai.title') || 'AI Features')
-      setH2Label(t('dashboard.organization.settings.pages.ai.subtitle') || 'Configure AI capabilities for your organization')
+      setH2Label(t('dashboard.organization.settings.pages.ai.subtitle') || 'Configure AI capabilities for your organisation')
     } else if (params.subpage == 'analytics') {
       setH1Label(t('dashboard.organization.settings.pages.analytics.title'))
       setH2Label(t('dashboard.organization.settings.pages.analytics.subtitle'))
     } else if (params.subpage == 'usage') {
       setH1Label(t('dashboard.organization.settings.pages.usage.title') || 'Usage')
-      setH2Label(t('dashboard.organization.settings.pages.usage.subtitle') || 'Monitor your organization\'s resource usage and plan limits')
+      setH2Label(t('dashboard.organization.settings.pages.usage.subtitle') || 'Monitor your organisation\'s resource usage and plan limits')
     } else if (params.subpage == 'other') {
       setH1Label(t('dashboard.organization.settings.pages.other.title'))
       setH2Label(t('dashboard.organization.settings.pages.other.subtitle'))
     } else if (params.subpage == 'danger') {
       setH1Label(t('dashboard.organization.settings.pages.danger.title') || 'Danger Zone')
-      setH2Label(t('dashboard.organization.settings.pages.danger.subtitle') || 'Irreversible and destructive actions for this organization')
+      setH2Label(t('dashboard.organization.settings.pages.danger.subtitle') || 'Irreversible and destructive actions for this organisation')
     }
   }
 

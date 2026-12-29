@@ -305,7 +305,7 @@ async function startEe(config: SetupConfig, interactive: boolean, firstDeploy: b
     dockerLogin(EE_REGISTRY, EE_REGISTRY_USERNAME, config.licenseKey || '')
   } catch (err) {
     const stderr = (err as { stderr?: string })?.stderr ?? ''
-    const msg = `Registry login to ${EE_REGISTRY} failed: the license key is invalid or has no EE entitlement.`
+    const msg = `Registry login to ${EE_REGISTRY} failed. Check the connection, licence key and Enterprise entitlement.`
     if (interactive) { p.log.error(msg); if (stderr) p.log.message(pc.dim(stderr.trim())) }
     else { console.error(msg); if (stderr) console.error(stderr.trim()) }
     process.exit(1)
@@ -330,9 +330,9 @@ async function startEe(config: SetupConfig, interactive: boolean, firstDeploy: b
 
   const ready = await waitForEeReady(dir)
   if (ready === 'ee') {
-    interactive ? p.log.success('API is up in EE mode, license active') : console.log('API is up in EE mode, license active')
+    interactive ? p.log.success('The API is running in Enterprise mode with an active licence.') : console.log('The API is running in Enterprise mode with an active licence.')
   } else if (ready === 'oss') {
-    const m = 'API is up but in OSS mode, license not active. Check `learnhouse logs`.'
+    const m = 'The API is running in Community mode. Check the Enterprise licence. Check `learnhouse logs`.'
     interactive ? p.log.warn(m) : console.warn(m)
   } else {
     const m = 'Could not confirm EE mode within timeout. The stack may still be starting.'
@@ -445,14 +445,14 @@ async function setupEnterpriseInteractive(options: EeSetupOptions): Promise<void
   const tenancy = exit(await p.select({
     message: 'Deployment type',
     options: [
-      { value: 'single', label: 'Single tenant', hint: 'one organization on one domain' },
+      { value: 'single', label: 'Single tenant', hint: 'one organisation on one domain' },
       { value: 'agency', label: 'Agency (multi-tenant)', hint: 'many tenants on a wildcard domain' },
     ],
   })) as EeTenancy
 
   const license = exit(await p.password({
-    message: 'License key (Partners Portal → Licenses)',
-    validate: (v) => (v ? undefined : 'License key is required'),
+    message: 'Licence key (Partners Portal → Licenses)',
+    validate: (v) => (v ? undefined : 'Enter a licence key.'),
   })) as string
 
   const domainLabel = tenancy === 'agency'

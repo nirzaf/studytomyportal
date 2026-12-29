@@ -2,7 +2,7 @@
   "assignment_uuid": "assignment_a42116f3-3159-555a-8b88-64cbda9c7807",
   "assignment": {
     "title": "Chapter 3 checkpoint — Angles",
-    "description": "Answer all 9 questions independently. Enter numerical answers without a unit when the unit is shown separately. Each question has equal weight. Submit when finished; use the reviewed feedback to improve.",
+    "description": "Answer all 9 questions independently. If a unit is shown, enter only the number. Each question carries the same mark. Check your answers before you submit them. You have one attempt.",
     "due_date": null,
     "published": false,
     "grading_type": "PERCENTAGE",
@@ -13,7 +13,7 @@
     "max_retries": 0,
     "pass_threshold_percentage": 70,
     "ungraded": false,
-    "solution": "1. 47 ° — 90 − 43 = 47.\n2. 63 ° — 180 − 117 = 63.\n3. 18° and 72° — 18 + 72 = 90.\n4. 70 ° — 180 − 35 − 75 = 70.\n5. 100 ° — 9x = 180; x = 20; 5x = 100.\n6. 150 ° — 360 − 85 − 125 = 150.\n7. 90 ° — 360 ÷ 4 = 90.\n8. 56 ° — Vertically opposite angles are equal.\n9. 38 ° — 180 − 142 = 38.",
+    "solution": "1. 47° — 90 − 43 = 47.\n2. 63° — 180 − 117 = 63.\n3. 18° and 72° — 18 + 72 = 90.\n4. 70° — 180 − 35 − 75 = 70.\n5. 100° — 9x = 180; x = 20; 5x = 100.\n6. 150° — 360 − 85 − 125 = 150.\n7. 90° — 360 ÷ 4 = 90.\n8. 56° — Vertically opposite angles are equal.\n9. 38° — 180 − 142 = 38.",
     "solution_reveal": "NEVER"
   },
   "tasks": [

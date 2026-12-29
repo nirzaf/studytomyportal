@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const orgslug = await getAuthOrgSlug()
 
   if (!orgslug) {
-    return { title: 'Verify Email' }
+    return { title: 'Verify email address' }
   }
 
   let org: any = null
@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 
   return {
-    title: org?.name ? `Verify Email | ${org.name}` : 'Verify Email',
+    title: org?.name ? `Verify email address | ${org.name}` : 'Verify email address',
     robots: { index: false, follow: false },
   }
 }

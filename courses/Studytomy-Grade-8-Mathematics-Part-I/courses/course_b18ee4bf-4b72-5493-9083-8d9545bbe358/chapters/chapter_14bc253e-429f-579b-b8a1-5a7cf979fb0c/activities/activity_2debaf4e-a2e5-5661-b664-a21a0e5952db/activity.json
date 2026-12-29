@@ -53,7 +53,7 @@
         "content": [
           {
             "type": "text",
-            "text": "By sides: equilateral triangles have three equal sides; isosceles triangles have at least two equal sides; scalene triangles have three unequal sides. By angles: acute triangles have three acute angles, a right triangle has one 90° angle, and an obtuse triangle has one obtuse angle."
+            "text": "By sides: equilateral triangles have three equal sides; isosceles triangles have at least two equal sides; scalene triangles have three unequal sides. An acute-angled triangle has three acute angles. A right-angled triangle has one 90° angle. An obtuse-angled triangle has one angle greater than 90°."
           }
         ]
       },
@@ -164,7 +164,7 @@
           },
           {
             "type": "text",
-            "text": "A right triangle has acute angles x° and 2x°."
+            "text": "A right-angled triangle has acute angles x° and 2x°. Find both angles."
           }
         ]
       },

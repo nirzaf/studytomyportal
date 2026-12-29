@@ -26,7 +26,7 @@ export const GRAPH_CHALLENGES: GraphChallenge[] = [
       ...(curve.a < 0 ? [] : ['It needs to open downwards. Which slider decides that?']),
       ...(curve.c === 4 ? [] : [`It crosses the y-axis at ${String(curve.c).replace('-', '−')}, not 4.`]),
     ],
-    success: 'A negative a turns the curve over, and c is always where it crosses the y-axis.',
+    success: 'When a is negative, the curve opens downwards. It crosses the y-axis at (0, c).',
   },
   {
     question: 'Can you make a curve that touches the x-axis at exactly one point?',
@@ -44,7 +44,7 @@ export const GRAPH_CHALLENGES: GraphChallenge[] = [
       ...(curve.a === 0 ? [] : ['It is still a curve. Which part of the equation makes it bend?']),
       ...(curve.b < 0 ? [] : ['It needs to slope down from left to right.']),
     ],
-    success: 'With a at 0 the x² term is gone. What is left is a straight line, and b is its gradient.',
+    success: 'When a = 0, the x² term disappears. The gradient of the line is b, so a negative b makes the line slope downwards.',
   },
 ];
 

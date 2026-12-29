@@ -102,7 +102,7 @@ export default function SyllabusLibraryManager() {
       if (!accessBody.can_view) {
         setVersions([])
         setMappings([])
-        setMessage('You are not assigned to view this organization’s syllabus library.')
+        setMessage('You are not assigned to view this organisation’s syllabus library.')
         return
       }
       return Promise.all([
@@ -291,7 +291,7 @@ export default function SyllabusLibraryManager() {
   }
 
   if (!orgUuid || !token) return <main className="mx-auto max-w-6xl p-8"><p role="status">Sign in with an educator account to manage syllabus sources.</p></main>
-  if (access && !access.can_view) return <main className="mx-auto max-w-6xl p-8"><p role="status">You are not assigned to view this organization’s syllabus library.</p></main>
+  if (access && !access.can_view) return <main className="mx-auto max-w-6xl p-8"><p role="status">You are not assigned to view this organisation’s syllabus library.</p></main>
 
   const plainPdfSources = [...versions.reduce((sources, version) => {
     if (version.source_uses_packages || version.package_fingerprint) return sources
@@ -331,7 +331,7 @@ export default function SyllabusLibraryManager() {
         <div>
           <p className="mb-2 inline-flex items-center gap-2 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-900"><BookCopy size={15} aria-hidden /> Educator workspace</p>
           <h1 className="text-3xl font-bold tracking-tight text-slate-900">Syllabus source library</h1>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">Keep official syllabuses and supporting PDFs in one organization library. Uploads stay private until an independent educator confirms rights and approves the indexed version.</p>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">Keep official syllabuses and supporting PDFs in one organisation library. Uploads stay private until an independent educator confirms rights and approves the indexed version.</p>
         </div>
         <Button variant="outline" onClick={refreshLibrary} disabled={busy}><RefreshCw size={15} aria-hidden /> Refresh library</Button>
       </header>
@@ -395,7 +395,7 @@ export default function SyllabusLibraryManager() {
                   <SelectItem value="unverified">Unverified</SelectItem><SelectItem value="verified_permitted">Verified permitted</SelectItem><SelectItem value="restricted">Restricted</SelectItem>
                 </SelectContent></Select>
               </label>
-              <TextField label="Rights evidence reference" value={metadata.rights_reference} onChange={(v) => update('rights_reference', v)} maxLength={500} placeholder="License, permission record, or policy reference" />
+              <TextField label="Rights evidence reference" value={metadata.rights_reference} onChange={(v) => update('rights_reference', v)} maxLength={500} placeholder="Licence, permission record, or policy reference" />
             </div>
             <label className="grid gap-1.5 text-sm font-medium text-slate-700">PDF file
               <Input type="file" name="file" accept=".pdf,application/pdf" required disabled={busy} className="h-auto py-2" />
@@ -644,8 +644,8 @@ function SourceVersionCard({ version, currentUserId, canReviewRole, busy, onRevi
         <label className="grid gap-1 text-xs font-medium text-slate-700">Independent review evidence
           <Input value={evidence} onChange={(event) => setEvidence(event.target.value)} maxLength={500} minLength={8} placeholder="Record the content and source review basis" />
         </label>
-        <label className="mt-2 grid gap-1 text-xs font-medium text-slate-700">Independently verified license / permission reference
-          <Input value={rightsReference} onChange={(event) => setRightsReference(event.target.value)} maxLength={500} placeholder="Publisher permission record, license, or rights decision reference" />
+        <label className="mt-2 grid gap-1 text-xs font-medium text-slate-700">Independently verified licence or permission reference
+          <Input value={rightsReference} onChange={(event) => setRightsReference(event.target.value)} maxLength={500} placeholder="Publisher permission record, licence, or rights decision reference" />
         </label>
         <div className="mt-2 flex flex-wrap gap-2"><Button size="sm" disabled={busy || !canApprove || evidence.trim().length < 8} onClick={() => onReview(version, 'approve', evidence, rightsReference.trim())}>Approve for student retrieval</Button><Button size="sm" variant="outline" disabled={busy || evidence.trim().length < 8} onClick={() => onReview(version, 'reject', evidence)}>Reject source</Button></div>
         {!canApprove && !hasNewerRevision && !needsSealedRevision && <p className="mt-2 text-xs text-amber-900">Student access stays blocked until indexing is ready and the independent reviewer records permitted-use evidence.</p>}

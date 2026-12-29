@@ -68,7 +68,7 @@ export const TOPICS: Topic[] = [
         'The cell wall is made mostly of cellulose. It supports the cell and helps it keep its shape.',
         'The cell membrane, just inside the wall, controls what enters and leaves.',
         'Chlorophyll in chloroplasts absorbs light. Photosynthesis uses that energy to make glucose from carbon dioxide and water, releasing oxygen.',
-        'Most of the energy released in aerobic respiration is released in mitochondria.',
+        'Mitochondria release most of the energy in aerobic respiration.',
         'The nucleus contains most of the cell’s DNA and controls its activities.',
         'The central vacuole holds cell sap. Pressure against the cell wall keeps the cell firm.',
         'Palisade cells contain many chloroplasts. The inner epidermis of a white onion bulb normally has none.',
@@ -147,7 +147,7 @@ export const TOPICS: Topic[] = [
       paragraphs: [
         'Atoms bond when they are more stable together than apart. More stable means the bonded arrangement has less energy.',
         'For many common elements, that happens when each atom ends up with a full outer shell. Sodium has one outer electron and chlorine has seven. When sodium’s electron moves to chlorine, both are left with full outer shells.',
-        'Sodium has become a positive sodium ion and chlorine a negative chloride ion. The strong electrostatic attraction between opposite ions holds a lattice of sodium chloride together. The diagram shows one transfer. The equation shows how the elements react.',
+        'Sodium has become a positive sodium ion and chlorine a negative chloride ion. Strong electrostatic attractions between oppositely charged ions hold the sodium chloride lattice together. The diagram shows one transfer. The equation shows how the elements react.',
       ],
       formula: ['2Na', ' + ', 'Cl₂', ' → ', '2NaCl'],
       formulaLabel: 'Two sodium atoms react with one chlorine molecule to give two formula units of sodium chloride',
@@ -197,7 +197,7 @@ export const TOPICS: Topic[] = [
     flashcards: [
       { front: 'Why do atoms bond?', back: 'The bonded arrangement has less energy, so it is more stable.' },
       { front: 'What is an ionic bond?', back: 'Strong electrostatic attraction between ions with opposite charges.' },
-      { front: 'What is a covalent bond?', back: 'A pair of electrons shared between two atoms.' },
+      { front: 'What is a covalent bond?', back: 'A bond in which two atoms share one or more pairs of electrons.' },
     ],
   },
   {
@@ -211,7 +211,7 @@ export const TOPICS: Topic[] = [
         'Momentum is mass multiplied by velocity: p = mv. Velocity has a direction, so momentum does too.',
         'When two objects collide, they push on each other with forces that are equal in size and opposite in direction.',
         'If the resultant external force is zero, the total momentum before a collision equals the total momentum after it.',
-        'Kinetic energy stays the same only in a perfectly elastic collision.',
+        'In a perfectly elastic collision, the total kinetic energy is the same before and after the collision.',
       ],
     },
     explain: {
@@ -227,8 +227,8 @@ export const TOPICS: Topic[] = [
     },
     simpler: {
       paragraphs: [
-        'Think of momentum as how hard something is to stop. A heavy or fast object has more of it.',
-        'In a collision, momentum is passed from one object to the other, like handing over coins. The coins change hands, but the total does not change.',
+        'At the same speed, a heavier object has more momentum. For the same mass, moving faster increases the magnitude of the momentum.',
+        'Momentum has direction. If external forces balance, the two objects’ changes in momentum are equal and opposite, so their total momentum stays the same.',
       ],
       sources: [0, 2],
     },
@@ -242,10 +242,10 @@ export const TOPICS: Topic[] = [
       sources: [0, 2],
     },
     steps: {
-      title: 'Find a speed after a collision',
+      title: 'Find the velocity after a collision',
       items: [
         'Choose a positive direction. Here, right is positive.',
-        'Work out each momentum. 2 kg × 5 m/s = 10, and 3 kg × −3 m/s = −9.',
+        'Calculate each cart’s momentum. 2 kg × 5 m/s = 10 kg m/s and 3 kg × (−3 m/s) = −9 kg m/s.',
         'Add them. The total is 10 + (−9) = 1 kg m/s.',
         'The carts stick, so use the joined mass. 1 ÷ (2 + 3) = 0.2 m/s to the right.',
       ],
@@ -253,7 +253,7 @@ export const TOPICS: Topic[] = [
     },
     quiz: [
       {
-        prompt: 'Two equal carts meet head-on at 5 m/s and 3 m/s in a perfectly elastic collision. What happens?',
+        prompt: 'Two carts of equal mass meet head-on at 5 m/s and 3 m/s in a perfectly elastic collision. What happens?',
         choices: ['Both stop', 'They stick together', 'They swap velocities', 'Both bounce back at 4 m/s'],
         answer: 2,
         explanation: 'With equal masses and no kinetic energy lost, each cart leaves with the other’s velocity.',
@@ -289,7 +289,7 @@ export const TOPICS: Topic[] = [
     explain: {
       paragraphs: [
         'Imagine dividing a chocolate bar into three equal pieces and taking two.',
-        'Now divide each piece into two smaller pieces. You still have exactly the same amount of chocolate, but you now have four pieces out of six.',
+        'Now divide each piece into two equal parts. You still have exactly the same amount of chocolate, but you now have four pieces out of six.',
       ],
       formula: [{ over: ['2', '3'] }, ' = ', { over: ['2 × 2', '3 × 2'] }, ' = ', { over: ['4', '6'] }],
       formulaLabel: 'Two thirds equals two times two over three times two, which equals four sixths',
@@ -337,7 +337,7 @@ export const TOPICS: Topic[] = [
       },
     ],
     flashcards: [
-      { front: 'What are equivalent fractions?', back: 'Fractions that show the same amount with different-sized parts.' },
+      { front: 'What are equivalent fractions?', back: 'Fractions that have the same value, such as 2/3 and 4/6.' },
       { front: 'How do you make an equivalent fraction?', back: 'Multiply or divide the top and bottom by the same non-zero number.' },
       { front: 'Is 4/6 bigger than 2/3?', back: 'No. They are equal, because each third was cut into two sixths.' },
     ],
@@ -386,8 +386,8 @@ export const TOPICS: Topic[] = [
       items: [
         'Find the subject. In “The books on the table ___ new”, it is “the books”.',
         'Ignore words in between. “On the table” only says which books.',
-        'Count the subject. “Books” is more than one.',
-        'Match the verb. More than one takes “are”: “The books on the table are new.”',
+        'Decide whether the subject is singular or plural. “Books” is plural.',
+        'Use “are” with this plural subject. “The books on the table are new.”',
       ],
       sources: [3],
     },

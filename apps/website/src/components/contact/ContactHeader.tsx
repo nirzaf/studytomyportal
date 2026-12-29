@@ -1,9 +1,9 @@
 const ContactHeader = () => {
   return (
     <div className="text-center mb-16">
-      <h1 className="text-4xl font-bold text-gray-900 mb-4">Contact Us</h1>
+      <h1 className="text-4xl font-bold text-gray-900 mb-4">Contact us</h1>
       <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-        Have questions? We&apos;re here to help. Use live chatting or reach out to us through any of the following channels.
+        Ask us about subjects, plans or course access by phone, email or WhatsApp.
       </p>
     </div>
   );

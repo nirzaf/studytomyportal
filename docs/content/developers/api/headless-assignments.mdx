@@ -10,7 +10,7 @@ import { Callout } from '@/components/mdx'
 Studytomy Portal assignments can be driven entirely from your own frontend. With an API token you can author assignments and tasks, store an arbitrary custom data object on each task, read submissions and grades, submit answers on behalf of your learners, and grade them. It all goes through the standard REST API, so you do not need the Studytomy Portal UI.
 
 <Callout type="info">
-API tokens need the **Pro** plan or higher in deployments that enable plan entitlements, and are available on every self-hosted instance. Create one under **Developers → API Access** and grant it the **Assignments** permission. Tokens are prefixed with `lh_` and are scoped to a single organization.
+API tokens need the **Pro** plan or higher in deployments that enable plan entitlements, and are available on every self-hosted instance. Create one under **Developers → API Access** and grant it the **Assignments** permission. Tokens are prefixed with `lh_` and are scoped to a single organisation.
 </Callout>
 
 ## Permissions
@@ -26,7 +26,7 @@ Assignment access is controlled by a single `assignments` rights bucket on the t
 
 Grant only what your integration needs. A read-only dashboard wants `read`; a grading bot wants `read` + `update`; a fully custom assignment frontend wants `create` + `read` + `update`.
 
-All requests are scoped to the token's organization: trying to touch an assignment in another org returns `403`.
+All requests are scoped to the token's organisation: trying to touch an assignment in another org returns `403`.
 
 The authenticated examples use the `ACCESS_TOKEN` shell variable; set it to a valid local token before running them. Keep tokens out of tracked files and logs.
 
@@ -99,7 +99,7 @@ The built-in task types (`QUIZ`, `FORM`, `CODE`, `SHORT_ANSWER`, `NUMBER_ANSWER`
 
 ## Submissions and grading
 
-Learners are referenced by their existing Studytomy Portal `user_id`. These endpoints let you read submissions, write a learner's answer on their behalf, and finalize grades.
+Learners are referenced by their existing Studytomy Portal `user_id`. These endpoints let you read submissions, write a learner's answer on their behalf, and finalise grades.
 
 | Method | Endpoint | Action |
 | --- | --- | --- |
@@ -115,7 +115,7 @@ Learners are referenced by their existing Studytomy Portal `user_id`. These endp
 
 ### Submitting on behalf of a learner
 
-To write a learner's answer, pass their Studytomy Portal id as `on_behalf_of_user_id`. The learner must already be a member of the token's organization.
+To write a learner's answer, pass their Studytomy Portal id as `on_behalf_of_user_id`. The learner must already be a member of the token's organisation.
 
 ```bash
 # Save a learner's answer for a task

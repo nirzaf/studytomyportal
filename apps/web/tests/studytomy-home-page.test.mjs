@@ -218,3 +218,16 @@ describe('what the page says', async () => {
     expect(getLandingFacts(null)).toEqual({ aiEnabled: false, reportsEnabled: false, inviteOnly: false, footerNote: '' })
   })
 })
+
+test('sample activities distinguish wrong answers and explain the collision before braking', () => {
+  const { english: words, maths, science } = english.landing.home
+  for (const answer of [words.although, maths.right]) expect(answer).toStartWith('Correct.')
+  for (const answer of [words.because, words.so, maths.both, maths.square]) {
+    expect(answer).toStartWith('Incorrect.')
+  }
+  expect(science.start).toContain('mass times velocity')
+  expect(science.result).toContain('before braking')
+  for (const field of ['momentum', 'total', 'before', 'after']) {
+    expect(science.result).toContain(`{{${field}}}`)
+  }
+})

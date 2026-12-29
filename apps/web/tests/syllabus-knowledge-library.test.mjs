@@ -109,7 +109,7 @@ test('Educator source manager waits for server authorization before showing cont
   expect(apiSyllabusLibraryAccess.url({ org_uuid: 'org_a' })).toEndWith('/studytomy/orgs/org_a/syllabus-library/access')
   expect(source).toMatch(/access\?\.can_author && <div[^>]*>\s*<SyllabusPackageStaging/)
   expect(source).toContain('access?.can_review && mapping.status')
-  expect(source).toContain('Independently verified license / permission reference')
+  expect(source).toContain('Independently verified licence or permission reference')
   expect(source).toContain('Approve for student retrieval')
   expect(source).toContain('canReviewRole && version.uploaded_by_user_id !== currentUserId')
 })

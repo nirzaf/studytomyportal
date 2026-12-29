@@ -53,7 +53,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Two nonzero numbers are reciprocals if their product is 1. The reciprocal of a/b is b/a when a and b are nonzero. A nonzero whole number k has reciprocal 1/k. For a mixed number, convert to an improper fraction before taking its reciprocal."
+            "text": "Two non-zero numbers are reciprocals if their product is 1. The reciprocal of a/b is b/a when a and b are non-zero. A non-zero whole number k has reciprocal 1/k. For a mixed number, convert to an improper fraction before taking its reciprocal."
           }
         ]
       },

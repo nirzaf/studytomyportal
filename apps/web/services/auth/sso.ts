@@ -295,7 +295,7 @@ export async function getSetupUrl(
 
 /**
  * Check if SSO is enabled for an organization.
- * Used by login page to determine if SSO button should be shown.
+ * Used by sign-in page to determine if SSO button should be shown.
  */
 export async function checkSSOEnabled(
   orgSlug: string
@@ -395,7 +395,7 @@ export async function handleSSOCallback(
 export async function redirectToSSOLogin(orgSlug: string): Promise<void> {
   const response = await initiateSSOLogin(orgSlug)
   const destination = safeExternalUrl(response.authorization_url)
-  if (!destination) throw new Error('Invalid SSO authorization URL')
+  if (!destination) throw new Error('Invalid SSO authorisation URL')
   window.location.href = destination
 }
 
@@ -431,9 +431,9 @@ export function isProviderAvailable(
 export function getErrorMessage(errorCode: string, errorDescription?: string): string {
   const errorMessages: Record<string, string> = {
     // OAuth 2.0 standard errors
-    access_denied: 'Access was denied. You may have declined the login request or don\'t have permission to access this application.',
+    access_denied: 'Access was denied. You may have declined the sign-in request or don\'t have permission to access this application.',
     invalid_request: 'The authentication request was invalid. Please try again.',
-    unauthorized_client: 'This application is not authorized to request authentication.',
+    unauthorized_client: 'This application is not authorised to request authentication.',
     unsupported_response_type: 'The authentication method is not supported.',
     invalid_scope: 'The requested permissions are invalid.',
     server_error: 'The identity provider encountered an internal error. Please try again later.',
@@ -449,20 +449,20 @@ export function getErrorMessage(errorCode: string, errorDescription?: string): s
     request_not_supported: 'The authentication request method is not supported.',
 
     // Provider specific
-    invalid_grant: 'The authorization code has expired or is invalid. Please try again.',
+    invalid_grant: 'The authorisation code has expired or is invalid. Please try again.',
     invalid_client: 'Client authentication failed. Please contact your administrator.',
-    user_canceled: 'You canceled the login process.',
+    user_canceled: 'You cancelled sign-in.',
 
     // Studytomy Portal specific
-    sso_not_enabled: 'SSO is not enabled for this organization.',
-    domain_not_allowed: 'Your email domain is not allowed for this organization.',
+    sso_not_enabled: 'SSO is not enabled for this organisation.',
+    domain_not_allowed: 'Your email domain is not allowed for this organisation.',
     user_creation_failed: 'Failed to create user account. Please contact support.',
     token_exchange_failed: 'Failed to authenticate with the identity provider.',
     invalid_state: 'The authentication session has expired. Please try again.',
     missing_params: 'Missing required parameters. Please try logging in again.',
     state_invalid_or_expired: 'Your SSO session has expired. Please try logging in again.',
-    state_browser_mismatch: 'This sign-in was started in a different browser or has expired. Please start the login again from this browser.',
-    email_domain_rejected: 'Your email domain is not allowed for this organization.',
+    state_browser_mismatch: 'This sign-in attempt has expired or started in another browser. Please sign in again using this browser.',
+    email_domain_rejected: 'Your email domain is not allowed for this organisation.',
     auto_provision_disabled: 'Your account does not exist. Please contact your administrator for access.',
     sso_misconfigured: 'SSO is not configured correctly. Please contact your administrator.',
     callback_failed: 'Failed to complete SSO authentication. Please try again.',

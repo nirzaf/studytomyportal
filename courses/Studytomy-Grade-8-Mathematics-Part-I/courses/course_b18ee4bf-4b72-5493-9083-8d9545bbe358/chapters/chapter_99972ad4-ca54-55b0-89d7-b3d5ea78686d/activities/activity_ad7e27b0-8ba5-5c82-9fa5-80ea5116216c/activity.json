@@ -32,7 +32,7 @@
           },
           {
             "type": "text",
-            "text": "Multiply the dividend by the reciprocal of a nonzero fractional divisor."
+            "text": "Multiply the dividend by the reciprocal of a non-zero fractional divisor."
           }
         ]
       },
@@ -53,7 +53,7 @@
         "content": [
           {
             "type": "text",
-            "text": "For fractions a/b and c/d, division gives a/b ÷ c/d = a/b × d/c, provided c/d is nonzero. Convert the answer to simplest form. The result may be greater than 1 even when both fractions are smaller than 1."
+            "text": "For fractions a/b and c/d, division gives a/b ÷ c/d = a/b × d/c, provided c/d is non-zero. Convert the answer to simplest form. The result may be greater than 1 even when both fractions are smaller than 1."
           }
         ]
       },

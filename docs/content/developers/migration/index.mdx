@@ -26,7 +26,7 @@ All endpoints below are prefixed with `/api/v1/`. In local development the base 
 Every migration call must be authenticated. There are two token types:
 
 - **JWT access tokens** (`POST /api/v1/auth/login`): a user session, 8-hour lifetime, refreshable.
-- **API tokens** (`lh_…`): issued per organization, valid until revoked or until their optional expiry date. In deployments that enable plan entitlements they need the Pro plan or higher.
+- **API tokens** (`lh_…`): issued per organisation, valid until revoked or until their optional expiry date. In deployments that enable plan entitlements they need the Pro plan or higher.
 
 Both are sent the same way:
 
@@ -37,10 +37,10 @@ curl http://localhost:1338/api/v1/courses/?org_id=1 \
   -H "Authorization: Bearer ${ACCESS_TOKEN}"
 ```
 
-API tokens are bound to a single organization at creation time. Any attempt to operate on a different `org_id` is rejected at the auth layer, so a leaked token cannot reach across tenants.
+API tokens are bound to a single organisation at creation time. Any attempt to operate on a different `org_id` is rejected at the auth layer, so a leaked token cannot reach across tenants.
 
 <Callout type="warning">
-**API tokens cannot call every endpoint.** Some groups, including the AI-assisted migration endpoints under `/api/v1/courses/migrate/*`, media blocks and user-scoped endpoints like `/users/profile`, reject API tokens (HTTP 403, `"API tokens cannot access this resource"`). For these calls, you need a user JWT. If you only have an API token, use the **admin token-swap**: the token mints a short-lived JWT for a user in your organization, and you use that JWT for the protected calls.
+**API tokens cannot call every endpoint.** Some groups, including the AI-assisted migration endpoints under `/api/v1/courses/migrate/*`, media blocks and user-scoped endpoints like `/users/profile`, reject API tokens (HTTP 403, `"API tokens cannot access this resource"`). For these calls, you need a user JWT. If you only have an API token, use the **admin token-swap**: the token mints a short-lived JWT for a user in your organisation, and you use that JWT for the protected calls.
 
 ```bash
 # Mint a user JWT using your API token
@@ -54,7 +54,7 @@ curl -X POST 'http://localhost:1338/api/v1/admin/{org_slug}/auth/token' \
 The minted JWT is a user session that lasts **1 hour** and works on every endpoint the user can reach, including the migration endpoints. The swap has rules:
 
 - The API token needs the **Update** right on **Users (Admin API)**.
-- The target user must belong to the token's organization and to no other organization.
+- The target user must belong to the token's organisation and to no other organisation.
 - The target cannot be an Admin, a Maintainer or a platform superadmin, and their role cannot hold rights the token does not have.
 
 For migrations, create a dedicated account with a role that can create courses (the Instructor role, or a custom role) and swap to that account.

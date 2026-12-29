@@ -18,6 +18,7 @@ from src.services.security.rate_limiting import (
     get_client_ip,
     get_redis_connection,
     increment_rate_limit,
+    retry_delay_text,
 )
 
 
@@ -35,6 +36,14 @@ def _request(client_host=None, headers=None):
     if client_host is not None:
         scope["client"] = (client_host, 12345)
     return Request(scope)
+
+
+@pytest.mark.parametrize(
+    ("seconds", "expected"),
+    [(1, "1 minute"), (59, "1 minute"), (60, "1 minute"), (61, "2 minutes"), (240, "4 minutes")],
+)
+def test_retry_delay_text_never_understates_the_wait(seconds, expected):
+    assert retry_delay_text(seconds) == expected
 
 
 def test_rate_limit_exceeded_keeps_message_and_retry_after():

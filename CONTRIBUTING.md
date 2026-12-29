@@ -14,7 +14,7 @@ bun --cwd apps/cli run build
 node apps/cli/dist/bin/learnhouse.js dev
 ```
 
-This starts the local development services using this checkout. The published `npx learnhouse` package and its default application image are upstream artifacts and do not contain changes from this repository. See the [CLI documentation](apps/cli/README.md) for details.
+This starts the local development services using this checkout. The published `npx learnhouse` package and its default application image are upstream artefacts and do not contain changes from this repository. See the [CLI documentation](apps/cli/README.md) for details.
 
 ## Dependencies and lockfiles
 
@@ -37,7 +37,7 @@ scripts/lockfiles.sh --check  # verify locally without rewriting lockfiles
 - Never commit API keys, passwords, private certificates, local `.env` files, database dumps, real learner records, or private educational documents.
 - Use synthetic fixtures and keep local secrets in ignored environment files. Check `git status --ignored` before staging configuration files.
 - Report vulnerabilities through GitHub's private reporting form. Keep vulnerability details, credentials, and scanner reports out of public issues and pull requests. See [SECURITY.md](SECURITY.md).
-- Include source and license information for third-party code, fonts, icons, audio, images, and educational material. Do not contribute proprietary Enterprise code or content without redistribution rights.
+- Include source and licence information for third-party code, fonts, icons, audio, images, and educational material. Do not contribute proprietary Enterprise code or content without redistribution rights.
 - Run the relevant component tests before opening a pull request. GitHub Actions runs the required secret and dependency scans for `main`. Contact a maintainer privately if a scan reports a possible secret or a disputed finding.
 
 This project follows [GitHub's standard forking model](https://guides.github.com/activities/forking/). Please fork the project to submit pull requests.

@@ -118,12 +118,12 @@ The seed fails closed unless the URL is loopback PostgreSQL, has no routing quer
 
 | Account | Native role | Boundary |
 |---|---|---|
-| `demo-admin@example.com` | Admin | Organization admin, not platform superadmin |
+| `demo-admin@example.com` | Admin | Organisation admin, not platform superadmin |
 | `demo-teacher@example.com` | Instructor | Native teaching permissions |
 | `demo-reviewer@example.com` | Instructor | Separate identity; **no** business release-review scope or fabricated approval |
 | `demo-learner@example.com` | User | Native learner, no managed entitlement automatically granted |
 
-Addresses are synthetic and no notifications are sent. Read passwords privately from the owner-only generated manifest when manually signing in. Do not paste the manifest into chats, Git or screenshots. The seed uses existing setup helpers and native password hashing; runtime login, authorization and licensing checks remain active.
+Addresses are synthetic and no notifications are sent. Read passwords privately from the owner-only generated manifest when manually signing in. Do not paste the manifest into chats, Git or screenshots. The seed uses existing setup helpers and native password hashing; runtime login, authorisation and licensing checks remain active.
 
 After launching the isolated API, run the actual authentication smoke:
 
@@ -133,11 +133,11 @@ cd "$RUN/apps/api"
   --credentials "$DEMO_PRIVATE/accounts.json" --api http://127.0.0.1:1342
 ```
 
-Verified on 19 November at `bc7b7002` plus these local scripts: all four accounts signed in through `/api/v1/auth/login` (200), `/auth/me` and `/users/session` (200), with exact expected native roles and organization, no platform superadmin, and anonymous identity requests denied (401). Four unsafe database targets were rejected by the guard. This is real HTTP authentication/session verification, not a browser or learning-flow pass.
+Verified on 19 November at `bc7b7002` plus these local scripts: all four accounts signed in through `/api/v1/auth/login` (200), `/auth/me` and `/users/session` (200), with exact expected native roles and organisation, no platform superadmin, and anonymous identity requests denied (401). Four unsafe database targets were rejected by the guard. This is real HTTP authentication/session verification, not a browser or learning-flow pass.
 
 **Resume:** reuse the same private manifest and stopped containers; do not reseed. **Reset:** stop only the run's owned services/containers and choose a new unique container/database/private directory, rerunning the setup. Leave old stopped resources until deliberately disposed of; the script offers no destructive reset. If setup fails partway, use a new disposable namespace rather than modifying partially seeded history.
 
-The default organization slug is `default`. Preserve authentication; do not add an anonymous bypass. Native admin installation does **not** provision the complete managed adaptive learning scenario.
+The default organisation slug is `default`. Preserve authentication; do not add an anonymous bypass. Native admin installation does **not** provision the complete managed adaptive learning scenario.
 
 For repeatable automated role/access cases, use the synthetic actors and explicit permissions in:
 - `apps/api/src/tests/studytomy/test_grounded_material_postgres.py`: teacher, learner, organization/course boundaries and source receipts.
@@ -195,17 +195,17 @@ Current measured result is above. This covers offline model-setting boundaries a
 
 1. **Teacher preparation:** create a new unpublished text lesson in a synthetic course; add native chapter placement. Upload a tiny searchable, original PDF containing “Two quarters equal one half.” Retain actual receipt UUID, SHA-256, page and exact quote from the signed draft-source API. Expected upload 201; duplicate bytes reuse the receipt. Sibling lesson/other course source selection must return 404.
 2. **Cited draft:** without a provider, save a hand-authored paragraph through the grounded-lesson draft path with the exact citation. Current citation status must be `current`. This is manual grounded authoring, not AI generation. Revoked sources must become unavailable/stale.
-3. **Review and release:** use existing Content review and server preflight, distinct authorized reviewer, required synthetic rights/accessibility evidence and exact policy schedule. Record a new immutable release containing the PDF lesson, diagnostic and practice. Do not mutate old releases or publish without the review/authorization checks. Confirm frozen source lineage equals the receipt. Staff UI acceptance is a separate check, not inferred from fixture records.
+3. **Review and release:** use existing Content review and server preflight, distinct authorised reviewer, required synthetic rights/accessibility evidence and exact policy schedule. Record a new immutable release containing the PDF lesson, diagnostic and practice. Do not mutate old releases or publish without the review/authorization checks. Confirm frozen source lineage equals the receipt. Staff UI acceptance is a separate check, not inferred from fixture records.
 4. **Learner entitlement:** grant that exact release to a fresh independent synthetic learner under the intended synthetic eligibility and consent. Open My learning and select the release reference, not just the course name. Unentitled/wrong-release requests must be private, no-store 404.
 5. **Diagnostic:** open the mapped diagnostic and submit the scenario's known incorrect answer. For the historical numeric fixture, `0` produced 0/1. Verify server-owned grading and independent evidence, not a browser-computed grade.
 6. **Practice:** open supported practice on the same release. The historical fixture accepted `19.25`; inspect current seeded item before using it. Expect completed assisted practice, not independent mastery credit.
 7. **Progress:** open Concept progress; confirm exact learner/course/release binding, assisted observations distinct from independent mastery, and evidence watermark. Replay only existing idempotency keys to check duplicate protection. Withdrawal/revocation must clear access rather than leaking retained content.
 
-Do not count these instructions as executed results. Capture revision, sanitized statuses, screenshot names, exact fixture version and observed results for every new rehearsal.
+Do not count these instructions as executed results. Capture revision, sanitised statuses, screenshot names, exact fixture version and observed results for every new rehearsal.
 
 ## 7. Optional Luna configuration, no secret copying
 
-Default rehearsal is provider-free. Only after separate authorization for billed synthetic calls, supply the key to the **API process only** via an approved private secret file outside the checkout (owner-only) or no-echo prompt. Never put keys in `NEXT_PUBLIC_*`, Git, screenshots, shell command arguments or documentation. Do not read an existing key merely to repeat a test.
+Default rehearsal is provider-free. Only after separate authorisation for billed synthetic calls, supply the key to the **API process only** via an approved private secret file outside the checkout (owner-only) or no-echo prompt. Never put keys in `NEXT_PUBLIC_*`, Git, screenshots, shell command arguments or documentation. Do not read an existing key merely to repeat a test.
 
 Required non-secret settings:
 
@@ -219,7 +219,7 @@ export LEARNHOUSE_AI_MODEL_PRO=gpt-6-luna
 # LEARNHOUSE_AI_API_KEY is supplied privately to this process, never committed.
 ```
 
-The current `client.generate` sets `openai_reasoning_effort=none` only for structured output on official OpenAI-hosted exact `gpt-6-luna`. Plain text, other models/providers and compatible gateways remain unchanged. Offline lesson and quiz schema cases pass. A historical single synthetic provider preview returned `teacher_review_required`; that is not saved, approved or published content. Rate/credit and source/citation controls remain required. Stop on failure and sanitize error type/status; do not dump provider bodies or credentials.
+The current `client.generate` sets `openai_reasoning_effort=none` only for structured output on official OpenAI-hosted exact `gpt-6-luna`. Plain text, other models/providers and compatible gateways remain unchanged. Offline lesson and quiz schema cases pass. A historical single synthetic provider preview returned `teacher_review_required`; that is not saved, approved or published content. Rate/credit and source/citation controls remain required. Stop on failure and sanitise error type/status; do not dump provider bodies or credentials.
 
 ## 8. Guardian/report limits and cleanup
 
@@ -255,7 +255,7 @@ Keep stopped disposable data only while actively investigating. Do not run broad
 
 ## 9. Synthetic managed Virtual Lab browser journey
 
-Use a fresh disposable database, native account manifest and local API, web and static-lab servers from sections 2–4. Keep the manifest, scenario JSON, browser state and Playwright artifacts in an owner-only directory outside the checkout. The scenario helper refuses a non-loopback API/lab origin, a database outside its `*_test` guard, a reused output path, or credentials/output with permissive file or directory modes. It also checks that the static server’s manifest matches the checkout’s pinned build identity before creating records.
+Use a fresh disposable database, native account manifest and local API, web and static-lab servers from sections 2–4. Keep the manifest, scenario JSON, browser state and Playwright artefacts in an owner-only directory outside the checkout. The scenario helper refuses a non-loopback API/lab origin, a database outside its `*_test` guard, a reused output path, or credentials/output with permissive file or directory modes. It also checks that the static server’s manifest matches the checkout’s pinned build identity before creating records.
 
 The browser runner blocks non-loopback browser requests, but it does not control network access from the separate API process. Clear email-provider settings and block API outbound network access before a repeat; otherwise notification code may attempt external delivery during author/reviewer setup. Do not treat invalid provider credentials as an egress control.
 
@@ -286,7 +286,7 @@ apps/e2e/node_modules/.bin/playwright test \
   --config apps/e2e/playwright.vlab-live.config.ts --project chromium
 ```
 
-Set `LEARNHOUSE_SQL_CONNECTION_STRING` to the same disposable database already migrated and seeded by `scripts/local_demo_seed.py`. The author/reviewer helper signs in through the browser, saves the pinned build in the managed editor, then uses the independent reviewer’s content review and release controls. The fixture prepares the linked assignment, synthetic policies, and evidence attachments. The learner browser-state helper performs normal login and aborts non-loopback requests. The live Playwright case enforces loopback-only HTTP and WebSocket traffic in its learner and reviewer contexts, blocks service workers, and fails if an external browser request is attempted. The API process needs separate network isolation. The dedicated Playwright config runs only `17-managed-virtual-lab-live.spec.ts` with one worker and keeps artifacts outside the checkout. All accounts, policies, and approvals in the fixture are synthetic. Real use requires educator, safeguarding, content-rights, curriculum, and release approval. Run with the instance AI provider disabled.
+Set `LEARNHOUSE_SQL_CONNECTION_STRING` to the same disposable database already migrated and seeded by `scripts/local_demo_seed.py`. The author/reviewer helper signs in through the browser, saves the pinned build in the managed editor, then uses the independent reviewer’s content review and release controls. The fixture prepares the linked assignment, synthetic policies, and evidence attachments. The learner browser-state helper performs normal login and aborts non-loopback requests. The live Playwright case enforces loopback-only HTTP and WebSocket traffic in its learner and reviewer contexts, blocks service workers, and fails if an external browser request is attempted. The API process needs separate network isolation. The dedicated Playwright config runs only `17-managed-virtual-lab-live.spec.ts` with one worker and keeps artefacts outside the checkout. All accounts, policies, and approvals in the fixture are synthetic. Real use requires educator, safeguarding, content-rights, curriculum, and release approval. Run with the instance AI provider disabled.
 
 The fixture uses password-only sign-in for its disposable organisation. It sets one required text lesson and a private award that requires both course completion and a verified pass on the practical. The synthetic reviewer has assessment moderation scope for that course and learner. The browser case checks the staff evidence preview before and after lesson completion, then issues the certificate and opens it from the learner’s account. It also checks access after consent withdrawal, so provision a fresh fixture for each run.
 
@@ -296,7 +296,7 @@ The fixture also adds a standalone assessment with single-choice, multiple-choic
 
 For a managed assignment with manual grading, approve D-08 `marking_method.rubrics_by_course`. Under the exact course UUID, list the task UUID and each criterion's stable key, label and maximum points. The criterion maxima must add up to the task maximum. Include the assignment in the course candidate. Have a separate course reviewer inspect the rubric and record the reviewed release.
 
-After a synthetic learner submits, open the assignment's Submissions tab as the teacher. Enter the criterion scores and feedback, select **Record rubric mark**, and select **Set final grade**. Reopen My learning as the learner and verify the grade, scores and feedback. A revised criterion mark becomes visible after the teacher finalizes the updated grade.
+After a synthetic learner submits, open the assignment's Submissions tab as the teacher. Enter the criterion scores and feedback, select **Record rubric mark**, and select **Set final grade**. Reopen My learning as the learner and verify the grade, scores and feedback. A revised criterion mark becomes visible after the teacher finalises the updated grade.
 
 With current D-04, D-08 and D-15 decisions, request review from the learner assignment. If a policy blocks a new request, verify that the learner sees the support message and can refresh review status. If the grade changes before the learner submits a review request, verify that **Load updated grade** replaces the request action until the latest result is displayed. If loading the grade fails temporarily, verify that the learner sees the error and can retry without re-enabling the appeal for the previous result. Sign in as a separate moderator with native course staff access plus course and learner assessment moderation scopes. Load review evidence and record a decision for the appealed result. Verify the learner can read the corrected grade and that the original teacher cannot moderate the same attempt. [Verified journey](studytomy/LOCAL-VERIFICATION.md#missing-checkpoint-records)
 
@@ -307,7 +307,7 @@ Use a private managed course, one published curriculum revision owned by that co
 1. Prepare and approve a D-08 `marking_method.exam_blueprints_by_course` entry keyed by the exact course UUID. Each blueprint has a key, title, curriculum UUID, time-zone-aware due date, pass percentage, attempt limit, answer reveal rule, and sections with slots for concept, format, difficulty, count and marks.
 2. Record the exact source task UUID, digest, curriculum UUID, concept UUID, difficulty, rights reference and review evidence under D-16 `review_approvals.exam_questions_by_course`. Include the rights reference in D-16 `content_rights.exam_question_rights` and keep the exact curriculum approval current. Use reviewed original synthetic items for local verification.
 3. Preview and save the paper from the teacher's Exam papers panel. Include the assembled assignment and its activity in the course candidate, and add the activity to the D-09 `release_schedule.ungated_assignment_activities` list. The containing managed course stays private.
-4. Sign in as a separate authorized reviewer. Inspect the paper and marking scheme in Content review. Record the evidence, approval and release. Then sign in as an authorized learner and open the paper from My learning. Verify that the learner receives the questions and grade with the approved marks and reveal behavior.
+4. Sign in as a separate authorised reviewer. Inspect the paper and marking scheme in Content review. Record the evidence, approval and release. Then sign in as an authorised learner and open the paper from My learning. Verify that the learner receives the questions and grade with the approved marks and reveal behaviour.
 
 If a source question changes, obtain a new exact approval and assemble a replacement in a new empty draft. Remove the stale draft from the candidate before reviewing the replacement and update its schedule through governance. Existing attempts continue to reference their retained release. For an overview of the synthetic test, see [exam paper acceptance](studytomy/LOCAL-VERIFICATION.md#missing-checkpoint-records).
 
@@ -317,7 +317,7 @@ For a timed paper, include an approved `duration_minutes` from 1 to 480 in the D
 
 The assessment list uses the current retained attempt and effective deadline for its status. For a timed assessment, confirm **Ready to start** before starting and **In progress** after starting. Leave the course page open until the effective deadline and confirm that the list refreshes to **Submission closed**. Reopen the assessment to confirm the saved work remains readable. After a reviewed deadline adjustment, use **Refresh assessment status** to fetch the current deadline. A temporary error keeps the last known status visible and offers the same button for retry. A server response denying course access clears the course view. Submitted and graded assessments display their retained submission status.
 
-In the assignments dashboard, use a staff account with native access to review the course submission and separate assessment moderation authority. The deadline adjustment checks both course and learner scopes and active D-04, D-08 and D-15 decisions. Open **Submissions**, choose **Review** on the learner's row, and expand **Assessment moderation**. For an open attempt, enter the approved extension and reason. For a finalized result, load review evidence before granting a retry. Confirm the receipt and check that the learner sees the same deadline after refreshing. A correctable deadline error keeps the date in the form. If receipt confirmation fails temporarily, repeat the same details. A changed review requires reloading the submission before retrying. If a policy decision blocks moderation, the form identifies the decision and directs staff to its responsible owner.
+In the assignments dashboard, use a staff account with native access to review the course submission and separate assessment moderation authority. The deadline adjustment checks both course and learner scopes and active D-04, D-08 and D-15 decisions. Open **Submissions**, choose **Review** on the learner's row, and expand **Assessment moderation**. For an open attempt, enter the approved extension and reason. For a finalised result, load review evidence before granting a retry. Confirm the receipt and check that the learner sees the same deadline after refreshing. A correctable deadline error keeps the date in the form. If receipt confirmation fails temporarily, repeat the same details. A changed review requires reloading the submission before retrying. If a policy decision blocks moderation, the form identifies the decision and directs staff to its responsible owner.
 
 ### Managed learning paths
 
@@ -331,11 +331,11 @@ In My learning, the learner opens **Learning paths** and sees courses available 
 
 The loopback egress guard has a standalone synthetic Chromium check: `cd apps/e2e && bun run test:browser-egress`. It verifies external HTTP and WebSocket attempts are intercepted and recorded without contacting those hosts. This does not verify or restrict API-process egress.
 
-Verified on 21 November 2026: the full Chromium case passed against a named-volume PostgreSQL 19 service and real local FastAPI/Next.js/static-lab stack. It covered release authoring/review, first-use lab activity, CSV evidence, practical assignment upload/submission, teacher grading/feedback, negative authorization/deadline cases, mobile layout and consent withdrawal. PostgreSQL readback confirmed the final state. The full-run browser artifacts and scenario credentials remain under the private local temp directory; never commit or attach them. See [the completion record](studytomy/POSTGRESQL-19-UPGRADE.md) for exact bounds.
+Verified on 21 November 2026: the full Chromium case passed against a named-volume PostgreSQL 19 service and real local FastAPI/Next.js/static-lab stack. It covered release authoring/review, first-use lab activity, CSV evidence, practical assignment upload/submission, teacher grading/feedback, negative authorization/deadline cases, mobile layout and consent withdrawal. PostgreSQL readback confirmed the final state. The full-run browser artefacts and scenario credentials remain under the private local temp directory; never commit or attach them. See [the completion record](studytomy/POSTGRESQL-19-UPGRADE.md) for exact bounds.
 
 ## Persistent-account vertical-slice attempt (19 November 2026)
 
-Against `bc7b7002` with the local account seed, the real loopback API accepted a teacher-created private, unpublished course (HTTP 200). Teacher, separate reviewer and organization admin each received HTTP 403 `CAPABILITY_DENIED` from both managed-draft designation and content-review candidate lookup. The response requests the required Studytomy role capability from an authorized owner. This is expected default-deny behavior: native Instructor/Admin permissions do not confer `content_release_review` or the effective scoped owner/policy authority.
+Against `bc7b7002` with the local account seed, the real loopback API accepted a teacher-created private, unpublished course (HTTP 200). Teacher, separate reviewer and organisation admin each received HTTP 403 `CAPABILITY_DENIED` from both managed-draft designation and content-review candidate lookup. The response requests the required Studytomy role capability from an authorised owner. This is expected default-deny behaviour: native Instructor/Admin permissions do not confer `content_release_review` or the effective scoped owner/policy authority.
 
 No role capability, owner, policy approval, release or learner grant was inserted to bypass that result. Source checks: `services/studytomy/publication.py:96–122` delegates designation through `_course_scope`; `services/studytomy/content_evidence.py:107–122` requires scoped `CONTENT_RELEASE_REVIEW`; `services/studytomy/grounding.py:292–311` requires a private managed unpublished course/lesson before source authoring. Consequently this freshly seeded scenario cannot yet reach the PDF→review→learner flow. It is not a failed model call, and it is not evidence that the historical fixture journey now passes with the native seed.
 
@@ -345,10 +345,10 @@ The independently passing current PostgreSQL PDF/retrieval tests remain separate
 
 A fresh disposable `studytomy_demo_authority_test` database demonstrated that authority bootstrap is supported; no product fix or direct approval-row seed was needed. Four generated accounts authenticated normally. The teacher created a private draft course. The administrator then used only existing authenticated HTTP routes:
 
-1. `POST /api/v1/roles/org/{org_id}`: clone native Instructor rights into a new organization role, set only `studytomy.content_release_review=true`, and use a synthetic-only name/description. **200**. Never modify a global role.
+1. `POST /api/v1/roles/org/{org_id}`: clone native Instructor rights into a new organisation role, set only `studytomy.content_release_review=true`, and use a synthetic-only name/description. **200**. Never modify a global role.
 2. `PUT /api/v1/orgs/{org_id}/users/{reviewer_id}/role/{role_uuid}`: assign only the separate synthetic reviewer. **200**.
 3. `POST /api/v1/studytomy/orgs/{org_uuid}/service-owners`, with a unique `Idempotency-Key`: reviewer `user_uuid`, `responsibility="education"`, explicit synthetic evidence reference, `effective_from=now`, `effective_to=now+2h`. **201**. This was a real service operation in the disposable scenario, not an inserted approval record.
-4. `POST /api/v1/studytomy/orgs/{org_uuid}/service-owners/{owner_uuid}/scopes`, with a unique idempotency key: `capability="content_release_review"`, `scope_kind="course"`, exact new course UUID, `is_exclusion=false`, explicit synthetic evidence reference. **201**. No organization-wide review scope was granted.
+4. `POST /api/v1/studytomy/orgs/{org_uuid}/service-owners/{owner_uuid}/scopes`, with a unique idempotency key: `capability="content_release_review"`, `scope_kind="course"`, exact new course UUID, `is_exclusion=false`, explicit synthetic evidence reference. **201**. No organisation-wide review scope was granted.
 5. Retry the review-candidate read with the reviewer's own session. It advanced from capability denial to **409 `POLICY_NOT_APPROVED`**. Teacher and learner remained **403 `CAPABILITY_DENIED`**. The separate maker did not gain checker privileges.
 
 This confirms role + time-limited owner + exact course-scope onboarding works through the product. It does not establish approved content or learner entitlement. Required policy proposal/approval routes also exist (`POST .../policies`, `POST .../policies/{policy_uuid}/approvals`); use their actual typed contracts and responsibility owners rather than writing policy/approval rows directly. A complete explicitly synthetic policy scenario with valid decision bodies is the next prerequisite, not a reason to weaken the checks. The content-evidence layer additionally requires D-02, D-10, D-12, D-13, D-15 and D-16. No policy approvals, content release or real-user publication were created in this follow-up.
@@ -371,7 +371,7 @@ A later bounded rehearsal used the existing persistent synthetic identities on `
 Continuing the same retained disposable scenario through real APIs:
 
 - Admin proposed expiring, explicitly synthetic adult-only D-01/D-03 contracts; separate required owner approvals succeeded.
-- Admin added `learner_eligibility_review` only to the existing synthetic organization reviewer role, then granted `function/learner_intake` and the exact newly created learner scope under the existing two-hour family-services owner assignment.
+- Admin added `learner_eligibility_review` only to the existing synthetic organisation reviewer role, then granted `function/learner_intake` and the exact newly created learner scope under the existing two-hour family-services owner assignment.
 - `POST .../learners` returned **201**, creating a pending profile for the synthetic learner. `POST .../learners/{learner_uuid}/eligibility-decisions` with `eligibility_kind=learning` returned **201**.
 - Independent-participation decision returned **409 `POLICY_DECISION_UNRESOLVED`**: the earlier text-only D-12 fixture deliberately marked consent/information/report areas not applicable. Adult independent participation correctly requires explicit D-01, D-03 and D-12 choices. No control-mode field was written directly.
 - Learner's actual `GET .../learners/me/consent-notices/learning_terms` returned **409 `POLICY_NOT_APPROVED`**, identifying missing D-05. A reviewed text release alone does not provide consent or entitlement.
@@ -403,14 +403,14 @@ The inspected family router exposes creation/read/eligibility operations, not an
 activation operation. `services/studytomy/consents.py:168` and
 `services/studytomy/orders.py:136` require an **active** profile. No supported status
 transition was found in the Studytomy service/router search. Do not set status
-manually to make the demo pass. A designed, authorized, audited activation path is
+manually to make the demo pass. A designed, authorised, audited activation path is
 needed before this API-only newly onboarded learner can consent/enroll.
 
 Consequently this run did **not** grant consent, allocate a course, start a
 new diagnostic, run practice, or establish learner progress. Earlier isolated
 fixture-based learning tests are not evidence that this onboarding gap is solved.
 No paid model calls, real people, production publication, commits, or deployments
-were used. Sanitized local evidence: `api-activation-check-result.json` beside the
+were used. Sanitised local evidence: `api-activation-check-result.json` beside the
 private isolated rehearsal workspace; it contains no account credentials.
 
 ### Activation design review: explicit credential decision remains unresolved
@@ -431,7 +431,7 @@ Therefore the observed pending state is not safely resolved by merely adding
 `profile.status = active` to eligibility. The engineering gap and unresolved
 activation contract must be addressed together. Next design input is an explicit
 approved **independent-adult, existing-per-user-login** branch (if selected), with
-scope/evidence and the authorized activation actor. Implementation can then
+scope/evidence and the authorised activation actor. Implementation can then
 validate exact current learning/independent eligibility and credential decision,
 lock the organization/profile, accept only pending→active, preserve idempotency
 and audit evidence, and reject dependent/expired/wrong-org/self-escalating paths.
@@ -475,7 +475,7 @@ use; retain their disposable data if another bounded rehearsal is planned.
 ### Fresh API-only authoring scenario (verified 2026-11-19)
 
 `scripts/local_authoring_scenario.py` now extracts the earlier staged workflow
-into a single fresh-organization API run. Use a new explicitly disposable
+into a single fresh-organisation API run. Use a new explicitly disposable
 `studytomy_demo_<name>_test` database, migrate it, run `local_demo_seed.py`, and
 start the isolated API against that **same** database with AI disabled and the
 existing local grounded-drafts flag enabled. Use private, fresh manifest/output
@@ -499,7 +499,7 @@ apps/api/.venv/bin/python scripts/local_authoring_scenario.py \
 ```
 
 Replace `/private/...` with a private directory you own. The harness checks the
-manifest database against the explicit loopback DB URL, synthetic organization
+manifest database against the explicit loopback DB URL, synthetic organisation
 and account names, fresh absence of prior policies/owners, and no output overwrite.
 It is not a production setup command. Admin proposes test policies; the distinct
 synthetic reviewer approves through actual scoped owner APIs. No approval rows
@@ -510,18 +510,18 @@ accounts, two real private courses, teacher PDF upload/manual cited draft/curren
 source verification, learner-source denial, mismatched **existing second-course**
 source denial, reviewer denial outside its exact course scope, review evidence
 upload, distinct review, preflight, immutable release and identical release retry
-all passed. Unauthorized release also denied. Two PASS lines identify these groups.
-The later manifest/database and organization-name preflight hardening was inspected
+all passed. Unauthorised release also denied. Two PASS lines identify these groups.
+The later manifest/database and organisation-name preflight hardening was inspected
 but not rerun against a second fresh database in this slice.
 
 This supersedes the previous limitation that no fresh scenario orchestrator exists.
-It does **not** activate learners, create enrollment, exercise adaptive learning,
+It does **not** activate learners, create enrolment, exercise adaptive learning,
 claim AI-generated content, or establish any real commercial/education policy.
 No live provider credentials were loaded. Owned services were stopped after the run.
 
 Final-byte confirmation: a second fresh `studytomy_demo_authoring_final_test`
 run passed the complete authoring scenario after all manifest/database and
-organization-name guards were added. Both PASS groups above succeeded again.
+organisation-name guards were added. Both PASS groups above succeeded again.
 Script SHA-256: `1cf5f000560292be96a8680aa9cb6d5ea77e6ff816a189d4221d808be6eb8f84`.
 Three lightweight negative checks also passed: nonloopback API origin,
 manifest/database mismatch, and existing output path each exited with status 2
@@ -532,7 +532,7 @@ containers were stopped again; the two disposable evidence databases are retaine
 ### Independent MCP loopback HTTP verification
 
 An independent local run at `bc7b7002` verified native account login, OAuth client
-registration, PKCE authorization with consent, tool-call approval, and MCP draft
+registration, PKCE authorisation with consent, tool-call approval, and MCP draft
 lesson creation over loopback HTTP. PostgreSQL readback confirmed the lesson was
 **unpublished** and exactly one creation audit event persisted. This used synthetic
 identities and disposable PostgreSQL/Redis, not production or a model provider.
@@ -565,7 +565,7 @@ both actual tool-approval buttons for draft-course and draft-lesson creation.
 Independent persistence verification confirmed the resulting lesson remained
 **unpublished**, with its corresponding audit event. No external AI was invoked.
 
-A preceding attempt encountered a stale organization slug after changing the
+A preceding attempt encountered a stale organisation slug after changing the
 synthetic PostgreSQL fixture. A fresh dedicated Redis instance isolated the new
 scenario; shared Redis was not flushed. The corrected test used genuine session
 and approval flows, not injected authentication or mocked consent controls.
@@ -590,7 +590,7 @@ the two untracked source files included in the candidate were
 `68f2c54adb63d4a35e4163a82f73f3725bdddd162c375e36af1e7176c1c14ea3`.
 The tested candidate was assembled from that base plus the dirty tracked diff
 and those untracked source files; it was not a clean-archive-only test. The
-video artifact in the worktree was not part of this test candidate. This
+video artefact in the worktree was not part of this test candidate. This
 documentation entry was added after the browser run and is not part of the
 tested diff.
 
@@ -615,17 +615,17 @@ This evidence comes from separate local runs:
   `learnerPageStatus: 200`, `adaptationSelectors: 2`,
   `adaptationWorked: true`, and `pageErrorCount: 0`. The API root and web health
   checks each returned 200. API logs showed the server-side session and
-  authorized Playground read succeeding. An anonymous metadata lookup returned
-  401 before the authorized read; this did not change the learner access
+  authorised Playground read succeeding. An anonymous metadata lookup returned
+  401 before the authorised read; this did not change the learner access
   decision.
 - **Harness correction:** opening the internal Next.js route
   `/orgs/default/playground/{uuid}` directly returned 404 in the browser. In
-  single-tenant mode, `apps/web/proxy.ts` resolves the default organization and
+  single-tenant mode, `apps/web/proxy.ts` resolves the default organisation and
   rewrites user-facing paths into `/orgs/{slug}/...`; that internal route is not
   the public browser entry point. Use `/playground/{uuid}` (the path generated by
   `apps/web/components/Playground/PlaygroundCard.tsx`) or follow the card in the
   application. The direct-internal-route 404 was a harness path error, not
-  evidence of a Playground rendering or authorization defect.
+  evidence of a Playground rendering or authorisation defect.
 - **Component tests:** no standalone component-test command was run for this
   browser slice. `apps/web/tests/playground-learner-adaptation.test.mjs` and
   `apps/api/src/tests/services/test_playgrounds_generator_service.py` are
@@ -643,7 +643,7 @@ Playground fixture, so its creation is a separate supported API setup step via
 `POST /api/v1/playgrounds/?org_id={synthetic_org_id}` with the teacher's normal
 authenticated session; save through the editor's native controls, which use
 `PUT /api/v1/playgrounds/{uuid}`. Keep `access_type` authenticated, content
-synthetic, and use the native authorization and publication checks. The
+synthetic, and use the native authorisation and publication checks. The
 relevant route implementation is `apps/api/src/routers/playgrounds/playgrounds.py`.
 
 Scope and limits: this was local-only Chromium verification against the dirty
@@ -651,7 +651,7 @@ candidate, using synthetic accounts/content and disposable loopback PostgreSQL
 and Redis. AI was disabled and the browser runner aborted non-loopback requests;
 no external provider call, real account/data, production release, or production
 acceptance was involved. The reviewer path was not exercised in this ungoverned
-synthetic organization; this run does not qualify review policy or governed
+synthetic organisation; this run does not qualify review policy or governed
 content publication. Only resources created for these checks were removed.
 
 ### Governed Playground reviewer browser slice (20 November 2026)
@@ -667,14 +667,14 @@ authenticated API requests; teacher editing was not a browser assertion.
 1. Migrate and provision fresh native test accounts as in sections 2–4.
    Sign in normally. Use only the generated identities in this fixture.
 2. As the teacher, create a private synthetic course. As the administrator,
-   create an organization-local Instructor-derived role with
+   create an organisation-local Instructor-derived role with
    `studytomy.content_release_review=true` via `POST /api/v1/roles/org/{org_id}`
    and assign it only to the distinct reviewer with
    `PUT /api/v1/orgs/{org_id}/users/{reviewer_id}/role/{role_uuid}`.
    Under `/api/v1/studytomy/orgs/{org_uuid}`, create the time-limited Education
    service-owner assignment and add a `content_release_review` scope with
    `scope_kind=course` and the exact synthetic course UUID. Do not grant
-   organization-wide review scope.
+   organisation-wide review scope.
 3. Use the native `POST .../policies` and
    `POST .../policies/{policy_uuid}/approvals` operations and their typed
    decision areas, effective periods and idempotency keys. The synthetic
@@ -684,7 +684,7 @@ authenticated API requests; teacher editing was not a browser assertion.
    synthetic account, created and signed in through native user APIs and
    assigned a short-lived responsibility without a resource scope. Use
    expressly synthetic evidence and rationales and do not copy those test
-   decisions into a real organization.
+   decisions into a real organisation.
 4. As the teacher, create an authenticated Playground linked to that exact
    course with `POST /api/v1/playgrounds/?org_id={org_id}`. As the reviewer,
    read `GET .../playgrounds/{uuid}/content-review-status`; require HTTP 200
@@ -693,9 +693,9 @@ authenticated API requests; teacher editing was not a browser assertion.
    using the separate reviewer's session. The observed response was HTTP 201.
 
 The initial attempt had approved only D-15 and D-16. Teacher readback was 200
-with a governed draft; reviewer login, organization role, and exact course
+with a governed draft; reviewer login, organisation role, and exact course
 scope were confirmed, but the reviewer draft and review-status reads returned
-404. The shared [staff authorization check](../apps/api/src/security/studytomy_access.py)
+404. The shared [staff authorisation check](../apps/api/src/security/studytomy_access.py)
 also requires D-02 and D-10 for `content_release_review`. With those two
 missing fixture policies independently approved through the native workflow,
 the same reviewer could read the draft and record the rejection. The initial
@@ -724,7 +724,7 @@ owned API, Next.js, PostgreSQL and Redis services were stopped.
 
 The single-use live scenario at `apps/e2e/features/studytomy/tests/17-managed-virtual-lab-live.spec.ts` passed in real Chromium against local FastAPI, Next.js, the curated static lab, PostgreSQL 19 and pgvector 0.8.7: **1 passed, 0 skipped**. The one-run synthetic scenario was prepared by `scripts/local_virtual_lab_e2e_scenario.py` from a fresh restored test database; it created separate author/reviewer identities, synthetic policy decisions and release evidence, learner consent, and a free first-use grant through normal APIs. Educator, safeguarding, legal-rights and curriculum approvals remain pending.
 
-The browser completed the initial lab open, mass adjustment and computed momentum check, CSV export, linked practical assignment, offline draft retry, ZIP upload and submit, teacher file review and grading, and learner feedback view at desktop and mobile widths. It also checked the iframe sandbox, raw CSV and grade-injection rejection, duplicate submission, locked post-submit upload, wrong-organization and stranger access, release mismatch, expired deadline, consent withdrawal, mobile overflow, and zero browser egress violations. The relevant APIs were real; the full suite did not mock critical business operations.
+The browser completed the initial lab open, mass adjustment and computed momentum check, CSV export, linked practical assignment, offline draft retry, ZIP upload and submit, teacher file review and grading, and learner feedback view at desktop and mobile widths. It also checked the iframe sandbox, raw CSV and grade-injection rejection, duplicate submission, locked post-submit upload, wrong-organisation and stranger access, release mismatch, expired deadline, consent withdrawal, mobile overflow, and zero browser egress violations. The relevant APIs were real; the full suite did not mock critical business operations.
 
 For a repeat, use a **fresh disposable database**: the journey starts first-use access and withdraws the learner's consent, so an earlier scenario is not reusable for the same initial-state assertions. Keep its scenario JSON, credentials, browser state and Playwright output outside the checkout in owner-only paths. Run the app and browser inside a loopback-only OS sandbox, leave AI-provider credentials unset, and direct any required email to a local sink. A background RAG job may log a missing Gemini key and stop before any provider request. The lab's existing CSP allows the local frontend origin `http://localhost:3000`; run the browser there rather than weakening `frame-ancestors`. The opaque iframe and its `allow-scripts allow-downloads` sandbox remain in force.
 
@@ -743,7 +743,7 @@ sources, and the pinned loopback static build. The command from `apps/e2e`
 was `bun node_modules/@playwright/test/cli.js test --config=playwright.vlab-live.config.ts --project chromium`.
 Result: one passed, zero skipped. The API and browser process used a
 loopback-only network sandbox. Application email was pointed at an unused
-loopback port so the rehearsal could exercise product behavior without sending
+loopback port so the rehearsal could exercise product behaviour without sending
 external mail.
 
 The fixture prepared the reviewed releases through actual HTTP APIs, and the

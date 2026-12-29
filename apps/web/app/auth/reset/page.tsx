@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const orgslug = await getAuthOrgSlug()
 
   if (!orgslug) {
-    return { title: 'Reset Password' }
+    return { title: 'Reset your password' }
   }
 
   let org: any = null
@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 
   return {
-    title: org?.name ? `Reset Password | ${org.name}` : 'Reset Password',
+    title: org?.name ? `Reset your password | ${org.name}` : 'Reset your password',
     robots: { index: false, follow: false },
   }
 }

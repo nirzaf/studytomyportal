@@ -7,7 +7,7 @@ export default function UserRepresentations() {
         <li>You have the legal capacity and agree to comply with these Legal Terms</li>
         <li>You are not a minor in the jurisdiction in which you reside</li>
         <li>You will not access the Services through automated or non-human means</li>
-        <li>You will not use the Services for any illegal or unauthorized purpose</li>
+        <li>You will not use the Services for any illegal or unauthorised purpose</li>
         <li>Your use of the Services will not violate any applicable law or regulation</li>
       </ul>
     </section>

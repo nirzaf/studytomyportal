@@ -30,8 +30,8 @@ export async function generateMetadata({
     ? getOrgOgImageMediaDirectory(org?.org_uuid, seoConfig.default_og_image)
     : null
   const imageUrl = ogImageUrl || (org ? getOrgThumbnailMediaDirectory(org.org_uuid, org.thumbnail_image) : undefined)
-  const title = buildPageTitle('Boards', org?.name || 'Organization', seoConfig)
-  const description = org?.description || seoConfig.default_meta_description || `Collaborative boards from ${org?.name || 'this organization'}`
+  const title = buildPageTitle('Boards', org?.name || 'Organisation', seoConfig)
+  const description = org?.description || seoConfig.default_meta_description || `Collaborative boards from ${org?.name || 'this organisation'}`
   const canonical = await getServerCanonicalUrl(orgslug, '/boards')
 
   return {

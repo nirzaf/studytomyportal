@@ -2,7 +2,7 @@
   "assignment_uuid": "assignment_0297bf56-6e28-5ada-8e21-1dd67a3db710",
   "assignment": {
     "title": "Chapter 8 checkpoint — Square Root",
-    "description": "Answer all 6 questions independently. Enter numerical answers without a unit when the unit is shown separately. Each question has equal weight. Submit when finished; use the reviewed feedback to improve.",
+    "description": "Answer all 6 questions independently. If a unit is shown, enter only the number. Each question carries the same mark. Check your answers before you submit them. You have one attempt.",
     "due_date": null,
     "published": false,
     "grading_type": "PERCENTAGE",
@@ -13,7 +13,7 @@
     "max_retries": 0,
     "pass_threshold_percentage": 70,
     "ungraded": false,
-    "solution": "1. 324 — 18 × 18 = 324.\n2. 437 — No perfect square ends in 7.\n3. 28 — 784 = 2⁴ × 7²; √784 = 4 × 7 = 28.\n4. 21 cm — 21 × 21 = 441.\n5. 31 — Root is between 30 and 32; 31² = 961.\n6. 676 — 26² = 676; a permitted final digit alone is insufficient.",
+    "solution": "1. 324 — 18 × 18 = 324.\n2. 437 — No perfect square ends in 7.\n3. 28 — 784 = 2⁴ × 7²; √784 = 4 × 7 = 28.\n4. 21 cm — 21 × 21 = 441.\n5. 31 — The square root is between 30 and 32. Since 31² = 961, √961 = 31.\n6. 676 — 26² = 676; a permitted final digit alone is insufficient.",
     "solution_reveal": "NEVER"
   },
   "tasks": [
@@ -130,7 +130,7 @@
         "correct_value": 31,
         "tolerance": 0,
         "unit": "",
-        "explanation": "Root is between 30 and 32; 31² = 961."
+        "explanation": "The square root is between 30 and 32. Since 31² = 961, √961 = 31."
       },
       "max_grade_value": 100,
       "order": 4

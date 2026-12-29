@@ -2,7 +2,7 @@
   "assignment_uuid": "assignment_27613cef-522b-5eb7-a95f-6b9b6701eff3",
   "assignment": {
     "title": "Chapter 12 checkpoint — Triangles and Quadrilaterals",
-    "description": "Answer all 8 questions independently. Enter numerical answers without a unit when the unit is shown separately. Each question has equal weight. Submit when finished; use the reviewed feedback to improve.",
+    "description": "Answer all 8 questions independently. If a unit is shown, enter only the number. Each question carries the same mark. Check your answers before you submit them. You have one attempt.",
     "due_date": null,
     "published": false,
     "grading_type": "PERCENTAGE",
@@ -13,7 +13,7 @@
     "max_retries": 0,
     "pass_threshold_percentage": 70,
     "ungraded": false,
-    "solution": "1. 52 ° — 180 − 52 − 76 = 52.\n2. 20 — 9x = 180; x = 20.\n3. 95 ° — 360 − 102 − 88 − 75 = 95.\n4. 36 — 10x = 360, so x = 36.\n5. 100 ° — 360 − 112 − 148 = 100.\n6. 43 ° — 180 − 137 = 43.\n7. 100 ° — 360 − 65 − 85 − 110 = 100.\n8. 62 ° — 180 − 118 = 62.",
+    "solution": "1. 52° — 180 − 52 − 76 = 52.\n2. 20 — 9x = 180; x = 20.\n3. 95° — 360 − 102 − 88 − 75 = 95.\n4. 36 — 10x = 360, so x = 36.\n5. 100° — 360 − 112 − 148 = 100.\n6. 43° — 180 − 137 = 43.\n7. 100° — 360 − 65 − 85 − 110 = 100.\n8. 62° — 180 − 118 = 62.",
     "solution_reveal": "NEVER"
   },
   "tasks": [
@@ -25,7 +25,7 @@
       "reference_file": null,
       "assignment_type": "NUMBER_ANSWER",
       "contents": {
-        "prompt": "A triangle has two interior angles 52° and 76°. Find the third.",
+        "prompt": "Two interior angles of a triangle are 52° and 76°. Find the third angle.",
         "correct_value": 52,
         "tolerance": 0,
         "unit": "°",

@@ -2,7 +2,7 @@
   "assignment_uuid": "assignment_684e8113-8616-5839-9f30-1a8af18969f6",
   "assignment": {
     "title": "Chapter 4 checkpoint — Directed Numbers",
-    "description": "Answer all 7 questions independently. Enter numerical answers without a unit when the unit is shown separately. Each question has equal weight. Submit when finished; use the reviewed feedback to improve.",
+    "description": "Answer all 7 questions independently. If a unit is shown, enter only the number. Each question carries the same mark. Check your answers before you submit them. You have one attempt.",
     "due_date": null,
     "published": false,
     "grading_type": "PERCENTAGE",
@@ -13,7 +13,7 @@
     "max_retries": 0,
     "pass_threshold_percentage": 70,
     "ungraded": false,
-    "solution": "1. -5 — Subtract magnitudes 12 − 7 and keep the negative sign.\n2. -1.7 — 5.2 − 3.5 = 1.7; larger magnitude is negative.\n3. -5 — −11 + 6 = −5.\n4. 4.2 — −2.5 + 6.7 = 4.2.\n5. 54 — Equal negative signs give a positive product.\n6. -6 — Opposite signs give −6.\n7. Division by zero is undefined — A nonzero divisor is required.",
+    "solution": "1. -5 — Subtract magnitudes 12 − 7 and keep the negative sign.\n2. -1.7 — 5.2 − 3.5 = 1.7. The number with the greater magnitude is −5.2, so the sum is −1.7.\n3. -5 — −11 + 6 = −5.\n4. 4.2 — −2.5 + 6.7 = 4.2.\n5. 54 — The product of two negative numbers is positive.\n6. -6 — Opposite signs give −6.\n7. Division by zero is undefined — A non-zero divisor is required.",
     "solution_reveal": "NEVER"
   },
   "tasks": [
@@ -46,7 +46,7 @@
         "correct_value": -1.7,
         "tolerance": 0,
         "unit": "",
-        "explanation": "5.2 − 3.5 = 1.7; larger magnitude is negative."
+        "explanation": "5.2 − 3.5 = 1.7. The number with the greater magnitude is −5.2, so the sum is −1.7."
       },
       "max_grade_value": 100,
       "order": 1
@@ -97,7 +97,7 @@
         "correct_value": 54,
         "tolerance": 0,
         "unit": "",
-        "explanation": "Equal negative signs give a positive product."
+        "explanation": "The product of two negative numbers is positive."
       },
       "max_grade_value": 100,
       "order": 4

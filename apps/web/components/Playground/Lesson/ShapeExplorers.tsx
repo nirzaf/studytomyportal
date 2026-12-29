@@ -175,7 +175,7 @@ export function PolygonAnglesExplorer({ mode }: ExplorerProps) {
             : `Interior angles: ${interior.map(x => `${x}°`).join(' + ')} = 360°. The fourth angle is ${fourth}°.`}
         </Readout>
         <Note>{mode === 'quad-exterior'
-          ? 'Each exterior angle is 180° minus its interior angle. Walk once round any polygon and you turn through 360°.'
+          ? 'Each exterior angle is 180° minus its interior angle. One trip around this convex polygon gives a total turn of 360°.'
           : 'A diagonal splits a quadrilateral into two triangles, and 2 × 180° = 360°.'}</Note>
       </div>
     )
@@ -290,7 +290,7 @@ export function SymmetryExplorer({ mode }: ExplorerProps) {
             className="min-h-11 w-fit rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
             {showAxes ? 'Hide the axes' : 'Show the axes'}
           </button>
-          <Readout>{showAxes ? `A ${shape.name.toLowerCase()} has ${shape.axes === 0 ? 'no' : shape.axes} ${shape.axes === 1 ? 'axis' : 'axes'} of symmetry.` : 'Predict how many fold lines there are, then show them.'}</Readout>
+          <Readout>{showAxes ? `This ${shape.name.toLowerCase()} has ${shape.axes === 0 ? 'no' : shape.axes} ${shape.axes === 1 ? 'axis' : 'axes'} of symmetry.` : 'Predict how many fold lines there are, then show them.'}</Readout>
         </>
       )}
     </div>

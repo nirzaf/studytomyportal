@@ -3,14 +3,14 @@
     "hello": "Hello",
     "home": "Home",
     "back_to_home": "Back to Home",
-    "your_organization": "Your Organization",
-    "your_organizations": "Your Organizations",
-    "no_orgs_message": "You are not part of any organization yet.",
+    "your_organization": "Your Organisation",
+    "your_organizations": "Your Organisations",
+    "no_orgs_message": "You are not part of any organisation yet.",
     "assignments": "Assignments",
     "boards": "Boards",
     "payments": "Payments",
     "playgrounds": "Playgrounds",
-    "organization": "Organization",
+    "organization": "Organisation",
     "analytics": "Analytics",
     "dashboard": "Dashboard",
     "settings": "Settings",
@@ -70,96 +70,96 @@
       "current_plan": "Current plan",
       "feature_restricted": {
         "payments": {
-          "title": "Standard Feature",
-          "description": "Payments is a premium feature available only to organizations on our Standard plan or higher. Upgrade to unlock payment processing and monetization features."
+          "title": "Payments",
+          "description": "Your organisation’s current plan does not let you accept payments."
         },
         "usergroups": {
-          "title": "Standard Feature",
-          "description": "User Groups is a premium feature available only to organizations on our Standard plan or higher. Upgrade to organize users into groups for better access management."
+          "title": "User groups",
+          "description": "Your organisation’s current plan does not let you manage access through user groups."
         },
         "api_access": {
-          "title": "Pro Feature",
-          "description": "API Access is a premium feature available only to organizations on our Pro plan or higher. Upgrade to unlock programmatic access to your organization's data."
+          "title": "API access",
+          "description": "Your organisation’s current plan does not let you access data through the API."
         },
         "roles": {
-          "title": "Pro Feature",
-          "description": "Creating custom roles is a premium feature available only to organizations on our Pro plan or higher. Upgrade to create roles with specific permissions."
+          "title": "Custom roles",
+          "description": "Your organisation’s current plan does not let you create roles with specific permissions."
         },
         "ai": {
-          "title": "Standard Feature",
-          "description": "AI features are available only to organizations on our Standard plan or higher. Upgrade to unlock AI-powered content creation and learning assistance."
+          "title": "AI features",
+          "description": "Your organisation’s current plan does not let you use AI tools for teaching and learning."
         },
         "communities": {
-          "title": "Standard Feature",
-          "description": "Communities is a premium feature available only to organizations on our Standard plan or higher. Upgrade to unlock discussion communities for your members."
+          "title": "Communities",
+          "description": "Your organisation’s current plan does not let you create discussion spaces for members."
         },
         "podcasts": {
-          "title": "Standard Feature",
-          "description": "Podcasts is a premium feature available only to organizations on our Standard plan or higher. Upgrade to create and share podcasts with your members."
+          "title": "Podcasts",
+          "description": "Your organisation’s current plan does not let you create and share podcasts."
         },
         "audit_logs": {
-          "title": "Enterprise Feature",
-          "description": "Audit logs are a premium feature available only to organizations on our Enterprise plan. Upgrade to gain full visibility into your organization's activities."
+          "title": "Audit logs",
+          "description": "Your organisation’s current plan does not let you review recorded activity in audit logs."
         },
         "certifications": {
-          "title": "Pro Feature",
-          "description": "Certifications is a premium feature available only to organizations on our Pro plan or higher. Upgrade to issue certificates to learners who complete your courses."
+          "title": "Certificates",
+          "description": "Your organisation’s current plan does not let you issue course certificates."
         },
         "seo": {
-          "title": "Standard Feature",
-          "description": "SEO optimization tools are available only to organizations on our Standard plan or higher. Upgrade to customize search engine appearance, social sharing previews, and structured data for your courses."
+          "title": "Search engine settings",
+          "description": "Your organisation’s current plan does not let you customise course previews for search engines and social media."
         },
         "sso": {
-          "title": "Enterprise Feature",
-          "description": "Single Sign-On (SSO) is a premium feature available only to organizations on our Enterprise plan. Upgrade to enable secure authentication through your organization's identity provider."
+          "title": "Single sign-on",
+          "description": "Your organisation’s current plan does not let you configure single sign-on through an identity provider."
         },
         "custom_domains": {
-          "title": "Standard Feature",
-          "description": "Custom Domains is a premium feature available only to organizations on our Standard plan or higher. Upgrade to use your own domain for a branded experience."
+          "title": "Custom domains",
+          "description": "Your organisation’s current plan does not let you use your own domain."
         },
         "analytics": {
-          "title": "Standard Feature",
-          "description": "Analytics is a premium feature available only to organizations on our Standard plan or higher. Upgrade to unlock insights about your learners and content."
+          "title": "Analytics",
+          "description": "Your organisation’s current plan does not let you view learning analytics."
         },
         "course_analytics": {
-          "title": "Pro Feature",
-          "description": "Course Analytics is a premium feature available only to organizations on our Pro plan or higher. Upgrade to unlock detailed engagement data, enrollment trends, and learner progress for individual courses."
+          "title": "Course analytics",
+          "description": "Your organisation’s current plan does not let you review enrolment and engagement for individual courses."
         },
         "boards": {
-          "title": "Standard Feature",
-          "description": "Boards is a premium feature available only to organizations on our Standard plan or higher. Upgrade to unlock collaborative boards for real-time brainstorming and planning."
+          "title": "Boards",
+          "description": "Your organisation’s current plan does not let you use collaborative boards."
         },
         "playgrounds": {
-          "title": "Standard Feature",
-          "description": "Playgrounds is a premium feature available only to organizations on our Standard plan or higher. Upgrade to create interactive AI-generated experiences for your learners."
+          "title": "Playgrounds",
+          "description": "Your organisation’s current plan does not let you create interactive Playgrounds."
         },
         "scorm": {
-          "title": "Enterprise Feature",
-          "description": "SCORM support is a premium feature available only to organizations on our Enterprise plan. Upgrade to import and deliver SCORM packages alongside your courses."
+          "title": "SCORM",
+          "description": "Your organisation’s current plan does not let you use SCORM packages."
         },
         "webhooks": {
-          "title": "Pro Feature",
-          "description": "Automations is a premium feature available only to organizations on our Pro plan or higher. Upgrade to wire your courses up to webhooks and external integrations."
+          "title": "Webhooks",
+          "description": "Your organisation’s current plan does not let you connect external services using webhooks."
         },
         "lti": {
-          "title": "Enterprise Feature",
-          "description": "LMS integrations (LTI 1.3) are available on the Enterprise plan. Upgrade to launch your courses from Moodle, Canvas, Open edX and other LMSs, with grades synced back."
+          "title": "LTI integrations",
+          "description": "Your organisation’s current plan does not let you connect learning platforms using LTI."
         },
         "drip": {
-          "title": "Standard Feature",
-          "description": "Drip content is available to organizations on our Standard plan or higher. Upgrade to release chapters on a schedule, per learner or for a whole cohort."
+          "title": "Scheduled content",
+          "description": "Your organisation’s current plan does not let you schedule when chapters become available."
         },
         "paths": {
-          "title": "Pro Feature",
-          "description": "Paths is a premium feature available only to organizations on our Pro plan or higher. Upgrade to arrange courses into guided journeys with their own certificates."
+          "title": "Learning paths",
+          "description": "Your organisation’s current plan does not let you organise courses into learning paths."
         },
         "live_sessions": {
-          "description": "Run live classes, office hours and events with chat, Q&A, polls and attendance.",
-          "title": "Standard feature"
+          "description": "Your organisation’s current plan does not let you host live sessions.",
+          "title": "Live sessions"
         },
         "messaging": {
-          "title": "Pro Feature",
-          "description": "Messages, course announcements and custom AI agents are available on the Pro plan and with the Enterprise Edition."
+          "title": "Messages",
+          "description": "Your organisation’s current plan does not let you send messages and course announcements."
         }
       }
     },
@@ -181,14 +181,14 @@
         },
         "public": {
           "title": "{{feature}} Not Available",
-          "description": "This feature is currently not available for this organization. Please contact an administrator if you need access."
+          "description": "This feature is currently not available for this organisation. Please contact an administrator if you need access."
         },
         "dashboard": {
           "title": "{{feature}} Disabled",
-          "description": "This feature is disabled for your organization. Enable it in settings to make it available to users."
+          "description": "This feature is disabled for your organisation. Enable it in settings to make it available to users."
         },
         "platform": {
-          "description": "This feature was turned off for your organization by the platform administrator. Contact support if you need it."
+          "description": "This feature was turned off for your organisation by the platform administrator. Contact support if you need it."
         }
       }
     },
@@ -231,28 +231,28 @@
     "for": "for",
     "results": "result",
     "powered_by": "Powered by",
-    "choose_an_organization_to_continue": "Choose an organization to continue",
+    "choose_an_organization_to_continue": "Choose an organisation to continue",
     "no_content_yet": "No content yet",
     "other": "Other",
     "disabled": "Disabled",
     "store": "Store",
-    "organizations": "Organizations",
+    "organizations": "Organisations",
     "billing": "Billing",
-    "create_organization": "Create organization",
-    "start_your_own_organization": "Start your own organization",
+    "create_organization": "Create organisation",
+    "start_your_own_organization": "Start your own organisation",
     "copyright": "© {{year}} Studytomy",
-    "delete_organization_error": "Could not delete this organization. Please try again.",
-    "org_actions": "Organization actions",
+    "delete_organization_error": "Could not delete this organisation. Please try again.",
+    "org_actions": "Organisation actions",
     "manage_upgrade": "Manage / Upgrade",
-    "delete_organization": "Delete organization",
+    "delete_organization": "Delete organisation",
     "delete_organization_warning": "This permanently deletes {{name}} and all of its data. This action cannot be undone.",
     "delete_organization_confirm_label": "Type {{slug}} to confirm",
     "deleting": "Deleting…",
     "retry": "Retry",
-    "leave_organization": "Leave organization",
-    "leave_organization_title": "Leave organization?",
-    "leave_organization_desc": "You will lose access to {{org}} and be removed from its members. You can re-join later if invited.",
-    "leave_organization_error": "Could not leave this organization. Please try again.",
+    "leave_organization": "Leave organisation",
+    "leave_organization_title": "Leave organisation?",
+    "leave_organization_desc": "You’ll lose access to {{org}}. You can rejoin if you’re invited again.",
+    "leave_organization_error": "Could not leave this organisation. Please try again.",
     "leaving": "Leaving…",
     "select": "Select…",
     "continue": "Continue",
@@ -266,79 +266,79 @@
   },
   "banner": {
     "viewing_as_guest": "You're viewing {{name}} as a guest.",
-    "join_organization": "Join this organization",
-    "to_access_features": "to access all features.",
-    "free_plan_upgrade": "You're on the Free plan. Upgrade to unlock the complete experience.",
+    "join_organization": "Join this organisation",
+    "to_access_features": "to see what’s available to members.",
+    "free_plan_upgrade": "You’re on the Free plan. Upgrade to access more features.",
     "free_plan_upgrade_button": "Upgrade"
   },
   "auth": {
-    "login": "Login",
+    "login": "Sign in",
     "sign_in": "Sign in",
     "session_revalidating": "Checking your session...",
     "email": "Email",
     "password": "Password",
-    "forgot_password": "Forgot password?",
+    "forgot_password": "Forgot your password?",
     "login_to": "Welcome back",
     "sign_up": "Sign up",
     "sign_in_with_google": "Sign in with Google",
-    "wrong_email_password": "Wrong Email or password",
+    "wrong_email_password": "Incorrect email address or password.",
     "turnstile_failed": "Verification failed. Please try again.",
     "error_generic": "Something went wrong. Please try again.",
     "invited_to_join": "Start your learning journey",
     "join": "Join",
-    "invite_code_required": "An invite code is required to join",
-    "enter_invite_code": "Please enter an invite code",
-    "invite_code_valid": "Invite code is valid, you'll be redirected to the signup page in a few seconds",
-    "invite_code_invalid": "Invite code is invalid",
-    "forgot_password_title": "Forgot Password",
-    "forgot_password_description": "Enter your email address and we will send you a link to reset your password",
-    "send_reset_link": "Send Reset Link",
-    "check_email_message": "please check your email",
-    "reset_password_title": "Reset Password",
-    "reset_password_description": "Enter your email and reset code to reset your password",
-    "reset_code": "Reset Code",
-    "new_password": "New Password",
-    "confirm_password": "Confirm Password",
+    "invite_code_required": "An invitation code is required to join",
+    "enter_invite_code": "Please enter an invitation code",
+    "invite_code_valid": "Your invitation code is valid. You’ll be redirected to the sign-up page shortly.",
+    "invite_code_invalid": "This invitation code is invalid.",
+    "forgot_password_title": "Forgot your password?",
+    "forgot_password_description": "Enter your email address to request a password reset link.",
+    "send_reset_link": "Send reset link",
+    "check_email_message": "Please check your inbox.",
+    "reset_password_title": "Reset your password",
+    "reset_password_description": "Enter your email address, reset code and new password.",
+    "reset_code": "Reset code",
+    "new_password": "New password",
+    "confirm_password": "Confirm password",
     "passwords_do_not_match": "Passwords do not match",
-    "change_password": "Change Password",
-    "login_again_message": "Please login again with your new password",
+    "change_password": "Change password",
+    "login_again_message": "Sign in again with your new password.",
     "signup_to": "Sign up to",
     "create_account": "Create an account",
-    "create_account_and_join": "Create an account & Join",
-    "account_created_success": "Your account was successfully created",
-    "login_to_your_account": "Login to your account",
-    "authenticate_to_contribute": "Authenticate to contribute",
+    "create_account_and_join": "Create an account and join",
+    "account_created_success": "Your account has been created.",
+    "login_to_your_account": "Sign in to your account",
+    "authenticate_to_contribute": "Sign in to contribute",
     "sign_up_to_contribute": "Sign up to contribute",
-    "verify_email_title": "Verify Your Email",
+    "verify_email_title": "Verify your email address",
     "verifying_email": "Verifying your email address...",
-    "verification_failed": "Verification Failed",
-    "verification_missing_params": "Missing verification parameters. Please check your verification link.",
-    "verification_trouble": "Having trouble? Try requesting a new verification email from the login page.",
-    "back_to_login": "Back to Login",
-    "email_verified_success": "Email Verified!",
-    "email_verified_message": "Your email has been successfully verified. You can now log in to your account.",
-    "proceed_to_login": "Proceed to Login",
-    "check_email_for_verification": "Check Your Email",
+    "verification_failed": "Verification failed",
+    "verification_missing_params": "The verification link is incomplete. Use the full link from your email.",
+    "verification_trouble": "Having trouble? Try requesting a new verification email from the sign-in page.",
+    "back_to_login": "Back to sign in",
+    "email_verified_success": "Email verified",
+    "email_verified_message": "You’re signed in. Continue to Studytomy Portal.",
+    "proceed_to_login": "Sign in",
+    "check_email_for_verification": "Check your email",
     "verification_email_sent_message": "We've sent a verification email to your inbox. Please click the link in the email to verify your account.",
-    "email_not_verified": "Email Not Verified",
-    "email_not_verified_message": "Please verify your email address before logging in. Check your inbox for the verification email.",
+    "email_not_verified": "Email not verified",
+    "email_not_verified_message": "Use the verification link in your email before you sign in.",
     "resend_verification_email": "Resend verification email",
     "resend_verification_failed": "Failed to resend verification email. Please try again.",
-    "verification_email_resent": "Verification Email Sent",
+    "verification_email_resent": "Verification email sent",
     "check_inbox_message": "Please check your inbox and click the verification link.",
     "welcome_back": "Welcome back",
-    "enter_credentials": "Log in to pick up where you left off.",
+    "enter_credentials": "Sign in to pick up where you left off.",
     "no_account": "Don't have an account?",
     "already_have_account": "Already have an account?",
     "create_your_account": "Create your account",
-    "fill_in_details": "Fill in your details to get started",
+    "fill_in_details": "Fill in your details to get started.",
     "reset_your_password": "Reset your password",
     "create_new_password": "Create a new password",
     "remember_password": "Remember your password?",
     "verifying_your_email": "Verifying your email",
-    "account_locked": "Account Locked",
+    "account_locked": "Account locked",
     "account_locked_message": "Your account has been temporarily locked due to too many failed login attempts. Please try again later.",
-    "rate_limited": "Too Many Requests",
+    "rate_limited": "Too many attempts",
     "rate_limited_message": "You've made too many login attempts. Please wait a few minutes before trying again.",
     "password_requirements_not_met": "Password does not meet requirements",
     "password_strength": "Password strength",
@@ -354,14 +354,14 @@
     "sign_in_with_sso": "Sign in with SSO",
     "sso_error": "SSO authentication failed. Please try again.",
     "sso_callback": {
-      "missing_params": "Invalid SSO callback. Missing required parameters.",
+      "missing_params": "The single sign-on response is incomplete. Please try signing in again.",
       "error": "SSO authentication failed. Please try again.",
       "authenticating": "Authenticating...",
-      "please_wait": "Please wait while we verify your identity",
-      "auth_failed": "Authentication Failed",
-      "try_again": "Try Again",
-      "go_home": "Go to Home",
-      "success": "Authentication Successful",
+      "please_wait": "Please wait while we verify your identity.",
+      "auth_failed": "Sign-in failed",
+      "try_again": "Try again",
+      "go_home": "Go to home page",
+      "success": "Signed in",
       "redirecting": "Redirecting you to the application...",
       "show_details": "Show technical details",
       "hide_details": "Hide technical details",
@@ -370,28 +370,28 @@
       "provider": "Provider",
       "error_code": "Error code",
       "tips": {
-        "access_denied": "If you declined the login request by mistake, try again and accept the permissions.",
+        "access_denied": "If you declined the request by mistake, sign in again and review the permissions.",
         "invalid_state": "Your session may have expired. Please try logging in again.",
-        "domain_not_allowed": "Contact your organization administrator to verify your email domain is allowed.",
+        "domain_not_allowed": "Contact your organisation administrator to verify your email domain is allowed.",
         "server_error": "The identity provider is experiencing issues. Please try again later.",
-        "auto_provision_disabled": "Your organization requires an administrator to create your account first. Contact your organization admin to request access.",
+        "auto_provision_disabled": "Your organisation requires an administrator to create your account first. Contact your organisation admin to request access.",
         "sso_misconfigured": "There may be a configuration issue with SSO. Please contact your IT administrator."
       },
       "tip_label": "Tip:",
       "signin_failed": "Failed to complete sign-in after SSO authentication"
     },
-    "login_failed": "Login Failed",
+    "login_failed": "Sign-in failed",
     "try_again_in": "try again in {{minutes}} min",
-    "email_verification_required": "Email Verification Required",
-    "email_verification_required_join": "Please verify your email address before joining an organization. Check your inbox for the verification email.",
-    "join_organization": "Join Organization",
-    "join_organization_desc": "You're about to join this organization",
-    "join_organization_success": "Successfully joined the organization",
+    "email_verification_required": "Email verification required",
+    "email_verification_required_join": "Please verify your email address before joining an organisation. Check your inbox for the verification email.",
+    "join_organization": "Join organisation",
+    "join_organization_desc": "You're about to join this organisation",
+    "join_organization_success": "You’ve joined the organisation.",
     "joining": "Joining",
-    "invite_required": "Invite Required",
-    "invite_required_desc": "An invite code is required to join {{org}}",
-    "invite_code": "Invite Code",
-    "validate_invite": "Validate Invite",
+    "invite_required": "Invitation required",
+    "invite_required_desc": "An invitation code is required to join {{org}}",
+    "invite_code": "Invitation code",
+    "validate_invite": "Check code",
     "terms_text": "By continuing, you agree to Studytomy's",
     "terms_of_service": "Terms of Service",
     "and": "and",
@@ -399,20 +399,20 @@
     "panel_tagline": "Educator-led lessons in English, Maths and Science.",
     "reveal_characters": "Show typed characters",
     "image_title_forgot": "Reset your password.",
-    "image_subtitle_forgot": "We'll help you get back into your account in no time.",
-    "image_title_login": "Welcome back to Studytomy.",
-    "image_subtitle_login": "Pick up where you left off. Your courses, students, and tools are waiting.",
+    "image_subtitle_forgot": "Request a link to reset your password.",
+    "image_title_login": "Welcome back to Studytomy Portal.",
+    "image_subtitle_login": "Sign in to access your courses and tools.",
     "image_title_reset": "Almost there.",
     "image_subtitle_reset": "Create a strong password to keep your account secure.",
-    "image_title_signup": "Start teaching with Studytomy.",
-    "image_subtitle_signup": "Create your account and launch your first course in minutes.",
-    "image_title_verify": "Verify your email.",
-    "image_subtitle_verify": "One quick step to secure your account and get started.",
+    "image_title_signup": "Join Studytomy Portal.",
+    "image_subtitle_signup": "Create an account to explore the courses available to you.",
+    "image_title_verify": "Verify your email address.",
+    "image_subtitle_verify": "Confirm that this email address belongs to you.",
     "resend_verification": "Didn't get it? Resend email",
-    "no_sign_up_method_available": "This organization has restricted how members sign in, so accounts can’t be created here. Contact an administrator.",
-    "continue_to_dashboard": "Continue to your dashboard",
+    "no_sign_up_method_available": "This organisation has restricted how members sign in, so accounts can’t be created here. Contact an administrator.",
+    "continue_to_dashboard": "Continue to Studytomy Portal",
     "mfa_invalid_code": "That code isn't right. Check your device's clock is set automatically, then try the next code.",
-    "mfa_title": "Two-step verification",
+    "mfa_title": "Two-factor authentication",
     "mfa_subtitle_backup": "Enter one of the backup codes you saved.",
     "mfa_subtitle": "Enter the 6-digit code from your authenticator app.",
     "mfa_backup_code": "Backup code",
@@ -423,13 +423,13 @@
     "mfa_back_to_login": "Back to sign in",
     "magic_title": "Sign in with a link",
     "magic_sent_title": "Check your email",
-    "magic_sent_body": "If an account exists for {{email}}, we just sent it a secure link to sign in. It expires shortly, so use it soon.",
+    "magic_sent_body": "If there’s an account for {{email}}, we’ve sent a sign-in link to that address. The link expires shortly.",
     "magic_back_to_login": "Back to sign in",
-    "magic_subtitle": "Enter your email and we’ll send you a link that signs you in, no password needed.",
-    "magic_send": "Email me a login link",
+    "magic_subtitle": "Enter your email address to request a sign-in link. You won’t need a password.",
+    "magic_send": "Email me a sign-in link",
     "magic_use_password": "Sign in with a password instead",
     "choose_sign_in_method": "Choose how you’d like to sign in.",
-    "no_sign_in_method_available": "This organization has restricted how members sign in, and none of the allowed methods are available here. Contact an administrator.",
+    "no_sign_in_method_available": "This organisation has restricted how members sign in, and none of the allowed methods are available here. Contact an administrator.",
     "complete_profile": {
       "title": "Complete your profile",
       "subtitle": "{{org}} needs a little more information before you continue."
@@ -439,15 +439,15 @@
       "verification_failed": "Verification failed",
       "invalid_response": "Invalid server response",
       "network": "Could not reach the server",
-      "login_failed": "Login failed",
+      "login_failed": "Sign-in failed",
       "sign_in_failed": "Sign in failed",
       "link_invalid": "This link is no longer valid.",
       "google_not_configured": "Google OAuth not configured"
     },
     "sso_errors": {
-      "access_denied": "Access was denied. You may have declined the login request or don't have permission to access this application.",
+      "access_denied": "Access was denied. You may have declined the sign-in request or don't have permission to access this application.",
       "invalid_request": "The authentication request was invalid. Please try again.",
-      "unauthorized_client": "This application is not authorized to request authentication.",
+      "unauthorized_client": "This application is not authorised to request authentication.",
       "unsupported_response_type": "The authentication method is not supported.",
       "invalid_scope": "The requested permissions are invalid.",
       "server_error": "The identity provider encountered an internal error. Please try again later.",
@@ -459,43 +459,43 @@
       "invalid_request_uri": "The authentication request URI is invalid.",
       "invalid_request_object": "The authentication request object is invalid.",
       "request_not_supported": "The authentication request method is not supported.",
-      "invalid_grant": "The authorization code has expired or is invalid. Please try again.",
+      "invalid_grant": "The authorisation code has expired or is invalid. Please try again.",
       "invalid_client": "Client authentication failed. Please contact your administrator.",
-      "user_canceled": "You canceled the login process.",
-      "sso_not_enabled": "SSO is not enabled for this organization.",
-      "domain_not_allowed": "Your email domain is not allowed for this organization.",
+      "user_canceled": "You cancelled sign-in.",
+      "sso_not_enabled": "SSO is not enabled for this organisation.",
+      "domain_not_allowed": "Your email domain is not allowed for this organisation.",
       "user_creation_failed": "Failed to create user account. Please contact support.",
       "token_exchange_failed": "Failed to authenticate with the identity provider.",
       "invalid_state": "The authentication session has expired. Please try again.",
       "missing_params": "Missing required parameters. Please try logging in again.",
       "state_invalid_or_expired": "Your SSO session has expired. Please try logging in again.",
-      "state_browser_mismatch": "This sign-in was started in a different browser or has expired. Please start the login again from this browser.",
-      "email_domain_rejected": "Your email domain is not allowed for this organization.",
+      "state_browser_mismatch": "This sign-in attempt has expired or started in another browser. Please sign in again using this browser.",
+      "email_domain_rejected": "Your email domain is not allowed for this organisation.",
       "auto_provision_disabled": "Your account does not exist. Please contact your administrator for access.",
       "sso_misconfigured": "SSO is not configured correctly. Please contact your administrator.",
       "callback_failed": "Failed to complete SSO authentication. Please try again.",
       "generic": "Authentication error: {{code}}"
     },
     "google_callback": {
-      "no_code": "No authorization code received from Google",
+      "no_code": "No authorisation code received from Google",
       "missing_state": "Missing state parameter - potential security issue",
       "invalid_request": "Invalid or expired authentication request. Please try again.",
       "domain_failed": "This sign-in request could not be completed for this domain. Please try again.",
-      "exchange_failed": "Failed to exchange the Google authorization code.",
+      "exchange_failed": "Failed to exchange the Google authorisation code.",
       "invalid_token_response": "Invalid token response from Google",
       "userinfo_failed": "Failed to get user info from Google",
       "no_email": "Could not retrieve email from Google",
       "authenticate_failed": "Failed to authenticate",
       "invalid_server_response": "Invalid response from server",
       "signin_failed": "Failed to complete sign in",
-      "auth_failed": "Authentication Failed",
+      "auth_failed": "Sign-in failed",
       "completing": "Completing sign in...",
       "please_wait": "Please wait while we authenticate you.",
       "security_failed": "Security Check Failed",
       "security_hint": "This can happen if the login session expired or if you followed an old link. Please start the login process again.",
-      "go_to_login": "Go to Login",
+      "go_to_login": "Go to sign in",
       "go_home": "Go Home",
-      "try_again": "Try Again",
+      "try_again": "Try again",
       "success": "Success!",
       "redirecting": "Redirecting you now...",
       "google_failed": "Google authentication failed: {{error}}"
@@ -527,8 +527,8 @@
         "no_tokens": "The sign-in link did not contain any credentials.",
         "no_refresh_token": "The sign-in link is missing a refresh token. Please return to the dashboard and click \"Visit Site\" again.",
         "no_access_token": "Could not obtain a valid session token.",
-        "session_invalid": "Your account is not recognized on this organization. Please sign in directly.",
-        "user_not_in_tenant": "Your account is not a member of this organization. Please sign in directly.",
+        "session_invalid": "This organisation doesn’t recognise your account. Please sign in directly.",
+        "user_not_in_tenant": "You’re not a member of this organisation. Please sign in directly.",
         "backend_unreachable": "We could not reach the backend. Please try again.",
         "bad_origin": "This request was rejected by the server.",
         "bad_content_type": "This request was rejected by the server.",
@@ -537,8 +537,8 @@
       "missing_code_error": "Missing authentication code",
       "failed_default": "Authentication failed. Please try logging in again.",
       "generic_error": "Something went wrong. Please try again.",
-      "title": "Authentication Failed",
-      "go_to_login": "Go to Login",
+      "title": "Sign-in failed",
+      "go_to_login": "Go to sign in",
       "signing_in": "Signing you in...",
       "setting_up": "Please wait while we set up your session."
     }
@@ -577,9 +577,9 @@
     "you_own_this_course_description": "You have purchased this course and have full access to all content.",
     "paid_course": "Paid Course",
     "paid_course_description": "This course requires purchase to access its content.",
-    "join_org_required": "Organization Membership Required",
-    "join_org_required_description": "You need to join this organization to enroll in courses.",
-    "join_organization": "Join Organization",
+    "join_org_required": "Organisation Membership Required",
+    "join_org_required_description": "You need to join this organisation to enrol in courses.",
+    "join_organization": "Join organisation",
     "purchase_course_title": "Purchase Course",
     "purchase_course_description": "Select a payment option to access this course",
     "ready_to_begin": "Ready to Begin?",
@@ -750,11 +750,11 @@
       "click_to_upload": "Click to upload or drag and drop",
       "learnhouse_format": "Studytomy course export (.zip)",
       "learnhouse_info": "Upload a Studytomy course export package (.zip). You'll be able to select which courses to import and configure import options.",
-      "analyze_package": "Analyze Package",
-      "ready_to_analyze": "Ready to analyze",
+      "analyze_package": "Analyse Package",
+      "ready_to_analyze": "Ready to analyse",
       "invalid_file_format": "Please upload a .zip file",
-      "analysis_failed": "Failed to analyze package",
-      "package_analyzed": "Package Analyzed Successfully",
+      "analysis_failed": "Failed to analyse package",
+      "package_analyzed": "Package Analysed Successfully",
       "select_courses": "Select Courses to Import",
       "select_all": "Select All",
       "deselect_all": "Deselect All",
@@ -800,7 +800,7 @@
       "lms_ready_to_convert": "Ready to convert",
       "lms_invalid_file_format": "Please upload a .mbz, .imscc, .zip or .tar.gz file",
       "lms_file_too_large": "The export is larger than the {{size}} MB upload limit",
-      "lms_info": "The export is converted into Studytomy content on the server. Large courses can take a few minutes, keep this window open until it finishes.",
+      "lms_info": "Studytomy Portal converts your export on the server. Keep this window open until the conversion finishes. Large courses may take a few minutes.",
       "lms_start": "Upload and Convert",
       "lms_uploading": "Uploading... {{progress}}%",
       "lms_upload_finishing": "Finishing upload...",
@@ -839,9 +839,9 @@
       "package_file": "Package File (.zip)",
       "click_to_upload": "Click to upload or drag and drop",
       "supported_versions": "SCORM 1.2 or SCORM 2004 package",
-      "import_info": "Upload your SCORM package to analyze its contents. You'll be able to configure the course and assign activities to chapters.",
-      "analyze_package": "Analyze Package",
-      "package_analyzed": "Package Analyzed Successfully",
+      "import_info": "Upload your SCORM package to analyse its contents. You'll be able to configure the course and assign activities to chapters.",
+      "analyze_package": "Analyse Package",
+      "package_analyzed": "Package Analysed Successfully",
       "assign_scos": "Assign Activities to Chapters",
       "activity_name": "Activity",
       "chapter_name": "Chapter",
@@ -849,10 +849,10 @@
       "selected": "selected",
       "create_course": "Create Course",
       "configure": "Configure",
-      "ready_to_analyze": "Ready to analyze",
+      "ready_to_analyze": "Ready to analyse",
       "course_details": "Course Details",
       "course_info_missing": "Course information is missing. Please try again.",
-      "failed_analyze": "Failed to analyze SCORM package",
+      "failed_analyze": "Failed to analyse SCORM package",
       "select_at_least_one": "Please select at least one SCO to import",
       "failed_import": "Failed to import SCORM package",
       "import_success_one": "Successfully imported {{count}} SCORM activity",
@@ -860,11 +860,11 @@
       "package_zip": "SCORM Package (.zip)",
       "supported_versions_max": "SCORM 1.2 or SCORM 2004 package (max 5GB)",
       "uploading_package": "Uploading package…",
-      "analyzing_package": "Analyzing package…",
-      "import_info_chapter": "Upload your SCORM package to analyze its contents. Its learning objects will be added to this chapter.",
-      "import_info_modal": "Upload your SCORM package to analyze its contents. You'll be able to assign each learning object to different chapters in the next step.",
+      "analyzing_package": "Analysing package…",
+      "import_info_chapter": "Upload your SCORM package to analyse its contents. Its learning objects will be added to this chapter.",
+      "import_info_modal": "Upload your SCORM package to analyse its contents. You'll be able to assign each learning object to different chapters in the next step.",
       "uploading_percent": "Uploading {{percent}}%",
-      "analyzing": "Analyzing…",
+      "analyzing": "Analysing…",
       "package_label": "Package:",
       "scos_found": "SCOs found:",
       "content_label": "Content:",
@@ -884,18 +884,18 @@
       "default_chapter_name": "Chapter {{number}}",
       "enter_course_name": "Please enter a course name",
       "player": {
-        "init_failed": "Failed to initialize SCORM session",
+        "init_failed": "Failed to initialise SCORM session",
         "load_failed": "Failed to load SCORM content",
         "signin_title": "Sign in to start",
         "signin_body": "This SCORM activity tracks your progress, so you need to be signed in to launch it.",
         "error_title": "Failed to Load Content",
-        "try_again": "Try Again",
+        "try_again": "Try again",
         "save_failed": "Progress isn’t saving. Check your connection. We’ll keep retrying.",
         "resuming": "Resuming where you left off",
         "content_title": "SCORM Content",
         "loading_content": "Loading content...",
         "preparing": "Preparing your content",
-        "initializing": "Initializing session..."
+        "initializing": "Initialising session..."
       },
       "results": {
         "forbidden": "You need course management access to view SCORM results.",
@@ -927,7 +927,7 @@
       "with_ai": "Start with AI",
       "with_ai_description": "Let AI help you plan and generate your course content",
       "from_existing": "From Existing Content",
-      "from_existing_description": "Upload files from another platform and organize them into a course",
+      "from_existing_description": "Upload files from another platform and organise them into a course",
       "ai": {
         "title": "AI Course Creator",
         "creating_structure": "Creating...",
@@ -970,7 +970,7 @@
         "attach": "Attach",
         "send": "Send",
         "retry": "Retry",
-        "processing_video": "Analyzing video...",
+        "processing_video": "Analysing video...",
         "video_processing_hint": "Processing your video attachment",
         "still_working": "Still working...",
         "video_takes_time": "Video analysis can take 1-2 minutes",
@@ -979,7 +979,7 @@
         "save_content_failed": "Failed to save content",
         "save_failed": "Failed to save",
         "unknown_error": "Unknown error",
-        "analyze_video_hint": "AI will analyze the video",
+        "analyze_video_hint": "AI will analyse the video",
         "chip_web_development": "Web Development",
         "chip_data_science": "Data Science",
         "chip_marketing": "Marketing",
@@ -992,10 +992,10 @@
     "usergroup_filter": {
       "all_courses": "All Courses",
       "filter_by_group": "Filter by group",
-      "info_title": "User Group Filter",
-      "info_description": "Filter courses by user group to see only courses assigned to a specific group. Useful for families or teams sharing the same organization."
+      "info_title": "User group filter",
+      "info_description": "Filter courses by user group to see only courses assigned to a specific group. Useful for families or teams sharing the same organisation."
     },
-    "sign_in_to_see_courses": "Log in to see your courses",
+    "sign_in_to_see_courses": "Sign in to see your courses",
     "sign_in_to_see_courses_description": "Courses in this academy may only be visible once you are signed in.",
     "browse_all_courses": "Browse all courses",
     "select_course": "Select course",
@@ -1011,7 +1011,7 @@
       "status_packaging_files": "Packaging media files...",
       "status_compressing": "Compressing archive...",
       "status_downloading": "Downloading...",
-      "status_finalizing": "Finalizing...",
+      "status_finalizing": "Finalising...",
       "status_complete": "Export complete!",
       "status_error": "Export failed",
       "batch_complete": "{{count}} courses exported",
@@ -1099,7 +1099,7 @@
     "comments": {
       "no_replies": "No replies yet",
       "locked": "This discussion is locked",
-      "join_org_to_reply": "Join this organization to participate in discussions",
+      "join_org_to_reply": "Join this organisation to participate in discussions",
       "sign_in_to_reply": "Sign in",
       "to_reply": "to reply",
       "write_reply": "Write a reply...",
@@ -1270,7 +1270,7 @@
     "upvote": "Upvote",
     "remove_upvote": "Remove upvote",
     "upvote_reply": "Upvote this reply",
-    "join_to_vote": "Join organization to vote"
+    "join_to_vote": "Join organisation to vote"
   },
   "boards": {
     "boards": "Boards",
@@ -1352,32 +1352,32 @@
       "title": "Access Control",
       "description": "Control who can access this board",
       "set_to_public": "Set to Public",
-      "set_to_public_confirm": "All signed-in organization members will be able to access this board.",
+      "set_to_public_confirm": "All signed-in organisation members will be able to access this board.",
       "make_board_public": "Make Board Public",
       "set_to_private": "Set to Private",
-      "set_to_private_confirm": "Only members of linked UserGroups will be able to access this board.",
+      "set_to_private_confirm": "Only members of linked user groups will be able to access this board.",
       "make_board_private": "Make Board Private",
       "active": "Active",
       "public_option": "Public",
-      "public_description": "All signed-in organization members can access this board",
+      "public_description": "All signed-in organisation members can access this board",
       "private_option": "Users Only",
-      "private_description": "Only linked UserGroups can access this board",
+      "private_description": "Only linked user groups can access this board",
       "board_set_public": "Board set to public",
       "board_set_private": "Board set to private",
       "access_update_error": "Failed to update access",
-      "user_groups": "User Groups",
+      "user_groups": "User groups",
       "user_groups_description": "Manage which user groups have access to this board",
       "actions": "Actions",
       "unlink": "Unlink",
       "unlink_confirm": "This user group will no longer have access to this board.",
-      "unlink_user_group": "Unlink User Group",
+      "unlink_user_group": "Unlink user group",
       "no_user_groups": "No user groups linked yet",
-      "link_to_user_group": "Link to User Group",
+      "link_to_user_group": "Link to user group",
       "link_to_user_group_description": "Select a user group to give them access to this board",
-      "link_to_usergroup_btn": "Link to UserGroup",
-      "user_group": "User Group",
+      "link_to_usergroup_btn": "Link to user group",
+      "user_group": "User group",
       "no_user_groups_available": "No user groups available",
-      "create_user_group": "Create User Group",
+      "create_user_group": "Create user group",
       "link": "Link",
       "user_group_linked": "User group linked",
       "user_group_unlinked": "User group unlinked",
@@ -1398,7 +1398,7 @@
       "no_members": "No members yet",
       "member_limit_reached": "Member limit reached (10 max)",
       "add_member": "Add Member",
-      "add_member_description": "Search for an organization member to add to this board",
+      "add_member_description": "Search for an organisation member to add to this board",
       "search_placeholder": "Search by name or email...",
       "no_users_found": "No users found",
       "role_label": "Role:",
@@ -1413,7 +1413,7 @@
       "clear_all": "Clear all",
       "ungrouped": "Ungrouped",
       "users_selected_one": "{{count}} user selected",
-      "users_selected_other": "{{count}} users selected"
+      "users_selected_other": "Selected users: {{count}}"
     },
     "toolbar": {
       "select": "Select",
@@ -1591,7 +1591,7 @@
   },
   "podcasts": {
     "podcasts": "Podcasts",
-    "browse_description": "Listen to podcasts from this organization",
+    "browse_description": "Listen to podcasts from this organisation",
     "new_podcast": "New Podcast",
     "search_placeholder": "Search podcasts...",
     "no_podcasts": "No podcasts yet",
@@ -1607,7 +1607,7 @@
     "podcast_tags": "Tags",
     "podcast_visibility": "Visibility",
     "create_podcast": "Create Podcast",
-    "create_new_podcast": "Create a new podcast for your organization",
+    "create_new_podcast": "Create a new podcast for your organisation",
     "create_podcast_btn": "Create Podcast",
     "creating_podcast": "Creating podcast...",
     "podcast_created_success": "Podcast created successfully",
@@ -1672,7 +1672,7 @@
         "tags_hint": "Separate tags with commas",
         "visibility": "Visibility Settings",
         "public_hint": "Anyone can find and listen to this podcast",
-        "published_hint": "Make this podcast visible on your organization page"
+        "published_hint": "Make this podcast visible on your organisation page"
       },
       "episodes": {
         "new_episode": "New Episode",
@@ -1753,7 +1753,7 @@
       "tip_propagate": "Updates may take a few hours to propagate across platforms"
     },
     "player": {
-      "minimize": "Minimize"
+      "minimize": "Minimise"
     },
     "actions": "Podcast actions",
     "load_failed": "Failed to load podcast",
@@ -1805,7 +1805,7 @@
     "folder_updated_error": "Failed to update folder",
     "folder_updated_success": "Folder updated",
     "no_items": "Your library is empty",
-    "no_items_description": "Create a folder or upload media to organize your content.",
+    "no_items_description": "Create a folder or upload media to organise your content.",
     "no_resources": "No resources available",
     "open": "Open",
     "private": "Private",
@@ -1821,7 +1821,7 @@
     "visibility": "Visibility",
     "resources_label": "Resources",
     "no_results": "No results",
-    "color": "Color",
+    "color": "Colour",
     "thumbnail": "Cover image",
     "remove_thumbnail": "Remove cover",
     "filters": {
@@ -1952,7 +1952,7 @@
       "unlink_success": "User group unlinked",
       "unlink_error": "Failed to unlink user group"
     },
-    "select_user_group": "Select User Group"
+    "select_user_group": "Select user group"
   },
   "activities": {
     "video_chapters": "Chapters",
@@ -2000,12 +2000,12 @@
     "enter_question": "Enter your question...",
     "enter_answer": "Enter your answer...",
     "align_left": "Align Left",
-    "align_center": "Align Center",
+    "align_center": "Align Centre",
     "align_right": "Align Right",
     "size_small": "Small Size",
     "size_medium": "Medium Size",
     "size_large": "Large Size",
-    "change_color": "Change Color",
+    "change_color": "Change Colour",
     "preview_flip": "Preview Flip",
     "activities_count": "{{count}} activities",
     "share": "Share",
@@ -2076,7 +2076,7 @@
     "captions": {
       "title": "AI Closed Captions",
       "generate_with_ai": "Generate with AI",
-      "description": "Transcribes the video and translates captions into the languages you choose. Uses your organization's AI credits.",
+      "description": "Transcribes the video and translates captions into the languages you choose. Uses your organisation's AI credits.",
       "spoken_language": "Spoken language",
       "auto_detect": "Auto-detect",
       "caption_languages": "Caption languages",
@@ -2337,7 +2337,7 @@
     "professional_development": "Professional Development",
     "continuing_education": "Continuing Education",
     "workshop_attendance": "Workshop Attendance",
-    "specialization": "Specialization",
+    "specialization": "Specialisation",
     "dedication_message": "Your dedication and hard work have paid off. You've mastered all the content in this course.",
     "download_failed": "Failed to generate PDF. Please try again.",
     "document": {
@@ -2407,7 +2407,7 @@
     "quick_results": "Quick Results",
     "view_all_results": "View all results",
     "start_heading": "What are you looking for?",
-    "start_subtitle": "Search across every space in this organization in one place.",
+    "start_subtitle": "Search across every space in this organisation in one place.",
     "all_results": "All results",
     "filter_heading": "Filter by type",
     "empty_section": "Nothing here yet",
@@ -2460,7 +2460,7 @@
         },
         "courses": {
           "description": "Browse every course",
-          "keywords": "courses, catalog, classes, lessons, learn, training, curriculum"
+          "keywords": "courses, catalog, classes, lessons, learn, training, curriculum, catalogue"
         },
         "library": {
           "description": "Folders of grouped content",
@@ -2513,7 +2513,7 @@
         },
         "paths": {
           "description": "Guided journeys through several courses",
-          "keywords": "paths, learning paths, tracks, programs, journey"
+          "keywords": "paths, learning paths, tracks, programs, journey, programmes"
         },
         "live_sessions": {
           "description": "Upcoming live classes, office hours and replays",
@@ -2532,9 +2532,9 @@
     "examples_question": "Explain this lesson with everyday examples",
     "image_picker": {
       "idea_lightbulb": "A minimalist illustration of a lightbulb, soft gradients",
-      "idea_robot": "A friendly 3D robot tutor, isometric, pastel colors",
+      "idea_robot": "A friendly 3D robot tutor, isometric, pastel colours",
       "idea_data_science": "An abstract geometric banner about data science",
-      "idea_history": "A watercolor landscape for a history lesson",
+      "idea_history": "A watercolour landscape for a history lesson",
       "generation_failed": "Image generation failed. Please try again.",
       "use_failed": "Could not use this image. Please try again.",
       "use": "Use",
@@ -2642,12 +2642,12 @@
     "follow_up_suggestions": "Follow-up suggestions",
     "toolkit": {
       "explain": "Explain",
-      "summarize": "Summarize",
+      "summarize": "Summarise",
       "translate": "Translate",
       "examples": "Examples",
       "examples_short": "Ex",
       "explain_tooltip": "Explain a word or a sentence with AI",
-      "summarize_tooltip": "Summarize a long paragraph or text with AI",
+      "summarize_tooltip": "Summarise a long paragraph or text with AI",
       "translate_tooltip": "Translate to different languages with AI",
       "examples_tooltip": "Give examples to understand better with AI"
     },
@@ -2704,7 +2704,7 @@
     "paywall_title": "Unlock {{name}}",
     "paywall_title_generic": "Unlock this content",
     "paywall_body": "This is for members. Get access with one of these:",
-    "paywall_body_private": "This is for members. Ask the organization for access.",
+    "paywall_body_private": "This is for members. Ask the organisation for access.",
     "paywall_signin": "Already bought it?",
     "trial_days": "{{count}}-day free trial",
     "free": "Free",
@@ -2715,7 +2715,7 @@
     "purchase_cancelled": "Checkout was cancelled. You have not been charged.",
     "you_have_access": "You have access",
     "open_content": "Open {{name}}",
-    "invite_only": "Access is by invitation. Contact the organization to join.",
+    "invite_only": "Access is by invitation. Contact the organisation to join.",
     "get_free": "Get it free",
     "start_trial": "Start free trial",
     "signin_to_claim": "You will be asked to sign in first.",
@@ -2794,7 +2794,7 @@
     "purchases": "Purchases",
     "no_purchased_courses": "No purchased courses yet",
     "purchased_courses_description": "Courses you have purchased or subscribed to will appear here",
-    "back_home": "Back to organizations",
+    "back_home": "Back to organisations",
     "subtitle": "Manage your profile, security and account",
     "section": {
       "profile": "Profile",
@@ -2806,11 +2806,11 @@
       "error": "Could not delete your account. Please try again.",
       "title": "Delete account",
       "description": "Permanently delete your account and remove your access. This cannot be undone.",
-      "warning": "This permanently deletes your account and all associated data. This action cannot be undone.",
+      "warning": "Deleting your account is permanent. Any organisation where you’re the only administrator will also be deleted.",
       "confirm_label": "Type {{username}} to confirm",
       "deleting": "Deleting…",
       "zone_subtitle": "Permanently delete your account. This cannot be undone.",
-      "zone_body": "This removes your account and access. Any organization you are the sole admin of, and all of its courses and content, will be deleted too. Organizations with other admins are kept; you are simply removed from them."
+      "zone_body": "Deleting your account also deletes any organisation where you’re the only administrator, including its courses and content. Organisations with other administrators keep their content and lose only your membership."
     },
     "ai_apps": "AI apps",
     "reports": "Progress reports",
@@ -2854,7 +2854,7 @@
     "privacy_history_title": "Recorded privacy choices",
     "privacy_history_loading": "Loading recorded choices…",
     "privacy_history_error": "Consent history could not be loaded. Please try again later.",
-    "privacy_history_empty": "No consent choices are recorded for this organization.",
+    "privacy_history_empty": "No consent choices are recorded for this organisation.",
     "privacy_consent_title": "Purpose-specific choices",
     "privacy_consent_intro": "Choices are available only when a current approved notice is provided. No choice is preselected, and optional choices are separate from learning access. Recording a choice does not by itself enable an unapproved feature or publish learner content.",
     "privacy_consent_loading": "Checking for current approved notices…",
@@ -2929,7 +2929,7 @@
         "uploading": "Uploading",
         "avatar_updated": "Avatar Updated",
         "profile_updated": "Profile Updated Successfully",
-        "relogin_message": "Please login again with your new email: {{email}}",
+        "relogin_message": "Sign in again with your new email address, {{email}}.",
         "logout_warning": "You will be logged out after changing your email",
         "current_password": "Current password",
         "current_password_hint": "Enter your current password to confirm this email change",
@@ -2946,7 +2946,7 @@
           "briefcase": "Briefcase",
           "education": "Education",
           "location": "Location",
-          "organization": "Organization",
+          "organization": "Organisation",
           "speciality": "Speciality",
           "website": "Website",
           "tech": "Tech",
@@ -2978,26 +2978,26 @@
           "username_required": "Username is required",
           "first_name_required": "First name is required",
           "last_name_required": "Last name is required",
-          "bio_max_length": "Bio must be 400 characters or less"
+          "bio_max_length": "Your bio must be 400 characters or fewer."
         },
         "load_failed": "Failed to load user data",
         "ai_image_failed": "Failed to process AI image"
       },
       "password": {
-        "title": "Change Password",
+        "title": "Change password",
         "subtitle": "Update your password to keep your account secure",
-        "current_password": "Current Password",
-        "new_password": "New Password",
-        "update_password": "Update Password",
+        "current_password": "Current password",
+        "new_password": "New password",
+        "update_password": "Update password",
         "updating": "Updating...",
         "password_updated": "Password updated successfully",
-        "relogin_message": "Please login again with your new password",
+        "relogin_message": "Sign in again with your new password.",
         "logout_warning": "You will be logged out after changing your password",
         "update_failed": "Could not update password. Please sign in again."
       },
       "profile_builder": {
         "title": "Profile Builder",
-        "subtitle": "Customize your professional profile",
+        "subtitle": "Customise your professional profile",
         "sections": "Sections",
         "add_section": "Add Section",
         "save_changes": "Save Changes",
@@ -3031,7 +3031,7 @@
           },
           "affiliation": {
             "label": "Affiliation",
-            "description": "Add organizational affiliations"
+            "description": "Add organisational affiliations"
           },
           "courses": {
             "label": "Courses",
@@ -3081,8 +3081,8 @@
             "items": "Experience Items",
             "role_title": "Title",
             "role_placeholder": "Position or role",
-            "organization": "Organization",
-            "organization_placeholder": "Company or organization",
+            "organization": "Organisation",
+            "organization_placeholder": "Company or organisation",
             "start_date": "Start Date",
             "end_date": "End Date",
             "current": "Current",
@@ -3110,11 +3110,11 @@
             "title": "Affiliation",
             "affiliations": "Affiliations",
             "name": "Name",
-            "name_placeholder": "Name of the organization",
+            "name_placeholder": "Name of the organisation",
             "logo_url": "Logo URL",
-            "logo_url_placeholder": "URL to the organization's logo",
+            "logo_url_placeholder": "URL to the organisation's logo",
             "description": "Description",
-            "description_placeholder": "Description of the organization",
+            "description_placeholder": "Description of the organisation",
             "add_affiliation": "Add Affiliation"
           },
           "courses": {
@@ -3249,8 +3249,8 @@
       "open_courses_menu": "Open courses menu",
       "open_assignments_menu": "Open assignments menu",
       "open_users_menu": "Open users menu",
-      "open_organization_menu": "Open organization menu",
-      "open_organizations_menu": "Open organizations menu",
+      "open_organization_menu": "Open organisation menu",
+      "open_organizations_menu": "Open organisations menu",
       "open_developers_menu": "Open developers menu",
       "open_language_menu": "Open language menu",
       "open_help_menu": "Open help menu",
@@ -3271,12 +3271,12 @@
           "description": "Create and manage courses, chapters and activities"
         },
         "organization": {
-          "title": "Organization",
-          "description": "Configure your Organization general settings"
+          "title": "Organisation",
+          "description": "Configure your Organisation general settings"
         },
         "users": {
           "title": "Users",
-          "description": "Manage your Organization's users, roles"
+          "description": "Manage your Organisation's users, roles"
         },
         "account_settings": {
           "title": "Account Settings",
@@ -3304,8 +3304,8 @@
       "quick_stats": "Quick Stats",
       "full_analytics": "Full Analytics",
       "live_now": "Live Now",
-      "signups_30d": "Signups (30d)",
-      "enrollments_30d": "Enrollments (30d)",
+      "signups_30d": "Sign-ups (30d)",
+      "enrollments_30d": "Enrolments (30d)",
       "completions_30d": "Completions (30d)",
       "recent_courses": "Recent Courses",
       "view_all": "View All",
@@ -3426,7 +3426,7 @@
           "thumbnail_type_video": "Video",
           "thumbnail_type_both": "Both",
           "thumbnail_label": "Course thumbnail",
-          "thumbnail_hint": "Choose an image to help learners recognize this course.",
+          "thumbnail_hint": "Choose an image to help learners recognise this course.",
           "visibility_heading": "Course access",
           "visibility_hint": "Change visibility in the Access tab. Publishing is managed separately.",
           "visibility_public_summary": "If published, anyone can find and open this course.",
@@ -3476,10 +3476,10 @@
       },
       "access": {
         "title": "Access to the course",
-        "subtitle": "Choose if you want your course to be publicly available on the internet or only accessible to signed in users",
+        "subtitle": "Choose whether people need to sign in to view this course.",
         "public": {
           "title": "Public",
-          "description": "The Course is publicly available on the internet, it is indexed by search engines and can be accessed by anyone",
+          "description": "Anyone can view the published course page. Search engines may index it.",
           "active": "Active",
           "confirmation_title": "Change to Public?",
           "confirmation_message": "Are you sure you want this course to be publicly available on the internet?",
@@ -3487,39 +3487,39 @@
         },
         "users_only": {
           "title": "Users Only",
-          "description": "The Course is only accessible to signed in users, additionally you can choose which UserGroups can access this course",
+          "description": "Only signed-in users can view this course. You can also restrict access to specific user groups.",
           "active": "Active",
           "confirmation_title": "Change to Users Only?",
-          "confirmation_message": "Are you sure you want this course to be only accessible to signed in users?",
+          "confirmation_message": "Require users to sign in to view this course?",
           "confirmation_button": "Change to Users Only"
         },
         "usergroups": {
-          "title": "UserGroups",
-          "subtitle": "You can choose to give access to this course to specific groups of users only by linking it to a UserGroup",
+          "title": "User groups",
+          "subtitle": "Link groups to restrict course access to their members.",
           "table": {
             "name": "Name",
             "actions": "Actions"
           },
           "actions": {
             "delete_link": "Delete link",
-            "link_to_usergroup": "Link to a UserGroup"
+            "link_to_usergroup": "Link to a user group"
           },
           "modals": {
-            "link_title": "Link Course to a UserGroup",
-            "link_description": "Choose a UserGroup to link this course to. Users from this UserGroup will have access to this course.",
-            "unlink_title": "Unlink UserGroup?",
-            "unlink_message": "Users from this UserGroup will no longer have access to this course",
+            "link_title": "Link course to a user group",
+            "link_description": "Choose the user group to link to this course.",
+            "unlink_title": "Unlink user group?",
+            "unlink_message": "This group will no longer grant access to the course.",
             "unlink_button": "Delete Link",
-            "warning": "Users that are not part of the UserGroup will no longer have access to this course",
-            "usergroup_name": "UserGroup Name",
-            "no_usergroups": "No UserGroups available",
-            "create_usergroup": "Create a UserGroup",
+            "warning": "Learners outside the linked groups may lose access.",
+            "usergroup_name": "User group name",
+            "no_usergroups": "No user groups available",
+            "create_usergroup": "Create a user group",
             "link_button": "Link"
           },
           "toasts": {
-            "link_success": "Successfully linked to usergroup",
+            "link_success": "User group linked.",
             "link_error": "Error {{status}}: {{detail}}",
-            "unlink_success": "Successfully unlinked from usergroup",
+            "unlink_success": "User group unlinked.",
             "unlink_error": "An error occurred while unlinking the user group."
           }
         }
@@ -3569,7 +3569,7 @@
         },
         "actions": {
           "selected_users_one": "{{count}} user selected",
-          "selected_users_other": "{{count}} users selected",
+          "selected_users_other": "Selected users: {{count}}",
           "clear": "Clear",
           "add_selected": "Add Selected",
           "selected_contributors_one": "{{count}} contributor selected",
@@ -3593,7 +3593,7 @@
       },
       "seo": {
         "title": "SEO Settings",
-        "subtitle": "Optimize your course for search engines and social media sharing",
+        "subtitle": "Optimise your course for search engines and social media sharing",
         "sections": {
           "basic": {
             "title": "Basic SEO",
@@ -3601,11 +3601,11 @@
           },
           "opengraph": {
             "title": "Open Graph",
-            "subtitle": "Customize how your course appears when shared on social media (Facebook, LinkedIn, etc.)"
+            "subtitle": "Customise how your course appears when shared on social media (Facebook, LinkedIn, etc.)"
           },
           "twitter": {
             "title": "Twitter Card",
-            "subtitle": "Customize how your course appears when shared on Twitter/X"
+            "subtitle": "Customise how your course appears when shared on Twitter/X"
           },
           "robots": {
             "title": "Robots & Structured Data",
@@ -3685,7 +3685,7 @@
           "professional": "Professional Development",
           "continuing": "Continuing Education",
           "workshop": "Workshop Attendance",
-          "specialization": "Specialization"
+          "specialization": "Specialisation"
         },
         "patterns": {
           "royal": {
@@ -3921,40 +3921,40 @@
           },
           "restricted": {
             "title": "Restricted",
-            "description": "The community is only accessible to members of selected User Groups. Link User Groups to grant access.",
+            "description": "The community is only accessible to members of selected user groups. Link user groups to grant access.",
             "active": "Active",
             "confirmation_title": "Change to Restricted?",
-            "confirmation_message": "Are you sure you want this community to be restricted? Only members of linked User Groups will have access.",
+            "confirmation_message": "Are you sure you want this community to be restricted? Only members of linked user groups will have access.",
             "confirmation_button": "Change to Restricted"
           },
           "usergroups": {
-            "title": "User Groups",
-            "subtitle": "Grant access to this community by linking it to User Groups. Users in these groups will be able to view and participate.",
+            "title": "User groups",
+            "subtitle": "Grant access to this community by linking it to user groups. Users in these groups will be able to view and participate.",
             "table": {
               "name": "Name",
               "actions": "Actions"
             },
             "actions": {
               "delete_link": "Remove",
-              "link_to_usergroup": "Link to User Group"
+              "link_to_usergroup": "Link to user group"
             },
             "modals": {
-              "link_title": "Link Community to User Group",
-              "link_description": "Choose a User Group to link this community to. Users from this User Group will have access.",
-              "unlink_title": "Remove User Group Access?",
-              "unlink_message": "Users from this User Group will no longer have access to this community.",
+              "link_title": "Link the community to a user group",
+              "link_description": "Choose a user group to link this community to. Users from this user group will have access.",
+              "unlink_title": "Remove user group access?",
+              "unlink_message": "Users from this user group will no longer have access to this community.",
               "unlink_button": "Remove Access",
-              "warning": "Users not in linked User Groups will lose access to this community",
-              "usergroup_name": "User Group Name",
-              "no_usergroups": "No User Groups available",
-              "create_usergroup": "Create a User Group",
+              "warning": "Users not in linked user groups will lose access to this community",
+              "usergroup_name": "User group name",
+              "no_usergroups": "No user groups available",
+              "create_usergroup": "Create a user group",
               "link_button": "Link"
             },
             "toasts": {
-              "link_success": "Successfully linked User Group",
+              "link_success": "Successfully linked user group",
               "link_error": "Error {{status}}: {{detail}}",
-              "unlink_success": "Successfully removed User Group access",
-              "unlink_error": "An error occurred while removing User Group access"
+              "unlink_success": "Successfully removed user group access",
+              "unlink_error": "An error occurred while removing user group access"
             }
           },
           "toasts": {
@@ -4011,17 +4011,17 @@
             }
           },
           "delete_chapter": {
-            "title": "Delete {{name}} ?",
+            "title": "Delete {{name}}?",
             "message": "Are you sure you want to delete this chapter?",
             "button": "Delete Chapter"
           },
           "new_activity": {
             "title": "Create Activity",
-            "description": "Choose between types of activities to add to the course"
+            "description": "Choose an activity type to add to the course."
           },
           "delete_activity": {
-            "title": "Delete {{name}} ?",
-            "message": "Are you sure you want to delete this activity ?",
+            "title": "Delete {{name}}?",
+            "message": "Are you sure you want to delete this activity?",
             "button": "Delete Activity"
           }
         },
@@ -4181,7 +4181,7 @@
         "off": "Off",
         "anchor": {
           "title": "When does the schedule start?",
-          "enrollment": "When each learner enrolls",
+          "enrollment": "When each learner enrols",
           "enrollment_description": "Everyone gets their own clock. Best for evergreen, self-paced courses.",
           "fixed_date": "On a fixed start date",
           "fixed_date_description": "One date for the whole cohort. Best for live launches and bootcamps.",
@@ -4189,7 +4189,7 @@
         },
         "chapters": {
           "title": "Release plan",
-          "preview_enrollment": "Dates shown for someone who enrolls today.",
+          "preview_enrollment": "Dates shown for someone who enrols today.",
           "preview_cohort": "Dates shown for the cohort.",
           "empty": "Add chapters to this course to schedule them."
         },
@@ -4273,17 +4273,17 @@
     "organization": {
       "features": {
         "title": "Feature Settings",
-        "subtitle": "Enable or disable features for your organization",
-        "admin_only": "Only organization administrators can modify feature settings.",
+        "subtitle": "Enable or disable features for your organisation",
+        "admin_only": "Only organisation administrators can modify feature settings.",
         "upgrade_notice": "Upgrade to {{plan}} plan to enable this feature",
         "toggles": {
           "courses": {
             "title": "Courses",
-            "description": "Enable courses and progress tracking for your organization"
+            "description": "Enable courses and progress tracking for your organisation"
           },
           "communities": {
             "title": "Communities",
-            "description": "Enable discussion communities for your organization members"
+            "description": "Enable discussion communities for your organisation members"
           },
           "payments": {
             "title": "Payments",
@@ -4291,7 +4291,7 @@
           },
           "podcasts": {
             "title": "Podcasts",
-            "description": "Enable podcast creation and audio content for your organization"
+            "description": "Enable podcast creation and audio content for your organisation"
           },
           "boards": {
             "title": "Boards",
@@ -4303,7 +4303,7 @@
           },
           "folders": {
             "title": "Library",
-            "description": "Organize courses and media into folders"
+            "description": "Organise courses and media into folders"
           },
           "paths": {
             "title": "Paths",
@@ -4320,7 +4320,7 @@
           "enabled": "{{feature}} enabled",
           "disabled": "{{feature}} disabled",
           "error": "Failed to update {{feature}} configuration",
-          "admin_only": "Only organization admins can enable or disable features"
+          "admin_only": "Only organisation admins can enable or disable features"
         },
         "platform_disabled": "Turned off by the platform administrator. Contact support to turn it back on.",
         "upgrade": "Upgrade",
@@ -4371,7 +4371,7 @@
       },
       "detail": {
         "title": "Assignment Tools",
-        "title_prefix": "Assignment :",
+        "title_prefix": "Assignment:",
         "header_badges": {
           "auto_grading": "Auto-graded",
           "anti_copy_paste": "Paste blocked"
@@ -4457,7 +4457,7 @@
             "description": "Description",
             "hint": "Hint",
             "reference_file": "Reference file",
-            "reference_file_info": "Allowed formats : pdf, docx, mp4, jpg, jpeg, png, pptx, zip",
+            "reference_file_info": "Allowed formats: pdf, docx, mp4, jpg, jpeg, png, pptx, zip",
             "submit": "Submit",
             "download": "Download",
             "change_reference_file": "Change Reference File",
@@ -4515,7 +4515,7 @@
             "incorrect": "Not quite, try again"
           },
           "code": {
-            "student_behavior_label": "Student behavior",
+            "student_behavior_label": "Student behaviour",
             "allow_student_run_label": "Let students run their code",
             "allow_student_run_description": "Show the Run Tests button in the student view so they can try their code before submitting.",
             "show_test_details_label": "Show expected vs actual on failures",
@@ -4613,7 +4613,7 @@
         "generate_ai_modal": {
           "description": "Describe what you want and preview tasks grounded on the course content before adding them.",
           "title": "Generate tasks with AI",
-          "org_not_ready": "Organization not ready yet, please retry.",
+          "org_not_ready": "Organisation not ready yet, please retry.",
           "not_linked": "This assignment is not linked to a course yet.",
           "describe_prompt": "Please describe what you want to generate.",
           "refined": "Tasks refined.",
@@ -4672,7 +4672,7 @@
         "grading": {
           "positive_number": "Grade must be a positive number.",
           "max_points": "Grade cannot be more than {{max}} points",
-          "default_feedback": "Graded by teacher : @{{username}}",
+          "default_feedback": "Graded by teacher: @{{username}}",
           "graded_success": "Task graded successfully with {{grade}} points",
           "graded_error": "Error grading task, please retry later.",
           "user_id_required": "User ID is required for grading."
@@ -4752,7 +4752,7 @@
           "title_name": "Evaluate {{name}}",
           "submitted_at": "Submitted {{date}}"
         },
-        "task_label": "Task {{number}} :",
+        "task_label": "Task {{number}}:",
         "hint": "Hint",
         "reference_document": "Reference Document",
         "actions": {
@@ -4761,7 +4761,7 @@
           "set_final_grade": "Set final grade",
           "set_final_grade_description": "Calculates and saves the grade without completing the activity",
           "mark_as_done": "Mark Activity as Done for User",
-          "finalize": "Finalize & Complete",
+          "finalize": "Finalise & Complete",
           "finalize_description": "Sets the final grade and marks the activity as done for the student"
         },
         "toasts": {
@@ -4862,7 +4862,7 @@
               "gpa_scale": "4.0 grade point scale"
             },
             "grading_options_label": "Grading options",
-            "grading_options_hint": "Behavior on submission",
+            "grading_options_hint": "Behaviour on submission",
             "auto_grading_label": "Automatic grading",
             "auto_grading_description": "Grade and complete the activity automatically when the student submits. Only works when every task can be graded without a human (quizzes, forms, code).",
             "auto_grading_disabled_file": "Automatic grading is unavailable because this assignment has a file submission task that needs human review.",
@@ -4934,7 +4934,7 @@
               "gpa_scale": "4.0 grade point scale"
             },
             "grading_options_label": "Grading options",
-            "grading_options_hint": "Behavior on submission",
+            "grading_options_hint": "Behaviour on submission",
             "auto_grading_label": "Automatic grading",
             "auto_grading_description": "Grade and complete the activity automatically when the student submits. Only works when every task can be graded without a human.",
             "anti_copy_paste_label": "Block copy & paste",
@@ -4942,7 +4942,7 @@
             "show_correct_answers_label": "Reveal correct answers after grading",
             "show_correct_answers_description": "Once graded, students see the right answers next to their own.",
             "submit": "Create activity",
-            "ungraded_description": "Learners hand their work in and it is never marked. Add a model answer in the assignment editor to unlock on hand-in."
+            "ungraded_description": "Learners hand their work in and it is never marked. Add a model answer in the assignment editor for learners to see after submission."
           },
           "toasts": {
             "creating": "Creating assignment...",
@@ -5014,7 +5014,7 @@
           "keywords": "stats, metrics, charts, reports, insights"
         },
         "users": {
-          "description": "Manage organization users",
+          "description": "Manage organisation users",
           "keywords": "members, accounts, people"
         },
         "usergroups": {
@@ -5026,15 +5026,15 @@
           "keywords": "permissions, access, rbac, security"
         },
         "signups": {
-          "description": "Review user signups",
+          "description": "Review user sign-ups",
           "keywords": "registrations, applications, requests"
         },
         "org_general": {
-          "description": "Organization general settings",
+          "description": "Organisation general settings",
           "keywords": "name, branding, slug, profile"
         },
         "org_features": {
-          "description": "Manage organization features",
+          "description": "Manage organisation features",
           "keywords": "features, modules, toggles"
         },
         "org_billing": {
@@ -5056,7 +5056,7 @@
           "keywords": "invite, add, members, send"
         },
         "users_audit_logs": {
-          "description": "Organization activity log",
+          "description": "Organisation activity log",
           "keywords": "audit, logs, history, security, activity"
         },
         "users_analytics": {
@@ -5064,15 +5064,15 @@
           "keywords": "analytics, audit, student, progress, activity, export, legal, compliance"
         },
         "org_branding": {
-          "description": "Logo, colors, and visual identity",
-          "keywords": "branding, logo, colors, theme, look"
+          "description": "Logo, colours, and visual identity",
+          "keywords": "branding, logo, colors, theme, look, colours"
         },
         "org_landing": {
-          "description": "Customize your landing page",
+          "description": "Customise your landing page",
           "keywords": "landing, homepage, hero, page"
         },
         "org_seo": {
-          "description": "Search engine optimization",
+          "description": "Search engine optimisation",
           "keywords": "seo, search, meta, ranking, google"
         },
         "org_ai": {
@@ -5096,7 +5096,7 @@
           "keywords": "sso, saml, oauth, enterprise, login"
         },
         "org_other": {
-          "description": "Other organization settings",
+          "description": "Other organisation settings",
           "keywords": "misc, advanced, custom, extra"
         },
         "payments_groups": {
@@ -5137,7 +5137,7 @@
         },
         "paths": {
           "description": "Arrange courses into guided paths with certificates",
-          "keywords": "paths, learning paths, tracks, programs, curriculum, sequence, certificate"
+          "keywords": "paths, learning paths, tracks, programs, curriculum, sequence, certificate, programmes"
         },
         "live_sessions": {
           "keywords": "live sessions classes webinar meeting video attendance recordings polls meet zoom meet teams",
@@ -5289,7 +5289,7 @@
         "pdf": "PDF",
         "library": "Library Item",
         "embed": "Embed",
-        "math_equation": "Math Equation",
+        "math_equation": "Maths equation",
         "web_preview": "Web Preview",
         "user": "User",
         "magic_block": "Magic Block",
@@ -5384,7 +5384,7 @@
       "undo": "Undo",
       "redo": "Redo",
       "align_left": "Align Left",
-      "align_center": "Align Center",
+      "align_center": "Align Centre",
       "align_right": "Align Right",
       "clear_formatting": "Clear Formatting",
       "list": "List",
@@ -5401,7 +5401,7 @@
       "h5p": "H5P Interactive Content",
       "youtube": "YouTube Video",
       "quiz": "Interactive Quiz",
-      "math": "Math Equation (LaTeX)",
+      "math": "Maths equation (LaTeX)",
       "embed": "External Object (Embed)",
       "web_preview": "Web Preview",
       "flipcard": "Flipcard",
@@ -5419,7 +5419,7 @@
         "download": "Download",
         "expand": "Expand",
         "align_left": "Align left",
-        "align_center": "Center align",
+        "align_center": "Centre align",
         "align_right": "Align right",
         "drop_or_browse": "Drop your file here or click to browse",
         "size": "Size",
@@ -5522,9 +5522,9 @@
         "symbols": "Symbols",
         "click_symbol": "Click a symbol to insert",
         "help": "Help",
-        "quick_reference": "LaTeX Math Quick Reference",
+        "quick_reference": "LaTeX maths reference",
         "view_reference": "View complete reference",
-        "placeholder": "Insert a Math Equation (LaTeX)",
+        "placeholder": "Insert an equation using LaTeX",
         "refer_to": "Please refer to this",
         "guide": "guide",
         "for_functions": "for supported TeX functions",
@@ -5548,7 +5548,7 @@
         "tpl_vector_desc": "3D vector",
         "tpl_system": "System of Equations",
         "tpl_system_desc": "System of linear equations",
-        "loading": "Loading math...",
+        "loading": "Loading equation…",
         "ref_fractions": "Fractions",
         "ref_exponents": "Exponents",
         "ref_subscripts": "Subscripts",
@@ -5652,8 +5652,8 @@
         "suggestion_quiz": "Quiz game",
         "suggestion_quiz_prompt": "Create a simple quiz game with 5 multiple choice questions about science",
         "suggestion_memory": "Memory game",
-        "suggestion_memory_prompt": "Create a card matching memory game with colorful cards",
-        "suggestion_calculator": "Math calculator",
+        "suggestion_memory_prompt": "Create a card matching memory game with colourful cards",
+        "suggestion_calculator": "Calculator",
         "suggestion_calculator_prompt": "Create a calculator that shows step-by-step solutions for basic equations",
         "suggestion_timeline": "Timeline",
         "suggestion_timeline_prompt": "Create an interactive timeline showing major historical events with expandable details",
@@ -5834,7 +5834,7 @@
       "fields": {
         "course_enrolled": "Enrolled in course",
         "date_today": "Date",
-        "enrollment_days": "Days since enrollment",
+        "enrollment_days": "Days since enrolment",
         "progress_completed_activities": "Completed activities",
         "progress_percent": "Course progress (%)",
         "user_groups": "User group",
@@ -5854,7 +5854,7 @@
       },
       "format": "Format",
       "formats": {
-        "capitalize": "Capitalize",
+        "capitalize": "Capitalise",
         "lower": "lower",
         "none": "As is",
         "title": "Title Case",
@@ -5866,7 +5866,7 @@
       "match_any": "any of these is true",
       "nested_needs_code": "Nested groups can only be edited in code mode.",
       "no_conditions": "No conditions yet: everyone sees this content.",
-      "no_usergroups": "This organization has no user groups.",
+      "no_usergroups": "This organisation has no user groups.",
       "nothing_to_pick": "Nothing to pick yet.",
       "opposite_label": "{{label}} (otherwise)",
       "ops": {
@@ -5895,7 +5895,7 @@
         "your_name": "Your own",
         "search_learners": "Search enrolled learners",
         "no_learners": "No enrolled learner matches.",
-        "learner_hint": "Uses their real groups, progress and enrollment.",
+        "learner_hint": "Uses their real groups, progress and enrolment.",
         "mode_persona": "Persona",
         "mode_learner": "Real learner",
         "email": "Email",
@@ -5928,8 +5928,8 @@
         "course_name": "Course name",
         "date_today": "Today's date",
         "date_year": "Current year",
-        "enrollment_days": "Days since enrollment",
-        "org_name": "Organization name",
+        "enrollment_days": "Days since enrolment",
+        "org_name": "Organisation name",
         "progress_completed": "Completed activities",
         "progress_percent": "Progress (%)",
         "progress_total": "Total activities",
@@ -5940,7 +5940,7 @@
         "user_email": "Email",
         "user_groups": "User groups",
         "progress_remaining": "Activities left",
-        "enrollment_date": "Enrollment date",
+        "enrollment_date": "Enrolment date",
         "course_chapter": "Chapter name",
         "course_next_activity": "Next activity",
         "certificate_date": "Certificate date",
@@ -5970,7 +5970,7 @@
         "group": "Members of a group",
         "group_hint": "Only learners in the user groups you pick",
         "drip": "After a week",
-        "drip_hint": "Unlocks 7 days after the learner enrolls",
+        "drip_hint": "Unlocks 7 days after the learner enrols",
         "halfway": "Halfway through",
         "halfway_hint": "Learners with 50% or more of the course done",
         "finished": "Finished the course",
@@ -6010,7 +6010,7 @@
         "no_who": "Create a user group to give its members a different value.",
         "add_variant": "Add a value for a user group",
         "title": "Custom variables",
-        "description": "Values your organization defines once and uses in any course. Change one and every page using it updates.",
+        "description": "Values your organisation defines once and uses in any course. Change one and every page using it updates.",
         "delete_confirm": "Delete {{key}}? Text using it shows its fallback, or nothing."
       },
       "picker": {
@@ -6028,7 +6028,7 @@
         "conditional_label": "Conditional content",
         "community": "Link a community (or type {{example}})",
         "community_label": "Community",
-        "menu_label": "Personalize"
+        "menu_label": "Personalise"
       },
       "your_groups": "Your user groups"
     },
@@ -6036,7 +6036,7 @@
       "delete": "Delete",
       "delete_confirm": "Delete the template \"{{name}}\"?",
       "delete_error": "Could not delete the template",
-      "description": "Reusable blocks and pages shared by your organization.",
+      "description": "Reusable blocks and pages shared by your organisation.",
       "description_placeholder": "What is it for? (optional)",
       "empty": "No templates yet. Select some blocks, then choose \"Save new\".",
       "insert": "Insert at cursor",
@@ -6054,7 +6054,7 @@
       "replace_confirm": "Replace the whole page with this template?",
       "replace_page": "Replace page",
       "save": "Save template",
-      "save_description": "Everyone who authors courses in your organization can reuse it.",
+      "save_description": "Everyone who authors courses in your organisation can reuse it.",
       "save_error": "Could not save the template",
       "save_new": "Save new",
       "save_title": "Save as template",
@@ -6199,8 +6199,8 @@
           "description": "Embed interactive H5P content by URL"
         },
         "math_equation": {
-          "title": "Math Equation",
-          "description": "Add a LaTeX math equation"
+          "title": "Maths equation",
+          "description": "Add an equation using LaTeX"
         },
         "web_preview": {
           "title": "Web Preview",
@@ -6417,7 +6417,7 @@
       "no_data": "No data yet",
       "users": "Users",
       "views": "Views",
-      "enrollments": "Enrollments",
+      "enrollments": "Enrolments",
       "completions": "Completions",
       "course": "Course",
       "date": "Date",
@@ -6438,8 +6438,8 @@
     "overview": {
       "live_now": "Live Now",
       "last_5_minutes": "Last 5 minutes",
-      "signups": "Signups",
-      "enrollments": "Enrollments",
+      "signups": "Sign-ups",
+      "enrollments": "Enrolments",
       "completions": "Completions",
       "submissions": "Submissions",
       "daily_active_users": "Daily Active Users",
@@ -6452,11 +6452,11 @@
       "tablet": "Tablet",
       "top_referrers": "Top Referrers",
       "top_referrer": "Top Referrer",
-      "enrollment_funnel": "Enrollment Funnel",
+      "enrollment_funnel": "Enrolment Funnel",
       "page_views": "Page Views",
       "course_views": "Course Views",
-      "view_to_enroll": "View → Enroll",
-      "enroll_to_complete": "Enroll → Complete",
+      "view_to_enroll": "View → Enrol",
+      "enroll_to_complete": "Enrol → Complete",
       "page_to_complete": "Page → Complete",
       "conv_rate": "Conv. Rate",
       "top_courses": "Top Courses",
@@ -6480,12 +6480,12 @@
         "description": "Users active in the last 5 minutes"
       },
       "signups": {
-        "title": "Signups",
+        "title": "Sign-ups",
         "description": "New user registrations in the last {{days}} days"
       },
       "enrollments": {
-        "title": "Enrollments",
-        "description": "Course enrollments in the last {{days}} days"
+        "title": "Enrolments",
+        "description": "Course enrolments in the last {{days}} days"
       },
       "completions": {
         "title": "Completions",
@@ -6511,7 +6511,7 @@
     "advanced_widgets": {
       "org_growth_trend": {
         "title": "Org Growth Trend",
-        "description": "Weekly signups, enrollments, completions"
+        "description": "Weekly sign-ups, enrolments, completions"
       },
       "new_vs_returning": {
         "title": "New vs Returning Users",
@@ -6521,7 +6521,7 @@
       },
       "cohort_retention": {
         "title": "Cohort Retention",
-        "description": "% users active after signup week",
+        "description": "% users active after sign-up week",
         "cohort": "Cohort",
         "size": "Size",
         "week_1": "W1",
@@ -6568,11 +6568,11 @@
       },
       "course_effectiveness_matrix": {
         "title": "Course Effectiveness Matrix",
-        "description": "Activity count vs completion rate (sized by enrollments)",
+        "description": "Activity count vs completion rate (sized by enrolments)",
         "completion_pct": "Completion %",
         "tooltip_activities": "Activities: {{count}}",
         "tooltip_completion": "Completion: {{rate}}%",
-        "tooltip_enrollments": "Enrollments: {{count}}"
+        "tooltip_enrollments": "Enrolments: {{count}}"
       },
       "community_correlation": {
         "title": "Community Correlation",
@@ -6614,7 +6614,7 @@
       "common": {
         "loading": "Loading...",
         "no_data": "No data yet",
-        "no_enrollments": "No enrollments yet",
+        "no_enrollments": "No enrolments yet",
         "total": "Total",
         "daily_avg": "Daily Avg",
         "latest_day": "Latest Day",
@@ -6623,7 +6623,7 @@
         "type": "Type",
         "rate": "Rate",
         "views": "Views",
-        "enrollments": "Enrollments",
+        "enrollments": "Enrolments",
         "completions": "Completions",
         "completion_rate": "Completion Rate",
         "conversion": "Conversion",
@@ -6661,7 +6661,7 @@
         "retention": "retention",
         "in_cohort": "in cohort",
         "active_learners": "active learners",
-        "recent_enrollments": "recent enrollments",
+        "recent_enrollments": "recent enrolments",
         "transitions": "transitions",
         "median_days": "median days",
         "claim_rate": "claim rate",
@@ -6690,7 +6690,7 @@
       },
       "overview_stats": {
         "views": "Views",
-        "enrollments": "Enrollments",
+        "enrollments": "Enrolments",
         "completions": "Completions",
         "completion_rate": "Completion Rate"
       },
@@ -6723,8 +6723,8 @@
         "events_tooltip": "{{day}} {{hour}}: {{count}} events"
       },
       "enrollment_trend": {
-        "title": "Enrollment Trend",
-        "subtitle": "Daily new enrollments over time"
+        "title": "Enrolment Trend",
+        "subtitle": "Daily new enrolments over time"
       },
       "active_learners": {
         "title": "Active Learners",
@@ -6737,7 +6737,7 @@
         "peak_viewers": "Peak Viewers"
       },
       "view_to_enrollment": {
-        "title": "View → Enrollment",
+        "title": "View → Enrolment",
         "subtitle": "How many viewers become enrolled learners"
       },
       "daily_completions": {
@@ -6817,9 +6817,9 @@
         "user_fallback": "User #{{id}}"
       },
       "recent_enrollments": {
-        "title": "Recent Enrollments",
+        "title": "Recent Enrolments",
         "subtitle": "Latest learners who enrolled in this course",
-        "count_in_period": "{{count}} enrollments in this period"
+        "count_in_period": "{{count}} enrolments in this period"
       },
       "pagination": {
         "range": "{{from}}–{{to}} of {{total}}"
@@ -6828,15 +6828,15 @@
   },
   "migration": {
     "title": "Migrate Content",
-    "subtitle": "Upload your files and organize them into a course",
+    "subtitle": "Upload your files and organise them into a course",
     "drop_files": "Drop your files here or click to browse",
     "accepted_formats": "Videos (MP4, WebM, MOV), Documents (PDF), Images (PNG, JPG, WebP), Audio (MP3, WAV)",
     "course_name": "Course Name",
     "course_name_placeholder": "e.g. Python Basics for Beginners",
     "description": "One-liner Description",
     "description_placeholder": "e.g. 3 modules covering fundamentals, data types, and functions",
-    "organize_with_ai": "Organize with AI",
-    "organize_manually": "Organize Manually",
+    "organize_with_ai": "Organise with AI",
+    "organize_manually": "Organise Manually",
     "unassigned_files": "Unassigned Files",
     "all_files_assigned": "All files assigned",
     "course_structure": "Course Structure",
@@ -6853,13 +6853,13 @@
     "go_to_course": "Go to Course",
     "creation_failed": "Course creation failed",
     "creation_error_generic": "Something went wrong. Please try again.",
-    "try_again": "Try Again",
-    "ai_failed": "AI suggestion failed, falling back to manual organization",
+    "try_again": "Try again",
+    "ai_failed": "AI suggestion failed, falling back to manual organisation",
     "upload_failed": "File upload failed",
     "click_to_add_more": "Click to add more files",
     "uploading_files": "Uploading files",
     "step_upload": "Upload",
-    "step_organize": "Organize",
+    "step_organize": "Organise",
     "step_complete": "Complete",
     "errors": {
       "upload_failed_status": "Upload failed: {{status}}",
@@ -6881,7 +6881,7 @@
     "steps": {
       "create_course": {
         "title": "Your first course is live",
-        "description": "Publish a course so there’s something real for learners to enroll in.",
+        "description": "Publish a course so learners can enrol.",
         "action": "Create a course"
       },
       "add_activities": {
@@ -6914,9 +6914,9 @@
         "action": "Invite Users"
       },
       "customize_org": {
-        "title": "Customize your organization",
-        "description": "Add your logo, colors and make it yours.",
-        "action": "Customize"
+        "title": "Customise your organisation",
+        "description": "Add your logo and choose your colours.",
+        "action": "Customise"
       },
       "teach_the_world": {
         "title": "Learn & grow",
@@ -6928,12 +6928,12 @@
       },
       "add_content": {
         "title": "A lesson worth showing up for",
-        "description": "Add a video, page or quiz to give learners a real reason to enroll.",
+        "description": "Add a video, page or quiz to your course.",
         "action": "Add content"
       },
       "brand_school": {
         "title": "A school learners trust",
-        "description": "Add your logo and colors so it looks like a credible, professional school.",
+        "description": "Choose a logo and colours that represent your school.",
         "action": "Brand it"
       },
       "share_grow": {
@@ -6977,7 +6977,7 @@
         "impact": "Understand your impact",
         "impact_desc": "Track engagement and see how learners progress over time",
         "team": "Grow your team",
-        "team_desc": "Invite instructors, manage roles and organize learner groups"
+        "team_desc": "Invite instructors, manage roles and organise learner groups"
       },
       "hello_name": "Welcome, {{name}}",
       "promise": "Let's get your academy live today.",
@@ -7055,7 +7055,7 @@
         },
         "analytics": {
           "title": "Watch it grow",
-          "desc": "See who enrolls, finishes, and where they get stuck."
+          "desc": "See who enrols, finishes, and where they get stuck."
         },
         "next_course": {
           "title": "Build your next course",
@@ -7075,8 +7075,8 @@
       "customers": {
         "create_course": "Start with the question customers ask most. One course that answers it saves you that call every week.",
         "add_content": "A short screen recording beats a long help article. Show the clicks once and let it work for you.",
-        "brand_school": "Customers should feel they never left your product. Your logo and colors make the academy part of it.",
-        "share_grow": "Link it from your app, your help center and your welcome email. That's where customers look.",
+        "brand_school": "Customers should feel they never left your product. Your logo and colours make the academy part of it.",
+        "share_grow": "Link it from your app, your help centre and your welcome email. That's where customers look.",
         "invite_learners": "Invite a friendly customer first. Their questions will tell you what the next lesson should be.",
         "build_community": "Customers answering customers scales your support team for free."
       },
@@ -7091,7 +7091,7 @@
       "sell": {
         "create_course": "Start small. One focused course people would pay for beats a big one you never finish.",
         "add_content": "Your first lesson is your sales pitch. Make it good, and let people preview it for free.",
-        "brand_school": "People pay for brands they trust. A logo and colors make you look like the real thing.",
+        "brand_school": "Use your logo and colours to help learners recognise your school.",
         "share_grow": "This is the link for your bio, your newsletter and your posts. Every sale starts here.",
         "invite_learners": "Your first learners are your first testimonials. Invite a few friends or followers to try it.",
         "build_community": "A community turns buyers into regulars, and regulars buy the next course."
@@ -7099,7 +7099,7 @@
       "school": {
         "create_course": "Start with the class you know best. Learners can begin before the rest is ready.",
         "add_content": "Mix a short video, a page to read and a quiz. Variety keeps learners going.",
-        "brand_school": "Your school's name and colors on every page make learners feel they belong.",
+        "brand_school": "Your school's name and colours on every page make learners feel they belong.",
         "share_grow": "Share it with your students, parents or members. One link, everything in one place.",
         "invite_learners": "Invite your first class. A real learner changes how you build.",
         "build_community": "Discussions keep the class going between lessons and bring learners back."
@@ -7113,7 +7113,7 @@
     "current_free_limits": "Free plan: 1 course · 10 members · No AI",
     "plans": {
       "standard": {
-        "goal": "Start monetizing your courses and build a learning community.",
+        "goal": "Start monetising your courses and build a learning community.",
         "highlights": {
           "courses": "Unlimited courses",
           "courses_desc": "Create as many courses as you need, with no limits on your curriculum.",
@@ -7126,7 +7126,7 @@
           "podcasts": "Create podcasts",
           "podcasts_desc": "Deliver audio content and reach learners on the go.",
           "playgrounds": "Interactive playgrounds",
-          "playgrounds_desc": "Let learners experiment and practice with hands-on interactive exercises.",
+          "playgrounds_desc": "Give learners interactive exercises to practise new skills.",
           "ai": "1,000 AI credits",
           "ai_desc": "Speed up content creation with AI-powered writing tools.",
           "analytics": "Learner analytics",
@@ -7146,7 +7146,7 @@
           "custom_domain": "Custom domain",
           "custom_domain_desc": "Use your own domain for a fully branded academy.",
           "roles": "Custom roles & permissions",
-          "roles_desc": "Control exactly who can do what across your organization.",
+          "roles_desc": "Control exactly who can do what across your organisation.",
           "api": "API access & webhooks",
           "api_desc": "Integrate with your existing tools and automate workflows."
         }
@@ -7227,9 +7227,9 @@
       "chapter_name": "Chapter name",
       "edit": "Edit",
       "type_dynamic": "Dynamic",
-      "delete_activity_confirm": "Are you sure you want to delete this activity ?",
+      "delete_activity_confirm": "Are you sure you want to delete this activity?",
       "delete_activity": "Delete Activity",
-      "delete_title": "Delete {{name}} ?",
+      "delete_title": "Delete {{name}}?",
       "delete_chapter_confirm": "Are you sure you want to delete this chapter?",
       "delete_chapter": "Delete Chapter"
     }
@@ -7291,7 +7291,7 @@
       "access_public": "Public",
       "access_public_desc": "Anyone on the internet can view this playground.",
       "access_members": "Members only",
-      "access_members_desc": "Only signed-in members of your organization can view.",
+      "access_members_desc": "Only signed-in members of your organisation can view.",
       "access_restricted": "Restricted",
       "access_restricted_desc": "Only specific user groups you select can view.",
       "access_control": "Access control",
@@ -7336,9 +7336,9 @@
       "chip_bar_chart": "Animated bar chart",
       "chip_physics": "Physics simulation",
       "chip_flashcards": "Flashcard deck",
-      "chip_math": "Math explorer",
+      "chip_math": "Maths explorer",
       "chip_memory_game": "Mini memory game",
-      "chip_timeline": "Timeline visualization",
+      "chip_timeline": "Timeline visualisation",
       "chip_sorting": "Drag and drop sorting",
       "title": "AI Generator",
       "source": "Source",
@@ -7418,13 +7418,13 @@
   "billing": {
     "no_billing_account": "No billing account found. Subscribe to a plan first.",
     "portal_error": "Could not open billing portal. Please try again.",
-    "cancel_success": "Subscription will be canceled at the end of the billing period.",
+    "cancel_success": "Subscription will be cancelled at the end of the billing period.",
     "cancel_error": "Failed to cancel subscription. Please try again.",
     "checkout_error": "Failed to start checkout.",
     "plan_and_usage": "Plan & Usage",
     "plan_and_usage_subtitle": "Manage your subscription and monitor resource usage.",
     "billing": "Billing",
-    "org_inactive": "Your organization is inactive. Upgrade your plan to restore access.",
+    "org_inactive": "Your organisation is inactive. Check your plan or contact support for help.",
     "upgrade": "Upgrade",
     "on_free_plan": "You're on the free plan",
     "free_upsell": "Upgrade to unlock AI features, custom domains, and more.",
@@ -7432,11 +7432,11 @@
     "active": "Active",
     "inactive": "Inactive",
     "current_plan": "Current plan",
-    "canceling": "Canceling",
+    "canceling": "Cancelling",
     "billed_annually": "billed annually",
     "billed_monthly": "billed monthly",
     "change_plan": "Change plan",
-    "canceling_ellipsis": "Canceling...",
+    "canceling_ellipsis": "Cancelling...",
     "cancel_plan": "Cancel plan",
     "cycle": "Cycle",
     "access_until": "Access until",
@@ -7485,7 +7485,7 @@
     "prorated_desc": "You'll be credited for the unused time on your current plan and charged the difference for the new plan. The change takes effect immediately.",
     "subscription_cancellation": "Subscription cancellation",
     "end_of_cycle_switch": "End-of-cycle switch",
-    "cancel_desc": "Your subscription will be canceled at the end of the current billing period. You'll keep full access until then.",
+    "cancel_desc": "Your subscription will be cancelled at the end of the current billing period. You'll keep full access until then.",
     "downgrade_desc": "You'll keep your current plan until the end of the billing period. The new plan will take effect automatically when your current cycle ends.",
     "whats_included": "What's included",
     "discount_code": "Discount code",
@@ -7494,7 +7494,7 @@
     "apply": "Apply",
     "code_applied": "Code applied",
     "invalid_code": "Invalid or expired code",
-    "canceling_subscription": "Canceling subscription...",
+    "canceling_subscription": "Cancelling subscription...",
     "switching_plan": "Switching plan...",
     "redirecting": "Redirecting to Stripe...",
     "confirm_cancellation": "Confirm cancellation",
@@ -7503,17 +7503,17 @@
     "secure_checkout": "Secure checkout powered by Stripe",
     "back_to_plans": "Back to plans",
     "plan_updated": "Plan updated!",
-    "subscription_canceled": "Subscription canceled",
+    "subscription_canceled": "Subscription cancelled",
     "downgrade_scheduled": "Downgrade scheduled",
-    "canceled_desc": "Your subscription will be canceled at the end of your current billing period. You'll keep full access until then.",
+    "canceled_desc": "Your subscription will be cancelled at the end of your current billing period. You'll keep full access until then.",
     "back_to_plan_usage": "Back to Plan & Usage",
-    "back_to_orgs": "Back to organizations",
+    "back_to_orgs": "Back to organisations",
     "pack_purchased": "Add-on purchased. Your limits are updated.",
     "checkout_success": "Subscription updated. Welcome to your new plan!",
     "checkout_cancelled": "Checkout cancelled. No changes were made.",
-    "load_failed": "We couldn't load your organizations.",
-    "no_permission": "You don't have permission to manage billing for this organization.",
-    "no_permission_hint": "Only an organization admin can view or change the plan.",
+    "load_failed": "We couldn't load your organisations.",
+    "no_permission": "You don't have permission to manage billing for this organisation.",
+    "no_permission_hint": "Only an organisation admin can view or change the plan.",
     "usage_load_failed": "Couldn't load usage right now.",
     "on_named_plan": "You're on the {{plan}} plan",
     "included_in": "Included in {{plan}}",
@@ -7521,14 +7521,14 @@
     "scheduled_desc": "Your plan will switch to {{plan}} at the end of your current billing cycle. You'll keep full access to your current plan until then.",
     "plan_plus_purchased": "Plan: {{plan}} + Purchased: {{purchased}}",
     "base_plus_purchased": "Base: {{base}} + Purchased: {{purchased}}",
-    "pack_ai_desc": "{{quantity}} additional AI credits added to your organization",
+    "pack_ai_desc": "{{quantity}} additional AI credits added to your organisation",
     "unlimited_lower": "unlimited",
     "limit_reached_upgrade": "Limit reached: upgrade to continue",
     "remaining": "{{n}} remaining",
     "remaining_nearing": "{{n}} remaining, nearing limit",
     "usage_subtitle_free": "Free plans are capped. Upgrade to go past a limit.",
     "usage_subtitle_paid": "Your plan includes these amounts. Going past the member limit is allowed and billed; nothing is blocked.",
-    "members_hint": "Everyone who has joined your organization.",
+    "members_hint": "Everyone who has joined your organisation.",
     "members_beyond_plan": "{{included}} included · {{beyond}} beyond your plan",
     "members_within_plan": "{{included}} included in your plan",
     "active_members": "Active members",
@@ -7563,7 +7563,7 @@
         "pro": "Custom domains, certifications, and full control.",
         "personal": "Everything you need to learn smarter.",
         "personal_family": "Learn together with your family.",
-        "enterprise": "Custom pricing for large organizations with advanced security, compliance, and support needs."
+        "enterprise": "Custom pricing for large organisations with advanced security, compliance, and support needs."
       },
       "unlimited_courses": "Unlimited Courses",
       "unlimited_members": "Unlimited Members",
@@ -7627,7 +7627,7 @@
       "billed_annually_total": "{{amount}}/yr · billed annually",
       "billed_monthly": "billed monthly",
       "whats_included": "What's included",
-      "checkout_note": "After creating your organization you will be taken to secure checkout."
+      "checkout_note": "After creating your organisation you will be taken to secure checkout."
     },
     "add_pack": "Add {{pack}}",
     "cancels_on": "Your subscription will cancel on {{periodEnd}}. Access continues until then."
@@ -7640,14 +7640,14 @@
         "badge": "New"
       },
       "organization": {
-        "label": "Organization",
+        "label": "Organisation",
         "subtitle": "Teach a team, school or audience."
       }
     },
     "useCases": {
       "personal": {
         "title": "Self learning",
-        "description": "Organize courses for yourself."
+        "description": "Organise courses for yourself."
       },
       "creators": {
         "title": "Creators",
@@ -7689,7 +7689,7 @@
       "employeeTraining": "Employee training",
       "onlineCourses": "Online courses",
       "customerEducation": "Customer education",
-      "academicPrograms": "Academic programs",
+      "academicPrograms": "Academic programmes",
       "developerDocs": "Developer docs",
       "communityLearning": "Community learning"
     },
@@ -7712,29 +7712,29 @@
         "maxLength": "Max 20 characters"
       },
       "fields": {
-        "name": "Organization name",
+        "name": "Organisation name",
         "description": "Description (optional)",
         "slug": "Address"
       },
       "placeholders": {
         "name": "Acme Academy",
-        "description": "What is your organization about?"
+        "description": "What is your organisation about?"
       },
       "submitting": "Creating…",
       "submitPaid": "Create & continue to payment",
-      "submit": "Create organization"
+      "submit": "Create organisation"
     },
     "success": {
-      "title": "Your organization is ready",
+      "title": "Your organisation is ready",
       "description": "Jump in and start building your courses.",
-      "goToOrg": "Go to organization",
-      "cta": "Back to organizations"
+      "goToOrg": "Go to organisation",
+      "cta": "Back to organisations"
     },
     "toast": {
-      "creating": "Creating organization…",
-      "created": "Organization created!",
-      "checkoutFailed": "Organization created. You can upgrade from Plan & Usage.",
-      "failed": "Failed to create organization"
+      "creating": "Creating organisation…",
+      "created": "Organisation created!",
+      "checkoutFailed": "Organisation created. You can upgrade from Plan & Usage.",
+      "failed": "Failed to create organisation"
     },
     "steps": {
       "useType": {
@@ -7750,7 +7750,7 @@
         "subtitle": "You can change this anytime."
       },
       "createOrg": {
-        "title": "Name your organization",
+        "title": "Name your organisation",
         "subtitle": "Pick a name and a web address."
       },
       "success": {
@@ -7758,7 +7758,7 @@
       }
     },
     "topBar": {
-      "back": "Organizations"
+      "back": "Organisations"
     },
     "freeLimit": "1 free org limit reached",
     "navigation": {
@@ -7775,14 +7775,14 @@
     "status_active": "Active",
     "status_trialing": "Trialing",
     "status_past_due": "Past due",
-    "status_canceled": "Canceled",
+    "status_canceled": "Cancelled",
     "status_unpaid": "Unpaid",
     "renews_on": "Renews {{date}}",
     "manage_plan": "Manage plan",
     "portal_error": "Could not open the billing portal. Please try again.",
     "back_home": "Back to home",
     "title": "Subscriptions",
-    "subtitle": "Plans and billing across your organizations",
+    "subtitle": "Plans and billing across your organisations",
     "opening": "Opening…",
     "manage_billing": "Manage billing"
   },
@@ -7794,12 +7794,12 @@
       "banner_message": "{{org}} requires two-factor authentication. You have {{days}} days left to set it up.",
       "set_up_now": "Set up now",
       "blocked_title": "Two-factor authentication is required",
-      "blocked_description": "The deadline set by {{org}} for enabling two-factor authentication has passed. To keep using {{org}}, add a second factor to your account; it only takes a minute.",
-      "blocked_scope_note": "This only affects {{org}}. Your other organizations are unaffected.",
+      "blocked_description": "The deadline for setting up two-factor authentication in {{org}} has passed. Set it up to regain access to {{org}}.",
+      "blocked_scope_note": "This only affects {{org}}. Your other organisations are unaffected.",
       "set_up_2fa": "Set up two-factor authentication",
       "signed_in_as": "Signed in as {{email}}",
-      "sign_in_to_org": "Sign in to this organization",
-      "sign_in_required_default": "You need to sign in to this organization to continue."
+      "sign_in_to_org": "Sign in to this organisation",
+      "sign_in_required_default": "You need to sign in to this organisation to continue."
     }
   },
   "landing": {
@@ -7810,11 +7810,11 @@
         "science": "Science"
       },
       "hero": {
-        "title": "Learn English, Maths and Science until you can explain them.",
-        "text": "Studytomy Portal gives school students in Sri Lanka clear lessons in English, practice with feedback, and help when a topic gets stuck.",
+        "title": "Explore English, Maths and Science at your own pace.",
+        "text": "Studytomy Portal helps school students in Sri Lanka study in English, practise with feedback and get help when they’re stuck.",
         "try": "Try a small lesson",
         "teachers_title": "Teachers lead",
-        "teachers_text": "They prepare the lessons and choose the practice.",
+        "teachers_text": "Teachers can prepare lessons and choose practice activities.",
         "practice_title": "You learn by doing",
         "practice_text": "Answer questions, then use the feedback to fix mistakes.",
         "parents_title": "Parents can follow along",
@@ -7824,19 +7824,19 @@
         "play": "Play the animation"
       },
       "try": {
-        "title": "Have a go before you log in",
-        "text": "Pick a subject and get your hands on it. You don't need an account, and nothing you do here is saved.",
+        "title": "Try a sample lesson before you sign in",
+        "text": "Choose a subject to try an activity. You don’t need an account, and your answers aren’t saved.",
         "subjects": "Subjects"
       },
       "english": {
         "title": "Pick the joining word",
-        "task": "Rain usually stops a match. This one carried on. Which word shows that surprise?",
+        "task": "The match continued despite the rain. Which word shows this contrast?",
         "choices": "Joining words",
         "gap": "missing word",
         "start": "Choose a word and see what it does to the sentence.",
-        "because": "“Because” gives a reason. Now the sentence says the match went on thanks to the rain. Try another word.",
-        "although": "Yes. “Although” sets up a contrast: you expect the rain to stop the match, and it doesn't.",
-        "so": "“So” gives a result. Now the sentence says the match caused the rain. Try another word.",
+        "because": "Incorrect. “Because” makes the rain the reason the match continued. Choose a word that shows contrast.",
+        "although": "Correct. “Although” shows that the match continued despite the rain.",
+        "so": "Incorrect. “So” suggests the match continuing caused the rain. Try another word.",
         "hint": "The dominoes show what causes what. Tip one to try it."
       },
       "maths": {
@@ -7849,17 +7849,17 @@
         "remove": "Take the copy away",
         "answers": "Blocks in one staircase",
         "start": "Fit an upside-down copy on top. What shape do you get?",
-        "joined": "The two staircases make a rectangle, {{steps}} blocks across and {{up}} up. How many blocks are in one staircase?",
-        "right": "Yes, {{total}}. The rectangle has {{steps}} × {{up}} = {{both}} blocks, and one staircase is exactly half. Try it with a different number of steps.",
-        "both": "{{both}} is the whole rectangle, {{steps}} × {{up}}. It holds two staircases, so how many are in one?",
-        "square": "{{square}} is {{steps}} × {{steps}}, but the rectangle is {{up}} blocks up. Find {{steps}} × {{up}}, then take half.",
+        "joined": "The rectangle is {{steps}} blocks wide and {{up}} blocks high. How many blocks are in one staircase?",
+        "right": "Correct. The rectangle has {{steps}} × {{up}} = {{both}} blocks. Each staircase has half that number, or {{total}} blocks.",
+        "both": "Incorrect. {{both}} is the number of blocks in the whole rectangle ({{steps}} × {{up}}). Divide by two to find the number in one staircase.",
+        "square": "Incorrect. {{square}} is {{steps}} × {{steps}}, but the rectangle is {{up}} blocks high. Find {{steps}} × {{up}}, then take half.",
         "picture": "A staircase of blocks with {{steps}} steps. Each step is one block taller than the last.",
-        "picture_joined": "Two staircases of blocks fitted together into a rectangle, {{steps}} blocks across and {{up}} up. One half is navy and the other is white.",
+        "picture_joined": "Two staircases form a rectangle {{steps}} blocks wide and {{up}} blocks high. One half is navy and the other is white.",
         "hint": "Press the staircase to turn a copy over"
       },
       "science": {
-        "title": "Crash two trolleys",
-        "task": "The dark trolley hits a still one and they stick together. Before you push it, guess the new speed.",
+        "title": "What happens when two trolleys collide?",
+        "task": "The dark trolley hits a stationary trolley and they stick together. Predict their speed just after the collision.",
         "moving": "Moving trolley",
         "moving_less": "Make the moving trolley lighter",
         "moving_more": "Make the moving trolley heavier",
@@ -7871,10 +7871,10 @@
         "speed_more": "Raise the starting speed",
         "push": "Push the trolley",
         "again": "Push it again",
-        "before": "Momentum before",
-        "after": "Momentum after, shared by both trolleys",
-        "start": "Momentum is mass times speed. Watch what happens to it when the trolleys join.",
-        "result": "The momentum is {{momentum}} kg m/s before and after. The joined trolleys are {{total}} kg, so the speed goes from {{before}} m/s to {{after}} m/s.",
+        "before": "Momentum before impact",
+        "after": "Total momentum just after impact",
+        "start": "Momentum is mass times velocity. Watch what happens to the total momentum when the trolleys collide.",
+        "result": "Total momentum is {{momentum}} kg·m/s to the right just before and just after the collision. The first trolley travels at {{before}} m/s before impact. The joined trolleys have a mass of {{total}} kg and move at about {{after}} m/s before braking.",
         "picture": "A {{massA}} kg trolley moving at {{speed}} m/s towards a still {{massB}} kg trolley, with friction ignored.",
         "hint": "Pull the dark trolley back, then let go. It leaves a dot every 0.1 seconds."
       },
@@ -7882,7 +7882,7 @@
         "title": "What learning a topic looks like",
         "text": "The same four steps work for a grammar rule, an equation or an experiment.",
         "learn_title": "Learn it",
-        "learn_text": "Open a lesson your teacher has prepared. It can mix reading, video, PDF notes and things to try.",
+        "learn_text": "Open a lesson, read the explanation and work through the examples.",
         "practise_title": "Practise it",
         "practise_text": "Answer questions on the same topic. Multiple-choice answers can be marked straight away.",
         "help_title": "Get unstuck",
@@ -7892,7 +7892,7 @@
         "progress_text": "Your progress page keeps your courses together, so you can pick up where you stopped."
       },
       "courses": {
-        "title": "Courses you can open now"
+        "title": "Browse courses"
       },
       "parents": {
         "title": "For parents",
@@ -7914,8 +7914,8 @@
       },
       "close": {
         "title": "Ready for the next topic?",
-        "text_invite": "Log in to open your lessons. If you're new, use the invitation you were sent.",
-        "text_open": "Log in to open your lessons, or create an account to get started.",
+        "text_invite": "Sign in to see your courses. If you’re new, use your invitation.",
+        "text_open": "Sign in to see your courses or create an account to get started.",
         "use_invite": "Use an invitation",
         "create": "Create an account"
       }
@@ -7938,10 +7938,10 @@
     "signed_in_as": "Signed in as {{user}}",
     "redirects_to": "You will be sent back to {{host}}",
     "unverified": "Studytomy has not verified this app. Continue only if you started this connection yourself.",
-    "pick_org": "Organization",
-    "no_orgs": "You are not a member of any organization yet.",
+    "pick_org": "Organisation",
+    "no_orgs": "You are not a member of any organisation yet.",
     "org_disabled": "An admin turned off AI app connections here",
-    "the_org": "the organization",
+    "the_org": "the organisation",
     "access_title": "Access",
     "access_write": "Read and edit",
     "access_write_body": "View content and make changes, like creating courses or editing pages.",
@@ -7958,7 +7958,7 @@
       "generic": "Something went wrong. Please try again."
     },
     "access_admin": "Read, edit and administer",
-    "access_admin_body": "Also manage members, groups, roles and organization settings. Sensitive changes still ask you first."
+    "access_admin_body": "Also manage members, groups, roles and organisation settings. Sensitive changes still ask you first."
   },
   "oauth_approve": {
     "title": "{{client}} needs your approval",
@@ -7982,7 +7982,7 @@
   },
   "shortcuts": {
     "help_title": "Keyboard shortcuts",
-    "help_subtitle": "Press ? anywhere to open this sheet.",
+    "help_subtitle": "Press the ? key to open this list.",
     "then": "then",
     "groups": {
       "global": "Everywhere",
@@ -8296,7 +8296,7 @@
       "api_tokens": "API tokens",
       "step3_title": "Grant access when it is paid",
       "step3_body": "From Zapier, Make, n8n or your backend, call the API below with the buyer's email. New buyers get an invitation.",
-      "api_hint": "Find each product's <code>{{field}}</code> in its link (Products → Copy link). Your organization id is <code>{{orgId}}</code>. Bulk grants: <code>{{bulkPath}}</code> with up to 500 emails. Export: <code>{{exportPath}}</code>.",
+      "api_hint": "Find each product's <code>{{field}}</code> in its link (Products → Copy link). Your organisation id is <code>{{orgId}}</code>. Bulk grants: <code>{{bulkPath}}</code> with up to 500 emails. Export: <code>{{exportPath}}</code>.",
       "webhooks_title": "Get told when access changes",
       "webhooks_body": "Subscribe a webhook to <code>{{granted}}</code> and <code>{{revoked}}</code> to sync your CRM, send a welcome email or update a spreadsheet. They fire for Stripe purchases, free claims, and grants alike.",
       "webhooks_link": "Webhooks"
@@ -8310,18 +8310,18 @@
       "removed": "{{provider}} connection removed",
       "remove_error": "Failed to remove {{provider}} connection",
       "status_connected": "Connected",
-      "status_auth_required": "Authorization required",
+      "status_auth_required": "Authorisation required",
       "status_not_configured": "Not configured",
       "docs": "{{provider}} docs",
       "reconnect": "Reconnect",
       "remove": "Remove",
-      "remove_confirm": "Remove the {{provider}} connection? This will disable payments for this organization.",
+      "remove_confirm": "Remove the {{provider}} connection? This will disable payments for this organisation.",
       "remove_title": "Remove {{provider}} Connection",
       "complete_setup": "Complete Setup",
       "connect": "Connect",
       "active_subscribers_one": "You have <strong>{{count}} active subscriber</strong>. Cancel all subscriptions first via your Stripe dashboard before removing.",
       "active_subscribers_other": "You have <strong>{{count}} active subscribers</strong>. Cancel all subscriptions first via your Stripe dashboard before removing.",
-      "oauth_incomplete": "Configuration started but OAuth authorization is not complete. Click <strong>Complete Setup</strong> to finish connecting.",
+      "oauth_incomplete": "Configuration started but OAuth authorisation is not complete. Click <strong>Complete Setup</strong> to finish connecting.",
       "start_over": "Start over",
       "start_over_confirm": "This will delete the current {{provider}} configuration so you can start fresh.",
       "start_over_title": "Start Over?"
@@ -8376,12 +8376,12 @@
       "filter_active": "Active",
       "filter_trialing": "Trialing",
       "filter_past_due": "Past due",
-      "filter_canceled": "Canceled",
+      "filter_canceled": "Cancelled",
       "filter_all": "All",
       "empty_active": "No active subscriptions",
       "empty_trialing": "No trialing subscriptions",
       "empty_past_due": "No past due subscriptions",
-      "empty_canceled": "No canceled subscriptions",
+      "empty_canceled": "No cancelled subscriptions",
       "empty_all": "No subscriptions",
       "unavailable": "Could not reach Stripe. Check your connection or configuration."
     },
@@ -8650,7 +8650,7 @@
       "visibility": "Visibility",
       "published_hint": "Learners can find and start the path.",
       "public": "Public",
-      "public_hint": "Visible to visitors who aren't members of your organization.",
+      "public_hint": "Visible to visitors who aren't members of your organisation.",
       "public_label": "Visible to everyone, not only members",
       "save": "Save changes"
     },
@@ -8757,8 +8757,8 @@
         "plan": "Plan",
         "features": "Features"
       },
-      "not_found": "Organization not found",
-      "back_to_organizations": "Back to Organizations",
+      "not_found": "Organisation not found",
+      "back_to_organizations": "Back to Organisations",
       "unlimited": "Unlimited",
       "limit_almost_reached": "Limit almost reached",
       "members": "Members",
@@ -8773,7 +8773,7 @@
       "no_custom_domains": "No custom domains configured",
       "admin_users": "Admin Users",
       "no_admin_users": "No admin users",
-      "no_courses": "No courses in this organization",
+      "no_courses": "No courses in this organisation",
       "courses_count_one": "{{count}} course",
       "courses_count_other": "{{count}} courses",
       "course": "Course",
@@ -8786,7 +8786,7 @@
       "users_count_other": "{{count}} users",
       "search_users": "Search users...",
       "no_users_match": "No users match your search",
-      "no_users": "No users in this organization",
+      "no_users": "No users in this organisation",
       "user": "User",
       "role": "Role",
       "joined": "Joined",
@@ -8797,7 +8797,7 @@
       "live_users": "Live Users",
       "page_views": "Page Views",
       "course_views": "Course Views",
-      "enrollments": "Enrollments",
+      "enrollments": "Enrolments",
       "completions": "Completions",
       "daily_active_users": "Daily Active Users",
       "dau_tooltip_one": "{{date}}: {{count}} user",
@@ -8815,14 +8815,14 @@
       "plan_free_desc": "Basic features for small teams",
       "plan_standard_desc": "Custom domains, more storage",
       "plan_pro_desc": "Advanced analytics, API access",
-      "plan_enterprise_desc": "Multi-org, unlimited everything",
+      "plan_enterprise_desc": "Multiple organisations and enterprise features",
       "failed_update_plan": "Failed to update plan ({{status}})",
       "network_error": "Network error",
       "save_plan": "Save Plan",
       "plan_updated": "Plan updated successfully",
       "feature_limits": "Feature Limits",
       "limit_value": "Limit: {{value}}",
-      "signup_value": "Signup: {{value}}",
+      "signup_value": "Sign-up: {{value}}",
       "admin_limit_value": "Admin limit: {{value}}",
       "enabled": "Enabled",
       "enter_non_negative": "Enter a non-negative integer",
@@ -8868,7 +8868,7 @@
         },
         "folders": {
           "label": "Folders",
-          "description": "Organize courses and media into folders"
+          "description": "Organise courses and media into folders"
         },
         "communities": {
           "label": "Communities",
@@ -8901,21 +8901,21 @@
       },
       "failed_save_status": "Failed to save ({{status}})",
       "toggles_unavailable": "Per-feature toggles unavailable",
-      "legacy_config": "This organization uses a legacy v1 config. Newly-created organizations use v2 and support these toggles automatically. Migrate this org to v2 to manage features here.",
+      "legacy_config": "This organisation uses a legacy v1 config. Newly-created organisations use v2 and support these toggles automatically. Migrate this org to v2 to manage features here.",
       "feature_toggles": "Feature toggles",
-      "toggles_hint_saas": "Override the plan defaults for this organization. Disabled features are hidden from the org dashboard. Features marked “In plan” are part of a paid plan and stay available to the org regardless of this toggle.",
-      "toggles_hint": "Enable or disable features for this organization.",
+      "toggles_hint_saas": "Override the plan defaults for this organisation. Disabled features are hidden from the org dashboard. Features marked “In plan” are part of a paid plan and stay available to the org regardless of this toggle.",
+      "toggles_hint": "Enable or disable features for this organisation.",
       "in_plan": "In plan",
       "ai_copilot": "AI Copilot",
       "copilot_desc": "Inline writing/coding suggestions",
-      "signup_mode": "Signup mode",
-      "signup_mode_desc": "How new users can join the organization",
+      "signup_mode": "Sign-up mode",
+      "signup_mode_desc": "How new users can join the organisation",
       "signup_open": "Open",
       "signup_invite_only": "Invite only",
       "discard": "Discard",
       "saved": "Saved",
       "failed_save": "Failed to save",
-      "org_settings": "Organization Settings",
+      "org_settings": "Organisation Settings",
       "name": "Name",
       "slug_hint": "Used in URLs. Changing this will break existing links.",
       "settings_saved": "Settings saved successfully",
@@ -8934,11 +8934,11 @@
     },
     "pages": {
       "analytics": "Global Analytics",
-      "analytics_desc": "Cross-organization analytics overview",
+      "analytics_desc": "Cross-organisation analytics overview",
       "developers": "Developers",
       "developers_desc": "API tokens, endpoint reference, and a live playground for cross-org automation.",
-      "organizations": "Organizations",
-      "organizations_desc": "Manage all organizations across the platform",
+      "organizations": "Organisations",
+      "organizations_desc": "Manage all organisations across the platform",
       "users": "Users",
       "users_desc": "Manage all users across the platform"
     },
@@ -8955,21 +8955,21 @@
       "no_data": "No data"
     },
     "ee_error": {
-      "required_title": "Enterprise Edition license required",
+      "required_title": "Enterprise Edition licence required",
       "required_desc": "This endpoint is part of Studytomy Enterprise Edition and is not available on this deployment.",
       "inactive_title": "Enterprise features are currently unavailable",
-      "inactive_desc": "The EE license check failed (<code>{{reason}}</code>). Every <code>/ee/*</code> endpoint is returning 503, so this page can't load its data.",
+      "inactive_desc": "The EE licence check failed (<code>{{reason}}</code>). Every <code>/ee/*</code> endpoint is returning 503, so this page can't load its data.",
       "what_to_check": "What to check",
-      "check_diagnostics": "Open <code>{{path}}</code>. It answers even while the license is inactive, and its <code>hint</code> field names the fix.",
-      "check_saas": "For SaaS deployments: confirm <code>SaaS mode</code> is set in the API environment. SaaS short-circuits the license check.",
-      "check_self_hosted": "For self-hosted EE: confirm <code>license key</code> is set and the license server (or grace window) is reachable.",
+      "check_diagnostics": "Open <code>{{path}}</code>. It answers even while the licence is inactive, and its <code>hint</code> field names the fix.",
+      "check_saas": "For SaaS deployments: confirm <code>SaaS mode</code> is set in the API environment. SaaS short-circuits the licence check.",
+      "check_self_hosted": "For self-hosted EE: confirm <code>license key</code> is set and the licence server (or grace window) is reachable.",
       "check_logs": "If you have shell access, the API logs carry the same reason with full detail: <code>[EE] license inactive …</code>",
       "failed_to_load": "Failed to load"
     },
     "create_org": {
-      "failed_create": "Failed to create organization ({{status}})",
+      "failed_create": "Failed to create organisation ({{status}})",
       "network_error": "Network error",
-      "title": "New organization",
+      "title": "New organisation",
       "name": "Name",
       "name_placeholder": "Acme Learning",
       "slug": "Slug",
@@ -8983,10 +8983,10 @@
       "none": "None",
       "admins_count_one": "{{count}} admin",
       "admins_count_other": "{{count}} admins",
-      "search_placeholder": "Search organizations...",
+      "search_placeholder": "Search organisations...",
       "orgs_count_one": "{{count}} org",
       "orgs_count_other": "{{count}} orgs",
-      "new_organization": "New organization",
+      "new_organization": "New organisation",
       "plan_label": "Plan:",
       "plan_all": "All",
       "plan_free": "Free",
@@ -9006,8 +9006,8 @@
       "sort_payments_active": "Payments",
       "sort_recently_updated": "Updated",
       "sort_oldest": "Oldest",
-      "no_orgs": "No organizations found",
-      "col_organization": "Organization",
+      "no_orgs": "No organisations found",
+      "col_organization": "Organisation",
       "col_visits_7d": "Visits (7d)",
       "col_users": "Users",
       "col_courses": "Courses",
@@ -9058,8 +9058,8 @@
         "docs_desc": "Browse the superadmin API, then call it live with your token."
       },
       "org_picker": {
-        "none_yet": "No organizations yet",
-        "select": "Select an organization",
+        "none_yet": "No organisations yet",
+        "select": "Select an organisation",
         "option": "{{name}} (id: {{id}}, slug: {{slug}})"
       },
       "endpoint_list": {
@@ -9139,7 +9139,7 @@
       "status_expired": "Expired"
     },
     "ee_required": {
-      "title": "Enterprise Edition license required",
+      "title": "Enterprise Edition licence required",
       "description": "The superadmin dashboard is part of Studytomy Enterprise Edition and is not available on this deployment."
     },
     "access_denied": {
@@ -9158,18 +9158,18 @@
     "default_description": "We ran into an error. It's been logged automatically; retrying or heading home usually helps.",
     "actions": {
       "reload": "Reload",
-      "log_back_in": "Log back in",
+      "log_back_in": "Sign in again",
       "signing_out": "Signing out…",
       "report": "Report this problem",
       "contact_support": "Contact support"
     },
     "org_not_found": {
-      "title": "Enter your organization",
-      "description": "Enter your organization name to continue to the login page.",
-      "placeholder": "your-organization",
+      "title": "Find your organisation",
+      "description": "Enter the short name from your organisation’s web address to go to its sign-in page.",
+      "placeholder": "your-organisation",
       "invalid_slug": "Use letters, numbers, and hyphens. Start and end with a letter or number.",
       "redirecting": "Redirecting...",
-      "help": "Don't know your organization name? Contact your administrator."
+      "help": "Ask your administrator if you’re unsure which name to use."
     }
   },
   "modal": {
@@ -9177,14 +9177,14 @@
     "close_dialog": "Close dialog"
   },
   "org": {
-    "inactive": "This organization is no longer active"
+    "inactive": "This organisation is no longer active"
   },
   "demo": {
     "reset_imminent": "any moment",
     "banner_title": "You are in the shared demo.",
     "banner_body_countdown": "Everything here is example data, and anything you change is put back in {{countdown}}.",
     "banner_body": "Everything here is example data, and anything you change is put back regularly.",
-    "create_your_own": "Create your own organization",
+    "create_your_own": "Create your own organisation",
     "entry_busy": "The demo is being refreshed. Try again in a moment.",
     "entry_opening": "Opening the demo…",
     "entry_title": "Explore a live demo",
@@ -9194,76 +9194,76 @@
   },
   "error_catalog": {
     "version_mismatch": {
-      "title": "The app just updated",
-      "description": "A new version of Studytomy was released while this page was open, so it briefly fell out of sync. Reloading will pick up the latest version."
+      "title": "This page may be out of date",
+      "description": "Reload the page to get the latest version of Studytomy Portal."
     },
     "chunk_load": {
-      "title": "Part of the page didn't load",
-      "description": "Your browser was holding onto an older copy of the app and couldn't load a piece of it. A quick reload usually clears it right up."
+      "title": "Part of the page didn’t load",
+      "description": "Check your connection and reload the page."
     },
     "auth_session": {
-      "title": "Your session expired",
-      "description": "You've been signed out or your sign-in needs refreshing. Logging back in will restore your access."
+      "title": "Sign in again",
+      "description": "Your session may have expired. Sign in again to continue."
     },
     "plan_limit": {
-      "title": "This needs a plan upgrade",
-      "description": "The feature you tried to use isn't included on your current plan, or it's turned off for your organization. Upgrading or enabling it unlocks access."
+      "title": "This feature is unavailable",
+      "description": "This feature may be disabled for your organisation or unavailable on your plan. Ask an administrator to check your access."
     },
     "permission": {
-      "title": "You don't have access to this",
-      "description": "Your account doesn't have permission for this page or action. If you think it should, an admin for your organization can grant access."
+      "title": "Access denied",
+      "description": "You don’t have permission to view this page or perform this action. Contact your organisation’s administrator if you need access."
     },
     "rate_limit": {
-      "title": "Let's slow down for a moment",
-      "description": "You've made a lot of requests in a short time, so we've paused things briefly to keep your account safe. It'll free up shortly."
+      "title": "Too many requests",
+      "description": "Please wait a moment before trying again."
     },
     "not_found": {
-      "title": "We couldn't find that",
-      "description": "The item you're looking for may have been moved, deleted, or isn't available to your organization. It's not something you did wrong."
+      "title": "Item not found",
+      "description": "This item may have moved, been deleted or become unavailable to your organisation."
     },
     "conflict": {
-      "title": "That already exists",
-      "description": "This conflicts with something that's already there; for example an account or item with the same name or email already exists."
+      "title": "This change conflicts with existing data",
+      "description": "Check whether the item already exists or someone else has updated it."
     },
     "validation": {
-      "title": "Something needs a quick fix",
-      "description": "A field is missing, out of range, or in the wrong format. Adjust the highlighted input and try again."
+      "title": "Check your details",
+      "description": "Check for missing information, values outside the allowed range or incorrect formats."
     },
     "org_config": {
-      "title": "This workspace needs setup",
-      "description": "This organization isn't fully configured yet. An administrator may need to finish setting it up before it can be used."
+      "title": "Organisation setup is incomplete",
+      "description": "Ask an administrator to finish setting up your organisation."
     },
     "payment": {
-      "title": "We couldn't complete that billing step",
-      "description": "Something interrupted checkout, the billing portal, or a subscription change. No charge is lost; you can safely try again."
+      "title": "We couldn’t confirm the billing change",
+      "description": "Check your payment or subscription status before trying again. Contact support if you are unsure whether you were charged."
     },
     "upload": {
-      "title": "That upload didn't go through",
-      "description": "Your file may be too large or in an unsupported format, or the connection dropped mid-upload. Check the file and give it another try."
+      "title": "Upload failed",
+      "description": "Check the file size, format and your connection before trying again."
     },
     "ai": {
-      "title": "The AI assistant ran into trouble",
-      "description": "An AI or generation request was interrupted or returned an incomplete response. These can be temporary, so trying again often works."
+      "title": "Couldn’t generate a response",
+      "description": "The request was interrupted or the response was incomplete. Please try again."
     },
     "offline": {
-      "title": "You appear to be offline",
-      "description": "We couldn't reach our servers, which usually means a network hiccup on the way. Check your connection and try again."
+      "title": "Couldn’t connect to Studytomy Portal",
+      "description": "Check your internet connection and try again."
     },
     "service_unavailable": {
-      "title": "A service is temporarily down",
-      "description": "A feature we rely on isn't responding or hasn't been set up for your deployment yet. It's on our side and usually clears on its own."
+      "title": "Service unavailable",
+      "description": "The service may be offline or not yet configured. If the problem continues, contact support."
     },
     "timeout": {
-      "title": "That took too long",
-      "description": "The request timed out before it finished. The server may be busy; trying again usually works."
+      "title": "The request timed out",
+      "description": "Check whether your changes were saved before trying again."
     },
     "server": {
-      "title": "We hit a snag on our end",
-      "description": "Our servers returned an unexpected error while handling your request. This is on us, not you; trying again in a moment usually helps."
+      "title": "Server error",
+      "description": "The server couldn’t complete your request. Check for saved changes before trying again."
     },
     "unknown": {
-      "title": "Something didn't go as planned",
-      "description": "We ran into an unexpected problem completing your request. It's been logged automatically and is likely temporary; trying again often clears it. If it keeps happening, tell us exactly what you were doing below."
+      "title": "Something went wrong",
+      "description": "We couldn’t confirm whether your request was completed. If the problem continues, report what happened without including any private information."
     }
   },
   "live_sessions": {
@@ -9295,14 +9295,14 @@
         "summary_needs_transcript": "Add a transcript to generate a summary",
         "transcribing": "Transcribing…",
         "add_button": "Add recording",
-        "summarize": "Summarize with AI",
+        "summarize": "Summarise with AI",
         "errors": {
           "https": "Links must start with https://",
           "file": "Pick a video or audio file"
         },
         "add_transcript": "Add transcript",
         "uploading": "Uploading…",
-        "summarizing": "Summarizing…",
+        "summarizing": "Summarising…",
         "source_upload": "Uploaded",
         "imported_one": "{{count}} recording imported",
         "url_hint": "YouTube, Vimeo, a Zoom/Meet/Teams share link or a direct video file.",
@@ -9322,7 +9322,7 @@
         "summarized": "Summary ready",
         "source_url": "Link",
         "pick_chapter": "Pick a chapter",
-        "file_hint": "Video or audio. Stored with your organization's media.",
+        "file_hint": "Video or audio. Stored with your organisation's media.",
         "transcribe": "Transcribe with AI",
         "attach": "Add to {{course}}",
         "open_link": "Open link",
@@ -9379,9 +9379,9 @@
       "settings_page": {
         "reminder_live_now": "When the host goes live",
         "providers_description": "Choose where sessions take place and which one new sessions start with.",
-        "admins_only": "Only organization admins can change live session settings.",
+        "admins_only": "Only organisation admins can change live session settings.",
         "coming_soon": "Coming soon",
-        "subtitle": "Meeting providers, defaults and reminders for your organization",
+        "subtitle": "Meeting providers, defaults and reminders for your organisation",
         "title": "Live session settings",
         "feature_description": "Live classes, office hours and events with chat, Q&A, polls, breakout rooms and attendance.",
         "connect_failed": "Couldn't start the connection",
@@ -9399,7 +9399,7 @@
         "reminder_live_now_hint": "Everyone who's going hears it started",
         "calendar_invites_description": "People who RSVP get an invite from the connected Google or Outlook calendar, updated when the session moves or is cancelled.",
         "copy": "Copy",
-        "tenant_hint": "Leave empty to allow any Microsoft 365 organization",
+        "tenant_hint": "Leave empty to allow any Microsoft 365 organisation",
         "reminder_day_before": "Day before",
         "tenant": "Directory (tenant) ID",
         "default_access_description": "Who can see and join a new session unless the host picks otherwise.",
@@ -9570,7 +9570,7 @@
       "join_url": "Meeting link",
       "chat": "Live chat",
       "qa_hint": "Learners ask and upvote questions",
-      "no_groups": "This organization has no user groups yet.",
+      "no_groups": "This organisation has no user groups yet.",
       "unlimited": "Unlimited",
       "title": "Title",
       "no_course": "Not linked to a course",
@@ -9728,7 +9728,7 @@
       "public": "Public",
       "course": "Course learners",
       "groups": "User groups",
-      "members_hint": "Anyone in the organization",
+      "members_hint": "Anyone in the organisation",
       "groups_hint": "Only the groups you pick"
     },
     "meet": {
@@ -9930,6 +9930,6 @@
   "rich_text": {
     "code": "Code",
     "link": "Link",
-    "math": "Math (LaTeX)"
+    "math": "Maths (LaTeX)"
   }
 }

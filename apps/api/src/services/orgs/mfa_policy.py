@@ -241,7 +241,7 @@ def mfa_policy_exception(state: MFAComplianceState) -> HTTPException:
         detail={
             "code": MFA_POLICY_ERROR_CODE,
             "message": (
-                "Your organization requires two-factor authentication. "
+                "Your organisation requires two-factor authentication. "
                 "Enable it on your account to regain access."
             ),
             "deadline": state.deadline,

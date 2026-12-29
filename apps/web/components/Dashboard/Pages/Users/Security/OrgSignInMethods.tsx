@@ -89,7 +89,7 @@ const OrgSignInMethods: React.FC = () => {
           <p className="text-sm text-gray-500">
             {t('dashboard.organization.security.methods_description', {
               defaultValue:
-                'Choose how members are allowed to sign in to this organization. Leave every method checked to keep sign-in unrestricted.',
+                'Choose how members are allowed to sign in to this organisation. Leave every method checked to keep sign-in unrestricted.',
             })}
           </p>
         </div>
@@ -127,7 +127,7 @@ const OrgSignInMethods: React.FC = () => {
           <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200/80 rounded-lg px-3 py-2">
             {t('dashboard.organization.security.methods_empty_warning', {
               defaultValue:
-                'With no method selected, no one could sign in to this organization. Pick at least one.',
+                'With no method selected, no one could sign in to this organisation. Pick at least one.',
             })}
           </p>
         )}
@@ -136,7 +136,7 @@ const OrgSignInMethods: React.FC = () => {
           <p className="text-xs text-gray-500 leading-relaxed">
             {t('dashboard.organization.security.methods_effect', {
               defaultValue:
-                'Unchecked methods disappear from this organization’s login page, and members already signed in with one are asked to sign in again with an allowed method.',
+                'Unchecked methods disappear from this organisation’s sign-in page, and members already signed in with one are asked to sign in again with an allowed method.',
             })}
           </p>
         )}
@@ -153,7 +153,7 @@ const OrgSignInMethods: React.FC = () => {
             <p className="text-xs text-gray-500 mt-0.5 leading-relaxed max-w-xl">
               {t('dashboard.organization.security.session_sharing_hint', {
                 defaultValue:
-                  'When off, signing in at {{domain}} won’t let members into this org; they must sign in again from this org’s login page using an allowed method.',
+                  'When this is off, members who sign in at {{domain}} must sign in again on this organisation’s sign-in page using an allowed method.',
                 domain: topDomain,
               })}
             </p>

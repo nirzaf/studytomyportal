@@ -5,7 +5,7 @@ import { stateAt, type MomentumResult, type MomentumRun } from '@/lib/demos/mome
 import type { RunClock } from '@/lib/demos/runClock';
 import { Reading } from '../controls';
 
-/** Reads the clock about twenty times a second, which is as fast as anyone can read. */
+/** Rounds the displayed time to the nearest 1/40 second while the run is in progress. */
 function useRoughTime(clock: RunClock, run: MomentumRun): number {
   return useSyncExternalStore(
     clock.subscribe,

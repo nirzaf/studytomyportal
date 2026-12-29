@@ -8,7 +8,7 @@ import { Callout } from '@/components/mdx'
 
 A course can award a certificate to learners who complete it, and so can a [learning path](/platform/paths). Each certificate has a unique credential ID and a public page anyone can use to check it is genuine. Course and path certificates share the same design, the same designer and the same verification page.
 <Callout>
-In deployments that enable plan entitlements, certifications need the **Pro** plan or higher. Setting one up also needs permission to create certifications in the organization.
+In deployments that enable plan entitlements, certifications need the **Pro** plan or higher. Setting one up also needs permission to create certifications in the organisation.
 </Callout>
 
 ## Setting up a course certificate
@@ -19,13 +19,13 @@ Open the course in the dashboard and go to the **Certification** tab. Turn on th
 | --- | --- |
 | **Certification Name** | Required. Up to 100 characters. |
 | **Certification Description** | Required. Up to 500 characters. |
-| **Certification Type** | Course Completion (default), Achievement Based, Assessment Based, Participation, Skill Mastery, Professional Development, Continuing Education, Workshop Attendance or Specialization. The type is printed in the top corner of the certificate. |
-| **Signed by (optional)** | A name printed at the bottom left, under **Instructor**. Without it, that spot shows your organization under **Issued by**. |
+| **Certification Type** | Course Completion (default), Achievement Based, Assessment Based, Participation, Skill Mastery, Professional Development, Continuing Education, Workshop Attendance or Specialisation. The type is printed in the top corner of the certificate. |
+| **Signed by (optional)** | A name printed at the bottom left, under **Instructor**. Without it, that spot shows your organisation under **Issued by**. |
 | **Style** | Professional (default), Minimal, Modern, Academic, Royal, Vintage, Tech, Nature, Geometric or Waves. Each style sets an accent color and a frame. |
 
 Click **Save** at the top of the course editor to apply your changes. Turning the switch off removes the certification from the course, but only while no learner has earned it: once certificates have been awarded, Studytomy Portal refuses to delete it so their verification links keep working.
 
-The live preview next to the form shows the certificate as learners will get it, with your organization's logo and name at the top. Learners see their own name, the award date and their credential ID.
+The live preview next to the form shows the certificate as learners will get it, with your organisation's logo and name at the top. Learners see their own name, the award date and their credential ID.
 
 <img src="/img/pages/paths/path-certificate-designer.webp" alt="The certificate designer: name, description, type, signer and style on the left, and a live preview of the certificate on the right" width={1600} height={900} style={{ borderRadius: 10 }} />
 
@@ -35,9 +35,9 @@ The same designer is used on the **Certificate** tab of a [learning path](/platf
 
 Every certificate is an A4 landscape page with:
 
-- Your organization's logo (the square logo, or the wide logo when there is no square one) and name. See [Branding](/platform/organizations/settings#logos).
+- Your organisation's logo (the square logo, or the wide logo when there is no square one) and name. See [Branding](/platform/organizations/settings#logos).
 - The certification type, the learner's name and the certification name and description.
-- The signer, or your organization, and the date awarded.
+- The signer, or your organisation, and the date awarded.
 - A QR code that opens the verification page, and the credential ID.
 
 ## When a course certificate is awarded
@@ -59,7 +59,7 @@ The PDF is the same page as the on-screen certificate, logo included.
 
 Each course certificate has an ID like `AB-20261102-1a2b-3c4d5e6f`: two letters, the award date, part of the learner's ID and a random suffix. Its verification page is at `/certificates/{id}/verify`.
 
-The page shows **Verified credential**, the certificate itself, and the **Recipient**, **Issued by**, **Issued on** and **Credential ID**. Anyone can use **Copy verification link**. The holder also sees **Download PDF** and **Add to LinkedIn**, which opens LinkedIn with the certificate name, your organization, the issue month, the credential ID and the verification link already filled in.
+The page shows **Verified credential**, the certificate itself, and the **Recipient**, **Issued by**, **Issued on** and **Credential ID**. Anyone can use **Copy verification link**. The holder also sees **Download PDF** and **Add to LinkedIn**, which opens LinkedIn with the certificate name, your organisation, the issue month, the credential ID and the verification link already filled in.
 
 <img src="/img/pages/paths/path-certificate-verify.webp" alt="A certificate verification page with the Verified credential badge, the certificate, Download PDF, Add to LinkedIn and Copy verification link" width={1600} height={900} style={{ borderRadius: 10 }} />
 

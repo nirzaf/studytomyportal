@@ -58,18 +58,18 @@ export const ENDPOINTS: EndpointDoc[] = [
     category: 'Organizations',
     method: 'GET',
     pathTemplate: 'ee/superadmin/organizations',
-    title: 'List organizations',
+    title: 'List organisations',
     description:
-      'Paginated list of every organization on the platform, with user/course counts, plan, custom domains, and admin members.',
+      'Paginated list of every organisation on the platform, with user/course counts, plan, custom domains, and admin members.',
   },
   {
     id: 'orgs.create',
     category: 'Organizations',
     method: 'POST',
     pathTemplate: 'ee/superadmin/organizations',
-    title: 'Create organization',
+    title: 'Create organisation',
     description:
-      'Provision a brand-new organization. The minting superadmin is auto-linked as admin. In SaaS the plan field is honored; in EE the org is seeded as enterprise.',
+      'Create an organisation and add the requesting superadmin as an administrator. SaaS uses the selected plan. Enterprise Edition uses the enterprise plan.',
     bodyFields: [
       { name: 'name', type: 'string', required: true, description: 'Display name' },
       { name: 'slug', type: 'string', required: true, description: 'URL slug (lowercase, hyphens)' },
@@ -88,9 +88,9 @@ export const ENDPOINTS: EndpointDoc[] = [
     category: 'Organizations',
     method: 'GET',
     pathTemplate: 'ee/superadmin/organizations/{org_id}',
-    title: 'Get organization detail',
+    title: 'Get organisation details',
     description:
-      "Single organization's full detail: config, plan, custom domains, admin users, user/course counts.",
+      "View the organisation’s settings, plan, custom domains, administrators and user and course counts.",
     pathParams: [{ name: 'org_id', type: 'integer', required: true, picker: 'org_id' }],
   },
   {
@@ -99,7 +99,7 @@ export const ENDPOINTS: EndpointDoc[] = [
     method: 'GET',
     pathTemplate: 'ee/superadmin/organizations/{org_id}/courses',
     title: 'List org courses',
-    description: 'Paginated list of courses for a specific organization.',
+    description: 'Paginated list of courses for a specific organisation.',
     pathParams: [{ name: 'org_id', type: 'integer', required: true, picker: 'org_id' }],
   },
   {
@@ -107,8 +107,8 @@ export const ENDPOINTS: EndpointDoc[] = [
     category: 'Organizations',
     method: 'GET',
     pathTemplate: 'ee/superadmin/organizations/{org_id}/users',
-    title: 'List org users',
-    description: 'Paginated list of users in an organization, with optional search.',
+    title: 'List organisation users',
+    description: 'Paginated list of users in an organisation, with optional search.',
     pathParams: [{ name: 'org_id', type: 'integer', required: true, picker: 'org_id' }],
   },
   {
@@ -117,7 +117,7 @@ export const ENDPOINTS: EndpointDoc[] = [
     method: 'GET',
     pathTemplate: 'ee/superadmin/organizations/{org_id}/usage',
     title: 'Get org usage',
-    description: 'Usage and plan limits for an organization (courses, members, admin seats).',
+    description: 'Usage and plan limits for an organisation (courses, members, admin seats).',
     pathParams: [{ name: 'org_id', type: 'integer', required: true, picker: 'org_id' }],
   },
   {
@@ -126,7 +126,7 @@ export const ENDPOINTS: EndpointDoc[] = [
     method: 'GET',
     pathTemplate: 'ee/superadmin/organizations/{org_id}/analytics',
     title: 'Get org analytics',
-    description: 'Core analytics for a single organization over the last N days.',
+    description: 'Core analytics for a single organisation over the last N days.',
     pathParams: [{ name: 'org_id', type: 'integer', required: true, picker: 'org_id' }],
   },
 
@@ -161,7 +161,7 @@ export const ENDPOINTS: EndpointDoc[] = [
     pathTemplate: 'ee/superadmin/organizations/{org_id}/plan',
     title: 'Update plan',
     description:
-      "Move an organization between plan tiers. SaaS-only: returns 400 in EE/OSS mode since plan tiers don't apply (every EE org runs as enterprise).",
+      "Move an organisation between plan tiers. SaaS-only: returns 400 in EE/OSS mode since plan tiers don't apply (every EE org runs as enterprise).",
     pathParams: [{ name: 'org_id', type: 'integer', required: true, picker: 'org_id' }],
     bodyFields: [
       { name: 'plan', type: 'string', required: true, description: 'free | standard | pro | enterprise' },
@@ -197,7 +197,7 @@ export const ENDPOINTS: EndpointDoc[] = [
     pathTemplate: 'ee/superadmin/organizations/{org_id}/config',
     title: 'Replace full config',
     description:
-      "Replace an organization's entire config blob. Destructive: overwrites every field. Prefer the targeted endpoints (Features, Plan, Settings) for everyday operations.",
+      "Replace an organisation's entire config blob. Destructive: overwrites every field. Prefer the targeted endpoints (Features, Plan, Settings) for everyday operations.",
     pathParams: [{ name: 'org_id', type: 'integer', required: true, picker: 'org_id' }],
     bodyFields: [
       { name: 'config', type: 'object', required: true, description: 'Full v2 config object; must include config_version' },
@@ -232,7 +232,7 @@ export const ENDPOINTS: EndpointDoc[] = [
     pathTemplate: 'ee/superadmin/users',
     title: 'List platform users',
     description:
-      'Every user across every organization, with paging, sort, search, and is_superadmin / min-orgs / max-orgs filters.',
+      'Every user across every organisation, with paging, sort, search, and is_superadmin / min-orgs / max-orgs filters.',
   },
 
   // ─── Status ────────────────────────────────────────────────────────────────

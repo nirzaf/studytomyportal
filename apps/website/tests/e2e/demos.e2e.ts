@@ -11,7 +11,7 @@ test.describe('study assistant', () => {
     await portal.button('Explain more simply').click();
     await portal.button('Give me a question').click();
     await portal.button('Create flashcards').click();
-    await expect(portal.stage.getByRole('link', { name: 'Continue Learning in Studytomy' })).toHaveAttribute('href', 'https://lms.studytomy.com/');
+    await expect(portal.stage.getByRole('link', { name: 'Open Studytomy Portal' })).toHaveAttribute('href', 'https://lms.studytomy.com/');
     await portal.button('Clear conversation').click();
     await expect(portal.stage.locator('[data-entry]')).toHaveCount(0);
   });
@@ -53,10 +53,10 @@ test.describe('playground', () => {
     await portal.button('Try a challenge').click();
     await portal.set('Shaded parts', 8);
     await portal.button('Check').click();
-    await expect(portal.stage.getByRole('link', { name: 'Explore More Practice Activities' })).toHaveCount(0);
+    await expect(portal.stage.getByRole('link', { name: 'Open Studytomy Portal' })).toHaveCount(0);
     await portal.set('Shaded parts', 9);
     await portal.button('Check').click();
-    await expect(portal.stage.getByRole('link', { name: 'Explore More Practice Activities' })).toBeVisible();
+    await expect(portal.stage.getByRole('link', { name: 'Open Studytomy Portal' })).toBeVisible();
   });
 
   test('geometry: a 6 by 4 rectangle solves 24 cm² and 20 cm', async ({ portal }) => {
@@ -67,7 +67,7 @@ test.describe('playground', () => {
     await portal.set('Height', 4);
     await expect(portal.stage).toContainText('24 cm²');
     await expect(portal.stage).toContainText('20 cm');
-    await expect(portal.stage.getByRole('link', { name: 'Explore More Practice Activities' })).toBeVisible();
+    await expect(portal.stage.getByRole('link', { name: 'Open Studytomy Portal' })).toBeVisible();
   });
 
   test('graph: a = 0 gives a line, and the challenge accepts −x² + 4', async ({ portal }) => {
@@ -98,9 +98,9 @@ test.describe('playground', () => {
     await expect(portal.stage).toContainText('Find the organelle responsible for photosynthesis.');
     const parts = portal.stage.getByRole('list', { name: 'Parts of the cell' });
     await parts.getByRole('button', { name: 'Vacuole' }).click();
-    await expect(portal.stage.getByRole('link', { name: 'Explore Interactive Science' })).toHaveCount(0);
+    await expect(portal.stage.getByRole('link', { name: 'Open Studytomy Portal' })).toHaveCount(0);
     await parts.getByRole('button', { name: 'Chloroplast' }).click();
-    await expect(portal.stage.getByRole('link', { name: 'Explore Interactive Science' })).toBeVisible();
+    await expect(portal.stage.getByRole('link', { name: 'Open Studytomy Portal' })).toBeVisible();
     for (const name of ['Mitochondrion', 'Large central vacuole', 'Nucleus', 'Cell membrane']) {
       await portal.button('Next question').click();
       await parts.getByRole('button', { name, exact: true }).click();
@@ -118,7 +118,7 @@ test.describe('virtual labs', () => {
     await portal.button('Start').click();
     await expect(portal.stage).toContainText('The carts stuck and moved together at 2 m/s. Total momentum stayed at 10 kg m/s, but 15 J', { timeout: 15_000 });
     await expect(portal.stage.getByRole('table')).toBeVisible();
-    await expect(portal.stage.getByRole('link', { name: 'Discover More Experiments' })).toBeVisible();
+    await expect(portal.stage.getByRole('link', { name: 'Open Studytomy Portal' })).toBeVisible();
   });
 
   test('momentum: the still picture gives way as soon as its values are no longer true', async ({ portal }) => {

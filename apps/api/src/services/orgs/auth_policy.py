@@ -242,8 +242,8 @@ def auth_policy_exception(block: Dict[str, Any]) -> HTTPException:
         detail={
             "code": SESSION_NOT_BOUND_CODE,
             "message": (
-                "This organization does not accept sessions started elsewhere. "
-                "Please sign in again from this organization's login page."
+                "This organisation does not accept sessions started elsewhere. "
+                "Please use this organisation’s sign-in page."
             ),
         },
     )

@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import OrganizationList from '@components/Admin/OrganizationList'
 
 export const metadata: Metadata = {
-  title: 'Organizations',
+  title: 'Organisations',
 }
 
 export default function AdminOrganizationsPage() {

@@ -80,15 +80,15 @@ LEARNHOUSE_SYSTEM_EMAIL_SENDER_NAME=Acme Academy
 
 It defaults to `Studytomy Portal`, so leaving it unset changes nothing.
 
-### Per-organization override
+### Per-organisation override [#per-organization-override]
 
-Organization administrators can set their own name under **Dashboard → Organization → Settings → General → Email Sender Name**. Mail sent for that organization (invitations, password resets, verification, role changes, welcome mail, lifecycle nudges) then carries the organization's name instead of the deployment default. Mail that is not about a single organization (platform password resets, org-less signups, account deletion, magic-login links) always uses the deployment default.
+Organisation administrators can set their own name under **Dashboard → Organisation → Settings → General → Email Sender Name**. Mail sent for that organisation (invitations, password resets, verification, role changes, welcome mail, lifecycle nudges) then carries the organisation's name instead of the deployment default. Mail that is not about a single organisation (platform password resets, org-less signups, account deletion, magic-login links) always uses the deployment default.
 
 <Callout type="info">
-Only the display **name** is configurable, never the sending **address**. The address stays `LEARNHOUSE_SYSTEM_EMAIL_ADDRESS`, which is the domain carrying your verified SPF and DKIM records. An organization sending from an address on some other domain would fail DKIM alignment on every message, and on a shared sending domain that damages deliverability for every other tenant too.
+Only the display **name** is configurable, never the sending **address**. The address stays `LEARNHOUSE_SYSTEM_EMAIL_ADDRESS`, which is the domain carrying your verified SPF and DKIM records. An organisation sending from an address on some other domain would fail DKIM alignment on every message, and on a shared sending domain that damages deliverability for every other tenant too.
 </Callout>
 
-Names are sanitized before they reach the header: control characters and line breaks are removed, whitespace runs are collapsed, and the result is capped at 64 characters. A carriage return or newline in a header value is header injection, so this is enforced on write and again on send.
+Names are sanitised before they reach the header: control characters and line breaks are removed, whitespace runs are collapsed, and the result is capped at 64 characters. A carriage return or newline in a header value is header injection, so this is enforced on write and again on send.
 
 <Callout type="info">
 If email is not configured, features like user invitations and password resets will not work. Users can still be created manually by an administrator.
@@ -98,6 +98,6 @@ If email is not configured, features like user invitations and password resets w
 
 Studytomy Portal sends the following types of email:
 
-- **User invitations**: when an admin invites a user to join the platform or an organization
+- **User invitations**: when an admin invites a user to join the platform or an organisation
 - **Password resets**: when a user requests a password reset
 - **System notifications**: important system-level notifications

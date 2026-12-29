@@ -874,7 +874,7 @@ export function SessionProvider({
           detail:
             typeof data.detail === 'string'
               ? data.detail
-              : 'If that account exists, a login link is on its way.',
+              : 'If that account exists, a sign-in link is on its way.',
         }
       } catch (error) {
         console.error('Magic link request error:', error)

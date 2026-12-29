@@ -37,7 +37,7 @@ export async function generateMetadata(props: MetadataProps): Promise<Metadata> 
   if (!courseResult) {
     return {
       title: `Course | ${org?.name || 'Studytomy'}`,
-      description: 'View this course on Studytomy',
+      description: 'View this course on Studytomy Portal.',
     }
   }
   const course_meta = courseResult

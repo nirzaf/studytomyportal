@@ -380,7 +380,7 @@ function Courses(props: CourseProps) {
                     <h2 className="text-xl font-bold text-gray-600 mb-2">
                       {isAuthenticated
                         ? t('courses.no_courses')
-                        : t('courses.sign_in_to_see_courses', 'Log in to see your courses')}
+                        : t('courses.sign_in_to_see_courses', 'Sign in to see your courses')}
                     </h2>
                     <p className="text-md text-gray-400 mb-6 text-center max-w-xs">
                       {!isAuthenticated ? (

@@ -10,8 +10,8 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: {
-    template: '%s | Studytomy Admin',
-    default: 'Studytomy Admin',
+    template: '%s | Studytomy Portal administration',
+    default: 'Studytomy Portal administration',
   },
 }
 

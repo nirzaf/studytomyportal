@@ -41,14 +41,14 @@ Read only the documents needed for the task. Source, mounted routes and tests ar
 | Content review or release | [Content publication paths](CONTENT-PUBLICATION-PATHS.md) | `services/studytomy/publication.py`, `releases.py`, course/activity access paths |
 | Curriculum and syllabus scope | [Sri Lankan decision baseline](SRI-LANKA-DECISION-BASELINE.md) | Approved sources, rights records and the open `D-01`/`D-02` decisions |
 | Interactive lesson UI | [Generative UI implementation](GENUI-IMPLEMENTATION.md) | AI learning surface contracts and lesson components |
-| Grounded authoring or retrieval | [MCP draft authoring](MCP-DRAFT-AUTHORING.md), [grounded retrieval evaluation](GROUNDED-RETRIEVAL-EVALUATION.md) | `services/studytomy/grounding.py`, RAG authorization tests |
+| Grounded authoring or retrieval | [MCP draft authoring](MCP-DRAFT-AUTHORING.md), [grounded retrieval evaluation](GROUNDED-RETRIEVAL-EVALUATION.md) | `services/studytomy/grounding.py`, RAG authorisation tests |
 | Import native course ZIPs from a terminal | [Course import CLI and MCP server](COURSE-IMPORT-MCP.md) | `apps/api/scripts/studytomy_course_import.py` |
 | PDF syllabus sources, knowledge packages or Explore Topics | [Syllabus Knowledge Library](SYLLABUS-KNOWLEDGE-LIBRARY.md) | `scripts/studytomy_syllabus_packages.py`, private source and Explore routes, source review and consent gates |
 | Staff PDF parser comparison | [LlamaParse pilot](LLAMAPARSE-PILOT.md) | [Offline RAG benchmark](RAG-BENCHMARK.md) and source rights review |
 | Virtual laboratory work | [Momentum pilot specification](VIRTUAL-LAB-MOMENTUM-PILOT-SPEC.md), [repository research and adoption reference](VIRTUAL-LAB-REPOSITORY-RESEARCH.md) | `apps/labs/momentum-pilot`, `services/studytomy/virtual_labs.py`, managed lab specs |
 | Support, safeguarding or privacy casework | [Support configuration](SUPPORT-CONFIGURATION.md), [safeguarding configuration](SAFEGUARDING-CONFIGURATION.md) | `services/studytomy/support.py`, `cases.py`, `safeguarding_retention.py` and their policy keys |
 | Access-path or entitlement work | [Managed-course access inventory](../../Studytomy-ACCESS-PATH-INVENTORY.md) | `services/studytomy/access_policy.py`, `entitlements.py`, route-level tests |
-| Migration, rollback or database version | [Migration and rollback notes](MIGRATION-AND-ROLLBACK.md), [PostgreSQL 19 upgrade note](POSTGRESQL-19-UPGRADE.md) | Actual Alembic graph and schema/bootstrap code; no implied production authorization |
+| Migration, rollback or database version | [Migration and rollback notes](MIGRATION-AND-ROLLBACK.md), [PostgreSQL 19 upgrade note](POSTGRESQL-19-UPGRADE.md) | Actual Alembic graph and schema/bootstrap code; no implied production authorisation |
 | Deploy or roll back the Portal | [Studytomy deployment](DEPLOYMENT.md) | The deploy workflows and `deploy/portal`; the environment reviewer and migration allowlist are the approvals |
 | Operations or incident response | [Operations record](OPERATIONS.md) | Configured schedulers, workers, retention jobs and their enablement flags |
 | Upstream security or feature review | [LearnHouse monitoring runbook](UPSTREAM-MONITORING.md) | Stable upstream source at the named commit and this fork's equivalent path. See the [28 December 2026 review](LEARNHOUSE-DEV-REVIEW-2026-12-28.md) for the latest adopted work and its rollback, the [2.0.1 selective integration](LEARNHOUSE-2.0.1-SELECTIVE.md) for the earlier release and [PR #1192](UPSTREAM-PR-1192-SECURITY-REVIEW.md) for an earlier security review. |
@@ -67,4 +67,4 @@ For product requirements and testable delivery order across authoring, learner e
 - Reuse domain services from HTTP/MCP; enforce current course/lesson and learner/guardian scope server-side. AI output does not grant permissions or final grades.
 - Distinguish source-present, tested locally, committed/pushed and deployed. Record exact scope and fixture limitations for each test run; do not sum unrelated runs.
 - Keep history, specifications and approval decisions intact. Update the current summary and add dated evidence rather than rewriting a baseline as though it had always contained the new code.
-- Check for concurrent edits before writing. Stage only the task's reviewed files. No deployment, production migration or CI/CD is authorized by documentation updates.
+- Check for concurrent edits before writing. Stage only the task's reviewed files. No deployment, production migration or CI/CD is authorised by documentation updates.

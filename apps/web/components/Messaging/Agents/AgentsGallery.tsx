@@ -224,7 +224,7 @@ export default function AgentsGallery({ orgslug, onOpenChat, compact = false }: 
                 </span>
                 <span className="text-sm font-semibold text-gray-700">Create agent</span>
                 <span className="text-xs text-gray-400 max-w-[200px] text-center">
-                  Pick a name, colors and a personality. It answers from your courses.
+                  Pick a name, colours and a personality. It answers from your courses.
                 </span>
               </button>
             )}

@@ -9,7 +9,7 @@ import { Callout } from '@/components/mdx'
 Studytomy Portal ships the API that a Zapier integration needs: an auth test, a trigger catalogue, dropdown sources and REST Hook subscriptions. A Zap subscribes to one Studytomy Portal event, and Studytomy Portal pushes that event to Zapier through the same pipeline as [Webhooks](/platform/automations/webhooks).
 
 <Callout type="info">
-The Zapier endpoints need the **Pro plan** or higher. The Studytomy Portal app in Zapier's directory is not live yet, so the dashboard does not show a Zapier card or list Zapier subscriptions. This page documents the endpoints for integrators.
+The Zapier endpoints check for an **organisation plan** of Pro or higher. A learner’s plan does not affect this check. The Studytomy Portal app in Zapier's directory is not live yet, so the dashboard does not show a Zapier card or list Zapier subscriptions. This page documents the endpoints for integrators.
 </Callout>
 
 ## Authentication
@@ -29,7 +29,7 @@ The token decides what the integration can see:
 | `/courses` dropdown | **Courses** read |
 | `/users` dropdown | **Users (Admin API)** read |
 | `/usergroups` dropdown | **User Groups** read |
-| Subscriptions (create and list) | **Users (Admin API)** read, read on the event's resource, and a creator who is an organization admin |
+| Subscriptions (create and list) | **Users (Admin API)** read, read on the event's resource, and a creator who is an organisation admin |
 
 For subscriptions, the event's resource is: courses for `course_*` and `activity_*` events, assignments for `assignment_*`, certifications for `certificate_*`, folders for `folder_*` and user groups for `usergroup_*`.
 
@@ -43,33 +43,33 @@ Zapier uses the **REST Hooks** pattern:
 
 Deliveries use the same envelope, retries, SSRF guard and delivery logging as manual webhooks. The signing secret is never returned to Zapier.
 
-Zapier subscriptions count toward the limit of **20 webhook endpoints per organization**, and creating one shares the webhook creation rate limit (20 per hour per organization).
+Zapier subscriptions count toward the limit of **20 webhook endpoints per organisation**, and creating one shares the webhook creation rate limit (20 per hour per organisation).
 
 ## Endpoints
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| `GET` | `/api/v1/integrations/zapier/me` | Auth test. Returns the organization (id, name, slug) and the token (id, name). |
+| `GET` | `/api/v1/integrations/zapier/me` | Auth test. Returns the organisation (id, name, slug) and the token (id, name). |
 | `GET` | `/api/v1/integrations/zapier/events` | The full [event registry](/platform/automations/events) with schemas |
 | `GET` | `/api/v1/integrations/zapier/courses` | Courses for dynamic dropdowns |
 | `GET` | `/api/v1/integrations/zapier/users` | Users for dynamic dropdowns |
 | `GET` | `/api/v1/integrations/zapier/usergroups` | User groups for dynamic dropdowns |
 | `POST` | `/api/v1/integrations/zapier/subscriptions` | Subscribe a callback URL to one event |
-| `GET` | `/api/v1/integrations/zapier/subscriptions` | List the organization's Zapier subscriptions, active or not |
-| `DELETE` | `/api/v1/integrations/zapier/subscriptions/{id}` | Remove a subscription. The token's creator must be an organization admin. |
+| `GET` | `/api/v1/integrations/zapier/subscriptions` | List the organisation's Zapier subscriptions, active or not |
+| `DELETE` | `/api/v1/integrations/zapier/subscriptions/{id}` | Remove a subscription. The token's creator must be an organisation admin. |
 
-The list endpoints take a `limit` parameter (default 100, maximum 500). The organization comes from the token, so no `org_id` appears in the URL.
+The list endpoints take a `limit` parameter (default 100, maximum 500). The organisation comes from the token, so no `org_id` appears in the URL.
 
 ## Running Studytomy Portal actions from Zapier
 
-To act on Studytomy Portal from another app (enroll a user, mark an activity or course complete, look someone up), call the headless Admin API at `/api/v1/admin/{org_slug}/...` with an API token. See the [API Reference](/reference).
+To act on Studytomy Portal from another app (enrol a user, mark an activity or course complete, look someone up), call the headless Admin API at `/api/v1/admin/{org_slug}/...` with an API token. See the [API Reference](/reference).
 
 ## Troubleshooting
 
 | Error | Cause |
 | --- | --- |
 | `401` "Zapier endpoints require an API token (Authorization: Bearer lh_...)" | The request used a session cookie or no token. Send an `lh_` token. |
-| `403` "Zapier integration requires a Pro plan or higher" | Upgrade the organization's plan. |
+| `403` "Zapier integration requires a Pro plan or higher" | Upgrade the organisation's plan. |
 | `403` "API token does not have 'read' permission for ..." | Add the missing read permission to the token. |
 | `400` "Unknown event: ..." | The event name is not in the registry. Check `/events`. |
 | `400` on subscribe, mentioning the target URL | The callback URL resolves to a private or internal address (SSRF guard). |

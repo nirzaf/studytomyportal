@@ -11,8 +11,8 @@ Reviewed on 24 December 2026 against Studytomy Portal `29bc930d29a98b5c7551b1683
 | Session lifecycle | Implemented in `src/core/events/database.py` with a yield dependency whose return annotation described the yielded value | An async iterator annotation and an early-exit close check. Transactions remain service-owned. |
 | Tenant lookup | Implemented separately in consent, family, private files and offer routers | One lookup in `src/routers/studytomy/dependencies.py`. Only the four identical lookups were combined. Membership, MFA, role, guardian and subject checks remain with the existing services. |
 | Error contracts | Partially typed in `src/services/studytomy/errors.py` | A typed dictionary describes existing required and optional detail fields. Existing HTTP statuses and omission rules are preserved. |
-| Owner and staff directories | Organization filtering implemented. Query count increased with distinct users on the page. | `src/services/studytomy/policies.py` selects only IDs and public UUIDs for the bounded tenant page. Pagination, ordering and missing-identity errors have regression tests. |
-| Startup | API import also loaded the installation CLI, registered conversion commands and reconfigured standard streams | `src/core/events/autoinstall.py` imports the installer only when a fresh organization needs bootstrap. Existing installations still refresh default roles. |
+| Owner and staff directories | Organisation filtering implemented. Query count increased with distinct users on the page. | `src/services/studytomy/policies.py` selects only IDs and public UUIDs for the bounded tenant page. Pagination, ordering and missing-identity errors have regression tests. |
+| Startup | API import also loaded the installation CLI, registered conversion commands and reconfigured standard streams | `src/core/events/autoinstall.py` imports the installer only when a fresh organisation needs bootstrap. Existing installations still refresh default roles. |
 
 ## Developer checks
 
@@ -32,12 +32,12 @@ The format check reads `[tool.basedpyright].include` and never writes files. App
 
 ## Adding a domain
 
-First check whether an existing LearnHouse router and service already support the requirement. For a new approved Studytomy domain, `uv run --no-sync python -m scripts.new_studytomy_domain lesson_notes` writes one router, one service and one cross-organization test under their existing `src/*/studytomy` directories. The command refuses existing modules and invalid names. The router stays unregistered and the service denies access even for members.
+First check whether an existing LearnHouse router and service already support the requirement. For a new approved Studytomy domain, `uv run --no-sync python -m scripts.new_studytomy_domain lesson_notes` writes one router, one service and one cross-organisation test under their existing `src/*/studytomy` directories. The command refuses existing modules and invalid names. The router stays unregistered and the service denies access even for members.
 
 1. Define the public projection and constrained request schema. Avoid exposing database models, answer keys or internal role data. Keep session-only operations on the session principal.
-2. Resolve the organization, enforce membership and check resource-specific authority before reading or writing. Pass the same request session into the service. Make mutations transactional, with the existing idempotency and event helpers where required.
-3. Test authorized access, wrong organization, wrong principal, validation and errors before registering the router in `src/router.py`. Add the new files to the progressive checks when they pass.
-4. From the repository root run `bun run sdk:generate` and `bun run sdk:check`. Review the generated contract, authorization tests and browser wrapper together. Never expose production OpenAPI as a shortcut.
+2. Resolve the organisation, enforce membership and check resource-specific authority before reading or writing. Pass the same request session into the service. Make mutations transactional, with the existing idempotency and event helpers where required.
+3. Test authorised access, wrong organisation, wrong principal, validation and errors before registering the router in `src/router.py`. Add the new files to the progressive checks when they pass.
+4. From the repository root run `bun run sdk:generate` and `bun run sdk:check`. Review the generated contract, authorisation tests and browser wrapper together. Never expose production OpenAPI as a shortcut.
 
 ## Local evidence
 
@@ -63,7 +63,7 @@ The import wall-time means were 32.31 s and 33.27 s. The process loaded fewer mo
 
 ## Update and recovery
 
-During selective upstream adoption, reconcile the CLI import in `autoinstall.py` and session annotation in `database.py` with the candidate's lifespan and session API. Verify the four tenant lookups still share identical behavior before retaining that helper. Repeat the query, access, type and SDK checks against the named candidate. The isolated parser lock has a separate [benchmark procedure](RAG-BENCHMARK.md).
+During selective upstream adoption, reconcile the CLI import in `autoinstall.py` and session annotation in `database.py` with the candidate's lifespan and session API. Verify the four tenant lookups still share identical behaviour before retaining that helper. Repeat the query, access, type and SDK checks against the named candidate. The isolated parser lock has a separate [benchmark procedure](RAG-BENCHMARK.md).
 
 This API change needs no database migration or backfill. To roll it back, revert the backend change together with any automation depending on its scripts and rerun `uv sync --frozen`, affected tests and SDK drift checks.
 

@@ -1,6 +1,6 @@
 ---
 title: Build It Yourself
-description: Build a headless learning platform step by step with Next.js and the Studytomy Portal API, from a public catalogue to sign-in, enrollment and progress.
+description: Build a headless learning platform step by step with Next.js and the Studytomy Portal API, from a public catalogue to sign-in, enrolment and progress.
 ---
 
 import { Callout, Tabs } from '@/components/mdx'
@@ -8,7 +8,7 @@ import AuthFlowDiagram from '../../../components/diagrams/AuthFlowDiagram'
 
 # Build It Yourself
 
-This is the full build. By the end you'll have a Next.js app that browses your courses, plays their content, signs learners in, enrolls them, and tracks progress, all on top of the Studytomy Portal API.
+This is the full build. By the end you'll have a Next.js app that browses your courses, plays their content, signs learners in, enrols them, and tracks progress, all on top of the Studytomy Portal API.
 
 It's split into two parts. **Part 1 is completely anonymous** (no login, no tokens, only public reads) and gets you a working public site. **Part 2 layers authentication on top** without rewriting anything from Part 1.
 
@@ -30,7 +30,7 @@ npx create-next-app@latest my-learning-platform \
 cd my-learning-platform
 ```
 
-Add a `.env.local` with your API base and organization slug. Both are safe to expose to the browser (the org slug is public and reads are anonymous), so we prefix them with `NEXT_PUBLIC_`:
+Add a `.env.local` with your API base and organisation slug. Both are safe to expose to the browser (the org slug is public and reads are anonymous), so we prefix them with `NEXT_PUBLIC_`:
 
 ```bash filename=".env.local"
 NEXT_PUBLIC_LEARNHOUSE_API_URL=http://localhost:1338/api/v1
@@ -38,7 +38,7 @@ NEXT_PUBLIC_LEARNHOUSE_ORG_SLUG=your-org-slug
 ```
 
 <Callout type="warning">
-Replace `your-org-slug` with your real slug. You can confirm it resolves by opening `http://localhost:1338/api/v1/orgs/slug/your-org-slug` in your browser. You should get the organization JSON back.
+Replace `your-org-slug` with your real slug. You can confirm it resolves by opening `http://localhost:1338/api/v1/orgs/slug/your-org-slug` in your browser. You should get the organisation JSON back.
 </Callout>
 
 ### Step 2: A tiny API client
@@ -152,7 +152,7 @@ export type CourseMeta = Course & {
 
 ### Step 3: The course catalogue
 
-The list endpoint returns a plain JSON array of courses for an organization, **and it works anonymously** for public courses, with no token required. Replace `src/app/page.tsx`:
+The list endpoint returns a plain JSON array of courses for an organisation, **and it works anonymously** for public courses, with no token required. Replace `src/app/page.tsx`:
 
 ```tsx filename="src/app/page.tsx"
 import Link from 'next/link'
@@ -348,7 +348,7 @@ You now have a **browsable public learning site** (catalogue, course pages, and 
 
 ---
 
-## Part 2: Authentication, enrollment & progress
+## Part 2: Authentication, enrolment & progress [#part-2-authentication-enrollment--progress]
 
 Now we add accounts. The main rule: **Studytomy Portal tokens never reach the browser.** Your Next.js app logs in on the server, stores the tokens in its *own* httpOnly cookie, and attaches them when calling the API. This is the Backend-for-Frontend (BFF) pattern.
 
@@ -427,7 +427,7 @@ export async function POST(req: NextRequest) {
 }
 ```
 
-Signup creates a user in your organization with `POST /api/v1/users/{org_id}` (JSON body). Create `src/app/api/auth/signup/route.ts`:
+Signup creates a user in your organisation with `POST /api/v1/users/{org_id}` (JSON body). Create `src/app/api/auth/signup/route.ts`:
 
 ```ts filename="src/app/api/auth/signup/route.ts"
 import { NextRequest, NextResponse } from 'next/server'
@@ -618,9 +618,9 @@ export async function authedFetch<T = any>(
 }
 ```
 
-### Step 9: Enrollment
+### Step 9: Enrolment [#step-9-enrollment]
 
-A learner's enrollments and progress live on a **Trail** (one per user per organization). Adding a course to the trail is `POST /api/v1/trail/add_course/{course_uuid}`, but the trail must **exist first**, or you'll get a `404 Trail not found`. The easiest way to make sure it exists is to read the trail once (`GET /api/v1/trail/org/{org_id}/trail` creates it lazily) right before enrolling.
+A learner's enrolments and progress live on a **Trail** (one per user per organisation). Adding a course to the trail is `POST /api/v1/trail/add_course/{course_uuid}`, but the trail must **exist first**, or you'll get a `404 Trail not found`. The easiest way to make sure it exists is to read the trail once (`GET /api/v1/trail/org/{org_id}/trail` creates it lazily) right before enrolling.
 
 Add a Server Action and wire it to a button. Create `src/app/courses/[uuid]/actions.ts`:
 
@@ -684,7 +684,7 @@ export default function EnrollButton({
 
 A learner's progress lives on their **Trail**. Fetch it for the current org with `GET /api/v1/trail/org/{org_id}/trail`; it returns a `runs` array (one per enrolled course), each with `steps` (one per completed activity, keyed by numeric `activity_id`) and a `course_total_steps` count.
 
-Now wire it all together. Update the course page from Step 4 to fetch the trail for a logged-in user, show the **Enroll** button, and render a ✓ next to completed activities:
+Now wire it all together. Update the course page from Step 4 to fetch the trail for a logged-in user, show the **Enrol** button, and render a ✓ next to completed activities:
 
 ```tsx filename="src/app/courses/[uuid]/page.tsx (updated)"
 import Link from 'next/link'
@@ -753,7 +753,7 @@ Finally, call `markActivityDone(course_uuid, activity_uuid)` from the activity v
 
 #### Checkpoint
 
-You now have the full loop: **browse → sign up → log in → enroll → learn → track progress**, all on your own Next.js frontend, with tokens safely server-side.
+You now have the full loop: **browse → sign up → log in → enrol → learn → track progress**, all on your own Next.js frontend, with tokens safely server-side.
 
 ---
 

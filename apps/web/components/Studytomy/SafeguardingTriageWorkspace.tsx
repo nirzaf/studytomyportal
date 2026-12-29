@@ -24,7 +24,7 @@ export default function SafeguardingTriageWorkspace() {
   const user = session?.data?.user
   const identity = getAuthenticatedSessionIdentity(user?.id ?? user?.user_uuid, session?.data)
   if (!org?.org_uuid || session?.status !== 'authenticated' || !token || !identity) {
-    return <p role="status">Triage is available to authorized safeguarding staff.</p>
+    return <p role="status">Triage is available to authorised safeguarding staff.</p>
   }
   return <div key={JSON.stringify([org.org_uuid, identity])} className="space-y-5">
     <TriageQueue orgUuid={org.org_uuid} token={token} />
@@ -62,7 +62,7 @@ function TriageQueue({ orgUuid, token }: { orgUuid: string; token: string }) {
   }
 
   if (page === 'loading') return <p role="status">Loading unassigned cases…</p>
-  if (page === 'denied') return <p role="status">Triage is available to authorized safeguarding staff.</p>
+  if (page === 'denied') return <p role="status">Triage is available to authorised safeguarding staff.</p>
   if (page === 'failed') return (
     <div className="space-y-3">
       <p role="alert">The triage queue is unavailable.</p>
@@ -125,7 +125,7 @@ function TriageForm({ item, orgUuid, token, onRecorded }: {
     if (pending.current) return
     const references = [...new Set(subjects.split(/[,\s]+/).filter(Boolean))]
     if (!caseReference.test(verification.trim()) || references.length > 10 || references.some((reference) => !userReference.test(reference))) {
-      setMessage('Enter a valid verification reference and up to 10 organization user references.')
+      setMessage('Enter a valid verification reference and up to 10 organisation user references.')
       return
     }
     const controller = new AbortController()

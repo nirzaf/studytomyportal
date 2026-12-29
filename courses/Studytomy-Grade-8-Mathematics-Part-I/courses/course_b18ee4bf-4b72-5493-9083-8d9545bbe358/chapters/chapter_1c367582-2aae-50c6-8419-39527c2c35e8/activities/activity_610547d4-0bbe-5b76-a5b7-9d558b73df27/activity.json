@@ -92,7 +92,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Print the regular pentagon net. Fold the dashed edges and tape together matching numbered free edges."
+            "text": "Print the net of the regular dodecahedron. Fold along the shared edges between pentagons and tape together the free edges with matching numbers."
           }
         ]
       },
@@ -122,7 +122,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Print the equilateral triangle net. Fold the dashed edges and tape matching numbered free edges."
+            "text": "Print the net of the regular icosahedron. Fold along the shared edges between triangles and tape together the free edges with matching numbers."
           }
         ]
       },

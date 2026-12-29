@@ -23,7 +23,7 @@ from src.services.email.utils import (
     get_base_url_from_request,
     get_trusted_base_url_from_request,
 )
-from src.services.security.rate_limiting import check_verification_resend_rate_limit
+from src.services.security.rate_limiting import check_verification_resend_rate_limit, retry_delay_text
 from src.services.webhooks.dispatch import dispatch_webhooks
 from src.services.studytomy.privacy import should_suppress_studytomy_learner_webhook
 
@@ -327,7 +327,7 @@ async def resend_verification_email(
     if not is_allowed:
         raise HTTPException(
             status_code=429,
-            detail=f"Too many verification email requests. Please try again in {retry_after // 60} minutes.",
+            detail=f"Too many verification email requests. Please try again in {retry_delay_text(retry_after)}.",
         )
 
     # SECURITY: return the same generic response on every path so the

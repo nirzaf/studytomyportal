@@ -10,6 +10,7 @@ from src.db.users import UserRead
 from src.services.users.emails import (
     send_account_creation_email,
     send_account_deleted_email,
+    send_drip_unlocked_email,
     send_email_verification_email,
     send_invitation_email,
     send_org_created_email,
@@ -19,6 +20,24 @@ from src.services.users.emails import (
     send_password_reset_email_platform,
     send_role_changed_email,
 )
+
+
+def test_email_titles_keep_short_labels_and_remove_links():
+    from src.services.users.emails import _unread_row
+
+    with patch("src.services.users.emails.send_email") as send:
+        send_drip_unlocked_email(
+            email="learner@example.org", username="learner", org_name="School",
+            course_name="S & T", chapter_names=["1", "A\nhttps://example.org"],
+            cta_url="https://school.test/course",
+        )
+    message = send.call_args.kwargs
+    assert message["subject"] == "New in S & T: 1"
+    assert "1 is open" in message["body"] and "S &amp; T" in message["body"]
+    assert "https://example.org" not in message["body"]
+    assert "A Studytomy Portal organisation" not in message["body"]
+    assert ">X</div>" in _unread_row({"title": "X"}, last=True)
+    assert ">Conversation</div>" in _unread_row({"title": "https://example.org"}, last=True)
 
 
 def _user(**overrides):
@@ -63,7 +82,7 @@ class TestEmailsService:
             created = send_email.call_args
             assert "Org &amp; Co" in created.kwargs["body"]  # name html-escaped
             assert "https://example.com/home" in created.kwargs["body"]  # CTA link
-            assert "Org &amp; Co" in created.kwargs["subject"]
+            assert "Org & Co" in created.kwargs["subject"]
 
             assert send_org_deleted_email("a@test.com", "Org & Co") is True
             assert "deleted" in send_email.call_args.kwargs["subject"].lower()
@@ -87,9 +106,11 @@ class TestEmailsService:
             )
         call = send_email.call_args.kwargs
         assert "https://platform.test/organizations" in call["body"]
-        # Org-less keeps the Studytomy Portal-branded subject + Academy footer, no org logo.
+        # Org-less keeps the Studytomy Portal-branded subject + Portal footer link, no org logo.
         assert "Welcome to Studytomy Portal" in call["subject"]
-        assert "Studytomy Portal Academy" in call["body"]
+        assert "You can also sign in at" in call["body"]
+        assert 'href="https://lms.studytomy.com"' in call["body"]
+        assert "Studytomy Portal Academy" not in call["body"]
         assert "<img" not in call["body"]
 
     def test_welcome_is_whitelabeled_when_org_supplied(self):
@@ -102,13 +123,13 @@ class TestEmailsService:
                 logo_url="https://api.test/content/orgs/org_uuid/logos/logo.png",
             )
         call = send_email.call_args.kwargs
-        # Subject/body name the org (html-escaped), not Studytomy Portal.
-        assert "Acme &amp; Co" in call["subject"]
+        # Use plain text in the subject and HTML escaping in the body.
+        assert "Acme & Co" in call["subject"]
         assert "Welcome to Studytomy Portal" not in call["subject"]
         assert "Acme &amp; Co" in call["body"]
-        # Org logo replaces the mark; Academy link is gone; powered-by remains.
+        # Org logo replaces the mark; Portal sign-in link is gone; powered-by remains.
         assert '<img src="https://api.test/content/orgs/org_uuid/logos/logo.png"' in call["body"]
-        assert "Studytomy Portal Academy" not in call["body"]
+        assert _wordmark("Studytomy Portal") not in call["body"]
         assert "Powered by Studytomy Portal" in call["body"]
         assert "https://acme.test/home" in call["body"]
 
@@ -122,7 +143,7 @@ class TestEmailsService:
         assert "<img" not in call["body"]
         assert "<svg" not in call["body"]
         assert _wordmark("Acme &amp; Co") in call["body"]
-        assert "Acme &amp; Co" in call["subject"]
+        assert "Acme & Co" in call["subject"]
         assert "Powered by Studytomy Portal" in call["body"]
 
     def test_role_changed_email_links_back_to_the_org(self):
@@ -166,7 +187,7 @@ class TestEmailsService:
             ) is True
         call = send_email.call_args.kwargs
         # Named after the org, with the org's own logo, not the Studytomy Portal mark.
-        assert "Acme &amp; Co" in call["subject"]
+        assert "Acme & Co" in call["subject"]
         assert '<img src="https://api.test/content/orgs/org_uuid/logos/logo.png"' in call["body"]
         # The whole point of the email: a working way back into the org.
         assert "https://acme.test/home" in call["body"]
@@ -218,6 +239,8 @@ class TestEmailsService:
         second_body = send_email.call_args_list[1].kwargs["body"]
         # Both variants now point at the real .io route `/reset` (the platform
         # variant previously used `/reset-password`, which 404s on .io).
+        assert "code expires in one hour" in first_body
+        assert "code expires in one hour" in second_body
         assert "/reset?email=user%2Btag%40test.com&amp;resetCode=code%20123" in first_body
         assert "/reset?email=user%2Btag%40test.com&amp;resetCode=code%20123" in second_body
 
@@ -261,7 +284,7 @@ class TestEmailsService:
                 "https://app.test/signup",
             )
         invite_body = send_email.call_args.kwargs["body"]
-        assert "Create your account to accept" in invite_body
+        assert "sign in or create an account" in invite_body
 
     def test_send_emails_in_french_when_lang_is_fr(self):
         with patch("src.services.users.emails.send_email", return_value=True) as send_email:
@@ -294,7 +317,7 @@ class TestEmailsService:
         role_call = send_email.call_args_list[2].kwargs
 
         assert "Vous êtes invité" in invite_call["body"]
-        assert "Vous êtes invité à rejoindre Org &amp; Co" == invite_call["subject"]
+        assert "Vous êtes invité à rejoindre Org & Co" == invite_call["subject"]
         assert "Réinitialisez votre mot de passe" in reset_call["body"]
         assert "Réinitialisez votre mot de passe" == reset_call["subject"]
         assert "Votre rôle a été mis à jour" in role_call["body"]
@@ -637,8 +660,8 @@ class TestWhiteLabel:
                 powered_by=False,
             )
         body = sent.call_args.kwargs["body"]
-        assert "activate your Acme &amp; Co account" in body
-        assert "create a Acme &amp; Co account" in body or "Acme &amp; Co account" in body
+        assert "confirm the email address for your Acme &amp; Co account" in body
+        assert "link expires in one hour" in body
         assert "Studytomy Portal" not in body
 
     def test_platform_mails_keep_the_studytomy_mark_and_no_powered_by(self):
@@ -662,11 +685,11 @@ class TestWhiteLabel:
             send_account_deleted_email("user@test.com", "user")
         for call in sent.call_args_list:
             body = call.kwargs["body"]
-            assert "<svg" in body, call.kwargs["subject"]
+            assert _wordmark("Studytomy Portal") in body, call.kwargs["subject"]
             assert "Powered by Studytomy Portal" not in body
             assert "#ff5500" not in body
         verification_body = sent.call_args_list[1].kwargs["body"]
-        assert "activate your Studytomy Portal account" in verification_body
+        assert "confirm the email address for your Studytomy Portal account" in verification_body
 
     def test_translated_whitelabel_copy_has_no_unfilled_placeholders(self):
         from src.services.auth.magic_login import send_magic_login_email

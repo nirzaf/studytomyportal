@@ -10,7 +10,7 @@ and watching the suite.
 ## Method
 
 - **Mutation testing**: 30 deliberate code-breakages across every unit; each applied in an
-  isolated copy with the full in-process suite run. A *real* test must fail when the behavior
+  isolated copy with the full in-process suite run. A *real* test must fail when the behaviour
   it covers is broken; a mutation that "escapes" (suite still green) proves a fake or missing test.
 - **Adversarial static review**: 20 agents read each unit's tests hunting for over-mocking,
   assertion-free "it resolves" tests, tautologies, and flaky/real-network tests.
@@ -29,7 +29,7 @@ and watching the suite.
 Each row: I broke the code, confirmed the old suite stayed green (escape), added a real
 assertion, then confirmed the suite now fails on the same breakage (caught).
 
-| # | unit | behavior that wasn't really tested | the new assertion that catches it |
+| # | unit | behaviour that wasn't really tested | the new assertion that catches it |
 |---|------|------------------------------------|-----------------------------------|
 | 1 | `version-check.ts` `compareVersions` | comparison only needed the **major** segment to pass; minor/patch never exercised | `checkForUpdates` test with a **patch-bumped** version must print "Update available" |
 | 2 | `docker.ts` `dockerComposeUpRetry` | the **default `attempts = 3`** was never exercised (tests always passed it explicitly) | call with no `attempts`; fail twice then succeed; assert it took 3 attempts |
@@ -65,7 +65,7 @@ that it did the *right* thing. Fixed the highest-value ones:
 From the static gap analysis, candidates for a follow-up pass:
 
 - `backup.ts` success output strings ("Backup complete!", size line, restore hint) are unasserted.
-- `backup.ts` archive timestamp colon/dot sanitization in the filename is only indirectly covered.
+- `backup.ts` archive timestamp colon/dot sanitisation in the filename is only indirectly covered.
 - `backup.ts` does **not** remove `tmpDir` on a tar-step failure (a latent temp-dir leak and a real
   code smell, not only a test gap).
 - `config.ts` `configCommand` `:443` port-suffix suppression branch (`useHttps:true && httpPort===443`)

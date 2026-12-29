@@ -20,7 +20,7 @@ const SETS = {
       icon: GraduationCap,
       color: '#6366f1',
       title: 'Build a learning platform',
-      desc: 'Ship your own headless learning platform with Next.js and the Studytomy Portal API: anonymous browsing first, then auth, enrollment and progress.',
+      desc: 'Build a course catalogue with Next.js and the Studytomy Portal API, then add sign-in, enrolment and progress tracking.',
     },
     {
       href: '/guides/custom-features',
@@ -37,7 +37,7 @@ const SETS = {
       icon: Browser,
       color: '#0ea5e9',
       title: 'Do it yourself',
-      desc: 'A complete, tested step-by-step build. Start with a public catalogue, then layer on login, enrollment and progress.',
+      desc: 'Start with a public catalogue, then add sign-in, enrolment and progress tracking.',
     },
     {
       href: '/guides/build-learning-platform/with-an-agent',
