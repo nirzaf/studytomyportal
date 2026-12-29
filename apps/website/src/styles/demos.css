@@ -163,13 +163,7 @@
 .tour-pen { stroke-dasharray: 1; animation: tour-thread 320ms cubic-bezier(0.4, 0, 0.3, 1) backwards; }
 .tour-pen-late { animation-delay: 420ms; animation-duration: 520ms; }
 
-/* An answer fills in from the left. */
-.tour-cell, .tour-grow { transform-box: fill-box; transform-origin: left; animation: tour-grow 260ms cubic-bezier(0.3, 0, 0.2, 1) backwards; }
-.tour-grow { animation-duration: 420ms; }
-@keyframes tour-grow { from { transform: scaleX(0); } }
-
 @media (prefers-reduced-motion: reduce) {
-  .tour-cell, .tour-grow { animation: none; }
   .tour-lift { animation-duration: 1ms; }
   .tour-item, .tour-marker, .tour-comma, .tour-move, .tour-fade, .tour-fall { transition: none; }
   .tour-thread, .tour-hop, .tour-pen { animation: none; }

@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { RequestBodyWithAuthHeader, secureFetch } from '@services/utils/ts/requests'
+import VisualPractice from './VisualPractice'
 import RecallPractice from './RecallPractice'
 import TopicPractice from './TopicPracticeCards'
 import { buildTopicPractice, type Passage } from './topicPractice'
@@ -117,6 +118,7 @@ export default function PracticeStudio({ orgslug }: { orgslug: string }) {
       {recallTopic && <RecallPractice topic={recallTopic} />}
       {practice && <TopicPractice topic={practice.topic} cards={practice.cards} />}
       {topic && <GradeEightMathWidget key={topic} initialTopic={topic} showTopicPicker={false} />}
+      <VisualPractice key={`${orgslug}:${session?.data?.user?.user_uuid}`} />
       <div className="border-t border-teal-100 px-5 py-3 sm:px-7">
         <Link href={getUriWithOrg(orgslug, '/explore')} className="inline-flex items-center gap-2 text-sm font-semibold text-teal-800 hover:underline">
           {t('playgrounds.practice_studio.explore', 'Find other topics in Explore Topics')}

@@ -10,7 +10,7 @@ Below it is a tour of seven demos, one for each main kind of thing the Portal do
 | `#activities` | Moves a comma and changes what a sentence means | Playground activities |
 | `#balance` | Takes weights off a pair of scales until x is alone | Playground activities |
 | `#labs` | Drops five objects in water and salts it until an egg floats | Virtual Labs |
-| `#practice` | Picks a wrong answer and sees it drawn beside the right one | Quizzes |
+| `#practice` | Picks an answer and sees what it means in a diagram | Playgrounds → Practice studio → Visual practice |
 | `#assignments` | Hands in a worksheet, then marks their own drawing against a model answer | Assignments and model answers |
 | `#paths` | Finishes courses to turn signals green for a train, and chooses a branch | Learning paths and certificates |
 
@@ -19,6 +19,12 @@ Below it is a tour of seven demos, one for each main kind of thing the Portal do
 Everything runs in the visitor's browser. The previews and demos make no Portal requests, store no questions or answers, and hold their state in memory only, so a refresh starts again.
 
 These are public website examples. They do not establish availability in any Portal course, plan or deployment.
+
+## Shared visual practice
+
+The [question bank](../web/components/Playground/visual-practice/questions.ts), [session logic](../web/components/Playground/visual-practice/useVisualPractice.ts) and [drawings](../web/components/Playground/visual-practice/AnswerDrawing.tsx) are shared at build time. This Studytomy addition extends the Playgrounds screen on the LearnHouse Community Edition baseline `144c843b`. The code lives in the Portal build context so its standalone image still builds without the website. It imports no Portal services. The website owns its tour and progress summary. The [Portal view](../web/components/Playground/VisualPractice.tsx) stays behind the existing sign-in, plan and feature checks.
+
+To add a question, append it to the subject list with a prompt, a zero-based correct option index and a distinct explanation and drawing for every option. For a different set, pass a `QuestionBank` to `VisualPractice` and change the React key when replacing the set. Keep these client-visible answers for ungraded practice only. Check the content with `bun run test:website` and the interactions with `bun test --isolate ./tests/visual-practice.test.mjs` from `apps/web`.
 
 ## The visual guide
 

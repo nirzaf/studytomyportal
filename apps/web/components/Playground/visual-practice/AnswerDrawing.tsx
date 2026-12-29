@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
-import type { Drawing } from '@/content/tour/questions';
-import { ForceArrow, FORCE } from './FloatPicture';
+import { useId, type ReactNode } from 'react';
+import type { Drawing } from './questions';
+import { ForceArrow, FORCE } from './ForceArrow';
+import styles from './feedback.module.css';
 
 const NAVY = '#01304c';
 const ORANGE = '#f27b1f';
@@ -11,14 +12,14 @@ const SOFT = '#47616f';
 const W = 520;
 const H = 260;
 
-function Label({ x, y, children, colour = NAVY, size = 17, weight = 600, middle = true }: { x: number; y: number; children: ReactNode; colour?: string; size?: number; weight?: number; middle?: boolean }) {
+function Label({ x, y, children, colour = NAVY, size = 22, weight = 600, middle = true }: { x: number; y: number; children: ReactNode; colour?: string; size?: number; weight?: number; middle?: boolean }) {
   return <text x={x} y={y} textAnchor={middle ? 'middle' : undefined} fontSize={size} fontWeight={weight} fill={colour}>{children}</text>;
 }
 
 /** A fraction stacked the way it is written by hand. */
 function Stacked({ x, y, top, bottom, colour }: { x: number; y: number; top: number; bottom: number; colour: string }) {
   return (
-    <g fill={colour} fontSize={19} fontWeight={700} textAnchor="middle">
+    <g fill={colour} fontSize={22} fontWeight={700} textAnchor="middle">
       <text x={x} y={y - 5}>{top}</text>
       <path d={`M${x - 11} ${y + 1} h22`} stroke={colour} strokeWidth={2} />
       <text x={x} y={y + 20}>{bottom}</text>
@@ -43,7 +44,7 @@ function Bars({ drawing, answered, right }: { drawing: Extract<Drawing, { kind: 
       <rect x={left + wideA} y={34} width={wideB} height={66} rx={6} fill={NAVY} />
       {answered && right ? (
         // The right answer cuts both pieces to the same size, so each cut piece gets its own name.
-        <g key="cut" className="demo-arrive">
+        <g key="cut" className={styles.arrive}>
           {Array.from({ length: denominator - 1 }, (_, i) => <path key={i} d={`M${left + (i + 1) * cell} 34 v66`} stroke="#fff" strokeWidth={3} />)}
           {Array.from({ length: numerator }, (_, i) => <Stacked key={i} x={left + (i + 0.5) * cell} y={66} top={1} bottom={denominator} colour={(i + 0.5) * cell < wideA ? NAVY : '#fff'} />)}
         </g>
@@ -54,15 +55,15 @@ function Bars({ drawing, answered, right }: { drawing: Extract<Drawing, { kind: 
         </>
       )}
       <path d={`M${end} 24 V${answered ? 226 : 118}`} stroke={NAVY} strokeWidth={2.5} strokeDasharray="6 5" />
-      <Label x={end} y={17} size={15}>the total ends here</Label>
+      <Label x={Math.min(end, W - 106)} y={19} size={20}>the total ends here</Label>
       {answered && (
         <g key={`${numerator}/${denominator}`}>
           <rect x={left} y={148} width={whole} height={66} rx={6} fill="#fff" stroke={NAVY} strokeOpacity={0.3} />
           {Array.from({ length: numerator }, (_, i) => (
-            <rect key={i} x={left + i * cell + 1.5} y={149.5} width={cell - 3} height={63} rx={4} fill={colour} className="tour-cell" style={{ animationDelay: `${i * 90}ms` }} />
+            <rect key={i} x={left + i * cell + 1.5} y={149.5} width={cell - 3} height={63} rx={4} fill={colour} className={styles.cell} style={{ animationDelay: `${i * 90}ms` }} />
           ))}
           {Array.from({ length: denominator - 1 }, (_, i) => <path key={i} d={`M${left + (i + 1) * cell} 148 v66`} stroke={NAVY} strokeOpacity={0.3} />)}
-          <Label x={left + (numerator * cell) / 2} y={239} colour={colour} size={17} weight={700}>your answer: {numerator}/{denominator}</Label>
+          <Label x={Math.max(104, left + (numerator * cell) / 2)} y={245} colour={colour} size={21} weight={700}>your answer: {numerator}/{denominator}</Label>
         </g>
       )}
       {!answered && <Label x={W / 2} y={190} colour={SOFT} weight={500}>How much of the whole is that?</Label>}
@@ -71,6 +72,7 @@ function Bars({ drawing, answered, right }: { drawing: Extract<Drawing, { kind: 
 }
 
 function Time({ drawing, answered, right, verb }: { drawing: Extract<Drawing, { kind: 'time' }>; answered: boolean; right: boolean; verb: string }) {
+  const fade = useId();
   const left = 16;
   const wide = W - 32;
   const at = (share: number) => left + share * wide;
@@ -80,12 +82,12 @@ function Time({ drawing, answered, right, verb }: { drawing: Extract<Drawing, { 
   return (
     <>
       <defs>
-        <linearGradient id="tour-fade" x1="0" x2="1" y1="0" y2="0">
+        <linearGradient id={fade} x1="0" x2="1" y1="0" y2="0">
           <stop offset="0" stopColor={RED} stopOpacity={0} /><stop offset="0.35" stopColor={RED} /><stop offset="0.65" stopColor={RED} /><stop offset="1" stopColor={RED} stopOpacity={0} />
         </linearGradient>
       </defs>
       <rect x={start} y={40} width={now - start} height={50} rx={6} fill="#ffd9b5" />
-      <Label x={(start + now) / 2} y={71} size={17}>since {drawing.since}</Label>
+      <Label x={(start + now) / 2} y={73}>since {drawing.since}</Label>
       <path d={`M${left} 198 H${W - 30}`} stroke={NAVY} strokeWidth={4} strokeLinecap="round" />
       <path d={`M${W - 34} 190 l14 8 l-14 8 z`} fill={NAVY} />
       <path d={`M${start} 90 V206 M${now} 90 V206`} stroke={NAVY} strokeWidth={2.5} strokeDasharray="6 5" />
@@ -94,9 +96,11 @@ function Time({ drawing, answered, right, verb }: { drawing: Extract<Drawing, { 
       <Label x={now} y={232}>now</Label>
       {answered && (
         <g key={verb}>
-          <rect x={at(drawing.from)} y={118} width={at(drawing.to) - at(drawing.from)} height={50} rx={6} fill={drawing.fades ? 'url(#tour-fade)' : colour} className="tour-grow" />
-          {!drawing.fades && <Label x={(at(drawing.from) + at(drawing.to)) / 2} y={149} colour="#fff" weight={700}>{verb}</Label>}
-          {drawing.fades && <Label x={at(drawing.from) + (at(drawing.to) - at(drawing.from)) / 2} y={149} colour="#fff" weight={700}>{verb}</Label>}
+          <rect x={at(drawing.from)} y={118} width={at(drawing.to) - at(drawing.from)} height={50} rx={6} fill={drawing.fades ? `url(#${fade})` : colour} className={styles.grow} />
+          {!drawing.fades && <Label x={(at(drawing.from) + at(drawing.to)) / 2} y={151} colour="#fff" weight={700}>{verb}</Label>}
+          {drawing.fades && (
+            <text x={(at(drawing.from) + at(drawing.to)) / 2} y={151} textAnchor="middle" fontSize={21} fontWeight={700} fill={NAVY} stroke="#fff" strokeWidth={4} paintOrder="stroke">{verb}</text>
+          )}
         </g>
       )}
     </>
@@ -114,12 +118,12 @@ function Motion({ drawing, answered, right }: { drawing: Extract<Drawing, { kind
     return (
       <>
         <path d={`M20 218 H${W - 10}`} stroke={NAVY} strokeWidth={3} strokeLinecap="round" />
-        {positions.map((_, i) => <Label key={i} x={52 + i * 70} y={240} size={15} colour={SOFT} weight={500}>{i} s</Label>)}
+        {positions.map((_, i) => <Label key={i} x={52 + i * 70} y={244} size={20} colour={SOFT} weight={500}>{i} s</Label>)}
         {shown.map((position, i) => {
           const { x, y } = place(position, i);
           const latest = i === shown.length - 1;
           return (
-            <g key={`${position}-${i}`} className={answered ? 'demo-arrive' : ''} style={{ animationDelay: `${i * 130}ms` }} opacity={latest ? 1 : 0.55}>
+            <g key={`${position}-${i}`} className={answered ? styles.arrive : ''} style={{ animationDelay: `${i * 130}ms` }} opacity={latest ? 1 : 0.55}>
               <path d={`M${x} ${y} V0`} stroke={NAVY} strokeWidth={2} strokeOpacity={0.4} />
               <rect x={x - 18} y={y} width={36} height={44} rx={5} fill={answered ? colour : NAVY} />
               <path d={`M${x} ${y + 6} v32`} stroke="#fff" strokeWidth={2} />
@@ -127,11 +131,11 @@ function Motion({ drawing, answered, right }: { drawing: Extract<Drawing, { kind
           );
         })}
         {answered && (
-          <g className="demo-arrive" style={{ animationDelay: '780ms' }}>
-            <ForceArrow x={last.x + 44} y={last.y + 22} length={44} colour={FORCE.weight} wide={6} />
-            <ForceArrow x={last.x + 68} y={last.y + 22} length={44 * pull} up colour={FORCE.upthrust} wide={6} />
-            <Label x={last.x + 38} y={last.y + 88} size={14} weight={500}>weight</Label>
-            <Label x={last.x + 88} y={last.y + 88} size={14} weight={500} colour="#a94a08">pull</Label>
+          <g className={styles.arrive} style={{ animationDelay: '780ms' }}>
+            <ForceArrow x={last.x + 44} y={last.y + 22} length={40} colour={FORCE.weight} wide={6} />
+            <ForceArrow x={last.x + 68} y={last.y + 22} length={40 * pull} up colour={FORCE.upthrust} wide={6} />
+            <Label x={last.x + 24} y={last.y + 88} size={20} weight={500}>weight</Label>
+            <Label x={last.x + 92} y={last.y + 88} size={20} weight={500} colour="#a94a08">pull</Label>
           </g>
         )}
         {!answered && <Label x={300} y={110} colour={SOFT} weight={500}>Where is it after each second?</Label>}
@@ -144,15 +148,15 @@ function Motion({ drawing, answered, right }: { drawing: Extract<Drawing, { kind
       <rect x={0} y={128} width={W} height={62} rx={10} fill="#d5ecf5" />
       <path d="M40 150 h90 M190 172 h140 M380 148 h70" stroke="#fff" strokeWidth={3} strokeLinecap="round" />
       {shown.map((position, i) => (
-        <g key={`${position}-${i}`} className={answered ? 'demo-arrive' : ''} style={{ animationDelay: `${i * 130}ms` }}>
+        <g key={`${position}-${i}`} className={answered ? styles.arrive : ''} style={{ animationDelay: `${i * 130}ms` }}>
           <ellipse cx={x(position)} cy={137} rx={17} ry={6} fill={NAVY} opacity={0.18} />
           <path d={`M${x(position) - 17} 122 v9 a17 7 0 0 0 34 0 v-9 z`} fill={answered ? colour : NAVY} opacity={i === shown.length - 1 ? 1 : 0.5} />
           <ellipse cx={x(position)} cy={122} rx={17} ry={7} fill={answered ? colour : NAVY} opacity={i === shown.length - 1 ? 1 : 0.62} />
-          <Label x={x(position)} y={i % 2 ? 84 : 102} size={15} colour={SOFT} weight={500}>{i} s</Label>
+          <Label x={x(position)} y={i % 2 ? 78 : 105} size={20} colour={SOFT} weight={500}>{i} s</Label>
         </g>
       ))}
       {answered && positions.slice(1).map((position, i) => (
-        <path key={i} d={`M${x(positions[i])} 212 v-8 M${x(positions[i])} 208 H${x(position)} M${x(position)} 212 v-8`} stroke={colour} strokeWidth={2.5} className="demo-arrive" style={{ animationDelay: `${(i + 1) * 130}ms` }} />
+        <path key={i} d={`M${x(positions[i])} 212 v-8 M${x(positions[i])} 208 H${x(position)} M${x(position)} 212 v-8`} stroke={colour} strokeWidth={2.5} className={styles.arrive} style={{ animationDelay: `${(i + 1) * 130}ms` }} />
       ))}
       <Label x={W / 2} y={240} colour={answered ? NAVY : SOFT} weight={500}>{answered ? 'how far it goes in each second' : 'Where is it after each second?'}</Label>
     </>

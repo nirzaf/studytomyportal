@@ -1,0 +1,33 @@
+@keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
+.arrive { animation: arrive 320ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+
+/* An answer fills in from the left. */
+.cell, .grow { transform-box: fill-box; transform-origin: left; animation: grow 260ms cubic-bezier(0.3, 0, 0.2, 1) backwards; }
+.grow { animation-duration: 420ms; }
+@keyframes grow { from { transform: scaleX(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .arrive, .cell, .grow { animation: none; }
+}
+
+.fraction {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin-inline: 0.25rem;
+  font-size: 0.86em;
+  line-height: 1;
+}
+.fraction > :first-child {
+  min-width: 1.25em;
+  padding-bottom: 0.16em;
+  text-align: center;
+  border-bottom: 2px solid currentColor;
+}
+.fraction > :last-child { padding-top: 0.16em; }
+.blank {
+  display: inline-block;
+  width: 2.2em;
+  border-bottom: 4px solid #f27b1f;
+}

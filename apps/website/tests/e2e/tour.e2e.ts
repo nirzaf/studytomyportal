@@ -181,17 +181,17 @@ test('practice: a wrong answer is drawn and explained, and another try is offere
   const answers = demo.getByRole('group', { name: 'Answers' }).getByRole('button');
   await expect(demo.getByRole('heading')).toHaveAccessibleName(/^What is 1 over 2 \+ 1 over 3 ?\?$/);
   await answers.filter({ hasText: /2\s*5/ }).click();
-  await expect(demo.getByRole('status')).toContainText('Incorrect. Two fifths is less than the half you started with.');
+  await expect(demo.getByRole('status', { name: 'Answer feedback' })).toContainText('Incorrect. Two fifths is less than the half you started with.');
   await expect(demo.getByRole('img', { name: /^Drawing of the answer 2\/5/ })).toBeVisible();
   await answers.nth(1).click();
-  await expect(demo.getByRole('status')).toContainText('Correct. Cut both into sixths');
+  await expect(demo.getByRole('status', { name: 'Answer feedback' })).toContainText('Correct. Cut both into sixths');
   await demo.getByRole('button', { name: 'Try a different question' }).click();
   await expect(demo.getByRole('heading')).toHaveAccessibleName(/^What is 1 over 4 \+ 1 over 2 ?\?$/);
 
   for (const [subject, answer] of [['English', 'has lived'], ['Science', 'It keeps the same speed']] as const) {
     await demo.getByRole('button', { name: subject, exact: true }).click();
     await demo.getByRole('button', { name: answer }).click();
-    await expect(demo.getByRole('status')).toContainText('Correct.');
+    await expect(demo.getByRole('status', { name: 'Answer feedback' })).toContainText('Correct.');
   }
 });
 
