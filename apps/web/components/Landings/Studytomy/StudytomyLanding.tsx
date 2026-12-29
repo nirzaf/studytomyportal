@@ -102,7 +102,7 @@ export default function StudytomyLanding({
         </section>
       )}
 
-      <section id={PARENTS_ID} className="scroll-mt-16 bg-accent py-16 lg:py-24">
+      <section id={PARENTS_ID} className="scroll-mt-16 bg-secondary py-16 lg:py-24">
         <div className={cn(CONTAINER, 'grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16')}>
           <div>
             <h2 className={cn(SECTION_TITLE, 'text-primary')}>{t('landing.home.parents.title')}</h2>
@@ -123,7 +123,7 @@ export default function StudytomyLanding({
         </div>
       </section>
 
-      <section className="bg-chart-1 py-16 text-primary lg:py-20">
+      <section className="bg-accent py-16 text-primary lg:py-20">
         <div className={cn(CONTAINER, 'flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center')}>
           <div>
             <h2 className={SECTION_TITLE}>{t('landing.home.close.title')}</h2>

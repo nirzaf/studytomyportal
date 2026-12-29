@@ -162,7 +162,7 @@ export default function LandingHero({
 
   return (
     // The logo never mirrors, so neither does the layout around it. The text keeps its own direction.
-    <section dir="ltr" onPointerMove={lean} className={cn(styles.hero, 'relative overflow-hidden bg-chart-2')}>
+    <section dir="ltr" onPointerMove={lean} className={cn(styles.hero, 'relative overflow-hidden bg-accent')}>
       <div className={cn(CONTAINER, 'relative lg:flex lg:min-h-[calc(var(--k)*1990)] lg:flex-col lg:justify-center lg:pb-[calc(var(--k)*450)]')}>
         <div dir={direction} className="pt-10 sm:pt-14 lg:w-[calc(100%-var(--k)*1540)] lg:py-10">
           <h1 className="text-balance text-[2.625rem] font-extrabold leading-[1.02] tracking-[-0.04em] text-primary sm:text-6xl lg:text-5xl xl:text-[4.25rem]">
@@ -211,7 +211,7 @@ export default function LandingHero({
             {PURPOSES.map((purpose) => {
               const { row } = CIRCUITS[purpose]
               return (
-                <g key={purpose} className={cn('stroke-accent', moving && lit === purpose && styles.sending)} strokeWidth="46" strokeLinecap="round">
+                <g key={purpose} className={cn('stroke-background', moving && lit === purpose && styles.sending)} strokeWidth="46" strokeLinecap="round">
                   <path d={`M${START_X} ${TURN_Y + INNER_RADIUS + STRIPE * (row + 0.5)}h0`} className={styles.label} />
                   <path d={wayIn(row, START_X)} className={styles.signalIn} />
                   <path d={`M1560 ${outY(row)}H4400`} className={styles.signalOut} />
@@ -225,7 +225,7 @@ export default function LandingHero({
               <g ref={mark} className={styles.mark}>
                 <g className={styles.grow}>
                   {/* A clear edge in the ground colour keeps the logo whole over the stripes. */}
-                  <g className="fill-chart-2 stroke-chart-2" strokeWidth="56" strokeLinejoin="round">
+                  <g className="fill-accent stroke-accent" strokeWidth="56" strokeLinejoin="round">
                     <path d={MARK_LEFT} />
                     <path d={MARK_RIGHT} />
                     {/* A stripe passes behind this hole in the logo, so it is closed. */}
@@ -274,11 +274,18 @@ export default function LandingHero({
                   'flex h-full items-start gap-3 rounded-md py-2 text-primary lg:items-center lg:py-0',
                   FOCUS_RING,
                   'focus-visible:outline-primary',
-                  purpose !== 'teachers' && 'lg:text-white lg:focus-visible:outline-white'
+                  purpose === 'teachers' && 'lg:dark:text-primary-foreground',
+                  purpose === 'practice' && 'lg:text-white lg:focus-visible:outline-white',
+                  purpose === 'parents' && 'lg:text-primary-foreground lg:focus-visible:outline-primary-foreground'
                 )}
               >
                 <span aria-hidden="true" className={cn('mt-1.5 size-4 shrink-0 rounded-full transition-transform duration-300 lg:hidden', CIRCUITS[purpose].dot, lit === purpose && 'scale-150')} />
-                <span className="min-w-0">
+                {/* Keep text legible while the desktop stripes draw behind it. */}
+                <span className={cn('min-w-0', {
+                  'lg:bg-chart-1': purpose === 'teachers',
+                  'lg:bg-chart-4': purpose === 'practice',
+                  'lg:bg-primary': purpose === 'parents',
+                })}>
                   <span className={cn('block text-lg font-extrabold leading-tight decoration-2 underline-offset-4 lg:text-base xl:text-lg', picked === purpose && 'underline')}>
                     {t(`landing.home.hero.${purpose}_title`)}
                   </span>

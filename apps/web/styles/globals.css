@@ -433,11 +433,12 @@ html[data-session-validation-pending='true']::after {
     --popover-foreground: 201 100% 10%;
     --primary: 201 100% 14%;
     --primary-foreground: 0 0% 98%;
-    --secondary: 48 56% 94%;
+    --secondary: 264 40% 97%;
     --secondary-foreground: 201 100% 14%;
     --muted: 201 20% 95%;
     --muted-foreground: 201 25% 42%;
-    --accent: 40 97% 93%;
+    /* Soft lavender mist (#E8E1F2), shared with the public website. */
+    --accent: 264.7 39.53% 91.57%;
     --accent-foreground: 201 100% 14%;
     --destructive: 0 69% 50%;
     --destructive-foreground: 0 0% 98%;

@@ -28,7 +28,7 @@ const SUBJECT_GROUND: Record<Subject, string> = {
   maths: 'bg-chart-1',
   science: 'bg-chart-2',
 }
-const OPENING_GROUND = 'bg-accent'
+const OPENING_GROUND = 'bg-secondary'
 
 interface TryLessonsProps {
   id: string

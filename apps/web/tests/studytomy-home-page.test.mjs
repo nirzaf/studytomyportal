@@ -167,6 +167,13 @@ describe('what the page says', async () => {
     expect(html).not.toContain(copy.courses.title)
   })
 
+  test('keeps the hero and logo edge on the same accent surface, independent of chart colours', () => {
+    const hero = render(orgWith()).split('</section>')[0]
+    expect(hero).toContain('bg-accent')
+    expect(hero).toContain('fill-accent stroke-accent')
+    expect(hero).not.toContain('bg-chart-2')
+  })
+
   test('shows the real mark, and each purpose beside it opens its own section', () => {
     const html = render(orgWith())
     const hero = html.slice(0, html.indexOf('</section>'))
