@@ -31,7 +31,7 @@ async function signIn(
   await expect(emailField).toBeVisible()
   await emailField.fill(email)
   await passwordField.fill(password)
-  await page.getByRole('button', { name: 'Login', exact: true }).click()
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
 }
 
 let scenario: Awaited<ReturnType<typeof setupScenario>>

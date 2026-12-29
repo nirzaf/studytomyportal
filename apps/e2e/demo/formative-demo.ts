@@ -91,7 +91,7 @@ async function loggedInPage(browser: Browser, email: string, password: string): 
   await page.goto(`${BASE_URL}/login`)
   await page.getByRole('textbox', { name: 'Email' }).fill(email)
   await page.getByRole('textbox', { name: 'Password' }).fill(password)
-  await page.getByRole('button', { name: 'Login', exact: true }).click()
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await page.waitForURL((u) => !/\/login(\?|$)/.test(u.toString()), { timeout: 30_000 })
   // Suppress the first-run onboarding overlay so it doesn't cover the demo.
   await page.evaluate(() => {

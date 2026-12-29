@@ -171,7 +171,7 @@ async function main(): Promise<void> {
     await page.goto(`${BASE_URL}/login`)
     await page.getByRole('textbox', { name: 'Email' }).fill(ADMIN_EMAIL)
     await page.getByRole('textbox', { name: 'Password' }).fill(ADMIN_PASSWORD)
-    await page.getByRole('button', { name: 'Login', exact: true }).click()
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click()
     await page.waitForURL((u) => !/\/login(\?|$)/.test(u.toString()), { timeout: 60_000 })
     await page.goto(`${BASE_URL}/`)
     await page.waitForTimeout(2500)

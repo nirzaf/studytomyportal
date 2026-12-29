@@ -11,7 +11,7 @@ test('login identifier and configured alternate-method divider meet browser acce
   await expect(identifier).toHaveAttribute('autocomplete', 'username')
 
   const divider = page.getByText(/^or$/i).last()
-  const alternativeMethods = page.getByRole('button', { name: /google|sso|login link/i })
+  const alternativeMethods = page.getByRole('button', { name: /google|sso|sign-in link/i })
   if (await alternativeMethods.count() > 0) {
     await expect(divider).toBeVisible()
     const contrastRatio = await divider.evaluate((element) => {

@@ -77,7 +77,7 @@ async function signIn(browser: Browser, who: Persona) {
   await page.waitForTimeout(1500)
   await page.getByLabel('Email').fill(who.email)
   await page.getByLabel('Password').fill(who.password)
-  await page.getByRole('button', { name: 'Login', exact: true }).click()
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 30_000 })
   const state = await context.storageState()
   await context.close()

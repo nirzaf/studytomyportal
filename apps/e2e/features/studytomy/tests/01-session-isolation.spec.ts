@@ -56,7 +56,7 @@ test('clears a shared browser session on logout and revalidates another account 
     await expect(firstTab.getByRole('textbox', { name: 'Email' })).toHaveValue(accountB.email)
     await firstTab.getByRole('textbox', { name: 'Password' }).fill(accountB.password)
     await expect(firstTab.getByRole('textbox', { name: 'Password' })).toHaveValue(/.+/)
-    await firstTab.getByRole('button', { name: 'Login', exact: true }).click()
+    await firstTab.getByRole('button', { name: 'Sign in', exact: true }).click()
 
     await expect(profileMenuTrigger(firstTab, accountB.username)).toBeVisible()
     await expect(profileMenuTrigger(secondTab, accountB.username)).toBeVisible()

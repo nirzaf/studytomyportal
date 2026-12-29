@@ -175,7 +175,7 @@ test('discard a pending private report across a shared browser account switch', 
     await expect(email).toHaveValue(account.email)
     await password.fill(account.password)
     await expect(password).toHaveValue(/.+/)
-    await controls.getByRole('button', { name: 'Login', exact: true }).click()
+    await controls.getByRole('button', { name: 'Sign in', exact: true }).click()
   }
   try {
     await signIn(accountA)

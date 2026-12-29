@@ -16,7 +16,7 @@ export async function uiLogin(page: Page, email: string, password: string): Prom
     await page.goto(`${BASE_URL}/login`)
     await page.getByRole('textbox', { name: 'Email' }).fill(email)
     await page.getByRole('textbox', { name: 'Password' }).fill(password)
-    await page.getByRole('button', { name: 'Login', exact: true }).click()
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click()
     try {
       // On success the app leaves /login (lands on the org home or dashboard).
       await expect(page).not.toHaveURL(/\/login(\?|$)/, { timeout: 12_000 })
