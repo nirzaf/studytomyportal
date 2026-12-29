@@ -154,7 +154,7 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
     const guardianPage = await guardian.newPage()
     await guardianPage.goto('/account/privacy')
     const consent = guardianPage.getByRole('region', { name: 'Guardian Consent for Dependent Learners' })
-    await expect(consent.getByLabel('Authorized dependent learner')).toHaveValue(data.learnerUuid)
+    await expect(consent.getByLabel('Learner you represent')).toHaveValue(data.learnerUuid)
     const learningTermsNotice = consent.locator('article').filter({
       has: guardianPage.getByRole('heading', { name: 'Learning terms', exact: true }),
     })
@@ -319,7 +319,7 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
     await panel.getByRole('button', { name: 'Approve reviewed version' }).click()
     const recipients = reporterPage.waitForResponse(response =>
       matchesApiResponse(response, `${adaptive}/staff/reports/${report.uuid}/recipients`, 'GET', 'present'))
-    await panel.getByRole('button', { name: 'Find authorized recipients' }).click()
+    await panel.getByRole('button', { name: 'Find authorised recipients' }).click()
     const recipientList = await recipients
     expect(recipientList.status()).toBe(200)
     expect(await recipientList.json()).toMatchObject({ items: [{ grant_uuid: data.relationshipUuid }] })
@@ -503,7 +503,7 @@ test('follows a study sequence, reassesses, and limits reports to the verified g
     await panel.getByRole('button', { name: 'Save report draft' }).click()
     await expect(panel.getByRole('heading', { name: `Version ${receipt.version + 2} · Current evidence` })).toBeVisible()
     await panel.getByRole('button', { name: 'Approve reviewed version' }).click()
-    await panel.getByRole('button', { name: 'Find authorized recipients' }).click()
+    await panel.getByRole('button', { name: 'Find authorised recipients' }).click()
     await expect(recipient.getByRole('option', { name: /Included in previous publication/ })).toHaveCount(1)
     await expect(recipient).toHaveValue('')
     await recipient.selectOption(data.relationshipUuid)

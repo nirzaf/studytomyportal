@@ -45,9 +45,9 @@ test('clears a shared browser session on logout and revalidates another account 
     await expect(signOut).toBeVisible()
     await signOut.click()
 
-    await expect(firstTab.getByRole('link', { name: /log ?in/i }).first()).toBeVisible()
+    await expect(firstTab.getByRole('link', { name: 'Sign in', exact: true }).first()).toBeVisible()
     await expect(profileMenuTrigger(firstTab, accountA.username)).toHaveCount(0)
-    await expect(secondTab.getByRole('link', { name: /log ?in/i }).first()).toBeVisible()
+    await expect(secondTab.getByRole('link', { name: 'Sign in', exact: true }).first()).toBeVisible()
     await expect(profileMenuTrigger(secondTab, accountA.username)).toHaveCount(0)
 
     await firstTab.goto(new URL('/login', BASE_URL).toString())

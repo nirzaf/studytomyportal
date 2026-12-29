@@ -187,7 +187,7 @@ test('discard a pending private report across a shared browser account switch', 
     const signOut = controls.getByRole('menuitem', { name: /sign out/i })
     await expect(signOut).toBeVisible()
     await signOut.click()
-    await expect(controls.getByRole('link', { name: /log ?in/i }).first()).toBeVisible()
+    await expect(controls.getByRole('link', { name: 'Sign in', exact: true }).first()).toBeVisible()
     await expect(profile(page)).toHaveCount(0)
 
     await signIn(accountB)

@@ -279,7 +279,7 @@ test('live learner search is backed by approved source records and revocation ta
     await expect(page.getByRole('status')).toContainText('This approved PDF is no longer available')
     await expect(page.getByRole('region', { name: 'Topic results' })).toHaveCount(0)
     await page.goto(`${BASE_URL}/orgs/${ORG_SLUG}/dash/studytomy/syllabus-library`)
-    await expect(page.getByText('You are not assigned to view this organization’s syllabus library.')).toBeVisible()
+    await expect(page.getByText('You are not assigned to view this organisation’s syllabus library.')).toBeVisible()
     await expect(page.getByRole('button', { name: /approve/i })).toHaveCount(0)
   } finally {
     if (versionUuid && !revoked) {

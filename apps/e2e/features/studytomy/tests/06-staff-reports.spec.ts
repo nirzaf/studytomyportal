@@ -168,7 +168,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
     await expect(panel.getByRole('heading', { name: 'Version 3 · Current evidence' })).toBeVisible()
 
     async function previewAndPublish() {
-      await panel.getByRole('button', { name: 'Find authorized recipients' }).click()
+      await panel.getByRole('button', { name: 'Find authorised recipients' }).click()
       const recipient = panel.getByRole('combobox', { name: /^Recipient\b/ })
       await expect(recipient).toBeVisible()
       await recipient.selectOption(grant)
@@ -208,7 +208,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
     await expect(panel.getByRole('heading', { name: 'Version 7 · Current evidence' })).toBeVisible()
     await panel.getByRole('button', { name: 'Approve reviewed version' }).click()
     await expect(panel.getByRole('heading', { name: 'Version 8 · Current evidence' })).toBeVisible()
-    await panel.getByRole('button', { name: 'Find authorized recipients' }).click()
+    await panel.getByRole('button', { name: 'Find authorised recipients' }).click()
     const replacementRecipient = panel.getByRole('combobox', { name: /^Recipient\b/ })
     await expect(replacementRecipient.getByRole('option', { name: /Included in previous publication/ })).toHaveCount(1)
     await expect(replacementRecipient).toHaveValue('')
