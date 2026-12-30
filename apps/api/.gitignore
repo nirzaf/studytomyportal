@@ -12,6 +12,7 @@ __pycache__/
 # Learnhouse
 content/*
 !content/__init__.py
+data/mcp-transfers/
 
 # Flyio
 fly.toml

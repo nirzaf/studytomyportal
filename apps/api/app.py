@@ -187,8 +187,9 @@ if learnhouse_config.mcp_config.enabled:
     from src.routers.mcp_oauth import public_router as mcp_oauth_public_router
     from src.security.mcp_auth import MCPAuthMiddleware
     from src.services.mcp.server import MCPASGIApp, build_mcp_session_manager
+    from src.services.mcp.transfer_pages import router as mcp_transfer_router
 
-    _mcp_session_manager = build_mcp_session_manager()
+    _mcp_session_manager = build_mcp_session_manager(portal_app=app)
     app.state.mcp_session_manager = _mcp_session_manager
     _mcp_app = MCPAuthMiddleware(MCPASGIApp(_mcp_session_manager))
     # A plain route on both spellings: a Mount would 307 "/mcp" to "/mcp/",
@@ -196,6 +197,7 @@ if learnhouse_config.mcp_config.enabled:
     app.add_route("/mcp", _mcp_app, methods=["GET", "POST", "DELETE", "OPTIONS"])
     app.add_route("/mcp/", _mcp_app, methods=["GET", "POST", "DELETE", "OPTIONS"])
     app.include_router(mcp_oauth_public_router)
+    app.include_router(mcp_transfer_router)
     # Outermost: answers CORS for these public paths before the API's own CORS.
     app.add_middleware(PublicCORSMiddleware)
 

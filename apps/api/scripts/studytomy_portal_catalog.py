@@ -14,7 +14,14 @@ from pathlib import Path
 
 from scripts import studytomy_admin_secrets as admin
 
-SNAPSHOT = Path(__file__).resolve().parents[3] / "packages/api-sdk/openapi.json"
+SNAPSHOT = Path(__file__).resolve().with_name("portal-openapi.json")
+if not SNAPSHOT.exists():
+    SNAPSHOT = (
+        Path(__file__)
+        .resolve()
+        .parent.joinpath("../../../packages/api-sdk/openapi.json")
+        .resolve()
+    )
 REVIEWED_SHA256 = "e761406b33a0d7707b4d1222500c94d9151e4fade536137b5a6f00a04f7a395b"
 PREFIX = "/api/v1/"
 

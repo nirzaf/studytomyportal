@@ -145,11 +145,22 @@ def read_zip(path):
 
 def inspect_zip(path, root):
     raw = read_zip(path)
-    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+    return inspect_zip_stream(
+        io.BytesIO(raw),
+        path.relative_to(root).as_posix(),
+        len(raw),
+        hashlib.sha256(raw).hexdigest(),
+    )
+
+
+def inspect_zip_stream(stream, filename: str, size: int, sha256: str) -> Package:
+    """Validate a fixed snapshot with the size and digest verified by its catalog."""
+    require(0 < size <= MAX_BYTES, "Invalid course ZIP size.")
+    with zipfile.ZipFile(stream) as z:
         names = set(z.namelist())
         require(
             len(names) == len(z.infolist()) <= 20_000
-            and sum(i.file_size for i in z.infolist()) <= min(MAX_BYTES, len(raw) * 20),
+            and sum(i.file_size for i in z.infolist()) <= min(MAX_BYTES, size * 20),
             "Invalid archive size or duplicate entries.",
         )
         for item in z.infolist():
@@ -209,8 +220,8 @@ def inspect_zip(path, root):
                 )
         require(chapters and activities, "Empty course package.")
         return Package(
-            path.relative_to(root).as_posix(),
-            hashlib.sha256(raw).hexdigest(),
+            filename,
+            sha256,
             entry["course_uuid"],
             course["name"],
             chapters,

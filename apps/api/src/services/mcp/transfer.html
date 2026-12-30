@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload files · Studytomy Portal</title>
+<style nonce="{{nonce}}">
+* {box-sizing: border-box}
+body {margin: 0; padding: 8vh 1rem; color: #18181b; background: #fafafa; font: 1rem/1.55 system-ui, sans-serif}
+main {max-width: 34rem; margin: auto}
+section {padding: clamp(1rem, 5vw, 2rem); border: 1px solid #e4e4e7; border-radius: 1rem; background: white; box-shadow: 0 4px 12px #18181b08}
+header {margin-bottom: 1.4rem; font-weight: 700}
+h1 {margin: 0; font-size: 1.6rem; letter-spacing: -.03em}
+p, small {color: #52525b}
+input {display: block; width: 100%; padding: 1.25rem .75rem; border: 1px dashed #a1a1aa; border-radius: .6rem; margin-bottom: .5rem}
+button, ::file-selector-button {border: 0; padding: .7rem 1rem; cursor: pointer; font: inherit; font-weight: 600; border-radius: .5rem}
+::file-selector-button {margin-right: .65rem; background: #f4f4f5}
+button {width: 100%; margin-top: 1.5rem; background: #18181b; color: white}
+button:disabled {opacity: .45; cursor: default}
+progress {width: 100%; margin-top: 1rem; accent-color: #047857}
+output {display: block; margin-top: .75rem; overflow-wrap: anywhere; white-space: pre-wrap}
+</style>
+</head>
+<body>
+<main>
+<header>Studytomy Portal</header>
+<section>
+<h1>Upload files</h1>
+<p>Share files with <strong>{{app}}</strong> for one hour. You can attach them to a lesson, add them to your library or import a course from your connected app.</p>
+<label for="files">Choose files for this connection</label>
+<input id="files" type="file" multiple>
+<small>Up to 500 MiB per file. Shared storage is limited to 1 GiB per member.</small>
+<button id="upload" disabled>Upload selected files</button>
+<progress hidden id="progress" value="0" max="1"></progress>
+<output id="status" aria-live="polite"></output>
+</section>
+<p>Only upload files you have permission to share. Nothing is published here.</p>
+</main>
+<script nonce="{{nonce}}">
+const picker = document.getElementById('files')
+const button = document.getElementById('upload')
+const progress = document.getElementById('progress')
+const message = document.getElementById('status')
+const completed = []
+async function post(step, body) {
+  const response = await fetch(location.pathname + '/' + step, {
+    method: 'POST', credentials: 'same-origin', redirect: 'error',
+    headers: {'X-Studytomy-Transfer': '1'}, body
+  })
+  const data = await response.json()
+  if (!response.ok) throw Error(typeof data.detail === 'string' ? data.detail : 'Upload failed. Try again.')
+  return data
+}
+picker.onchange = () => { button.disabled = !picker.files.length }
+button.onclick = async () => {
+  picker.disabled = button.disabled = true
+  let active
+  try {
+    for (const file of picker.files) {
+      message.textContent = 'Uploading ' + file.name
+      progress.hidden = false
+      progress.value = 0
+      const item = await post('begin', JSON.stringify({name: file.name, size: file.size}))
+      active = '?file=' + encodeURIComponent(item.file)
+      let offset = 0
+      while (offset < file.size) {
+        const chunk = file.slice(offset, offset + item.chunk_bytes)
+        const next = await post('chunk' + active + '&offset=' + offset, chunk)
+        offset = next.offset
+        progress.value = offset / file.size
+      }
+      await post('finish' + active)
+      active = null
+      completed.push(file.name)
+    }
+    message.textContent = 'Ready. Return to your app and ask it to list your uploads.'
+  } catch (error) {
+    message.textContent = error.message + ' Select any remaining files to retry.'
+    if (active) await post('discard' + active).catch(() => {})
+  } finally {
+    if (completed.length) message.textContent += '\nUploaded files\n' + completed.join('\n')
+    progress.hidden = true
+    picker.disabled = false
+    picker.value = ''
+  }
+}
+</script>
+</body>
+</html>

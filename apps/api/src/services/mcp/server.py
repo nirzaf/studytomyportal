@@ -92,7 +92,12 @@ exercises with tests, ```scenario for branching decisions, ```embed with a video
 approval. Images go in as ![alt](https://...) on their own line, and files as ```image, \
 ```video, ```audio or ```pdf fences with the URL: they are fetched and stored after one \
 approval. For a verified MP4 or WebM on an existing lesson, use upload_lesson_video \
-with a direct public HTTPS URL, SHA-256 and the version from get_activity_content. \
+with a staged file or direct public HTTPS URL, SHA-256 and the version from get_activity_content. \
+For local files, ask the user to choose files at the URL from open_upload_page, then \
+call list_upload_files on this connection. Clients with file access can use begin_upload, \
+upload_chunk and finish_upload instead. Never ask for file bytes in chat. \
+Use plan_course_import for a course ZIP. For other dashboard actions search \
+list_portal_operations and describe_portal_operation before planning a change. \
 It fills an empty video block or inserts one without replacing a video. \
 upload_library_file stores a verified file for reuse. attach_library_file adds an \
 existing Library item to a lesson without changing its access policy. \
@@ -134,18 +139,22 @@ retry; explain them to the user.
 """
 
 
-def build_mcp_server(registry: ToolRegistry | None = None) -> Server:
+def build_mcp_server(registry: ToolRegistry | None = None, *, portal_app=None) -> Server:
     if registry is None:
         extra = [
             ToolModule("src.services.mcp.video_upload", "content"),
             ToolModule("src.services.mcp.library_files", "library"),
+            ToolModule("src.services.mcp.transfer_store", "files"),
+            ToolModule("src.services.mcp.transfer_pages", "files"),
+            ToolModule("src.services.mcp.course_packages", "packages"),
+            ToolModule("src.services.mcp.portal_bridge", "portal"),
         ]
         if os.getenv("LEARNHOUSE_STUDYTOMY_MCP_DRAFTS_ENABLED") == "true":
             extra.append(ToolModule("src.services.mcp.draft_authoring", "studytomy_drafts"))
         registry = build_registry(extra=extra)
     from src.services.mcp.handlers import Handlers
 
-    handlers = Handlers(registry)
+    handlers = Handlers(registry, portal_app=portal_app)
     return Server(
         SERVER_NAME,
         version=_version(),
@@ -189,11 +198,12 @@ def _version() -> str:
 
 def build_mcp_session_manager(
     registry: ToolRegistry | None = None,
+    *, portal_app=None,
 ) -> StreamableHTTPSessionManager:
     """Stateless streamable HTTP. Its `.run()` context is entered from app
     startup (mounted sub-apps get no lifespan), see src/core/events/events.py."""
     return StreamableHTTPSessionManager(
-        app=build_mcp_server(registry),
+        app=build_mcp_server(registry, portal_app=portal_app),
         event_store=None,
         json_response=True,
         stateless=True,
@@ -216,12 +226,13 @@ class MCPASGIApp:
 
 
 # Named bundles of toolsets. "essentials" is building and teaching courses in
-# under 40 tools, for clients that cap how many tools they load (Cursor);
+# at most 40 tools, for clients that cap how many tools they load (Cursor);
 # "authoring" is writing and organizing content, "admin" running the org.
 TOOLSET_PRESETS = {
     "essentials": ("courses", "content", "teaching"),
-    "authoring": ("courses", "content", "advanced", "paths", "library"),
+    "authoring": ("courses", "content", "advanced", "paths", "library", "media", "files"),
     "admin": ("people", "org"),
+    "uploads": ("files", "packages", "content", "media", "library", "portal", "courses"),
 }
 
 

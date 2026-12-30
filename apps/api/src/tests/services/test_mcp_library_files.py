@@ -20,6 +20,7 @@ from src.services.ai.tools import (
     run_tool,
 )
 from src.services.mcp import server
+from src.services.mcp import transfer_store as store
 from src.services.mcp.library_files import SPECS
 
 PDF = b"%PDF-1.7\nsynthetic"
@@ -133,6 +134,36 @@ async def test_create_private_library_file(tools, db, org):
     payload = json.dumps(out.result)
     assert "stored.pdf" not in payload and "files.test" not in payload and not media.url
     assert not any(spec.audit_arguments for spec in SPECS)
+
+
+async def test_staged_pdf_uses_library_permissions_and_native_storage(
+    tools, db, org, admin_user, regular_user, tmp_path, monkeypatch
+):
+    monkeypatch.setattr(store, "ROOT", tmp_path / "transfers")
+    who = store.Owner(org.id, admin_user.id, "test")
+    handle = store.begin_upload(who, "class notes.pdf", len(PDF))["file"]
+    store.upload_chunk(who, handle, 0, PDF)
+    stored = store.finish_upload(who, handle)
+    args = {k: v for k, v in UPLOAD.items() if k != "url"} | {"file": stored["file"]}
+    name = "upload_library_file"
+    for changes, options, code in [
+        ({"url": UPLOAD["url"]}, {}, "invalid_args"),
+        ({"file": None}, {}, "invalid_args"),
+        ({"kind": "image"}, {}, "http_400"),
+        ({"sha256": "a" * 64}, {}, "http_409"),
+        ({}, {"approved": False}, "approval_required"),
+        ({}, {"user": regular_user}, "http_403"),
+    ]:
+        result = await tools.call(name, args | changes, **options)
+        assert result.denied_code == code, result.reason
+    assert tools.storage.await_count == 0
+    result = await tools.call(name, args)
+    assert result.status == "executed", result.reason
+    assert result.result["sha256"] == stored["sha256"]
+    media = (await db.execute(select(Media))).scalars().one()
+    assert media.file_format == "pdf" and not media.public
+    assert tools.storage.await_args.kwargs["file"].file.closed
+    assert not tools.calls and tools.storage.await_count == 1
 
 
 async def test_preflight_and_invalid_sources(tools, regular_user):

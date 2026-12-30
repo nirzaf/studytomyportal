@@ -165,8 +165,9 @@ _CONSUME_ERRORS = {
 
 
 class Handlers:
-    def __init__(self, registry: ToolRegistry):
+    def __init__(self, registry: ToolRegistry, *, portal_app=None):
         self.registry = registry
+        self.portal_app = portal_app
 
     # ─── tools ────────────────────────────────────────────────────────────
 
@@ -265,6 +266,8 @@ class Handlers:
             # Names given where an id goes become ids first, so the approval
             # below is asked and bound for the object actually meant.
             tool_ctx = srv.tool_context(principal, org, db_session)
+            if self.portal_app is not None and spec.toolset == "portal":
+                tool_ctx.request.scope["app"] = self.portal_app
             with org_scope(org_id):
                 named = await resolve_names(spec, call, tool_ctx)
             if isinstance(named, ToolOutcome):
@@ -316,6 +319,13 @@ class Handlers:
     ) -> types.CallToolResult | types.InputRequiredResult:
         target = await _describe(spec, call, org_id, db_session)
         summary = _approval_summary(spec, call, target)
+        if spec.name in {"apply_portal_change", "apply_portal_deletion"}:
+            from src.services.mcp.portal_bridge import approval_summary
+
+            try:
+                summary = await approval_summary(principal, spec.name, call.get("plan_id"))
+            except HTTPException as exc:
+                return srv.error_result("invalid_plan", str(exc.detail))
         approver = _approver_id(principal)
         if approver is None:
             return srv.error_result(

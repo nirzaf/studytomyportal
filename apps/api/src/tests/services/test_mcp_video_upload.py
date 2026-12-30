@@ -21,6 +21,7 @@ from src.services.ai.tools import (
 )
 from src.services.blocks.schemas.files import BlockFile
 from src.services.mcp import server
+from src.services.mcp import transfer_store as store
 
 VIDEO = b"\x00\x00\x00\x18ftypmp42" + bytes(70)
 ARGS = {
@@ -109,6 +110,9 @@ def test_hosted_tool_is_scoped_and_redacted(registry):
 @pytest.mark.parametrize(
     "changes",
     [
+        {"url": None},
+        {"file": "up_" + "a" * 32 + ".mp4"},
+        {"file": "../lesson.mp4", "url": None},
         {"published": True},
         {"org_id": 1},
         {"expected_version": 0},
@@ -313,3 +317,107 @@ async def test_post_upload_conflict_keeps_concurrent_edit(
     assert activity.current_version == 2 and activity.content["content"] == [
         {"type": "paragraph"}
     ]
+
+
+@pytest.fixture
+def stage(tmp_path, monkeypatch):
+    monkeypatch.setattr(store, "ROOT", tmp_path / "transfers")
+
+    def upload(ctx, name, data=VIDEO):
+        who = store.owner(ctx)
+        handle = store.begin_upload(who, name, len(data))["file"]
+        store.upload_chunk(who, handle, 0, data)
+        entry = store.finish_upload(who, handle)
+        return {"file": handle, "sha256": entry["sha256"]}
+
+    return upload
+
+
+async def test_staged_video_listing_plan_and_upload(
+    registry, db, org, admin_user, activity, net, stage
+):
+    ctx = context(db, org, admin_user, approved=False)
+    other = context(db, org, admin_user)
+    other.scope_key = "other-grant"
+    stage(other, "private.mp4")
+    stage(ctx, "notes.pdf", b"%PDF-1.7")
+    mp4 = stage(ctx, "lesson.mp4")
+    webm = stage(ctx, "intro.webm", b"\x1aE\xdf\xa3" + bytes(80))
+    files = []
+    for offset in (0, 1):
+        out = await run_tool(
+            registry, "list_lesson_videos", {"offset": offset, "limit": 1}, ctx
+        )
+        assert out.status == "executed", out.reason
+        assert out.result["next_offset"] == (1 if offset == 0 else None)
+        files.extend(out.result["items"])
+    assert {row["file"] for row in files} == {mp4["file"], webm["file"]}
+    assert {row["format"] for row in files} == {"mp4", "webm"}
+
+    activity.content = {"type": "doc", "content": [{"type": "callout"}]}
+    await db.commit()
+    target = {k: ARGS[k] for k in ("course_uuid", "activity_uuid")}
+    out = await run_tool(registry, "plan_lesson_video", target | mp4, ctx)
+    assert out.status == "executed", out.reason
+    assert out.result == {
+        **target,
+        **mp4,
+        "bytes": len(VIDEO),
+        "index": 1,
+        "expected_version": 1,
+        "published": True,
+        "format": "mp4",
+    }
+    args = dict(target, **mp4, expected_version=out.result["expected_version"])
+    summary = registry.get(TOOL).summarize(registry.get(TOOL).params_model(**args))
+    assert "staging" in summary and mp4["file"] not in summary
+    assert (
+        await run_tool(registry, TOOL, args, ctx)
+    ).denied_code == "approval_required"
+    assert (await run_tool(registry, TOOL, args, other)).denied_code == "http_404"
+    assert not net.storage.await_count
+    ctx.approved = True
+    out = await run_tool(registry, TOOL, args, ctx)
+    assert out.status == "executed", out.reason
+    assert out.result["version_after"] == 2 and out.result["block"]["path"] == [1]
+    assert out.result["media"]["sha256"] == mp4["sha256"]
+    assert net.storage.await_args.args[1].file.closed
+    assert (await run_tool(registry, TOOL, args, ctx)).denied_code == "http_409"
+    duplicate = await run_tool(registry, "plan_lesson_video", target | webm, ctx)
+    assert duplicate.denied_code == "http_409"
+    assert not net.calls and net.storage.await_count == 1
+
+
+async def test_staged_video_rechecks_hash_kind_size_and_access(
+    registry, db, org, admin_user, activity, net, stage, monkeypatch
+):
+    from dataclasses import replace
+
+    ctx = context(db, org, admin_user)
+    target = {k: ARGS[k] for k in ("course_uuid", "activity_uuid")}
+    valid = stage(ctx, "first.mp4")
+    for source, code in [
+        (valid | {"sha256": "0" * 64}, "http_409"),
+        (stage(ctx, "bad.webm"), "http_400"),
+        (stage(ctx, "wrong.mp4", b"%PDF-1.7" + bytes(30)), "http_400"),
+        (stage(ctx, "short.mp4", VIDEO[:8]), "http_400"),
+    ]:
+        out = await run_tool(registry, "plan_lesson_video", target | source, ctx)
+        assert out.denied_code == code, out.reason
+    monkeypatch.setitem(
+        content_assets.KINDS, "video", replace(content_assets.KINDS["video"], cap=20)
+    )
+    args = dict(target, **valid, expected_version=1)
+    assert (await run_tool(registry, TOOL, args, ctx)).denied_code == "http_400"
+    token_ctx = context(
+        db, org, APITokenUser(org_id=org.id, created_by_user_id=admin_user.id)
+    )
+    for name, params in [
+        ("list_lesson_videos", {}),
+        ("plan_lesson_video", target | valid),
+    ]:
+        result = await run_tool(registry, name, params, token_ctx)
+        assert result.denied_code == "not_for_api_tokens"
+    assert (
+        activity.current_version == 1 and not net.calls and not net.storage.await_count
+    )

@@ -30,6 +30,7 @@ RUN uv sync --frozen --no-dev --no-install-project --no-cache
 
 # Copy the project into the image
 COPY apps/api/ /app/
+COPY packages/api-sdk/openapi.json /app/scripts/portal-openapi.json
 COPY apps/labs/momentum-pilot/manifest.json /labs/momentum-pilot/manifest.json
 
 # Remove Enterprise Edition folder for public builds

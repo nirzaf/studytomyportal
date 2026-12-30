@@ -108,6 +108,7 @@ WORKDIR /app/api
 COPY ./apps/api/uv.lock ./apps/api/pyproject.toml ./
 RUN uv sync --frozen --no-dev --no-install-project --no-cache
 COPY ./apps/api ./
+COPY ./packages/api-sdk/openapi.json ./scripts/portal-openapi.json
 COPY apps/labs/momentum-pilot/manifest.json /app/labs/momentum-pilot/manifest.json
 
 # Remove Enterprise Edition folder for public builds

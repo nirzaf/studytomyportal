@@ -26,6 +26,25 @@ async def _periodic_migration_cleanup():
             logger.warning("Periodic migration cleanup failed: %s", e)
 
 
+async def _periodic_mcp_cleanup():
+    """Reap expired transfers on startup and during idle periods."""
+    from src.services.mcp.transfer_store import cleanup_expired
+    while True:
+        try:
+            await asyncio.to_thread(cleanup_expired)
+        except Exception:
+            logger.warning("Periodic MCP transfer cleanup failed")
+        await asyncio.sleep(300)
+
+
+async def _stop_mcp_cleanup(task: asyncio.Task):
+    task.cancel()
+    try:
+        await task
+    except asyncio.CancelledError:
+        pass
+
+
 async def _reconcile_packs():
     """Reconcile Redis pack credits with DB state on startup."""
     try:
@@ -134,6 +153,9 @@ def startup_app(app: FastAPI) -> Callable:
             global _mcp_lifespan_stack
             _mcp_lifespan_stack = AsyncExitStack()
             await _mcp_lifespan_stack.enter_async_context(mcp_manager.run())
+            _mcp_lifespan_stack.push_async_callback(
+                _stop_mcp_cleanup, asyncio.create_task(_periodic_mcp_cleanup())
+            )
             logger.info("Embedded MCP server started on /mcp")
 
         # Start Enterprise Edition Startup tasks if available

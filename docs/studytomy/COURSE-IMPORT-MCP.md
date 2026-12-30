@@ -1,6 +1,6 @@
 # Operate Studytomy Portal through MCP
 
-The [local MCP server](../../apps/api/scripts/studytomy_course_import.py) targets the live [Studytomy Portal](https://lms.studytomy.com/dash/courses). It verifies the organisation UUID, slug `default` and ID `1` before sending credentials. The display name can change. Choose [general portal access](#operate-the-portal-over-mcp), a [private course ZIP importer](#import-a-course-or-folder) or a [single lesson video workflow](#upload-a-local-lesson-video). All reuse the portal's REST handlers. The separate [hosted MCP server](MCP-DRAFT-AUTHORING.md#upload-a-video-to-an-existing-lesson) has its own tool registry and can import direct public HTTPS files after deployment.
+The [local MCP server](../../apps/api/scripts/studytomy_course_import.py) targets the live [Studytomy Portal](https://lms.studytomy.com/dash/courses). It verifies the organisation UUID, slug `default` and ID `1` before sending credentials. The display name can change. Choose [general portal access](#operate-the-portal-over-mcp), a [private course ZIP importer](#import-a-course-or-folder) or a [single lesson video workflow](#upload-a-local-lesson-video). All reuse the portal's REST handlers. To work without a checkout, [connect to hosted MCP](MCP-TOOLS.md#upload-from-any-computer). The hosted tools use private staged file IDs in place of local paths. This guide covers the local adapter.
 
 ## Operate the portal over MCP
 

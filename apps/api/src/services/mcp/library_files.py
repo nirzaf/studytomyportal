@@ -1,11 +1,8 @@
 """Upload reusable Library files and attach native references to lesson pages."""
 
-import hashlib
 from copy import deepcopy
 from typing import Literal
-from urllib.parse import urlsplit
 
-import anyio
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.datastructures import Headers, UploadFile
@@ -21,7 +18,7 @@ from src.security.org_auth import (
     require_org_role_permission,
 )
 from src.security.rbac import AccessAction, check_resource_access
-from src.services.ai.tools import content_assets, doc_ops, refs, results
+from src.services.ai.tools import doc_ops, refs, results
 from src.services.ai.tools.base import (
     ActionTier,
     ToolContext,
@@ -32,20 +29,13 @@ from src.services.ai.tools.base import (
 from src.services.ai.tools.content_edit import load_editable, save
 from src.services.ai.tools.library import _media_ref
 from src.services.courses.transfer.library_media import library_refs
+from src.services.mcp.media_source import MediaSource, verified_media
 from src.services.media.media import authorize_media_file, create_media
 
 
-class LibraryUpload(BaseModel):
-    model_config = ConfigDict(strict=True, extra="forbid")
-
+class LibraryUpload(MediaSource):
     name: str = Field(min_length=1, max_length=200)
     kind: Literal["image", "audio", "pdf", "video"]
-    url: str = Field(
-        min_length=9,
-        max_length=2048,
-        description="Direct public HTTPS file URL without credentials, query or fragment.",
-    )
-    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     public: bool = Field(
         default=False, description="Allow anonymous file access at the Library root."
     )
@@ -56,12 +46,6 @@ class LibraryUpload(BaseModel):
         if not value.strip() or not value.isprintable():
             raise ValueError("Enter a visible single-line Library name.")
         return value.strip()
-
-    @field_validator("url")
-    @classmethod
-    def public_https(cls, value: str) -> str:
-        content_assets.check_public_https(value)
-        return value
 
 
 class LibraryAttachment(BaseModel):
@@ -94,14 +78,7 @@ async def _upload(ctx: ToolContext, p: LibraryUpload) -> dict:
         require_token_right(ctx.user, "folders", "action_update")
         require_token_right(ctx.user, "media", "action_read")
 
-    fetched = await content_assets.fetch(p.url, p.kind, public_https=True)
-    try:
-        digest = await anyio.to_thread.run_sync(
-            hashlib.file_digest, fetched.file, "sha256"
-        )
-        if digest.hexdigest() != p.sha256:
-            raise HTTPException(400, "File SHA-256 mismatch. Nothing was uploaded.")
-        fetched.file.seek(0)
+    async with verified_media(ctx, p, p.kind) as fetched:
         upload = UploadFile(
             file=fetched.file,
             filename=f"{p.kind}.{fetched.ext}",
@@ -126,8 +103,6 @@ async def _upload(ctx: ToolContext, p: LibraryUpload) -> dict:
                 "library_upload_unconfirmed",
                 "Library upload or placement could not be confirmed. Check list_media before retrying.",
             ) from None
-    finally:
-        fetched.file.close()
     return results.changed(
         "Uploaded a reusable Library file.", media=_media_ref(media), sha256=p.sha256
     )
@@ -207,7 +182,8 @@ SPECS = [
         title="Upload a Library file",
         description=(
             "Store an image (15 MiB), audio (30 MiB), PDF (50 MiB) or video (200 MiB) "
-            "from a direct public HTTPS URL at the Library root. Verify its SHA-256. "
+            "at the Library root. Provide a staged file ID or a direct public HTTPS URL "
+            "and the SHA-256. Choose exactly one source. "
             "Defaults to members only. Returns a media UUID for reuse with attach_library_file."
         ),
         params_model=LibraryUpload,
@@ -220,7 +196,7 @@ SPECS = [
         approval=True,
         audit_arguments=False,
         summarize=lambda p: (
-            f"Fetch {p.kind} from {urlsplit(p.url).hostname} and add {p.name} "
+            f"Use {p.kind} {p.source_label()} and add {p.name} "
             f"to the Library root as {'public' if p.public else 'members only'}."
         ),
     ),
