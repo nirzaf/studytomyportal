@@ -43,6 +43,12 @@ For a managed text lesson's **Explore this topic further** action, D-10 can name
 
 The syllabus library shows the source version ID and package fingerprint for each package. In **Staff workspaces → Policy decisions**, **Review decision values** shows the exact policy body before a named owner approves it. Policy review uses the owner's current organisation assignment. The course editor's governance panel also links to this workspace. An administrator can start a replacement draft from an approved version, retaining its existing values for review and editing. For a future-dated replacement, the current version remains effective through its existing end date or the replacement start, whichever is earlier.
 
+### Future reference — revision handbooks
+
+[Exam Revision Handbook](https://github.com/mianbaofang/exam-revision-handbook/tree/cea661cbdbbc467f655c854e4988332c18b8d3d8) is an agent skill worth revisiting for educator-authored revision guides. Its [workflow](https://github.com/mianbaofang/exam-revision-handbook/blob/cea661cbdbbc467f655c854e4988332c18b8d3d8/README.md) supports Cambridge International source discovery. Sri Lankan syllabuses would require experimental manual import. All five routes in the [delivery matrix](https://github.com/mianbaofang/exam-revision-handbook/blob/cea661cbdbbc467f655c854e4988332c18b8d3d8/tests/fixtures/delivery_matrix.json) are candidates.
+
+For a future pilot, use Studytomy’s existing pgvector retrieval to link each syllabus objective to an approved source version and page, a worked example and any supporting diagram. Have an independent educator review the HTML and bind PDF export to the exact version reviewed. The skill’s [MIT licence](https://github.com/mianbaofang/exam-revision-handbook/blob/cea661cbdbbc467f655c854e4988332c18b8d3d8/LICENSE) grants no [rights to third-party materials](https://github.com/mianbaofang/exam-revision-handbook/blob/cea661cbdbbc467f655c854e4988332c18b8d3d8/DISCLAIMER.md). This reference authorises no integration, uploads or publication.
+
 ## API surface
 
 All endpoints require an authenticated session and organisation membership. Educator operations additionally enforce the scoped author or reviewer capability at the service boundary. Responses use private/no-store headers.
