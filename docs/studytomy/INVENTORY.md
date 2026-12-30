@@ -64,6 +64,7 @@ Generated from tracked Markdown and MDX. Each link points to its canonical file.
 | [docs/studytomy/LOCAL-VERIFICATION.md](LOCAL-VERIFICATION.md) | AUD-18 local verification record | Historical | — | Preserve evidence |
 | [docs/studytomy/MAINTENANCE.md](MAINTENANCE.md) | Documentation and repository maintenance | Current | — | Maintain |
 | [docs/studytomy/MCP-DRAFT-AUTHORING.md](MCP-DRAFT-AUTHORING.md) | Studytomy MCP draft authoring | Current | — | Maintain |
+| [docs/studytomy/MCP-TOOLS.md](MCP-TOOLS.md) | Studytomy Portal MCP tools | Current | — | Maintain |
 | [docs/studytomy/MIGRATION-AND-ROLLBACK.md](MIGRATION-AND-ROLLBACK.md) | Studytomy migration and rollback notes | Current | — | Maintain |
 | [docs/studytomy/OPERATIONS.md](OPERATIONS.md) | Studytomy operations | Current | — | Maintain |
 | [docs/studytomy/PORTAL-SDK-MIGRATION.md](PORTAL-SDK-MIGRATION.md) | Studytomy Portal API migration | Historical | — | Preserve evidence |
