@@ -1,9 +1,10 @@
 'use client'
 
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowLeft, ChevronRight, Lightbulb, ListChecks, Minus, RotateCcw, Square, Volume2, VolumeX, X } from 'lucide-react'
 import Figure from './Figure'
+import { placement } from './position'
 import { useTomyPosition } from './tomy-position'
 import { pickTrick, TRICK_MS, type Reaction, type Trick } from './reaction'
 import { clues, welcome } from './lines'
@@ -29,6 +30,7 @@ export type TomyProps = {
   reading?: readonly string[]
   busy?: boolean
   contextKey?: string
+  routeKey?: string
 }
 
 // The Portal landing and lesson panels form their own stacking contexts.
@@ -38,17 +40,17 @@ export default function Tomy(props: TomyProps) {
   return createPortal(<Companion key={props.contextKey} {...props} />, document.body)
 }
 
-function Companion({ area, topic, clue, actions, tools, busy, restricted, intro, reading }: TomyProps) {
-  const host = register({
-    platform: area === 'website' ? 'website' : 'portal', page: area,
-    role: area === 'lesson' || area === 'portal' ? 'learner' : 'visitor',
-    assessment: false, language: 'en-GB',
-  }, actions)
+function Companion({ area, topic, clue, actions, tools, busy, restricted, intro, reading, routeKey }: TomyProps) {
   const id = useId()
   const moveId = useId()
   const avatar = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
+  const host = open ? register({
+    platform: area === 'website' ? 'website' : 'portal', page: area,
+    role: area === 'lesson' || area === 'portal' ? 'learner' : 'visitor',
+    assessment: false, language: 'en-GB',
+  }, actions) : null
   const [small, setSmall] = useState(false)
   const [disabled, setDisabled] = useState(() => {
     try { return sessionStorage.getItem('studytomy:hide-tomy') === 'yes' } catch { return false }
@@ -57,6 +59,7 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
     setDisabled(value)
     stop()
     setAuto(false)
+    setReaction(null)
     setOpen(false)
     setScreen('home')
     setRound(startRound('Maths'))
@@ -74,11 +77,28 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
   const [auto, setAuto] = useState(false)
   const [reaction, setReaction] = useState<Reaction | null>(null)
   const previous = useRef<Trick>(undefined)
-  const position = useTomyPosition(avatar, small || disabled, false)
-  const idleMs = useIdleTime()
-  useClearance(avatar, open || disabled || !!position.pinned || position.dragging)
+  const position = useTomyPosition(avatar, disabled, false)
+  const idleMs = useIdleTime(!disabled && !open && !small && !position.held)
+  const offset = useClearance(avatar, open || disabled || position.held, !!position.pinned && !position.dragging)
+  const { release } = position
   const voice = useVoice()
   const { speaking, say, stop, mouth, failed, react } = voice
+  const priorRoute = useRef(routeKey)
+  useLayoutEffect(() => {
+    if (priorRoute.current === routeKey) return
+    priorRoute.current = routeKey
+    // Keep the learner's avatar and pin. Never carry a conversation to a new route.
+    release()
+    stop()
+    setOpen(false)
+    setAuto(false)
+    setHint(false)
+    setPassage(null)
+    setReaction(null)
+    setScreen('home')
+    setRound(startRound('Maths'))
+  }, [routeKey, release, stop])
+
   const item = current(round)
   const localHint = typeof clue !== 'string'
   const message = screen === 'home' ? (paragraph ?? (hint ? (localHint ? clue.text : clues[clue]) : intro ?? welcome[area]))
@@ -98,7 +118,7 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
 
   useEffect(() => {
     if (!reaction) return
-    const timeout = window.setTimeout(() => setReaction(null), TRICK_MS)
+    const timeout = window.setTimeout(() => setReaction(null), Math.max(0, reaction.start + TRICK_MS - performance.now()))
     return () => clearTimeout(timeout)
   }, [reaction])
 
@@ -140,21 +160,31 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
     }
   }, [screen, open, round.choice, round.hint])
 
+  // Voice settings affect the next utterance. Changing speed or highlighting
+  // must not replay a stopped prompt or a previous tap sound.
+  const readPrompt = useEffectEvent((text: string) => {
+    if (!Array.from(document.querySelectorAll<HTMLMediaElement>('video, audio')).some(media => !media.paused)) void say(text)
+  })
   useEffect(() => {
-    if (open && auto && narration && !Array.from(document.querySelectorAll<HTMLMediaElement>('video, audio')).some(media => !media.paused)) void say(narration)
+    if (open && auto && narration) readPrompt(narration)
     return stop
-  }, [auto, narration, open, say, stop])
+  }, [auto, narration, open, stop])
 
+  const respond = useCallback(() => {
+    if (calm) return
+    const trick = pickTrick(previous.current)
+    previous.current = trick
+    setReaction({ start: performance.now(), trick })
+  }, [calm])
+  const sound = useEffectEvent((trick: Trick) => {
+    if (auto && open && !calm) react(trick)
+  })
   useEffect(() => {
-    if (auto && open && reaction && !calm) react(reaction.trick)
-  }, [auto, open, reaction, calm, react])
+    if (reaction) sound(reaction.trick)
+  }, [reaction])
 
   function toggle() {
-    if (!calm) {
-      const trick = pickTrick(previous.current)
-      previous.current = trick
-      setReaction({ start: performance.now(), trick })
-    }
+    respond()
     setPassage(null)
     setSmall(false)
     setHint(false)
@@ -166,12 +196,17 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
     avatar.current?.focus({ preventScroll: true })
   }
 
-  function move(next: Round) {
+  const move = useCallback((next: Round) => {
+    if (next.choice !== null && next.choice !== round.choice && current(next)?.right) respond()
     setRound(next)
     setScreen('round')
-  }
+  }, [respond, round.choice])
 
-  const pinned = !small && position.pinned
+  const pinned = position.pinned
+  // The anchor and its bubble share a single coordinate system. Opening an
+  // automatically displaced avatar must neither move it nor create a user pin.
+  const anchor = pinned ?? (open && offset && position.view ? placement(offset.point, position.view) : null)
+  const dockStyle = anchor?.dock ?? (offset ? { translate: `${offset.x}px ${offset.y}px` } : undefined)
   const state = expression({ idleMs, talking: speaking && !voice.paused, loading: busy || voice.loading, cheer: open && successful, mistake: open && screen==='round' && !round.hint && !!item?.option && !item.right,
     help: open && (screen === 'round' ? round.hint : hint), question: open && screen==='round', open, quiet: small })
   const mood = position.dragging ? 'move' : moods[state]
@@ -179,7 +214,7 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
   return (
     <aside lang="en" dir="ltr" aria-label="Tomy, study companion" data-clarity-mask="true" className={styles.dock + ' ph-no-capture sentry-mask'}
       data-expression={state} data-area={area} data-speaking={speaking} data-small={small} data-pinned={!!pinned} data-dragging={position.dragging}
-      style={pinned ? pinned.dock : undefined}>
+      style={dockStyle}>
       <button ref={avatar} type="button" aria-label={small ? 'Show Tomy' : open ? 'Close Tomy' : 'Ask Tomy'}
         aria-describedby={small ? undefined : moveId} className={styles.avatar} aria-expanded={open} aria-controls={open ? id : undefined}
         title="Tomy · Drag or use arrow keys to move. Home resets position."
@@ -191,7 +226,7 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
       </button>
       <span hidden id={moveId}>Drag or use arrow keys to move Tomy. Press Home to reset.</span>
       {open && (
-        <div id={id} ref={panel} tabIndex={-1} role="region" aria-label="Tomy’s help" onClick={e => { if (e.target instanceof Element && e.target.closest('a[href]')) setOpen(false) }} className={styles.panel} style={{ ...(pinned ? pinned.bubble : {}), width: position.width }}>
+        <div id={id} ref={panel} tabIndex={-1} role="region" aria-label="Tomy’s help" onClick={e => { if (e.target instanceof Element && e.target.closest('a[href]')) setOpen(false) }} className={styles.panel} style={{ ...anchor?.bubble, width: position.width }}>
           <div className={styles.head}>
             {screen !== 'home' && <button type="button" aria-label="Back" onClick={() => setScreen(screen === 'round' ? 'subjects' : 'home')}><ArrowLeft /></button>}
             <strong>{screen !== 'home' ? 'Quick challenge' : hint ? topic : 'Tomy'}</strong>
@@ -215,7 +250,7 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
               </button>}
               {!hint && passage === null && <>
                 <div className={styles.links}>
-                  {host.actions.map(action => (
+                  {host?.actions.map(action => (
                     <button key={action.label} type="button" disabled={action.disabled} onClick={() => { close(); host.select(action) }}>
                       {action.label}<ChevronRight />
                     </button>

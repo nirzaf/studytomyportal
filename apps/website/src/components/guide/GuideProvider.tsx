@@ -55,34 +55,42 @@ export default function GuideProvider({ children }: { children: ReactNode }) {
     setTurn((now) => whoseTurn(boxes, now, window.innerHeight, followed.current));
   }, []);
 
+  // A lazy section can mount, resize the page and scroll it in the same frame.
+  // Wait for registrations to settle before deciding which overlay owns it.
+  const frame = useRef<number | null>(null);
+  const soon = useCallback(() => {
+    if (frame.current !== null) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = null;
+      look();
+    });
+  }, [look]);
+
   useEffect(() => {
-    let frame = 0;
-    const soon = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(look);
-    };
     const observer = new ResizeObserver(soon);
     observer.observe(document.body);
     window.addEventListener('scroll', soon, { passive: true });
     window.addEventListener('resize', soon);
     return () => {
-      cancelAnimationFrame(frame);
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
+      frame.current = null;
       observer.disconnect();
       window.removeEventListener('scroll', soon);
       window.removeEventListener('resize', soon);
     };
-  }, [look]);
+  }, [soon]);
 
   const join = useCallback((place: string, element: Element, begin: Begin) => {
     places.current.set(place, element);
     begins.current.set(place, begin);
-    look();
+    soon();
     return () => {
+      if (places.current.get(place) !== element) return;
       places.current.delete(place);
       begins.current.delete(place);
-      look();
+      soon();
     };
-  }, [look]);
+  }, [soon]);
 
   const ask = useCallback((place: string, id: string, byKeyboard = false) => {
     focus.current = byKeyboard;

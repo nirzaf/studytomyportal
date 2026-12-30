@@ -31,5 +31,5 @@ export default function PortalTomy({ orgslug }: { orgslug: string }) {
     label, run: () => router.push(href),
   }))
 
-  return <Tomy key={JSON.stringify([identity, orgslug, pathname])} area="portal" topic="Finding a lesson" clue="portal" actions={actions} />
+  return <Tomy key={JSON.stringify([identity, orgslug])} routeKey={pathname} area="portal" topic="Finding a lesson" clue="portal" actions={actions} />
 }

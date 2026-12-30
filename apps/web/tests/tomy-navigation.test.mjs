@@ -51,9 +51,25 @@ test('the learner guide follows the active menu and stays out of assessments and
     expect(push).toHaveBeenCalledWith('/paths')
     await act(async () => guide().querySelector('button').click())
     expect(guide().textContent).toContain('My progress')
+    const avatar = guide().querySelector('button')
+    // The layout keeps the same learner. Moving between eligible pages
+    // should close help without throwing away the avatar or its pin.
+    avatar.getBoundingClientRect = () => ({ left: 14, top: 440, width: 80, height: 80 })
+    await act(async () => dom.dispatchEvent(new dom.Event('resize')))
+    await act(async () => avatar.dispatchEvent(new dom.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true })))
+    expect(guide().dataset.pinned).toBe('true')
+    dom.history.replaceState(null, '', '/paths')
+    await render()
+    expect(guide().querySelector('button')).toBe(avatar)
+    expect(guide().dataset.pinned).toBe('true')
+    expect(guide().querySelector('[role="region"]')).toBeNull()
+    await act(async () => avatar.click())
+    expect(guide().textContent).toContain('Courses')
+    expect(guide().textContent).not.toContain('Learning paths')
     userId = 2
     await render()
     expect(guide().querySelector('[role="region"]')).toBeNull()
+    expect(guide().dataset.pinned).toBe('false')
     status = 'unauthenticated'
     await render()
     expect(guide()).toBeNull()

@@ -1,4 +1,6 @@
-import { useEffect, useState, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
+
+import { relativePosition, type Position } from './position';
 
 type Box = Pick<DOMRectReadOnly, 'left' | 'top' | 'width' | 'height'>;
 
@@ -25,8 +27,8 @@ export function clearance(
     ];
     for (const top of candidates) {
       if (
-        top < 4 ||
-        top + home.height > height - 4 ||
+        top < 12 ||
+        top + home.height > height - 12 ||
         left < 0 ||
         left + home.width > width
       )
@@ -48,113 +50,141 @@ export function clearance(
 }
 
 const protect =
-  'input,select,textarea,button,a[href],video,audio[controls],iframe,canvas,summary,[contenteditable="true"],[role="slider"],[role="button"],[data-tomy-avoid]';
+  'input,select,textarea,button,a[href],video,audio[controls],iframe,canvas,summary,[contenteditable="true"],[role="slider"],[role="button"],[data-tomy-avoid],[data-guide-hand] .guide-ring';
 
+const SETTLE_MS = 140;
+type Avoidance = { x: number; y: number; point: Position };
+
+/** Only the resting dock yields. Keep its last clear spot while the user interacts. */
 export function useClearance(
   ref: RefObject<HTMLButtonElement | null>,
   suspended: boolean,
+  pinned = false,
 ) {
-  useEffect(() => {
+  const [offset, setOffset] = useState<Avoidance | null>(null);
+  // Forget automatic clearance only when a pin is committed, never mid-drag.
+  if (pinned && offset) setOffset(null);
+  useLayoutEffect(() => {
     const button = ref.current;
-    if (
-      !button ||
-      suspended ||
-      typeof window.requestAnimationFrame !== 'function'
-    )
-      return;
-    const dock = button.parentElement;
-    let frame = 0,
-      dx = 0,
-      dy = 0;
+    const dock = button?.parentElement;
+    if (!button || !dock || pinned || suspended || !window.requestAnimationFrame) return;
+
+    let frame = 0;
+    let settling = 0;
     const measure = () => {
       frame = 0;
-      if (document.hidden || !button.isConnected) return;
-      const box = button.getBoundingClientRect();
-      if (!box.width) return;
+      if (document.hidden || !button.isConnected || settling) return;
+      // offsetLeft/Top ignore the temporary translation and avatar animations.
+      const home = {
+        left: dock.offsetLeft, top: dock.offsetTop,
+        width: dock.offsetWidth, height: dock.offsetHeight,
+      };
+      if (!home.width) return;
+      const width = document.documentElement.clientWidth;
       const height = window.innerHeight;
       const visible: Box[] = [];
       document.querySelectorAll(protect).forEach((control) => {
-        if (dock?.contains(control)) return;
+        if (dock.contains(control)) return;
         const rect = control.getBoundingClientRect();
         if (rect.width && rect.height && rect.bottom > 0 && rect.top < height)
           visible.push(rect);
       });
-      const next = clearance(
-        {
-          left: box.left - dx,
-          top: box.top - dy,
-          width: box.width,
-          height: box.height,
-        },
-        visible,
-        document.documentElement.clientWidth,
-        height,
-      );
-      dx = next.x;
-      dy = next.y;
-      button.style.translate = dx || dy ? dx + 'px ' + dy + 'px' : '';
+      const { x, y } = clearance(home, visible, width, height);
+      if (!x && !y) {
+        setOffset(null);
+        return;
+      }
+      const point = relativePosition(home.left + x, home.top + y, { width, height, size: home.width });
+      setOffset(old => old && old.x === x && old.y === y &&
+        old.point.x === point.x && old.point.y === point.y ? old : { x, y, point });
     };
     const schedule = () => {
-      if (!frame) frame = window.requestAnimationFrame(measure);
+      if (!frame && !settling && !document.hidden) frame = window.requestAnimationFrame(measure);
+    };
+    // Lazy-loaded activities also resize and mutate during a fling. They must
+    // not bypass the scroll gate or move the tap target under the pointer.
+    const scroll = () => {
+      clearTimeout(settling);
+      settling = window.setTimeout(() => {
+        settling = 0;
+        schedule();
+      }, SETTLE_MS);
     };
     const observer = new ResizeObserver(schedule);
     observer.observe(document.body);
     observer.observe(button);
-    const changes = new window.MutationObserver((entries) => {
-      if (
-        entries.some(
-          (entry) =>
-            !dock?.contains(entry.target) &&
-            [...entry.addedNodes, ...entry.removedNodes].some(
-              (n) =>
-                n instanceof Element &&
-                (n.matches(protect) || n.querySelector(protect)),
-            ),
-        )
-      )
-        schedule();
+    const changes = new window.MutationObserver(entries => {
+      if (settling || frame) return;
+      if (entries.some(entry => !dock.contains(entry.target) && (
+        entry.type === 'attributes' ||
+        [...entry.addedNodes, ...entry.removedNodes].some(n =>
+          n instanceof Element && (n.matches(protect) || n.querySelector(protect)))
+      ))) schedule();
     });
-    changes.observe(document.body, { childList: true, subtree: true });
-    const events = [
-      'resize',
-      'scroll',
-      'focusin',
-      'visibilitychange',
-      'change',
-    ];
-    events.forEach((type) => window.addEventListener(type, schedule, true));
+    changes.observe(document.body, {
+      childList: true, subtree: true, attributeFilter: ['data-guide-hand', 'data-tomy-avoid', 'hidden', 'open'],
+    });
+    const resize = () => {
+      // A phone rotation can put a previous edge outside the new viewport.
+      clearTimeout(settling);
+      settling = 0;
+      schedule();
+    };
+    const events = ['focusin', 'visibilitychange', 'change'];
+    window.addEventListener('resize', resize);
+    events.forEach(type => window.addEventListener(type, schedule, true));
+    window.addEventListener('scroll', scroll, { capture: true, passive: true });
     schedule();
     return () => {
+      clearTimeout(settling);
       if (frame) window.cancelAnimationFrame(frame);
       observer.disconnect();
       changes.disconnect();
-      events.forEach((type) =>
-        window.removeEventListener(type, schedule, true),
-      );
-      button.style.translate = '';
+      events.forEach(type => window.removeEventListener(type, schedule, true));
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('scroll', scroll, true);
     };
-  }, [ref, suspended]);
+  }, [ref, suspended, pinned]);
+  return pinned ? null : offset;
 }
 
-export function useIdleTime() {
+export function useIdleTime(enabled = true) {
   const [idle, setIdle] = useState(0);
   useEffect(() => {
-    let wait: number, rest: number;
-    const reset = () => {
-      clearTimeout(wait);
-      clearTimeout(rest);
-      setIdle(0);
-      wait = window.setTimeout(() => setIdle(21000), 21000);
-      rest = window.setTimeout(() => setIdle(61000), 61000);
+    if (!enabled) return;
+    let timer: number;
+    let last = performance.now();
+    let resting = false;
+    const check = () => {
+      const elapsed = performance.now() - last;
+      if (elapsed >= 21000) {
+        setIdle(elapsed);
+        resting = true;
+      }
+      if (elapsed < 61000)
+        timer = window.setTimeout(check, Math.ceil((elapsed < 21000 ? 21000 : 61000) - elapsed));
     };
-    const events = ['keydown', 'pointerdown', 'visibilitychange'];
-    events.forEach((type) => document.addEventListener(type, reset, true));
+    const reset = () => {
+      last = performance.now();
+      resting = false;
+      clearTimeout(timer);
+      setIdle(0);
+      if (!document.hidden) timer = window.setTimeout(check, 21000);
+    };
+    const activity = () => {
+      // A stream of scroll events should only update the timestamp.
+      if (resting) reset();
+      else last = performance.now();
+    };
+    const events = ['keydown', 'pointerdown', 'scroll'];
+    events.forEach(type => document.addEventListener(type, activity, true));
+    document.addEventListener('visibilitychange', reset);
     reset();
     return () => {
-      clearTimeout(wait);
-      clearTimeout(rest);
-      events.forEach((type) => document.removeEventListener(type, reset, true));
+      clearTimeout(timer);
+      events.forEach(type => document.removeEventListener(type, activity, true));
+      document.removeEventListener('visibilitychange', reset);
     };
-  }, []);
-  return idle;
+  }, [enabled]);
+  return enabled ? idle : 0;
 }

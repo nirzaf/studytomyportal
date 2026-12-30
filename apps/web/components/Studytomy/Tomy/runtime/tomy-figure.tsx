@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { trickPose, type Reaction } from './reaction';
 import { easePose, responsePose, type GuideMood } from './pose';
 import type { TomyRenderer } from './tomy-gl';
@@ -35,10 +35,10 @@ export function TomyFigure({
   const [ready, setReady] = useState(false);
   const wanted = useRef({ mood, dir, still, mouth, speaking, reaction });
   const redraw = useRef<() => void>(() => {});
-  useEffect(() => {
+  useLayoutEffect(() => {
     wanted.current = { mood, dir, still, mouth, speaking, reaction };
-    redraw.current();
-  }, [mood, dir, still, mouth, speaking, reaction]);
+    if (active && !flat) redraw.current();
+  }, [active, flat, mood, dir, still, mouth, speaking, reaction]);
 
   useEffect(() => {
     const element = canvas.current;
@@ -56,7 +56,7 @@ export function TomyFigure({
         let priorMood = wanted.current.mood;
         let entered = performance.now();
         let pose = responsePose(priorMood, 0, 0, wanted.current);
-        let frame = 0;
+        let frame: number | null = null;
         let last = performance.now();
         let lastDraw = 0;
         let slow = 0;
@@ -86,9 +86,9 @@ export function TomyFigure({
           lastDraw = now;
         };
         const loop = (now: number) => {
-          frame = 0;
+          frame = null;
+          if (disposed || document.hidden || wanted.current.still) return;
           const gap = now - last;
-          if (wanted.current.still) return;
           if (
             wanted.current.reaction ||
             !CALM.includes(wanted.current.mood) ||
@@ -105,42 +105,57 @@ export function TomyFigure({
           last = now;
           frame = requestAnimationFrame(loop);
         };
-        const start = () => {
-          if (frame || document.hidden) return;
-          last = performance.now();
-          if (wanted.current.still) draw(last);
-          else frame = requestAnimationFrame(loop);
-        };
         const stop = () => {
-          if (frame) cancelAnimationFrame(frame);
-          frame = 0;
+          if (frame !== null) cancelAnimationFrame(frame);
+          frame = null;
         };
-        redraw.current = () => {
+        const schedule = () => {
+          if (disposed || document.hidden) return;
+          if (wanted.current.still) {
+            stop();
+            draw(performance.now());
+          } else if (frame === null) {
+            last = performance.now();
+            frame = requestAnimationFrame(loop);
+          }
+        };
+        const onVisibility = () => {
+          if (document.hidden) return stop();
+          slow = 0;
           renderer.resize();
-          if (wanted.current.still) draw(performance.now());
-          else start();
+          last = performance.now();
+          if (!wanted.current.still) draw(last);
+          schedule();
         };
-        const onVisibility = () => (document.hidden ? stop() : start());
         const onLost = (event: Event) => {
           event.preventDefault();
           stop();
           setFlat(true);
         };
-        const resize = new ResizeObserver(() => redraw.current());
-        resize.observe(element);
-        element.addEventListener('webglcontextlost', onLost);
-        document.addEventListener('visibilitychange', onVisibility);
-        draw(performance.now());
-        setReady(true);
-        start();
+        let resize: ResizeObserver | undefined;
         release = () => {
           stop();
-          resize.disconnect();
+          resize?.disconnect();
           element.removeEventListener('webglcontextlost', onLost);
           document.removeEventListener('visibilitychange', onVisibility);
           redraw.current = () => {};
           renderer.destroy();
         };
+        // Changing the drawing buffer clears WebGL. Paint its replacement in
+        // this observer delivery instead of showing a blank until the next RAF.
+        resize = new ResizeObserver(() => {
+          if (disposed || document.hidden) return;
+          const { width, height } = element;
+          renderer.resize();
+          if (element.width !== width || element.height !== height) draw(performance.now());
+        });
+        resize.observe(element);
+        element.addEventListener('webglcontextlost', onLost);
+        document.addEventListener('visibilitychange', onVisibility);
+        redraw.current = schedule;
+        if (!document.hidden && !wanted.current.still) draw(performance.now());
+        setReady(true);
+        schedule();
       })
       .catch(() => {
         if (!disposed) setFlat(true);

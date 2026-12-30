@@ -58,10 +58,21 @@ export function playEffect(output: AudioContext, trick: Trick) {
     osc.stop(end + 0.005);
     return osc;
   });
-  sources[sources.length - 1].onended = () => bus.disconnect();
+  function release() {
+    for (const osc of sources) {
+      osc.onended = null;
+      osc.disconnect();
+    }
+    sources.length = 0;
+    bus.disconnect();
+  }
+  sources[sources.length - 1].onended = release;
   return () => {
+    if (!sources.length) return;
     const at = output.currentTime;
     bus.gain.setTargetAtTime(0, at, 0.004);
     for (const osc of sources) osc.stop(at + 0.02);
+    // A suspended context never reaches the scheduled fade until resumed.
+    if (output.state !== 'running') release();
   };
 }

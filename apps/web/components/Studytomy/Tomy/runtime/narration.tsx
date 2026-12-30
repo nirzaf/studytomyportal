@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  busyReading,
   localVoice,
   sentences,
   supportsNeural,
@@ -14,6 +15,8 @@ interface Reading {
   cancel: AbortController;
   native: boolean;
   paused: boolean;
+  syncHighlight?: () => void;
+  pauseRequest?: Promise<void>;
 }
 const speeds = [0.75, 1, 1.25, 1.5];
 const speakingEvent = 'studytomy:reading';
@@ -32,17 +35,24 @@ export function useNarrator(enableWorker: boolean) {
   const last = useRef<{ path: string; audio: AudioBuffer } | null>(null);
   const meter = useRef<(() => number) | null>(null);
   const effect = useRef<(() => void) | null>(null);
-  const mouth = useCallback(
-    () => (reader.current?.paused ? 0 : (meter.current?.() ?? null)),
-    [],
-  );
+  const mouth = useCallback(() => {
+    const current = reader.current;
+    if (!current || current.paused) return 0;
+    // A null level animates simulated speech. Only device voices need that
+    // fallback; a recording being fetched or decoded is still silent.
+    return current.native ? null : (meter.current?.() ?? 0);
+  }, []);
   const stop = useCallback(() => {
     const current = reader.current;
     reader.current = null;
     current?.cancel.abort();
+    effect.current?.();
+    effect.current = null;
     if (current?.native) {
-      window.speechSynthesis?.cancel();
-      if (current.paused) window.speechSynthesis?.resume();
+      try {
+        window.speechSynthesis?.cancel();
+        if (current.paused) window.speechSynthesis?.resume();
+      } catch { /* A disconnected device must not prevent cleanup. */ }
     }
     meter.current = null;
     setPaused(false);
@@ -63,35 +73,31 @@ export function useNarrator(enableWorker: boolean) {
   }, []);
   const react = useCallback(
     (trick: Trick) => {
+      if (document.hidden || reader.current?.paused || busyReading()) return;
       const output = unlock();
-      if (!output || document.hidden) return;
+      if (!output) return;
       effect.current?.();
       effect.current = playEffect(output, trick);
     },
     [unlock],
   );
   useEffect(() => {
-    const silence = () => {
-      stop();
-      effect.current?.();
-      effect.current = null;
-    };
     const hide = () => {
-      if (document.hidden) silence();
+      if (document.hidden) stop();
     };
     const other = (event: Event) => {
-      if ((event as CustomEvent).detail !== reader) silence();
+      if ((event as CustomEvent).detail !== reader) stop();
     };
     window.addEventListener(speakingEvent, other);
-    window.addEventListener('pagehide', silence);
+    window.addEventListener('pagehide', stop);
     document.addEventListener('visibilitychange', hide);
-    document.addEventListener('play', silence, true);
+    document.addEventListener('play', stop, true);
     return () => {
       window.removeEventListener(speakingEvent, other);
-      window.removeEventListener('pagehide', silence);
+      window.removeEventListener('pagehide', stop);
       document.removeEventListener('visibilitychange', hide);
-      document.removeEventListener('play', silence, true);
-      silence();
+      document.removeEventListener('play', stop, true);
+      stop();
       void context.current?.close().catch(() => {});
       context.current = null;
       last.current = null;
@@ -103,6 +109,10 @@ export function useNarrator(enableWorker: boolean) {
     if (!current) return;
     current.paused = !current.paused;
     setPaused(current.paused);
+    if (current.paused) {
+      effect.current?.();
+      effect.current = null;
+    }
     if (current.native) {
       const synth = window.speechSynthesis;
       try {
@@ -113,8 +123,14 @@ export function useNarrator(enableWorker: boolean) {
       }
     } else {
       const output = context.current;
-      if (output)
-        void (current.paused ? output.suspend() : output.resume()).catch(stop);
+      if (!output) return;
+      current.syncHighlight?.();
+      const request = current.paused ? output.suspend() : output.resume();
+      current.pauseRequest = request;
+      void request.catch(() => {
+        // A late rejection must not interrupt a later prompt or Resume.
+        if (reader.current === current && current.pauseRequest === request) stop();
+      });
     }
   }, [stop]);
 
@@ -139,10 +155,17 @@ export function useNarrator(enableWorker: boolean) {
       };
       function native() {
         const synth = window.speechSynthesis;
-        const voice = localVoice(synth?.getVoices() ?? []);
+        let voice;
+        try {
+          voice = localVoice(synth?.getVoices() ?? []);
+        } catch {
+          end(true);
+          return;
+        }
         if (
           !voice ||
           synth.speaking ||
+          synth.pending ||
           typeof SpeechSynthesisUtterance !== 'function' ||
           current.paused
         ) {
@@ -156,19 +179,22 @@ export function useNarrator(enableWorker: boolean) {
         utterance.lang = voice.lang;
         utterance.rate = 0.9 * rate;
         utterance.onboundary = (e) => {
-          if (!signal.aborted && highlight)
+          if (!signal.aborted && !current.paused && highlight)
             setWord((text.slice(0, e.charIndex).match(/\S+/g) ?? []).length);
         };
         utterance.onend = () => end();
         utterance.onerror = () => end(true);
+        signal.addEventListener('abort', () => {
+          utterance.onboundary = utterance.onend = utterance.onerror = null;
+        }, { once: true });
         try {
           synth.speak(utterance);
         } catch {
           end(true);
         }
       }
-      const output = unlock();
-      if (!output || (!clips.length && !neural)) {
+      const output = clips.length || neural ? unlock() : null;
+      if (!output) {
         native();
         return;
       }
@@ -195,7 +221,7 @@ export function useNarrator(enableWorker: boolean) {
         const from = output.currentTime;
         const count = (line.match(/\S+/g) ?? []).length;
         const follow = () => {
-          if (!signal.aborted)
+          if (!signal.aborted && !current.paused)
             setWord(
               offset +
                 Math.min(
@@ -206,7 +232,16 @@ export function useNarrator(enableWorker: boolean) {
                 ),
             );
         };
-        const interval = highlight ? setInterval(follow, 72) : undefined;
+        let interval: ReturnType<typeof setInterval> | undefined;
+        if (highlight) {
+          current.syncHighlight = () => {
+            clearInterval(interval);
+            if (!current.paused) {
+              follow();
+              interval = setInterval(follow, 72);
+            }
+          };
+        }
         setLoading(false);
         source.connect(analyser).connect(output.destination);
         return new Promise<void>((resolve) => {
@@ -217,6 +252,8 @@ export function useNarrator(enableWorker: boolean) {
           function cleanup() {
             signal.removeEventListener('abort', cancel);
             clearInterval(interval);
+            current.syncHighlight = undefined;
+            meter.current = null;
             source.onended = null;
             source.disconnect();
             analyser.disconnect();
@@ -227,6 +264,7 @@ export function useNarrator(enableWorker: boolean) {
           signal.addEventListener('abort', cancel, { once: true });
           try {
             source.start(0, start, duration);
+            current.syncHighlight?.();
           } catch (error) {
             signal.removeEventListener('abort', cancel);
             clearInterval(interval);
@@ -252,10 +290,11 @@ export function useNarrator(enableWorker: boolean) {
                 credentials: 'omit',
                 redirect: 'error',
               });
+              if (signal.aborted) return;
               if (!response.ok) throw Error('Recording missing');
-              const audio = await output.decodeAudioData(
-                await response.arrayBuffer(),
-              );
+              const bytes = await response.arrayBuffer();
+              if (signal.aborted) return;
+              const audio = await output.decodeAudioData(bytes);
               if (signal.aborted) return;
               last.current = { path: clip.path, audio };
             }

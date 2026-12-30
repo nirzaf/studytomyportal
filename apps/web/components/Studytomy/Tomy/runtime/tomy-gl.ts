@@ -230,19 +230,40 @@ export function createTomyRenderer(
     gl = null;
   }
   if (!gl) return null;
+  const context = gl;
   const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
   const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
   const program = gl.createProgram();
-  if (!vertex || !fragment || !program) return null;
+  let texture: WebGLTexture | null = null;
+  let buffer: WebGLBuffer | null = null;
+  // Partial setup can fail on the same low-memory devices that need SVG.
+  const destroy = () => {
+    if (texture) context.deleteTexture(texture);
+    if (buffer) context.deleteBuffer(buffer);
+    if (program) context.deleteProgram(program);
+    if (vertex) context.deleteShader(vertex);
+    if (fragment) context.deleteShader(fragment);
+  };
+  if (!vertex || !fragment || !program) {
+    destroy();
+    return null;
+  }
   gl.attachShader(program, vertex);
   gl.attachShader(program, fragment);
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    destroy();
+    return null;
+  }
+  const paint = crownPaint();
+  texture = gl.createTexture();
+  buffer = gl.createBuffer();
+  if (!paint || !texture || !buffer) {
+    destroy();
+    return null;
+  }
   gl.useProgram(program);
 
-  const paint = crownPaint();
-  const texture = gl.createTexture();
-  if (!paint || !texture) return null;
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, paint);
   gl.generateMipmap(gl.TEXTURE_2D);
@@ -253,7 +274,6 @@ export function createTomyRenderer(
   );
   gl.uniform1i(gl.getUniformLocation(program, 'uPaint'), 0);
 
-  const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferData(
     gl.ARRAY_BUFFER,
@@ -268,15 +288,13 @@ export function createTomyRenderer(
     UNIFORMS.map((name) => [name, gl.getUniformLocation(program, name)]),
   ) as Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null>;
 
-  const context = gl;
   const resize = () => {
     const ratio = Math.min(2, Math.max(1.5, window.devicePixelRatio || 1));
     const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
     const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
-    if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
-    }
+    if (canvas.width === width && canvas.height === height) return;
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
     context.viewport(0, 0, width, height);
   };
   resize();
@@ -301,12 +319,6 @@ export function createTomyRenderer(
       context.clear(context.COLOR_BUFFER_BIT);
       context.drawArrays(context.TRIANGLES, 0, 3);
     },
-    destroy() {
-      context.deleteTexture(texture);
-      context.deleteBuffer(buffer);
-      context.deleteProgram(program);
-      context.deleteShader(vertex);
-      context.deleteShader(fragment);
-    },
+    destroy,
   };
 }

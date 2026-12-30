@@ -149,6 +149,7 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
   const remote = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLButtonElement>(null);
   const tour = useRef<Driver | null>(null);
+  const cancelDrag = useRef<(() => void) | null>(null);
   const now = useRef({ index: 0, pending: false, since: 0, from: 0, down: null as Point | null, typed: 0, resultSince: 0, lostSince: 0, broughtFor: -1, spotFor: -1, spot: 0, busy: false, dragging: false, helped: -Infinity, gone: false });
   const latest = useRef({ engaged, calm });
   useEffect(() => { latest.current = { engaged, calm }; }, [engaged, calm]);
@@ -264,6 +265,7 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
     guide.drive(start);
     return () => {
       state.gone = true;
+      cancelDrag.current?.();
       guide.destroy();
     };
   }, [demo, follow, id, measure, saved, steps]);
@@ -312,8 +314,11 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
     const timer = window.setInterval(tick, TICK_MS);
     let frame = 0;
     const soon = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(measure);
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        measure();
+      });
     };
     window.addEventListener('scroll', soon, { passive: true, capture: true });
     window.addEventListener('resize', soon);
@@ -405,7 +410,7 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
     const ours = new WeakSet<Event>();
     const send = (type: string, { x, y }: Point) => {
       const event = new PointerEvent(type, {
-        bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, pointerType: 'mouse', buttons: type === 'pointerup' ? 0 : 1, clientX: x, clientY: y,
+        bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, pointerType: 'mouse', buttons: type === 'pointerup' || type === 'pointercancel' ? 0 : 1, clientX: x, clientY: y,
       });
       ours.add(event);
       target.dispatchEvent(event);
@@ -414,25 +419,51 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
     Object.assign(target, { setPointerCapture: () => {}, releasePointerCapture: () => {} });
     // The 3D controls follow every pointer on the page during a drag, and fail if a second one is let go. Until
     // this one ends, they hear the guide's pointer only. Buttons still work, because clicks are left alone.
-    const ignore = (event: Event) => { if (!ours.has(event)) event.stopImmediatePropagation(); };
+    let at = tip;
     const events = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'];
+    const ignore = (event: Event) => {
+      if (ours.has(event)) return;
+      // Let a real grab take over immediately, even while turning a 3D scene.
+      if (event.type === 'pointerdown' && event.target instanceof Element &&
+          event.target.closest('aside[data-area="website"]')) {
+        cancel();
+        return;
+      }
+      event.stopImmediatePropagation();
+    };
+    const finish = (type: 'pointerup' | 'pointercancel') => {
+      if (cancelDrag.current !== cancel) return;
+      cancelDrag.current = null;
+      now.current.dragging = false;
+      for (const event of events) window.removeEventListener(event, ignore, true);
+      try {
+        send(type, at);
+      } finally {
+        Reflect.deleteProperty(target, 'setPointerCapture');
+        Reflect.deleteProperty(target, 'releasePointerCapture');
+      }
+    };
+    const cancel = () => finish('pointercancel');
+    cancelDrag.current = cancel;
     for (const event of events) window.addEventListener(event, ignore, { capture: true });
     now.current.dragging = true;
-    send('pointerdown', tip);
-    // Without movement the whole drag would happen at once, before the demo knows that something is held.
-    await nextFrame();
-    let at = tip;
-    await over(800, (share) => {
-      at = { x: tip.x + (end!.x - tip.x) * share, y: tip.y + (end!.y - tip.y) * share };
-      send('pointermove', at);
-      setView((old) => old && { ...old, tip: { x: at.x - origin.x, y: at.y - origin.y } });
-    });
-    await nextFrame();
-    send('pointerup', at);
-    for (const event of events) window.removeEventListener(event, ignore, { capture: true });
-    now.current.dragging = false;
-    Reflect.deleteProperty(target, 'setPointerCapture');
-    Reflect.deleteProperty(target, 'releasePointerCapture');
+    try {
+      send('pointerdown', tip);
+      // Give the demo one frame to register the grab even with reduced motion.
+      await nextFrame();
+      await over(800, (share) => {
+        if (cancelDrag.current !== cancel) return;
+        at = { x: tip.x + (end!.x - tip.x) * share, y: tip.y + (end!.y - tip.y) * share };
+        send('pointermove', at);
+        setView((old) => old && { ...old, tip: { x: at.x - origin.x, y: at.y - origin.y } });
+      });
+      await nextFrame();
+      if (cancelDrag.current !== cancel) return false;
+      finish('pointerup');
+      return true;
+    } finally {
+      cancel();
+    }
   };
 
   /** Runs something from 0 to 1, or straight to 1 for a visitor who prefers no movement. */
@@ -469,7 +500,11 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
         measure();
       });
     } else if (step.gesture === 'drag' && path?.end) {
-      await drag(thing, path);
+      if (!await drag(thing, path)) {
+        state.busy = false;
+        if (!state.gone) setDoing(null);
+        return;
+      }
     } else if (step.types && thing instanceof HTMLInputElement) {
       write(thing, step.types, true);
     }

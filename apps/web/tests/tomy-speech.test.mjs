@@ -1,0 +1,132 @@
+import { expect, mock, test } from 'bun:test'
+import { Window } from 'happy-dom'
+import React, { act } from 'react'
+import { useNarrator } from '../components/Studytomy/Tomy/runtime/narration'
+
+const clip = [{ path: '/tomy-welcome-v1.mp3' }]
+
+async function withNarrator(run) {
+  const dom = new Window({ url: 'http://localhost/' })
+  const suspension = Promise.withResolvers()
+  const response = Promise.withResolvers()
+  const sources = []
+  const makeNode = () => ({
+    connect(target) { return target }, disconnect: mock(), stop: mock(), start: mock(),
+    playbackRate: {}, getByteTimeDomainData: data => data.fill(128),
+    frequency: { setValueAtTime() {}, exponentialRampToValueAtTime() {} },
+    gain: { setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {} },
+  })
+  const output = {
+    currentTime: 0, resume: async () => {}, suspend: () => suspension.promise, close: mock(async () => {}),
+    decodeAudioData: mock(async () => ({ duration: 3 })),
+    createAnalyser: makeNode, createGain: makeNode,
+    createBufferSource() { const node = makeNode(); sources.push(node); return node },
+    createOscillator() { const node = makeNode(); sources.push(node); return node },
+  }
+  const contexts = mock()
+  const globals = {
+    window: dom, document: dom.document, CustomEvent: dom.CustomEvent, IS_REACT_ACT_ENVIRONMENT: true,
+    AudioContext: class { constructor() { contexts(); return output } },
+    SpeechSynthesisUtterance: class { constructor(text) { this.text = text } },
+    fetch: () => response.promise,
+  }
+  const previous = Object.fromEntries(Object.keys(globals).map(key => [key, globalThis[key]]))
+  Object.assign(globalThis, globals)
+  const { createRoot } = await import('react-dom/client')
+  const root = createRoot(dom.document.body)
+  let voice
+  function Reader() {
+    voice = useNarrator(false)
+    return null
+  }
+  const read = async () => act(async () => { void voice.say('A recording', clip) })
+  const deliver = async () => act(async () => {
+    response.resolve({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })
+  })
+  try {
+    await act(async () => root.render(React.createElement(Reader)))
+    await run({ read, deliver, voice: () => voice, sources, suspension, output, contexts, dom })
+  } finally {
+    await act(async () => root.unmount())
+    Object.assign(globalThis, previous)
+    await dom.happyDOM.close()
+  }
+}
+
+test('an old suspension failure cannot stop a replacement reading', () =>
+  withNarrator(async ({ read, deliver, voice, sources, suspension }) => {
+    await deliver()
+    await read()
+    await act(async () => voice().pause())
+    expect(voice().paused).toBe(true)
+    await read()
+    expect(sources[0].stop).toHaveBeenCalledTimes(1)
+    await act(async () => suspension.reject(Error('interrupted')))
+    expect(voice().speaking).toBe(true)
+    expect(sources[1].stop).not.toHaveBeenCalled()
+    await act(async () => document.dispatchEvent(new window.Event('play')))
+    expect(voice().speaking).toBe(false)
+    expect(sources[1].stop).toHaveBeenCalledTimes(1)
+  }))
+
+test('page hide cancels downloads before decode and keeps the mouth still while waiting', () =>
+  withNarrator(async ({ read, deliver, voice, output, dom }) => {
+    await read()
+    expect(voice().mouth()).toBe(0)
+    await act(async () => dom.dispatchEvent(new dom.Event('pagehide')))
+    await deliver()
+    expect(output.decodeAudioData).not.toHaveBeenCalled()
+    expect(voice().speaking).toBe(false)
+    expect(voice().failed).toBe(false)
+  }))
+
+test('stop silences a reaction, even when no reading is playing', () =>
+  withNarrator(async ({ voice, sources }) => {
+    await act(async () => voice().react('spring'))
+    expect(sources.length).toBeGreaterThan(0)
+    await act(async () => voice().stop())
+    expect(sources.every(s => s.stop.mock.calls.length === 2)).toBe(true)
+  }))
+
+test('a device-only reading uses no Web Audio context and ignores stale utterance callbacks', () =>
+  withNarrator(async ({ voice, contexts, dom }) => {
+    const utterances = []
+    dom.speechSynthesis = {
+      getVoices: () => [{ localService: true, lang: 'en-GB' }],
+      speak: utterance => utterances.push(utterance), cancel: mock(),
+    }
+    await act(async () => voice().say('First'))
+    const onError = utterances[0].onerror
+    await act(async () => voice().say('Second'))
+    await act(async () => onError())
+    expect(voice().speaking).toBe(true)
+    expect(voice().failed).toBe(false)
+    expect(dom.speechSynthesis.cancel).toHaveBeenCalledTimes(1)
+    expect(contexts).not.toHaveBeenCalled()
+  }))
+
+test('pausing while a clip loads suspends word following until Resume', () =>
+  withNarrator(async ({ read, deliver, voice, sources, suspension }) => {
+    await act(async () => voice().follow(true))
+    await read()
+    await act(async () => voice().pause())
+    await deliver()
+    expect(voice().word).toBe(-1)
+    await act(async () => voice().pause())
+    expect(voice().word).toBe(0)
+    await act(async () => suspension.reject(Error('obsolete pause')))
+    expect(voice().speaking).toBe(true)
+    await act(async () => sources[0].onended())
+    expect(voice().word).toBe(-1)
+    expect(voice().speaking).toBe(false)
+    expect(sources[0].disconnect).toHaveBeenCalledTimes(1)
+  }))
+
+test('a completed reaction releases its nodes and ignores later stop requests', () =>
+  withNarrator(async ({ voice, sources }) => {
+    await act(async () => voice().react('wink'))
+    await act(async () => sources.at(-1).onended())
+    await act(async () => voice().stop())
+    expect(sources.every(s => s.disconnect.mock.calls.length === 1)).toBe(true)
+    expect(sources.every(s => s.stop.mock.calls.length === 1)).toBe(true)
+  }))

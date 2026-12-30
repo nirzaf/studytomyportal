@@ -20,6 +20,14 @@ flowchart LR
 
 Arrows above represent imports and host responsibilities. The website has no access to authenticated learner state. Practice and the LMS keep their existing login and saving arrangements. Links use constant paths and suppress referrers. No answer, enrolment, session or identifier travels in a link.
 
+## Portal and website runtime changes
+
+The Portal and website carry behavioural fixes on top of the 1.0.0 pin, starting at `06f644424`. Reconcile these changes before importing a newer Practice distribution. The receipt covers the local source with LF line endings on all platforms. The artwork, CSS, character poses, animation timing and audio assets stay unchanged.
+
+- Idle obstacle checks wait for scrolling to settle. A grab or open panel holds the clear spot. Drag previews commit on release, and cancellation keeps the old pin. Navigation between authorised learner pages preserves the pin within the mounted layout and clears conversation and speech. A change of learner or organisation resets the companion.
+- Challenge responses depend on the current subject, attempts, clue use and review. Short reactions are written. Voice reads the educational line and remains opt-in. Inactivity changes expression without unsolicited speech. No new answer, position or activity data is stored.
+- Run `node scripts/sync-tomy.mjs` to verify the receipt. After `bun run build:website`, run `bun run test:e2e guide.e2e.ts tomy.e2e.ts tomy-movement.e2e.ts --project=chromium` from `apps/website`. The touch test uses Chromium device emulation with fourfold CPU throttling.
+
 ## Interaction and permission checks
 
 ```mermaid

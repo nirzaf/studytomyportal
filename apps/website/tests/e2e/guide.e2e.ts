@@ -208,13 +208,25 @@ test('pressing anything while the guide turns the 3D picture does no harm', asyn
       await page.waitForTimeout(500);
       expect(await canvas.boundingBox()).toEqual(before);
     }).toPass();
+    if (at === 4) {
+      // Inject a second pointer during the actual synthetic grab. Waiting for
+      // Playwright's next round trip can miss the whole drag on a slow GPU.
+      await canvas.evaluate(el => {
+        el.addEventListener('pointerdown', () => {
+          const other = new PointerEvent('pointerup', { bubbles: true, pointerId: 99, pointerType: 'mouse' });
+          let leaked = false;
+          const observe = () => { leaked = true; };
+          document.body.addEventListener('pointerup', observe);
+          document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 99, pointerType: 'mouse' }));
+          document.body.dispatchEvent(other);
+          document.body.removeEventListener('pointerup', observe);
+          el.dataset.interruptedAt = leaked ? 'leaked' : document.querySelector('[aria-label^="Guide, step"]')?.getAttribute('aria-label') ?? '';
+        }, { once: true });
+      });
+    }
     await remote(page).getByRole('button', { name: 'Do this step for me' }).click();
   }
-  // The guide is turning the cell now. Browsers number their pointers differently, so send one that can't match the guide's.
-  await page.evaluate(() => {
-    for (const type of ['pointerdown', 'pointerup']) document.body.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 99, pointerType: 'mouse' }));
-  });
-  await expect(remote(page)).toHaveAccessibleName('Guide, step 4 of 5', { timeout: 100 });
+  await expect(canvas).toHaveAttribute('data-interrupted-at', 'Guide, step 4 of 5');
   await step(page, 5);
 });
 

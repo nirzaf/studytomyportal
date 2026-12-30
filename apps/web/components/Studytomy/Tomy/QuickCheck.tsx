@@ -1,15 +1,17 @@
 import { ArrowRight, Check, Lightbulb, RotateCcw } from 'lucide-react'
+import { memo } from 'react'
 import AnswerDrawing from '../../Playground/visual-practice/AnswerDrawing'
 import QuestionText from '../../Playground/visual-practice/QuestionText'
-import { advance, current, startRound, toggleClue, type Round } from './challenge'
+import { advance, current, replayRound, toggleClue, type Round } from './challenge'
+import { finishLine, reactionLine } from './dialogue'
 import { welcome } from './lines'
 import styles from './Tomy.module.css'
 
-export function QuickCheck({ round, change }: { round: Round; change: (_next: Round) => void }) {
+export const QuickCheck = memo(function QuickCheck({ round, change }: { round: Round; change: (_next: Round) => void }) {
   const item = current(round)
   if (!item) return <>
-    <p role="status">{welcome.finish}</p>
-    <button type="button" className={styles.primary} onClick={() => change(startRound(round.subject))}>
+    <p role="status">{finishLine(round)} {welcome.finish}</p>
+    <button type="button" className={styles.primary} onClick={() => change(replayRound(round))}>
       <RotateCcw /> Play again
     </button>
   </>
@@ -27,7 +29,7 @@ export function QuickCheck({ round, change }: { round: Round; change: (_next: Ro
     </div>
     <div role="status" className={styles.feedback}>
       {round.hint ? hint : option && <>
-        <strong>{right ? round.reviewing ? 'You worked it out! ' : 'Exactly! ' : 'Try again. '}</strong>{option.says}
+        <strong>{reactionLine(round, right)} </strong>{option.says}
         <AnswerDrawing key={round.choice} drawing={option.drawing} answered right={right} text={option.text} says={option.says} />
       </>}
     </div>
@@ -41,4 +43,4 @@ export function QuickCheck({ round, change }: { round: Round; change: (_next: Ro
       </button>
     )}
   </>
-}
+})

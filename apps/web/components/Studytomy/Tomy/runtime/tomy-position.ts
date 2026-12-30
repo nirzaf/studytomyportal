@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useLayoutEffect,
   useRef,
   useState,
@@ -24,6 +25,8 @@ interface Grab {
   start: Position;
   left: number;
   top: number;
+  frame?: number;
+  pending?: Position;
 }
 
 export function useTomyPosition(
@@ -39,29 +42,48 @@ export function useTomyPosition(
     }
   });
   const [view, setView] = useState<Viewport>();
-  const [dragging, setDragging] = useState(false);
+  // A cancelled gesture discards only the preview, never the last committed pin.
+  const [preview, setPreview] = useState<Position | null>(null);
+  const [held, setHeld] = useState(false);
   const grab = useRef<Grab | null>(null);
   const moved = useRef(false);
+
+  const release = useCallback(() => {
+    const hold = grab.current;
+    if (!hold) return;
+    if (hold.frame !== undefined) window.cancelAnimationFrame(hold.frame);
+    grab.current = null;
+    setHeld(false);
+    setPreview(null);
+  }, []);
 
   useLayoutEffect(() => {
     const button = avatar.current;
     if (!button || hidden) return;
-    const measure = () =>
-      setView({
-        width: document.documentElement.clientWidth,
-        height: window.innerHeight,
-        size: button.offsetWidth,
-      });
+    let previous: Viewport | undefined;
+    const measure = () => {
+      const width = document.documentElement.clientWidth;
+      const height = window.innerHeight;
+      const size = button.getBoundingClientRect().width;
+      if (!size) return; // Temporarily covered by a modal.
+      if (previous && previous.width === width && previous.height === height && previous.size === size) return;
+      // A transform computed before an orientation change is no longer valid.
+      if (previous && previous.width !== width) release();
+      previous = { width, height, size };
+      setView(previous);
+    };
     measure();
     const resize = new ResizeObserver(measure);
     resize.observe(button);
-    resize.observe(document.documentElement);
     window.addEventListener('resize', measure);
+    window.addEventListener('blur', release);
     return () => {
       window.removeEventListener('resize', measure);
+      window.removeEventListener('blur', release);
       resize.disconnect();
+      release();
     };
-  }, [avatar, hidden]);
+  }, [avatar, hidden, release]);
 
   function remember(next: Position | null) {
     setPosition(next);
@@ -75,7 +97,7 @@ export function useTomyPosition(
   }
 
   function start(event: PointerEvent<HTMLButtonElement>) {
-    if (!event.isPrimary || event.button !== 0 || !view) return;
+    if (!event.isPrimary || event.button !== 0 || !view || grab.current) return;
     const { left, top } = event.currentTarget.getBoundingClientRect();
     grab.current = {
       pointer: event.pointerId,
@@ -84,6 +106,7 @@ export function useTomyPosition(
       top,
     };
     moved.current = false;
+    setHeld(true);
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
@@ -94,15 +117,18 @@ export function useTomyPosition(
       dy = event.clientY - hold.start.y;
     if (!moved.current && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
     moved.current = true;
-    setDragging(true);
-    setPosition(relativePosition(hold.left + dx, hold.top + dy, view));
+    hold.pending = relativePosition(hold.left + dx, hold.top + dy, view);
+    if (hold.frame !== undefined) return;
+    hold.frame = window.requestAnimationFrame(() => {
+      hold.frame = undefined;
+      if (hold === grab.current && hold.pending) setPreview(hold.pending);
+    });
   }
 
   function end(event: PointerEvent<HTMLButtonElement>) {
     const hold = grab.current;
     if (!hold || event.pointerId !== hold.pointer) return;
-    grab.current = null;
-    setDragging(false);
+    release();
     if (moved.current && view && event.type === 'pointerup') {
       remember(
         relativePosition(
@@ -116,6 +142,7 @@ export function useTomyPosition(
 
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     if (!view || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (grab.current || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home'].includes(event.key)) return;
     const { left, top } = event.currentTarget.getBoundingClientRect();
     const step = event.shiftKey ? STEP * 3 : STEP;
     let x = left,
@@ -142,11 +169,15 @@ export function useTomyPosition(
     event.stopPropagation();
     remember(event.key === 'Home' ? null : relativePosition(x, y, view));
   }
+  const point = preview ?? position;
   return {
+    view,
+    held,
+    release,
     width: !persist && view ? bubbleWidth(view.width) : undefined,
     pinned:
-      position && view ? placement(position, view, persist ? 320 : 352) : null,
-    dragging,
+      point && view ? placement(point, view, persist ? 320 : 352) : null,
+    dragging: preview !== null,
     wasDragged: () => moved.current,
     reset: () => remember(null),
     controls: {
