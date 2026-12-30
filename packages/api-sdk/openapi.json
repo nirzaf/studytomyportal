@@ -27203,6 +27203,58 @@
         }
       }
     },
+    "/api/v1/mcp/orgs/{org_id}/access": {
+      "get": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Check access to the local MCP adapter",
+        "description": "Check the current member or delegated organisation token against the MCP switch, membership, session and learner policies. Each subsequent operation still requires its own native permissions. This check issues no credentials.",
+        "operationId": "check_portal_mcp_access_api_v1_mcp_orgs__org_id__access_get",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MCPAccessRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Organisation, membership or session policy denied access"
+          },
+          "409": {
+            "description": "Managed learners require approved lesson guidance"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/mcp/orgs/{org_id}/connections": {
       "get": {
         "tags": [
@@ -67980,6 +68032,29 @@
           "restricted"
         ],
         "title": "LockType"
+      },
+      "MCPAccessRead": {
+        "properties": {
+          "org_id": {
+            "type": "integer",
+            "title": "Org Id"
+          },
+          "org_uuid": {
+            "type": "string",
+            "title": "Org Uuid"
+          },
+          "is_api_token": {
+            "type": "boolean",
+            "title": "Is Api Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "org_id",
+          "org_uuid",
+          "is_api_token"
+        ],
+        "title": "MCPAccessRead"
       },
       "MCPSettingsUpdate": {
         "properties": {

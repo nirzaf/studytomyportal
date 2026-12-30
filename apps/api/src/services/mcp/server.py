@@ -44,7 +44,7 @@ from src.db.organization_config import OrganizationConfig
 from src.db.organizations import Organization
 from src.db.users import APITokenUser
 from src.security.mcp_auth import MCPPrincipal
-from src.services.ai.tools import ToolModule, build_registry, known_toolsets, get_registry
+from src.services.ai.tools import ToolModule, build_registry, known_toolsets
 from src.services.ai.tools.base import ActionTier, ToolContext, ToolSpec, make_synthetic_request
 from src.services.ai.tools.registry import (
     ToolRegistry,
@@ -91,7 +91,12 @@ exercises with tests, ```scenario for branching decisions, ```embed with a video
 ```button with a link, and ```preview, ```h5p and ```widget (custom HTML), which need \
 approval. Images go in as ![alt](https://...) on their own line, and files as ```image, \
 ```video, ```audio or ```pdf fences with the URL: they are fetched and stored after one \
-approval. create_media_activity adds a YouTube video, video file or PDF as its own \
+approval. For a verified MP4 or WebM on an existing lesson, use upload_lesson_video \
+with a direct public HTTPS URL, SHA-256 and the version from get_activity_content. \
+It fills an empty video block or inserts one without replacing a video. \
+upload_library_file stores a verified file for reuse. attach_library_file adds an \
+existing Library item to a lesson without changing its access policy. \
+create_media_activity adds a YouTube video, video file or PDF as its own \
 activity. Make pages rich: mix explanation with images, quizzes, exercises and scenarios. \
 describe_activity_blocks shows every block and its syntax. Page edits are versioned and \
 can be undone with restore_activity_version.
@@ -130,9 +135,14 @@ retry; explain them to the user.
 
 
 def build_mcp_server(registry: ToolRegistry | None = None) -> Server:
-    if registry is None and os.getenv("LEARNHOUSE_STUDYTOMY_MCP_DRAFTS_ENABLED") == "true":
-        registry = build_registry(extra=[ToolModule("src.services.mcp.draft_authoring", "studytomy_drafts")])
-    registry = registry or get_registry()
+    if registry is None:
+        extra = [
+            ToolModule("src.services.mcp.video_upload", "content"),
+            ToolModule("src.services.mcp.library_files", "library"),
+        ]
+        if os.getenv("LEARNHOUSE_STUDYTOMY_MCP_DRAFTS_ENABLED") == "true":
+            extra.append(ToolModule("src.services.mcp.draft_authoring", "studytomy_drafts"))
+        registry = build_registry(extra=extra)
     from src.services.mcp.handlers import Handlers
 
     handlers = Handlers(registry)

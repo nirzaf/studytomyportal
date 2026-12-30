@@ -186,11 +186,27 @@ class Fetched:
     url: str           # final URL after redirects
 
 
-async def fetch(url: str, kind: str) -> Fetched:
+def check_public_https(url: str) -> None:
+    """Reject credentials and signed links before a request or redirect is logged."""
+    try:
+        parts = urlsplit(url)
+        if (
+            parts.scheme == "https" and parts.hostname and parts.port in (None, 443)
+            and parts.username is None and parts.password is None
+            and not parts.query and not parts.fragment
+            and url.isprintable() and "\\" not in url
+        ):
+            return
+    except ValueError:
+        pass
+    raise ValueError("Use a direct public HTTPS URL without credentials, query or fragment.")
+
+
+async def fetch(url: str, kind: str, *, public_https: bool = False) -> Fetched:
     media = KINDS[kind]
     try:
         with anyio.fail_after(DEADLINE_SECONDS):
-            return await _fetch(url, kind, media)
+            return await _fetch(url, kind, media, public_https=public_https)
     except TimeoutError:
         raise HTTPException(status_code=400, detail=f"Fetching took longer than {DEADLINE_SECONDS} seconds.")
     except SSRFBlockedError:
@@ -202,12 +218,17 @@ async def fetch(url: str, kind: str) -> Fetched:
         raise HTTPException(status_code=400, detail=f"Could not fetch the URL ({type(e).__name__}).")
 
 
-async def _fetch(url: str, kind: str, media: MediaKind) -> Fetched:
+async def _fetch(url: str, kind: str, media: MediaKind, *, public_https: bool = False) -> Fetched:
     current = url
     async with httpx.AsyncClient(
         transport=_transport(), follow_redirects=False, timeout=httpx.Timeout(20.0), trust_env=False
     ) as client:
         for _hop in range(MAX_REDIRECTS + 1):
+            if public_https:
+                try:
+                    check_public_https(current)
+                except ValueError as err:
+                    raise HTTPException(status_code=400, detail=str(err)) from None
             host, port, scheme = check_url(current)
             ips = await anyio.to_thread.run_sync(_resolve, current)
             ip = ips[0]

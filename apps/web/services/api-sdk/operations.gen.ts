@@ -429,6 +429,7 @@ export const apiUpdateApiToken = /* @__PURE__ */ operation<Wire.ApiUpdateApiToke
 export const apiRegenerateApiToken = /* @__PURE__ */ operation<Wire.ApiRegenerateApiTokenApiV1OrgsOrgIdApiTokensTokenUuidRegeneratePostData>('POST', 'orgs/{org_id}/api-tokens/{token_uuid}/regenerate')
 export const getAuthorizationRequest = /* @__PURE__ */ operation<Wire.GetAuthorizationRequestApiV1McpOauthAuthorizeGetData>('GET', 'mcp/oauth/authorize')
 export const postAuthorizationDecision = /* @__PURE__ */ operation<Wire.PostAuthorizationDecisionApiV1McpOauthAuthorizePostData>('POST', 'mcp/oauth/authorize')
+export const checkPortalMcpAccess = /* @__PURE__ */ operation<Wire.CheckPortalMcpAccessApiV1McpOrgsOrgIdAccessGetData>('GET', 'mcp/orgs/{org_id}/access')
 export const listConnections = /* @__PURE__ */ operation<Wire.ListConnectionsApiV1McpOrgsOrgIdConnectionsGetData>('GET', 'mcp/orgs/{org_id}/connections')
 export const deleteConnection = /* @__PURE__ */ operation<Wire.DeleteConnectionApiV1McpOrgsOrgIdConnectionsGrantUuidDeleteData>('DELETE', 'mcp/orgs/{org_id}/connections/{grant_uuid}')
 export const getSettings = /* @__PURE__ */ operation<Wire.GetSettingsApiV1McpOrgsOrgIdSettingsGetData>('GET', 'mcp/orgs/{org_id}/settings')

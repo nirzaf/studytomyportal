@@ -1,6 +1,7 @@
 """Isolated tests of the local terminal and stdio importer. No live credentials."""
 
 import json
+import os
 import sys
 from pathlib import Path
 from zipfile import ZipFile
@@ -18,12 +19,13 @@ REMOTE = {"course_uuid": "course_saved", "name": ENTRY["name"], "org_id": 1}
 
 @pytest.fixture
 def folder(tmp_path, monkeypatch):
-    root = tmp_path / "books"
+    root = tmp_path.resolve() / "books"
     root.mkdir()
     token = tmp_path / "test-token"
     token.write_text("lh_" + "x" * 43)
     token.chmod(0o600)
     monkeypatch.setattr(importer, "TOKEN_FILE", token)
+    monkeypatch.setenv(importer.WINDOWS_TOKEN_ENV, "lh_" + "x" * 43)
     with ZipFile(root / "maths.zip", "w") as z:
         z.writestr(
             "manifest.json",
@@ -60,10 +62,16 @@ def fake_portal(*, fail=None):
                 json=dict(
                     slug="default",
                     id=2 if fail == "org" else 1,
+                    org_uuid="org_test",
                     name="Studytomy Portal",
                 ),
             )
         assert req.headers["authorization"] == "Bearer lh_" + "x" * 43
+        if path == "mcp/orgs/1/access":
+            return httpx.Response(
+                403 if fail == "mcp_disabled" else 200,
+                json=dict(org_id=1, org_uuid="org_test", is_api_token=True),
+            )
         if path.startswith("courses/org_slug/default/page/"):
             assert req.url.params["include_unpublished"] == "true"
             if fail == "denied":
@@ -151,6 +159,13 @@ def test_plan_create_verify_and_repeat(folder):
     assert posts == ["courses/import/analyze", "courses/import"]
 
 
+def test_stdio_zip_respects_mcp_policy_before_sending_content(folder):
+    transport, _, posts = fake_portal(fail="mcp_disabled")
+    with pytest.raises(importer.ImportProblem, match="HTTP 403"):
+        importer.run(folder, "import", transport=transport, mcp=True)
+    assert not posts
+
+
 @pytest.mark.parametrize(
     "fail", ["org", "denied", "analysis", "lost", "public", "published"]
 )
@@ -183,25 +198,74 @@ def test_duplicate_on_second_page_and_folder_lock(folder):
     assert not posts
 
 
-def test_reject_changed_files_links_unsafe_entries_and_insecure_token(folder):
+def test_reject_changed_files_and_unsafe_entries(folder):
     old = importer.catalog(folder)[0]
     package = folder / old.file
     with ZipFile(package, "a") as z:
         z.writestr("courses/course_src/other.json", "{}")
     with pytest.raises(importer.ImportProblem, match="Select"):
         importer.run(folder, "import", old.sha256)
-    importer.TOKEN_FILE.chmod(0o644)
-    with pytest.raises(importer.ImportProblem, match="private"):
-        importer.read_token()
-    link = folder / "linked.zip"
-    link.symlink_to(package)
-    with pytest.raises(importer.ImportProblem, match="Symlink"):
-        importer.catalog(folder)
-    link.unlink()
     with ZipFile(package, "a") as z:
         z.writestr("../outside", "x")
     with pytest.raises(importer.ImportProblem, match="Unsafe"):
         importer.catalog(folder)
+
+
+def test_token_source_is_os_specific(folder, monkeypatch):
+    if os.name == "nt":
+        monkeypatch.delenv(importer.WINDOWS_TOKEN_ENV)
+        with pytest.raises(importer.ImportProblem, match=importer.WINDOWS_TOKEN_ENV):
+            importer.read_token()
+        monkeypatch.setenv(importer.WINDOWS_TOKEN_ENV, "invalid-secret")
+        with pytest.raises(importer.ImportProblem) as error:
+            importer.read_token()
+        assert "invalid-secret" not in str(error.value)
+    else:
+        importer.TOKEN_FILE.chmod(0o644)
+        with pytest.raises(importer.ImportProblem, match="private"):
+            importer.read_token()
+
+
+def test_reject_linked_files_and_journals(folder):
+    package = folder / "maths.zip"
+    link = folder / "linked.zip"
+    try:
+        link.symlink_to(package)
+    except OSError as exc:
+        if getattr(exc, "winerror", None) == 1314:
+            pytest.skip("Windows symlink privilege unavailable")
+        raise
+    with pytest.raises(importer.ImportProblem, match="Symlink"):
+        importer.catalog(folder)
+    with pytest.raises(importer.ImportProblem), importer.locked_journal(link):
+        pytest.fail("Journal must refuse symlinks")
+
+
+def test_hard_links_are_refused(folder):
+    alias = folder / "alias"
+    alias.hardlink_to(folder / "maths.zip")
+    with pytest.raises(importer.ImportProblem), importer.open_source(alias):
+        pytest.fail("Source must refuse hard links")
+    with pytest.raises(importer.ImportProblem), importer.locked_journal(alias):
+        pytest.fail("Journal must refuse hard links")
+
+
+def test_locked_journal_uses_the_same_lock_for_readers_and_writers(folder):
+    path = folder / "receipt.jsonl"
+    with importer.locked_journal(path) as writer:
+        writer.write("one\n")
+        writer.flush()
+        with (
+            pytest.raises(importer.ImportProblem, match="Another import"),
+            importer.locked_journal(path, False),
+        ):
+            pytest.fail("Reader must not race a writer")
+    with importer.locked_journal(path) as writer:
+        assert writer.read() == "one\n"
+        writer.seek(0)
+        writer.write("two\n")
+    with importer.locked_journal(path, False) as reader:
+        assert reader.read() == "one\ntwo\n"
 
 
 def test_single_zip_scopes_import_and_rejects_mixed_folder(folder):

@@ -7091,6 +7091,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/mcp/orgs/{org_id}/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check access to the local MCP adapter
+         * @description Check the current member or delegated organisation token against the MCP switch, membership, session and learner policies. Each subsequent operation still requires its own native permissions. This check issues no credentials.
+         */
+        get: operations["check_portal_mcp_access_api_v1_mcp_orgs__org_id__access_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/mcp/orgs/{org_id}/connections": {
         parameters: {
             query?: never;
@@ -19212,6 +19232,15 @@ export interface components {
          * @enum {string}
          */
         LockType: "public" | "authenticated" | "restricted";
+        /** MCPAccessRead */
+        MCPAccessRead: {
+            /** Org Id */
+            org_id: number;
+            /** Org Uuid */
+            org_uuid: string;
+            /** Is Api Token */
+            is_api_token: boolean;
+        };
         /** MCPSettingsUpdate */
         MCPSettingsUpdate: {
             /** Enabled */
@@ -43243,6 +43272,58 @@ export interface operations {
                 content: {
                     "application/json": unknown;
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_portal_mcp_access_api_v1_mcp_orgs__org_id__access_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MCPAccessRead"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organisation, membership or session policy denied access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Managed learners require approved lesson guidance */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

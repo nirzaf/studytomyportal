@@ -9895,6 +9895,24 @@ export type LmsSource = {
 export type LockType = 'public' | 'authenticated' | 'restricted';
 
 /**
+ * MCPAccessRead
+ */
+export type McpAccessRead = {
+    /**
+     * Org Id
+     */
+    org_id: number;
+    /**
+     * Org Uuid
+     */
+    org_uuid: string;
+    /**
+     * Is Api Token
+     */
+    is_api_token: boolean;
+};
+
+/**
  * MCPSettingsUpdate
  */
 export type McpSettingsUpdate = {
@@ -38293,6 +38311,48 @@ export type PostAuthorizationDecisionApiV1McpOauthAuthorizePostResponses = {
      */
     200: unknown;
 };
+
+export type CheckPortalMcpAccessApiV1McpOrgsOrgIdAccessGetData = {
+    body?: never;
+    path: {
+        /**
+         * Org Id
+         */
+        org_id: number;
+    };
+    query?: never;
+    url: '/api/v1/mcp/orgs/{org_id}/access';
+};
+
+export type CheckPortalMcpAccessApiV1McpOrgsOrgIdAccessGetErrors = {
+    /**
+     * Authentication required
+     */
+    401: unknown;
+    /**
+     * Organisation, membership or session policy denied access
+     */
+    403: unknown;
+    /**
+     * Managed learners require approved lesson guidance
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CheckPortalMcpAccessApiV1McpOrgsOrgIdAccessGetError = CheckPortalMcpAccessApiV1McpOrgsOrgIdAccessGetErrors[keyof CheckPortalMcpAccessApiV1McpOrgsOrgIdAccessGetErrors];
+
+export type CheckPortalMcpAccessApiV1McpOrgsOrgIdAccessGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: McpAccessRead;
+};
+
+export type CheckPortalMcpAccessApiV1McpOrgsOrgIdAccessGetResponse = CheckPortalMcpAccessApiV1McpOrgsOrgIdAccessGetResponses[keyof CheckPortalMcpAccessApiV1McpOrgsOrgIdAccessGetResponses];
 
 export type ListConnectionsApiV1McpOrgsOrgIdConnectionsGetData = {
     body?: never;

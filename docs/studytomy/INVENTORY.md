@@ -48,7 +48,7 @@ Generated from tracked Markdown and MDX. Each link points to its canonical file.
 | [docs/studytomy/ARCHITECTURE.md](ARCHITECTURE.md) | How the two applications fit together | Current | — | Maintain |
 | [docs/studytomy/BASELINE.md](BASELINE.md) | Studytomy Portal — Implementation Baseline (TASK-001) | Historical | — | Preserve evidence |
 | [docs/studytomy/CONTENT-PUBLICATION-PATHS.md](CONTENT-PUBLICATION-PATHS.md) | Studytomy content publication paths | Current | — | Maintain |
-| [docs/studytomy/COURSE-IMPORT-MCP.md](COURSE-IMPORT-MCP.md) | Import private course drafts from a terminal | Current | — | Maintain |
+| [docs/studytomy/COURSE-IMPORT-MCP.md](COURSE-IMPORT-MCP.md) | Operate Studytomy Portal through MCP | Current | — | Maintain |
 | [docs/studytomy/DEPLOYMENT.md](DEPLOYMENT.md) | Studytomy deployment | Current | — | Maintain |
 | [docs/studytomy/DEVELOPER-WORKFLOW.md](DEVELOPER-WORKFLOW.md) | Studytomy Portal developer workflow | Current | — | Maintain |
 | [docs/studytomy/DOCUMENTATION-REVIEW.md](DOCUMENTATION-REVIEW.md) | Documentation review: 17 November 2026 | Historical | — | Preserve evidence |

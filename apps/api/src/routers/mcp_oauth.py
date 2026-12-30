@@ -14,7 +14,7 @@ from __future__ import annotations
 import logging
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from sqlmodel import select
@@ -22,9 +22,9 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.core.events.database import get_db_session
 from src.db.organizations import Organization
-from src.db.users import AnonymousUser, PublicUser
-from src.security.auth import get_current_user
-from src.security.org_auth import is_org_admin, is_org_member
+from src.db.users import APITokenUser, AnonymousUser, PublicUser
+from src.security.auth import get_current_user, resolve_acting_user_id
+from src.security.org_auth import is_org_admin, is_org_member, require_org_membership
 from src.services.mcp import oauth
 from src.services.mcp.access import mcp_enabled_for_org, set_mcp_enabled_for_org
 from src.services.security.rate_limiting import check_rate_limit, get_client_ip
@@ -240,6 +240,49 @@ async def _org_or_404(org_id: int, db_session: AsyncSession) -> Organization:
     if org is None:
         raise HTTPException(status_code=404, detail="Organization not found")
     return org
+
+
+class MCPAccessRead(BaseModel):
+    org_id: int
+    org_uuid: str
+    is_api_token: bool
+
+
+@router.get(
+    "/orgs/{org_id}/access",
+    summary="Check access to the local MCP adapter",
+    description=(
+        "Check the current member or delegated organisation token against the MCP switch, "
+        "membership, session and learner policies. Each subsequent operation still requires "
+        "its own native permissions. This check issues no credentials."
+    ),
+    responses={
+        401: {"description": "Authentication required"},
+        403: {"description": "Organisation, membership or session policy denied access"},
+        409: {"description": "Managed learners require approved lesson guidance"},
+    },
+)
+async def check_portal_mcp_access(
+    org_id: int,
+    response: Response,
+    current_user=Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+) -> MCPAccessRead:
+    token = isinstance(current_user, APITokenUser)
+    if not token:
+        _member(current_user)
+    elif current_user.org_id != org_id:
+        raise HTTPException(403, "Token is for a different organisation.")
+    actor_id = resolve_acting_user_id(current_user)
+    if actor_id <= 0:
+        raise HTTPException(403, "An active member is required.")
+    await require_org_membership(actor_id, org_id, db_session)
+    await require_studytomy_learner_ai_policy(db_session, current_user)
+    if not await mcp_enabled_for_org(org_id, db_session):
+        raise HTTPException(403, "MCP is disabled for this organisation.")
+    org = await _org_or_404(org_id, db_session)
+    response.headers.update(_NO_STORE)
+    return MCPAccessRead(org_id=org_id, org_uuid=org.org_uuid, is_api_token=token)
 
 
 @router.get(
