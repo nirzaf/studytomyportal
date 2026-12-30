@@ -118,6 +118,7 @@ class PortalStub:
 
 @pytest.fixture
 def local(tmp_path, monkeypatch):
+    monkeypatch.setattr(importer, "PORTAL_ORG_UUID", "org_test")
     folder = tmp_path.resolve()
     (folder / "video.mp4").write_bytes(MP4)
     monkeypatch.setattr(importer, "read_member_token", lambda: "test")

@@ -25,6 +25,7 @@ Rollback becomes available after the first change of revision. It uses the previ
 
 ## Operator notes
 
+- MCP defaults to on at `https://lms.studytomy.com/mcp`. The hosted endpoint and [local upload adapter](../../docs/studytomy/COURSE-IMPORT-MCP.md) still require the organisation switch, authentication and native permissions. The VM keeps its own Compose file across releases. Apply these settings there when upgrading an existing installation and recreate the Portal service. For emergency shutdown set `LEARNHOUSE_MCP_ENABLED: "false"` in the Portal environment in `compose.override.yaml` and recreate that service. The release script rewrites `.env` with the revision only.
 - The Windows wrappers use the `studytomy-loglane-builder` alias in `~/.ssh/config`. Configure its HostName, User and IdentityFile locally and verify the SSH host key before use. The equivalent VM command is `bash /opt/studytomy/release.sh`.
 - Keep `.env.portal`, `.env.db` and the initial login private. The two active files contain signing and connection secrets. Preserve them between releases. `initialize.sh` is for first provisioning only. Remove `.env.bootstrap` from the active environment after the administrator is created.
 - Run `docker compose ps` from `/opt/studytomy` to inspect services. Build logs are under `logs/`. Avoid printing resolved Compose configuration or sharing raw container logs.

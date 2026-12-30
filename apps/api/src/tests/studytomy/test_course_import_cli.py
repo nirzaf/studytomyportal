@@ -19,6 +19,7 @@ REMOTE = {"course_uuid": "course_saved", "name": ENTRY["name"], "org_id": 1}
 
 @pytest.fixture
 def folder(tmp_path, monkeypatch):
+    monkeypatch.setattr(importer, "PORTAL_ORG_UUID", "org_test")
     root = tmp_path.resolve() / "books"
     root.mkdir()
     token = tmp_path / "test-token"
@@ -62,8 +63,8 @@ def fake_portal(*, fail=None):
                 json=dict(
                     slug="default",
                     id=2 if fail == "org" else 1,
-                    org_uuid="org_test",
-                    name="Studytomy Portal",
+                    org_uuid="org_other" if fail == "uuid" else "org_test",
+                    name="Studytomy Portal" if fail == "uuid" else "Studytomy",
                 ),
             )
         assert req.headers["authorization"] == "Bearer lh_" + "x" * 43
@@ -167,14 +168,14 @@ def test_stdio_zip_respects_mcp_policy_before_sending_content(folder):
 
 
 @pytest.mark.parametrize(
-    "fail", ["org", "denied", "analysis", "lost", "public", "published"]
+    "fail", ["org", "uuid", "denied", "analysis", "lost", "public", "published"]
 )
 def test_fails_closed(folder, fail):
     transport, _, posts = fake_portal(fail=fail)
     with pytest.raises(importer.ImportProblem) as error:
         importer.run(folder, "import", check_activities=True, transport=transport)
     assert "echo" not in str(error.value)
-    if fail in ("org", "denied"):
+    if fail in ("org", "uuid", "denied"):
         assert not posts
     elif fail == "analysis":
         assert posts == ["courses/import/analyze"]

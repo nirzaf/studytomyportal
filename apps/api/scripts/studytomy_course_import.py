@@ -23,6 +23,8 @@ else:
     import fcntl
 
 API = "https://lms.studytomy.com/api/v1/"
+# Verify the public tenant identity before sending a credential. Names can change.
+PORTAL_ORG_UUID = "org_3239233b-2b3d-4ab3-8f4b-10616905984a"
 TOKEN_FILE = Path.home() / ".config/studytomy/course-import.token"
 WINDOWS_TOKEN_ENV = "STUDYTOMY_COURSE_IMPORT_TOKEN"
 MAX_BYTES = 500 * 1024 * 1024
@@ -319,7 +321,8 @@ class Portal:
         self.client = client
         org = self.request("GET", "orgs/slug/default")
         require(
-            (org["slug"], org["name"], org["id"]) == ("default", "Studytomy Portal", 1),
+            (org["slug"], org.get("org_uuid"), org["id"])
+            == ("default", PORTAL_ORG_UUID, 1),
             "Unexpected organization. No course files sent.",
         )
         self.org_id = org["id"]

@@ -88,6 +88,7 @@ class Stub:
 
 @pytest.fixture
 def setup(tmp_path, monkeypatch):
+    monkeypatch.setattr(importer, "PORTAL_ORG_UUID", "org_test")
     root = tmp_path.resolve()
     (root / "cover.png").write_bytes(PNG)
     monkeypatch.setenv("STUDYTOMY_MEMBER_ACCESS_TOKEN", "x.y.z")
