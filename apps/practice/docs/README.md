@@ -193,5 +193,4 @@ Source history, curriculum alignment, games and original engineering resources. 
 - [perceptual qa and lenses](../.agents/skills/vitrine-visual-qa/references/perceptual-qa-and-lenses.md)
 - [stage protocol](../.agents/skills/vitrine-visual-qa/references/stage-protocol.md)
 
-
 [Imported objective-test evidence](evidence/practice-objective-results.json) · [Shared Tomy package](../../../packages/tomy/README.md)

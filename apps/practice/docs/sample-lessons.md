@@ -2,8 +2,8 @@
 
 These five lessons were the first in the old learning library, and the only ones with recorded narration. Each now lives on its game page under `/games`; the library itself was removed on 29 December 2026. See the [Science coverage matrix](science-curriculum-coverage.md) for the rest.
 
-| Year | Subject       | Original sample                                                    |
-| ---- | ------------- | ------------------------------------------------------------------ |
+| Year | Subject       | Original sample                                                                                  |
+| ---- | ------------- | ------------------------------------------------------------------------------------------------ |
 | 4    | Maths         | [Compare fractions with the same denominator](https://practice.studytomy.com/games/plank-bridge) |
 | 4    | Science       | [How water changes state](https://practice.studytomy.com/games/droplet-journey)                  |
 | 5    | Maths         | [Measure and draw acute angles](https://practice.studytomy.com/games/beam-keeper)                |

@@ -48,6 +48,8 @@ export function playEffect(
   const seconds = TRICK_MS / 1000;
   let remaining = effects[trick].length;
   const releases: (() => void)[] = [];
+  let lastEnd = -Infinity;
+  let finalSource: OscillatorNode | undefined;
   const sources = effects[trick].map(([offset, duration, from, to]) => {
     const start = now + offset * seconds;
     const end = start + duration * seconds;
@@ -74,8 +76,18 @@ export function playEffect(
     releases.push(release);
     osc.start(start);
     osc.stop(end + 0.005);
+    if (end > lastEnd) {
+      lastEnd = end;
+      finalSource = osc;
+    }
     return osc;
   });
+  // A suspended event loop may deliver the final ended event before earlier
+  // callbacks are dispatched. All prior oscillators have completed by this
+  // time; release every remaining node once so later Stop is a no-op.
+  if (finalSource) (finalSource as OscillatorNode).onended = () => {
+    releases.forEach(release => release());
+  };
   return () => {
     if (!remaining) return;
     const at = output.currentTime;

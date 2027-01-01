@@ -271,3 +271,29 @@ test('closing the fraction clue keeps the formula, bars and slider labels visibl
   await expect(portal.stage.getByText(/The shaded length has not moved/)).toBeVisible();
   await expect.poll(unobstructed).toBe(true);
 });
+
+test('shared grey mute tape survives reload and can be removed without reduced-motion animation', async ({ page, portal }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'connection', { value: { saveData: true } });
+  });
+  await portal.open();
+  const { avatar, dock, button } = companion(page);
+  const figure = dock.locator('.tg-figure');
+  const tape = figure.locator('.tg-svg-tape');
+  await expect(figure).toHaveAttribute('data-muted', 'true');
+  await expect(tape).toHaveCSS('opacity', '1');
+  await expect(figure.locator('linearGradient[id$=tape] stop').nth(1)).toHaveAttribute('stop-color', '#d4d6d9');
+  await avatar.click();
+  await button('Unmute Tomy').click();
+  await expect(figure).toHaveAttribute('data-muted', 'false');
+  await expect(tape).toHaveCSS('opacity', '0');
+  await expect(tape).toHaveCSS('transition-duration', '0s');
+  await page.reload();
+  await expect(figure).toHaveAttribute('data-muted', 'false');
+  await avatar.click();
+  await button('Mute Tomy').click();
+  await expect(figure).toHaveAttribute('data-muted', 'true');
+  await expect(tape).toHaveCSS('opacity', '1');
+  await expect(dock).toHaveAttribute('data-speaking', 'false');
+});

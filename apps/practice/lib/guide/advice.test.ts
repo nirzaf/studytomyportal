@@ -7,12 +7,7 @@ import {
   revealPracticeSolution,
 } from '../practice/session';
 import { tally } from '../progress/insights';
-import {
-  register,
-  practiceLink,
-  poseAt,
-  moods,
-} from '@studytomy/tomy/core';
+import { register, practiceLink, poseAt, moods } from '@studytomy/tomy/core';
 
 test('only graded matching fraction patterns offer a diagnosis', () => {
   const model = {

@@ -192,7 +192,11 @@ export function sync(action: Action = 'read', rows: ProgressRow[] = []) {
         return;
       }
 
-      remember(accountStorageName, { account: profile.account, device, saving: active });
+      remember(accountStorageName, {
+        account: profile.account,
+        device,
+        saving: active,
+      });
       if (active && tab.scope !== profile.account) {
         tab.bind(profile.account);
         restoreLibrary(profile.rows, tab);
@@ -220,7 +224,11 @@ export function sync(action: Action = 'read', rows: ProgressRow[] = []) {
       }
       if (
         action === 'enable' &&
-        !remember(accountStorageName, { account: profile.account, device, saving: false })
+        !remember(accountStorageName, {
+          account: profile.account,
+          device,
+          saving: false,
+        })
       )
         throw Error(
           'Allow temporary tab storage to enable online saving. You can still save one result at a time.',

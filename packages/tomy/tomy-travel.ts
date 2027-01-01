@@ -32,15 +32,15 @@ const numbers = (value: string) =>
 
 /** The animated `translate` of an element, in pixels. */
 export function readTranslate(element: Element): Point {
-  const [x = 0, y = 0] = numbers(getComputedStyle(element).translate);
+  const [x = 0, y = 0] = numbers(element.ownerDocument.defaultView?.getComputedStyle(element).translate ?? '');
   return { x: x || 0, y: y || 0 };
 }
 
 function readBody(element: Element): BodyState {
-  const style = getComputedStyle(element);
-  const [, lift = 0] = numbers(style.translate);
-  const [sx = 1, sy = sx] = numbers(style.scale);
-  const [rot = 0] = numbers(style.rotate);
+  const style = element.ownerDocument.defaultView?.getComputedStyle(element);
+  const [, lift = 0] = numbers(style?.translate ?? '');
+  const [sx = 1, sy = sx] = numbers(style?.scale ?? '');
+  const [rot = 0] = numbers(style?.rotate ?? '');
   return { lift: -lift || 0, sx: sx || 1, sy: sy || 1, rot: rot || 0 };
 }
 
