@@ -475,7 +475,8 @@ jobs:
           printf '%s\n' "$DEPLOY_KEY" > "$keys/id"
           printf '%s\n' "$KNOWN_HOSTS" > "$keys/hosts"
           digest=$(sha256sum practice-release.tgz | cut -d' ' -f1)
-          ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=20 \
+          ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectionAttempts=3 -o ConnectTimeout=15 \
+            -o ServerAliveInterval=30 -o ServerAliveCountMax=3 \
             -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$keys/hosts" \
             -i "$keys/id" root@187.53.140.112 "publish $GITHUB_SHA $digest" < practice-release.tgz
       - name: Verify the public release
