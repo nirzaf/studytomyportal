@@ -17,8 +17,10 @@ export function presentedPanelCorrection(box: Box, viewport: Box, previous: Poin
 
 /** Preserve the host placement's existing vertical reserve, but never let
  * that reserve exceed the actual available visual viewport. */
-export function boundedPanelStyle<T extends { maxHeight: number }>(style: T) {
-  return { ...style, maxHeight: `min(${Math.max(0, style.maxHeight)}px, var(--tg-panel-max-height, 100dvh))` };
+export function boundedPanelStyle<T extends { maxHeight: number }>(
+  { maxHeight, ...style }: T,
+): Omit<T, 'maxHeight'> & { maxHeight: string } {
+  return { ...style, maxHeight: `min(${Math.max(0, maxHeight)}px, var(--tg-panel-max-height, 100dvh))` };
 }
 
 /**
