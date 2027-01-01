@@ -498,42 +498,56 @@ test('recording a local audio stream interrupts playback and holds it until capt
   await avatar.click();
   await button('Read to me').click();
   await expect(dock).toHaveAttribute('data-speaking','true');
-  // Keep the MediaRecorder input inside this test. Never request a person's microphone.
+  // Capture only an in-memory tone. Never request a person's microphone.
   const capture = await page.evaluateHandle(async () => {
     const context = new AudioContext();
     await context.resume();
     const stream = context.createMediaStreamDestination();
     const source = context.createOscillator();
     source.connect(stream);
-    source.start();
-    const recorder = new MediaRecorder(stream.stream);
-    const active = new Promise<void>(resolve => recorder.onstart = () => resolve());
+    // Linux WebKit can capture PCM through Web Audio without exposing MediaRecorder.
+    // Keep the capture graph running at zero output volume in every engine.
+    const capture = context.createAnalyser();
+    const silent = context.createGain();
+    silent.gain.value = 0;
+    source.connect(capture).connect(silent).connect(context.destination);
+    const recorder = typeof MediaRecorder === 'function' ? new MediaRecorder(stream.stream) : null;
     let bytes = 0;
-    recorder.ondataavailable = event => { bytes += event.data.size; };
     window.dispatchEvent(new CustomEvent('studytomy:microphone', {detail:true}));
-    recorder.start();
-    await active;
+    source.start();
+    if (recorder) {
+      const active = new Promise<void>(resolve => recorder.onstart = () => resolve());
+      recorder.ondataavailable = event => { bytes += event.data.size; };
+      recorder.start();
+      await active;
+    }
     const startTime = context.currentTime;
     return async () => {
       // Ensure enough real input has reached the encoder even on a fast runner.
       while (context.currentTime - startTime < 0.3) {
         await new Promise(requestAnimationFrame);
       }
-      const done = new Promise<void>(resolve => recorder.onstop = () => resolve());
-      recorder.stop();
-      await done;
+      const samples = new Float32Array(capture.fftSize);
+      capture.getFloatTimeDomainData(samples);
+      if (recorder) {
+        const done = new Promise<void>(resolve => recorder.onstop = () => resolve());
+        recorder.stop();
+        await done;
+      }
       source.stop();
       stream.stream.getTracks().forEach(track => track.stop());
       await context.close();
       window.dispatchEvent(new CustomEvent('studytomy:microphone', {detail:false}));
-      return bytes;
+      return { peak: Math.max(...samples), encodedBytes: recorder ? bytes : null };
     };
   });
   await expect(dock).toHaveAttribute('data-speaking','false');
   await button('Read to me').click();
   await expect(button('Stop')).toHaveCount(0);
   await expect(dock).toHaveAttribute('data-speaking','false');
-  expect(await capture.evaluate(stop => stop())).toBeGreaterThan(0);
+  const { peak, encodedBytes } = await capture.evaluate(stop => stop());
+  expect(peak).toBeGreaterThan(0.5);
+  if (encodedBytes !== null) expect(encodedBytes).toBeGreaterThan(0);
   await capture.dispose();
   await button('Read to me').click();
   await expect(dock).toHaveAttribute('data-speaking','true');
