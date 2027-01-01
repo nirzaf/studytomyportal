@@ -9,9 +9,9 @@ import {
   idleStrength,
   solidKeys,
   SETTLE_SECONDS,
-} from './motion';
-import type { Solid } from './model';
-import { tierFor } from './quality';
+} from '@studytomy/game-player/three-d/motion.ts';
+import type { Solid } from '@studytomy/game-player/three-d/model.ts';
+import { tierFor } from '@studytomy/game-player/three-d/quality.ts';
 
 const solid = (shape: Solid['shape'], y = 0, id?: string): Solid => ({
   shape,
@@ -72,7 +72,8 @@ test('phones and slow machines get the lighter tier', () => {
 });
 
 test('long moves, big turns and opted-out solids pop instead of gliding', async () => {
-  const { glides, GLIDE_REACH, GLIDE_TURN } = await import('./motion');
+  const { glides, GLIDE_REACH, GLIDE_TURN } =
+    await import('@studytomy/game-player/three-d/motion.ts');
   assert.equal(glides(0.2, 0.3), true);
   assert.equal(glides(GLIDE_REACH + 0.01, 0), false);
   assert.equal(glides(0, GLIDE_TURN + 0.01), false);

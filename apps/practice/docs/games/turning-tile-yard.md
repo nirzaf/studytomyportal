@@ -1,6 +1,6 @@
 # The Turning Tile Yard
 
-Generated from `lib/games/turning-tile-yard.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/turning-tile-yard.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

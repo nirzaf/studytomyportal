@@ -1,6 +1,6 @@
 # Angle Architects
 
-Generated from `lib/games/angle-architects.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/angle-architects.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

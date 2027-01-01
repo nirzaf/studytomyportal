@@ -1,6 +1,6 @@
 # The Growing-Up Hollow
 
-Generated from `lib/games/growing-up-hollow.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/growing-up-hollow.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

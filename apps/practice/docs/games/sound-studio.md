@@ -1,6 +1,6 @@
 # Echo’s Sound Studio
 
-Generated from `lib/games/sound-studio.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/sound-studio.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

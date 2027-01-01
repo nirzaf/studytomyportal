@@ -1,6 +1,6 @@
 # The Hundreds Observatory
 
-Generated from `lib/games/hundreds-observatory.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/hundreds-observatory.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
-import { model } from '@/components/learning/games/scenes/paper-rainmakers';
+import { model } from '@studytomy/game-player/scenes/paper-rainmakers.tsx';
 import {
   allLevels,
   newSession,
@@ -9,7 +9,12 @@ import {
   type Session,
 } from './engine';
 import { games } from './index';
-import { DAYS, direction, performance, week } from './paper-rainmakers';
+import {
+  DAYS,
+  direction,
+  performance,
+  week,
+} from '@studytomy/game-engine/paper-rainmakers';
 import type { GameDefinition, Level, Setup } from './types';
 
 /*

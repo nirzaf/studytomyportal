@@ -21,6 +21,20 @@ class DeploymentNotes(unittest.TestCase):
                     self.assertIn(expected, body)
                 self.assertNotIn("@everyone", body)
 
+    def test_shared_games_appear_in_both_players_release_notes(self):
+        for target in ("portal", "practice"):
+            with self.subTest(target=target), patch.object(notes, "run", side_effect=[
+                "packages/game-engine/plank-bridge.ts", "1 file changed", "",
+            ]) as run:
+                _, _, body = notes.prepare(dict(ENV, TARGET=target))
+                self.assertIn("Shared game engine and learning types", body)
+                for call in run.call_args_list:
+                    self.assertIn("packages/game-engine", call.args)
+                    self.assertIn("packages/game-player", call.args)
+                    self.assertIn("packages/learning-types", call.args)
+        for target in ("website", "practice-worker"):
+            self.assertTrue(set(notes.GAMES).isdisjoint(notes.TARGETS[target][2]))
+
     def test_unverified_never_publishes(self):
         for invalid in [dict(GITHUB_REF="refs/heads/preview"), dict(GITHUB_EVENT_NAME="pull_request"),
                         dict(GITHUB_REPOSITORY="other/fork"), dict(REVISION=""), dict(VERIFIED_AT=""),

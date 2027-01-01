@@ -13,6 +13,7 @@ unavailable comparison history run full validation, never an inferred deploy.
 | Website source | Build, test | — | — |
 | Practice game/curriculum | — | — | Build, test |
 | LMS source | — | Build, test | — |
+| Shared game engine, player or learning types | — | Build, test | Build, test |
 | Shared Tomy | Build, test | Build, test | Build, test |
 | Backend or API contract | Dependent tests if imported | Build, contract, database and browser tests | Dependent tests if imported |
 | Docs only | — | Documentation validation | — |

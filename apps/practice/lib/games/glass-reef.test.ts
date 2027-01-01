@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
-import { model } from '@/components/learning/games/scenes/glass-reef';
+import { model } from '@studytomy/game-player/scenes/glass-reef.tsx';
 import { allLevels } from './engine';
 import { finaleOf, successLine } from './ending';
 import {
@@ -10,7 +10,7 @@ import {
   trace,
   PORTS,
   type Port,
-} from './glass-reef';
+} from '@studytomy/game-engine/glass-reef';
 import type { GameDefinition, Level, Setup } from './types';
 
 /*

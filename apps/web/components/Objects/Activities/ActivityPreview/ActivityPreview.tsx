@@ -135,7 +135,7 @@ function PMNode({ node, ctx }: { node: any; ctx: RendererCtx }): React.ReactElem
         'text-xs font-semibold text-gray-700 mt-1.5 mb-1',
         'text-[11px] font-semibold uppercase tracking-wider text-gray-500 mt-1.5 mb-1',
       ][lvl]
-      const Tag = `h${lvl}` as keyof React.JSX.IntrinsicElements
+      const Tag = `h${lvl}` as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
       return <Tag className={cls}>{renderChildren(node.content, ctx)}</Tag>
     }
     case 'bulletList':

@@ -3,7 +3,7 @@ import { test } from 'bun:test';
 import { games } from '../games';
 import type { GameId } from '../games/ids';
 import { everySetup } from '../../tests/game-settings';
-import { loadGame } from '@/components/learning/games/load';
+import { loadGame } from '@studytomy/game-player/load';
 import { fileLearningRepository } from './files';
 
 const YEAR_3_MATHS: readonly GameId[] = [

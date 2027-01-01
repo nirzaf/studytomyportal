@@ -1,6 +1,6 @@
 # Meridian Relay
 
-Generated from `lib/games/meridian-relay.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/meridian-relay.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

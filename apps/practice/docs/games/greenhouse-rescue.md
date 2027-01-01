@@ -1,6 +1,6 @@
 # Greenhouse Rescue
 
-Generated from `lib/games/greenhouse-rescue.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/greenhouse-rescue.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

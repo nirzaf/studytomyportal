@@ -1,6 +1,6 @@
 # The Shadow Archive
 
-Generated from `lib/games/shadow-archive.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/shadow-archive.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'bun:test';
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
 import { levelById } from '@/lib/games/engine';
-import { walkingGrove } from '@/lib/games/walking-grove';
-import { model } from './walking-grove';
+import { walkingGrove } from '@studytomy/game-engine/walking-grove';
+import { model } from '@studytomy/game-player/scenes/walking-grove.tsx';
 
 test('Walking Grove keeps every coat spot in view on entry and through the first two camera turns', () => {
   const level = levelById(walkingGrove, 'walking-grove-l1');

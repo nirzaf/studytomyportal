@@ -1,6 +1,6 @@
 # The Field Guide at Lotus Bend
 
-Generated from `lib/games/lotus-bend.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/lotus-bend.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

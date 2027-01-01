@@ -2,13 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'bun:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import {
-  Scene,
-  model,
-} from '../../components/learning/games/scenes/skykeepers';
+import { Scene, model } from '@studytomy/game-player/scenes/skykeepers.tsx';
 import { everySetup } from '../../tests/game-settings';
 import { allLevels } from './engine';
-import { skykeepers, shadowCm } from './skykeepers';
+import { skykeepers, shadowCm } from '@studytomy/game-engine/skykeepers';
 import type { Setup } from './types';
 
 test('the lamp ray passes through the tip of the post at every angle and height in both views', () => {

@@ -13,6 +13,9 @@
         "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
         "@fontsource/ibm-plex-mono": "^5.3.0",
         "@react-three/fiber": "9.8.2",
+        "@studytomy/game-engine": "workspace:*",
+        "@studytomy/game-player": "workspace:*",
+        "@studytomy/learning-types": "workspace:*",
         "@studytomy/tomy": "workspace:*",
         "@tanstack/react-router": "^1.171.0",
         "@tanstack/react-start": "^1.170.1",
@@ -116,6 +119,9 @@
         "@radix-ui/react-tooltip": "^1.4.1",
         "@react-email/components": "1.0.12",
         "@sentry/nextjs": "^11.16.0",
+        "@studytomy/game-engine": "workspace:*",
+        "@studytomy/game-player": "workspace:*",
+        "@studytomy/learning-types": "workspace:*",
         "@studytomy/tomy": "workspace:*",
         "@studytomy/ui": "workspace:*",
         "@tanstack/react-query": "^5.108.4",
@@ -266,6 +272,37 @@
         "typescript": "^5.9.3",
         "vitest": "4.1.12",
       },
+    },
+    "packages/game-engine": {
+      "name": "@studytomy/game-engine",
+      "version": "1.0.0",
+      "dependencies": {
+        "@studytomy/learning-types": "workspace:*",
+      },
+    },
+    "packages/game-player": {
+      "name": "@studytomy/game-player",
+      "version": "1.0.0",
+      "dependencies": {
+        "@react-three/fiber": "9.8.2",
+        "@studytomy/game-engine": "workspace:*",
+        "@studytomy/tomy": "workspace:*",
+        "lucide-react": "^0.553.0",
+        "three": "0.188.0",
+      },
+      "devDependencies": {
+        "@types/react": "19.3.0",
+        "@types/react-dom": "19.3.0",
+        "@types/three": "0.188.0",
+      },
+      "peerDependencies": {
+        "react": "^19.0.0",
+        "react-dom": "^19.0.0",
+      },
+    },
+    "packages/learning-types": {
+      "name": "@studytomy/learning-types",
+      "version": "1.0.0",
     },
     "packages/tomy": {
       "name": "@studytomy/tomy",
@@ -1132,6 +1169,12 @@
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
     "@standard-schema/utils": ["@standard-schema/utils@0.3.0", "", {}, "sha512-e7Mew686owMaPJVNNLs55PUvgz371nKgwsc4vxE49zsODpJEnxgxRo2y/OKrqueavXgZNMDVj3DdHFlaSAeU8g=="],
+
+    "@studytomy/game-engine": ["@studytomy/game-engine@workspace:packages/game-engine"],
+
+    "@studytomy/game-player": ["@studytomy/game-player@workspace:packages/game-player"],
+
+    "@studytomy/learning-types": ["@studytomy/learning-types@workspace:packages/learning-types"],
 
     "@studytomy/tomy": ["@studytomy/tomy@workspace:packages/tomy"],
 

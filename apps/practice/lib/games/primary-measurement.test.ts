@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
 import { everySetup } from '../../tests/game-settings';
-import { beamFromRight, beamKeeper } from './beam-keeper';
+import { beamFromRight, beamKeeper } from '@studytomy/game-engine/beam-keeper';
 import { plankBridge } from './plank-bridge';
-import { slidingLab, distance } from './sliding-lab';
+import { slidingLab, distance } from '@studytomy/game-engine/sliding-lab';
 import { allLevels } from './engine';
 import type { Setup } from './types';
 

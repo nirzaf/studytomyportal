@@ -1,6 +1,6 @@
 # Afterimage Harbour
 
-Generated from `lib/games/afterimage-harbour.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/afterimage-harbour.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

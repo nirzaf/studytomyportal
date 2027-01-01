@@ -1,6 +1,6 @@
 # The Simile Studio
 
-Generated from `lib/games/simile-studio.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/simile-studio.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

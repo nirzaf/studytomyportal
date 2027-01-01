@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
 import { levelById } from './engine';
-import { mixtureMission, separate as separateMixture } from './mixture-mission';
-import { salvageLab, separate as separateSalvage } from './salvage-lab';
+import {
+  mixtureMission,
+  separate as separateMixture,
+} from '@studytomy/game-engine/mixture-mission';
+import {
+  salvageLab,
+  separate as separateSalvage,
+} from '@studytomy/game-engine/salvage-lab';
 import type { GameDefinition, Setup } from './types';
 
 const TOOLS = ['magnet', 'sieve', 'water', 'filter', 'evaporate'];

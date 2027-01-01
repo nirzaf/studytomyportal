@@ -8,12 +8,13 @@ The root workspace supplies build inputs to three frontends. A package import sh
 
 ## Workspaces and deployable outputs
 
-The [root manifest](../../package.json) and [lock](../../bun.lock) install the Next.js website and Portal, TanStack Start Practice, and the Tomy and UI packages with Bun 1.5.0. [check-shared](../../scripts/check-shared.mjs) compares physical resolutions for React, Next.js, Tailwind and type packages with the standalone Portal versions. Each frontend builds and serves its own assets.
+The [root manifest](../../package.json) and [lock](../../bun.lock) install the Next.js website and Portal, TanStack Start Practice, and the Tomy, UI, game engine and learning types packages with Bun 1.5.0. [check-shared](../../scripts/check-shared.mjs) compares physical resolutions for React, Next.js, Tailwind and type packages with the standalone Portal versions. Each frontend builds and serves its own assets.
 
 | Component | Source of dependencies | Output and ownership |
 | --- | --- | --- |
 | Website | [Website manifest](../../apps/website/package.json), root lock | [Static export](../../apps/website/next.config.mjs) under `apps/website/out`. Website operators own form submissions. |
 | Practice Ground | [Practice manifest](../../apps/practice/package.json), root lock | Vite builds a Hostinger site and separate Cloudflare output. The [Practice workflow](../../.github/workflows/practice.yml) checks and publishes each artifact independently. |
+| Shared games | [Engine](../../packages/game-engine/index.ts), [learning types](../../packages/learning-types/index.ts) | Framework-independent actions, session state, hints, adaptive reviews and scoring. Both apps bundle the same rules. |
 | Tomy and UI | [Companion](../../packages/tomy/README.md), [visual practice](../../packages/ui/README.md) | TypeScript, styles, character art and static recordings bundled by consumers. No shared login or runtime server. |
 | Portal | [Web manifest](../../apps/web/package.json), [standalone lock](../../apps/web/bun.lock) for image builds | Next.js server and browser assets. The [combined image](../../Dockerfile) excludes the public site. |
 | API | [Python project](../../apps/api/pyproject.toml), [uv lock](../../apps/api/uv.lock) | FastAPI services own Portal data and authorisation. |
@@ -21,6 +22,16 @@ The [root manifest](../../package.json) and [lock](../../bun.lock) install the N
 | Tooling | [CLI](../../apps/cli/package.json), [E2E](../../apps/e2e/package.json), [docs](../package.json), [packages](../../packages/package.json) | Independent frozen installs. Use [lockfile checks](../../scripts/lockfiles.sh) after manifest edits. |
 
 Manifests and locks are the dependency inventory. The [earlier README](https://github.com/nirzaf/studytomyportal/blob/d336f3ef0a79d89827a06a0d8587ababe804d9a8/README.md) preserves the historical dependency tables, original product journeys and proposals.
+
+## Shared games, playground and virtual lab
+
+Both hosts expose `/games` and `/games/<gameId>`. The [ID allowlist](../../packages/game-engine/ids.ts) and [learning contracts](../../packages/learning-types/index.ts) constrain game definitions. The [pure engine](../../packages/game-engine/index.ts) applies controls, hints, feedback, adaptive reviews, rewards and bonus rules. Its entry point has no framework, registry, network or storage dependencies.
+
+The [React player](../../packages/game-player/load.ts) loads the requested rules and scene using explicit dynamic imports. Flat pictures work without WebGL. Compatible devices can switch to an optional 3D model where provided. Each host stages its own illustrations from the shared covers directory. The [Portal gallery](../../apps/web/components/Studytomy/Games/Playground.tsx) uses a small [generated index](../../packages/game-engine/catalogue.ts) derived from Practice lesson metadata and cover hashes. Run `bun run --cwd apps/practice games:specs` after changing a game, its curriculum placement or its artwork.
+
+The [Portal player](../../apps/web/components/Studytomy/Games/GameStudio.tsx) keeps a guided session and a separate [experiment](../../packages/game-engine/lab.ts) in memory. Open `/games/orbit-station?mode=lab` to start in the virtual lab. Choose any of eight core scenarios and compare the last two distinct runs. Resetting or changing a scenario clears the notebook. Switching modes preserves the challenge. Reloading clears both. Plank Bridge Builders retains the original guided bridge drawing and keyboard controls. This is a new Studytomy UI over the LearnHouse Community Edition baseline `144c843b`. It changes no course, grade or authentication API.
+
+[Practice Ground](../../apps/practice/components/learning/games/game-player.tsx) retains lesson narration, profile saves and rewards. Neither host transfers game results to the other or converts scores into course grades. Use `bun run check:shared` for package resolution, the [catalogue tests](../../apps/practice/lib/games/catalogue.test.ts) for parity and the [Portal browser journeys](../../apps/e2e/features/studytomy/tests/29-game-playground.spec.ts) for both modes.
 
 ## From an approved script to playback
 

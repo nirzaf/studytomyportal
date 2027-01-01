@@ -1,6 +1,6 @@
 # Lights On in Circuit Town
 
-Generated from `lib/games/circuit-town.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/circuit-town.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

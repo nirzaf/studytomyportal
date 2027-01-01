@@ -2,20 +2,20 @@ import assert from 'node:assert/strict';
 import { test } from 'bun:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { model as garden } from '@/components/learning/games/scenes/garden-of-discovery';
-import { model as lighthouse } from '@/components/learning/games/scenes/lighthouse-letter';
+import { model as garden } from '@studytomy/game-player/scenes/garden-of-discovery.tsx';
+import { model as lighthouse } from '@studytomy/game-player/scenes/lighthouse-letter.tsx';
 import {
   model as parade,
   Scene as Parade,
-} from '@/components/learning/games/scenes/toy-parade';
+} from '@studytomy/game-player/scenes/toy-parade.tsx';
 import {
   model as workshop,
   Scene as Cart,
-} from '@/components/learning/games/scenes/travelling-workshop';
-import { gardenOfDiscovery } from './garden-of-discovery';
-import { lighthouseLetter } from './lighthouse-letter';
-import { toyParade } from './toy-parade';
-import { travellingWorkshop } from './travelling-workshop';
+} from '@studytomy/game-player/scenes/travelling-workshop.tsx';
+import { gardenOfDiscovery } from '@studytomy/game-engine/garden-of-discovery';
+import { lighthouseLetter } from '@studytomy/game-engine/lighthouse-letter';
+import { toyParade } from '@studytomy/game-engine/toy-parade';
+import { travellingWorkshop } from '@studytomy/game-engine/travelling-workshop';
 import { allLevels } from './engine';
 
 test('All Grade 1 pictures have valid materials and finite, positive solids in both starting and solved states', () => {

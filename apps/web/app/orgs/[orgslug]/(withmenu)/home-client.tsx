@@ -1,5 +1,6 @@
 'use client'
 import React from 'react'
+import BridgeInvite from '@components/Studytomy/PlankBridge/BridgeInvite'
 import dynamic from 'next/dynamic'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useCourses } from '@/hooks/queries/useCourses'
@@ -135,6 +136,9 @@ export default function HomeClient({ orgslug }: { orgslug: string }) {
                 isRetrying={coursesFetching}
               />
             </GeneralWrapperStyled>
+          )}
+          {session?.status === 'authenticated' && !isMultiOrgModeEnabled() && !isWhiteLabel && (
+            <BridgeInvite orgslug={orgslug} />
           )}
           <LandingClassic
             courses={courses || []}

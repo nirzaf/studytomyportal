@@ -7,12 +7,20 @@ import {
   type Setup,
   validSetup,
 } from './types';
-import { invisibleSeats, brooch } from './invisible-seats';
-import { enthalpyHotel, itinerary } from './enthalpy-hotel';
-import { carbonTailor, seams, skeleton, banner } from './carbon-tailor';
-import { model as mount } from '../../components/learning/games/scenes/invisible-seats';
-import { model as lift } from '../../components/learning/games/scenes/enthalpy-hotel';
-import { model as textile } from '../../components/learning/games/scenes/carbon-tailor';
+import { invisibleSeats, brooch } from '@studytomy/game-engine/invisible-seats';
+import {
+  enthalpyHotel,
+  itinerary,
+} from '@studytomy/game-engine/enthalpy-hotel';
+import {
+  carbonTailor,
+  seams,
+  skeleton,
+  banner,
+} from '@studytomy/game-engine/carbon-tailor';
+import { model as mount } from '@studytomy/game-player/scenes/invisible-seats.tsx';
+import { model as lift } from '@studytomy/game-player/scenes/enthalpy-hotel.tsx';
+import { model as textile } from '@studytomy/game-player/scenes/carbon-tailor.tsx';
 
 function settings(game: GameDefinition, level: Level) {
   let states: Setup[] = [{}];

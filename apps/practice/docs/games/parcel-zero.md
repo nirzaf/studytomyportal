@@ -1,6 +1,6 @@
 # Parcel Zero
 
-Generated from `lib/games/parcel-zero.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/parcel-zero.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

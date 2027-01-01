@@ -1,6 +1,6 @@
 # The Noon Gate
 
-Generated from `lib/games/noon-gate.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/noon-gate.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

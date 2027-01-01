@@ -1,6 +1,6 @@
 # The Parcel Post Office
 
-Generated from `lib/games/parcel-post-office.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/parcel-post-office.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

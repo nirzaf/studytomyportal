@@ -1,6 +1,6 @@
 # Microbe Commons: The Invisible City
 
-Generated from `lib/games/microbe-commons.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/microbe-commons.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

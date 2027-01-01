@@ -2,18 +2,21 @@ import assert from 'node:assert/strict';
 import { test } from 'bun:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { hollowData } from '@/lib/games/hollow-sea';
+import { hollowData } from '@studytomy/game-engine/hollow-sea';
 import { games } from '@/lib/games/index';
 import type { GameId } from '@/lib/games/ids';
-import { model as hollow, Scene as HollowScene } from './hollow-sea';
-import { model as afterimage } from './afterimage-harbour';
-import { model as foldaway } from './foldaway-sky';
-import { model as borrowed } from './borrowed-minute';
-import { model as tandem } from './tandem-drift';
-import { model as parcel } from './parcel-zero';
-import { model as neon } from './neon-ravine';
-import { model as hush } from './hush-line';
-import { model as roof } from './last-green-roof';
+import {
+  model as hollow,
+  Scene as HollowScene,
+} from '@studytomy/game-player/scenes/hollow-sea.tsx';
+import { model as afterimage } from '@studytomy/game-player/scenes/afterimage-harbour.tsx';
+import { model as foldaway } from '@studytomy/game-player/scenes/foldaway-sky.tsx';
+import { model as borrowed } from '@studytomy/game-player/scenes/borrowed-minute.tsx';
+import { model as tandem } from '@studytomy/game-player/scenes/tandem-drift.tsx';
+import { model as parcel } from '@studytomy/game-player/scenes/parcel-zero.tsx';
+import { model as neon } from '@studytomy/game-player/scenes/neon-ravine.tsx';
+import { model as hush } from '@studytomy/game-player/scenes/hush-line.tsx';
+import { model as roof } from '@studytomy/game-player/scenes/last-green-roof.tsx';
 
 const MODELS = {
   'hollow-sea': hollow,

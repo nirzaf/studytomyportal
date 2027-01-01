@@ -1,6 +1,6 @@
 # The Courtyard Press
 
-Generated from `lib/games/courtyard-press.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/courtyard-press.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

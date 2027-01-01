@@ -14,6 +14,10 @@ interface Guides {
   turn: string | null;
   /** The guide someone asked for, or let do a step. Any other guide only points, and never moves the page. */
   following: string | null;
+  /** The sole completed guide whose controls may be restored when its demo returns to view. */
+  completed: { place: string; id: string } | null;
+  complete: (place: string, id: string) => void;
+  dismissCompleted: (id: string) => void;
   /** Goes up each time a guide is asked for, so it starts afresh. */
   asked: number;
   /** Puts a demo in line for a turn. Returns a function that takes it out again. */
@@ -28,7 +32,7 @@ interface Guides {
 }
 
 const GuideContext = createContext<Guides>({
-  on: false, turn: null, following: null, asked: 0, join: () => () => {}, ask: () => {}, follow: () => {}, stop: () => {}, takeFocus: () => false, steps: new Map(),
+  on: false, turn: null, following: null, completed: null, complete: () => {}, dismissCompleted: () => {}, asked: 0, join: () => () => {}, ask: () => {}, follow: () => {}, stop: () => {}, takeFocus: () => false, steps: new Map(),
 });
 export const useGuides = () => useContext(GuideContext);
 
@@ -40,6 +44,7 @@ export default function GuideProvider({ children }: { children: ReactNode }) {
   const [on, setOn] = useState(true);
   const [turn, setTurn] = useState<string | null>(null);
   const [following, follow] = useState<string | null>(null);
+  const [completed, setCompleted] = useState<Guides['completed']>(null);
   const [asked, setAsked] = useState(0);
   const [steps] = useState(() => new Map<string, number>());
   const places = useRef(new Map<string, Element>());
@@ -88,11 +93,23 @@ export default function GuideProvider({ children }: { children: ReactNode }) {
       if (places.current.get(place) !== element) return;
       places.current.delete(place);
       begins.current.delete(place);
+      setCompleted(old => old?.place === place ? null : old);
       soon();
     };
   }, [soon]);
 
+  const complete = useCallback((place: string, id: string) => {
+    steps.set(id, FINISHED);
+    follow(null);
+    setCompleted({ place, id });
+  }, [steps]);
+
+  const dismissCompleted = useCallback((id: string) => {
+    setCompleted(old => old?.id === id ? null : old);
+  }, []);
+
   const ask = useCallback((place: string, id: string, byKeyboard = false) => {
+    setCompleted(null);
     focus.current = byKeyboard;
     hold.current = performance.now() + HOLD_MS;
     const first = begins.current.get(place)?.(id) ?? id;
@@ -106,6 +123,7 @@ export default function GuideProvider({ children }: { children: ReactNode }) {
   const stop = useCallback(() => {
     setOn(false);
     follow(null);
+    setCompleted(null);
   }, []);
 
   const takeFocus = useCallback(() => {
@@ -115,8 +133,8 @@ export default function GuideProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ on, turn, following, asked, join, ask, follow, stop, takeFocus, steps }),
-    [on, turn, following, asked, join, ask, stop, takeFocus, steps],
+    () => ({ on, turn, following, completed, complete, dismissCompleted, asked, join, ask, follow, stop, takeFocus, steps }),
+    [on, turn, following, completed, complete, dismissCompleted, asked, join, ask, stop, takeFocus, steps],
   );
   return <GuideContext.Provider value={value}>{children}</GuideContext.Provider>;
 }

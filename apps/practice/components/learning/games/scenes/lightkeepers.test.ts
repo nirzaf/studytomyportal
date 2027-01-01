@@ -3,10 +3,10 @@ import { test } from 'bun:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { allLevels, levelById } from '@/lib/games/engine';
-import { lightkeepers } from '@/lib/games/lightkeepers';
+import { lightkeepers } from '@studytomy/game-engine/lightkeepers';
 import type { Level, Setup } from '@/lib/games/types';
-import type { ModelProps } from '../scene-kit';
-import { model, Scene } from './lightkeepers';
+import type { ModelProps } from '@studytomy/game-player/scene-kit';
+import { model, Scene } from '@studytomy/game-player/scenes/lightkeepers.tsx';
 
 function settings(level: Level) {
   let sets: Setup[] = [level.start];

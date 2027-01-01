@@ -1,6 +1,6 @@
 # The Glass Reef
 
-Generated from `lib/games/glass-reef.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/glass-reef.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

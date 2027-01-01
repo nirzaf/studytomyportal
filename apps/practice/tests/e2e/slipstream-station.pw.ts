@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import {
   slipstreamStation as game,
   observation,
-} from '../../lib/games/slipstream-station';
+} from '@studytomy/game-engine/slipstream-station';
 import { arrange } from '../arrange-game';
 
 async function open(page: Page, width: number) {

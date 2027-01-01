@@ -1,6 +1,6 @@
 # Potion Measures
 
-Generated from `lib/games/potion-measures.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/potion-measures.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

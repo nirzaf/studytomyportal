@@ -1,6 +1,6 @@
 # The Sliding Lab
 
-Generated from `lib/games/sliding-lab.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/sliding-lab.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

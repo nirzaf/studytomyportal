@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
-import { loadGame } from '../../components/learning/games/load';
+import { loadGame } from '@studytomy/game-player/load';
 import { everySetup } from '../../tests/game-settings';
 import { games } from './index';
 import {
@@ -13,7 +13,10 @@ import {
 } from './engine';
 import { finishGame, emptySave } from './save';
 import { successLine } from './ending';
-import { route, sidewaysCity as city } from './sideways-city';
+import {
+  route,
+  sidewaysCity as city,
+} from '@studytomy/game-engine/sideways-city';
 import { validSetup, type Setup } from './types';
 
 const domains = {

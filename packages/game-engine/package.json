@@ -1,0 +1,13 @@
+{
+  "name": "@studytomy/game-engine",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./*": "./*.ts"
+  },
+  "dependencies": {
+    "@studytomy/learning-types": "workspace:*"
+  }
+}

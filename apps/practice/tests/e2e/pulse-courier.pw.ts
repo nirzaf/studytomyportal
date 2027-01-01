@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { join } from 'node:path';
-import { pulseCourier as game } from '../../lib/games/pulse-courier';
+import { pulseCourier as game } from '@studytomy/game-engine/pulse-courier';
 import { arrange } from '../arrange-game';
 
 for (const width of [320, 390, 768, 1024, 1440]) {

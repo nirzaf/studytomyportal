@@ -1,6 +1,6 @@
 # The Beam Keeper
 
-Generated from `lib/games/beam-keeper.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/beam-keeper.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

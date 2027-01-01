@@ -1,6 +1,6 @@
 # The Array Orchard
 
-Generated from `lib/games/array-orchard.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/array-orchard.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

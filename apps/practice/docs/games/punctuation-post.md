@@ -1,6 +1,6 @@
 # The Punctuation Post
 
-Generated from `lib/games/punctuation-post.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/punctuation-post.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

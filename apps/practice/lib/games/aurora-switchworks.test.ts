@@ -9,11 +9,11 @@ import {
   outputIndex,
   observation,
   relation,
-} from './aurora-switchworks';
+} from '@studytomy/game-engine/aurora-switchworks';
 import {
   model,
   Scene,
-} from '@/components/learning/games/scenes/aurora-switchworks';
+} from '@studytomy/game-player/scenes/aurora-switchworks.tsx';
 
 // Independently enumerated expected tile pairs and fair-test target variables.
 const pairs: Record<string, readonly [string, string]> = {

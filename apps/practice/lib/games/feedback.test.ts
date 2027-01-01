@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { loadGame } from '@/components/learning/games/load';
+import { loadGame } from '@studytomy/game-player/load';
 import { everySetup, forEachSetup } from '@/tests/game-settings';
 import { allLevels } from './engine';
 import { GAME_IDS, type GameId } from './ids';
-import { sproutCm, sproutStation } from './sprout-station';
+import { sproutCm, sproutStation } from '@studytomy/game-engine/sprout-station';
 import type { Setup } from './types';
 
 /** The reply a learner gets after changing part of the right answer. */

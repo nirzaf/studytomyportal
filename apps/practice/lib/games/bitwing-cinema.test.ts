@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
-import { model } from '@/components/learning/games/scenes/bitwing-cinema';
+import { model } from '@studytomy/game-player/scenes/bitwing-cinema.tsx';
 import {
   SIGNATURE_SAMPLE,
   bitwingCinema as game,
@@ -8,7 +8,7 @@ import {
   carryTrace,
   frameMatches,
   setupOf,
-} from './bitwing-cinema';
+} from '@studytomy/game-engine/bitwing-cinema';
 import { allLevels } from './engine';
 import type { Level, Setup } from './types';
 

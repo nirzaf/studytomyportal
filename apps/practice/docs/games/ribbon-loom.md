@@ -1,6 +1,6 @@
 # The Ribbon Loom
 
-Generated from `lib/games/ribbon-loom.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/ribbon-loom.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

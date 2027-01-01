@@ -1,6 +1,6 @@
 # The Hush Line
 
-Generated from `lib/games/hush-line.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/hush-line.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

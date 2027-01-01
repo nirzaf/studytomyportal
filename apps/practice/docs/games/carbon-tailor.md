@@ -1,6 +1,6 @@
 # Carbon Tailor
 
-Generated from `lib/games/carbon-tailor.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/carbon-tailor.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

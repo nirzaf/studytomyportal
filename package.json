@@ -38,7 +38,10 @@
     "apps/website",
     "apps/practice",
     "packages/tomy",
-    "packages/ui"
+    "packages/ui",
+    "packages/game-engine",
+    "packages/game-player",
+    "packages/learning-types"
   ],
   "overrides": {
     "cross-spawn": "7.1.1",

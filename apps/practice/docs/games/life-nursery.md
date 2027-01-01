@@ -1,6 +1,6 @@
 # The Life Cycle Nursery
 
-Generated from `lib/games/life-nursery.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/life-nursery.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

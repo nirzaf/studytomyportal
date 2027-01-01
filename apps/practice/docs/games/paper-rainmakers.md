@@ -1,6 +1,6 @@
 # The Paper Rainmakers
 
-Generated from `lib/games/paper-rainmakers.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/paper-rainmakers.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

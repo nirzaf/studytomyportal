@@ -1,6 +1,6 @@
 # The Measure Workshop
 
-Generated from `lib/games/workshop-measures.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/workshop-measures.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 
