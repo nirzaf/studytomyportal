@@ -10,7 +10,10 @@ test('each game ships distinct WebP covers for both catalogue densities', () => 
     for (const width of [480, 960]) {
       const name = id + (width === 480 ? '-480' : '') + '.webp';
       const image = readFileSync(
-        new URL('../../public/game-covers/' + name, import.meta.url),
+        new URL(
+          '../../../../packages/game-player/covers/' + name,
+          import.meta.url,
+        ),
       );
       assert.equal(image.toString('ascii', 0, 4), 'RIFF', name);
       assert.equal(image.readUInt32LE(4) + 8, image.length, name);

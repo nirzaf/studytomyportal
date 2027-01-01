@@ -1,6 +1,6 @@
 # Skykeepers: Restore the Solar Observatory
 
-Generated from `lib/games/skykeepers.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/skykeepers.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { raincoatWorkshop as game } from '@/lib/games/raincoat-workshop';
+import { raincoatWorkshop as game } from '@studytomy/game-engine/raincoat-workshop';
 import type { Setup } from '@/lib/games/types';
-import type { SceneProps } from '../scene-kit';
-import { Scene } from './raincoat-workshop';
+import type { SceneProps } from '@studytomy/game-player/scene-kit';
+import { Scene } from '@studytomy/game-player/scenes/raincoat-workshop.tsx';
 
 function picture(id: string, patch: Setup, outcome: SceneProps['outcome']) {
   const level = [...game.levels, ...game.reviews].find((l) => l.id === id)!;

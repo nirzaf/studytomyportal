@@ -1,6 +1,6 @@
 # Twin Sample Studio
 
-Generated from `lib/games/twin-sample-studio.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/twin-sample-studio.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

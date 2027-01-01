@@ -1,7 +1,9 @@
 const fs = require('fs')
 const path = require('path')
 const { stageRecordings } = require('@studytomy/tomy/stage-recordings')
+const { stageCovers } = require('@studytomy/game-player/stage-covers')
 stageRecordings(path.join(__dirname, 'public'))
+stageCovers(path.join(__dirname, 'public'), { portal: true })
 const { withSentryConfig } = require("@sentry/nextjs/config");
 
 // Enterprise Edition modules are imported as `@ee/*`. They resolve to
@@ -68,7 +70,7 @@ try {
 
 /** @type {import('common.next').NextConfig} */
 const nextConfig = {
-  transpilePackages: ['@studytomy/tomy', '@studytomy/ui', '@studytomy/game-engine', '@studytomy/learning-types'],
+  transpilePackages: ['@studytomy/tomy', '@studytomy/ui', '@studytomy/game-engine', '@studytomy/game-player', '@studytomy/learning-types'],
   // Instrument the Node runtime once, outside the server route bundles.
   serverExternalPackages: [
     '@opentelemetry/api', '@opentelemetry/sdk-node', '@opentelemetry/resources',

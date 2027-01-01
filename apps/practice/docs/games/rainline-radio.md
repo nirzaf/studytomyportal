@@ -1,6 +1,6 @@
 # The Rainline Radio Club
 
-Generated from `lib/games/rainline-radio.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/rainline-radio.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

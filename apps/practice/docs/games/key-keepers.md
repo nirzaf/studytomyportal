@@ -1,6 +1,6 @@
 # The Key Keepers
 
-Generated from `lib/games/key-keepers.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/key-keepers.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

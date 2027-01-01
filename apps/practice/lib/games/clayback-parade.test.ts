@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
-import { model } from '@/components/learning/games/scenes/clayback-parade';
+import { model } from '@studytomy/game-player/scenes/clayback-parade.tsx';
 import {
   allLevels,
   currentLevel,
@@ -11,7 +11,11 @@ import {
   type Session,
 } from './engine';
 import { emptySave, finishGame } from './save';
-import { birdOf, claybackParade as game, readings } from './clayback-parade';
+import {
+  birdOf,
+  claybackParade as game,
+  readings,
+} from '@studytomy/game-engine/clayback-parade';
 import type { Level, Setup } from './types';
 
 /*

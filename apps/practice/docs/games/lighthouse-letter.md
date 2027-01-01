@@ -1,6 +1,6 @@
 # The Lighthouse Letter
 
-Generated from `lib/games/lighthouse-letter.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/lighthouse-letter.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

@@ -1,6 +1,6 @@
 # Neon Ravine
 
-Generated from `lib/games/neon-ravine.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/neon-ravine.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

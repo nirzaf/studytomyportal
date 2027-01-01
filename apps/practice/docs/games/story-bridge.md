@@ -1,6 +1,6 @@
 # The Story Bridge
 
-Generated from `lib/games/story-bridge.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/story-bridge.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

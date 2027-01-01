@@ -91,7 +91,7 @@ check_app_lock() (
   isolated="$(mktemp -d)" || return 1
   trap 'rm -f "$isolated/package.json" "$isolated/bun.lock" "$isolated"/.studytomy-shared/*/package.json; rmdir "$isolated"/.studytomy-shared/* "$isolated/.studytomy-shared" "$isolated"' EXIT
   cp "$app/"{package.json,bun.lock} "$isolated/" || return 1
-  for shared in tomy ui game-engine learning-types; do
+  for shared in tomy ui game-engine game-player learning-types; do
     mkdir -p "$isolated/.studytomy-shared/$shared" || return 1
     cp "packages/$shared/package.json" "$isolated/.studytomy-shared/$shared/" || return 1
   done

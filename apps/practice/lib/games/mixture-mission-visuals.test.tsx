@@ -4,11 +4,11 @@ import {
   Scene,
   Tools,
   model,
-} from '../../components/learning/games/scenes/mixture-mission';
-import type { SceneProps } from '../../components/learning/games/scene-kit';
+} from '@studytomy/game-player/scenes/mixture-mission.tsx';
+import type { SceneProps } from '@studytomy/game-player/scene-kit';
 import { everySetup } from '../../tests/game-settings';
 import { allLevels, levelById } from './engine';
-import { mixtureMission as game } from './mixture-mission';
+import { mixtureMission as game } from '@studytomy/game-engine/mixture-mission';
 import type { Setup } from './types';
 
 function frame(id: string, options: Setup = {}, tested = true) {

@@ -4,11 +4,11 @@ import { games } from '@/lib/games';
 import { allLevels } from '@/lib/games/engine';
 import type { GameId } from '@/lib/games/ids';
 import type { Level, Setup } from '@/lib/games/types';
-import type { Model3D, Solid } from '@/lib/three-d/model';
-import { loadGame } from '../load';
-import type { ModelProps } from '../scene-kit';
-import { shapeCorners } from './angle-architects';
-import { plan } from './festival-grounds';
+import type { Model3D, Solid } from '@studytomy/game-player/three-d/model.ts';
+import { loadGame } from '@studytomy/game-player/load';
+import type { ModelProps } from '@studytomy/game-player/scene-kit';
+import { shapeCorners } from '@studytomy/game-player/scenes/angle-architects.tsx';
+import { plan } from '@studytomy/game-player/scenes/festival-grounds.tsx';
 
 /** Each level at its start, at its answer and with every control at its ends. */
 function setups(id: GameId, level: Level): Setup[] {

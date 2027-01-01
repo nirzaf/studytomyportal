@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { circuitTown as game } from '../../lib/games/circuit-town';
+import { circuitTown as game } from '@studytomy/game-engine/circuit-town';
 import { arrange } from '../arrange-game';
 
 for (const width of [390, 1440]) {

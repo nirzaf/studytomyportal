@@ -1,6 +1,6 @@
 # The Season Wheel
 
-Generated from `lib/games/season-wheel.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/season-wheel.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

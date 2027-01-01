@@ -1,6 +1,6 @@
 # The Rainwhale Atlas
 
-Generated from `lib/games/rainwhale-atlas.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/rainwhale-atlas.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

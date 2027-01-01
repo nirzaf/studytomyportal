@@ -1,6 +1,6 @@
 # The Mosaic Ferry
 
-Generated from `lib/games/mosaic-ferry.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/mosaic-ferry.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

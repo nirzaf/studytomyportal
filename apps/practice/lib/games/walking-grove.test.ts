@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
-import { model } from '@/components/learning/games/scenes/walking-grove';
+import { model } from '@studytomy/game-player/scenes/walking-grove.tsx';
 import {
   allLevels,
   currentLevel,
@@ -21,7 +21,7 @@ import {
   placesFor,
   sheltered,
   walkingGrove as game,
-} from './walking-grove';
+} from '@studytomy/game-engine/walking-grove';
 
 /*
  * Checks taken from the quality requirements of the Grade 9 script

@@ -1,6 +1,6 @@
 # Dew’s Great Journey
 
-Generated from `lib/games/droplet-journey.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/droplet-journey.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

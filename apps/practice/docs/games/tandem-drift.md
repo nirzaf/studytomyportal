@@ -1,6 +1,6 @@
 # Tandem Drift
 
-Generated from `lib/games/tandem-drift.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/tandem-drift.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

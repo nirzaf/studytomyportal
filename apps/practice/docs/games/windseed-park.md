@@ -1,6 +1,6 @@
 # Windseed Park
 
-Generated from `lib/games/windseed-park.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/windseed-park.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

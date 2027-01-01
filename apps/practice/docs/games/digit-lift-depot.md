@@ -1,6 +1,6 @@
 # Digit Lift Depot
 
-Generated from `lib/games/digit-lift-depot.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/digit-lift-depot.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

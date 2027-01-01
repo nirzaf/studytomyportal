@@ -1,6 +1,6 @@
 # Pip’s Moving Toy Parade
 
-Generated from `lib/games/toy-parade.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/toy-parade.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

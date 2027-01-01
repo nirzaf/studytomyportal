@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'bun:test';
 import { games } from '@/lib/games/index';
 import type { GameId } from '@/lib/games/ids';
-import { model as kites } from './kites-of-wind-point';
-import { model as loom } from './ribbon-loom';
-import { model as archive } from './shadow-archive';
-import { model as lotus } from './lotus-bend';
-import { model as glowstep } from './glowstep-crew';
+import { model as kites } from '@studytomy/game-player/scenes/kites-of-wind-point.tsx';
+import { model as loom } from '@studytomy/game-player/scenes/ribbon-loom.tsx';
+import { model as archive } from '@studytomy/game-player/scenes/shadow-archive.tsx';
+import { model as lotus } from '@studytomy/game-player/scenes/lotus-bend.tsx';
+import { model as glowstep } from '@studytomy/game-player/scenes/glowstep-crew.tsx';
 
 const MODELS = {
   'kites-of-wind-point': kites,

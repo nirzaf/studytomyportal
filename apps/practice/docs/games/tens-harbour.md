@@ -1,6 +1,6 @@
 # The Tens Harbour
 
-Generated from `lib/games/tens-harbour.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/tens-harbour.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

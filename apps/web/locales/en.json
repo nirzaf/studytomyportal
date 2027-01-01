@@ -7805,8 +7805,9 @@
   "landing": {
     "home": {
       "bridge": {
-        "title": "Plank Bridge Builders",
-        "text": "Can you get Pip across the stream? Cut boards into equal pieces and compare fractions in this ungraded game.",
+        "title": "Learning playground",
+        "text": "Try a guided challenge or run your own experiment. Explore English, Mathematics and Science without grades or timers.",
+        "browse": "Explore all games",
         "play": "Play Plank Bridge Builders"
       },
       "subjects": {

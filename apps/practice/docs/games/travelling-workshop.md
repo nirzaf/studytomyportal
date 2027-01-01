@@ -1,6 +1,6 @@
 # The Travelling Workshop
 
-Generated from `lib/games/travelling-workshop.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/travelling-workshop.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { undoMachine as game } from '../../lib/games/undo-machine';
+import { undoMachine as game } from '@studytomy/game-engine/undo-machine';
 import { arrange } from '../arrange-game';
 
 for (const width of [390, 1440]) {

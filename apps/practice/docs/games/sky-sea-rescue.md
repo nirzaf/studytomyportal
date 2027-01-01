@@ -1,6 +1,6 @@
 # Sky and Sea Rescue
 
-Generated from `lib/games/sky-sea-rescue.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/sky-sea-rescue.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

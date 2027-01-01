@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
-import { facets, solidFinish, solidShape } from './geometry';
+import {
+  facets,
+  solidFinish,
+  solidShape,
+} from '@studytomy/game-player/three-d/geometry.ts';
 
 test('faceted cylinders and cones share geometry and use flat shading', () => {
   const prism = solidShape({

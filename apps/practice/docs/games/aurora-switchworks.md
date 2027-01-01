@@ -1,6 +1,6 @@
 # Aurora Switchworks: Signal the City
 
-Generated from `lib/games/aurora-switchworks.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/aurora-switchworks.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

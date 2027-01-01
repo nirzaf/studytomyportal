@@ -1,6 +1,6 @@
 # The Glowstep Crew
 
-Generated from `lib/games/glowstep-crew.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/glowstep-crew.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

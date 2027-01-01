@@ -1,6 +1,6 @@
 # Pulse Courier: The Living Loop
 
-Generated from `lib/games/pulse-courier.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/pulse-courier.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

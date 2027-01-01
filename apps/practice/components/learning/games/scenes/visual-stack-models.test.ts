@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
-import { loadGame } from '../load';
+import { loadGame } from '@studytomy/game-player/load';
 import type { GameId } from '@/lib/games/ids';
 
 // Exercise the same lazy registry used by the learner; a valid isolated model

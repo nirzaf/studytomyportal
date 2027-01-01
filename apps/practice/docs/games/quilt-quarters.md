@@ -1,6 +1,6 @@
 # The Quilt Quarters
 
-Generated from `lib/games/quilt-quarters.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/quilt-quarters.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

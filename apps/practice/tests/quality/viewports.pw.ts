@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { join } from 'node:path';
 import { GAME_IDS } from '../../lib/games/ids';
-import { loadGame } from '../../components/learning/games/load';
+import { loadGame } from '@studytomy/game-player/load';
 import { isolateGameSound } from './game-audio';
 
 // This suite complements the no-WebGL recovery run. Run in a browser that

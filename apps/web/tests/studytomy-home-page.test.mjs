@@ -221,8 +221,10 @@ describe('what the page says', async () => {
     expect(html).not.toContain(copy.maths.hint)
   })
 
-  test('the public landing invites visitors to play Plank Bridge Builders in the Portal', () => {
+  test('the public landing links to the playground and the bridge shortcut', () => {
     const html = render(orgWith())
+    expect(html).toContain('/games"')
+    expect(html).toContain(copy.bridge.browse)
     expect(html).toContain('/games/plank-bridge"')
     expect(html).toContain(copy.bridge.play)
   })

@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
-import { model } from '@/components/learning/games/scenes/vanishing-carriage';
+import { model } from '@studytomy/game-player/scenes/vanishing-carriage.tsx';
 import { allLevels } from './engine';
 import { games } from './index';
 import type { GameDefinition, Level, Setup } from './types';
-import { drafts, carriageData } from './vanishing-carriage';
+import {
+  drafts,
+  carriageData,
+} from '@studytomy/game-engine/vanishing-carriage';
 
 /*
  * Checks taken from the quality requirements of “The Vanishing Carriage”:

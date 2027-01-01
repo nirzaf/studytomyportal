@@ -1,3 +1,5 @@
+import { SceneNarration } from '@studytomy/game-player/voice';
+import { practiceNarration } from '../../guide/tomy-voice';
 import { agree } from '@/lib/games/words';
 import {
   use,
@@ -32,7 +34,7 @@ import { LearningButton, LearningCallout, LearningCard } from '../primitives';
 import { useLocalSpeech } from '../local-speech';
 import { GameCover } from './game-cover';
 import { GuidePicture } from './guides';
-import { loadGame, type LoadedGame } from './load';
+import { loadGame, type LoadedGame } from '@studytomy/game-player/load';
 import { playTrial } from './sound';
 import {
   Exploration,
@@ -46,11 +48,11 @@ import {
   SceneFigure,
   inputsReady,
   use3DView,
-} from './player-parts';
+} from '@studytomy/game-player/player-parts';
 import { EndingOffer, EndingPractice } from './ending-practice';
 import { useGuideTask } from '../../guide/guide-provider';
 import { audienceForGame } from '@/lib/guide/copy';
-import './game.css';
+import '@studytomy/game-player/game.css';
 
 const statusLabels: Record<SkillStatus, string> = {
   new: 'Not started',
@@ -79,12 +81,14 @@ export function GamePlayer({
   const loaded = use(loadGame(gameId));
   const profile = useProfile();
   return (
-    <LoadedPlayer
-      key={gameId + (profile.account ?? 'guest')}
-      {...loaded}
-      gradeLevel={gradeLevel}
-      active={active}
-    />
+    <SceneNarration.Provider value={practiceNarration}>
+      <LoadedPlayer
+        key={gameId + (profile.account ?? 'guest')}
+        {...loaded}
+        gradeLevel={gradeLevel}
+        active={active}
+      />
+    </SceneNarration.Provider>
   );
 }
 
