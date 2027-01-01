@@ -240,7 +240,9 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
   const restDir = position.view && pinned && pinned.dock.left > position.view.width / 2 ? -1 : 1
   const travel = useTomyTravel(dock, body, avatar, {
     spot: `${interaction?.dock.left ?? pinned?.dock.left ?? offset?.x ?? 0},${interaction?.dock.top ?? pinned?.dock.top ?? offset?.y ?? 0}@${position.view?.width}x${position.view?.height}`,
-    off: disabled || small,
+    // Do not animate from provisional coordinates before the first
+    // measured viewport exists.
+    off: disabled || small || !position.view,
     // A pointerdown pauses the existing flight in useTomyPosition; cancelling
     // it here would teleport out from under a real touch before click fires.
     // Only a committed drag cancels travel. Opening captures its visible spot.

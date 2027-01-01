@@ -25,8 +25,37 @@ test('dragging does not tap, and the bubble stays reachable after moving and rot
   await expect(dock).toHaveAttribute('data-pinned', 'true');
   await expect(bubble).toBeHidden();
   await expect(avatar).not.toHaveAttribute('data-trick', /.+/);
+  await page.addInitScript(() => {
+    // Inspect the first visible restored pin, not a later completed travel
+    // after a Playwright click's actionability wait.
+    const observe = () => {
+      const dock = document.querySelector<HTMLElement>(
+        '.tg-dock[data-pinned="true"]',
+      );
+      const avatar = dock?.querySelector('.tg-avatar');
+      const box = avatar?.getBoundingClientRect();
+      if (dock && box && box.width > 0 && box.height > 0) {
+        const restored = {
+          x: box.x,
+          y: box.y,
+          moving: dock
+            .getAnimations({ subtree: true })
+            .some((a) => a.id === 'tg-travel'),
+        };
+        dock.dataset.restoredPinProof = JSON.stringify(restored);
+      } else requestAnimationFrame(observe);
+    };
+    requestAnimationFrame(observe);
+  });
   await page.reload();
   await expect(dock).toHaveAttribute('data-pinned', 'true');
+  await expect(dock).toHaveAttribute('data-restored-pin-proof', /.+/);
+  const firstPin = JSON.parse(
+    (await dock.getAttribute('data-restored-pin-proof'))!,
+  );
+  expect(firstPin.moving).toBe(false);
+  expect(firstPin.x).toBeCloseTo(12, 0);
+  expect(firstPin.y).toBeCloseTo(12, 0);
   await expect(avatar).toBeInViewport({ ratio: 1 });
   await avatar.click();
   await expect(bubble).toBeInViewport({ ratio: 1 });

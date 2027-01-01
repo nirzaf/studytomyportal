@@ -181,7 +181,10 @@ function GuideDock({
       : `auto:${shift.x},${shift.y}`;
   const travel = useTomyTravel(dockRef, body, avatar, {
     spot: `${spot}@${position.view?.width}x${position.view?.height}`,
-    off: prefs.hidden,
+    // A stored relative pin needs the viewport size before it exists in
+    // pixels. Do not start a journey from the provisional first-render
+    // default to a position that Tomy had already saved.
+    off: prefs.hidden || !position.view,
     suspended: position.dragging,
     instant: reduced && !pinned && !!shift.scrollAdjusted,
     reduced,
