@@ -129,11 +129,16 @@ const standaloneRollback='71b3ec862bb13b701a4043b42ff9f11634bc4a9b'
 const oldPortal='4749b66bdae04eb9869f4059e05c787c79c639b9'
 const liveSource=(revision:string)=>({revision,verified:true,method:'live' as const,reason:'independently identified test receipt'})
 
-test('actual merged #93: first Practice + Worker release uses the verified standalone layout and full new workspace inputs',()=>{
+test('actual merged #93: raw legacy root diff is unclassifiable rather than unchanged',()=>{
   const plain=compare(process.cwd(),standalonePractice,mergedMigration)
   expect(plain.reliable).toBe(true)
-  // This is the exact formerly silently skipped history range.
+  // The exact formerly silently skipped range includes >9,000 mixed-layout
+  // changes. Give this historical rename-detection fixture its own finite
+  // budget; do not count repeated comparison work inside other cases.
   expect(classify(plain.changes,graph,plain.reliable,plain.reason).reliable).toBe(false)
+},15_000)
+
+test('actual merged #93: first Practice + Worker release uses the verified standalone layout and full new workspace inputs',()=>{
   for(const target of ['practice','practice-worker'] as const) {
     const corrected=compareRelease(process.cwd(),standalonePractice,mergedMigration,target)
     expect(corrected.reliable).toBe(true)

@@ -253,10 +253,18 @@ export function includeUnreleased(eventPlan:ReturnType<typeof classify>, cwd:str
   const releases={} as Record<ReleaseTarget,ReleasePlan>
   const plan:MainPlan={...eventPlan, required:{...eventPlan.required}, deploys:[], affected:[...eventPlan.affected], production:[...eventPlan.production],releases,releaseChanges:{}}
   let uncertain=false
+  // Independently identified releases can reference the same Git revision
+  // in the same source layout. Reuse the exact tree/classification result
+  // within this one candidate plan, not the target's live evidence/receipt.
+  const assessed=new Map<string,{comparison:ReturnType<typeof compareRelease>;selection:ReturnType<typeof classify>}>()
   for(const target of releaseTargets) {
     const base=bases[target]
-    const comparison=base?.verified?compareRelease(cwd,base.revision,after,target):{reliable:false,changes:[] as Changes,reason:base?.reason??'No current deployment evidence'}
-    const selection=classify(comparison.changes,graph,comparison.reliable,comparison.reason)
+    const layout=target==='practice'||target==='practice-worker'?'practice':'monorepo'
+    const cacheKey=base?.verified&&sha(base.revision)?`${layout}:${base.revision}`:null
+    const cached=cacheKey?assessed.get(cacheKey):undefined
+    const comparison=cached?.comparison??(base?.verified?compareRelease(cwd,base.revision,after,target):{reliable:false,changes:[] as Changes,reason:base?.reason??'No current deployment evidence'})
+    const selection=cached?.selection??classify(comparison.changes,graph,comparison.reliable,comparison.reason)
+    if(cacheKey&&!cached) assessed.set(cacheKey,{comparison,selection})
     const application=target==='practice-worker'?'practice':target
     // The Git objects can be valid while path/dependency classification
     // remains unknown. Such a target is unverified, NOT an unchanged release.
