@@ -1,4 +1,4 @@
-# Tomy 1.2.0
+# Tomy · shared learning companion
 
 This private TypeScript workspace is the single shared Tomy source for Website, LMS and Practice. The latest Practice runtime was imported with complete history at `65b20b32e52732688c3027d31166df0cd77f2edf`; the existing Portal runtime protections are retained. Each host builds from the same workspace package, with its own scope adapter and origin-local settings. Nothing is fetched from another app at runtime.
 
@@ -7,7 +7,7 @@ This private TypeScript workspace is the single shared Tomy source for Website, 
 - `@studytomy/tomy` exposes the framework-free coach, preferences, poses, geometry, context, interaction types, expression selector and topic map. It is safe to import at server render time.
 - `@studytomy/tomy/react` exposes React 19 hooks and figures. The host supplies an accessible button, the panel, CSS and local recording lookup. Use TS-aware bundlers. In this source checkout the aliases point directly to these files. The existing guide and library paths are compatibility exports.
 - Register a finite set of callbacks for the current screen. Recreate them with the task or session and call `revoke()` if retaining a registry past a render. No storage, network access, evaluation of commands or automatic dispatch is performed by the registry. A capability is a UI restriction. Each host and its server remain responsible for authorisation.
-- Use only the literal topics in `practiceLink`. Apply `referrerPolicy="no-referrer"` on cross-site links. Pass no account data. Mute, hide, quiet mode and tab position use the existing settings. The narrator's rate, follow mode and neural opt-in stay in memory.
+- Use only the literal topics in `practiceLink`. Apply `referrerPolicy="no-referrer"` on cross-site links. Pass no account data. Mute, hide, quiet mode and tab position use the existing settings. Playback rate and volume persist on the current origin when storage is available. Word following and the optional neural voice stay in memory.
 - Mark additional critical interactive regions with `data-tomy-avoid`. The unpinned resting figure tries to find clear space at the viewport edges. A learner can drag, use the arrow keys or reset with Home. Panels can be dismissed with Escape. A manually pinned position, dense layout or expanded dialog can overlap page content. Check each new host at small widths.
 
 ```ts
@@ -45,6 +45,12 @@ Daily challenge advice, lesson links and game links reuse native routes. Browser
 
 ## Speech
 
+Open **Voice settings → Study tips** and choose a grade band or **Teachers and parents**. **Show a tip** displays text. **Read this tip** starts audio. The picker avoids the eight most recent clip paths in that mounted panel. No age or identity is inferred from the choice.
+
+The [voice profile](voice-profile.json) pins British English Kokoro `bf_emma` at 0.9×. The [catalogue](study-tips.tsv) has 34 lines for each of six audiences and 14 delivery labels per audience. The [manifest](assets/tips/manifest.json) ties displayed text and spoken text to immutable filenames and checksums. Use the [offline recording procedure](../../scripts/tomy-voice/README.md) for changes to these assets. Keep the model files out of the repository.
+
+The [narrator](narration.tsx) reuses the last decoded clip. It follows the audio analyser and can sample decoded audio at the current playback position when the analyser reports silence. A manual reading lifts the mute tape only for the duration of the speech. Stop, pause and page transitions return control to the learner. Hosts with microphone capture must signal its start and end as described in the recording procedure.
+
 Prefer the existing British English recordings. Device speech requires a browser voice marked local and English. Missing playback leaves readable text. For unrecorded text the optional neural pack runs entirely on the origin in a disposable worker. Stop, page hide, media playback and activity teardown interrupt playback. Web Audio drives the mouth. Word following uses boundary events where available and approximate timings for rendered audio.
 
 ### Optional pack
@@ -54,7 +60,7 @@ Leave the flag unset for ordinary builds. If distributing, first review the sele
 Use a separate tools directory with `bun add --exact onnxruntime-web@1.31.1 phonemizer@1.2.1` and a Python environment containing NumPy and `kokoro-onnx==0.7.0`. Use the reviewed [Kokoro ONNX v1 files](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) stored outside Git.
 
 ```sh
-python scripts/tomy-voice/prepare.py /tools/node_modules /models/kokoro-v1.0.int8.onnx /models/voices-v1.0.bin /staging/tomy
+python apps/practice/scripts/tomy-voice/prepare.py /tools/node_modules /models/kokoro-v1.0.int8.onnx /models/voices-v1.0.bin /staging/tomy
 ```
 
 Stage the resulting tomy-* files at the same-origin site root, with JavaScript and WebAssembly MIME types. This is an optional separate static asset step for each release. Never point the client at a remote synthesis service. Confirm the origin serves the full model, supports module workers and permits local WASM under the existing content security policy. Keep the feature off on incompatible deployments. Use a new version of the paths when changing assets. The worker verifies the model and selected voice against the staged manifest before use. Cache Storage holds only static bytes. Generation begins only after enabling the build flag, selecting the local voice and requesting unrecorded speech.
@@ -83,7 +89,6 @@ Website grouped narration recordings. The independent Next hosts stage the exact
 checked bytes through `@studytomy/tomy/stage-recordings` into their own static public
 directories, preserving the original `/tomy-check-v1.mp3`, `/tomy-clues-v1.mp3` and
 `/tomy-welcome-v1.mp3` URLs. The generated copies are not tracked. Practice-specific
-learning and game dialogue remains in its existing content audio catalogue. No new
-voice recordings, music, model weights or external runtime dependencies were added.
+learning and game dialogue remains in its existing content audio catalogue. The 204 study tips use a separate catalogue, leaving grouped offsets unchanged.
 `check-tomy-boundaries.mjs` verifies one source and release bytes; `assets.test.mjs`
 rehearses offline staging separately for both hosts.

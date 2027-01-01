@@ -2,28 +2,33 @@
 
 <img src="apps/web/public/studytomy-logo.png" alt="Studytomy" width="180" />
 
-Studytomy helps learners study a topic and check their understanding with lessons and quizzes.
-This repository contains the public website and Studytomy Portal, an educator-led learning platform built on LearnHouse Community Edition.
+Studytomy helps students explore a concept, practise it and check their understanding. This monorepo contains three independently released learning experiences.
+
+| Start here | What you can do | Source |
+| --- | --- | --- |
+| [Studytomy](https://studytomy.com/) | Try an interactive lesson or take a guided tour without an account. | [Website](apps/website/README.md) |
+| [Studytomy Portal](https://lms.studytomy.com/) | Follow assigned courses, submit work and review progress. Educators manage content and assessment. | [Portal](apps/web/README.md) |
+| [Practice Ground](https://practice.studytomy.com/) | Explore games and worked examples, then practise at your own pace. | [Practice](apps/practice/README.md) |
+
+[Architecture](docs/studytomy/ARCHITECTURE.md) · [Local setup](docs/studytomy/DEVELOPER-WORKFLOW.md) · [Check a deployment](https://github.com/nirzaf/studytomyportal/releases) · [Contribute](CONTRIBUTING.md)
 
 ## Overview
 
-Our initial educational focus is English, Maths and Science for Sri Lankan learners.
+The initial learning scope is English, Mathematics and Science for Sri Lankan learners. Studytomy Portal builds on LearnHouse Community Edition.
 Educators choose the syllabus edition, review materials and decide what counts as evidence of learning.
 Access to learner records depends on permissions and, for family access, verified relationships.
 
-## Core Capabilities
+## Meet Tomy
 
-- Visitors can try sample activities on the public website and follow links to sign in or register on Studytomy Portal.
-- Learners can browse courses, open authorised lessons and submit quizzes and assignments.
-- Educators can organise chapters, review teaching materials and assess work against a rubric.
-- The [topic learning loop](docs/studytomy/TOPIC-LEARNING-LOOP.md) describes how learners should be able to answer a reviewed question, read a cited explanation and try a different question.
-- Administrators manage membership, roles, groups and learning access within an organisation.
+Open **Ask Tomy → Voice settings → Study tips**. Pick a grade band or the teacher and parent option, then choose **Show a tip**. Select **Read this tip** to hear it. Choosing **Another tip** stops the current recording. You can also read silently.
+
+The [shared Tomy package](packages/tomy/README.md) supplies the character, speech controls and 204 recorded tips. Each site serves its own audio and keeps its own preferences. The offline generator receives approved scripts only. Learner names, answers and private lessons stay out of that pipeline.
 
 ## Current Implementation Status
 
 | Area | Evidence and limits |
 | --- | --- |
-| Website and Portal | Two Next.js applications share a workspace and build separately. |
+| Learning applications | Two Next.js frontends and a TanStack Start application share UI packages. Each release has its own checks and revision. |
 | Course catalogue | Pagination was verified in production at [d336f3ef0](https://github.com/nirzaf/studytomyportal/commit/d336f3ef0a79d89827a06a0d8587ababe804d9a8). |
 | Adaptive learning and AI | Source and focused tests exist. Educator review and permitted sources govern each rollout. |
 | Family services and commerce | Partial. Guardian authority, payment handling and launch decisions need end-to-end evidence. |
@@ -31,40 +36,46 @@ Access to learner records depends on permissions and, for family access, verifie
 
 The [implementation dashboard](docs/studytomy/12-project-status/README.md) separates code, verification, deployment and business approval.
 
-## Architecture at a Glance
+## Monorepo architecture
 
 ```mermaid
-flowchart LR
-  B[Bun 1.5 workspace] --> W[Static website]
-  B --> P[Studytomy Portal]
-  W -->|Public links| P
-  W -->|Optional forms| S[Same-origin website endpoints]
-  P --> A[FastAPI]
-  P --> C[Collaboration server]
-  A --> D[(PostgreSQL and pgvector)]
-  A --> R[Redis]
-  A --> F[Private content storage]
+flowchart TD
+  Voice["Offline voice generator"] -->|Reviewed recordings| Tomy["packages/tomy"]
+  UI["packages/ui"] --> Tomy
+  UI --> Site
+  UI --> LMS
+  Tomy --> Site["Website · Next.js static export"]
+  Tomy --> LMS["Studytomy Portal · Next.js"]
+  Tomy --> Games["Practice Ground · TanStack Start"]
+  LMS --> API["FastAPI"]
+  LMS --> Collab["Yjs and Hocuspocus"]
+  API --> DB[("PostgreSQL and pgvector")]
+  API --> Cache[("Redis")]
+  API --> Store["Private learning content"]
+  Games --> Records["Practice records"]
+  Games --> Worker["Practice narration Worker"]
 ```
 
-The website and Portal have separate releases, sessions and data.
-The Portal API checks permissions and owns learning records.
-See [application boundaries](docs/studytomy/ARCHITECTURE.md) for data flows, build outputs and dependency ownership.
+The top arrows show code and assets included at build time. The lower arrows show runtime services. Sharing a character does not share accounts or student records. The Portal API checks the learner, organisation and resource on each protected request. [Follow the data flows](docs/studytomy/ARCHITECTURE.md) or [trace a topic check](docs/studytomy/TOPIC-LEARNING-LOOP.md).
 
 ## Repository Structure
 
 | Path | Responsibility |
 | --- | --- |
 | [apps/website](apps/website/README.md) | Public pages and static export |
+| [apps/practice](apps/practice/README.md) | Games, learning activities, Practice records and narration |
+| [packages/tomy](packages/tomy/README.md) and [packages/ui](packages/ui/README.md) | Shared companion, narration and visual practice components |
+| [scripts/tomy-voice](scripts/tomy-voice/README.md) | Private batch generation, validation and publication tooling |
 | [apps/web](apps/web/README.md) | Learner and staff interface |
 | [apps/api](apps/api) | Domain services, migrations and tests |
 | [apps/collab](apps/collab) | Shared editing with Hocuspocus and Yjs |
 | [apps/cli](apps/cli/README.md) and [apps/e2e](apps/e2e/README.md) | Local setup and browser journeys |
-| [packages](packages) | Generated API clients and renderers |
+| [packages/api-sdk](packages/api-sdk/README.md) | Generated Portal API contract and clients |
 | [docs](docs/README.md) | Documentation site and engineering guides |
 
 ## Quick Start
 
-Use Bun 1.5.0 and Node 26.13.0 for the same toolchain as CI.
+Use Bun 1.5.0 and Node 26. See the [developer workflow](docs/studytomy/DEVELOPER-WORKFLOW.md) for component versions.
 Start with the public site, which requires no service credentials for browsing.
 
 ```sh
@@ -80,6 +91,24 @@ Open [localhost on port 3002](http://localhost:3002).
 The website uses direct contact links by default. See [optional website forms](apps/website/README.md#optional-website-forms) for configuration.
 For Portal development, install the component dependencies and Python environment using the [developer workflow](docs/studytomy/DEVELOPER-WORKFLOW.md).
 Use synthetic accounts and isolated databases.
+
+### Work on another part of the repository
+
+| Task | From the repository root |
+| --- | --- |
+| Start Practice on port 3003 | `bun run dev:practice` |
+| Start the Portal frontend and SDK watcher | `bun run dev` |
+| Start the three frontends together | `bun run dev:all` |
+| Check shared Tomy behaviour and recording integrity | `bun run test:tomy` and `bun scripts/ci/check-tomy-boundaries.mjs` |
+| Select local tests for the current diff | `bun run test:affected` |
+
+The frontend commands leave the API, databases and collaboration server under separate control. Follow the [developer workflow](docs/studytomy/DEVELOPER-WORKFLOW.md) for services, independent lockfiles and full verification.
+
+## From a change to a release
+
+CI follows workspace dependencies. A Tomy change exercises all three applications. A website-only change can ship independently. For each target, the [deployment selector](docs/studytomy/CI-AFFECTED-PROJECTS.md) compares the candidate against the last verified public revision, so an earlier failed delivery remains visible.
+
+After a deployment verifies its public revision, [GitHub Releases](https://github.com/nirzaf/studytomyportal/releases) records its target, change list, prior revision, workflow and recovery guidance. Match the **target and commit** when checking a rollout. The latest release may belong to a different application. See the [deployment guide](docs/studytomy/DEPLOYMENT.md).
 
 ## Documentation
 

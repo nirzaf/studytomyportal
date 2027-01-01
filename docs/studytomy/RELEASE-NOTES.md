@@ -1,4 +1,12 @@
-# Studytomy Portal release notes
+# Studytomy release notes
+
+Find the latest deployments in [GitHub Releases](https://github.com/nirzaf/studytomyportal/releases). Match the application and commit with the [live revision checks](DEPLOYMENT.md). Practice Ground and its narration Worker publish separately.
+
+## 1 January 2027 — Shared Tomy study tips
+
+Learners can choose a grade band, read a tip silently or play a recording. Playback speed and volume stay on the current site when browser storage is available. The [shared package](../../packages/tomy/README.md) includes 204 recorded tips. See the [migration record](MONOREPO-MIGRATION.md) for the rollout by application.
+
+## Earlier Studytomy Portal updates
 
 > Historical evidence. See the [implementation dashboard](12-project-status/README.md) for the current review and remaining acceptance checks.
 

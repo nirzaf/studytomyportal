@@ -9,7 +9,7 @@ Generated from tracked Markdown and MDX. Each link points to its canonical file.
 | Canonical document | Purpose | Classification | Duplication | Action |
 | --- | --- | --- | --- | --- |
 | [AGENTS.md](../../AGENTS.md) | Studytomy — AI Agent Engineering Instructions | Current | — | Maintain |
-| [CONTRIBUTING.md](../../CONTRIBUTING.md) | Contributing to Studytomy Portal | Current | — | Maintain |
+| [CONTRIBUTING.md](../../CONTRIBUTING.md) | Contributing to the Studytomy monorepo | Current | — | Maintain |
 | [DEMO_STACK.md](../../DEMO_STACK.md) | Running the demo stack locally | Current | — | Maintain |
 | [DESIGN.md](../../DESIGN.md) | Studytomy Portal | Current | — | Maintain |
 | [LOCAL-ONLY.md](../../LOCAL-ONLY.md) | Local-only development | Current | — | Maintain |
@@ -231,7 +231,7 @@ Generated from tracked Markdown and MDX. Each link points to its canonical file.
 | [docs/studytomy/CONTENT-PUBLICATION-PATHS.md](CONTENT-PUBLICATION-PATHS.md) | Studytomy content publication paths | Current | — | Maintain |
 | [docs/studytomy/COURSE-IMPORT-MCP.md](COURSE-IMPORT-MCP.md) | Operate Studytomy Portal through MCP | Current | — | Maintain |
 | [docs/studytomy/DEPLOYMENT.md](DEPLOYMENT.md) | Studytomy deployment | Current | — | Maintain |
-| [docs/studytomy/DEVELOPER-WORKFLOW.md](DEVELOPER-WORKFLOW.md) | Studytomy Portal developer workflow | Current | — | Maintain |
+| [docs/studytomy/DEVELOPER-WORKFLOW.md](DEVELOPER-WORKFLOW.md) | Studytomy monorepo developer workflow | Current | — | Maintain |
 | [docs/studytomy/DOCUMENTATION-REVIEW.md](DOCUMENTATION-REVIEW.md) | Documentation review: 17 November 2026 | Historical | — | Preserve evidence |
 | [docs/studytomy/GENUI-IMPLEMENTATION.md](GENUI-IMPLEMENTATION.md) | Generative interactive learning implementation | Current | — | Maintain |
 | [docs/studytomy/GROUNDED-RETRIEVAL-EVALUATION.md](GROUNDED-RETRIEVAL-EVALUATION.md) | Grounded-materials retrieval evaluation | Current | — | Maintain |
@@ -253,7 +253,7 @@ Generated from tracked Markdown and MDX. Each link points to its canonical file.
 | [docs/studytomy/POSTGRESQL-19-UPGRADE.md](POSTGRESQL-19-UPGRADE.md) | PostgreSQL 19 local upgrade and recovery | Current | — | Maintain |
 | [docs/studytomy/RAG-BENCHMARK.md](RAG-BENCHMARK.md) | Studytomy RAG benchmark runbook | Current | — | Maintain |
 | [docs/studytomy/README.md](README.md) | Studytomy documentation | Current | — | Maintain |
-| [docs/studytomy/RELEASE-NOTES.md](RELEASE-NOTES.md) | Studytomy Portal release notes | Historical | — | Preserve evidence |
+| [docs/studytomy/RELEASE-NOTES.md](RELEASE-NOTES.md) | Studytomy release notes | Historical | — | Preserve evidence |
 | [docs/studytomy/SAFEGUARDING-CONFIGURATION.md](SAFEGUARDING-CONFIGURATION.md) | Safeguarding report configuration | Current | — | Maintain |
 | [docs/studytomy/SDK-TYPES.md](SDK-TYPES.md) | Studytomy Portal frontend contracts | Current | — | Maintain |
 | [docs/studytomy/SRI-LANKA-DECISION-BASELINE.md](SRI-LANKA-DECISION-BASELINE.md) | Studytomy — Sri Lankan National School Syllabus Decision Baseline (T-03) | Current | — | Maintain |
@@ -273,7 +273,7 @@ Generated from tracked Markdown and MDX. Each link points to its canonical file.
 | [packages/tomy/CHARACTER-GUIDELINES.md](../../packages/tomy/CHARACTER-GUIDELINES.md) | Character guidelines | Current | — | Maintain |
 | [packages/tomy/INTEGRATION.md](../../packages/tomy/INTEGRATION.md) | Host integration | Current | — | Maintain |
 | [packages/tomy/PERSONALITY.md](../../packages/tomy/PERSONALITY.md) | Personality | Current | — | Maintain |
-| [packages/tomy/README.md](../../packages/tomy/README.md) | Tomy 1.2.0 | Current | — | Maintain |
+| [packages/tomy/README.md](../../packages/tomy/README.md) | Tomy · shared learning companion | Current | — | Maintain |
 | [packages/ui/README.md](../../packages/ui/README.md) | Shared Studytomy UI | Current | — | Maintain |
 | [packages/vue/README.md](../../packages/vue/README.md) | @learnhouse/vue | Current | — | Maintain |
 | [scripts/tomy-voice/NOTICE.md](../../scripts/tomy-voice/NOTICE.md) | Server-only synthesis dependencies | Current | — | Maintain |

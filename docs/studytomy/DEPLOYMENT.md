@@ -22,9 +22,28 @@ Each push to `main` runs the authoritative [affected-project detector](CI-AFFECT
 | Root Bun workspace manifest, lockfile or shared Tomy | All actual affected consumers |
 | Portal web or API, collaboration runtime, lab manifest, combined Docker image inputs or migration approvals | Portal |
 | Inputs for multiple sites, including shared visual practice components and moves between sites | Each affected site independently |
-| Documentation, workflow definitions or test suites alone | Neither |
+| Documentation, workflow definitions or test suites alone | No new application release. Previously unreleased application changes are still evaluated. |
 
 The Portal image uses its own dependency lock. Missing comparison or live release evidence fails closed and runs full validation; **Run workflow** still compares to the actual verified deployment base. A newer push or failed deployment cannot erase outstanding changes.
+
+### Inspect a deployment
+
+Run the following read-only checks from the repository root with Bun. The website and Portal expose release headers. Practice and its narration Worker expose health endpoints. Each command reports its own source identity and verification method.
+
+```sh
+bun scripts/ci/release-base.ts website --json
+bun scripts/ci/release-base.ts web --json
+bun scripts/ci/release-base.ts practice --json
+bun scripts/ci/release-base.ts practice-worker --json
+```
+
+Compare the result with the target’s [GitHub Release](https://github.com/nirzaf/studytomyportal/releases) and linked job. A bootstrap attestation requires the separate provider preflight. It cannot prove that a new Worker was deployed. Confirm a representative user journey on each affected site after checking the revision.
+
+### Practice and narration
+
+The monorepo is the active release owner. Keep the old repository’s deploy workflow disabled. The `STUDYTOMY_PRACTICE_CUTOVER_CONFIRMED` and `STUDYTOMY_PRACTICE_DEPLOY_ENABLED` switches work together. Changing either switch does not publish an artifact by itself.
+
+The workflow validates the site archive and Cloudflare bundle separately. Build and verification must use the same exact Node and Bun versions. If a receipt fails, compare the pinned runtimes, lockfile, source, run and attempt before rebuilding. Keep the receipt and artifact together. It checks current `main`, required runs and the [active Worker version](../../scripts/ci/worker-preflight.ts) before either publication. It rechecks the active version before uploading the Worker. Check both deployment jobs independently if only one target succeeds. Retain the previous site archives and Worker versions until recovery is verified. See [cutover evidence](MONOREPO-MIGRATION.md) and the [Practice receiver](../../apps/practice/deploy/receive.py).
 
 ### Portal deploy, step by step
 

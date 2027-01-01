@@ -1,6 +1,6 @@
-# Studytomy Portal developer workflow
+# Studytomy monorepo developer workflow
 
-Use the repository root for the commands below. The root install covers apps/web and apps/website. The Portal image retains its standalone lock. Five other Bun installs have independent locks and the Python environment stays in `apps/api`. Use the Bun version in [`.bun-version`](../../.bun-version), Node 24.13.0 or the CI version 26.13.0, uv 0.12.13 and Python 3.14.7.
+Use the repository root for the commands below. The root install covers `apps/web`, `apps/website`, `apps/practice`, `packages/tomy` and `packages/ui`. The Portal image retains its standalone lock. Five other Bun installs have independent locks and the Python environment stays in `apps/api`. Use the Bun version in [`.bun-version`](../../.bun-version), Node 26 (match the exact `PRACTICE_NODE_VERSION` in the [Practice workflow](../../.github/workflows/practice.yml) for release artifacts), uv 0.12.13 and Python 3.14.7.
 
 ## Prepare a checkout
 
@@ -9,6 +9,7 @@ Run each install from the repository root on Windows, macOS or Linux.
 ```sh
 bun install --frozen-lockfile
 bun run check:shared
+bun run --cwd apps/practice cf-typegen
 bun install --cwd apps/collab --frozen-lockfile
 bun install --cwd apps/cli --frozen-lockfile
 bun install --cwd apps/e2e --frozen-lockfile
@@ -20,10 +21,17 @@ bun run --cwd apps/e2e install-browsers
 
 The last command installs the Chromium revision required by the browser guard tests. In a minimal Linux environment install the Playwright OS dependencies as in [CI](../../.github/workflows/ci-build.yml). If a Windows clone fails with `Filename too long`, use a shorter checkout path or Git's per-repository long-path setting during clone.
 
+The Practice type generator creates local declarations for Cloudflare APIs. Run it before standalone Practice type checks, especially after a fresh checkout. A full Git history lets the release selector compare the original standalone Practice tree with the imported workspace.
+
 ## Daily commands
 
 | Command | What runs |
 | --- | --- |
+| `bun run dev:practice` | Run Practice Ground on port 3003. See the [Practice guide](../../apps/practice/README.md). |
+| `bun run dev:all` | Run all three frontends in parallel. Start any required backend services separately. |
+| `bun run --cwd apps/practice check` | Generate and check curriculum data, run unit tests, type-check, lint and check formatting. |
+| `bun run test:tomy` | Test the shared character package, pronunciation and catalogue selection. |
+| `bun scripts/ci/check-tomy-boundaries.mjs` | Check shared package ownership, profile, dialogue and recording hashes. Pass `apps/website/out` after a website build to verify the staged files. |
 | `bun run dev:website` | Preview the static website on port 3002. See the [website guide](../../apps/website/README.md). |
 | `bun run docs:verify` | Check navigation, register, inventory and repository hygiene. See the [maintenance guide](MAINTENANCE.md). |
 | `bun run dev` | Start the SDK watcher and Next.js on `127.0.0.1`. Stop both with Ctrl+C. |
@@ -52,11 +60,11 @@ After changing an endpoint run `bun run sdk:generate`, review the diff and run `
 
 ## Pull requests and recovery
 
-[CI Build](../../.github/workflows/ci-build.yml) always runs the full workflow independently of local test selection. The contract job installs frozen dependencies, tests the selector, regenerates offline in check mode, compiles the SDK, checks compatibility against the pull request base and runs the package tests. Pushes compare against the previous commit recorded by GitHub. Manual runs compare against the first parent.
+[CI Build](../../.github/workflows/ci-build.yml) uses the [affected-project plan](CI-AFFECTED-PROJECTS.md) independently of local test selection. The contract job installs frozen dependencies, tests the selector, regenerates offline in check mode, compiles the SDK, checks compatibility against the pull request base and runs the package tests. Pushes compare against the previous commit recorded by GitHub. Manual runs compare against the first parent.
 
 Bun caches contain downloaded dependencies. uv caches are keyed by the API lock. The public build reuses Next.js build cache entries within the same platform and toolchain. The disposable browser stack does not save its runtime configuration, credentials, storage state or database in these caches. CI keeps PostgreSQL, container builds, JavaScript budgets and synthetic teacher, learner and staff browser journeys separate from the unit suites.
 
-Require **Full regression** and both [repository security checks](../../.github/workflows/repository-security.yml) on the exact candidate before merging. The regression job rejects failed, skipped and cancelled dependencies. Security runs separately. A maintainer must configure required checks in GitHub rulesets for server-side enforcement. Workflow changes alone do not change branch permissions. Deployment runs separately after these checks pass on `main`, behind a required environment reviewer; see [Studytomy deployment](DEPLOYMENT.md).
+Require **Full regression** and both [repository security checks](../../.github/workflows/repository-security.yml) on the exact candidate before merging. The regression job rejects failed, cancelled or unexpectedly skipped required dependencies. Security runs separately. A maintainer must configure required checks in GitHub rulesets for server-side enforcement. Workflow changes alone do not change branch permissions. Deployment runs separately after these checks pass on `main`, with each target’s deployment and environment protections; see [Studytomy deployment](DEPLOYMENT.md).
 
 For comparison, the [main build on 23 December 2026](https://github.com/nirzaf/studytomyportal/actions/runs/51332620266) at `29bc930d29a98b5c7551b1683b8919fa8ac63cd0` completed 16 jobs in 328 seconds including queue time. API tests took 212 seconds, web tests 110 seconds, web build 91 seconds and browser acceptance 219 seconds from job start to completion. Compare the same event type, cache state and runner class. These timings do not establish a speedup.
 

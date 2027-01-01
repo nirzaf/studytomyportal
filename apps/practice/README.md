@@ -7,7 +7,7 @@ The open-access Maths, Science and English practice project serves Pearson Years
 | Area                         | Content                                                                                                                                                                                                |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Year 5 Maths Learning Studio | 8 strands, 16 units and 48 animated lessons, with 147 objectives, a question generator for each objective and 21 assessments                                                                           |
-| Learning games               | 112 [learning games](docs/games/README.md) in this checkout at `/games`, each with a short lesson, eight levels, adaptive reviews and a bonus mission; published counts depend on the deployed release |
+| Learning games               | 113 [learning games](docs/games/README.md) in this checkout at `/games`, each with a short lesson, eight levels, adaptive reviews and a bonus mission; published counts depend on the deployed release |
 
 See the [Grade 11 release notes](docs/grade-11-release.md), [curriculum gap register](docs/curriculum-gap-audit.md) and [public-source board scope](docs/board-scope.md) for the authored-objective inventory, precise assessment-subset denominator and remaining gaps. Board filters are not evidence of full curricular alignment.
 
@@ -76,11 +76,19 @@ TanStack Start, React 19, TypeScript, Vite 8 and Tailwind CSS 4, with inline SVG
 
 ## Development
 
+Start from the monorepo root. The root lockfile covers Practice and the shared packages.
+
 ```sh
-bun install
-bun run curriculum:generate
-bun run dev
+bun install --frozen-lockfile
+bun run check:shared
+bun run --cwd apps/practice cf-typegen
+bun run --cwd apps/practice curriculum:generate
+bun run dev:practice
 ```
+
+Open [localhost on port 3003](http://localhost:3003). Run the remaining Practice-specific commands from `apps/practice` unless stated otherwise.
+
+Tomy’s study tips come from the [shared voice catalogue](../../packages/tomy/README.md). The prepared lesson narration described below uses a separate Worker and cache.
 
 Prepared narration defaults to OpenAI `gpt-audio-1.5` through Chat Completions, using the `marin` voice and British English teacher delivery. Currency shorthand such as `QAR 31.50` is expanded deterministically into spoken numbers and units; every WAV is independently transcribed with `gpt-transcribe` and checked against its authored cue before it can enter the cache. Mismatched narration is rejected. If a Kokoro-compatible endpoint is configured with `KOKORO_TTS_URL`, the server tries `bf_emma` and independently verifies that fallback too. OpenAI credentials and any Kokoro key stay server-side. See the [OpenAI audio Chat Completions guide](https://developers.openai.com/api/docs/guides/audio-chat-completions) and [Chat Completions create reference](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create).
 
@@ -131,15 +139,9 @@ The shared Caddy configuration includes the block in `practice.Caddyfile`.
 Keep the origin key on the server. The Cloudflare origin certificate expires
 on 25 December 2041.
 
-In the monorepo, GitHub Actions runs [Practice CI/CD](../../.github/workflows/practice.yml) on pull
-requests, pushes to main and scheduled full regressions. It uses the common affected-project detector
-and compares releases with verified live revisions. Practice site and Worker publish only after exact
-same-commit required gates and both explicitly authorised cutover switches. Until verified cutover,
-the original repository remains the sole production deployer. Verify the exact commit at
-[the production health endpoint](https://practice.studytomy.com/healthz).
+The [monorepo workflow](../../.github/workflows/practice.yml) owns site and narration Worker releases. The original repository’s deployment workflow is disabled. Keep a single active deployer. Each target uses its own verified base and build receipt. Both require the protected Worker preflight before publication.
 
-The original main-only GitHub environment `hostinger` stores `VPS_DEPLOY_KEY` and
-`VPS_KNOWN_HOSTS`. The corresponding authorized key uses
+Verify the [site revision](https://practice.studytomy.com/healthz) and check the target-specific [deployment notes](https://github.com/nirzaf/studytomyportal/releases). The `practice-cloudflare` environment protects Worker access. The `practice-hostinger` environment holds the site deployment credentials. The corresponding authorized key uses
 `restrict,command="/usr/bin/python3 -I /opt/studytomy-practice/receive.py"`.
 The receiver accepts a checksummed archive of `dist` and `hostinger.mjs`
 up to 96 MiB compressed and 256 MiB extracted, with at most 10,000 entries.

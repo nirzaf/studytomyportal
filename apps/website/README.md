@@ -1,6 +1,6 @@
 # Studytomy website
 
-This Next.js static website shares the Bun workspace with Studytomy Portal in `apps/web`. Each app has its own build output, hosting, data and authentication. The Portal Docker images use the separate `apps/web/bun.lock`. Keep the root and standalone lockfiles synchronised when changing shared packages.
+This Next.js static website shares the Bun workspace with Studytomy Portal in `apps/web`, Practice Ground in `apps/practice` and the shared [Tomy package](../../packages/tomy/README.md). Each app has its own build output, hosting, data and authentication. The Portal Docker images use the separate `apps/web/bun.lock`. Keep the root and standalone lockfiles synchronised when changing shared packages.
 
 From the repository root with Bun 1.5.0, run the following commands.
 
@@ -11,6 +11,7 @@ bun run test:website
 bun run --cwd apps/website lint
 bun run --cwd apps/website typecheck
 bun run build:website
+bun scripts/ci/check-tomy-boundaries.mjs apps/website/out
 ```
 
 Run `bun run dev:website` for development on port 3002. The static build outputs to `apps/website/out`. Next.js downloads public fonts during the build. The export covers the homepage, About, contact, consent preferences, terms and an error page.
