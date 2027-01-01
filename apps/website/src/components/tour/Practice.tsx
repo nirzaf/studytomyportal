@@ -1,9 +1,9 @@
 import { ArrowRight, Check, X } from 'lucide-react';
 import { Button } from '@/components/demos/controls';
 import { QUESTIONS } from '@/content/tour/questions';
-import AnswerDrawing from '../../../../web/components/Playground/visual-practice/AnswerDrawing';
-import QuestionText from '../../../../web/components/Playground/visual-practice/QuestionText';
-import { useVisualPractice } from '../../../../web/components/Playground/visual-practice/useVisualPractice';
+import AnswerDrawing from '@studytomy/ui/visual-practice/AnswerDrawing';
+import QuestionText from '@studytomy/ui/visual-practice/QuestionText';
+import { useVisualPractice } from '@studytomy/ui/visual-practice/useVisualPractice';
 import { useTour } from './TourProvider';
 
 /** Questions where every wrong answer is drawn, so the mistake can be seen. */

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { Window } from 'happy-dom'
 import React, { act } from 'react'
-import { QUESTIONS } from '../components/Playground/visual-practice/questions'
+import { QUESTIONS } from '@studytomy/ui/visual-practice/questions'
 import VisualPractice from '../components/Playground/VisualPractice'
 
 async function withPractice(run, questions = QUESTIONS) {

@@ -106,7 +106,7 @@ test('voice is opt-in, uses grouped files on this site and stops on dismissal', 
   expect(new URL(response.url()).origin).toBe(new URL(page.url()).origin);
   await button('Stop').click();
   await expect(dock).toHaveAttribute('data-speaking', 'false');
-  await button('Auto voice').click();
+  await button('Unmute Tomy').click();
   await expect(dock).toHaveAttribute('data-speaking', 'true');
   await button('Close help').click();
   await expect(dock).toHaveAttribute('data-speaking', 'false');

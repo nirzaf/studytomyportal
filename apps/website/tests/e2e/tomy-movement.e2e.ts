@@ -82,7 +82,7 @@ test('changing voice controls does not restart interrupted speech or replay a ta
   await portal.open();
   const dock = page.locator('aside[data-area="website"]');
   await dock.getByRole('button', { name: 'Ask Tomy' }).click();
-  await dock.getByRole('button', { name: 'Auto voice' }).click();
+  await dock.getByRole('button', { name: 'Unmute Tomy' }).click();
   await expect(dock).toHaveAttribute('data-speaking', 'true');
   await dock.getByRole('button', { name: 'Stop', exact: true }).click();
   await dock.getByText('Voice settings').click();

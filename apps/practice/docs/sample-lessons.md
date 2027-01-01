@@ -4,11 +4,11 @@ These five lessons were the first in the old learning library, and the only ones
 
 | Year | Subject       | Original sample                                                    |
 | ---- | ------------- | ------------------------------------------------------------------ |
-| 4    | Maths         | [Compare fractions with the same denominator](/games/plank-bridge) |
-| 4    | Science       | [How water changes state](/games/droplet-journey)                  |
-| 5    | Maths         | [Measure and draw acute angles](/games/beam-keeper)                |
-| 5    | Science       | [How plants suit their habitats](/games/greenhouse-rescue)         |
-| 5    | Science recap | [Friction: test two surfaces](/games/sliding-lab)                  |
+| 4    | Maths         | [Compare fractions with the same denominator](https://practice.studytomy.com/games/plank-bridge) |
+| 4    | Science       | [How water changes state](https://practice.studytomy.com/games/droplet-journey)                  |
+| 5    | Maths         | [Measure and draw acute angles](https://practice.studytomy.com/games/beam-keeper)                |
+| 5    | Science       | [How plants suit their habitats](https://practice.studytomy.com/games/greenhouse-rescue)         |
+| 5    | Science recap | [Friction: test two surfaces](https://practice.studytomy.com/games/sliding-lab)                  |
 
 Each sample includes an [interactive learning game](games/README.md), same-origin audio narration with a matching transcript, an explanation, two worked examples, vocabulary and five practice formats. These are independent materials written in British English for Years 4 and 5. The media use a local synthetic demonstration voice and no external streaming dependencies.
 

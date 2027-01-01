@@ -30,12 +30,13 @@ import { useTomyPosition } from './tomy-position';
 import { useTomyVoice } from './tomy-voice';
 import type { GuideDockProps } from './guide-provider';
 import { TomyFigure } from './tomy-figure';
-import { NarrationTools, SpokenText } from '@/packages/tomy/narration';
+import { NarrationTools, SpokenText } from '@studytomy/tomy/narration';
 import { NextIdeas } from './guide-next';
-import { useClearance } from '@/packages/tomy/clearance';
-import { useTomyTravel } from '@/packages/tomy/tomy-travel';
-import { register, expression, moods } from '@/packages/tomy/core';
+import { useClearance } from '@studytomy/tomy/clearance';
+import { useTomyTravel } from '@studytomy/tomy/tomy-travel';
+import { register, expression, moods } from '@studytomy/tomy/core';
 import { useLively, type Visit } from './tomy-lively';
+import '@studytomy/tomy/styles.css';
 import './guide.css';
 
 const HELPER = `${GUIDE_NAME}, your helper`;

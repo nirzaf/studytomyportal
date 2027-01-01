@@ -62,7 +62,9 @@ Tutorial (stage 2). Skill: Classify by backbone. ID: `lotus-bend-l1`.
 
 ### A fork above the pond
 
-Guided exploration (stage 3). Skill: Follow a dichotomous key. ID: `lotus-bend-l2`.
+Guided exploration (stage 3). Skill: Follow a dichotomous key.
+
+ID: `lotus-bend-l2`.
 
 **Ari says:** Each turn tells you which question to read next.
 
@@ -115,7 +117,9 @@ Challenge (stage 4). Skill: Classify by backbone. ID: `lotus-bend-l3`.
 
 ### The spotted visitor
 
-Challenge (stage 4). Skill: Follow a dichotomous key. ID: `lotus-bend-l4`.
+Challenge (stage 4). Skill: Follow a dichotomous key.
+
+ID: `lotus-bend-l4`.
 
 **Ari says:** A visitor followed the spots and ended up at a moth. Was that sign on our route?
 
@@ -141,7 +145,9 @@ Challenge (stage 4). Skill: Follow a dichotomous key. ID: `lotus-bend-l4`.
 
 ### Four empty cases
 
-Problem-solving mission (stage 5). Skill: Design and test a key. ID: `lotus-bend-l5`.
+Problem-solving mission (stage 5). Skill: Design and test a key.
+
+ID: `lotus-bend-l5`.
 
 **Ari says:** I copied the first sign twice. I think I’ve asked the same question three times!
 
@@ -194,7 +200,9 @@ Problem-solving mission (stage 5). Skill: Classify by backbone. ID: `lotus-bend-
 
 ### A different entrance
 
-Advanced mission (stage 6). Skill: Follow a dichotomous key. ID: `lotus-bend-l7`.
+Advanced mission (stage 6). Skill: Follow a dichotomous key.
+
+ID: `lotus-bend-l7`.
 
 **Ari says:** Yesterday’s entrance is now a side sign. Which feature comes first today?
 
@@ -220,7 +228,9 @@ Advanced mission (stage 6). Skill: Follow a dichotomous key. ID: `lotus-bend-l7`
 
 ### Opening day
 
-Final challenge (stage 7). Skill: Design and test a key. ID: `lotus-bend-l8`.
+Final challenge (stage 7). Skill: Design and test a key.
+
+ID: `lotus-bend-l8`.
 
 **Ari says:** Two teams drew different guides. Could both teams be right?
 
@@ -277,7 +287,9 @@ Challenge (stage 4). Skill: Classify by backbone. ID: `lotus-bend-r1`.
 
 ### Garden roof
 
-Challenge (stage 4). Skill: Follow a dichotomous key. ID: `lotus-bend-r2`.
+Challenge (stage 4). Skill: Follow a dichotomous key.
+
+ID: `lotus-bend-r2`.
 
 **Ari says:** The new guest left a spiral print.
 
@@ -303,7 +315,9 @@ Challenge (stage 4). Skill: Follow a dichotomous key. ID: `lotus-bend-r2`.
 
 ### The bird table
 
-Challenge (stage 4). Skill: Design and test a key. ID: `lotus-bend-r3`.
+Challenge (stage 4). Skill: Design and test a key.
+
+ID: `lotus-bend-r3`.
 
 **Ari says:** More than one question may work.
 
@@ -333,7 +347,9 @@ Unlocked when every skill is secure.
 
 ### The veranda
 
-Bonus mission (stage 8). Skill: Design and test a key. ID: `lotus-bend-bonus`.
+Bonus mission (stage 8). Skill: Design and test a key.
+
+ID: `lotus-bend-bonus`.
 
 **Ari says:** Try a different pair of tests.
 

@@ -11,7 +11,14 @@ permissions:
   contents: read
 
 jobs:
-  website:
+  detect:
+    uses: ./.github/workflows/affected-projects.yml
+  website-validation:
+    needs: detect
+    if: ${{ fromJSON(needs.detect.outputs.plan).website }}
+    concurrency:
+      group: website-ci-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -31,8 +38,10 @@ jobs:
       - run: bun run test:website
       - run: bun run --cwd apps/website lint
       - run: bun run --cwd apps/website typecheck
-      - run: bun run build:website
+      - if: ${{ fromJSON(needs.detect.outputs.plan).websiteBuild }}
+        run: bun run build:website
       - name: Check website output boundaries
+        if: ${{ fromJSON(needs.detect.outputs.plan).websiteBuild }}
         working-directory: apps/website
         run: |
           test -f out/index.html
@@ -41,3 +50,21 @@ jobs:
           test ! -e out/staff
           test ! -e out/tutor
           test ! -e out/supabase
+
+  website:
+    if: always()
+    needs: [detect, website-validation]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Preserve the required website status
+        env:
+          DETECT: ${{ needs.detect.result }}
+          VALIDATION: ${{ needs.website-validation.result }}
+          REQUIRED: ${{ fromJSON(needs.detect.outputs.plan || '{"website":true}').website }}
+        run: |
+          test "$DETECT" = success
+          if [ "$VALIDATION" = success ] || { [ "$REQUIRED" = false ] && [ "$VALIDATION" = skipped ]; }; then
+            echo "Website validation: $VALIDATION (required=$REQUIRED)." >> "$GITHUB_STEP_SUMMARY"
+          else
+            exit 1
+          fi

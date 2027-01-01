@@ -2,7 +2,7 @@
 
 This generated matrix maps all 147 Year 5 learning objectives to the SVG model used in guided practice and its topic-specific learner action. Objectives that do not author a stimulus use a deterministic model derived from the question stem. Explore mode shows recalculated model results and disables grading.
 
-Browser run: completed · started 2026-12-08T10:45:11.351Z · run 2026-12-08T10:45:11.351Z-1544573. Results come from test-results/practice-objective-results.json; missing objective results are reported as not run.
+Browser run: completed · started 2026-12-08T10:45:11.351Z · run 2026-12-08T10:45:11.351Z-1544573. Historical results archived at docs/evidence/practice-objective-results.json; fresh runs produce test-results/practice-objective-results.json; missing objective results are reported as not run.
 
 The Playwright suite visits every objective, verifies model edits and Explore grading locks, and checks that Answer mode restores the authored model. Topic-level cases exercise pointer, keyboard, touch, direct response synchronisation, regrouping, undo, reset, and valid boundaries. `lib/practice/stimulus.test.ts` checks every objective for a guided model with no answer reveal.
 

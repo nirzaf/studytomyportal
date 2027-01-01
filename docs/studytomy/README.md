@@ -68,3 +68,13 @@ For product requirements and testable delivery order across authoring, learner e
 - Distinguish source-present, tested locally, committed/pushed and deployed. Record exact scope and fixture limitations for each test run; do not sum unrelated runs.
 - Keep history, specifications and approval decisions intact. Update the current summary and add dated evidence rather than rewriting a baseline as though it had always contained the new code.
 - Check for concurrent edits before writing. Stage only the task's reviewed files. No deployment, production migration or CI/CD is authorised by documentation updates.
+
+## Monorepo migration
+
+- [Migration status and baseline](MONOREPO-MIGRATION.md)
+- [Practice Ground documentation](../../apps/practice/docs/README.md)
+- [Shared Tomy](../../packages/tomy/README.md)
+
+- [Shared UI](../../packages/ui/README.md)
+
+See the [affected-project CI/CD](CI-AFFECTED-PROJECTS.md) selection matrix and baseline.

@@ -41,7 +41,7 @@ function levelText(game: GameDefinition, level: Level): string {
   const skill = game.skills.find(({ id }) => id === level.skill);
   return `### ${level.name}
 
-${level === game.design ? 'Unscored design challenge' : `${STAGE_NAMES[level.stage]} (stage ${level.stage})`}. Skill: ${skill?.label}. ID: \`${level.id}\`.
+${level === game.design ? 'Unscored design challenge' : `${STAGE_NAMES[level.stage]} (stage ${level.stage})`}. Skill: ${skill?.label}.${/\bkey\b/i.test(skill?.label ?? '') ? '\n\n' : ' '}ID: \`${level.id}\`.
 
 **${game.guide.name} says:** ${level.story}
 

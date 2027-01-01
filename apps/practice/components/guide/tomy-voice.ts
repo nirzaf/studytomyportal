@@ -2,8 +2,8 @@ import { useEffect } from 'react';
 import type { Trick } from '@/lib/guide/reaction';
 import { CLIPS } from '@/lib/guide/clips.generated';
 import { clipName, clipUrl, spokenForm } from '@/lib/guide/voice';
-import { useNarrator } from '@/packages/tomy/narration';
-import { busyReading, localVoice } from '@/packages/tomy/speech';
+import { useNarrator } from '@studytomy/tomy/narration';
+import { busyReading, localVoice } from '@studytomy/tomy/speech';
 
 const recorded = new Set(CLIPS.split(' '));
 const hasClips = (lines: readonly string[]) =>

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import Discover from './Discover';
-import { practiceLink } from '../../../../web/components/Studytomy/Tomy/runtime/core';
+import { practiceLink } from '@studytomy/tomy/core';
 import { useDemoState } from '@/hooks/useDemoState';
 import { LABS, PLAYGROUND_ACTIVITIES } from '@/content/demos/learningActivities';
 import { useTour, type TourId } from '@/components/tour/TourProvider';
 import { DEMOS } from '@/components/tour/Progress';
-import Tomy from '../../../../web/components/Studytomy/Tomy/Tomy';
+import Tomy from './HostTomy';
 import { useGuides } from './GuideProvider';
 
 const topics: Record<TourId, string> = {

@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { QUESTIONS } from '../components/Playground/visual-practice/questions'
-import { advance, current, startRound, toggleClue, SUBJECTS } from '../components/Studytomy/Tomy/challenge'
-import { clues, welcome, challengeHints } from '../components/Studytomy/Tomy/lines'
-import { recordings } from '../components/Studytomy/Tomy/recordings'
-import { bubbleWidth, placement, relativePosition } from '../components/Studytomy/Tomy/position'
+import { QUESTIONS } from '@studytomy/ui/visual-practice/questions'
+import { advance, current, startRound, toggleClue, SUBJECTS } from '@studytomy/tomy/panel/challenge'
+import { clues, welcome, challengeHints } from '@studytomy/tomy/panel/lines'
+import { recordings } from '@studytomy/tomy/panel/recordings'
+import { bubbleWidth, placement, relativePosition } from '@studytomy/tomy/panel/position'
 import { isLearnerPage } from '../components/Studytomy/Tomy/scope'
 
 for (const subject of SUBJECTS) {

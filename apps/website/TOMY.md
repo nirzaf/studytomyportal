@@ -4,7 +4,7 @@
 
 These local changes start from Studytomy Portal `da1c0a7c35b15e1f20a48d2a0c5f1fd1e07f697b` and Practice `eb7c4e58e15b67de1e7eafe0d056b0d61a392c22`. Both matched their respective main branches at inspection. The LearnHouse CE upstream baseline is `144c843b`. Tomy is a Studytomy addition. The integrations retain the existing server, APIs, grade book, authentication and course controls.
 
-The versioned TypeScript package lives in Practice under `packages/tomy`. It exposes a framework-free core and React 19 bindings. The [pinned source](../web/components/Studytomy/Tomy/runtime) includes the same implementation and a digest. Both Next.js apps compile against this one pin. It resides inside the existing Portal Docker build context. There is no production dependency on the Practice server, a local sibling checkout, an npm token or a new service.
+All three apps consume the authoritative [workspace package](../../packages/tomy/README.md), with framework-independent core and React bindings. The Portal standalone image stages the same workspace source into its isolated build context. There is no production dependency on the Practice server, a local sibling checkout, an npm token or a new service.
 
 ```mermaid
 flowchart LR
@@ -26,7 +26,7 @@ The Portal and website carry behavioural fixes on top of the 1.0.0 pin, starting
 
 - Idle obstacle checks wait for scrolling to settle. A grab or open panel holds the clear spot. Drag previews commit on release, and cancellation keeps the old pin. Navigation between authorised learner pages preserves the pin within the mounted layout and clears conversation and speech. A change of learner or organisation resets the companion.
 - Challenge responses depend on the current subject, attempts, clue use and review. Short reactions are written. Voice reads the educational line and remains opt-in. Inactivity changes expression without unsolicited speech. No new answer, position or activity data is stored.
-- Run `node scripts/sync-tomy.mjs` to verify the receipt. After `bun run build:website`, run `bun run test:e2e guide.e2e.ts tomy.e2e.ts tomy-movement.e2e.ts --project=chromium` from `apps/website`. The touch test uses Chromium device emulation with fourfold CPU throttling.
+- Run `bun run test:tomy` and `bun run check:shared` to verify the shared package. After `bun run build:website`, run `bun run test:e2e guide.e2e.ts tomy.e2e.ts tomy-movement.e2e.ts --project=chromium` from `apps/website`. The touch test uses Chromium device emulation with fourfold CPU throttling.
 
 ## Interaction and permission checks
 
@@ -88,6 +88,6 @@ No credentials or additional packages are needed for default builds. The neural 
 
 ## Update, checks and rollback
 
-1. Review Practice changes first. For a new package version update the expected version in [sync-tomy.mjs](../../scripts/sync-tomy.mjs). From the Portal root, run `node scripts/sync-tomy.mjs /path/to/practice.studytomy.com/packages/tomy`, review the generated files and run `node scripts/sync-tomy.mjs` again to compare with the receipt. Reconcile any retired filenames. Preserve upstream LearnHouse boundaries and the existing recording licences.
+1. Make global changes in the shared package, and validate all consumers. Preserve upstream LearnHouse boundaries and the existing recording licences.
 2. Run `bun install --frozen-lockfile`, `bun run check:shared`, `bun run docs:verify`, the deployment gate tests and the affected app builds. Use `bun run test` in each Next.js app and `bun run test:e2e` against the website export. Run the Practice checks from the package README. Exercise account changes, guided and legacy policy, denied assistance, a failed voice, and a new lesson on a representative phone before production.
 3. Deploy each approved revision independently using its normal pipeline. No schema change, permission change or service rollout is required. For rollback disable the neural flag and rebuild, or restore the previous app build with its matching pin, adapter and recorded assets. Retain assets needed by active tabs. Restore only the affected deployment. Publishing the public website does not release the LMS.

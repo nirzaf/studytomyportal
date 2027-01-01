@@ -41,7 +41,7 @@ export function useProfile() {
     () => empty,
   );
 }
-const key = 'practice.lms.v2';
+const accountStorageName = 'practice.lms.v2';
 const transferKey = 'practice.offer.v2';
 function remove(k: string) {
   try {
@@ -104,7 +104,7 @@ async function call(
   account?: string,
   body?: object,
 ): Promise<Profile> {
-  device ||= read(key)?.device ?? crypto.randomUUID();
+  device ||= read(accountStorageName)?.device ?? crypto.randomUUID();
   const response = await fetch(
     'https://lms.studytomy.com/api/practice/records?v=2',
     {
@@ -133,7 +133,7 @@ async function call(
 }
 function clearPrivate() {
   tab.clear();
-  remove(key);
+  remove(accountStorageName);
   discard();
   device = '';
   publish(empty);
@@ -167,7 +167,7 @@ export function sync(action: Action = 'read', rows: ProgressRow[] = []) {
       publish({ ...current, busy: true });
     try {
       const profile = await call('GET');
-      const previous = read(key);
+      const previous = read(accountStorageName);
       if (
         (current.account && profile.account !== current.account) ||
         (previous?.account && previous.account !== profile.account)
@@ -192,7 +192,7 @@ export function sync(action: Action = 'read', rows: ProgressRow[] = []) {
         return;
       }
 
-      remember(key, { account: profile.account, device, saving: active });
+      remember(accountStorageName, { account: profile.account, device, saving: active });
       if (active && tab.scope !== profile.account) {
         tab.bind(profile.account);
         restoreLibrary(profile.rows, tab);
@@ -220,7 +220,7 @@ export function sync(action: Action = 'read', rows: ProgressRow[] = []) {
       }
       if (
         action === 'enable' &&
-        !remember(key, { account: profile.account, device, saving: false })
+        !remember(accountStorageName, { account: profile.account, device, saving: false })
       )
         throw Error(
           'Allow temporary tab storage to enable online saving. You can still save one result at a time.',
@@ -257,7 +257,7 @@ export function sync(action: Action = 'read', rows: ProgressRow[] = []) {
       }
       if (action === 'import' && offer()?.rows.length) remove(transferKey);
       const saving = action === 'enable' || active;
-      remember(key, { account: saved.account, device, saving });
+      remember(accountStorageName, { account: saved.account, device, saving });
       publish({ ...saved, displayName: profile.displayName, enabled: saving });
       if (action === 'enable') {
         tab.clear();

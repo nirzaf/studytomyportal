@@ -1,4 +1,4 @@
-import { useIdleTime } from '@/packages/tomy/clearance';
+import { useIdleTime } from '@studytomy/tomy/clearance';
 import { useRouterState } from '@tanstack/react-router';
 import {
   Suspense,

@@ -10,12 +10,16 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ci-build-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
+  detect:
+    uses: ./.github/workflows/affected-projects.yml
+
   api-contract:
+    needs: detect
+    if: ${{ fromJSON(needs.detect.outputs.plan).required['api-contract'] }}
+    concurrency:
+      group: ci-api-contract-${{ github.ref }}
+      cancel-in-progress: true
     name: Verify portal API contract
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -83,6 +87,11 @@ jobs:
         run: bun run --cwd packages/api-sdk test
 
   build-web:
+    needs: detect
+    if: ${{ fromJSON(needs.detect.outputs.plan).required['build-web'] }}
+    concurrency:
+      group: ci-build-web-${{ github.ref }}
+      cancel-in-progress: true
     name: Build Web (Next.js)
     runs-on: ubuntu-latest
     defaults:
@@ -127,6 +136,11 @@ jobs:
         run: bun run check:js-budget
 
   build-api:
+    needs: detect
+    if: ${{ fromJSON(needs.detect.outputs.plan).required['build-api'] }}
+    concurrency:
+      group: ci-build-api-${{ github.ref }}
+      cancel-in-progress: true
     name: Build API (FastAPI)
     runs-on: ubuntu-latest
     defaults:
@@ -153,6 +167,11 @@ jobs:
         run: uv run --no-sync python -m compileall -q src
 
   build-collab:
+    needs: detect
+    if: ${{ fromJSON(needs.detect.outputs.plan).required['build-collab'] }}
+    concurrency:
+      group: ci-build-collab-${{ github.ref }}
+      cancel-in-progress: true
     name: Build Collab (Hocuspocus)
     runs-on: ubuntu-latest
     defaults:
@@ -176,6 +195,11 @@ jobs:
         run: bun run build
 
   test-momentum-pilot:
+    needs: detect
+    if: ${{ fromJSON(needs.detect.outputs.plan).required['test-momentum-pilot'] }}
+    concurrency:
+      group: ci-test-momentum-pilot-${{ github.ref }}
+      cancel-in-progress: true
     name: Verify Momentum Pilot
     runs-on: ubuntu-latest
     steps:
@@ -202,6 +226,11 @@ jobs:
           bun run test
 
   build-packages:
+    needs: detect
+    if: ${{ fromJSON(needs.detect.outputs.plan).required['build-packages'] }}
+    concurrency:
+      group: ci-build-packages-${{ github.ref }}
+      cancel-in-progress: true
     name: Build Packages (SDK, React, Vue)
     runs-on: ubuntu-latest
     defaults:
@@ -243,6 +272,11 @@ jobs:
         run: bun run check
 
   build-cli:
+    needs: detect
+    if: ${{ fromJSON(needs.detect.outputs.plan).required['build-cli'] }}
+    concurrency:
+      group: ci-build-cli-${{ github.ref }}
+      cancel-in-progress: true
     name: Build CLI
     runs-on: ubuntu-latest
     defaults:
@@ -269,6 +303,11 @@ jobs:
         run: bun run test
 
   build-docs:
+    needs: detect
+    if: ${{ fromJSON(needs.detect.outputs.plan).required['build-docs'] }}
+    concurrency:
+      group: ci-build-docs-${{ github.ref }}
+      cancel-in-progress: true
     name: Build and Test Documentation
     runs-on: ubuntu-latest
     defaults:
@@ -297,6 +336,11 @@ jobs:
         run: bun run build
 
   test-api:
+    needs: detect
+    if: ${{ fromJSON(needs.detect.outputs.plan).required['test-api'] }}
+    concurrency:
+      group: ci-test-api-${{ github.ref }}
+      cancel-in-progress: true
     name: Test API
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -338,6 +382,11 @@ jobs:
         run: uv run --no-sync pytest -n auto --dist worksteal -q -m "not studytomy_postgres and not ollama" --tb=short
 
   test-web:
+    needs: detect
+    if: ${{ fromJSON(needs.detect.outputs.plan).required['test-web'] }}
+    concurrency:
+      group: ci-test-web-${{ github.ref }}
+      cancel-in-progress: true
     name: Test Web
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -382,6 +431,11 @@ jobs:
           bun ./node_modules/typescript/bin/tsc --noEmit
 
   test-collab:
+    needs: detect
+    if: ${{ fromJSON(needs.detect.outputs.plan).required['test-collab'] }}
+    concurrency:
+      group: ci-test-collab-${{ github.ref }}
+      cancel-in-progress: true
     name: Test Collab
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -409,6 +463,11 @@ jobs:
         run: bun run build
 
   test-e2e-guards:
+    needs: detect
+    if: ${{ fromJSON(needs.detect.outputs.plan).required['test-e2e-guards'] }}
+    concurrency:
+      group: ci-test-e2e-guards-${{ github.ref }}
+      cancel-in-progress: true
     name: Typecheck E2E and test safety guards
     # Playwright --with-deps runs apt update; pin this job while the newer
     # runner image's configured Microsoft feed returns 403 for Ubuntu 26.04.
@@ -443,6 +502,11 @@ jobs:
           bun run test:identity
 
   test-e2e-studytomy-browser:
+    needs: detect
+    if: ${{ fromJSON(needs.detect.outputs.plan).required['test-e2e-studytomy-browser'] }}
+    concurrency:
+      group: ci-test-e2e-studytomy-browser-${{ github.ref }}
+      cancel-in-progress: true
     name: Browser acceptance (Studytomy)
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -683,6 +747,11 @@ jobs:
           pkill -f 'uvicorn app:app' 2>/dev/null || true
 
   test-container-images:
+    needs: detect
+    if: ${{ fromJSON(needs.detect.outputs.plan).required['test-container-images'] }}
+    concurrency:
+      group: ci-test-container-images-${{ github.ref }}-${{ matrix.image }}
+      cancel-in-progress: true
     name: Build and smoke-test ${{ matrix.image }} image
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -698,7 +767,7 @@ jobs:
             context: .
           - image: web
             dockerfile: apps/web/Dockerfile
-            context: apps/web
+            context: .
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -740,6 +809,11 @@ jobs:
           ' sh "${IMAGE}"
 
   test-postgres:
+    needs: detect
+    if: ${{ fromJSON(needs.detect.outputs.plan).required['test-postgres'] }}
+    concurrency:
+      group: ci-test-postgres-${{ github.ref }}
+      cancel-in-progress: true
     name: Test PostgreSQL
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -914,6 +988,7 @@ jobs:
     runs-on: ubuntu-latest
     if: always()
     needs:
+      - detect
       - api-contract
       - build-web
       - build-api
@@ -930,13 +1005,23 @@ jobs:
       - test-container-images
       - test-postgres
     steps:
-      - name: Require every build, contract, test and integration job to pass
+      - name: Require precisely the planned jobs to pass; reject unsafe skips
         env:
           RESULTS: ${{ toJSON(needs) }}
+          PLAN: ${{ needs.detect.outputs.plan }}
         run: |
           python3 - <<'PY'
           import json, os
-          for name, job in json.loads(os.environ["RESULTS"]).items():
-              if job["result"] != "success":
-                  raise SystemExit(f"{name} did not pass ({job['result']}).")
+          jobs=json.loads(os.environ["RESULTS"])
+          if jobs.pop("detect")["result"] != "success":
+              raise SystemExit("Change detection failed; no successful regression recorded.")
+          required=json.loads(os.environ["PLAN"])["required"]
+          if set(jobs) != set(required):
+              raise SystemExit("Required-job plan differs from workflow jobs.")
+          for name, job in jobs.items():
+              result=job["result"]
+              if result == "success" or (result == "skipped" and required[name] is False):
+                  print(f"{name}: {result}; required={required[name]}")
+                  continue
+              raise SystemExit(f"{name} failed its verification gate ({result}).")
           PY

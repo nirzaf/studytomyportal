@@ -1,1 +1,1 @@
-export * from './runtime/tomy-gl'
+export * from '@studytomy/tomy/tomy-gl'

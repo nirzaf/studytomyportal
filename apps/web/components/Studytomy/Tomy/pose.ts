@@ -1,1 +1,1 @@
-export * from './runtime/pose'
+export * from '@studytomy/tomy/pose'

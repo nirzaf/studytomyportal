@@ -63,6 +63,8 @@
         "@radix-ui/react-tooltip": "^1.4.1",
         "@react-email/components": "1.0.12",
         "@sentry/nextjs": "^11.16.0",
+        "@studytomy/tomy": "workspace:*",
+        "@studytomy/ui": "workspace:*",
         "@tanstack/react-query": "^5.108.4",
         "@tanstack/react-query-devtools": "^5.108.4",
         "@tiptap/core": "3.32.3",
@@ -170,6 +172,25 @@
         "postcss": "^8.5.33",
         "tailwindcss": "^4.3.5",
         "typescript": "6.0.3",
+      },
+    },
+    ".studytomy-shared/tomy": {
+      "name": "@studytomy/tomy",
+      "version": "1.3.0",
+      "dependencies": {
+        "@studytomy/ui": "workspace:*",
+      },
+      "peerDependencies": {
+        "lucide-react": ">=0.546.0 <1.0.0",
+        "react": "^19.0.0",
+        "react-dom": "^19.0.0",
+      },
+    },
+    ".studytomy-shared/ui": {
+      "name": "@studytomy/ui",
+      "version": "1.0.0",
+      "peerDependencies": {
+        "react": "^19.0.0",
       },
     },
   },
@@ -899,6 +920,10 @@
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
     "@standard-schema/utils": ["@standard-schema/utils@0.3.0", "", {}, "sha512-e7Mew686owMaPJVNNLs55PUvgz371nKgwsc4vxE49zsODpJEnxgxRo2y/OKrqueavXgZNMDVj3DdHFlaSAeU8g=="],
+
+    "@studytomy/tomy": ["@studytomy/tomy@workspace:.studytomy-shared/tomy"],
+
+    "@studytomy/ui": ["@studytomy/ui@workspace:.studytomy-shared/ui"],
 
     "@svta/cml-error-codes": ["@svta/cml-error-codes@0.1.2", "", { "peerDependencies": { "@svta/cml-utils": "^1.6.2" } }, "sha512-q1xL8W9JR0Yj7h2kAyRWqb7iT7UlOb/rXMDSVpY5EcXUR5w0zHfl22YG4+dYVqtV9XpoIxhp+nXSqZkTo3TSTg=="],
 

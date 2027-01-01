@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { synthesiser } from '../../packages/tomy/speech';
+import { synthesiser } from '@studytomy/tomy/speech';
 
 test('a voice worker is released once on interruption, completion or failure', async () => {
   const original = Object.getOwnPropertyDescriptor(globalThis, 'Worker');

@@ -5,14 +5,19 @@ FROM base AS deps
 RUN apk upgrade --no-cache && apk add --no-cache libc6-compat
 WORKDIR /app
 
-COPY package.json bun.lock* ./
-RUN bun install --frozen-lockfile
+COPY apps/web/package.json apps/web/bun.lock* ./
+COPY scripts/portal-standalone.mjs /tmp/portal-standalone.mjs
+COPY packages/tomy ./.studytomy-shared/tomy
+COPY packages/ui ./.studytomy-shared/ui
+RUN bun /tmp/portal-standalone.mjs /app/package.json && bun install --frozen-lockfile
 
 # Rebuild the source code only when needed
 FROM node:26.13.0-alpine3.24 AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
-COPY . .
+COPY apps/web .
+COPY --from=deps /app/.studytomy-shared ./.studytomy-shared
+COPY --from=deps /app/package.json ./package.json
 
 ENV NEXT_TELEMETRY_DISABLED=1
 
@@ -49,10 +54,10 @@ RUN chown nextjs:nodejs .next
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
-COPY --chown=nextjs:nodejs server-wrapper.js ./
+COPY --chown=nextjs:nodejs apps/web/server-wrapper.js ./
 RUN chmod +x server-wrapper.js
 
-COPY --chown=nextjs:nodejs docker-entrypoint.sh ./
+COPY --chown=nextjs:nodejs apps/web/docker-entrypoint.sh ./
 RUN chmod +x docker-entrypoint.sh
 
 RUN rm -f public/runtime-config.js && touch runtime-config.json && chown nextjs:nodejs runtime-config.json

@@ -11,7 +11,7 @@ import {
   nextStop,
   startRoutine,
   type Beat,
-} from '@/packages/tomy/antics';
+} from '@studytomy/tomy/antics';
 import { isStop, stopLine, stops } from './stops';
 
 /** A repeatable stand-in for Math.random. */

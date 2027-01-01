@@ -1,1 +1,1 @@
-export { QUESTIONS } from '../../../../web/components/Playground/visual-practice/questions';
+export { QUESTIONS } from '@studytomy/ui/visual-practice/questions';

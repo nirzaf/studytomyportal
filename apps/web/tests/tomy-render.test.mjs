@@ -31,11 +31,15 @@ async function withFigure(run) {
   const gl = { draw: mock(), resize: mock(), destroy: mock() }
   const create = mock(canvas => {
     canvas.width = width
-    gl.resize = mock(() => { canvas.width = width })
+    gl.resize = mock(() => {
+      const changed = canvas.width !== width
+      if (changed) canvas.width = width
+      return changed
+    })
     return gl
   })
-  mock.module('../components/Studytomy/Tomy/runtime/tomy-gl', () => ({ createTomyRenderer: create }))
-  const { TomyFigure } = await import('../components/Studytomy/Tomy/runtime/tomy-figure')
+  mock.module('../../../packages/tomy/tomy-gl', () => ({ createTomyRenderer: create }))
+  const { TomyFigure } = await import('@studytomy/tomy/tomy-figure')
   const { createRoot } = await import('react-dom/client')
   const root = createRoot(document.body)
   const props = { still: false, mood: 'listen', dir: 1, speaking: false, mouth: () => 0.7, reaction: null }
@@ -47,7 +51,7 @@ async function withFigure(run) {
         Object.assign(props, changes)
         root.render(React.createElement(React.StrictMode, null, React.createElement(TomyFigure, { ...props })))
       }),
-      resize: value => { width = value; resize() },
+      resize: value => { width = value; resize([{ contentRect: { width, height: width } }]) },
       visibility: value => {
         hidden = value
         document.dispatchEvent(new dom.Event('visibilitychange'))
@@ -75,7 +79,7 @@ test('mood and mouth updates keep one renderer and RAF without measuring layout'
     await render({ mood: 'talk', speaking: true })
     await render({ mouth: () => 0.3 })
     expect(create).toHaveBeenCalledTimes(1)
-    expect(gl.resize).not.toHaveBeenCalled()
+    expect(gl.resize).toHaveBeenCalledTimes(1)
     expect(frames.size).toBe(1)
     tick(16)
     expect(gl.draw.mock.calls.at(-1)[0].mouth).toBe(0.3)

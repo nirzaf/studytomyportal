@@ -122,3 +122,7 @@ The website in `apps/website` and Studytomy Portal in `apps/web` share packages.
 - **Legacy website**: [nirzaf/studytomy-react](https://github.com/nirzaf/studytomy-react) (private; access may be restricted).
 
 **Standing rule**: Monitor → Verify → Explain benefits and risks → Obtain approval → Implement minimally → Test → Obtain merge/release authorization → Record the adopted baseline.
+
+## Global Studytomy mascot and independent applications
+
+Global character artwork, renderer, expressions, movement, mute tape and voice belong in `packages/tomy`. Website, LMS and Practice must consume `@studytomy/tomy`; adapters may supply only permitted context and callbacks, layout constraints and local preferences. Do not copy or independently override the character. Genuinely shared visual practice components belong in `packages/ui`. Shared package changes require verification of all affected consumers. Keep applications independently buildable and deployable, preserve authentication/data boundaries, and require existing exact-commit quality and security gates plus explicit approval before production cutover. See [migration status](docs/studytomy/MONOREPO-MIGRATION.md).

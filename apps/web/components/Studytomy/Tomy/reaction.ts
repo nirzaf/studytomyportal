@@ -1,1 +1,1 @@
-export * from './runtime/reaction'
+export * from '@studytomy/tomy/reaction'

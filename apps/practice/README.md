@@ -97,7 +97,7 @@ bun run tts:prewarm --execute --max-cues 887 --concurrency 3
 
 ### Tomy's voice
 
-See the [Tomy package and integration guide](packages/tomy/README.md) for the coaching rules, accessibility controls, shared source pin and optional on-device speech.
+See the [Tomy package and integration guide](../../packages/tomy/README.md) for the coaching rules, accessibility controls, shared source pin and optional on-device speech.
 
 Tomy plays short, same-origin MP3s in Kokoro's British English `bf_emma` voice at 0.90× speed. The browser fetches only the lines being spoken. A hint with new numbers or an unavailable recording can use a local English device voice. Mute turns off automatic speech in this browser. **Read to me** still plays the current message.
 
@@ -250,3 +250,5 @@ A `video` block can be an animated `storyboard`, a `recorded` file or a labelled
 
 - A storyboard is a list of timed scenes and needs no media file.
 - A recording goes under `public/learning/`, with a caption track and a matching transcript. Update these together if the timing changes. The validator rejects media from other sites and missing files.
+
+[Monorepo Practice documentation index](docs/README.md).

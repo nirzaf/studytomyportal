@@ -1,7 +1,7 @@
 import { expect, mock, test } from 'bun:test'
 import { Window } from 'happy-dom'
 import React, { act } from 'react'
-import { useNarrator } from '../components/Studytomy/Tomy/runtime/narration'
+import { useNarrator } from '@studytomy/tomy/narration'
 
 const clip = [{ path: '/tomy-welcome-v1.mp3' }]
 
@@ -16,8 +16,14 @@ async function withNarrator(run) {
     frequency: { setValueAtTime() {}, exponentialRampToValueAtTime() {} },
     gain: { setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {} },
   })
+  const stateListeners = new Set()
   const output = {
-    currentTime: 0, resume: async () => {}, suspend: () => suspension.promise, close: mock(async () => {}),
+    currentTime: 0, state: 'running',
+    addEventListener(_type, listener) { stateListeners.add(listener) },
+    removeEventListener(_type, listener) { stateListeners.delete(listener) },
+    async resume() { this.state = 'running'; for (const listener of stateListeners) listener() },
+    suspend() { this.state = 'suspended'; for (const listener of stateListeners) listener(); return suspension.promise },
+    close: mock(async () => {}),
     decodeAudioData: mock(async () => ({ duration: 3 })),
     createAnalyser: makeNode, createGain: makeNode,
     createBufferSource() { const node = makeNode(); sources.push(node); return node },

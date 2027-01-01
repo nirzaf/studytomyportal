@@ -6,7 +6,10 @@ RUN apk upgrade --no-cache && apk add --no-cache libc6-compat
 WORKDIR /app
 
 COPY apps/web/package.json apps/web/bun.lock* ./
-RUN bun install --frozen-lockfile
+COPY scripts/portal-standalone.mjs /tmp/portal-standalone.mjs
+COPY packages/tomy ./.studytomy-shared/tomy
+COPY packages/ui ./.studytomy-shared/ui
+RUN bun /tmp/portal-standalone.mjs /app/package.json && bun install --frozen-lockfile
 
 # ───────────────────────────────────────────────
 # Stage 2: Frontend build
@@ -16,6 +19,8 @@ FROM node:26.13.0-alpine3.24 AS frontend-builder
 WORKDIR /app
 COPY --from=frontend-deps /app/node_modules ./node_modules
 COPY apps/web .
+COPY --from=frontend-deps /app/.studytomy-shared ./.studytomy-shared
+COPY --from=frontend-deps /app/package.json ./package.json
 
 # Disable telemetry during build
 ENV NEXT_TELEMETRY_DISABLED=1

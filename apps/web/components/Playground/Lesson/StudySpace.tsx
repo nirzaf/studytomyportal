@@ -8,7 +8,7 @@ import {
   PencilLine, Shapes, Sparkles, Trophy,
 } from 'lucide-react'
 import { drafts } from '../../Studytomy/Tomy/policy'
-import { practiceLink } from '../../Studytomy/Tomy/runtime/core'
+import { practiceLink } from '@studytomy/tomy/core'
 import { EXPLORERS } from './explorers'
 import { button, ClozeCard, input, PracticeCard, quietButton, RecallCard } from './lessonCards'
 import { matchesWord } from './lessonContent'

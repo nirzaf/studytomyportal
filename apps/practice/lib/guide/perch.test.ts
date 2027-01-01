@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
-import { bodyBox, findPerch, type Box } from '@/packages/tomy/perch';
+import { bodyBox, findPerch, type Box } from '@studytomy/tomy/perch';
 
 const view = { width: 1440, height: 900 };
 const size = 130;

@@ -1,8 +1,8 @@
-import { poseAt as basePose, responsePose } from '../../packages/tomy/pose';
+import { poseAt as basePose, responsePose } from '@studytomy/tomy/pose';
 import { expect, test } from 'bun:test';
-import { clearance } from '../../packages/tomy/clearance';
-import { expression, practiceLink } from '../../packages/tomy/core';
-import { sentences, localVoice } from '../../packages/tomy/speech';
+import { clearance } from '@studytomy/tomy/clearance';
+import { expression, practiceLink } from '@studytomy/tomy/core';
+import { sentences, localVoice } from '@studytomy/tomy/speech';
 
 test('keep the avatar away from controls and a full-height activity', () => {
   const home = { left: 12, top: 460, width: 70, height: 70 };

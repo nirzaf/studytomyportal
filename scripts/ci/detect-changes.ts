@@ -1,0 +1,197 @@
+import { execFileSync } from 'node:child_process'
+import { existsSync, readFileSync, appendFileSync } from 'node:fs'
+import { dirname, join, posix } from 'node:path'
+
+export const projects = ['website', 'web', 'practice', 'api', 'collab', 'tomy', 'ui', 'sdk', 'packages', 'cli', 'e2e', 'lab', 'docs', 'automation'] as const
+export type Project = typeof projects[number]
+export type Changes = { status: string; paths: string[] }[]
+export type Graph = Map<Project, Set<Project>>
+const fields: [string, Project][] = [
+  ['apps/website/', 'website'], ['apps/web/', 'web'], ['apps/practice/', 'practice'],
+  ['apps/api/', 'api'], ['apps/collab/', 'collab'], ['apps/cli/', 'cli'],
+  ['apps/e2e/', 'e2e'], ['apps/labs/', 'lab'], ['packages/tomy/', 'tomy'],
+  ['packages/ui/', 'ui'], ['packages/api-sdk/', 'sdk'], ['packages/', 'packages'],
+  ['docs/', 'docs'], ['scripts/', 'automation'], ['deploy/', 'automation'],
+  ['.github/', 'automation'], ['docker/', 'web'],
+]
+export const portalJobs = [
+  'api-contract','build-web','build-api','build-collab','test-momentum-pilot',
+  'build-packages','build-cli','build-docs','test-api','test-web','test-collab',
+  'test-e2e-guards','test-e2e-studytomy-browser','test-container-images','test-postgres',
+] as const
+const rootInputs = new Set(['package.json','bun.lock','bunfig.toml','.bun-version','tsconfig.json'])
+const sha = (s: unknown): s is string => typeof s === 'string' && /^[0-9a-f]{40}$/.test(s) && !/^0+$/.test(s)
+const projectOf = (file: string) => fields.find(([prefix]) => file.startsWith(prefix))?.[1]
+const git = (args: string[], cwd: string) =>
+  execFileSync('git',args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe'],maxBuffer:64*1024*1024})
+
+/** Git names are NUL-delimited, so unicode, whitespace and a rename's
+ * two paths cannot disappear from the comparison. */
+export function parseDiff(raw: string): Changes {
+  const parts = raw.split('\0').filter(Boolean)
+  const changes: Changes = []
+  for (let i=0;i<parts.length;) {
+    const status = parts[i++]
+    const count = /^[RC]/.test(status) ? 2 : 1
+    const paths = parts.slice(i,i+count)
+    if (paths.length !== count || !/^[ACDMRTUXB][0-9]*$/.test(status)) throw Error('Malformed git status')
+    changes.push({ status, paths }); i+=count
+  }
+  return changes
+}
+
+export function compare(cwd: string, before: unknown, after: unknown, pullRequest=false) {
+  if (!sha(before)||!sha(after)) return { reliable:false, changes:[] as Changes, reason:'Missing or initial comparison ref' }
+  try {
+    const base=pullRequest?git(['merge-base', before, after],cwd).trim():before
+    if (!sha(base)) throw Error('No merge base')
+    // Full tree comparison for the complete push or the PR merge base.
+    return { reliable:true, changes:parseDiff(git(['diff','--name-status','-z','--find-renames',base,after,'--'],cwd)),reason:'Compared '+base+' to '+after }
+  } catch {
+    return { reliable:false,changes:[] as Changes,reason:'Unresolvable comparison history' }
+  }
+}
+
+function edge(graph:Graph,from:Project,to:Project) {
+  if(from!==to) graph.get(from)!.add(to)
+}
+export function declaredGraph():Graph {
+  const graph=new Map<Project,Set<Project>>(projects.map(p=>[p,new Set()]))
+  // Runtime build dependencies not expressed as JS imports: combined
+  // portal image, generated SDK, existing browser acceptance.
+  for(const [from,to] of [
+    ['api','sdk'],['api','web'],['api','e2e'],['sdk','web'],['sdk','e2e'],
+    ['sdk','packages'],['web','packages'],['web','e2e'],['collab','web'],
+    ['lab','web'],['cli','e2e'],
+  ] as [Project,Project][]) edge(graph,from,to)
+  return graph
+}
+
+/** Discover actual workspace and static cross-project imports. Unknown
+ * dynamic/config changes are classified conservatively, not guessed. */
+export function discoverGraph(cwd:string):Graph {
+  const graph=declaredGraph(), files=git(['ls-files','-z'],cwd).split('\0').filter(Boolean)
+  const names=new Map<string,Project>()
+  const manifests: [Project,Record<string,any>][]=[]
+  for(const file of files.filter(f=>f.endsWith('/package.json'))) {
+    const owner=projectOf(file)
+    if(!owner || !existsSync(join(cwd,file)) || /node_modules|\/test[s]?\//.test(file)) continue
+    const manifest=JSON.parse(readFileSync(join(cwd,file),'utf8'))
+    if(typeof manifest.name==='string') { names.set(manifest.name,owner); manifests.push([owner,manifest]) }
+  }
+  for(const [owner,manifest] of manifests) for(const key of ['dependencies','devDependencies','peerDependencies','optionalDependencies'])
+    for(const name of Object.keys(manifest[key]??{})) { const dep=names.get(name); if(dep) edge(graph,dep,owner) }
+  const imports=/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)['"]([^'"]+)['"]/g
+  for (const file of files.filter(f=>/\.(?:[cm]?[jt]sx?|mts|cts)$/.test(f))) {
+    const owner=projectOf(file);if(!owner || !existsSync(join(cwd,file))) continue
+    if (file.includes('/node_modules/') || /\.generated\./.test(file)) continue
+    for(const m of readFileSync(join(cwd,file),'utf8').matchAll(imports)) {
+      const spec=m[1]; const name=spec.startsWith('@')?spec.split('/').slice(0,2).join('/'):spec.split('/')[0]
+      const target=spec.startsWith('.')?projectOf(posix.normalize(posix.join(dirname(file),spec))):names.get(name)
+      if(target) edge(graph,target,owner)
+    }
+  }
+  return graph
+}
+
+const docOnly=(f:string)=>/^(?:README|CHANGELOG|CONTRIBUTING|AGENTS|DESIGN|SECURITY|LICENSE)(?:\.[a-z]+)?$/i.test(f)
+  || (/\.(?:md|rst)$/i.test(f) && !/(?:\/content\/|\/public\/|\/curriculum\/)/.test(f))
+  || /^(?:docs\/studytomy\/|apps\/practice\/docs\/)/.test(f)
+const testOnly=(f:string)=>/(?:^|\/)(?:tests?|__tests__|test-results|fixtures)(?:\/|$)|\.(?:test|spec|pw|e2e)\.[^.]+$/.test(f)
+const development=(f:string)=>/(?:^|\/)(?:eslint|prettier|playwright|vitest)\.config\.|(?:^|\/)\.?(?:eslint|prettier)ignore$/.test(f)
+function closure(direct:Set<Project>,graph:Graph) {
+  const affected=new Set(direct); const todo=[...direct]
+  while(todo.length) for(const next of graph.get(todo.pop()!)??[]) if(!affected.has(next)){affected.add(next);todo.push(next)}
+  return affected
+}
+export function classify(changes:Changes,graph:Graph,reliable=true, reason='Compared Git trees') {
+  const source=new Set<Project>(), tests=new Set<Project>(), files=changes.flatMap(c=>c.paths)
+  for(const file of files) {
+    if(docOnly(file)){tests.add('docs');continue}
+    if(file==='Dockerfile'||file==='.dockerignore'){source.add('web'); source.add('api'); source.add('collab'); continue}
+    if(rootInputs.has(file)){projects.forEach(p=>source.add(p));continue}
+    const owner=projectOf(file)
+    if(!owner){
+      if (/^(?:\.gitignore|\.gitattributes|\.editorconfig)$/.test(file)) { tests.add('automation');continue }
+      reliable=false;reason='Unknown changed input: '+file;continue
+    }
+    if (testOnly(file)||development(file)) { tests.add(owner); continue }
+    if (owner==='automation') { projects.forEach(p=>tests.add(p));continue }
+    // Markdown is not an exclusion for curriculum/materials in production.
+    source.add(owner)
+  }
+  const changed=closure(source,graph)
+  const affected=closure(new Set([...source,...tests]),graph)
+  if (!reliable) projects.forEach(p=>affected.add(p))
+  const has=(...p:Project[])=>p.some(q=>affected.has(q))
+  const builds=(...p:Project[])=>!reliable||p.some(q=>changed.has(q))
+  const required: Record<string,boolean>={
+    'api-contract':has('api','sdk'),
+    'build-web':builds('web'),
+    'build-api':builds('api'),
+    'build-collab':builds('collab'),
+    'test-momentum-pilot':has('lab'),
+    'build-packages':has('packages','sdk'),
+    'build-cli':has('cli'),
+    'build-docs':has('docs'),
+    'test-api':has('api'),
+    'test-web':has('web','tomy','ui'),
+    'test-collab':has('collab'),
+    'test-e2e-guards':has('e2e'),
+    'test-e2e-studytomy-browser':has('web','api','collab','e2e','tomy','ui'),
+    'test-container-images':builds('web','api','collab','lab'),
+    'test-postgres':has('api'),
+  }
+  // A change to CI/tooling must validate all existing gates, without
+  // treating the workflow definition itself as an application release.
+  if(!reliable || files.some(f=>/^(\.github\/workflows\/|scripts\/ci\/)/.test(f)))
+    for (const key of portalJobs) required[key]=true
+  const deploys=reliable?['website','web','practice'].filter(p=>changed.has(p as Project)):[]
+  return { reliable,reason,changes,files,affected:[...affected].sort(),production:[...changed].sort(),
+    tests:[...tests].sort(),required,website:has('website'),websiteBuild:builds('website'),
+    practice:has('practice'),practiceBuild:builds('practice'),tomy:has('tomy'),deploys }
+}
+
+export function requiredJobsPassed(required:Record<string,boolean>,results:Record<string,string>) {
+  return Object.keys(required).every(name=>{
+    const result=results[name];return result==='success'||(!required[name]&&result==='skipped')
+  })
+}
+
+export interface DeploymentReceipt {
+  target:string; environment:string; revision?:string; verified:boolean;
+  result:'success'|'failure'|'cancelled'|'in_progress'; completedAt:number; sequence:number
+}
+/** Use the latest verified successful deployment/rollback, not the latest
+ * attempted commit. A newer success without evidence invalidates an older
+ * base rather than pretending the release never occurred. */
+export function lastDeployed(receipts:DeploymentReceipt[],target:string,environment:string) {
+  const ordered=receipts.filter(r=>r.target===target&&r.environment===environment&&r.result==='success')
+    .sort((a,b)=>b.completedAt-a.completedAt||b.sequence-a.sequence)
+  const latest=ordered[0]
+  if(!latest || !latest.verified || !sha(latest.revision) || !Number.isFinite(latest.completedAt)) return null
+  if(ordered[1]&&ordered[1].completedAt===latest.completedAt&&ordered[1].sequence===latest.sequence&&ordered[1].revision!==latest.revision) return null
+  return latest.revision
+}
+
+function main() {
+  const cwd=process.cwd()
+  const event=process.env.GITHUB_EVENT_NAME??'local'
+  const payload=process.env.GITHUB_EVENT_PATH ? JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8')):{}
+  const before=process.argv[2]??(event==='pull_request'?payload.pull_request?.base?.sha:payload.before)
+  const after=process.argv[3]??(event==='pull_request'?payload.pull_request?.head?.sha:process.env.GITHUB_SHA)
+  const all=event==='workflow_dispatch'||event==='schedule'
+  let plan:ReturnType<typeof classify>
+  try {
+    const diff=all?{reliable:false,changes:[] as Changes,reason:'Requested full regression'}:compare(cwd,before,after,event==='pull_request')
+    plan=classify(diff.changes,discoverGraph(cwd),diff.reliable,diff.reason)
+  } catch {
+    plan=classify([],declaredGraph(),false,'Dependency analysis failed; run all validation')
+  }
+  console.log(JSON.stringify(plan,null,2))
+  if(process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT,
+    `plan=${JSON.stringify(plan)}\nwebsite=${plan.website}\nwebsite_build=${plan.websiteBuild}\npractice=${plan.practice}\npractice_build=${plan.practiceBuild}\ntomy=${plan.tomy}\n`)
+  if(process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+    `## Affected projects\n\n${plan.reason}\n\nValidation: ${plan.affected.join(', ') || 'none'}\n\nProduction inputs: ${plan.production.join(', ') || 'none'}\n\nEligible inputs: ${plan.deploys.join(', ') || 'none'} (release verification still required).\n\nChanged paths: ${plan.files.length}\n`)
+}
+if(import.meta.main) main()

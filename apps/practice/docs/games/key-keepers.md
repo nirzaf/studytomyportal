@@ -61,7 +61,9 @@ Tutorial (stage 2). Skill: Group by features. ID: `kk-tutorial`.
 
 ### The first key
 
-Guided exploration (stage 3). Skill: Build a key. ID: `kk-guided`.
+Guided exploration (stage 3). Skill: Build a key.
+
+ID: `kk-guided`.
 
 **Quill says:** A key asks one question at a time. Each question splits the group into Yes and No.
 
@@ -138,7 +140,9 @@ Challenge (stage 4). Skill: Group by features. ID: `kk-net-2`.
 
 ### Four in a box
 
-Challenge (stage 4). Skill: Build a key. ID: `kk-key-2`.
+Challenge (stage 4). Skill: Build a key.
+
+ID: `kk-key-2`.
 
 **Quill says:** Four animals arrived in one box. This key has a second question on both sides.
 
@@ -216,7 +220,9 @@ Advanced mission (stage 6). Skill: Recognise animal groups. ID: `kk-label-2`.
 
 ### The grand entrance
 
-Final challenge (stage 7). Skill: Build a key. ID: `kk-final`.
+Final challenge (stage 7). Skill: Build a key.
+
+ID: `kk-final`.
 
 **Quill says:** The last display has a plant in it as well as animals. Build the key for the front door!
 
@@ -298,7 +304,9 @@ Challenge (stage 4). Skill: Recognise animal groups. ID: `kk-groups-review`.
 
 ### A small key
 
-Challenge (stage 4). Skill: Build a key. ID: `kk-keys-review`.
+Challenge (stage 4). Skill: Build a key.
+
+ID: `kk-keys-review`.
 
 **Quill says:** Let’s build one more small key together. The second question is for the No group.
 
@@ -327,7 +335,9 @@ Unlocked when every skill is secure.
 
 ### The greenhouse door
 
-Bonus mission (stage 8). Skill: Build a key. ID: `kk-bonus`.
+Bonus mission (stage 8). Skill: Build a key.
+
+ID: `kk-bonus`.
 
 **Quill says:** A bonus key with two plants! A daisy makes flowers. A fern makes spores instead.
 

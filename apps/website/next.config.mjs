@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  transpilePackages: ['@studytomy/tomy', '@studytomy/ui'],
   reactStrictMode: true,
   output: 'export',
   trailingSlash: true,

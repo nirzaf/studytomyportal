@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { TAPE_PEEL_MS, tapeMotion } from '@/packages/tomy/tape';
+import { TAPE_PEEL_MS, tapeMotion } from '@studytomy/tomy/tape';
 
 describe("Tomy's mute tape", () => {
   test('a new or restored figure starts in the saved state, without peeling', () => {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
-import { poseAt, restingPose } from '../../packages/tomy/pose';
+import { poseAt, restingPose } from '@studytomy/tomy/pose';
 import {
   FADE_MS,
   planTravel,
@@ -8,7 +8,7 @@ import {
   travelKeyframes,
   travelPose,
   type TravelPlan,
-} from '../../packages/tomy/travel';
+} from '@studytomy/tomy/travel';
 
 function plan(dx: number, dy: number, options = {}): TravelPlan {
   const result = planTravel(dx, dy, options);

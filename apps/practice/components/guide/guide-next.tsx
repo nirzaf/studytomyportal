@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Support } from '@/lib/guide/advice';
-import { destinations } from '@/packages/tomy/core';
+import { destinations } from '@studytomy/tomy/core';
 
 /** An independent example. Never touch a live question or game setup. */
 function Boards() {

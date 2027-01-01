@@ -13,9 +13,9 @@ import {
   startRoutine,
   type AnticClock,
   type Routine,
-} from '@/packages/tomy/antics';
-import { findPerch, type Box, type Perch } from '@/packages/tomy/perch';
-import { protect } from '@/packages/tomy/clearance';
+} from '@studytomy/tomy/antics';
+import { findPerch, type Box, type Perch } from '@studytomy/tomy/perch';
+import { protect } from '@studytomy/tomy/clearance';
 import { isStop, stopLine, stops, type StopId } from '@/lib/guide/stops';
 
 /** What the bubble's button does at a stop. */

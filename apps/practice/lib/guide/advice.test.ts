@@ -12,7 +12,7 @@ import {
   practiceLink,
   poseAt,
   moods,
-} from '../../packages/tomy/core';
+} from '@studytomy/tomy/core';
 
 test('only graded matching fraction patterns offer a diagnosis', () => {
   const model = {

@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { advance, current, replayRound, startRound, SUBJECTS, toggleClue } from '../components/Studytomy/Tomy/challenge'
-import { QuickCheck } from '../components/Studytomy/Tomy/QuickCheck'
-import { recordings } from '../components/Studytomy/Tomy/recordings'
+import { advance, current, replayRound, startRound, SUBJECTS, toggleClue } from '@studytomy/tomy/panel/challenge'
+import { QuickCheck } from '@studytomy/tomy/panel/QuickCheck'
+import { recordings } from '@studytomy/tomy/panel/recordings'
 
 const markup = round => renderToStaticMarkup(React.createElement(QuickCheck, { round, change() {} }))
 const reaction = round => markup(round).match(/<strong>([^<]+)<\/strong>/)?.[1]

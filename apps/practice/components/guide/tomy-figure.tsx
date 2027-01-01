@@ -1,1 +1,1 @@
-export * from '../../packages/tomy/tomy-figure';
+export * from '@studytomy/tomy/tomy-figure';

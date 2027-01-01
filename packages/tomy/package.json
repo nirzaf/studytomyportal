@@ -1,0 +1,49 @@
+{
+  "name": "@studytomy/tomy",
+  "version": "1.3.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./core.ts",
+    "./react": "./react.ts",
+    "./antics": "./antics.ts",
+    "./clearance": "./clearance.ts",
+    "./coach": "./coach.ts",
+    "./core": "./core.ts",
+    "./narration": "./narration.tsx",
+    "./perch": "./perch.ts",
+    "./pose": "./pose.ts",
+    "./position": "./position.ts",
+    "./prefs": "./prefs.ts",
+    "./presented-travel": "./presented-travel.ts",
+    "./reaction": "./reaction.ts",
+    "./speech": "./speech.ts",
+    "./tape": "./tape.ts",
+    "./tomy-art": "./tomy-art.ts",
+    "./tomy-figure": "./tomy-figure.tsx",
+    "./tomy-gl": "./tomy-gl.ts",
+    "./tomy-position": "./tomy-position.ts",
+    "./tomy-sound": "./tomy-sound.ts",
+    "./tomy-svg": "./tomy-svg.tsx",
+    "./tomy-travel": "./tomy-travel.ts",
+    "./travel": "./travel.ts",
+    "./voice": "./voice.ts",
+    "./styles.css": "./styles.css",
+    "./panel": "./panel/Tomy.tsx",
+    "./panel-clearance": "./panel-clearance.ts",
+    "./panel/challenge": "./panel/challenge.ts",
+    "./panel/dialogue": "./panel/dialogue.ts",
+    "./panel/lines": "./panel/lines.ts",
+    "./panel/recordings": "./panel/recordings.ts",
+    "./panel/position": "./panel/position.ts",
+    "./panel/QuickCheck": "./panel/QuickCheck.tsx"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "lucide-react": ">=0.546.0 <1.0.0"
+  },
+  "dependencies": {
+    "@studytomy/ui": "workspace:*"
+  }
+}
