@@ -163,7 +163,19 @@ jobs:
         env:
           ENGINE: ${{ matrix.engine }}
           SHARD: ${{ matrix.shard }}
-        run: bun run test:e2e --project "$ENGINE" --shard "$SHARD/2" --workers=1
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Run 53143344029: guide alone took 416s of 824s in Chromium and
+          # 357s of 725s in WebKit. The complement includes every new spec.
+          guide="$RUNNER_TEMP/website-guide.txt"
+          printf '%s\n' 'guide.e2e.ts' > "$guide"
+          case "$SHARD" in
+            1) selection=--test-list ;;
+            2) selection=--test-list-invert ;;
+            *) echo "::error::Unknown website browser shard"; exit 1 ;;
+          esac
+          bun run test:e2e --project "$ENGINE" "$selection" "$guide" --workers=1
       - name: Retain browser proof and failure screenshots
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
