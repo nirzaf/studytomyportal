@@ -318,6 +318,9 @@ jobs:
     concurrency:
       group: deploy-cloudflare
       cancel-in-progress: false
+    outputs:
+      revision: ${{ steps.verified.outputs.revision }}
+      verified_at: ${{ steps.verified.outputs.verified_at }}
     steps:
       - name: Skip a commit that is no longer the tip of main
         working-directory: .
@@ -387,6 +390,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Verify narration worker live revision
+        id: verified
         working-directory: .
         if: steps.tip.outputs.current == 'true'
         run: |
@@ -398,6 +402,8 @@ jobs:
           done
           test "$served" = "$GITHUB_SHA"
           echo "Narration Worker: verified $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "revision=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          echo "verified_at=$(date -u +%FT%TZ)" >> "$GITHUB_OUTPUT"
 
   deploy:
     needs: [release-gate, detect, worker-preflight]
@@ -410,6 +416,9 @@ jobs:
     concurrency:
       group: deploy-hostinger
       cancel-in-progress: false
+    outputs:
+      revision: ${{ steps.verified.outputs.revision }}
+      verified_at: ${{ steps.verified.outputs.verified_at }}
     steps:
       - name: Skip a commit that is no longer the tip of main
         working-directory: .
@@ -463,6 +472,7 @@ jobs:
             -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$keys/hosts" \
             -i "$keys/id" root@187.53.140.112 "publish $GITHUB_SHA $digest" < practice-release.tgz
       - name: Verify the public release
+        id: verified
         if: steps.tip.outputs.current == 'true'
         run: |
           url=https://practice.studytomy.com
@@ -477,3 +487,29 @@ jobs:
           curl -fsS --retry 3 --retry-all-errors --max-time 20 "$url/" -o homepage.html
           grep -q 'Studytomy' homepage.html
           echo "Practice: public revision verified $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "revision=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          echo "verified_at=$(date -u +%FT%TZ)" >> "$GITHUB_OUTPUT"
+
+  notes-practice-worker:
+    needs: [deploy-worker, detect]
+    if: needs.deploy-worker.result == 'success' && needs.deploy-worker.outputs.revision != '' && needs.deploy-worker.outputs.verified_at != ''
+    permissions:
+      contents: write
+    uses: ./.github/workflows/deployment-notes.yml
+    with:
+      target: practice-worker
+      revision: ${{ needs.deploy-worker.outputs.revision }}
+      verified_at: ${{ needs.deploy-worker.outputs.verified_at }}
+      previous: ${{ fromJSON(needs.detect.outputs.plan).releases['practice-worker'].revision }}
+
+  notes-practice:
+    needs: [deploy, detect]
+    if: needs.deploy.result == 'success' && needs.deploy.outputs.revision != '' && needs.deploy.outputs.verified_at != ''
+    permissions:
+      contents: write
+    uses: ./.github/workflows/deployment-notes.yml
+    with:
+      target: practice
+      revision: ${{ needs.deploy.outputs.revision }}
+      verified_at: ${{ needs.deploy.outputs.verified_at }}
+      previous: ${{ fromJSON(needs.detect.outputs.plan).releases['practice'].revision }}

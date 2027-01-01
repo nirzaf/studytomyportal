@@ -188,6 +188,9 @@ jobs:
       SSH_PRIVATE_KEY: ${{ secrets.STUDYTOMY_SSH_PRIVATE_KEY }}
       SSH_KNOWN_HOSTS: ${{ secrets.STUDYTOMY_SSH_KNOWN_HOSTS }}
       SSH_PORT: ${{ vars.STUDYTOMY_SSH_PORT || '22' }}
+    outputs:
+      revision: ${{ steps.verified.outputs.revision }}
+      verified_at: ${{ steps.verified.outputs.verified_at }}
     steps:
       - name: Check deploy settings
         shell: bash
@@ -222,6 +225,7 @@ jobs:
           echo "SSH_DIR=$ssh_dir" >> "$GITHUB_ENV"
 
       - name: Run the guarded deploy on the server
+        id: verified
         env:
           IMAGE: ${{ needs.build.outputs.image }}
           SHA: ${{ needs.gate.outputs.sha }}
@@ -258,7 +262,21 @@ jobs:
             echo "- Commit: \`$SHA\`"
             echo "- Image: \`$IMAGE\`"
           } >> "$GITHUB_STEP_SUMMARY"
+          echo "revision=$SHA" >> "$GITHUB_OUTPUT"
+          echo "verified_at=$(date -u +%FT%TZ)" >> "$GITHUB_OUTPUT"
 
       - name: Remove SSH material
         if: always()
         run: rm -rf "$RUNNER_TEMP/deploy-ssh"
+
+  notes-portal:
+    needs: [deploy, gate]
+    if: needs.deploy.result == 'success' && needs.deploy.outputs.revision != '' && needs.deploy.outputs.verified_at != ''
+    permissions:
+      contents: write
+    uses: ./.github/workflows/deployment-notes.yml
+    with:
+      target: portal
+      revision: ${{ needs.deploy.outputs.revision }}
+      verified_at: ${{ needs.deploy.outputs.verified_at }}
+      previous: ${{ needs.gate.outputs.previous }}

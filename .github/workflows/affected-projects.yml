@@ -22,6 +22,8 @@ jobs:
           bun-version-file: .bun-version
       - name: Enforce shared Tomy source and asset boundaries
         run: bun scripts/ci/check-tomy-boundaries.mjs
+      - name: Test verified deployment release notes
+        run: python3 -B scripts/ci/test_deployment_notes.py
       - name: Verify the change detector
         run: bun test scripts/ci/detect-changes.test.ts scripts/ci/release-base.test.ts scripts/ci/build-artifact.test.ts scripts/ci/worker-preflight.test.ts
       - name: Detect exact affected projects
