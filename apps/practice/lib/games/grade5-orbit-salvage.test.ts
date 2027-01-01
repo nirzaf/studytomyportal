@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'bun:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Scene } from '@/components/learning/games/scenes/orbit-station';
+import { Scene } from '@studytomy/game-player/scenes/orbit-station.tsx';
 import { levelById } from './engine';
-import { litPart, orbitStation } from './orbit-station';
-import { salvageLab, separate } from './salvage-lab';
+import { litPart, orbitStation } from '@studytomy/game-engine/orbit-station';
+import { salvageLab, separate } from '@studytomy/game-engine/salvage-lab';
 import type { Setup } from './types';
 
 function scene(id: string, setup: Setup) {

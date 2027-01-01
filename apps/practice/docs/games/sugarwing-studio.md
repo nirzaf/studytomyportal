@@ -1,6 +1,6 @@
 # Sugarwing Studio
 
-Generated from `lib/games/sugarwing-studio.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/sugarwing-studio.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

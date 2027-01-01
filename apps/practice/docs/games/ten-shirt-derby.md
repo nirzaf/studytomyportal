@@ -1,6 +1,6 @@
 # The Ten-Shirt Derby
 
-Generated from `lib/games/ten-shirt-derby.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/ten-shirt-derby.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

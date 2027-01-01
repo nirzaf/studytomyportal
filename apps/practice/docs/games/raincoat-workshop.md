@@ -1,6 +1,6 @@
 # The Raincoat Workshop
 
-Generated from `lib/games/raincoat-workshop.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/raincoat-workshop.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

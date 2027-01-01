@@ -1,6 +1,6 @@
 # The Glass Detective
 
-Generated from `lib/games/glass-detective.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/glass-detective.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

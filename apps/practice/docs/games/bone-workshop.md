@@ -1,6 +1,6 @@
 # Clank’s Bone Workshop
 
-Generated from `lib/games/bone-workshop.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/bone-workshop.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

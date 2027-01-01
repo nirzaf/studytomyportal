@@ -1,6 +1,6 @@
 # The Texture Trail
 
-Generated from `lib/games/texture-trail.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/texture-trail.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
-import { colourOfAsh, film } from './colour-of-ash';
-import { midnightLeaf, mpa } from './midnight-leaf';
-import { cue, roomInWords } from './room-in-words';
+import { colourOfAsh, film } from '@studytomy/game-engine/colour-of-ash';
+import { midnightLeaf, mpa } from '@studytomy/game-engine/midnight-leaf';
+import { cue, roomInWords } from '@studytomy/game-engine/room-in-words';
 import type { GameDefinition, Level, Setup, Control } from './types';
 
 function* domain(

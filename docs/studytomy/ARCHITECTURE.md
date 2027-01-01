@@ -23,13 +23,15 @@ The [root manifest](../../package.json) and [lock](../../bun.lock) install the N
 
 Manifests and locks are the dependency inventory. The [earlier README](https://github.com/nirzaf/studytomyportal/blob/d336f3ef0a79d89827a06a0d8587ababe804d9a8/README.md) preserves the historical dependency tables, original product journeys and proposals.
 
-## Plank Bridge Builders
+## Shared games, playground and virtual lab
 
-The Portal and Practice Ground each expose `/games/plank-bridge`. The [game definition](../../packages/game-engine/plank-bridge.ts) owns the levels, possible controls, correct answers, hints, feedback and board lengths. Consumers import the game through `@studytomy/game-engine/plank-bridge`. The engine entry point contains no game registry, framework, network or storage code. [Learning types](../../packages/learning-types/index.ts) let each host constrain the game IDs it knows.
+Both hosts expose `/games` and `/games/<gameId>`. The [ID allowlist](../../packages/game-engine/ids.ts) and [learning contracts](../../packages/learning-types/index.ts) constrain game definitions. The [pure engine](../../packages/game-engine/index.ts) applies controls, hints, feedback, adaptive reviews, rewards and bonus rules. Its entry point has no framework, registry, network or storage dependencies.
 
-The [Portal player](../../apps/web/components/Studytomy/PlankBridge/PlankBridge.tsx) holds one ungraded session in memory. Reloading clears it. [Practice Ground](../../apps/practice/components/learning/games/game-player.tsx) keeps its existing game loader, renderer, profile saves and rewards. The [Practice adapters](../../apps/practice/lib/games/types.ts) retain the local ID union and import paths for the other games. Neither host transfers game results to the other or converts a game score into a course grade.
+The [React player](../../packages/game-player/load.ts) loads the requested rules and scene using explicit dynamic imports. Flat pictures work without WebGL. Compatible devices can switch to an optional 3D model where provided. Each host stages its own illustrations from the shared covers directory. The [Portal gallery](../../apps/web/components/Studytomy/Games/Playground.tsx) uses a small [generated index](../../packages/game-engine/catalogue.ts) derived from Practice lesson metadata and cover hashes. Run `bun run --cwd apps/practice games:specs` after changing a game, its curriculum placement or its artwork.
 
-Run `bun run check:shared` from the root to verify package resolution. The [shared rule tests](../../apps/practice/lib/games/shared-engine.test.ts) and the [Portal browser journeys](../../apps/e2e/features/studytomy/tests/28-plank-bridge.spec.ts) exercise the pilot alongside the existing Practice game tests.
+The [Portal player](../../apps/web/components/Studytomy/Games/GameStudio.tsx) keeps a guided session and a separate [experiment](../../packages/game-engine/lab.ts) in memory. Open `/games/orbit-station?mode=lab` to start in the virtual lab. Choose any of eight core scenarios and compare the last two distinct runs. Resetting or changing a scenario clears the notebook. Switching modes preserves the challenge. Reloading clears both. Plank Bridge Builders retains the original guided bridge drawing and keyboard controls. This is a new Studytomy UI over the LearnHouse Community Edition baseline `144c843b`. It changes no course, grade or authentication API.
+
+[Practice Ground](../../apps/practice/components/learning/games/game-player.tsx) retains lesson narration, profile saves and rewards. Neither host transfers game results to the other or converts scores into course grades. Use `bun run check:shared` for package resolution, the [catalogue tests](../../apps/practice/lib/games/catalogue.test.ts) for parity and the [Portal browser journeys](../../apps/e2e/features/studytomy/tests/29-game-playground.spec.ts) for both modes.
 
 ## From an approved script to playback
 

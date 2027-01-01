@@ -8,7 +8,11 @@ import { defineConfig } from 'vite';
 
 import { stageTips } from '../../packages/tomy/stage-tips.cjs';
 
-stageTips(fileURLToPath(new URL('./public', import.meta.url)));
+import { stageCovers } from '../../packages/game-player/stage-covers.cjs';
+
+const publicDir = fileURLToPath(new URL('./public', import.meta.url));
+stageTips(publicDir);
+stageCovers(publicDir);
 
 const hostinger = process.env.DEPLOY_TARGET === 'hostinger';
 

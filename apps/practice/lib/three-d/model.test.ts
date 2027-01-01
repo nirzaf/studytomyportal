@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
-import { rotation } from './model';
+import { rotation } from '@studytomy/game-player/three-d/model.ts';
 
 test('combines turns about Y, X and Z into one unit quaternion', () => {
   const q = rotation([90, 0, 0]);

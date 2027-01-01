@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight } from 'lucide-react'
 import { getUriWithOrg } from '@services/config/config'
-import { CONTAINER, SOLID_BUTTON } from '@components/Landings/Studytomy/ActivityParts'
+import { CONTAINER, OUTLINE_BUTTON, SOLID_BUTTON } from '@components/Landings/Studytomy/ActivityParts'
 import Pip from './Pip'
 
 // The home page includes only the invitation. Game code loads on navigation.
@@ -21,7 +21,10 @@ export default function BridgeInvite({ orgslug }: { orgslug: string }) {
           <h2 className="text-2xl font-extrabold">{t('landing.home.bridge.title')}</h2>
           <p className="mt-1 max-w-xl leading-relaxed">{t('landing.home.bridge.text')}</p>
         </div>
-        <Link className={SOLID_BUTTON} prefetch={false} href={getUriWithOrg(orgslug, '/games/plank-bridge')}>
+        <Link className={SOLID_BUTTON} prefetch={false} href={getUriWithOrg(orgslug, '/games')}>
+          {t('landing.home.bridge.browse')} <ArrowRight aria-hidden="true" className="size-5 rtl:rotate-180" />
+        </Link>
+        <Link className={OUTLINE_BUTTON} prefetch={false} href={getUriWithOrg(orgslug, '/games/plank-bridge')}>
           {t('landing.home.bridge.play')} <ArrowRight aria-hidden="true" className="size-5 rtl:rotate-180" />
         </Link>
       </section>

@@ -1,10 +1,10 @@
 import { test, expect } from 'bun:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Scene } from '@/components/learning/games/scenes/undo-machine';
+import { Scene } from '@studytomy/game-player/scenes/undo-machine.tsx';
 import { everySetup } from '../../tests/game-settings';
 import { allLevels } from './engine';
-import { undoMachine as game } from './undo-machine';
+import { undoMachine as game } from '@studytomy/game-engine/undo-machine';
 import { type Level, type Setup } from './types';
 
 const picture = (level: Level, setup: Setup, tested: boolean) =>

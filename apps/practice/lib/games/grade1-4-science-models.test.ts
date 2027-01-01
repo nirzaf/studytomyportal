@@ -2,21 +2,24 @@ import assert from 'node:assert/strict';
 import { test } from 'bun:test';
 import { createElement, type ComponentType } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Scene as Studio } from '@/components/learning/games/scenes/sound-studio';
-import { model as garden } from '@/components/learning/games/scenes/garden-of-discovery';
+import { Scene as Studio } from '@studytomy/game-player/scenes/sound-studio.tsx';
+import { model as garden } from '@studytomy/game-player/scenes/garden-of-discovery.tsx';
 import {
   model as light,
   Scene as Lighthouse,
-} from '@/components/learning/games/scenes/lighthouse-letter';
+} from '@studytomy/game-player/scenes/lighthouse-letter.tsx';
 import {
   model as parade,
   Scene as Parade,
-} from '@/components/learning/games/scenes/toy-parade';
-import type { SceneProps } from '@/components/learning/games/scene-kit';
-import { gardenOfDiscovery } from './garden-of-discovery';
-import { harbourLight, lighthouseLetter } from './lighthouse-letter';
-import { soundStudio, PATHS } from './sound-studio';
-import { toyParade } from './toy-parade';
+} from '@studytomy/game-player/scenes/toy-parade.tsx';
+import type { SceneProps } from '@studytomy/game-player/scene-kit';
+import { gardenOfDiscovery } from '@studytomy/game-engine/garden-of-discovery';
+import {
+  harbourLight,
+  lighthouseLetter,
+} from '@studytomy/game-engine/lighthouse-letter';
+import { soundStudio, PATHS } from '@studytomy/game-engine/sound-studio';
+import { toyParade } from '@studytomy/game-engine/toy-parade';
 import type { Level, Setup } from './types';
 
 function picture(Scene: ComponentType<SceneProps>, level: Level, setup: Setup) {

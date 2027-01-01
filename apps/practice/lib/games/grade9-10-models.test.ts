@@ -2,28 +2,28 @@ import assert from 'node:assert/strict';
 import { test } from 'bun:test';
 import { createElement, type ComponentType } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import type { SceneProps } from '@/components/learning/games/scene-kit';
-import { model as mobile } from '@/components/learning/games/scenes/brass-menagerie';
-import { model as pool } from '@/components/learning/games/scenes/echo-shells';
-import { Scene as Reef } from '@/components/learning/games/scenes/glass-reef';
-import { Scene as Rain } from '@/components/learning/games/scenes/paper-rainmakers';
-import { model as wall } from '@/components/learning/games/scenes/rain-graffiti-club';
-import { Scene as Atlas } from '@/components/learning/games/scenes/rainwhale-atlas';
-import { model as bakery } from '@/components/learning/games/scenes/sugarwing-studio';
+import type { SceneProps } from '@studytomy/game-player/scene-kit';
+import { model as mobile } from '@studytomy/game-player/scenes/brass-menagerie.tsx';
+import { model as pool } from '@studytomy/game-player/scenes/echo-shells.tsx';
+import { Scene as Reef } from '@studytomy/game-player/scenes/glass-reef.tsx';
+import { Scene as Rain } from '@studytomy/game-player/scenes/paper-rainmakers.tsx';
+import { model as wall } from '@studytomy/game-player/scenes/rain-graffiti-club.tsx';
+import { Scene as Atlas } from '@studytomy/game-player/scenes/rainwhale-atlas.tsx';
+import { model as bakery } from '@studytomy/game-player/scenes/sugarwing-studio.tsx';
 import {
   Scene as Shirts,
   model as pitch,
-} from '@/components/learning/games/scenes/ten-shirt-derby';
-import { Scene as Foundry } from '@/components/learning/games/scenes/verb-foundry';
-import { brassMenagerie } from './brass-menagerie';
-import { echoShells } from './echo-shells';
-import { glassReef } from './glass-reef';
-import { paperRainmakers } from './paper-rainmakers';
-import { rainGraffitiClub } from './rain-graffiti-club';
-import { rainwhaleAtlas } from './rainwhale-atlas';
-import { sugarwingStudio } from './sugarwing-studio';
-import { tenShirtDerby } from './ten-shirt-derby';
-import { verbFoundry } from './verb-foundry';
+} from '@studytomy/game-player/scenes/ten-shirt-derby.tsx';
+import { Scene as Foundry } from '@studytomy/game-player/scenes/verb-foundry.tsx';
+import { brassMenagerie } from '@studytomy/game-engine/brass-menagerie';
+import { echoShells } from '@studytomy/game-engine/echo-shells';
+import { glassReef } from '@studytomy/game-engine/glass-reef';
+import { paperRainmakers } from '@studytomy/game-engine/paper-rainmakers';
+import { rainGraffitiClub } from '@studytomy/game-engine/rain-graffiti-club';
+import { rainwhaleAtlas } from '@studytomy/game-engine/rainwhale-atlas';
+import { sugarwingStudio } from '@studytomy/game-engine/sugarwing-studio';
+import { tenShirtDerby } from '@studytomy/game-engine/ten-shirt-derby';
+import { verbFoundry } from '@studytomy/game-engine/verb-foundry';
 import type { GameDefinition, Level, Setup } from './types';
 
 function attempt(level: Level, setup = level.solution) {

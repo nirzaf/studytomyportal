@@ -1,6 +1,6 @@
 # Lightkeepers: The Reflection Rescue
 
-Generated from `lib/games/lightkeepers.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/lightkeepers.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

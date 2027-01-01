@@ -1,5 +1,9 @@
 import { expect, test } from 'bun:test';
-import { circuit, circuitTown, glowReading } from './circuit-town';
+import {
+  circuit,
+  circuitTown,
+  glowReading,
+} from '@studytomy/game-engine/circuit-town';
 import { everySetup } from '../../tests/game-settings';
 import { allLevels } from './engine';
 

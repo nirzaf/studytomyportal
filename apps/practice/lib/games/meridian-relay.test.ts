@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
 import { everySetup } from '../../tests/game-settings';
-import { loadGame } from '../../components/learning/games/load';
+import { loadGame } from '@studytomy/game-player/load';
 import {
   allLevels,
   currentLevel,
@@ -14,7 +14,7 @@ import {
   clipLine,
   intersection,
   valueAt,
-} from './meridian-relay';
+} from '@studytomy/game-engine/meridian-relay';
 import type { Setup } from './types';
 
 test('Grade 13: independent exact equation oracle for every playable control setting', async () => {

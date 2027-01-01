@@ -1,6 +1,6 @@
 # Bitwing Cinema
 
-Generated from `lib/games/bitwing-cinema.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/bitwing-cinema.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

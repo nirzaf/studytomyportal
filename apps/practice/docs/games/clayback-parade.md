@@ -1,6 +1,6 @@
 # The Clayback Parade
 
-Generated from `lib/games/clayback-parade.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/clayback-parade.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

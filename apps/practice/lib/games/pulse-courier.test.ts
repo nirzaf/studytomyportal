@@ -1,10 +1,13 @@
 import { expect, test } from 'bun:test';
 import { everySetup } from '../../tests/game-settings';
 import { allLevels } from './engine';
-import { pulseCourier as game, trial } from './pulse-courier';
+import {
+  pulseCourier as game,
+  trial,
+} from '@studytomy/game-engine/pulse-courier';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Scene } from '@/components/learning/games/scenes/pulse-courier';
+import { Scene } from '@studytomy/game-player/scenes/pulse-courier.tsx';
 
 test('all reachable dispatches and recording settings have independently checked answers', () => {
   const rows = [

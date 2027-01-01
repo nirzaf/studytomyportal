@@ -1,6 +1,9 @@
 import { expect, test } from 'bun:test';
 import { allLevels } from './engine';
-import { digitLiftDepot as game, journey } from './digit-lift-depot';
+import {
+  digitLiftDepot as game,
+  journey,
+} from '@studytomy/game-engine/digit-lift-depot';
 import { everySetup } from '../../tests/game-settings';
 import { fileLearningRepository } from '../iprimary/files';
 const columns = [

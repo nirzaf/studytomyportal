@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { loadGame } from '@/components/learning/games/load';
+import { loadGame } from '@studytomy/game-player/load';
 import { everySetup } from '@/tests/game-settings';
 import { allLevels } from './engine';
 import { GAME_IDS } from './ids';

@@ -1,6 +1,6 @@
 # The Robot Games
 
-Generated from `lib/games/robot-games.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/robot-games.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

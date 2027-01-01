@@ -1,6 +1,6 @@
 # The Floating Gallery
 
-Generated from `lib/games/floating-gallery.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/floating-gallery.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

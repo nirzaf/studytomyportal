@@ -1,6 +1,6 @@
 # The Verb Foundry
 
-Generated from `lib/games/verb-foundry.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/verb-foundry.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

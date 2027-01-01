@@ -1,6 +1,6 @@
 # The Echo Shells
 
-Generated from `lib/games/echo-shells.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/echo-shells.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

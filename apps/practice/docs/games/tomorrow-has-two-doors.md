@@ -1,6 +1,6 @@
 # Tomorrow Has Two Doors
 
-Generated from `lib/games/tomorrow-has-two-doors.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/tomorrow-has-two-doors.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

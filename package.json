@@ -40,6 +40,7 @@
     "packages/tomy",
     "packages/ui",
     "packages/game-engine",
+    "packages/game-player",
     "packages/learning-types"
   ],
   "overrides": {

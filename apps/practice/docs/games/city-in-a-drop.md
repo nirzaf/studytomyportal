@@ -1,6 +1,6 @@
 # The City in a Drop
 
-Generated from `lib/games/city-in-a-drop.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/city-in-a-drop.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

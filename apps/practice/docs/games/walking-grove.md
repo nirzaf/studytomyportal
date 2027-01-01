@@ -1,6 +1,6 @@
 # The Walking Grove
 
-Generated from `lib/games/walking-grove.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/walking-grove.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

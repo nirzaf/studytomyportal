@@ -695,7 +695,8 @@ jobs:
             features/studytomy/tests/25-course-catalog-recovery.spec.ts \
             features/studytomy/tests/26-login-form-accessibility.spec.ts \
             features/studytomy/tests/27-shared-tomy.spec.ts \
-            features/studytomy/tests/28-plank-bridge.spec.ts
+            features/studytomy/tests/28-plank-bridge.spec.ts \
+            features/studytomy/tests/29-game-playground.spec.ts
 
       - name: Retain successful synthetic learner Tomy render evidence
         if: ${{ !cancelled() }}

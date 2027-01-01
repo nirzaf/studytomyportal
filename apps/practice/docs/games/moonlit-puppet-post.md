@@ -1,6 +1,6 @@
 # The Moonlit Puppet Post
 
-Generated from `lib/games/moonlit-puppet-post.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/moonlit-puppet-post.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

@@ -18,6 +18,8 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import type { Subject } from '@/lib/iprimary/schema';
+import { LearningButton } from '@studytomy/game-player/button';
+import '@studytomy/game-player/base.css';
 import './system.css';
 
 const icons = {
@@ -43,21 +45,7 @@ export function LearningSurface({
   );
 }
 
-export function LearningButton({
-  className,
-  variant = 'primary',
-  type = 'button',
-  ...props
-}: ComponentPropsWithRef<'button'> & { variant?: 'primary' | 'secondary' }) {
-  return (
-    <button
-      {...props}
-      className={classNames('ls-button', className)}
-      type={type}
-      data-variant={variant}
-    />
-  );
-}
+export { LearningButton };
 
 export function LearningCard({
   className,

@@ -1,13 +1,17 @@
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
-import { model as yard } from '@/components/learning/games/scenes/coupling-yard';
-import { model as glass } from '@/components/learning/games/scenes/glass-detective';
-import { model as gate } from '@/components/learning/games/scenes/noon-gate';
+import { model as yard } from '@studytomy/game-player/scenes/coupling-yard.tsx';
+import { model as glass } from '@studytomy/game-player/scenes/glass-detective.tsx';
+import { model as gate } from '@studytomy/game-player/scenes/noon-gate.tsx';
 import type { GameDefinition, Level, Setup } from './types';
 import { allLevels } from './engine';
-import { couplingYard, pulseAt, convoy } from './coupling-yard';
-import { glassDetective, optics } from './glass-detective';
-import { noonGate, seam, inlay } from './noon-gate';
+import {
+  couplingYard,
+  pulseAt,
+  convoy,
+} from '@studytomy/game-engine/coupling-yard';
+import { glassDetective, optics } from '@studytomy/game-engine/glass-detective';
+import { noonGate, seam, inlay } from '@studytomy/game-engine/noon-gate';
 
 function allSettings(game: GameDefinition, l: Level) {
   let records: Setup[] = [{}];

@@ -10,11 +10,11 @@ import {
   motion,
   relation,
   observation,
-} from './slipstream-station';
+} from '@studytomy/game-engine/slipstream-station';
 import {
   Scene,
   model,
-} from '@/components/learning/games/scenes/slipstream-station';
+} from '@studytomy/game-player/scenes/slipstream-station.tsx';
 import type { Setup, Level } from './types';
 
 const cases = [...allLevels(game), game.design!];

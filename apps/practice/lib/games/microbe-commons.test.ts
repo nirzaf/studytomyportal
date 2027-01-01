@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Scene } from '@/components/learning/games/scenes/microbe-commons';
+import { Scene } from '@studytomy/game-player/scenes/microbe-commons.tsx';
 import { everySetup } from '../../tests/game-settings';
 import { allLevels } from './engine';
-import { microbeCommons as game } from './microbe-commons';
+import { microbeCommons as game } from '@studytomy/game-engine/microbe-commons';
 import { type Level, type Setup } from './types';
 
 const writePicture = (level: Level, setup: Setup, tested: boolean) =>

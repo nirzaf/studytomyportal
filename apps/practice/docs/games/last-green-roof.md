@@ -1,6 +1,6 @@
 # The Last Green Roof
 
-Generated from `lib/games/last-green-roof.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/last-green-roof.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

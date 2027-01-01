@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
-import { model } from '@/components/learning/games/scenes/rainwhale-atlas';
+import { model } from '@studytomy/game-player/scenes/rainwhale-atlas.tsx';
 import { allLevels } from './engine';
-import { rainwhaleAtlas as game } from './rainwhale-atlas';
+import { rainwhaleAtlas as game } from '@studytomy/game-engine/rainwhale-atlas';
 import type { Level, Setup } from './types';
 
 /*

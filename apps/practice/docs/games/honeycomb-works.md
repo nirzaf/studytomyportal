@@ -1,6 +1,6 @@
 # The Honeycomb Works
 
-Generated from `lib/games/honeycomb-works.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/honeycomb-works.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

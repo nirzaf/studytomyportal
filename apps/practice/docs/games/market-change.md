@@ -1,6 +1,6 @@
 # Sami’s Market Stall
 
-Generated from `lib/games/market-change.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/market-change.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

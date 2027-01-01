@@ -32,7 +32,11 @@ function vanishing(css: string): string[] {
   return names;
 }
 
-const folder = dirname(fileURLToPath(import.meta.url));
+const folder = dirname(
+  fileURLToPath(
+    import.meta.resolve('@studytomy/game-player/scenes/sideways-city.tsx'),
+  ),
+);
 for (const file of readdirSync(folder).filter((name) =>
   /(?<!\.test)\.tsx$/.test(name),
 )) {

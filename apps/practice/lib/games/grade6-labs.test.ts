@@ -1,16 +1,20 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
-import { model as freightModel } from '../../components/learning/games/scenes/firefly-freight';
-import { model as radioModel } from '../../components/learning/games/scenes/rainline-radio';
+import { model as freightModel } from '@studytomy/game-player/scenes/firefly-freight.tsx';
+import { model as radioModel } from '@studytomy/game-player/scenes/rainline-radio.tsx';
 import { everySetup } from '../../tests/game-settings';
 import { allLevels } from './engine';
-import { fireflyFreight, inspectLog, liftedStuds } from './firefly-freight';
+import {
+  fireflyFreight,
+  inspectLog,
+  liftedStuds,
+} from '@studytomy/game-engine/firefly-freight';
 import {
   compareLabel,
   intervalFor,
   parseCards,
   rainlineRadio,
-} from './rainline-radio';
+} from '@studytomy/game-engine/rainline-radio';
 import type { GameDefinition, Setup } from './types';
 
 function checkAll(game: GameDefinition, answers: readonly Setup[]) {

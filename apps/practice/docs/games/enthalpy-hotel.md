@@ -1,6 +1,6 @@
 # The Enthalpy Hotel
 
-Generated from `lib/games/enthalpy-hotel.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/enthalpy-hotel.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

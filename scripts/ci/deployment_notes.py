@@ -7,7 +7,7 @@ import subprocess
 REPO = "nirzaf/studytomyportal"
 URL = "https://github.com/" + REPO
 COMMON = ["packages/tomy", "packages/ui", "bun.lock"]
-GAMES = ["packages/game-engine", "packages/learning-types"]
+GAMES = ["packages/game-engine", "packages/game-player", "packages/learning-types"]
 TARGETS = {
     "website": ("Studytomy website", "https://studytomy.com/", ["apps/website", *COMMON],
                 "The published website returned the expected release header after static export validation."),
@@ -56,7 +56,7 @@ def prepare(env):
             "Student and teacher interfaces": ("apps/web/",),
             "Application services": ("apps/api/", "apps/collab/"),
             "Practice activities and supporting services": ("apps/practice/",),
-            "Shared game engine and learning types": ("packages/game-engine/", "packages/learning-types/"),
+            "Shared game engine and learning types": ("packages/game-engine/", "packages/game-player/", "packages/learning-types/"),
             "Shared learning interfaces": ("packages/ui/",),
         }
         summary = [f"- {area}" for area, prefixes in areas.items() if any(file.startswith(prefixes) for file in changed)]

@@ -103,3 +103,7 @@ apps/web/ee
 /apps/web/public/tomy-tip-*.mp3
 /apps/website/public/tomy-tip-*.mp3
 /apps/practice/public/tomy-tip-*.mp3
+
+# Staged from packages/game-player/covers
+apps/web/public/game-cover-*.webp
+apps/practice/public/game-covers/

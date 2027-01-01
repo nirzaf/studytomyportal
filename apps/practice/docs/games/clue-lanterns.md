@@ -1,6 +1,6 @@
 # The Clue Lanterns
 
-Generated from `lib/games/clue-lanterns.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/clue-lanterns.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

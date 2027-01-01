@@ -5,5 +5,5 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 const file = process.argv[2] ?? 'package.json'
 const manifest = JSON.parse(readFileSync(file, 'utf8'))
-manifest.workspaces = ['tomy', 'ui', 'game-engine', 'learning-types'].map(name => '.studytomy-shared/' + name)
+manifest.workspaces = ['tomy', 'ui', 'game-engine', 'game-player', 'learning-types'].map(name => '.studytomy-shared/' + name)
 writeFileSync(file, JSON.stringify(manifest, null, 2) + '\n')

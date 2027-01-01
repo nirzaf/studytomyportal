@@ -3,13 +3,19 @@ import {
   type GameDefinition,
   type Level,
   type Setup,
+  type Value,
   type SkillStatus,
   type Session,
   type Action,
   type LevelResult,
 } from '@studytomy/learning-types';
 
-export type { SkillStatus, Session, Action, LevelResult } from '@studytomy/learning-types';
+export type {
+  SkillStatus,
+  Session,
+  Action,
+  LevelResult,
+} from '@studytomy/learning-types';
 
 export const XP = { solve: 20, independent: 10, bounceBack: 5 } as const;
 /** Unsuccessful tests on one level before the alternative explanation shows. */
@@ -49,7 +55,7 @@ export function currentLevel(
   return session.phase === 'play' && id ? levelById(game, id) : undefined;
 }
 
-function fingerprint(setup: Setup): string {
+export function fingerprint(setup: Setup): string {
   return JSON.stringify(
     Object.entries(setup).sort(([a], [b]) => (a < b ? -1 : 1)),
   );
@@ -95,6 +101,19 @@ export function canPlayBonus(game: GameDefinition, session: Session): boolean {
   );
 }
 
+/** Apply the same legal control ranges and coupled settings in both modes. */
+export function changeSetup(
+  game: GameDefinition,
+  level: Level,
+  setup: Setup,
+  key: string,
+  value: Value,
+): Setup {
+  const changed = { ...setup, [key]: value };
+  if (!validSetup(game.controls(level, setup), changed)) return setup;
+  return game.settle ? game.settle(level, changed) : changed;
+}
+
 export function reduce(
   game: GameDefinition,
   session: Session,
@@ -118,14 +137,15 @@ export function reduce(
   switch (action.type) {
     case 'set': {
       if (solved) return session;
-      const changed = { ...session.setup, [action.key]: action.value };
-      if (!validSetup(game.controls(level, session.setup), changed))
-        return session;
-      return {
-        ...session,
-        setup: game.settle ? game.settle(level, changed) : changed,
-        outcome: 'none',
-      };
+      const setup = changeSetup(
+        game,
+        level,
+        session.setup,
+        action.key,
+        action.value,
+      );
+      if (setup === session.setup) return session;
+      return { ...session, setup, outcome: 'none' };
     }
     case 'hint':
       return solved || session.hints >= level.hints.length
