@@ -12,9 +12,10 @@ Before switching Practice, the prior release matched the original repository at 
 | --- | --- |
 | Website | [Static export](https://github.com/nirzaf/studytomyportal/releases/tag/website-53163731877-20270101162058-1e1a3f2fc991) |
 | Studytomy Portal | [Combined image](https://github.com/nirzaf/studytomyportal/releases/tag/portal-53163731702-20270101162027-1e1a3f2fc991) |
+| Practice Ground | [Hostinger release at `965afb7ac`](https://github.com/nirzaf/studytomyportal/releases/tag/practice-53168284857-20270101165553-965afb7ac0cf) |
 | Practice narration Worker | [Cloudflare release](https://github.com/nirzaf/studytomyportal/releases/tag/practice-worker-53165041349-20270101162905-1e1a3f2fc991) |
 
-The [first Practice run](https://github.com/nirzaf/studytomyportal/actions/runs/53165041349) published the Worker but stopped the site before upload because the Node version differed from the build receipt. [The runtime correction](https://github.com/nirzaf/studytomyportal/pull/100) keeps the exact receipt comparison.
+The [first Practice run](https://github.com/nirzaf/studytomyportal/actions/runs/53165041349) published the Worker but stopped the site before upload because the Node version differed from the build receipt. [The runtime correction](https://github.com/nirzaf/studytomyportal/pull/100) pins Node 26.15.1 while preserving exact receipt checks. The [next run](https://github.com/nirzaf/studytomyportal/actions/runs/53168284857) published the site and left the unchanged Worker in place. Public probes confirmed `965afb7ac` for the site and `1e1a3f2fc` for the three other targets. In Chromium each application served six sampled recordings with matching hashes, one per audience choice.
 
 > **Historical checkpoints follow.** These record the migration as it happened. Earlier instructions to leave deployment off and references to unfinished work describe their original checkpoints.
 
