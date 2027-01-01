@@ -343,7 +343,7 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
               {auto ? <Volume2 /> : <VolumeX />} {auto ? 'Mute' : 'Unmute'}
             </button>
             <button type="button" onClick={() => disable(true)}>Hide for this tab</button>
-            <NarrationTools voice={voice} />
+            <NarrationTools voice={voice} tipsFor={!restricted && screen === 'home' && !busy ? '7–9' : undefined} />
             {pinned && <button type="button" title="Reset position" aria-label="Reset position" onClick={position.reset}><RotateCcw /></button>}
           </div>
           {failed && <p role="status" className={styles.error}>Audio unavailable. You can still read the text or try again.</p>}

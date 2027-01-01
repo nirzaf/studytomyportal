@@ -24,7 +24,7 @@ export const TomyFigure = memo(function TomyFigure({
   still,
   mouth,
   speaking,
-  muted = false,
+  muted: automaticMuted = false,
   reaction,
   travel = null,
   antic = null,
@@ -49,6 +49,9 @@ export const TomyFigure = memo(function TomyFigure({
   /** Where to look, from -1 to 1 around Tomy, such as at the cursor. */
   gaze?: () => { x: number; y: number } | null;
 }) {
+  // Explicit playback temporarily lifts the tape, without enabling automatic speech.
+  const muted = automaticMuted && !speaking;
+  const figure = useRef<HTMLSpanElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [flat, setFlat] = useState(false);
   const [ready, setReady] = useState(false);
@@ -257,8 +260,27 @@ export const TomyFigure = memo(function TomyFigure({
     };
   }, [active, flat]);
 
+  useEffect(() => {
+    if (still || !speaking || (active && ready && !flat)) return;
+    const lips = figure.current?.querySelector<SVGGElement>('.tg-svg-mouth');
+    if (!lips) return;
+    let frame = 0;
+    const draw = () => {
+      const level = mouth();
+      // Device speech does not expose its waveform. Keep a steady speaking pose.
+      lips.style.transform = 'scaleY(' + (level === null ? 0.65 : 0.25 + 0.85 * level) + ')';
+      frame = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => {
+      cancelAnimationFrame(frame);
+      lips.style.removeProperty('transform');
+    };
+  }, [active, flat, ready, speaking, still, mouth]);
+
   return (
     <span
+      ref={figure}
       className="tg-figure"
       data-mood={mood}
       data-muted={muted}

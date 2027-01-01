@@ -153,3 +153,25 @@ test('a suspended audio device gives up honestly rather than displaying endless 
     expect(sources[0].stop).toHaveBeenCalledTimes(1)
     expect(sources[0].disconnect).toHaveBeenCalledTimes(1)
   }))
+
+test('voice stays silent until requested and yields immediately to a microphone', async () => {
+  await withNarrator(async ({ voice, dom, sources, output, read, deliver }) => {
+    expect(sources).toHaveLength(0)
+    const gain = output.createGain()
+    output.createGain = () => gain
+    await act(async () => voice().adjustVolume(0.5))
+    await read()
+    await deliver()
+    expect(gain.gain.value).toBe(0.5)
+    const capture = detail => act(async () => {
+      dom.dispatchEvent(new dom.CustomEvent('studytomy:microphone', { detail }))
+    })
+    await capture(true)
+    expect(sources[0].stop).toHaveBeenCalled()
+    await read()
+    expect(voice().speaking).toBe(false)
+    await capture(false)
+    await read()
+    expect(voice().speaking).toBe(true)
+  })
+})
