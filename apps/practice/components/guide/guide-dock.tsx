@@ -152,6 +152,7 @@ function GuideDock({
   }, [message, speaking, onClose]);
 
   const open = !!message;
+  const { grab } = position;
   useEffect(() => {
     if (!open) return;
     const escape = (event: KeyboardEvent) => {
@@ -159,6 +160,7 @@ function GuideDock({
     };
     document.addEventListener('keydown', escape);
     const outside = (event: Event) => {
+      if (grab.current) return;
       if (
         event.target instanceof Node &&
         !dockRef.current?.contains(event.target)
@@ -170,7 +172,7 @@ function GuideDock({
       document.removeEventListener('keydown', escape);
       document.removeEventListener('focusin', outside);
     };
-  }, [open, onClose, dockRef]);
+  }, [open, onClose, dockRef, grab]);
 
   const restingDir: -1 | 1 = visit
     ? visit.perch.dir

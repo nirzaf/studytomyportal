@@ -140,6 +140,7 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
     return () => clearTimeout(timeout)
   }, [reaction])
 
+  const { grab } = position
   useEffect(() => {
     if (!open) return
     const escape = (event: KeyboardEvent) => {
@@ -150,6 +151,10 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
       }
     }
     const outside = (event: Event) => {
+      // Some touch/pointer browsers move focus to the document while a
+      // captured avatar is being dragged. This is not a request to dismiss
+      // the open help; ordinary outside focus/click still dismisses it.
+      if (event.type === 'focusin' && grab.current) return
       if (event.target instanceof Node && !avatar.current?.parentElement?.contains(event.target)) setOpen(false)
     }
     document.addEventListener('keydown', escape, true)
@@ -160,7 +165,7 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
       document.removeEventListener('pointerdown', outside, true)
       document.removeEventListener('focusin', outside, true)
     }
-  }, [open])
+  }, [open, grab])
 
   useEffect(() => {
     if (open) {
