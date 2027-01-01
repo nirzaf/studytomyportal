@@ -1,3 +1,4 @@
+import type { Locator } from '@playwright/test';
 import { expect, test } from './portal';
 
 test.describe('study assistant', () => {
@@ -107,6 +108,130 @@ test.describe('playground', () => {
     }
     await portal.button('Finish the quiz').click();
     await expect(portal.button('Start the quiz')).toBeVisible();
+  });
+
+  for (const width of [390, 1440]) {
+    test(`plant cell: the completed guide leaves changing quiz controls usable at ${width}px`, async ({ page, portal, browserName }, testInfo) => {
+      const height = width < 640 ? 844 : 900;
+      const initialWidth = width < 640 ? 1440 : 390;
+      await page.setViewportSize({ width: initialWidth, height: initialWidth < 640 ? 844 : 900 });
+      await page.clock.install();
+      await portal.open();
+      await portal.go('Playground', 'Plant cell');
+      await portal.useDiagram();
+      await portal.button('Show me').click();
+      const guide = page.getByRole('group', { name: /^Guide/ });
+      await expect(guide).toHaveAccessibleName(/^Guide, step 1 of/);
+      const parts = portal.stage.getByRole('list', { name: 'Parts of the cell' });
+
+      // Reproduce the real overlap: the learner moves ahead to the quiz
+      // while the guide is waiting to catch up. Pause only the scheduling
+      // clock so the 380ms catch-up cannot finish between these real, trusted
+      // pointer actions. Never send synthetic or forced control clicks.
+      await page.clock.pauseAt(await page.evaluate(() => Date.now() + 400));
+      const clickWhileWaiting = async (control: Locator) => {
+        await control.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await page.clock.runFor(24);
+        const aim = await control.evaluate(el => {
+          const box = el.getBoundingClientRect();
+          const x = box.left + box.width / 2, y = box.top + box.height / 2;
+          const hit = document.elementFromPoint(x, y);
+          return { x, y, hit: !!hit && el.contains(hit) };
+        });
+        expect(aim.hit, 'The actual learner control must be hit-testable').toBe(true);
+        await page.mouse.click(aim.x, aim.y);
+        await page.clock.runFor(24);
+      };
+      try {
+        await clickWhileWaiting(portal.button('Start the quiz'));
+        await expect(portal.stage).toContainText('Question 1 of 5');
+        await clickWhileWaiting(parts.getByRole('button', { name: 'Vacuole' }));
+        await expect(portal.stage.getByRole('link', { name: 'Open Studytomy Portal' })).toHaveCount(0);
+        await clickWhileWaiting(parts.getByRole('button', { name: 'Chloroplast', exact: true }));
+        await clickWhileWaiting(portal.button('Next question'));
+        await expect(portal.stage).toContainText('Question 2 of 5');
+        await clickWhileWaiting(parts.getByRole('button', { name: 'Mitochondrion', exact: true }));
+        await expect(portal.stage).toContainText('The mitochondrion.');
+        await page.clock.runFor(600);
+      } finally {
+        await page.clock.resume();
+      }
+      await expect(guide).toHaveAccessibleName('Guide finished');
+      const completed = await guide.elementHandle();
+      const next = portal.button('Next question');
+      // The completed remote must remain usable after actual viewport/layout
+      // changes, but its buttons must never sit on the learner's next action.
+      await page.setViewportSize({ width, height });
+      await next.scrollIntoViewIfNeeded();
+      await expect(guide).toBeInViewport({ ratio: 1 });
+      expect(await guide.evaluate((el, original) => el === original, completed)).toBe(true);
+      await expect(guide.getByRole('button', { name: 'Next: Mass and velocity' })).toBeVisible();
+      await expect(guide.getByRole('button', { name: 'Show me again' })).toBeVisible();
+      await expect(guide.getByRole('button', { name: 'Close the guide' })).toBeVisible();
+      await expect.poll(() => guide.evaluate(el => Array.from(el.querySelectorAll('button')).every(button => {
+        const box = button.getBoundingClientRect();
+        const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+        return !!hit && button.contains(hit);
+      }))).toBe(true);
+      await expect.poll(() => next.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+        return !!hit && el.contains(hit);
+      })).toBe(true);
+      if (width >= 640) {
+        // Every completed action remains keyboard-focusable. Exercise real
+        // Tab order where the browser's defaults include buttons; WebKit's
+        // native default may skip buttons, but explicit focus still works.
+        for (const [i, name] of ['Show me again', 'Next: Mass and velocity', 'Close the guide'].entries()) {
+          const action = guide.getByRole('button', { name });
+          expect(await action.evaluate(el => (el as HTMLButtonElement).tabIndex)).toBe(0);
+          if (i === 0 || browserName === 'webkit') await action.focus();
+          else await page.keyboard.press('Tab');
+          await expect(action).toBeFocused();
+        }
+      }
+      await page.screenshot({ path: testInfo.outputPath(`plant-finished-guide-${width}.png`) });
+      for (const name of ['Large central vacuole', 'Nucleus', 'Cell membrane']) {
+        await portal.button('Next question').click();
+        await parts.getByRole('button', { name, exact: true }).click();
+      }
+      await portal.button('Finish the quiz').click();
+      await expect(portal.button('Start the quiz')).toBeVisible();
+    });
+  }
+
+  test('plant cell: completed guide actions work by keyboard with reduced motion', async ({ page, portal }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await portal.open();
+    await portal.go('Playground', 'Plant cell');
+    // Reduced motion already selects the accessible diagram (or the
+    // browser's no-WebGL fallback), even if a WebGL probe succeeds.
+    await expect(portal.stage).toContainText(/Showing the diagram because your device asks for less motion|This browser can’t draw in 3D, so here is the diagram/);
+    const guide = page.getByRole('group', { name: /^Guide/ });
+    const finishByMovingAhead = async () => {
+      await expect(guide).toHaveAccessibleName(/^Guide, step 1 of/);
+      await portal.button('Start the quiz').click();
+      await expect(guide).toHaveAccessibleName('Guide finished');
+    };
+    const activate = async (name: string) => {
+      const button = guide.getByRole('button', { name, exact: true });
+      await button.focus();
+      await expect(button).toBeFocused();
+      await page.keyboard.press('Enter');
+    };
+
+    await portal.button('Show me').click();
+    await finishByMovingAhead();
+    await activate('Show me again');
+    await finishByMovingAhead();
+    await activate('Close the guide');
+    await expect(guide).toHaveCount(0);
+    await expect(portal.button('Show me')).toBeFocused();
+    await portal.button('Show me').click();
+    await finishByMovingAhead();
+    await activate('Next: Mass and velocity');
+    await expect(portal.stage.getByRole('heading', { name: 'Mass and velocity', exact: true })).toBeVisible();
+    await expect(guide).toHaveAccessibleName(/^Guide, step 1 of/);
   });
 });
 
