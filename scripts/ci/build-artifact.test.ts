@@ -42,3 +42,24 @@ test('the tested Website static export is bound to the exact build and rejects c
   expect(()=>verifyReceipt(receipt,'website',build,root)).toThrow()
  }finally{rmSync(root,{recursive:true,force:true})}
 })
+
+test('Practice verifies both receipts with the build job’s explicit Node and Bun versions', async () => {
+  type Step = { uses?: string; run?: string; with?: Record<string, string | number> }
+  const { jobs } = Bun.YAML.parse(await Bun.file(new URL('../../.github/workflows/practice.yml', import.meta.url)).text()) as {
+    jobs: Record<string, { steps: Step[] }>
+  }
+  function versions(job: string, command: string) {
+    const steps = jobs[job].steps
+    const index = steps.findIndex(step => step.run?.includes('build-artifact.ts ' + command + ' '))
+    expect(index).toBeGreaterThan(0)
+    return ['node', 'bun'].map(tool => {
+      const setup = steps.slice(0, index).findLast(step => step.uses?.includes('/setup-' + tool + '@'))
+      const version = setup?.with?.[tool + '-version']
+      expect(version).toBeDefined()
+      return version
+    })
+  }
+  for (const [target, job] of [['practice', 'deploy'], ['practice-worker', 'deploy-worker']]) {
+    expect(versions(job, 'verify ' + target)).toEqual(versions('build', 'create ' + target))
+  }
+})

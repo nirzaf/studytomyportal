@@ -395,7 +395,7 @@ jobs:
         if: steps.tip.outputs.current == 'true'
         run: |
           set -euo pipefail
-          for attempt in $(seq 12); do
+          for _ in $(seq 12); do
             served=$(bun scripts/ci/release-base.ts practice-worker || true)
             [ "$served" = "$GITHUB_SHA" ] && break
             sleep 5
@@ -438,6 +438,10 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: scripts/ci
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        if: steps.tip.outputs.current == 'true'
+        with:
+          node-version: 26
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         if: steps.tip.outputs.current == 'true'
         with:
