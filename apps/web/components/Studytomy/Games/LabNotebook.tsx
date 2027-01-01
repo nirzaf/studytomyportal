@@ -21,7 +21,7 @@ export default function LabNotebook({ game, lab }: { game: GameDefinition, lab: 
                       <div key={control.key} className="rounded-lg border border-primary/15 bg-card px-2 py-1">
                         <dt className="text-xs">{control.label}</dt>
                         <dd className="font-bold">{control.kind === 'range'
-                          ? String(value) + control.unit
+                          ? control.format?.(Number(value)) ?? String(value) + control.unit
                           : control.options.find(option => option.value === value)?.label}</dd>
                       </div>
                     )

@@ -59,6 +59,26 @@ test('browse and search the playground and compare two experiments without chang
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 
+test('lab reset clears invalid drafts and the notebook preserves formatted measurements', async ({ page }) => {
+  await page.goto('/games/glass-detective?mode=lab')
+  const entry = page.getByRole('spinbutton').first()
+  const initial = await entry.inputValue()
+  await entry.fill('')
+  await expect(entry).toHaveAttribute('aria-invalid', 'true')
+  await page.getByRole('button', { name: 'Run experiment' }).click()
+  await expect(entry).toBeFocused()
+  await expect(page.getByText('Latest · Run 1')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Reset lab' }).click()
+  await expect(entry).toHaveValue(initial)
+  await expect(entry).toHaveAttribute('aria-invalid', 'false')
+
+  await page.goto('/games/midnight-leaf?mode=lab')
+  await page.getByRole('button', { name: 'Run experiment' }).click()
+  const notes = page.getByRole('region', { name: 'Lab notebook' })
+  await expect(notes.getByText('−0.6 MPa', { exact: true })).toBeVisible()
+  await expect(notes.getByText('−0.8 MPa', { exact: true })).toBeVisible()
+})
+
 test('all 113 lab deep links load the matching interactive game and switch to guided play', async ({ page }) => {
   test.setTimeout(420_000)
   const errors: string[] = []

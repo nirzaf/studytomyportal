@@ -62,6 +62,9 @@ function Studio({ loaded, initialLab }: { loaded: LoadedGame, initialLab: boolea
   )
   const [inLab, setInLab] = useState(initialLab)
   const [lab, setLab] = useState(() => newExperiment(game.levels[0]))
+  // Reset local scene inspections and unfinished numeric input, even when the
+  // underlying setup is still at its starting value.
+  const [labRevision, resetTools] = useReducer((n: number) => n + 1, 0)
   const view = use3DView(!!loaded.model)
   const { index, queue, hints, unsuccessful } = session
   const level = inLab ? lab.level : currentLevel(game, session)
@@ -147,7 +150,7 @@ function Studio({ loaded, initialLab }: { loaded: LoadedGame, initialLab: boolea
               <p className="mb-3 mt-1 text-sm leading-relaxed sm:text-base">{level.story}</p>
               {bridge ? <BridgeScene level={level} setup={setup} solved={solved} /> : (
                 <div className="learning-surface ls-game rounded-2xl p-2 sm:p-4 [&_.ls-viewer-controls]:flex [&_.ls-viewer-controls]:flex-wrap [&_.ls-viewer-controls]:gap-2">
-                  <SceneFigure key={String(inLab) + level.id} {...loaded} view={view} level={level} setup={setup}
+                  <SceneFigure key={(inLab ? labRevision : 'play') + ':' + level.id} {...loaded} view={view} level={level} setup={setup}
                     previous={inLab ? (observed ? lab.previous : lab.latest)?.setup : outcome === 'none' ? session.observation : session.previous}
                     outcome={outcome} misconception={misconception} supported={supported} runs={inLab ? lab.runs : session.runs}
                     editableAfterSuccess={inLab} onSet={change} />
@@ -156,7 +159,7 @@ function Studio({ loaded, initialLab }: { loaded: LoadedGame, initialLab: boolea
             </div>
             <section aria-label={inLab ? 'Lab controls' : 'Challenge controls'} className="min-w-0 rounded-2xl border bg-card p-3 text-card-foreground shadow-sm sm:p-5">
               <h3 className="text-pretty font-bold leading-snug text-primary sm:text-lg">{level.task}</h3>
-              <div ref={controls} key={String(inLab) + level.id} className="my-4">
+              <div ref={controls} key={(inLab ? labRevision : 'play') + ':' + level.id} className="my-4">
                 {bridge ? (
                   <fieldset disabled={solved} className={cn('grid gap-3', level.mode === 'order' && 'grid-cols-2')}>
                     <legend className="sr-only">Bridge settings</legend>
@@ -194,7 +197,7 @@ function Studio({ loaded, initialLab }: { loaded: LoadedGame, initialLab: boolea
                   {solved && <ArrowRight className="size-5" aria-hidden />}
                 </button>
                 {inLab ? (
-                  <button className={cn(OUTLINE_BUTTON, 'px-3')} onClick={() => setLab(newExperiment(level))}>
+                  <button className={cn(OUTLINE_BUTTON, 'px-3')} onClick={() => { setLab(newExperiment(level)); resetTools() }}>
                     <RotateCcw className="size-5" aria-hidden /> Reset lab
                   </button>
                 ) : !solved && hints < level.hints.length && (
