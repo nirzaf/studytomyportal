@@ -9,6 +9,8 @@ import { find } from './find';
 import { FINISHED, useGuides } from './GuideProvider';
 
 export interface OverlayProps {
+  /** Only the current turn may show or listen for learner interactions. */
+  active: boolean;
   /** The demo to point inside. */
   demo: HTMLElement;
   place: string;
@@ -146,8 +148,8 @@ const remoteButton = 'demo-press on-dark grid size-11 shrink-0 place-items-cente
  * A guide without written steps. A hand shows the gesture on the real control, and the
  * guide moves on when the visitor makes it. Driver.js keeps track of the steps.
  */
-export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: OverlayProps) {
-  const { following, ask, follow, stop, takeFocus, steps: saved } = useGuides();
+export default function GuideOverlay({ active, demo, place, id, steps, next, top = 0 }: OverlayProps) {
+  const { following, ask, follow, complete, dismissCompleted, stop, takeFocus, steps: saved } = useGuides();
   const calm = useReducedMotion();
   const engaged = following === id;
   const [index, setIndex] = useState<number | null>(null);
@@ -223,14 +225,14 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
 
   // The last step of a guide can open another activity. Whoever followed it there keeps being guided.
   useEffect(() => {
-    if (following !== null && following !== id && saved.get(following) === FINISHED) follow(id);
-  }, [follow, following, id, saved]);
+    if (active && following !== null && following !== id && saved.get(following) === FINISHED) follow(id);
+  }, [active, follow, following, id, saved]);
 
   // Someone who asked with the keyboard can carry on from the remote.
   const ready = view !== null;
   useEffect(() => {
-    if (ready && takeFocus()) main.current?.focus({ preventScroll: true });
-  }, [ready, takeFocus]);
+    if (active && ready && takeFocus()) main.current?.focus({ preventScroll: true });
+  }, [active, ready, takeFocus]);
 
   // Driver.js decides which step is showing. It waits for controls, and hears the visitor use them.
   useEffect(() => {
@@ -288,8 +290,7 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
       },
       onDestroyed: (_, __, { reason }) => {
         if (reason !== 'done') return;
-        saved.set(id, FINISHED);
-        follow(null);
+        complete(place, id);
         setIndex(null);
         setPhase('done');
       },
@@ -303,7 +304,7 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
       cancelDrag.current?.();
       guide.destroy();
     };
-  }, [demo, follow, id, measure, saved, steps]);
+  }, [complete, demo, id, measure, place, saved, steps]);
 
   // Follows the thing pointed at, and notices results that no single click can announce.
   useEffect(() => {
@@ -372,7 +373,7 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
   // Observe only actual changes; don't restart the guide's polling or react
   // to its own transform/status mutations.
   useLayoutEffect(() => {
-    if (phase !== 'done') return;
+    if (!active || phase !== 'done') return;
     let frame = 0;
     const soon = () => {
       if (frame) return;
@@ -406,10 +407,11 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
       window.removeEventListener('scroll', soon, { capture: true });
       window.removeEventListener('resize', soon);
     };
-  }, [phase, demo, measure]);
+  }, [active, phase, demo, measure]);
 
   // Steps aside for a visitor who is doing something else, and catches up with one who is ahead.
   useEffect(() => {
+    if (!active) return;
     const state = now.current;
     let timer = 0;
     let catchUp = 0;
@@ -427,7 +429,10 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
       }, SETTLE_MS);
     };
     const elsewhere = () => {
-      if (phase === 'done') return setPhase('closed');
+      if (phase === 'done') {
+        dismissCompleted(id);
+        return setPhase('closed');
+      }
       setAside(true);
       window.clearTimeout(timer);
       timer = window.setTimeout(() => setAside(false), latest.current.engaged ? ASIDE_MS.following : ASIDE_MS.hinting);
@@ -479,7 +484,7 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
       window.removeEventListener('pointerup', up, { capture: true });
       window.removeEventListener('pointercancel', up, { capture: true });
     };
-  }, [demo, phase, steps]);
+  }, [active, demo, dismissCompleted, id, phase, steps]);
 
   /** Drags on the page itself, with the hand on top. The demo hears the same events a finger makes. */
   const drag = async (thing: Element, { tip, end }: HandPath) => {

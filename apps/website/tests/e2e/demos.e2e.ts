@@ -163,21 +163,57 @@ test.describe('playground', () => {
       // changes, but its buttons must never sit on the learner's next action.
       await page.setViewportSize({ width, height });
       await next.scrollIntoViewIfNeeded();
-      await expect(guide).toBeInViewport({ ratio: 1 });
-      expect(await guide.evaluate((el, original) => el === original, completed)).toBe(true);
-      await expect(guide.getByRole('button', { name: 'Next: Mass and velocity' })).toBeVisible();
-      await expect(guide.getByRole('button', { name: 'Show me again' })).toBeVisible();
-      await expect(guide.getByRole('button', { name: 'Close the guide' })).toBeVisible();
-      await expect.poll(() => guide.evaluate(el => Array.from(el.querySelectorAll('button')).every(button => {
-        const box = button.getBoundingClientRect();
-        const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-        return !!hit && button.contains(hit);
-      }))).toBe(true);
-      await expect.poll(() => next.evaluate(el => {
-        const box = el.getBoundingClientRect();
-        const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-        return !!hit && el.contains(hit);
-      })).toBe(true);
+      const sameCompletedGuide = async () => {
+        await expect(guide).toHaveAccessibleName('Guide finished');
+        await expect(guide).toBeInViewport({ ratio: 1 });
+        expect(await guide.evaluate((el, original) => el === original, completed)).toBe(true);
+        await expect(guide.getByRole('button', { name: 'Next: Mass and velocity' })).toBeVisible();
+        await expect(guide.getByRole('button', { name: 'Show me again' })).toBeVisible();
+        await expect(guide.getByRole('button', { name: 'Close the guide' })).toBeVisible();
+        await expect.poll(() => guide.evaluate(el => Array.from(el.querySelectorAll('button')).every(button => {
+          const box = button.getBoundingClientRect();
+          const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+          return !!hit && button.contains(hit);
+        }))).toBe(true);
+        await expect.poll(() => next.evaluate(el => {
+          const box = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+          return !!hit && el.contains(hit);
+        })).toBe(true);
+      };
+      await sameCompletedGuide();
+      if (width >= 640) {
+        // A phone-to-desktop reflow can briefly expose an entirely different
+        // demo even though the learner returns to the same quiz. Exercise
+        // that real ownership handoff, rather than rely on browser scroll
+        // anchoring to keep the current demo in the viewport.
+        const assistant = page.getByRole('region', { name: 'Meet your personal study assistant.' });
+        await page.clock.runFor(1500); // Let the already-completed guide's original explicit ask hold expire.
+        await assistant.getByRole('button', { name: /^Two forces balance/ }).evaluate(el =>
+          el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await expect(assistant.getByRole('group', { name: /^Guide, step/ })).toBeVisible();
+        await expect(guide).toHaveCount(1);
+        expect(await completed!.evaluate(el => {
+          const layer = el.closest('[data-guide-layer]');
+          const button = el.querySelector('button');
+          button?.focus({ preventScroll: true });
+          return {
+            connected: el.isConnected, inert: !!layer?.hasAttribute('inert'),
+            display: layer ? getComputedStyle(layer).display : null,
+            width: el.getBoundingClientRect().width, focused: el.contains(document.activeElement),
+          };
+        })).toEqual({ connected: true, inert: true, display: 'none', width: 0, focused: false });
+        await page.screenshot({ path: testInfo.outputPath('plant-guide-other-owner.png') });
+        // Return to the exact same learner control, then exercise both
+        // viewport directions again while keeping its completed guide.
+        await next.scrollIntoViewIfNeeded();
+        await sameCompletedGuide();
+        for (const [w, h] of [[390, 844], [1440, 900]]) {
+          await page.setViewportSize({ width: w, height: h });
+          await next.scrollIntoViewIfNeeded();
+          await sameCompletedGuide();
+        }
+      }
       if (width >= 640) {
         // Every completed action remains keyboard-focusable. Exercise real
         // Tab order where the browser's defaults include buttons; WebKit's
@@ -193,6 +229,8 @@ test.describe('playground', () => {
       await page.screenshot({ path: testInfo.outputPath(`plant-finished-guide-${width}.png`) });
       for (const name of ['Large central vacuole', 'Nucleus', 'Cell membrane']) {
         await portal.button('Next question').click();
+        // A real learner action dismisses the finished remote, as before.
+        await expect(portal.stage.getByRole('group', { name: 'Guide finished' })).toHaveCount(0);
         await parts.getByRole('button', { name, exact: true }).click();
       }
       await portal.button('Finish the quiz').click();
@@ -222,16 +260,60 @@ test.describe('playground', () => {
 
     await portal.button('Show me').click();
     await finishByMovingAhead();
+    const first = await guide.elementHandle();
     await activate('Show me again');
     await finishByMovingAhead();
+    expect(await first!.evaluate(el => el.isConnected)).toBe(false);
+    const second = await guide.elementHandle();
     await activate('Close the guide');
     await expect(guide).toHaveCount(0);
+    expect(await second!.evaluate(el => el.isConnected)).toBe(false);
     await expect(portal.button('Show me')).toBeFocused();
+    const assistant = page.getByRole('region', { name: 'Meet your personal study assistant.' });
+    await assistant.getByRole('button', { name: /^Two forces balance/ }).evaluate(el =>
+      el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await portal.button('Show me').scrollIntoViewIfNeeded();
+    await expect(guide).toHaveCount(0);
     await portal.button('Show me').click();
     await finishByMovingAhead();
     await activate('Next: Mass and velocity');
     await expect(portal.stage.getByRole('heading', { name: 'Mass and velocity', exact: true })).toBeVisible();
     await expect(guide).toHaveAccessibleName(/^Guide, step 1 of/);
+  });
+
+  test('plant cell: only the most recently completed hint remains parked', async ({ page, portal }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.clock.install();
+    await portal.open();
+    await portal.go('Playground', 'Plant cell');
+    await portal.button('Show me').click();
+    const guide = page.getByRole('group', { name: /^Guide/ });
+    await expect(guide).toHaveAccessibleName(/^Guide, step 1 of/);
+    await portal.button('Start the quiz').click();
+    await expect(guide).toHaveAccessibleName('Guide finished');
+    const first = await guide.elementHandle();
+    await page.clock.runFor(1500);
+    const sentence = page.getByRole('group', { name: 'Move the comma' });
+    await sentence.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const comma = sentence.getByRole('button', { name: /^Comma, not in the sentence/ });
+    await comma.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const hint = sentence.getByRole('group', { name: /^Guide/ });
+    await expect(hint).toHaveAccessibleName('Guide, step 1 of 2');
+    // Use the real punctuation control, not Show me (which explicitly
+    // replaces the previous guide). A different hint can complete itself.
+    await sentence.locator('[data-guide="comma-gap"]').click();
+    await expect(sentence.getByRole('status', { name: 'Comma feedback' })).toContainText('Correct!');
+    await expect(hint).toHaveAccessibleName('Guide, step 2 of 2');
+    await sentence.getByRole('button', { name: 'Next sentence' }).click();
+    await expect(hint).toHaveAccessibleName('Guide finished');
+    expect(await first!.evaluate(el => el.isConnected)).toBe(false);
+    const second = await hint.elementHandle();
+    await portal.button('Leave the quiz').scrollIntoViewIfNeeded();
+    await expect(portal.stage.getByRole('group', { name: 'Guide finished' })).toHaveCount(0);
+    expect(await second!.evaluate(el => el.isConnected)).toBe(true);
+    await portal.button('Show me').click();
+    await expect(portal.stage.getByRole('group', { name: /^Guide/ })).toHaveAccessibleName(/^Guide, step 1 of/);
+    expect(await second!.evaluate(el => el.isConnected)).toBe(false);
   });
 });
 
