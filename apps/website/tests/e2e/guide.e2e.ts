@@ -12,9 +12,10 @@ type GuideActionProof = {
 };
 type GuideProofWindow = Window & { guideActionProof?: GuideActionProof };
 
-/** Lets the guide do every step, and waits for the ones that are only to be watched. */
+/** Lets the guide do steps until the requested accessible state, including steps that must be watched. */
 async function play(
   page: Page, beforeAction?: (action: ActualGuideAction) => Promise<void>, totalBudget = 50_000,
+  finishAt: string | RegExp = 'Guide finished',
 ) {
   const guide = remote(page);
   let misdirected = false;
@@ -91,7 +92,12 @@ async function play(
       lastProgressAt = now;
     }
     if (now > deadline) throw Error(`Guide exceeded its ${totalBudget}ms journey budget at ${state.step ?? 'no visible guide'}`);
-    if (state.step === 'Guide finished') break;
+    const reached = typeof finishAt === 'string' ? state.step === finishAt : finishAt.test(state.step ?? '');
+    if (reached) {
+      // Stopping at an intermediate step must also remove its unused click proof.
+      if (before) await takeProof();
+      break;
+    }
     const progressBudget = state.watching ? 25_000 : 20_000;
     if (now - lastProgressAt > progressBudget)
       throw Error(`No actual guide progress for ${progressBudget}ms at ${state.step ?? 'no visible guide'}`);
@@ -186,7 +192,7 @@ async function play(
     } else if (before) await takeProof();
     await page.waitForTimeout(100);
   }
-  await expect(guide).toHaveAccessibleName('Guide finished', { timeout: 600 });
+  await expect(guide).toHaveAccessibleName(finishAt, { timeout: 600 });
   expect(misdirected, 'An automatic click must not activate any unrelated control').toBe(false);
   return acceptedActions;
 }
@@ -475,7 +481,13 @@ test('the guide drags for a visitor who prefers no movement', async ({ page, por
     const before = await value.inputValue();
     await portal.button('Show me').click();
     await step(page, 1);
-    await remote(page).getByRole('button', { name: 'Do this step for me' }).click();
+    // WebKit can scroll the same floating button from Do to Bring during a
+    // native click. Count the actual accepted Perform operation, not the
+    // label before scrolling; a legitimate Bring may precede the real drag.
+    const actions = await play(page, undefined, 15_000, /^Guide, step 2 of/);
+    const performed = actions.filter(action => action.label === 'Do this step for me');
+    expect(performed).toHaveLength(1);
+    expect(performed[0].step).toMatch(/^Guide, step 1 of/);
     await step(page, 2);
     await expect(value).not.toHaveValue(before);
   }
