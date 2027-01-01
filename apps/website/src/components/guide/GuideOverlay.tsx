@@ -172,7 +172,11 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
   useEffect(() => { latest.current = { engaged, calm }; }, [engaged, calm]);
 
   const bring = useCallback((thing: Element) => {
-    thing.scrollIntoView({ block: 'center', inline: 'center', behavior: latest.current.calm ? 'auto' : 'smooth' });
+    // On the narrow tank layout WebKit can spend several seconds scrolling
+    // one pixel per frame while the floating objects reset. Centre its fixed
+    // frame immediately so the hand points at the object as it moves.
+    const tank = thing.hasAttribute('data-guide-scroll-frame') && window.innerWidth < 768;
+    thing.scrollIntoView({ block: 'center', inline: 'center', behavior: tank || latest.current.calm ? 'instant' : 'smooth' });
   }, []);
 
   /** Finds where everything is now. */
