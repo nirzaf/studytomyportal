@@ -262,3 +262,61 @@ The separate mandatory shared package unit gate passed three tests
 (18 assertions), including those two and the new recorded-audio
 identity test. Combined coverage is therefore 1,460 tests, not a
 removal of the two existing motion regressions.
+
+
+### Full 1cce hosted checkpoint and additional browser corrections
+
+Exact `1cce940d417ed9d25460fc28a2e0a10ca0aa06e5` passed Portal CI
+19/19 (1,167 Web unit tests, 1,478,962 assertions, 12 actual synthetic
+browser journeys and exact combined image smoke), security both scans,
+and Practice all required checks/design 8/8. Practice 307 browser
+cases completed, 306 first attempt and one existing number-line model
+test on retry. The first failure trace was not retained; the successful
+retry showed the expected objective and actual control. Source review
+identified an independent possible race: progress-store hydration
+previously advertised the provisional SSR question as ready before the
+actual saved practice session was reconciled. The narrow readiness
+barrier now prevents early interaction/nudges, and a real-browser
+regression observes the first ready model after restoring a saved
+base-ten objective, then the real number-line Explore interaction. This
+is a justified readiness correction, not a proven diagnosis of the
+missing initial trace.
+
+Website exact static build and 189 unit/lint/typecheck, all three
+artifact receipts, passed, but full matrix browser acceptance was red.
+Independent one-worker Mac repro passed all six additional Firefox
+cases (11.5 seconds), nine WebKit physics/guide/tank/train cases
+(1.7 minutes) and seven Chromium responsive/guide/education cases
+(16.7 seconds). Receipt-verified actual PR static artifact 97 files
+(synthetic merge checkout `f07f57613ed6bb2f560274637be50817adb397f4`,
+not live) independently ran on pinned Linux Firefox one worker:
+the assistant disclosure and actual manual walkthrough drag passed;
+only the already measured 0.000061 CSS-px geometry assertion failed.
+Local diagnostic Serve could not query network interfaces in the
+sandbox, so the same unchanged verified bytes were served over a
+local-only Python static server; this is not claimed as identical
+production runner hardware.
+
+Hosted traces nevertheless showed real guide overlap over native
+`summary` controls; the guide now prioritises actual interactive
+clearance over decorative text/sticky placement and permits click-through
+of decorative nonbutton regions. A scientific/grammar feedback status
+has an explicit accessible name, preserving the separate guide live
+announcement. Trusted moving touch and walkthrough takeover tests
+now measure the actual current hit target and actual started/cancelled
+drag, not stale coordinates sampled hundreds of milliseconds earlier.
+The original real press snap correction and all no-jump/no-remount
+assertions stay intact.
+
+Real headless Linux WebAudio can be suspended indefinitely despite
+approved recording HTTP200. Production now bounds unavailable output
+startup, releases sources and listeners, falls back to an available
+local device voice or honest Audio unavailable text, preserves intended
+pause/stop/mute and stale-request semantics, and unlocks the output
+within the user gesture when unmuting. The dedicated suspended-device
+unit regression passed in addition to all six previous speech lifecycle
+tests. See [CI-affected project record](CI-AFFECTED-PROJECTS.md) for
+the actual audio endpoint, WebGL capability, browser sharding, and
+timing evidence. No final release is asserted until the new exact
+full browser matrix, all existing gates and actual production
+rollback/deployment prerequisites pass.

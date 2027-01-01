@@ -82,9 +82,9 @@ jobs:
   website-browser:
     needs: [detect, website-validation]
     if: ${{ fromJSON(needs.detect.outputs.plan).websiteBrowser }}
-    name: website browser (${{ matrix.engine }})
+    name: website browser (${{ matrix.engine }} ${{ matrix.shard }}/2)
     concurrency:
-      group: website-browser-${{ github.ref }}-${{ matrix.engine }}
+      group: website-browser-${{ github.ref }}-${{ matrix.engine }}-${{ matrix.shard }}
       cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -92,6 +92,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, firefox, webkit]
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -125,16 +126,45 @@ jobs:
         env:
           ENGINE: ${{ matrix.engine }}
         run: bunx --no-install playwright install --with-deps "$ENGINE"
-      - name: Verify every test for this engine with bounded browser concurrency
+      - name: Prepare a private real audio output endpoint for headless Linux
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v pulseaudio >/dev/null || ! command -v pactl >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
+          fi
+          export PULSE_RUNTIME_PATH="$RUNNER_TEMP/studytomy-pulse-runtime"
+          export PULSE_STATE_PATH="$RUNNER_TEMP/studytomy-pulse-state"
+          install -d -m 700 "$PULSE_RUNTIME_PATH" "$PULSE_STATE_PATH"
+          unset PULSE_SERVER
+          pulseaudio --start --disable-shm=true --exit-idle-time=-1 --log-target="file:$RUNNER_TEMP/studytomy-pulse.log"
+          export PULSE_SERVER="unix:$PULSE_RUNTIME_PATH/native"
+          pactl info
+          pactl load-module module-null-sink sink_name=studytomy_ci format=s16le rate=48000 channels=2
+          pactl set-default-sink studytomy_ci
+          pactl list sinks short
+          {
+            echo "PULSE_RUNTIME_PATH=$PULSE_RUNTIME_PATH"
+            echo "PULSE_STATE_PATH=$PULSE_STATE_PATH"
+            echo "PULSE_SERVER=$PULSE_SERVER"
+          } >> "$GITHUB_ENV"
+      - name: Prove actual Web Audio runs in this browser
         working-directory: apps/website
         env:
           ENGINE: ${{ matrix.engine }}
-        run: bun run test:e2e --project "$ENGINE" --workers=2
+        run: node tests/e2e/probe-audio.mjs "$ENGINE"
+      - name: Verify every test for this engine with one worker per shard
+        working-directory: apps/website
+        env:
+          ENGINE: ${{ matrix.engine }}
+          SHARD: ${{ matrix.shard }}
+        run: bun run test:e2e --project "$ENGINE" --shard "$SHARD/2" --workers=1
       - name: Retain browser proof and failure screenshots
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: website-browser-evidence-${{ matrix.engine }}-${{ github.sha }}-${{ github.run_attempt }}
+          name: website-browser-evidence-${{ matrix.engine }}-${{ matrix.shard }}-${{ github.sha }}-${{ github.run_attempt }}
           path: apps/website/node_modules/.cache/playwright/
           include-hidden-files: true
           if-no-files-found: warn

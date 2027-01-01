@@ -116,7 +116,8 @@ teleport that moved the tap target out from under the finger. The previous
 single-runner Website acceptance also had many timed-out cases that passed
 using one isolated browser worker. Keep every original assertion, browser
 and timeout, and split the browser workload by engine (Chromium, Firefox,
-WebKit, two workers each, no fail-fast). The single validated static export
+WebKit) and two independent one-worker shards per engine (six isolated
+workers in total, no fail-fast). The single validated static export
 is built with the exact Git revision as its build ID. It is retained with a
 SHA/run/attempt/toolchain/platform/root-lock/file-inventory receipt. Each
 engine downloads, verifies and tests those same bytes. The always-present
@@ -148,3 +149,44 @@ still required. Browser engines now run independently to reduce resource
 contention and eliminate redundant static compilation, but runner minutes
 and wall-clock time may differ. Measure both separately; no measured
 speed or pricing claim is made before the exact matrix runs.
+
+
+#### Measured failed-run comparison and revised Linux environment
+
+Exact candidate `83ec3dea` ran 342 Website project tests on one five-worker
+runner: 282 passed, 51 failed, nine existing platform skips, 19.6 minutes.
+Exact `1cce940d` separated engines (two workers each), with 345 cases:
+Chromium 102 pass/13 fail; WebKit 101 pass/10 fail/four skips; Firefox
+101 pass/seven fail/seven skips. Wall time 837 seconds (13m57s);
+detector 11, static export 78, Chromium 699, WebKit 697, Firefox 385,
+aggregate 3 runner-seconds. All three engine jobs verified the same 97-file
+static export receipt. This is a failed-to-failed experiment, not a
+successful speedup or proof of final readiness.
+
+Actual WebKit traces showed correct-but-slow simulation progress:
+Momentum 1.45 seconds of model time after a 15-second wall budget,
+prediction 1.85 versus 2.42; the Railway and tank trace-frame medians
+were roughly 250.7 and 131.1 ms. The scientific bounded integration
+steps are kept unchanged. Six independent one-worker shards reduce
+per-host contention while retaining all 345 project/test cases and
+existing high-DPI viewport settings. Only the explicitly multi-stage
+responsive and tank journeys get a realistic outer journey budget;
+every original per-stage deadline and outcome/geometry assertion stays.
+The tank trace left 0.614 seconds of the old overall 30s test after
+starting the final keyboard drop, despite its explicit 15s outcome
+assertion.
+
+The CI runner now configures a private real PulseAudio null sink (a
+local output endpoint that consumes silent test audio) and verifies
+a trusted click starts the actual engine's WebAudio context and
+advancing clock. It never fakes playing or removes the real voice tests.
+Real unavailable WebGL1 is proved by probing the renderer's actual
+options; the SVG fallback and educational controls are then exercised,
+while supported engines must test true renderer context-loss recovery.
+The existing explicit unavailable-audio/graphics regression remains.
+
+The direct pinned Linux Firefox/Node26.13.0/Playwright1.66 diagnostic
+revealed suspended AudioContext, no advancing audio clock (0→0) and
+unavailable WebGL1. The private local null-sink setup could not run because
+this cloud sandbox refused the Unix socket; no restriction was bypassed.
+The hosted ephemeral runner setup must prove its actual output clock.
