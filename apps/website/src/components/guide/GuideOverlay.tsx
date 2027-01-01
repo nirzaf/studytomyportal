@@ -148,6 +148,8 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
   const [holding, setHolding] = useState(false);
   /** What the hand is really doing, while it does a step for the visitor. */
   const [doing, setDoing] = useState<'press' | 'move' | null>(null);
+  // Advances only after the handler accepts a real Perform/Bring action.
+  const [actionSequence, setActionSequence] = useState(0);
   const remote = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLButtonElement>(null);
   const tour = useRef<Driver | null>(null);
@@ -487,6 +489,7 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
     const thing = find(demo, step.at);
     // A second press while the page is still answering the first could undo it.
     if (state.busy || state.pending || !thing || justHelped()) return;
+    setActionSequence(sequence => sequence + 1);
     follow(id);
     if (view?.away) return bring(thing);
     state.busy = true;
@@ -574,6 +577,7 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
         role="group"
         aria-label={done ? 'Guide finished' : `Guide, step ${at + 1} of ${steps.length}`}
         aria-busy={actionBusy}
+        data-guide-action-sequence={actionSequence}
         className={`guide-remote absolute left-0 top-0 flex items-center gap-1 rounded-full bg-navy py-1 pl-3 pr-1 text-white ${shown ? '' : 'is-away'}`}
         style={{ transform: `translate(${view.remote.x}px, ${view.remote.y}px)` }}
       >

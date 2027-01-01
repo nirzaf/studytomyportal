@@ -5,7 +5,11 @@ import { expect, test } from './portal';
 const remote = (page: Page) => page.getByRole('group', { name: /^Guide/ });
 const step = (page: Page, index: number) => expect(remote(page)).toHaveAccessibleName(new RegExp(`^Guide, step ${index} of`), { timeout: 15_000 });
 
-type GuideActionProof = { abort: AbortController; clicked: boolean; hit: boolean; otherControl: boolean };
+type ActualGuideAction = { step: string; label: string; sequence: number };
+type GuideActionProof = {
+  abort: AbortController; clicked: boolean; hit: boolean; otherControl: boolean;
+  actual: ActualGuideAction | null;
+};
 type GuideProofWindow = Window & { guideActionProof?: GuideActionProof };
 
 /** Lets the guide do every step, and waits for the ones that are only to be watched. */
@@ -16,8 +20,20 @@ async function play(page: Page) {
   const takeProof = () => page.evaluate(() => {
     const active = (window as GuideProofWindow).guideActionProof;
     active?.abort.abort();
-    return { clicked: Boolean(active?.clicked), hit: Boolean(active?.hit), otherControl: Boolean(active?.otherControl) };
+    return { clicked: Boolean(active?.clicked), hit: Boolean(active?.hit), otherControl: Boolean(active?.otherControl), actual: active?.actual ?? null };
   });
+  const accepted = async (actual: ActualGuideAction | null) => {
+    if (!actual) return false;
+    // A trusted click can arrive after the floating remote changes its
+    // operation from Do to Bring, or while its handler rejects a pending
+    // action. Only an actual accepted handler sequence marks the live
+    // step/label delivered. A bounded synchronous DOM poll cannot wait on
+    // a locator replaced by Guide finished.
+    return page.waitForFunction(actual => {
+      const group = document.querySelector<HTMLElement>('.guide-remote:not(.is-away)[role="group"]');
+      return !!group && Number(group.dataset.guideActionSequence) > actual.sequence;
+    }, actual, { polling: 50, timeout: 1500 }).then(() => true, () => false);
+  };
   await expect(async () => {
     // Read the current action synchronously in the browser. A final
     // action can become Show me again between an isVisible check and a
@@ -34,12 +50,17 @@ async function play(page: Page) {
       const host = window as GuideProofWindow;
       host.guideActionProof?.abort.abort();
       const proof: GuideActionProof = host.guideActionProof = {
-        abort: new AbortController(), clicked: false, hit: false, otherControl: false,
+        abort: new AbortController(), clicked: false, hit: false, otherControl: false, actual: null,
       };
       document.addEventListener('click', event => {
         proof.clicked = event.isTrusted;
         proof.hit = event.isTrusted && event.target instanceof Node && el.contains(event.target);
         proof.otherControl = event.target instanceof Element && !!event.target.closest('button,a[href],input,select,textarea,summary,[role="button"]');
+        // Record what that exact native button meant when the trusted
+        // click arrived, not its label before implicit browser scrolling.
+        const current = el.closest<HTMLElement>('[role="group"]');
+        const step = current?.getAttribute('aria-label'), label = el.getAttribute('aria-label');
+        if (proof.hit && step && label && current) proof.actual = { step, label, sequence: Number(current.dataset.guideActionSequence) };
       }, { signal: proof.abort.signal, capture: true, once: true });
       return { step, label };
     });
@@ -54,7 +75,7 @@ async function play(page: Page) {
       try { await act.click({ timeout: 1000 }); }
       catch { failedToDeliver = true; }
       const native = await takeProof();
-      if (native.hit) lastDelivered = before;
+      if (native.hit && native.actual && await accepted(native.actual)) lastDelivered = native.actual;
       if (native.clicked && !native.hit && native.otherControl) misdirected = true;
       if (failedToDeliver && !native.clicked) {
         // No real click happened. A resampled physical click can deliver the
@@ -92,19 +113,22 @@ async function play(page: Page) {
           const host = window as GuideProofWindow;
           host.guideActionProof?.abort.abort();
           const proof: GuideActionProof = host.guideActionProof = {
-            abort: new AbortController(), clicked: false, hit: false, otherControl: false,
+            abort: new AbortController(), clicked: false, hit: false, otherControl: false, actual: null,
           };
           document.addEventListener('click', event => {
             proof.clicked = event.isTrusted;
             proof.hit = event.isTrusted && event.target instanceof Node && el.contains(event.target);
             proof.otherControl = event.target instanceof Element && !!event.target.closest('button,a[href],input,select,textarea,summary,[role="button"]');
+            const current = el.closest<HTMLElement>('[role="group"]');
+            const step = current?.getAttribute('aria-label'), label = el.getAttribute('aria-label');
+            if (proof.hit && step && label && current) proof.actual = { step, label, sequence: Number(current.dataset.guideActionSequence) };
           }, { signal: proof.abort.signal, capture: true, once: true });
           return previous;
         }, before);
         if (point) {
           await page.mouse.click(point.x, point.y);
           const delivered = await takeProof();
-          if (delivered.hit) lastDelivered = before;
+          if (delivered.hit && delivered.actual && await accepted(delivered.actual)) lastDelivered = delivered.actual;
           // A late browser frame may move away from the sampled point. A
           // background miss isn't a performed action; keep waiting for the
           // actual guide state instead. Never accept a different control.
