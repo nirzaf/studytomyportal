@@ -37,6 +37,10 @@ jobs:
       SSH_PRIVATE_KEY: ${{ secrets.STUDYTOMY_SSH_PRIVATE_KEY }}
       SSH_KNOWN_HOSTS: ${{ secrets.STUDYTOMY_SSH_KNOWN_HOSTS }}
       SSH_PORT: ${{ vars.STUDYTOMY_SSH_PORT || '22' }}
+    outputs:
+      revision: ${{ steps.verified.outputs.revision }}
+      verified_at: ${{ steps.verified.outputs.verified_at }}
+      previous: ${{ steps.verified.outputs.previous }}
     steps:
       - name: Check deploy settings
         shell: bash
@@ -64,6 +68,7 @@ jobs:
           bun-version: 1.5.0
 
       - name: Restore the selected verified previous image on the server
+        id: verified
         env:
           RECOVERY_POINT: ${{ inputs.recovery_point }}
         shell: bash
@@ -81,6 +86,9 @@ jobs:
             "$SSH_USER@$SSH_HOST")
           tooling=$(python3 deploy/portal/receive.py --digest)
           [[ "$RECOVERY_POINT" = previous || "$RECOVERY_POINT" = previous2 ]]
+          # An unavailable public site must never prevent emergency recovery.
+          previous=$(bun scripts/ci/release-base.ts web || true)
+          if [[ "$previous" =~ ^[a-f0-9]{40}$ ]]; then echo "previous=$previous" >> "$GITHUB_OUTPUT"; fi
           output=$("${ssh_cmd[@]}" "rollback $RECOVERY_POINT $tooling" </dev/null)
           printf '%s\n' "$output"
           restored=$(printf '%s\n' "$output" | sed -n 's/^ROLLBACK_REVISION=\([a-f0-9]\{40\}\)$/\1/p')
@@ -92,3 +100,17 @@ jobs:
           done
           test "$live" = "$restored"
           echo "Portal publicly verified rollback: $restored" >> "$GITHUB_STEP_SUMMARY"
+          echo "revision=$restored" >> "$GITHUB_OUTPUT"
+          echo "verified_at=$(date -u +%FT%TZ)" >> "$GITHUB_OUTPUT"
+
+  notes-portal-rollback:
+    needs: [rollback]
+    if: needs.rollback.result == 'success' && needs.rollback.outputs.revision != '' && needs.rollback.outputs.verified_at != ''
+    permissions:
+      contents: write
+    uses: ./.github/workflows/deployment-notes.yml
+    with:
+      target: portal-rollback
+      revision: ${{ needs.rollback.outputs.revision }}
+      verified_at: ${{ needs.rollback.outputs.verified_at }}
+      previous: ${{ needs.rollback.outputs.previous }}

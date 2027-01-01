@@ -136,6 +136,9 @@ jobs:
       actions: read
     env:
       NEXT_TELEMETRY_DISABLED: '1'
+    outputs:
+      revision: ${{ steps.verified.outputs.revision }}
+      verified_at: ${{ steps.verified.outputs.verified_at }}
     steps:
       # Secrets are only read by the steps that need them, never by the build.
       - name: Check deploy settings
@@ -195,6 +198,7 @@ jobs:
           bun scripts/ci/check-tomy-boundaries.mjs apps/website/out
 
       - name: Publish the static export on the website VPS
+        id: verified
         env:
           SSH_HOST: ${{ secrets.STUDYTOMY_WEBSITE_SSH_HOST }}
           SSH_USER: ${{ secrets.STUDYTOMY_WEBSITE_SSH_USER }}
@@ -243,3 +247,17 @@ jobs:
           done
           test "$served" = "$SHA"
           echo "Published and verified $SHA as $build" >> "$GITHUB_STEP_SUMMARY"
+          echo "revision=$SHA" >> "$GITHUB_OUTPUT"
+          echo "verified_at=$(date -u +%FT%TZ)" >> "$GITHUB_OUTPUT"
+
+  notes-website:
+    needs: [deploy, gate]
+    if: needs.deploy.result == 'success' && needs.deploy.outputs.revision != '' && needs.deploy.outputs.verified_at != ''
+    permissions:
+      contents: write
+    uses: ./.github/workflows/deployment-notes.yml
+    with:
+      target: website
+      revision: ${{ needs.deploy.outputs.revision }}
+      verified_at: ${{ needs.deploy.outputs.verified_at }}
+      previous: ${{ needs.gate.outputs.previous }}

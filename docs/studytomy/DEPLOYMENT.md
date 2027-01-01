@@ -128,3 +128,11 @@ Deploy history is in `.studytomy-deploy/history.log` in the install directory. R
 ---
 
 [Home](../../README.md) · [Documentation](README.md) · [Operations](OPERATIONS.md)
+
+## GitHub Releases after deployment
+
+Each successful public verification for the website, Studytomy Portal, Practice Ground, its narration Worker or a Portal rollback supplies the verified revision and UTC timestamp to the shared deployment-notes workflow. Skipped jobs and superseded Practice runs have no receipt and cannot publish notes. The release tag includes the target, workflow run, verification time and revision prefix. A rollback names the restored revision.
+
+The notes include the live target, verification evidence, previous and current source, affected areas, up to 30 recent change summaries, the full comparison, workflow run and recovery guidance. Use descriptive commit subjects suitable for a public changelog. Review the deployed target separately for authenticated journeys. Manual infrastructure work outside these workflows needs its own verified operator release record.
+
+Only the notes job can write releases. It receives no deployment secrets. After a publication error, check the deployment job separately and re-run the failed notes job on the original run. Do not redeploy to retry publication. A matching published tag is reused. A draft, missing release on an existing tag or mismatched tag requires investigation before retrying.
