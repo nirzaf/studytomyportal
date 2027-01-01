@@ -220,8 +220,10 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > "$ssh_dir/key"
           printf '%s\n' "$SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
           chmod 600 "$ssh_dir/key" "$ssh_dir/known_hosts"
-          ssh_opts=(-i "$ssh_dir/key" -p "$SSH_PORT" -o UserKnownHostsFile="$ssh_dir/known_hosts"
-            -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20)
+          ssh_cmd=(ssh -i "$ssh_dir/key" -p "$SSH_PORT" -o UserKnownHostsFile="$ssh_dir/known_hosts"
+            -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -o BatchMode=yes
+            -o ConnectionAttempts=3 -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=3
+            "$SSH_USER@$SSH_HOST")
           if [ "$(gh api "repos/$REPO/commits/main" --jq .sha)" != "$SHA" ]; then
             echo "::notice::A newer main commit superseded this release."
             exit 0
@@ -239,8 +241,8 @@ jobs:
           build="$SHA"
           [[ "$build" =~ ^[0-9a-f]{40}$ ]]
           (cd apps/website/out && find . -type f -print0 | tar -czf - --null -T -) |
-            ssh "${ssh_opts[@]}" "$SSH_USER@$SSH_HOST" "publish $SHA $build"
-          for attempt in $(seq 12); do
+            "${ssh_cmd[@]}" "publish $SHA $build"
+          for _ in $(seq 12); do
             served=$(bun scripts/ci/release-base.ts website || true)
             [ "$served" = "$SHA" ] && break
             sleep 5

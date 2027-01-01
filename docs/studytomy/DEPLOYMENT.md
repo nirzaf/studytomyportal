@@ -60,6 +60,16 @@ The workflow validates the site archive and Cloudflare bundle separately. Build 
 
 Nothing changes on the server before the guard and the backup succeed. A missing secret fails the job before the server is contacted.
 
+### SSH timeouts and safe recovery
+
+The VPS jobs let OpenSSH try the TCP connection up to three times with a 15-second timeout per attempt. Keepalives detect a lost connection during a transfer. The website, Practice and rollback jobs send their data or command once.
+
+For Studytomy Portal, the image build stays on x64. The [SSH step](../../scripts/ci/portal-ssh.sh) starts on an Arm64 runner and authenticates the pinned host without starting the receiver. If the TCP connection times out, is refused or has no route, the workflow hands off **once** to a fresh x64 runner. Both jobs use the protected `production` environment. GitHub may require another review. The second job uses the same image digest, candidate and predecessor. The workflow rechecks the tip of `main` before sending the command over the authenticated connection.
+
+- To test connectivity, run **Deploy Portal** from `main` with **Authenticate SSH only** selected. The normal CI, security and environment checks apply. Look for `Authenticated the pinned Portal SSH connection`. This check sends no remote command and produces no image or release notes.
+- A key mismatch, failed authentication or invalid configuration stops the run. Verify the environment settings against the trusted server record. Keep host-key checking enabled.
+- If both runners cannot connect, check SSH availability and routing. If the connection fails after the command may have started, check the public revision and server history before taking action. Exit 255 alone cannot establish whether the receiver ran. Only a publicly verified deployment can publish release notes.
+
 ### Website deploy, step by step
 
 1. **Gate**: the same checks as the Portal, with the variable `STUDYTOMY_WEBSITE_DEPLOY_ENABLED` and the **Studytomy website** workflow in addition to **CI Build** and **Repository security checks**.

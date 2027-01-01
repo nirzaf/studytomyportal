@@ -25,7 +25,7 @@ jobs:
       - name: Test verified deployment release notes
         run: python3 -B scripts/ci/test_deployment_notes.py
       - name: Verify the change detector
-        run: bun test scripts/ci/detect-changes.test.ts scripts/ci/release-base.test.ts scripts/ci/build-artifact.test.ts scripts/ci/worker-preflight.test.ts
+        run: bun test scripts/ci/detect-changes.test.ts scripts/ci/release-base.test.ts scripts/ci/build-artifact.test.ts scripts/ci/worker-preflight.test.ts scripts/ci/portal-ssh.test.ts
       - name: Detect exact affected projects
         id: plan
         run: bun scripts/ci/detect-changes.ts

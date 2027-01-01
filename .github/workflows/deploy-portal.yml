@@ -9,6 +9,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      check_ssh:
+        description: Authenticate SSH only, without building or publishing
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -27,7 +32,8 @@ jobs:
       actions: read
       contents: read
     outputs:
-      deploy: ${{ steps.decide.outputs.deploy }}
+      deploy: ${{ steps.decide.outputs.mode == 'publish' }}
+      mode: ${{ steps.decide.outputs.mode }}
       sha: ${{ steps.decide.outputs.sha }}
       previous: ${{ steps.decide.outputs.previous }}
       previous_identity: ${{ steps.decide.outputs.previous_identity }}
@@ -45,6 +51,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          CHECK_SSH: ${{ inputs.check_ssh }}
           EVENT: ${{ github.event_name }}
           REF: ${{ github.ref }}
           RUN_SHA: ${{ github.sha }}
@@ -56,7 +63,7 @@ jobs:
             echo "::warning::$1"
             echo "### Portal deploy skipped" >> "$GITHUB_STEP_SUMMARY"
             echo "$1" >> "$GITHUB_STEP_SUMMARY"
-            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "mode=skip" >> "$GITHUB_OUTPUT"
             exit 0
           }
 
@@ -79,10 +86,14 @@ jobs:
           previous=$(printf '%s' "$evidence" | jq -er .revision)
           identity=$(printf '%s' "$evidence" | jq -er .identity)
           changed=$(bash scripts/deploy-changed.sh portal "$previous" "$RUN_SHA")
-          if [ "$changed" = false ]; then
+          if [ "$EVENT" = workflow_dispatch ] && [ "$CHECK_SSH" = true ]; then
+            mode=check
+          elif [ "$changed" = false ]; then
             skip "No portal release inputs changed since the verified live revision $previous."
+          else
+            test "$changed" = true
+            mode=publish
           fi
-          test "$changed" = true
           echo "previous=$previous" >> "$GITHUB_OUTPUT"
           echo "previous_identity=$identity" >> "$GITHUB_OUTPUT"
 
@@ -107,7 +118,7 @@ jobs:
             done
           done
 
-          echo "deploy=true" >> "$GITHUB_OUTPUT"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "sha=$RUN_SHA" >> "$GITHUB_OUTPUT"
 
   build:
@@ -172,86 +183,59 @@ jobs:
           echo "Published \`$digest\`" >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
-    name: Deploy to lms.studytomy.com
+    name: ${{ needs.gate.outputs.mode == 'check' && 'Check SSH for lms.studytomy.com' || 'Deploy to lms.studytomy.com' }}
     needs: [gate, build]
-    runs-on: ubuntu-latest
+    if: >-
+      !cancelled() && needs.gate.result == 'success' &&
+      ((needs.gate.outputs.mode == 'publish' && needs.build.result == 'success') ||
+       (needs.gate.outputs.mode == 'check' && needs.build.result == 'skipped'))
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 45
-    environment:
+    environment: &portal-environment
       name: production
       url: https://lms.studytomy.com
-    permissions:
+    permissions: &portal-permissions
       contents: read
       packages: read
-    env:
-      SSH_HOST: ${{ secrets.STUDYTOMY_SSH_HOST }}
-      SSH_USER: ${{ secrets.STUDYTOMY_SSH_USER }}
-      SSH_PRIVATE_KEY: ${{ secrets.STUDYTOMY_SSH_PRIVATE_KEY }}
-      SSH_KNOWN_HOSTS: ${{ secrets.STUDYTOMY_SSH_KNOWN_HOSTS }}
-      SSH_PORT: ${{ vars.STUDYTOMY_SSH_PORT || '22' }}
-    outputs:
+    outputs: &portal-outputs
+      handoff: ${{ steps.transport.outputs.handoff }}
       revision: ${{ steps.verified.outputs.revision }}
       verified_at: ${{ steps.verified.outputs.verified_at }}
-    steps:
-      - name: Check deploy settings
-        shell: bash
-        run: |
-          missing=()
-          [ -n "$SSH_HOST" ] || missing+=(STUDYTOMY_SSH_HOST)
-          [ -n "$SSH_USER" ] || missing+=(STUDYTOMY_SSH_USER)
-          [ -n "$SSH_PRIVATE_KEY" ] || missing+=(STUDYTOMY_SSH_PRIVATE_KEY)
-          [ -n "$SSH_KNOWN_HOSTS" ] || missing+=(STUDYTOMY_SSH_KNOWN_HOSTS)
-          if [ "${#missing[@]}" -gt 0 ]; then
-            echo "::error::Missing secrets in the production environment: ${missing[*]}. Nothing was deployed. See docs/studytomy/DEPLOYMENT.md."
-            exit 1
-          fi
-          [[ "$SSH_PORT" =~ ^[0-9]+$ ]] || { echo "::error::STUDYTOMY_SSH_PORT must be a number."; exit 1; }
-
+    steps: &portal-steps
       - name: Check out the deploy scripts
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.gate.outputs.sha }}
           persist-credentials: false
-          sparse-checkout: deploy/portal
+          sparse-checkout: |
+            deploy/portal
+            scripts/ci
 
-      - name: Prepare SSH
-        shell: bash
-        run: |
-          set -euo pipefail
-          ssh_dir="$RUNNER_TEMP/deploy-ssh"
-          install -d -m 700 "$ssh_dir"
-          printf '%s\n' "$SSH_PRIVATE_KEY" > "$ssh_dir/key"
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
-          chmod 600 "$ssh_dir/key" "$ssh_dir/known_hosts"
-          echo "SSH_DIR=$ssh_dir" >> "$GITHUB_ENV"
+      - name: Establish pinned SSH and send at most one guarded publish
+        id: transport
+        env:
+          SSH_HOST: ${{ secrets.STUDYTOMY_SSH_HOST }}
+          SSH_USER: ${{ secrets.STUDYTOMY_SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.STUDYTOMY_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.STUDYTOMY_SSH_KNOWN_HOSTS }}
+          SSH_PORT: ${{ vars.STUDYTOMY_SSH_PORT || '22' }}
+          MODE: ${{ needs.gate.outputs.mode }}
+          IMAGE: ${{ needs.build.outputs.image }}
+          GH_TOKEN: ${{ needs.gate.outputs.mode == 'publish' && github.token || '' }}
+          EXPECTED_PREVIOUS: ${{ needs.gate.outputs.previous }}
+          PREVIOUS_IDENTITY: ${{ needs.gate.outputs.previous_identity }}
+        run: bash scripts/ci/portal-ssh.sh
 
-      - name: Run the guarded deploy on the server
+      - name: Verify the public Portal revision
         id: verified
+        if: steps.transport.outputs.published == 'true'
         env:
           IMAGE: ${{ needs.build.outputs.image }}
           SHA: ${{ needs.gate.outputs.sha }}
-          GHCR_TOKEN: ${{ github.token }}
-          EXPECTED_PREVIOUS: ${{ needs.gate.outputs.previous }}
-          PREVIOUS_IDENTITY: ${{ needs.gate.outputs.previous_identity }}
         shell: bash
         run: |
           set -euo pipefail
-          ssh_cmd=(ssh -i "$SSH_DIR/key" -p "$SSH_PORT"
-            -o UserKnownHostsFile="$SSH_DIR/known_hosts" -o StrictHostKeyChecking=yes
-            -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30
-            "$SSH_USER@$SSH_HOST")
-          tooling=$(python3 deploy/portal/receive.py --digest)
-          [[ "$IMAGE" =~ ^ghcr\.io/nirzaf/studytomyportal@sha256:[a-f0-9]{64}$ ]]
-          [[ "$SHA" =~ ^[a-f0-9]{40}$ && "$EXPECTED_PREVIOUS" =~ ^[a-f0-9]{40}$ && "$PREVIOUS_IDENTITY" =~ ^([a-f0-9]{40}|sha256:[a-f0-9]{64})$ && "$tooling" =~ ^[a-f0-9]{64}$ ]]
-          remote="publish $IMAGE $SHA $EXPECTED_PREVIOUS $PREVIOUS_IDENTITY $tooling"
-          status=0
-          # The forced receiver accepts only this exact structured command,
-          # fixed repository/service/location and installed reviewed tooling.
-          printf '%s' "$GHCR_TOKEN" | "${ssh_cmd[@]}" "$remote" || status=$?
-          if [ "$status" -ne 0 ]; then
-            echo "::error::The server-side deploy stopped (exit $status). Read the log above; the server keeps or restores the previous build."
-            exit "$status"
-          fi
-          for attempt in $(seq 12); do
+          for _ in $(seq 12); do
             served=$(curl -fsSI --max-time 20 "https://lms.studytomy.com/?revision_probe=$SHA" | awk 'tolower($1)=="x-studytomy-revision:"{gsub(/\r/,"",$2);print $2}' || true)
             [ "$served" = "$SHA" ] && break
             sleep 5
@@ -265,18 +249,31 @@ jobs:
           echo "revision=$SHA" >> "$GITHUB_OUTPUT"
           echo "verified_at=$(date -u +%FT%TZ)" >> "$GITHUB_OUTPUT"
 
-      - name: Remove SSH material
-        if: always()
-        run: rm -rf "$RUNNER_TEMP/deploy-ssh"
+  # A second protected job gets a fresh runner only when SSH could not
+  # connect. A failed command, verification or environment review stops here.
+  deploy-recovery:
+    name: Reconnect to lms.studytomy.com on a fresh runner
+    needs: [gate, build, deploy]
+    if: >-
+      !cancelled() && needs.deploy.result == 'success' && needs.deploy.outputs.handoff == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: *portal-environment
+    permissions: *portal-permissions
+    outputs: *portal-outputs
+    steps: *portal-steps
 
   notes-portal:
-    needs: [deploy, gate]
-    if: needs.deploy.result == 'success' && needs.deploy.outputs.revision != '' && needs.deploy.outputs.verified_at != ''
+    needs: [deploy, deploy-recovery, gate]
+    if: >-
+      !cancelled() &&
+      ((needs.deploy.result == 'success' && needs.deploy.outputs.revision != '' && needs.deploy.outputs.verified_at != '') ||
+       (needs.deploy-recovery.result == 'success' && needs.deploy-recovery.outputs.revision != '' && needs.deploy-recovery.outputs.verified_at != ''))
     permissions:
       contents: write
     uses: ./.github/workflows/deployment-notes.yml
     with:
       target: portal
-      revision: ${{ needs.deploy.outputs.revision }}
-      verified_at: ${{ needs.deploy.outputs.verified_at }}
+      revision: ${{ needs.deploy.outputs.revision || needs.deploy-recovery.outputs.revision }}
+      verified_at: ${{ needs.deploy.outputs.verified_at || needs.deploy-recovery.outputs.verified_at }}
       previous: ${{ needs.gate.outputs.previous }}

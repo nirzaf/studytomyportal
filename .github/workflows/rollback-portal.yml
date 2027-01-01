@@ -82,7 +82,8 @@ jobs:
           chmod 600 "$ssh_dir/key" "$ssh_dir/known_hosts"
           ssh_cmd=(ssh -i "$ssh_dir/key" -p "$SSH_PORT"
             -o UserKnownHostsFile="$ssh_dir/known_hosts" -o StrictHostKeyChecking=yes
-            -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30
+            -o IdentitiesOnly=yes -o BatchMode=yes
+            -o ConnectionAttempts=3 -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=3
             "$SSH_USER@$SSH_HOST")
           tooling=$(python3 deploy/portal/receive.py --digest)
           [[ "$RECOVERY_POINT" = previous || "$RECOVERY_POINT" = previous2 ]]
@@ -93,7 +94,7 @@ jobs:
           printf '%s\n' "$output"
           restored=$(printf '%s\n' "$output" | sed -n 's/^ROLLBACK_REVISION=\([a-f0-9]\{40\}\)$/\1/p')
           [[ "$restored" =~ ^[a-f0-9]{40}$ ]]
-          for attempt in $(seq 12); do
+          for _ in $(seq 12); do
             live=$(bun scripts/ci/release-base.ts web || true)
             [ "$live" = "$restored" ] && break
             sleep 5
