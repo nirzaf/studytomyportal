@@ -18,6 +18,7 @@ import { useIdleTime } from '../clearance'
 import { GUIDE_PREFS_KEY, loadPrefs, storePrefs } from '../prefs'
 import { readTranslate, useTomyTravel } from '../tomy-travel'
 import { usePanelClearance } from '../panel-clearance'
+import { boundedPanelStyle, usePresentedPanelBounds } from '../panel-bounds'
 import { register, expression, moods, type Action as TomyAction } from '../core'
 export type { TomyAction }
 
@@ -238,8 +239,9 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
   const anchor = interaction ?? pinned ?? (open && offset && position.view ? placement(offset.point, position.view) : null)
   const dockStyle = anchor?.dock ?? (offset ? { transform: `translate(${offset.x}px, ${offset.y}px)` } : undefined)
   const restDir = position.view && pinned && pinned.dock.left > position.view.width / 2 ? -1 : 1
+  const spot = `${interaction?.dock.left ?? pinned?.dock.left ?? offset?.x ?? 0},${interaction?.dock.top ?? pinned?.dock.top ?? offset?.y ?? 0}@${position.view?.width}x${position.view?.height}`
   const travel = useTomyTravel(dock, body, avatar, {
-    spot: `${interaction?.dock.left ?? pinned?.dock.left ?? offset?.x ?? 0},${interaction?.dock.top ?? pinned?.dock.top ?? offset?.y ?? 0}@${position.view?.width}x${position.view?.height}`,
+    spot,
     // Do not animate from provisional coordinates before the first
     // measured viewport exists.
     off: disabled || small || !position.view,
@@ -251,6 +253,7 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
     reduced: calm,
     dir: restDir,
   })
+  usePresentedPanelBounds(panel, open && !small && !disabled, !!travel || position.dragging, spot)
   const travelling = !!travel && travel.plan.kind !== 'fade'
   const state = expression({ idleMs, talking: voice.talking, loading: busy || voice.loading, cheer: open && successful, mistake: open && screen==='round' && !round.hint && !!item?.option && !item.right,
     help: open && (screen === 'round' ? round.hint : hint), question: open && screen==='round', open, quiet: small })
@@ -278,7 +281,7 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
       </button>
       <span hidden id={moveId}>Drag or use arrow keys to move Tomy. Press Home to reset.</span>
       {open && (
-        <div id={id} ref={panel} tabIndex={-1} role="region" aria-label="Tomy’s help" onClick={e => { if (e.target instanceof Element && e.target.closest('a[href]')) setOpen(false) }} className={styles.panel} style={{ ...anchor?.bubble, width: position.width }}>
+        <div id={id} ref={panel} tabIndex={-1} role="region" aria-label="Tomy’s help" onClick={e => { if (e.target instanceof Element && e.target.closest('a[href]')) setOpen(false) }} className={styles.panel} style={{ ...(anchor ? boundedPanelStyle(anchor.bubble) : undefined), width: position.width }}>
           <div className={styles.head}>
             {screen !== 'home' && <button type="button" aria-label="Back" onClick={() => setScreen(screen === 'round' ? 'subjects' : 'home')}><ArrowLeft /></button>}
             <strong>{screen !== 'home' ? 'Quick challenge' : hint ? topic : 'Tomy'}</strong>

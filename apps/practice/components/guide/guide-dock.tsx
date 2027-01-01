@@ -34,6 +34,10 @@ import { NarrationTools, SpokenText } from '@studytomy/tomy/narration';
 import { NextIdeas } from './guide-next';
 import { useClearance } from '@studytomy/tomy/clearance';
 import { useTomyTravel } from '@studytomy/tomy/tomy-travel';
+import {
+  boundedPanelStyle,
+  usePresentedPanelBounds,
+} from '@studytomy/tomy/panel-bounds';
 import { register, expression, moods } from '@studytomy/tomy/core';
 import { useLively, type Visit } from './tomy-lively';
 import '@studytomy/tomy/styles.css';
@@ -186,10 +190,13 @@ function GuideDock({
     // default to a position that Tomy had already saved.
     off: prefs.hidden || !position.view,
     suspended: position.dragging,
-    instant: reduced && !pinned && !!shift.scrollAdjusted,
+    // Reduced-motion relocation can fade the closed mascot, not an open
+    // interactive help message: its text must stay fully contrasted.
+    instant: reduced && (open || (!pinned && !!shift.scrollAdjusted)),
     reduced,
     dir: restingDir,
   });
+  usePresentedPanelBounds(bubble, open, !!travel || position.dragging, spot);
   const travelling = !!travel && travel.plan.kind !== 'fade';
   // Speak up once he has arrived, never mid-leap.
   const quip = visit && !travel && !message ? visit : null;
@@ -353,8 +360,11 @@ function GuideDock({
       </span>
       <div
         style={
-          position.pinned?.bubble ??
-          (shift.x < -12 ? { left: 0, right: 'auto' } : undefined)
+          position.pinned
+            ? boundedPanelStyle(position.pinned.bubble)
+            : shift.x < -12
+              ? { left: 0, right: 'auto' }
+              : undefined
         }
         ref={bubble}
         id={bubbleId}

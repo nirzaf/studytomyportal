@@ -31,6 +31,7 @@
     "./styles.css": "./styles.css",
     "./panel": "./panel/Tomy.tsx",
     "./panel-clearance": "./panel-clearance.ts",
+    "./panel-bounds": "./panel-bounds.ts",
     "./panel/challenge": "./panel/challenge.ts",
     "./panel/dialogue": "./panel/dialogue.ts",
     "./panel/lines": "./panel/lines.ts",
