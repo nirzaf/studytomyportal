@@ -1,0 +1,595 @@
+{
+  "runId": "2026-12-08T10:45:11.351Z-1544573",
+  "startedAt": "2026-12-08T10:45:11.351Z",
+  "completedAt": "2026-12-08T10:49:04.336Z",
+  "objectives": {
+    "L01-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:13.025Z"
+    },
+    "L01-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:13.915Z"
+    },
+    "L01-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:14.800Z"
+    },
+    "L02-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:16.692Z"
+    },
+    "L02-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:17.441Z"
+    },
+    "L02-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:19.996Z"
+    },
+    "L03-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:21.991Z"
+    },
+    "L03-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:24.710Z"
+    },
+    "L03-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:27.447Z"
+    },
+    "L04-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:29.407Z"
+    },
+    "L04-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:30.184Z"
+    },
+    "L04-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:32.858Z"
+    },
+    "L05-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:34.676Z"
+    },
+    "L05-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:35.523Z"
+    },
+    "L05-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:36.371Z"
+    },
+    "L06-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:38.097Z"
+    },
+    "L06-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:38.991Z"
+    },
+    "L06-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:39.823Z"
+    },
+    "L07-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:41.772Z"
+    },
+    "L07-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:44.362Z"
+    },
+    "L07-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:45.227Z"
+    },
+    "L08-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:47.002Z"
+    },
+    "L08-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:47.907Z"
+    },
+    "L08-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:48.791Z"
+    },
+    "L09-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:50.584Z"
+    },
+    "L09-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:51.512Z"
+    },
+    "L09-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:52.396Z"
+    },
+    "L10-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:54.163Z"
+    },
+    "L10-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:55.072Z"
+    },
+    "L10-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:56.005Z"
+    },
+    "L11-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:57.849Z"
+    },
+    "L11-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:58.870Z"
+    },
+    "L11-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:45:59.683Z"
+    },
+    "L12-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:01.496Z"
+    },
+    "L12-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:02.423Z"
+    },
+    "L12-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:03.313Z"
+    },
+    "L13-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:05.197Z"
+    },
+    "L13-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:06.062Z"
+    },
+    "L13-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:06.931Z"
+    },
+    "L14-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:08.878Z"
+    },
+    "L14-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:09.774Z"
+    },
+    "L14-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:10.609Z"
+    },
+    "L15-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:12.380Z"
+    },
+    "L15-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:13.274Z"
+    },
+    "L15-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:14.189Z"
+    },
+    "L16-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:15.999Z"
+    },
+    "L16-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:16.928Z"
+    },
+    "L16-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:17.827Z"
+    },
+    "L17-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:19.617Z"
+    },
+    "L17-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:20.544Z"
+    },
+    "L17-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:21.435Z"
+    },
+    "L18-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:23.209Z"
+    },
+    "L18-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:24.280Z"
+    },
+    "L18-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:26.968Z"
+    },
+    "L19-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:28.837Z"
+    },
+    "L19-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:29.756Z"
+    },
+    "L19-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:30.643Z"
+    },
+    "L20-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:32.409Z"
+    },
+    "L20-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:33.304Z"
+    },
+    "L20-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:34.191Z"
+    },
+    "L21-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:35.978Z"
+    },
+    "L21-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:36.873Z"
+    },
+    "L21-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:37.742Z"
+    },
+    "L22-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:39.561Z"
+    },
+    "L22-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:40.458Z"
+    },
+    "L22-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:41.341Z"
+    },
+    "L23-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:43.110Z"
+    },
+    "L23-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:44.155Z"
+    },
+    "L23-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:46.708Z"
+    },
+    "L24-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:48.562Z"
+    },
+    "L24-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:49.665Z"
+    },
+    "L24-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:52.259Z"
+    },
+    "L25-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:54.290Z"
+    },
+    "L25-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:57.080Z"
+    },
+    "L25-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:46:59.825Z"
+    },
+    "L26-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:01.859Z"
+    },
+    "L26-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:04.648Z"
+    },
+    "L26-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:06.563Z"
+    },
+    "L27-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:08.673Z"
+    },
+    "L27-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:10.633Z"
+    },
+    "L27-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:12.641Z"
+    },
+    "L28-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:14.691Z"
+    },
+    "L28-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:18.030Z"
+    },
+    "L28-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:20.176Z"
+    },
+    "L29-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:24.643Z"
+    },
+    "L29-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:26.749Z"
+    },
+    "L29-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:28.847Z"
+    },
+    "L30-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:31.975Z"
+    },
+    "L30-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:32.974Z"
+    },
+    "L30-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:34.007Z"
+    },
+    "L31-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:36.908Z"
+    },
+    "L31-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:37.928Z"
+    },
+    "L31-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:38.876Z"
+    },
+    "L32-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:41.722Z"
+    },
+    "L32-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:42.714Z"
+    },
+    "L32-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:43.620Z"
+    },
+    "L33-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:46.519Z"
+    },
+    "L33-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:47.593Z"
+    },
+    "L33-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:48.680Z"
+    },
+    "L34-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:51.793Z"
+    },
+    "L34-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:54.639Z"
+    },
+    "L34-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:47:57.385Z"
+    },
+    "L35-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:00.015Z"
+    },
+    "L35-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:01.289Z"
+    },
+    "L35-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:02.627Z"
+    },
+    "L35-D": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:03.910Z"
+    },
+    "L35-E": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:05.741Z"
+    },
+    "L35-F": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:06.785Z"
+    },
+    "L36-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:10.038Z"
+    },
+    "L36-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:11.137Z"
+    },
+    "L36-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:12.312Z"
+    },
+    "L37-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:15.391Z"
+    },
+    "L37-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:16.325Z"
+    },
+    "L37-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:17.204Z"
+    },
+    "L38-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:19.809Z"
+    },
+    "L38-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:20.791Z"
+    },
+    "L38-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:21.710Z"
+    },
+    "L39-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:24.766Z"
+    },
+    "L39-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:25.779Z"
+    },
+    "L39-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:26.775Z"
+    },
+    "L40-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:29.659Z"
+    },
+    "L40-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:30.840Z"
+    },
+    "L40-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:31.993Z"
+    },
+    "L41-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:34.195Z"
+    },
+    "L41-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:35.162Z"
+    },
+    "L41-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:36.136Z"
+    },
+    "L42-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:37.963Z"
+    },
+    "L42-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:38.972Z"
+    },
+    "L42-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:40.290Z"
+    },
+    "L43-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:42.161Z"
+    },
+    "L43-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:43.171Z"
+    },
+    "L43-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:44.489Z"
+    },
+    "L44-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:46.341Z"
+    },
+    "L44-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:47.343Z"
+    },
+    "L44-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:48.688Z"
+    },
+    "L45-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:50.538Z"
+    },
+    "L45-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:51.475Z"
+    },
+    "L45-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:52.395Z"
+    },
+    "L46-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:54.207Z"
+    },
+    "L46-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:55.154Z"
+    },
+    "L46-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:56.107Z"
+    },
+    "L47-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:57.938Z"
+    },
+    "L47-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:48:58.873Z"
+    },
+    "L47-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:49:00.244Z"
+    },
+    "L48-A": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:49:02.309Z"
+    },
+    "L48-B": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:49:03.254Z"
+    },
+    "L48-C": {
+      "status": "passed",
+      "completedAt": "2026-12-08T10:49:04.173Z"
+    }
+  }
+}

@@ -1,0 +1,585 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "navigation-fixture",
+  "yearId": "year-4",
+  "title": "Navigation Fixture",
+  "order": 9,
+  "accent": "orange",
+  "icon": "computer",
+  "status": "available",
+  "units": [
+    {
+      "id": "paths",
+      "title": "Paths",
+      "order": 1,
+      "lessons": [
+        {
+          "id": "year-4-complete-paths",
+          "title": "Follow a path",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "objectives": [
+            {
+              "id": "recognise-path",
+              "text": "Tell a complete path from one with a gap."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "opening",
+                "textBlockId": "explanation",
+                "startMs": 0,
+                "endMs": 4000,
+                "text": "A complete path has no gaps."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "video",
+              "title": "Watch the example",
+              "source": {
+                "kind": "placeholder",
+                "label": "Video production pending"
+              },
+              "captionTrack": "/learning/paths.vtt",
+              "transcript": [
+                {
+                  "startMs": 0,
+                  "endMs": 4000,
+                  "text": "A complete path has no gaps."
+                }
+              ]
+            },
+            {
+              "id": "explanation",
+              "kind": "text",
+              "title": "Read",
+              "paragraphs": ["A complete path has no gaps."]
+            },
+            {
+              "id": "tip",
+              "kind": "callout",
+              "title": "Remember",
+              "tone": "remember",
+              "text": "Look for a gap."
+            },
+            {
+              "id": "example",
+              "kind": "worked_example",
+              "title": "Follow a path",
+              "prompt": "Trace a path.",
+              "steps": [
+                {
+                  "id": "start",
+                  "title": "Start",
+                  "explanation": "Follow the line from its start."
+                }
+              ]
+            },
+            {
+              "id": "terms",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "path",
+                  "term": "Path",
+                  "definition": "A way from one place to another."
+                }
+              ]
+            },
+            {
+              "id": "check",
+              "kind": "practice",
+              "title": "Have a go",
+              "questions": [
+                {
+                  "prompt": "Which is the best explanation?",
+                  "hint": "Look again at the example.",
+                  "workedSolution": "The example gives a reason for the answer.",
+                  "correctFeedback": "That uses the clue from the example.",
+                  "id": "select",
+                  "kind": "multiple_choice",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "The path is complete"
+                    },
+                    {
+                      "id": "b",
+                      "label": "The path has a gap"
+                    }
+                  ],
+                  "answerId": "a"
+                },
+                {
+                  "prompt": "Which is the best explanation?",
+                  "hint": "Look again at the example.",
+                  "workedSolution": "The example gives a reason for the answer.",
+                  "correctFeedback": "That uses the clue from the example.",
+                  "id": "decide",
+                  "kind": "true_false",
+                  "answer": false
+                },
+                {
+                  "prompt": "Which is the best explanation?",
+                  "hint": "Look again at the example.",
+                  "workedSolution": "The example gives a reason for the answer.",
+                  "correctFeedback": "That uses the clue from the example.",
+                  "id": "fill",
+                  "kind": "fill_blank",
+                  "acceptedAnswers": ["gap"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "prompt": "Which is the best explanation?",
+                  "hint": "Look again at the example.",
+                  "workedSolution": "The example gives a reason for the answer.",
+                  "correctFeedback": "That uses the clue from the example.",
+                  "id": "pair",
+                  "kind": "matching",
+                  "left": [
+                    {
+                      "id": "a",
+                      "label": "The path is complete"
+                    },
+                    {
+                      "id": "b",
+                      "label": "The path has a gap"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "x",
+                      "label": "The path is complete"
+                    },
+                    {
+                      "id": "y",
+                      "label": "The path has a gap"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "a",
+                      "rightId": "x"
+                    },
+                    {
+                      "leftId": "b",
+                      "rightId": "y"
+                    }
+                  ]
+                },
+                {
+                  "prompt": "Which is the best explanation?",
+                  "hint": "Look again at the example.",
+                  "workedSolution": "The example gives a reason for the answer.",
+                  "correctFeedback": "That uses the clue from the example.",
+                  "id": "order",
+                  "kind": "ordering",
+                  "items": [
+                    {
+                      "id": "a",
+                      "label": "The path is complete"
+                    },
+                    {
+                      "id": "b",
+                      "label": "The path has a gap"
+                    }
+                  ],
+                  "answerIds": ["b", "a"]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["select", "decide", "fill", "pair", "order"]
+        },
+        {
+          "id": "nav-fixture-second",
+          "title": "Follow a second path",
+          "order": 2,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "objectives": [
+            {
+              "id": "recognise-path",
+              "text": "Tell a complete path from one with a gap."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "opening",
+                "textBlockId": "explanation",
+                "startMs": 0,
+                "endMs": 4000,
+                "text": "A complete path has no gaps."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "video",
+              "title": "Watch the example",
+              "source": {
+                "kind": "placeholder",
+                "label": "Video production pending"
+              },
+              "captionTrack": "/learning/paths.vtt",
+              "transcript": [
+                {
+                  "startMs": 0,
+                  "endMs": 4000,
+                  "text": "A complete path has no gaps."
+                }
+              ]
+            },
+            {
+              "id": "explanation",
+              "kind": "text",
+              "title": "Read",
+              "paragraphs": ["A complete path has no gaps."]
+            },
+            {
+              "id": "tip",
+              "kind": "callout",
+              "title": "Remember",
+              "tone": "remember",
+              "text": "Look for a gap."
+            },
+            {
+              "id": "example",
+              "kind": "worked_example",
+              "title": "Follow a path",
+              "prompt": "Trace a path.",
+              "steps": [
+                {
+                  "id": "start",
+                  "title": "Start",
+                  "explanation": "Follow the line from its start."
+                }
+              ]
+            },
+            {
+              "id": "terms",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "path",
+                  "term": "Path",
+                  "definition": "A way from one place to another."
+                }
+              ]
+            },
+            {
+              "id": "check",
+              "kind": "practice",
+              "title": "Have a go",
+              "questions": [
+                {
+                  "prompt": "Which is the best explanation?",
+                  "hint": "Look again at the example.",
+                  "workedSolution": "The example gives a reason for the answer.",
+                  "correctFeedback": "That uses the clue from the example.",
+                  "id": "select",
+                  "kind": "multiple_choice",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "The path is complete"
+                    },
+                    {
+                      "id": "b",
+                      "label": "The path has a gap"
+                    }
+                  ],
+                  "answerId": "a"
+                },
+                {
+                  "prompt": "Which is the best explanation?",
+                  "hint": "Look again at the example.",
+                  "workedSolution": "The example gives a reason for the answer.",
+                  "correctFeedback": "That uses the clue from the example.",
+                  "id": "decide",
+                  "kind": "true_false",
+                  "answer": false
+                },
+                {
+                  "prompt": "Which is the best explanation?",
+                  "hint": "Look again at the example.",
+                  "workedSolution": "The example gives a reason for the answer.",
+                  "correctFeedback": "That uses the clue from the example.",
+                  "id": "fill",
+                  "kind": "fill_blank",
+                  "acceptedAnswers": ["gap"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "prompt": "Which is the best explanation?",
+                  "hint": "Look again at the example.",
+                  "workedSolution": "The example gives a reason for the answer.",
+                  "correctFeedback": "That uses the clue from the example.",
+                  "id": "pair",
+                  "kind": "matching",
+                  "left": [
+                    {
+                      "id": "a",
+                      "label": "The path is complete"
+                    },
+                    {
+                      "id": "b",
+                      "label": "The path has a gap"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "x",
+                      "label": "The path is complete"
+                    },
+                    {
+                      "id": "y",
+                      "label": "The path has a gap"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "a",
+                      "rightId": "x"
+                    },
+                    {
+                      "leftId": "b",
+                      "rightId": "y"
+                    }
+                  ]
+                },
+                {
+                  "prompt": "Which is the best explanation?",
+                  "hint": "Look again at the example.",
+                  "workedSolution": "The example gives a reason for the answer.",
+                  "correctFeedback": "That uses the clue from the example.",
+                  "id": "order",
+                  "kind": "ordering",
+                  "items": [
+                    {
+                      "id": "a",
+                      "label": "The path is complete"
+                    },
+                    {
+                      "id": "b",
+                      "label": "The path has a gap"
+                    }
+                  ],
+                  "answerIds": ["b", "a"]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["select", "decide", "fill", "pair", "order"]
+        }
+      ]
+    },
+    {
+      "id": "routes",
+      "title": "Routes",
+      "order": 2,
+      "lessons": [
+        {
+          "id": "nav-fixture-third",
+          "title": "Follow a route",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "objectives": [
+            {
+              "id": "recognise-path",
+              "text": "Tell a complete path from one with a gap."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "opening",
+                "textBlockId": "explanation",
+                "startMs": 0,
+                "endMs": 4000,
+                "text": "A complete path has no gaps."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "video",
+              "title": "Watch the example",
+              "source": {
+                "kind": "placeholder",
+                "label": "Video production pending"
+              },
+              "captionTrack": "/learning/paths.vtt",
+              "transcript": [
+                {
+                  "startMs": 0,
+                  "endMs": 4000,
+                  "text": "A complete path has no gaps."
+                }
+              ]
+            },
+            {
+              "id": "explanation",
+              "kind": "text",
+              "title": "Read",
+              "paragraphs": ["A complete path has no gaps."]
+            },
+            {
+              "id": "tip",
+              "kind": "callout",
+              "title": "Remember",
+              "tone": "remember",
+              "text": "Look for a gap."
+            },
+            {
+              "id": "example",
+              "kind": "worked_example",
+              "title": "Follow a path",
+              "prompt": "Trace a path.",
+              "steps": [
+                {
+                  "id": "start",
+                  "title": "Start",
+                  "explanation": "Follow the line from its start."
+                }
+              ]
+            },
+            {
+              "id": "terms",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "path",
+                  "term": "Path",
+                  "definition": "A way from one place to another."
+                }
+              ]
+            },
+            {
+              "id": "check",
+              "kind": "practice",
+              "title": "Have a go",
+              "questions": [
+                {
+                  "prompt": "Which is the best explanation?",
+                  "hint": "Look again at the example.",
+                  "workedSolution": "The example gives a reason for the answer.",
+                  "correctFeedback": "That uses the clue from the example.",
+                  "id": "select",
+                  "kind": "multiple_choice",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "The path is complete"
+                    },
+                    {
+                      "id": "b",
+                      "label": "The path has a gap"
+                    }
+                  ],
+                  "answerId": "a"
+                },
+                {
+                  "prompt": "Which is the best explanation?",
+                  "hint": "Look again at the example.",
+                  "workedSolution": "The example gives a reason for the answer.",
+                  "correctFeedback": "That uses the clue from the example.",
+                  "id": "decide",
+                  "kind": "true_false",
+                  "answer": false
+                },
+                {
+                  "prompt": "Which is the best explanation?",
+                  "hint": "Look again at the example.",
+                  "workedSolution": "The example gives a reason for the answer.",
+                  "correctFeedback": "That uses the clue from the example.",
+                  "id": "fill",
+                  "kind": "fill_blank",
+                  "acceptedAnswers": ["gap"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "prompt": "Which is the best explanation?",
+                  "hint": "Look again at the example.",
+                  "workedSolution": "The example gives a reason for the answer.",
+                  "correctFeedback": "That uses the clue from the example.",
+                  "id": "pair",
+                  "kind": "matching",
+                  "left": [
+                    {
+                      "id": "a",
+                      "label": "The path is complete"
+                    },
+                    {
+                      "id": "b",
+                      "label": "The path has a gap"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "x",
+                      "label": "The path is complete"
+                    },
+                    {
+                      "id": "y",
+                      "label": "The path has a gap"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "a",
+                      "rightId": "x"
+                    },
+                    {
+                      "leftId": "b",
+                      "rightId": "y"
+                    }
+                  ]
+                },
+                {
+                  "prompt": "Which is the best explanation?",
+                  "hint": "Look again at the example.",
+                  "workedSolution": "The example gives a reason for the answer.",
+                  "correctFeedback": "That uses the clue from the example.",
+                  "id": "order",
+                  "kind": "ordering",
+                  "items": [
+                    {
+                      "id": "a",
+                      "label": "The path is complete"
+                    },
+                    {
+                      "id": "b",
+                      "label": "The path has a gap"
+                    }
+                  ],
+                  "answerIds": ["b", "a"]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["select", "decide", "fill", "pair", "order"]
+        }
+      ]
+    }
+  ]
+}

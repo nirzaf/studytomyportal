@@ -1,0 +1,321 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "science",
+  "yearId": "lk-grade-6",
+  "title": "Science",
+  "order": 3,
+  "board": "sri-lanka-national",
+  "boards": ["sri-lanka-national"],
+  "frameworkVersion": "Sri Lanka National Curriculum Grade 6 Science (English Medium)",
+  "gradeLevel": 6,
+  "accent": "orange",
+  "icon": "flask",
+  "status": "available",
+  "units": [
+    {
+      "id": "magnets",
+      "title": "Magnets",
+      "order": 1,
+      "strand": "physics",
+      "lessons": [
+        {
+          "id": "lk6-firefly-freight",
+          "title": "Firefly Freight Yard",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum Grade 6 Science (English Medium)",
+          "gradeLevel": 6,
+          "strand": "physics",
+          "objectives": [
+            {
+              "id": "f1",
+              "text": "Identify magnetic materials (such as iron) and compare lifting strength at a magnet's poles and middle."
+            },
+            {
+              "id": "f2",
+              "text": "Predict whether facing magnetic poles attract (pull) or repel (push)."
+            },
+            {
+              "id": "f3",
+              "text": "Use repulsion by a known pole to identify a hidden permanent magnet pole."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "Check the material and try the poles. Like poles push apart, and unlike poles pull together."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "callout-key",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "A pull alone does not prove a part is a magnet, because plain iron also pulls. Only a push identifies a like pole."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Firefly Freight Yard",
+              "gameId": "firefly-freight",
+              "summary": "Operate Lumi's magnetic crane, predict facing-pole pushes and pulls, and identify hidden magnets from paired probe tests."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Materials and magnetic poles",
+              "paragraphs": [
+                "A bar magnet lifts iron cleanly in this freight yard, while copper, aluminium and wood stay down. Its magnetic pull is strongest at its two poles (north pole N and south pole S) and weakest at the middle.",
+                "When two magnets face each other, like poles repel (N pushes N, S pushes S) and unlike poles attract (N pulls S, S pulls N)."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Why a push proves a magnet",
+              "tone": "watch_out",
+              "text": "Plain unmagnetised iron pulls towards both an N probe and an S probe. When a part pushes a known probe away, that proves it is a permanent magnet with a matching pole facing the probe."
+            },
+            {
+              "id": "worked-1",
+              "kind": "worked_example",
+              "title": "Reading a probe test",
+              "prompt": "A fixed face pushes a known N probe away. Which pole is it?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Rule out plain iron",
+                  "explanation": "Plain iron would attract the N probe rather than pushing it away."
+                },
+                {
+                  "id": "st2",
+                  "title": "Match like poles",
+                  "explanation": "Like poles repel, so the face pushing N away must be a north pole (N)."
+                }
+              ]
+            },
+            {
+              "id": "vocab-1",
+              "kind": "vocabulary",
+              "title": "Key words",
+              "terms": [
+                {
+                  "id": "attract",
+                  "term": "Attract",
+                  "definition": "To draw or pull together."
+                },
+                {
+                  "id": "repel",
+                  "term": "Repel",
+                  "definition": "To push apart."
+                },
+                {
+                  "id": "pole",
+                  "term": "Magnetic pole",
+                  "definition": "Either end (north pole N or south pole S) where a bar magnet is strongest."
+                }
+              ]
+            },
+            {
+              "id": "practice-1",
+              "kind": "practice",
+              "title": "Quick check",
+              "questions": [
+                {
+                  "id": "lk6-firefly-freight-check",
+                  "kind": "multiple_choice",
+                  "prompt": "A fixed face pulls N and pushes S. What is it?",
+                  "hint": "Use the push.",
+                  "workedSolution": "The two facing south poles repel. Plain iron would pull with either probe.",
+                  "correctFeedback": "The two facing south poles repel. Plain iron would pull with either probe.",
+                  "options": [
+                    {
+                      "id": "n",
+                      "label": "N",
+                      "feedback": "An N face would push the N probe and pull the S probe."
+                    },
+                    {
+                      "id": "s",
+                      "label": "S"
+                    },
+                    {
+                      "id": "iron",
+                      "label": "Plain iron",
+                      "feedback": "Plain iron would pull with both probes and cannot push S away."
+                    }
+                  ],
+                  "answerId": "s"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk6-firefly-freight-check"]
+        }
+      ]
+    },
+    {
+      "id": "weather-and-climate",
+      "title": "Weather and climate",
+      "order": 2,
+      "strand": "earth-and-space",
+      "lessons": [
+        {
+          "id": "lk6-rainline-radio",
+          "title": "The Rainline Radio Club",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum Grade 6 Science (English Medium)",
+          "gradeLevel": 6,
+          "strand": "earth-and-space",
+          "objectives": [
+            {
+              "id": "rain",
+              "text": "Measure 24-hour rainfall depth in millimetres, subtracting any starting water."
+            },
+            {
+              "id": "wind",
+              "text": "Read wind source direction from a vane arrowhead and calculate turns per minute."
+            },
+            {
+              "id": "record",
+              "text": "Compare a current temperature reading with a matching month-and-hour 30-year average."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "Rain needs a clear 24-hour time window. Wind needs a source direction and a rate per minute."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "callout-key",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "One reading describes today's weather. A typical temperature comes from thirty years of readings matched by month and hour."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Rainline Radio Club",
+              "gameId": "rainline-radio",
+              "summary": "Help Nila turn rain gauge frames, wind vane ribbons, cup-pass strips and archive cards into accurate radio weather captions."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Reading weather instruments",
+              "paragraphs": [
+                "A rain gauge measures rainfall depth in millimetres (mm). Always compare the same clock time on two consecutive days and subtract any water that was already in the tube.",
+                "A wind vane arrowhead points towards the direction the wind comes from, while a loose ribbon streams away with the air. Scaling cup passes to one minute lets us compare wind strength fairly."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Weather vs climate",
+              "tone": "remember",
+              "text": "A single thermometer reading describes the weather at that hour. A 30-year average (1991–2020) for the same month and hour gives a typical climate value to compare against."
+            },
+            {
+              "id": "worked-1",
+              "kind": "worked_example",
+              "title": "Subtracting starting water",
+              "prompt": "A gauge rises from 4 mm to 17 mm in one day. How much new rain fell?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Mark the starting water",
+                  "explanation": "4 mm was already in the gauge before the 24-hour window began."
+                },
+                {
+                  "id": "st2",
+                  "title": "Find the increase",
+                  "explanation": "Subtract the start from the end: 17 − 4 = 13 mm of new rainfall."
+                }
+              ]
+            },
+            {
+              "id": "vocab-1",
+              "kind": "vocabulary",
+              "title": "Key words",
+              "terms": [
+                {
+                  "id": "reading",
+                  "term": "Reading",
+                  "definition": "A single measurement taken from an instrument at one time."
+                },
+                {
+                  "id": "mean",
+                  "term": "Mean",
+                  "definition": "A total shared equally over the number of observations or minutes."
+                },
+                {
+                  "id": "wind-vane",
+                  "term": "Wind vane",
+                  "definition": "An instrument whose arrowhead points into the source direction of the wind."
+                }
+              ]
+            },
+            {
+              "id": "practice-1",
+              "kind": "practice",
+              "title": "Quick check",
+              "questions": [
+                {
+                  "id": "lk6-rainline-radio-check",
+                  "kind": "multiple_choice",
+                  "prompt": "A gauge rises from 6 mm to 21 mm between two consecutive mornings at eight. How much new rain fell?",
+                  "hint": "Cover the starting water.",
+                  "workedSolution": "Six millimetres were already present. Subtract six from twenty-one: 21 − 6 = 15 mm.",
+                  "correctFeedback": "Six millimetres were already present. Subtract six from twenty-one.",
+                  "options": [
+                    {
+                      "id": "21mm",
+                      "label": "21 mm",
+                      "feedback": "Six millimetres were already in the tube at the start."
+                    },
+                    {
+                      "id": "27mm",
+                      "label": "27 mm",
+                      "feedback": "Subtract the starting reading instead of adding the two readings together."
+                    },
+                    {
+                      "id": "15mm",
+                      "label": "15 mm"
+                    }
+                  ],
+                  "answerId": "15mm"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk6-rainline-radio-check"]
+        }
+      ]
+    }
+  ]
+}

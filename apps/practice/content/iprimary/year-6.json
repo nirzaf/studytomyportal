@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "kind": "year",
+  "id": "year-6",
+  "title": "Year 6",
+  "order": 6,
+  "board": "edexcel-iprimary",
+  "frameworkVersion": "Pearson iPrimary (2018)",
+  "gradeLevel": 6
+}

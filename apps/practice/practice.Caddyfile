@@ -1,0 +1,10 @@
+practice.studytomy.com {
+    tls /data/practice/origin.pem /data/practice/origin.key
+    encode zstd gzip
+    header X-Studytomy-Service practice-vps
+    header X-Content-Type-Options nosniff
+    request_body /api/tts {
+        max_size 2048
+    }
+    reverse_proxy practice:3000
+}

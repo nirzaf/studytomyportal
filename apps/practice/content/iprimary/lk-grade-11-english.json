@@ -1,0 +1,532 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "english",
+  "yearId": "lk-grade-11",
+  "title": "English",
+  "order": 1,
+  "board": "sri-lanka-national",
+  "frameworkVersion": "Sri Lanka National Curriculum, Grade 11 (English medium)",
+  "gradeLevel": 11,
+  "accent": "cinnabar",
+  "icon": "book",
+  "status": "available",
+  "units": [
+    {
+      "id": "time-idioms",
+      "title": "Idioms in context",
+      "order": 5,
+      "canonicalTopicId": "lk11-time-idioms",
+      "lessons": [
+        {
+          "id": "lk11-borrowed-minute",
+          "title": "Idioms in context",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 11 (English medium)",
+          "gradeLevel": 11,
+          "canonicalTopicId": "lk11-time-idioms",
+          "objectives": [
+            {
+              "id": "frame",
+              "text": "Infer an idiom's meaning from the situation before and after it."
+            },
+            {
+              "id": "voice",
+              "text": "Attribute intention: match a line to the speaker whose goal it serves."
+            },
+            {
+              "id": "twist",
+              "text": "Compose a change of meaning by reframing one fixed drawing."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "An idiom is a familiar expression whose intended meaning can go beyond the literal words. If someone keeps visitors talking while a team finishes setting up, they can be buying the team time."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "One drawing can carry two motives. An illustrator sketching could be passing the time while she waits, or making up for lost time on overdue work."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 12000,
+                "endMs": 18000,
+                "text": "Before choosing an idiom, ask who is waiting, who is behind, and who needs someone else delayed."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Borrowed Minute",
+              "gameId": "borrowed-minute",
+              "summary": "Edit a comic that takes figures of speech literally: change the surrounding panels and the same drawing acquires a new motive."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Meaning from context",
+              "paragraphs": [
+                "An idiom is a familiar expression whose intended meaning can go beyond the literal words. If someone keeps visitors talking while a team finishes setting up, they can be buying the team time.",
+                "The panels around a line decide what it means. A queue outside a closed marquee makes “I'll buy us some time” a delay; a bench and a late bus make doodling a way to pass the time."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Same drawing, new motive",
+              "paragraphs": [
+                "One drawing can carry two motives. An illustrator sketching could be passing the time while she waits, or making up for lost time on overdue work.",
+                "What tells you which is the cause before the panel and the result after it: who is behind schedule, who needs a delay, and what happens next."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Ask who needs the time",
+              "tone": "tip",
+              "text": "Before choosing an idiom, ask who is waiting, who is behind, and who needs someone else delayed."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Buying time",
+              "prompt": "Visitors are arriving while the hall is still being set up. A host keeps them chatting at the door. Which idiom fits?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Find the need",
+                  "explanation": "The team inside needs more minutes before the doors open."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Find the action",
+                  "explanation": "The host's chat creates that delay on purpose."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Name it",
+                  "explanation": "The host is buying the team time."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "idiom",
+                  "term": "Idiom",
+                  "definition": "A familiar expression whose intended meaning goes beyond the literal words."
+                },
+                {
+                  "id": "context",
+                  "term": "Context",
+                  "definition": "The situation around a line that fixes what it means."
+                },
+                {
+                  "id": "motive",
+                  "term": "Motive",
+                  "definition": "The reason a character acts; context can change it without changing the drawing."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "The hall is ready and my bus is due in twenty minutes. Why am I doodling?",
+                  "hint": "Who is behind schedule?",
+                  "workedSolution": "Nobody needs a delay or has work to catch up on, so the doodling passes the waiting time.",
+                  "correctFeedback": "Yes. You are only waiting for the bus, so the doodling passes the time.",
+                  "options": [
+                    {
+                      "id": "pass",
+                      "label": "To pass the time"
+                    },
+                    {
+                      "id": "buy",
+                      "label": "To buy the crew time",
+                      "feedback": "Nobody needs a delay; the hall is already ready."
+                    },
+                    {
+                      "id": "make-up",
+                      "label": "To make up for lost time",
+                      "feedback": "There is no overdue work to catch up on."
+                    }
+                  ],
+                  "answerId": "pass",
+                  "id": "lk11-borrowed-minute-check"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk11-borrowed-minute-check"]
+        }
+      ]
+    },
+    {
+      "id": "conjunctions",
+      "title": "Conjunctions",
+      "order": 8,
+      "canonicalTopicId": "lk11-conjunctions",
+      "lessons": [
+        {
+          "id": "lk11-tandem-drift",
+          "title": "Conjunctions",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 11 (English medium)",
+          "gradeLevel": 11,
+          "canonicalTopicId": "lk11-conjunctions",
+          "objectives": [
+            {
+              "id": "timing",
+              "text": "Show whether two actions overlap, follow on, or hand over, using conjunctions of time."
+            },
+            {
+              "id": "link",
+              "text": "Choose a conjunction that expresses the right relationship: reason, contrast or condition."
+            },
+            {
+              "id": "sequence",
+              "text": "Order a routine of linked actions so the sentence and the timeline agree."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "A conjunction joins words or clauses and helps express their relationship. “I trace a ring while you draw a star” shows overlap: both actions run at the same time."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "Because gives a reason, but signals a contrast, and if sets a condition. While can mark simultaneous events or a contrast, so the timeline must agree with the word."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 12000,
+                "endMs": 18000,
+                "text": "Overlapping actions share some time, even if one starts later. In a handover, the second action waits for the first to finish."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Tandem Drift",
+              "gameId": "tandem-drift",
+              "summary": "Direct a virtual BMX duo on transparent floors: one conjunction can turn a simultaneous move into a handover."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Overlap or handover",
+              "paragraphs": [
+                "A conjunction joins words or clauses and helps express their relationship. “I trace a ring while you draw a star” shows overlap: both actions run at the same time.",
+                "Change one word and the picture changes. “I trace a ring after you draw a star” puts the ring later, a handover instead of a duet."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Reason, contrast, condition",
+              "paragraphs": [
+                "Because gives a reason, but signals a contrast, and if sets a condition. While can mark simultaneous events or a contrast, so the timeline must agree with the word.",
+                "Read the complete sentence aloud with the chosen link, then check the start and finish marks: the words and the picture must tell the same story."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Check the start marks",
+              "tone": "tip",
+              "text": "Overlapping actions share some time, even if one starts later. In a handover, the second action waits for the first to finish."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "While or after",
+              "prompt": "Two riders trace shapes at the same moment. Choose the link and say what the timeline shows.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Compare the starts",
+                  "explanation": "Both start marks sit at the same tick."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Choose the link",
+                  "explanation": "Simultaneous actions take while."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Say it",
+                  "explanation": "“I trace a ring while you draw a star.”"
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "conjunction",
+                  "term": "Conjunction",
+                  "definition": "A word that joins clauses and expresses their relationship, such as while, after or because."
+                },
+                {
+                  "id": "clause",
+                  "term": "Clause",
+                  "definition": "A group of words with its own subject and verb, such as “you draw a star”."
+                },
+                {
+                  "id": "simultaneous",
+                  "term": "Simultaneous",
+                  "definition": "Happening at the same time, as when both riders are moving at once."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "Which word explicitly gives the reason in “I chose this track … it has the widest bend”?",
+                  "hint": "Look for the answer to why.",
+                  "workedSolution": "Because answers why. But signals a contrast and while marks time or contrast.",
+                  "correctFeedback": "Yes. “Because” answers the question why.",
+                  "options": [
+                    {
+                      "id": "because",
+                      "label": "because"
+                    },
+                    {
+                      "id": "but",
+                      "label": "but",
+                      "feedback": "But signals a contrast, not a reason."
+                    },
+                    {
+                      "id": "while",
+                      "label": "while",
+                      "feedback": "While marks simultaneous events or a contrast, not the reason."
+                    }
+                  ],
+                  "answerId": "because",
+                  "id": "lk11-tandem-drift-check"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk11-tandem-drift-check"]
+        }
+      ]
+    },
+    {
+      "id": "modal-deductions",
+      "title": "Evidence and modal language",
+      "order": 9,
+      "canonicalTopicId": "lk11-modal-deductions",
+      "lessons": [
+        {
+          "id": "lk11-parcel-zero",
+          "title": "Evidence and modal language",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 11 (English medium)",
+          "gradeLevel": 11,
+          "canonicalTopicId": "lk11-modal-deductions",
+          "objectives": [
+            {
+              "id": "narrow",
+              "text": "Narrow the possible routes using verified records, keeping every surviving route open."
+            },
+            {
+              "id": "qualify",
+              "text": "Qualify a claim with must, might or cannot to match the strength of the evidence."
+            },
+            {
+              "id": "defend",
+              "text": "Defend a deduction by naming the evidence that closes each rival route."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "A deduction follows from evidence. With one parcel and two possible destinations, it might be at either; a confident guess cannot close a route."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "Use the strongest warranted statement. If a verified receipt rules out one of two desks, the item must be at the other; might would understate the evidence."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 12000,
+                "endMs": 18000,
+                "text": "Two routes open means might. One route left means must. A ruled-out route means cannot."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Parcel Zero",
+              "gameId": "parcel-zero",
+              "summary": "Investigate a parcel that appears to be in two lockers: trace a possible route without claiming you know the destination."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Records and guesses",
+              "paragraphs": [
+                "A deduction follows from evidence. With one parcel and two possible destinations, it might be at either; a confident guess cannot close a route.",
+                "Solid lines are records and pencil lines are guesses. Only a verified clue can rule a locker out, and the other surviving route stays visible while you inspect one."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Must, might, cannot",
+              "paragraphs": [
+                "Use the strongest warranted statement. If a verified receipt rules out one of two desks, the item must be at the other; might would understate the evidence.",
+                "Cannot is for what the evidence excludes. Saying must too early, while a rival route survives, claims more than you know."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Count the surviving routes",
+              "tone": "tip",
+              "text": "Two routes open means might. One route left means must. A ruled-out route means cannot."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "One desk left",
+              "prompt": "The only possible desks are East and West. A verified receipt rules out West. Where is the item?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Count the routes",
+                  "explanation": "Two destinations were possible; the receipt closes West."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Check what survives",
+                  "explanation": "Only East remains open."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Qualify it",
+                  "explanation": "The item must be at East."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "deduction",
+                  "term": "Deduction",
+                  "definition": "A conclusion that follows from evidence, not from a guess."
+                },
+                {
+                  "id": "modal-verb",
+                  "term": "Modal verb",
+                  "definition": "A verb such as must, might or cannot that shows how certain a claim is."
+                },
+                {
+                  "id": "evidence",
+                  "term": "Evidence",
+                  "definition": "A verified record that can open or close a possible route."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "The only possible desks are East and West. A verified receipt rules out West. The item … be at East.",
+                  "hint": "Count remaining destinations.",
+                  "workedSolution": "Only East survives, so must is the strongest warranted statement.",
+                  "correctFeedback": "Yes. West is ruled out, so only East is left.",
+                  "options": [
+                    {
+                      "id": "must",
+                      "label": "must"
+                    },
+                    {
+                      "id": "might",
+                      "label": "might",
+                      "feedback": "Might understates the evidence: West is ruled out."
+                    },
+                    {
+                      "id": "cannot",
+                      "label": "cannot",
+                      "feedback": "Cannot contradicts the evidence; East is the surviving route."
+                    }
+                  ],
+                  "answerId": "must",
+                  "id": "lk11-parcel-zero-check"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk11-parcel-zero-check"]
+        }
+      ]
+    }
+  ]
+}

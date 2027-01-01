@@ -1,0 +1,101 @@
+.ls-practice-field,
+.ls-practice-options,
+.ls-practice-order,
+.ls-practice-feedback {
+  display: grid;
+  gap: var(--ls-space-3);
+}
+.ls-practice-field {
+  justify-items: start;
+  min-inline-size: 0;
+}
+.ls-practice-field legend {
+  color: var(--ls-ink);
+  font-weight: 700;
+  padding-block-end: var(--ls-space-3);
+}
+.ls-practice-options,
+.ls-practice-order,
+.ls-match-field {
+  inline-size: 100%;
+}
+.ls-practice-choice {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--ls-touch);
+  gap: var(--ls-space-3);
+  padding: var(--ls-space-2) var(--ls-space-3);
+  border: 1px solid var(--ls-control-border);
+  border-radius: var(--ls-radius-control);
+  cursor: pointer;
+}
+.ls-practice-choice input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  flex: none;
+  accent-color: var(--ls-ink);
+}
+.ls-practice-choice:has(input:checked) {
+  background: var(--studytomy-accent-soft, #fff0e8);
+  box-shadow: inset 0 0 0 1px var(--ls-ink);
+}
+.ls-match-field {
+  display: grid;
+  gap: var(--ls-space-1);
+}
+.ls-match-field input,
+.ls-match-field select {
+  color: var(--ls-ink);
+  min-block-size: var(--ls-touch);
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  padding: var(--ls-space-2);
+  border: 1px solid var(--ls-control-border);
+  border-radius: var(--ls-radius-control);
+  background: var(--ls-surface);
+}
+.ls-practice-order li {
+  padding: var(--ls-space-3);
+  border: 1px solid var(--ls-border);
+  border-radius: var(--ls-radius-control);
+}
+.ls-practice-order li p {
+  margin-block-end: var(--ls-space-2);
+}
+.ls-practice-order button[aria-disabled='true'] {
+  color: var(--ls-muted);
+  cursor: not-allowed;
+}
+.ls-practice-feedback:not(:empty) {
+  padding: var(--ls-space-3);
+  border-inline-start: 4px solid var(--ls-ink);
+  background: #edf5fa;
+  border-radius: var(--ls-radius-control);
+}
+.ls-classify-row {
+  display: grid;
+  gap: var(--ls-space-2);
+  padding: var(--ls-space-3);
+  border: 1px solid var(--ls-border);
+  border-radius: var(--ls-radius-control);
+}
+.ls-science-svg {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--ls-radius-control);
+}
+.ls-science-controls {
+  display: grid;
+  gap: var(--ls-space-3);
+}
+.ls-data-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+.ls-data-table th,
+.ls-data-table td {
+  padding: var(--ls-space-2) var(--ls-space-3);
+  border: 1px solid var(--ls-border);
+  text-align: start;
+}

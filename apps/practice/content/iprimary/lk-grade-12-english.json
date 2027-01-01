@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "english",
+  "yearId": "lk-grade-12",
+  "title": "English",
+  "order": 1,
+  "board": "sri-lanka-national",
+  "boards": ["sri-lanka-national"],
+  "frameworkVersion": "Sri Lanka National Curriculum, Grade 12 (English medium)",
+  "gradeLevel": 12,
+  "accent": "cinnabar",
+  "icon": "book",
+  "status": "available",
+  "units": [
+    {
+      "id": "descriptive-language",
+      "title": "Descriptive language",
+      "order": 1,
+      "canonicalTopicId": "lk12-descriptive-language",
+      "lessons": [
+        {
+          "id": "lk12-room-in-words",
+          "title": "General English · Descriptive language",
+          "order": 1,
+          "contentVersion": 2,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 12 (English medium)",
+          "gradeLevel": 12,
+          "canonicalTopicId": "lk12-descriptive-language",
+          "objectives": [
+            {
+              "id": "order",
+              "text": "Put describing words in their usual order before a noun."
+            },
+            {
+              "id": "link",
+              "text": "Choose a linking verb that claims only what the evidence supports."
+            },
+            {
+              "id": "direct",
+              "text": "Write a sentence that picks out one object and describes it with a complement."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 52250,
+                "text": "A noun can have several describing words in front of it. English usually puts them in this order: size, age, shape, colour, origin, material. “A small old round table” sounds natural. “A round old small table” does not. A linking verb joins the subject to a word or phrase that tells us about it, called the complement. The verb decides how much you claim. “The roof is grey” states a fact. “The roof looks pink” reports how it appears. “The roof remains grey” says nothing has changed, and “The roof turns pink” says something has. A clear stage direction needs both parts: a noun phrase that picks out one object, and a verb and complement that say only what you know."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "callout-key",
+                "startMs": 52250,
+                "endMs": 62225,
+                "text": "Put the describing words in a clear order. Choose the verb your evidence supports. Let the complement tell us about the subject."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "A Room in Words",
+              "gameId": "room-in-words",
+              "summary": "Turn a sentence into stage directions. Change a tower into a lighthouse or keep a radio signal alive."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "How it works",
+              "paragraphs": [
+                "A noun can have several describing words in front of it. English usually puts them in this order: size, age, shape, colour, origin, material. “A small old round table” sounds natural. “A round old small table” does not.",
+                "A linking verb joins the subject to a word or phrase that tells us about it, called the complement. The verb decides how much you claim. “The roof is grey” states a fact. “The roof looks pink” reports how it appears. “The roof remains grey” says nothing has changed, and “The roof turns pink” says something has.",
+                "A clear stage direction needs both parts: a noun phrase that picks out one object, and a verb and complement that say only what you know."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Remember",
+              "tone": "remember",
+              "text": "Put the describing words in a clear order. Choose the verb your evidence supports. Let the complement tell us about the subject."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Work it through",
+              "prompt": "The narrow wooden bridge becomes a stage.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Pick out the subject",
+                  "explanation": "The narrow wooden bridge names the object on stage."
+                },
+                {
+                  "id": "st2",
+                  "title": "Read the complement",
+                  "explanation": "After the linking verb “becomes”, “a stage” identifies the bridge’s new role."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "term",
+                  "term": "subject complement",
+                  "definition": "A subject complement identifies or describes the subject after a linking verb."
+                },
+                {
+                  "id": "linking-verb",
+                  "term": "Linking verb",
+                  "definition": "A verb such as is, looks, remains or becomes that joins the subject to its complement."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "lk12-room-in-words-check",
+                  "kind": "multiple_choice",
+                  "prompt": "Sunlight makes a grey roof seem pink. Report only the impression.",
+                  "hint": "Which verb tells the reader how the roof appears in this light?",
+                  "workedSolution": "The roof is grey. In “The roof looks pink”, the linking verb “looks” makes “pink” an impression in the sunlight.",
+                  "correctFeedback": "“Looks pink” describes the impression the sunlight creates.",
+                  "answerId": "c",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "The roof is pink",
+                      "feedback": "“Is pink” presents pink as the colour of the roof itself. Which verb shows only how the roof appears?"
+                    },
+                    {
+                      "id": "b",
+                      "label": "The roof remains pink",
+                      "feedback": "“Remains pink” says the roof has stayed pink over time. We only know how it looks in this light."
+                    },
+                    {
+                      "id": "c",
+                      "label": "The roof looks pink"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk12-room-in-words-check"]
+        }
+      ]
+    }
+  ]
+}

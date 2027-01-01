@@ -1,0 +1,464 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "science",
+  "yearId": "lk-grade-10",
+  "title": "Science",
+  "order": 2,
+  "board": "sri-lanka-national",
+  "boards": ["sri-lanka-national"],
+  "frameworkVersion": "Sri Lanka National Curriculum, Grade 10 (English medium)",
+  "gradeLevel": 10,
+  "accent": "orange",
+  "icon": "flask",
+  "status": "available",
+  "units": [
+    {
+      "id": "structure-of-matter",
+      "title": "Structure of matter",
+      "order": 3,
+      "strand": "chemistry",
+      "canonicalTopicId": "lk10-structure-of-matter",
+      "lessons": [
+        {
+          "id": "lk10-ten-shirt-derby",
+          "title": "Structure of matter",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 10 (English medium)",
+          "gradeLevel": 10,
+          "strand": "chemistry",
+          "canonicalTopicId": "lk10-structure-of-matter",
+          "objectives": [
+            {
+              "id": "draft",
+              "text": "Assemble a neutral atom model from atomic number Z and mass number A."
+            },
+            {
+              "id": "pass",
+              "text": "Track electron transfers and predict the sign and size of ion charge."
+            },
+            {
+              "id": "switch",
+              "text": "Identify isotopes with the same proton count and different neutron counts."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "An isotope has the same proton count as other atoms of that element but a different neutron count. Neutral carbon-13 has six protons, seven neutrons and six electrons."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "callout-key",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "Protons decide the crest. Neutrons distinguish isotopes. Losing electrons makes the charge more positive."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Ten-Shirt Derby",
+              "gameId": "ten-shirt-derby",
+              "summary": "Draft nuclei, pass electron shirts and swap isotopes on Avi’s shared tactics pitch."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Protons, neutrons, ions and isotopes",
+              "paragraphs": [
+                "Atomic number Z equals the number of protons (+). Mass number A equals protons plus neutrons (0). A neutral atom has equal numbers of protons and electrons (−).",
+                "Isotopes belong to the same element (same Z) with different neutron counts (different A). Charge in elementary units equals protons minus electrons."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Pitch reminder",
+              "tone": "remember",
+              "text": "Protons decide the crest. Neutrons distinguish isotopes of a single element. Losing electrons makes the charge more positive."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Counting particles in carbon-13",
+              "prompt": "Find the proton, neutron and electron counts for neutral C-13 (Z = 6).",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Protons and electrons",
+                  "explanation": "Z = 6 gives 6 protons and, because it is neutral, 6 electrons."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Neutrons",
+                  "explanation": "A − Z = 13 − 6 = 7 neutrons."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "isotope",
+                  "term": "Isotope",
+                  "definition": "Atoms of the same element with the same proton count but different neutron counts."
+                },
+                {
+                  "id": "ion",
+                  "term": "Ion",
+                  "definition": "A particle whose charge is non-zero because proton and electron counts differ."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "lk10-ten-shirt-derby-check",
+                  "kind": "multiple_choice",
+                  "prompt": "A model has 12 protons, 14 neutrons and 10 electrons. What is its charge?",
+                  "hint": "Compare only charged particles.",
+                  "workedSolution": "Neutrons carry zero charge. Charge = protons − electrons = 12 − 10 = +2.",
+                  "correctFeedback": "Yes, +2. Twelve positives outnumber ten negatives by two.",
+                  "answerId": "plus-2",
+                  "options": [
+                    {
+                      "id": "minus-2",
+                      "label": "−2",
+                      "feedback": "Reversing the subtraction gives −2."
+                    },
+                    {
+                      "id": "zero",
+                      "label": "0",
+                      "feedback": "Neutrality needs equal numbers of protons and electrons."
+                    },
+                    {
+                      "id": "plus-2",
+                      "label": "+2"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk10-ten-shirt-derby-check"]
+        }
+      ]
+    },
+    {
+      "id": "turning-effect",
+      "title": "Turning effect of a force",
+      "order": 11,
+      "strand": "physics",
+      "canonicalTopicId": "lk10-turning-effect",
+      "lessons": [
+        {
+          "id": "lk10-brass-menagerie",
+          "title": "Turning effect of a force",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 10 (English medium)",
+          "gradeLevel": 10,
+          "strand": "physics",
+          "canonicalTopicId": "lk10-turning-effect",
+          "objectives": [
+            {
+              "id": "measure",
+              "text": "Measure a perpendicular moment arm in metres and balance a turning sense."
+            },
+            {
+              "id": "balance",
+              "text": "Position unequal loads on a fixed span so opposing moments match."
+            },
+            {
+              "id": "suspend",
+              "text": "Combine a balanced lower branch’s total weight to balance an upper mobile bar."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "A moment measures turning effect about a pivot. A 6 newton downward force at 0.5 metres has a moment of 3 newton metres. A 3 newton load 1 metre away on the opposite side balances it."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "callout-key",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "Measure across the force. Match opposing moments. Carry the whole weight upwards."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Brass Menagerie",
+              "gameId": "brass-menagerie",
+              "summary": "Balance Tharu’s hanging brass animal mobiles to reveal the crab or the fruit bat."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Moments and two-tier mobiles",
+              "paragraphs": [
+                "The moment of a force about a pivot equals force multiplied by the perpendicular distance from the pivot to the line of action of the force (unit: N m).",
+                "A balanced lower bar still pulls down on the upper bar with the sum of its downward weights."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Loft reminder",
+              "tone": "remember",
+              "text": "Measure across the force. Match opposing moments. Carry the whole weight upwards."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Balancing unequal weights",
+              "prompt": "A 6 N weight hangs 0.5 m to the left of a pivot. How far right must a 3 N load hang?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Left moment",
+                  "explanation": "6 N × 0.5 m = 3 N m anticlockwise."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Right distance",
+                  "explanation": "3 N m ÷ 3 N = 1 m to the right."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "moment",
+                  "term": "Moment",
+                  "definition": "Turning effect of a force about a pivot: force × perpendicular distance."
+                },
+                {
+                  "id": "equilibrium",
+                  "term": "Equilibrium",
+                  "definition": "Balanced state where clockwise and anticlockwise moments are equal."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "lk10-brass-menagerie-check",
+                  "kind": "multiple_choice",
+                  "prompt": "A horizontal bar of negligible weight carries an 8 N load 0.75 m left of its pivot. How far to the right of the pivot must a 12 N load hang to balance the bar?",
+                  "hint": "Match the moments.",
+                  "workedSolution": "Left moment = 8 × 0.75 = 6 N m. Divide by 12 N: 6 ÷ 12 = 0.5 m.",
+                  "correctFeedback": "Yes, 0.5 m.",
+                  "answerId": "0-5-m",
+                  "options": [
+                    {
+                      "id": "0-75-m",
+                      "label": "0.75 m",
+                      "feedback": "12 × 0.75 gives 9 N m, which tips the right side down."
+                    },
+                    {
+                      "id": "0-5-m",
+                      "label": "0.5 m"
+                    },
+                    {
+                      "id": "1-5-m",
+                      "label": "1.5 m",
+                      "feedback": "12 × 1.5 gives 18 N m, much larger than 6 N m."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk10-brass-menagerie-check"]
+        }
+      ]
+    },
+    {
+      "id": "inheritance",
+      "title": "Inheritance",
+      "order": 20,
+      "strand": "biology",
+      "canonicalTopicId": "lk10-inheritance",
+      "lessons": [
+        {
+          "id": "lk10-echo-shells",
+          "title": "Inheritance",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 10 (English medium)",
+          "gradeLevel": 10,
+          "strand": "biology",
+          "canonicalTopicId": "lk10-inheritance",
+          "objectives": [
+            {
+              "id": "trace",
+              "text": "Trace one allele from each parent through all four chambers of a Punnett square."
+            },
+            {
+              "id": "forecast",
+              "text": "Separate phenotype probability from heterozygous genotype probability."
+            },
+            {
+              "id": "deduce",
+              "text": "Reconstruct plausible parent histories from limited offspring evidence."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "An allele is a version of a gene. In our fictional snail model, crossing capital S S with small s s gives only mixed S s offspring, each showing a stripe."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "callout-key",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "Take one letter from each parent. Count all four paths. A single shell can fit several histories."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Echo Shells",
+              "gameId": "echo-shells",
+              "summary": "Unroll tide-pool shells into a Punnett grid to trace Ralu’s stripe and compare family histories."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Monohybrid crosses and probability",
+              "paragraphs": [
+                "An allele is a version of a gene. In our fictional snail model, capital S (striped) is dominant and small s (plain) is recessive, so both SS and Ss are striped while only ss is plain.",
+                "A Punnett square gives four equally likely outcomes for one offspring. Past observations do not change the probabilities for the next offspring."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Shoreline reminder",
+              "tone": "remember",
+              "text": "Take one letter from each parent. Count all four paths. A single shell can fit several histories."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Crossing SS with ss",
+              "prompt": "Find the genotypes and phenotypes from SS × ss.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Alleles supplied",
+                  "explanation": "One parent only supplies S; the other only supplies s."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. All four pairings",
+                  "explanation": "All four chambers hold Ss, so every hatchling is striped."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "allele",
+                  "term": "Allele",
+                  "definition": "A version of a gene inherited from a parent."
+                },
+                {
+                  "id": "heterozygous",
+                  "term": "Heterozygous",
+                  "definition": "Having two different alleles at a locus, such as Ss."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "lk10-echo-shells-check",
+                  "kind": "multiple_choice",
+                  "prompt": "In this model only ss hatchlings have plain shells. A parent with genotype Ss crosses with one with genotype ss. What is the chance of a plain hatchling?",
+                  "hint": "The plain parent always supplies s.",
+                  "workedSolution": "The grid gives Ss, ss, Ss, ss: two of four (one half) are plain.",
+                  "correctFeedback": "Yes, one half.",
+                  "answerId": "one-half",
+                  "options": [
+                    {
+                      "id": "one-half",
+                      "label": "One half"
+                    },
+                    {
+                      "id": "zero",
+                      "label": "Zero",
+                      "feedback": "Ss can supply small s, so ss is possible."
+                    },
+                    {
+                      "id": "one",
+                      "label": "One",
+                      "feedback": "Ss can also supply capital S, giving a striped hatchling."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk10-echo-shells-check"]
+        }
+      ]
+    }
+  ]
+}

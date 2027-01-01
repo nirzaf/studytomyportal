@@ -1,0 +1,472 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "science",
+  "yearId": "lk-grade-7",
+  "title": "Science",
+  "order": 2,
+  "board": "sri-lanka-national",
+  "frameworkVersion": "Sri Lanka National Curriculum, Grade 7 (English medium)",
+  "gradeLevel": 7,
+  "accent": "orange",
+  "icon": "flask",
+  "status": "available",
+  "units": [
+    {
+      "id": "animal-diversity",
+      "title": "Animal diversity",
+      "order": 6,
+      "strand": "biology",
+      "canonicalTopicId": "lk7-animal-keys",
+      "lessons": [
+        {
+          "id": "lk7-lotus-bend",
+          "title": "Animal diversity",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 7 (English medium)",
+          "gradeLevel": 7,
+          "strand": "biology",
+          "canonicalTopicId": "lk7-animal-keys",
+          "objectives": [
+            {
+              "id": "backbone",
+              "text": "Classify animals as vertebrates or invertebrates using backbone evidence."
+            },
+            {
+              "id": "follow",
+              "text": "Follow a dichotomous key one feature at a time."
+            },
+            {
+              "id": "build",
+              "text": "Build a key that identifies every animal in a group."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "Animals with a backbone are vertebrates. Animals without a backbone are invertebrates. Having wings or a hard shell does not decide the group: a bat and a moth both fly, but only the bat has a backbone."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "A dichotomous key gives a choice between two alternatives at each step. Each answer tells you which question to read next."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 12000,
+                "endMs": 18000,
+                "text": "At each fork, answer only the question it asks. A feature you noticed earlier does not count until the key asks about it."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Field Guide at Lotus Bend",
+              "gameId": "lotus-bend",
+              "summary": "Repair a walk-through field guide: sort animals by backbone, follow a branching key and design signs so every animal reaches its own display case."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Vertebrates and invertebrates",
+              "paragraphs": [
+                "Animals with a backbone are vertebrates. Animals without a backbone are invertebrates. Having wings or a hard shell does not decide the group: a bat and a moth both fly, but only the bat has a backbone.",
+                "Look for the evidence that matters. A tortoise has a shell and a backbone. A snail has a shell and no backbone."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Dichotomous keys",
+              "paragraphs": [
+                "A dichotomous key gives a choice between two alternatives at each step. Each answer tells you which question to read next.",
+                "A winged card goes to a feather check. A feathered bird and a bat then take different paths. A good key ends with one animal in each place, and more than one key can work for the same group."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "One feature at a time",
+              "tone": "remember",
+              "text": "At each fork, answer only the question it asks. A feature you noticed earlier does not count until the key asks about it."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Follow the key",
+              "prompt": "A drawing has wings and no feathers. The entrance asks about wings. Its Yes path asks about feathers.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Read the entrance",
+                  "explanation": "It has wings, so take the Yes path."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Read the next sign",
+                  "explanation": "The Yes path asks about feathers. It has none, so answer No."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Check the ending",
+                  "explanation": "Wings without feathers: the fruit bat in this key."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "vertebrate",
+                  "term": "Vertebrate",
+                  "definition": "An animal with a backbone."
+                },
+                {
+                  "id": "invertebrate",
+                  "term": "Invertebrate",
+                  "definition": "An animal without a backbone."
+                },
+                {
+                  "id": "key",
+                  "term": "Dichotomous key",
+                  "definition": "A key that offers a choice between two alternatives at each step."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "A drawing has wings and no feathers. The entrance asks about wings. Its Yes path asks about feathers. Which answers identify the route?",
+                  "hint": "Read the signs in order.",
+                  "workedSolution": "The first answer leads to the feather sign. The picture shows no feathers.",
+                  "correctFeedback": "The wings give the first Yes. The absence of feathers gives the next No.",
+                  "options": [
+                    {
+                      "id": "yes-no",
+                      "label": "Yes, then No"
+                    },
+                    {
+                      "id": "yes-yes",
+                      "label": "Yes, then Yes",
+                      "feedback": "Check the wings again: they have no feathers."
+                    },
+                    {
+                      "id": "no-yes",
+                      "label": "No, then Yes",
+                      "feedback": "The drawing has wings, so the first answer is Yes."
+                    }
+                  ],
+                  "answerId": "yes-no",
+                  "id": "lk7-lotus-bend-check"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "Which animal is a vertebrate?",
+                  "hint": "Look for a backbone, not a shell.",
+                  "workedSolution": "A tortoise has a backbone joined to its shell. A snail and a spider both lack a backbone.",
+                  "correctFeedback": "The tortoise has a backbone, which makes it a vertebrate.",
+                  "options": [
+                    {
+                      "id": "snail",
+                      "label": "Snail",
+                      "feedback": "A snail has a shell but no backbone."
+                    },
+                    {
+                      "id": "tortoise",
+                      "label": "Tortoise"
+                    },
+                    {
+                      "id": "spider",
+                      "label": "Spider",
+                      "feedback": "A spider has no backbone."
+                    }
+                  ],
+                  "answerId": "tortoise",
+                  "id": "lk7-lotus-bend-q2"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "Why can wings not decide whether an animal is a vertebrate?",
+                  "hint": "Think of a bat and a moth.",
+                  "workedSolution": "A bat and a moth both have wings, but only the bat has a backbone. The backbone decides the group.",
+                  "correctFeedback": "A bat and a moth both have wings, but only the bat has a backbone.",
+                  "options": [
+                    {
+                      "id": "both",
+                      "label": "Some vertebrates and some invertebrates have wings"
+                    },
+                    {
+                      "id": "none",
+                      "label": "No vertebrate has wings",
+                      "feedback": "Birds and bats are vertebrates with wings."
+                    },
+                    {
+                      "id": "all",
+                      "label": "Every winged animal has a backbone",
+                      "feedback": "A moth has wings but no backbone. It is an invertebrate."
+                    }
+                  ],
+                  "answerId": "both",
+                  "id": "lk7-lotus-bend-q3"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "lk7-lotus-bend-check",
+            "lk7-lotus-bend-q2",
+            "lk7-lotus-bend-q3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "force-and-motion",
+      "title": "Force and motion",
+      "order": 16,
+      "strand": "physics",
+      "canonicalTopicId": "lk7-distance-displacement",
+      "lessons": [
+        {
+          "id": "lk7-glowstep-crew",
+          "title": "Distance and displacement",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 7 (English medium)",
+          "gradeLevel": 7,
+          "strand": "physics",
+          "canonicalTopicId": "lk7-distance-displacement",
+          "objectives": [
+            {
+              "id": "distance",
+              "text": "Measure the total distance travelled along a path."
+            },
+            {
+              "id": "displacement",
+              "text": "Describe displacement as a length and a direction from start to finish."
+            },
+            {
+              "id": "compare",
+              "text": "Plan and compare routes using both measurements."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "Distance is the total length of the path an object travels. Every metre counts, even when part of the path is travelled twice."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "Displacement is the change in position from the start to the finish. It is a straight line with a length and a direction."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 12000,
+                "endMs": 18000,
+                "text": "Routes with the same distance can end in different places, and routes with different distances can end in the same place."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Glowstep Crew",
+              "gameId": "glowstep-crew",
+              "summary": "Direct a skating robot on a dark stage: light every metre of its path, aim a spotlight at its finish and plan routes that use an exact distance and end in the right place."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Distance travelled",
+              "paragraphs": [
+                "Distance is the total length of the path an object travels. Every metre counts, even when part of the path is travelled twice.",
+                "Distance has no direction. It is measured in metres (m) or kilometres (km)."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Displacement",
+              "paragraphs": [
+                "Displacement is the change in position from the start to the finish. It is a straight line with a length and a direction.",
+                "Moving 6 m north and then 2 m south gives 8 m of travel and a displacement of 4 m north. A round trip back to the start has zero displacement and no direction."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Two different measurements",
+              "tone": "watch_out",
+              "text": "Routes with the same distance can end in different places, and routes with different distances can end in the same place."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Travel and finish",
+              "prompt": "A robot moves 6 m north, then 2 m south.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Add every part of the path",
+                  "explanation": "6 m + 2 m = 8 m travelled."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Compare start and finish",
+                  "explanation": "It ends 6 − 2 = 4 m from the start."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Give a direction",
+                  "explanation": "It finishes north of the start: displacement 4 m north."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "distance",
+                  "term": "Distance",
+                  "definition": "The total length of the path travelled."
+                },
+                {
+                  "id": "displacement",
+                  "term": "Displacement",
+                  "definition": "The straight-line change in position, with a direction."
+                },
+                {
+                  "id": "metre",
+                  "term": "Metre",
+                  "definition": "The basic unit of length, written m."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "Skate 5 m west, then 5 m east. What distance and displacement result?",
+                  "hint": "Compare the endpoints separately from the path.",
+                  "workedSolution": "The trip uses ten metres. The two endpoints coincide.",
+                  "correctFeedback": "The skater covers 10 m and finishes where the trip began, so the displacement is zero.",
+                  "options": [
+                    {
+                      "id": "zero-zero",
+                      "label": "0 m and 0 m",
+                      "feedback": "Every metre skated counts towards the distance."
+                    },
+                    {
+                      "id": "ten-east",
+                      "label": "10 m and 10 m east",
+                      "feedback": "The skater ends back at the start, so the displacement is zero."
+                    },
+                    {
+                      "id": "ten-zero",
+                      "label": "10 m and 0 m"
+                    }
+                  ],
+                  "answerId": "ten-zero",
+                  "id": "lk7-glowstep-crew-check"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "A robot moves 3 m east, 4 m north and 3 m west. What is its displacement?",
+                  "hint": "The east and west moves cancel.",
+                  "workedSolution": "The sideways moves cancel, leaving 4 m north.",
+                  "correctFeedback": "The 3 m east and 3 m west cancel, leaving a displacement of 4 m north.",
+                  "options": [
+                    {
+                      "id": "n10",
+                      "label": "10 m north",
+                      "feedback": "10 m is the distance travelled, not the displacement."
+                    },
+                    {
+                      "id": "n4",
+                      "label": "4 m north"
+                    },
+                    {
+                      "id": "w3",
+                      "label": "3 m west",
+                      "feedback": "West was the last move. Compare where it started and finished."
+                    }
+                  ],
+                  "answerId": "n4",
+                  "id": "lk7-glowstep-crew-q2"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "Which statement is true?",
+                  "hint": "Think of a round trip.",
+                  "workedSolution": "A journey that returns to the start has travelled some distance but has zero displacement.",
+                  "correctFeedback": "A round trip ends at its starting point, giving zero displacement.",
+                  "options": [
+                    {
+                      "id": "round",
+                      "label": "A round trip has zero displacement"
+                    },
+                    {
+                      "id": "equal",
+                      "label": "Distance and displacement are always equal",
+                      "feedback": "They differ whenever the path is not one straight line in one direction."
+                    },
+                    {
+                      "id": "nodir",
+                      "label": "Displacement never has a direction",
+                      "feedback": "Displacement has a direction unless it is zero."
+                    }
+                  ],
+                  "answerId": "round",
+                  "id": "lk7-glowstep-crew-q3"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "lk7-glowstep-crew-check",
+            "lk7-glowstep-crew-q2",
+            "lk7-glowstep-crew-q3"
+          ]
+        }
+      ]
+    }
+  ]
+}

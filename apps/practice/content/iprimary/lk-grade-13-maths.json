@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "maths",
+  "yearId": "lk-grade-13",
+  "title": "Maths",
+  "order": 0,
+  "board": "sri-lanka-national",
+  "boards": ["sri-lanka-national"],
+  "frameworkVersion": "Sri Lanka National Curriculum, Grade 13 (English medium)",
+  "gradeLevel": 13,
+  "accent": "prussian",
+  "icon": "calculator",
+  "status": "available",
+  "units": [
+    {
+      "id": "straight-lines",
+      "title": "Cartesian straight lines",
+      "order": 1,
+      "canonicalTopicId": "lk13-straight-lines",
+      "lessons": [
+        {
+          "id": "lk13-meridian-relay",
+          "title": "Combined Mathematics · Cartesian straight lines",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "curriculumRef": {
+            "objectiveCode": "18.1, 18.2, 18.4 (partial)",
+            "sourceEdition": "NIE GCE Advanced Level Combined Mathematics syllabus, first print 2017",
+            "sourceLocator": "Grade 13 Term I, printed pp. 5 and 26; https://nie.lk/pdffiles/tg/eALSyl%20ComMaths.pdf"
+          },
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 13 (English medium)",
+          "gradeLevel": 13,
+          "canonicalTopicId": "lk13-straight-lines",
+          "objectiveCodes": ["18.1", "18.2", "18.4"],
+          "objectives": [
+            {
+              "id": "equation",
+              "text": "Derive the equation of a non-vertical line through two points."
+            },
+            {
+              "id": "junction",
+              "text": "Find the intersection of two non-parallel lines and construct a line through it."
+            },
+            {
+              "id": "orientation",
+              "text": "Find parallel or perpendicular lines through a given point."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 80000,
+                "text": "A straight line that is not vertical can be written y = mx + b. The gradient m measures the signed change in y divided by the change in x. The value b is the y-coordinate at x = 0. For a horizontal line, m = 0; a vertical line must instead be written x = k. To find a line through two points with different x-coordinates, calculate m = (y₂ − y₁)/(x₂ − x₁), then substitute either point to obtain b = y₁ − mx₁. Check the result using the second point. To find a junction, make the two expressions for y equal. Solve for x, then substitute to find y. A new line through that point and another distinct point can then be constructed. Parallel non-vertical lines have the same gradient. Distinct parallel lines have different intercepts. Two lines with finite nonzero gradients are perpendicular when the product of their gradients is −1. Horizontal and vertical lines are a separate perpendicular pair."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "callout-key",
+                "startMs": 80000,
+                "endMs": 90000,
+                "text": "Find the gradient, substitute a point, then check every required point. A correct direction does not guarantee a correct intercept."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Meridian Relay",
+              "gameId": "meridian-relay",
+              "summary": "Restore a coastal relay map using gradients, intercepts, intersections and parallel or perpendicular routes."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Cartesian straight lines",
+              "paragraphs": [
+                "A straight line that is not vertical can be written y = mx + b. The gradient m measures the signed change in y divided by the change in x. The value b is the y-coordinate at x = 0. For a horizontal line, m = 0; a vertical line must instead be written x = k.",
+                "To find a line through two points with different x-coordinates, calculate m = (y₂ − y₁)/(x₂ − x₁), then substitute either point to obtain b = y₁ − mx₁. Check the result using the second point.",
+                "To find a junction, make the two expressions for y equal. Solve for x, then substitute to find y. A new line through that point and another distinct point can then be constructed.",
+                "Parallel non-vertical lines have the same gradient. Distinct parallel lines have different intercepts. Two lines with finite nonzero gradients are perpendicular when the product of their gradients is −1. Horizontal and vertical lines are a separate perpendicular pair."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Remember",
+              "tone": "remember",
+              "text": "Find the gradient, substitute a point, then check every required point. A correct direction does not guarantee a correct intercept."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Build a new route",
+              "prompt": "Find the line through the intersection of y = x + 3 and y = −x + 7 and the point (0, 1).",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Locate the crossing",
+                  "explanation": "x + 3 = −x + 7, so x = 2 and y = 5."
+                },
+                {
+                  "id": "st2",
+                  "title": "Calculate the direction",
+                  "explanation": "Between (0, 1) and (2, 5), m = (5 − 1)/(2 − 0) = 2."
+                },
+                {
+                  "id": "st3",
+                  "title": "Find the intercept and check",
+                  "explanation": "At x = 0, y = 1. Therefore y = 2x + 1. At x = 2, y = 5 as required."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "gradient",
+                  "term": "gradient",
+                  "definition": "Signed change in y per unit change in x."
+                },
+                {
+                  "id": "intercept",
+                  "term": "y-intercept",
+                  "definition": "The y-coordinate at which a line crosses the vertical axis."
+                },
+                {
+                  "id": "intersection",
+                  "term": "intersection",
+                  "definition": "A point shared by two lines."
+                },
+                {
+                  "id": "parallel",
+                  "term": "parallel",
+                  "definition": "Distinct lines in the same direction that never meet."
+                },
+                {
+                  "id": "perpendicular",
+                  "term": "perpendicular",
+                  "definition": "Lines meeting at a right angle."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "lk13-meridian-relay-check1",
+                  "kind": "multiple_choice",
+                  "prompt": "Which equation passes through (−2, 5) and (2, −3)?",
+                  "hint": "Find the signed changes first.",
+                  "workedSolution": "The slope is (−3 − 5)/(2 − (−2)) = −2. Substituting (2, −3) gives b = 1.",
+                  "correctFeedback": "Correct. The slope is (−3 − 5)/(2 − (−2)) = −2. Substituting (2, −3) gives b = 1.",
+                  "objectiveCode": "18.1",
+                  "answerId": "b",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "y = 2x + 1",
+                      "feedback": "This line rises, but y falls from 5 to −3. The gradient should be negative."
+                    },
+                    {
+                      "id": "b",
+                      "label": "y = −2x + 1"
+                    },
+                    {
+                      "id": "c",
+                      "label": "y = −2x − 1",
+                      "feedback": "The gradient is right. At x = 2 this gives y = −5, not −3, so check the intercept."
+                    },
+                    {
+                      "id": "d",
+                      "label": "y = x + 3",
+                      "feedback": "At x = −2 this gives y = 1, not 5. Divide the change in y by the change in x first."
+                    }
+                  ]
+                },
+                {
+                  "id": "lk13-meridian-relay-check2",
+                  "kind": "multiple_choice",
+                  "prompt": "At what point do y = 2x + 1 and y = −x + 7 intersect?",
+                  "hint": "Set the two equations equal.",
+                  "workedSolution": "2x + 1 = −x + 7 gives x = 2, and y = 5.",
+                  "correctFeedback": "Correct. 2x + 1 = −x + 7 gives x = 2, and y = 5.",
+                  "objectiveCode": "18.2",
+                  "answerId": "b",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "(3, 4)",
+                      "feedback": "This point is on y = −x + 7, but at x = 3 the first line gives y = 7."
+                    },
+                    {
+                      "id": "b",
+                      "label": "(2, 5)"
+                    },
+                    {
+                      "id": "c",
+                      "label": "(5, 2)",
+                      "feedback": "The coordinates are the wrong way round. x = 2 comes first."
+                    },
+                    {
+                      "id": "d",
+                      "label": "(1, 3)",
+                      "feedback": "This point is on y = 2x + 1, but at x = 1 the second line gives y = 6."
+                    }
+                  ]
+                },
+                {
+                  "id": "lk13-meridian-relay-check3",
+                  "kind": "multiple_choice",
+                  "prompt": "Which line passes through (−1, 2) perpendicular to y = x/2 − 4?",
+                  "hint": "Use the negative reciprocal, then solve for b.",
+                  "workedSolution": "The new gradient is −2. Substitution gives 2 = (−2)(−1) + b, so b = 0.",
+                  "correctFeedback": "Correct. The new gradient is −2. Substitution gives 2 = (−2)(−1) + b, so b = 0.",
+                  "objectiveCode": "18.4",
+                  "answerId": "c",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "y = 2x + 4",
+                      "feedback": "This line passes through (−1, 2), but 2 × ½ = 1. The product of the gradients must be −1."
+                    },
+                    {
+                      "id": "b",
+                      "label": "y = −2x + 4",
+                      "feedback": "The gradient is right. At x = −1 this gives y = 6, not 2, so check the intercept."
+                    },
+                    {
+                      "id": "c",
+                      "label": "y = −2x"
+                    },
+                    {
+                      "id": "d",
+                      "label": "y = x/2 + 5/2",
+                      "feedback": "This line has the same gradient as the first, so it is parallel, not perpendicular."
+                    }
+                  ]
+                },
+                {
+                  "id": "lk13-meridian-relay-check4",
+                  "kind": "multiple_choice",
+                  "prompt": "Which equation is parallel to y = 3x + 4 and passes through (2, 1)?",
+                  "hint": "Keep the gradient and replace the intercept.",
+                  "workedSolution": "Use 1 = 3(2) + b, so b = −5.",
+                  "correctFeedback": "Correct. Use 1 = 3(2) + b, so b = −5.",
+                  "objectiveCode": "18.4",
+                  "answerId": "a",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "y = 3x − 5"
+                    },
+                    {
+                      "id": "b",
+                      "label": "y = 3x + 5",
+                      "feedback": "The gradient is right. At x = 2 this gives y = 11, not 1, so check the sign of the intercept."
+                    },
+                    {
+                      "id": "c",
+                      "label": "y = −3x + 7",
+                      "feedback": "This line passes through (2, 1), but its gradient is −3. Parallel lines have equal gradients."
+                    },
+                    {
+                      "id": "d",
+                      "label": "y = 3x + 4",
+                      "feedback": "This is the original line. At x = 2 it gives y = 10, so it misses (2, 1)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "lk13-meridian-relay-check1",
+            "lk13-meridian-relay-check2",
+            "lk13-meridian-relay-check3",
+            "lk13-meridian-relay-check4"
+          ]
+        }
+      ]
+    }
+  ]
+}

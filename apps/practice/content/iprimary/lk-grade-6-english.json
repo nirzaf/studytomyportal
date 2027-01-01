@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "english",
+  "yearId": "lk-grade-6",
+  "title": "English",
+  "order": 2,
+  "board": "sri-lanka-national",
+  "boards": ["sri-lanka-national"],
+  "frameworkVersion": "Sri Lanka National Curriculum Grade 6 English",
+  "gradeLevel": 6,
+  "accent": "maize",
+  "icon": "book",
+  "status": "available",
+  "units": [
+    {
+      "id": "where-is-everything",
+      "title": "Where's everything?",
+      "order": 1,
+      "lessons": [
+        {
+          "id": "lk6-puppet-post",
+          "title": "The Moonlit Puppet Post",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum Grade 6 English",
+          "gradeLevel": 6,
+          "objectives": [
+            {
+              "id": "e1",
+              "text": "Follow written location cues using on, in, under and between."
+            },
+            {
+              "id": "e2",
+              "text": "Match singular and plural nouns (including irregular forms) with There is and There are."
+            },
+            {
+              "id": "e3",
+              "text": "Write a precise sentence naming count, noun, position word and landmark(s)."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "Name the group clearly, match the verb and noun to the number, and give the exact place and its landmarks."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "callout-key",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "Use between with two neighbours, and remember irregular plurals such as mouse and mice or goose and geese."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Moonlit Puppet Post",
+              "gameId": "moonlit-puppet-post",
+              "summary": "Direct a moonlit paper theatre with Ruu and send exact There is / There are letters so both stages match."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Describing where things are",
+              "paragraphs": [
+                "When another person cannot see your picture, every word matters. Start with There is for one item, and There are for two or more items.",
+                "Choose a position word—on (touching the top), in (inside a frame or container), under (below a raised base), or between (in the gap with one neighbour on each side)—and name the landmark clearly."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Check verb, noun and place",
+              "tone": "remember",
+              "text": "One takes is and a singular noun (one mouse, one goose). More than one takes are and a plural noun (two foxes, two mice, three geese). Between needs two landmarks."
+            },
+            {
+              "id": "worked-1",
+              "kind": "worked_example",
+              "title": "Two birds inside a basket",
+              "prompt": "Write a complete sentence for two birds inside a basket.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Count and agree",
+                  "explanation": "There are two birds—so use are and the plural noun birds."
+                },
+                {
+                  "id": "st2",
+                  "title": "Add place and landmark",
+                  "explanation": "Surrounded by the basket means in: “There are two birds in the basket.”"
+                }
+              ]
+            },
+            {
+              "id": "vocab-1",
+              "kind": "vocabulary",
+              "title": "Key words",
+              "terms": [
+                {
+                  "id": "between",
+                  "term": "Between",
+                  "definition": "Located in the open space separating two named landmarks."
+                },
+                {
+                  "id": "plural",
+                  "term": "Plural",
+                  "definition": "The form of a noun used when there is more than one."
+                },
+                {
+                  "id": "preposition",
+                  "term": "Preposition",
+                  "definition": "A word such as on, in, under or between that shows position."
+                }
+              ]
+            },
+            {
+              "id": "practice-1",
+              "kind": "practice",
+              "title": "Quick check",
+              "questions": [
+                {
+                  "id": "lk6-puppet-post-check",
+                  "kind": "multiple_choice",
+                  "prompt": "One owl rests on top of a box. Which cue fits?",
+                  "hint": "Check the count, then the surface.",
+                  "workedSolution": "One takes is. Its feet touch the top, so use on: “There is one owl on the box.”",
+                  "correctFeedback": "One takes is. Its feet touch the top, so use on.",
+                  "options": [
+                    {
+                      "id": "opt1",
+                      "label": "There is one owl on the box."
+                    },
+                    {
+                      "id": "opt2",
+                      "label": "There are one owl on the box.",
+                      "feedback": "One owl is singular, so it takes is rather than are."
+                    },
+                    {
+                      "id": "opt3",
+                      "label": "There is one owl in the box.",
+                      "feedback": "In means surrounded inside. The owl rests on top, so use on."
+                    }
+                  ],
+                  "answerId": "opt1"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk6-puppet-post-check"]
+        }
+      ]
+    }
+  ]
+}

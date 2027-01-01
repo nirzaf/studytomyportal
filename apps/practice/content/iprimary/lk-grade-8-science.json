@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "science",
+  "yearId": "lk-grade-8",
+  "title": "Science",
+  "order": 2,
+  "board": "sri-lanka-national",
+  "boards": ["sri-lanka-national"],
+  "frameworkVersion": "Sri Lanka National Curriculum, Grade 8 (English medium)",
+  "gradeLevel": 8,
+  "accent": "orange",
+  "icon": "flask",
+  "status": "available",
+  "units": [
+    {
+      "id": "properties-of-matter",
+      "title": "Properties of matter",
+      "order": 4,
+      "canonicalTopicId": "lk8-density",
+      "lessons": [
+        {
+          "id": "lk8-floating-gallery",
+          "title": "Density",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 8 (English medium)",
+          "gradeLevel": 8,
+          "canonicalTopicId": "lk8-density",
+          "objectives": [
+            {
+              "id": "density",
+              "text": "Calculate density as mass divided by volume, excluding any carrying frame."
+            },
+            {
+              "id": "compare",
+              "text": "Make a fair comparison using the largest equal-volume samples."
+            },
+            {
+              "id": "predict",
+              "text": "Predict floating or sinking by comparing average density with the liquid."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "Density is mass per unit volume: divide the mass in kilograms by the volume in cubic metres. A model of mass 3,300 kg and volume 3 m³ has an average density of 1,100 kg/m³."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "Compare the model’s average density with the liquid’s density. A less dense model floats and a denser one sinks. At equal density it stays suspended where released in still, uniform water. The gallery's water is 1,000 kg/m³, so the 1,100 kg/m³ model sinks in it."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 12000,
+                "endMs": 18000,
+                "text": "Compare the same volume of each material. With equal volumes, greater mass means greater density."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Floating Gallery",
+              "gameId": "floating-gallery",
+              "summary": "Engineer sculpture installations in glass tanks: calculate density as mass per unit volume, compare fair equal-volume samples, and predict floating or sinking from relative density."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Mass in each cubic metre",
+              "paragraphs": [
+                "Density is mass per unit volume: divide the mass in kilograms by the volume in cubic metres. A model of mass 3,300 kg and volume 3 m³ has an average density of 1,100 kg/m³.",
+                "Total mass alone misleads. A heavier but much larger object can be less dense than a small, heavy one, because what matters is the mass packed into each cubic metre."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Float, sink, or balance",
+              "paragraphs": [
+                "Compare the model’s average density with the liquid’s density. A less dense model floats and a denser one sinks. At equal density it stays suspended where released in still, uniform water. The gallery's water is 1,000 kg/m³, so the 1,100 kg/m³ model sinks in it.",
+                "For a fair comparison, cut equal volumes from both materials — the largest matching samples you can — and the heavier sample is the denser material."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Equal volumes, fair test",
+              "tone": "tip",
+              "text": "Compare the same volume of each material. With equal volumes, greater mass means greater density."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Will it float?",
+              "prompt": "A 3 m³ model has mass 3,300 kg. The tank holds water at 1,000 kg/m³.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Divide",
+                  "explanation": "3,300 ÷ 3 = 1,100 kg in each cubic metre."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Compare",
+                  "explanation": "1,100 is greater than water's 1,000."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Predict",
+                  "explanation": "The model is denser than water, so it sinks."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "density",
+                  "term": "Density",
+                  "definition": "Mass divided by volume, measured here in kilograms per cubic metre."
+                },
+                {
+                  "id": "average-density",
+                  "term": "Average density",
+                  "definition": "The mass of the whole model divided by its whole volume."
+                },
+                {
+                  "id": "relative-density",
+                  "term": "Relative density",
+                  "definition": "The ratio of an object’s density to the density of a reference substance, here the liquid in the tank."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "A sealed 2 m³ model has mass 1,700 kg. Find its average density and predict its position in water at 1,000 kg/m³.",
+                  "hint": "Find the mass of one cubic metre first.",
+                  "workedSolution": "1,700 divided by two is 850. Each cubic metre is lighter than the same volume of water, so the model floats.",
+                  "correctFeedback": "Yes — 850 kg/m³, and it floats.",
+                  "options": [
+                    {
+                      "id": "no-divide",
+                      "label": "1,700 kg/m³, sinks",
+                      "feedback": "1,700 kg is the whole mass. Divide by the 2 m³ volume first."
+                    },
+                    {
+                      "id": "sinks",
+                      "label": "850 kg/m³, sinks",
+                      "feedback": "850 is less than water's 1,000, so the model floats."
+                    },
+                    {
+                      "id": "floats",
+                      "label": "850 kg/m³, floats"
+                    }
+                  ],
+                  "answerId": "floats",
+                  "id": "lk8-floating-gallery-check"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk8-floating-gallery-check"]
+        }
+      ]
+    },
+    {
+      "id": "moon-phases",
+      "title": "Moon phases and eclipses",
+      "order": 14,
+      "canonicalTopicId": "lk8-moon-phases-eclipses",
+      "lessons": [
+        {
+          "id": "lk8-moon-dial",
+          "title": "Moon phases and eclipses",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 8 (English medium)",
+          "gradeLevel": 8,
+          "canonicalTopicId": "lk8-moon-phases-eclipses",
+          "objectives": [
+            {
+              "id": "sight",
+              "text": "Predict the illuminated portion of the Moon visible from Earth."
+            },
+            {
+              "id": "sequence",
+              "text": "Order phases, distinguishing waxing from waning at the same fraction."
+            },
+            {
+              "id": "align",
+              "text": "Explain solar and lunar eclipses through alignment and orbital tilt."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "Outside a lunar eclipse, sunlight illuminates the half of the Moon facing the Sun. As the Moon orbits Earth, we see different portions of that lit half: new, crescent, quarter, gibbous, then full, and back again."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "A lunar eclipse occurs when the Moon passes into Earth's shadow at full Moon. A solar eclipse occurs when the Moon passes between the Sun and Earth at new Moon, and its shadow falls on Earth."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 12000,
+                "endMs": 18000,
+                "text": "An eclipse needs the right phase and a shadow that reaches the other body. Even a partial overlap counts. Trace the shadow in side view."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Moon Dial",
+              "gameId": "moon-dial",
+              "summary": "Operate a planetarium dial: predict the Moon's appearance from Earth, order waxing and waning phases, and explain eclipses through alignment and the tilt of the Moon's orbit."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Half lit, partly seen",
+              "paragraphs": [
+                "Outside a lunar eclipse, sunlight illuminates the half of the Moon facing the Sun. As the Moon orbits Earth, we see different portions of that lit half: new, crescent, quarter, gibbous, then full, and back again.",
+                "First quarter comes a quarter of the way through the phase cycle and third quarter comes three quarters of the way through. Half the visible disc is bright at both stages. The bright part grows before full Moon (waxing) and shrinks afterwards (waning)."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "When shadows line up",
+              "paragraphs": [
+                "A lunar eclipse occurs when the Moon passes into Earth's shadow at full Moon. A solar eclipse occurs when the Moon passes between the Sun and Earth at new Moon, and its shadow falls on Earth.",
+                "The Moon's orbit is tilted, so most months the full Moon passes above or below Earth's shadow and no eclipse happens. Alignment in side view matters, not just the phase."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Phase is not enough",
+              "tone": "tip",
+              "text": "An eclipse needs the right phase and a shadow that reaches the other body. Even a partial overlap counts. Trace the shadow in side view."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "A full Moon that misses",
+              "prompt": "The Moon is full, but in side view it passes above Earth's shadow. What does the audience see?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Check the phase",
+                  "explanation": "Full Moon is the right phase for a lunar eclipse."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Trace the shadow",
+                  "explanation": "Earth's shadow passes below the Moon, so it misses."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Decide",
+                  "explanation": "The audience sees an ordinary full Moon."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "waxing",
+                  "term": "Waxing",
+                  "definition": "The bright part of the Moon is growing, on the way to full Moon."
+                },
+                {
+                  "id": "waning",
+                  "term": "Waning",
+                  "definition": "The bright part of the Moon is shrinking, after full Moon."
+                },
+                {
+                  "id": "lunar-eclipse",
+                  "term": "Lunar eclipse",
+                  "definition": "The Moon passes into Earth's shadow at full Moon and can appear dim and reddish."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "The Moon is opposite the Sun in the sky. In side view the entire Moon passes above Earth's shadow. What does the audience see?",
+                  "hint": "Trace the shadow in the side view.",
+                  "workedSolution": "Earth's shadow misses the Moon. The illuminated face is visible. A solar eclipse would require the Moon to pass between the Sun and Earth.",
+                  "correctFeedback": "Yes — an ordinary full Moon.",
+                  "options": [
+                    {
+                      "id": "full",
+                      "label": "An ordinary full Moon"
+                    },
+                    {
+                      "id": "lunar",
+                      "label": "A lunar eclipse",
+                      "feedback": "The phase is right, but the Moon passes above Earth's shadow, so no eclipse occurs."
+                    },
+                    {
+                      "id": "solar",
+                      "label": "A solar eclipse",
+                      "feedback": "A solar eclipse needs the Moon between the Sun and Earth, at new Moon."
+                    }
+                  ],
+                  "answerId": "full",
+                  "id": "lk8-moon-dial-check"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk8-moon-dial-check"]
+        }
+      ]
+    }
+  ]
+}

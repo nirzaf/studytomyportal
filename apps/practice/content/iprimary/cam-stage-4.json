@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "kind": "year",
+  "id": "cam-stage-4",
+  "title": "Stage 4 (Cambridge)",
+  "order": 4,
+  "board": "cambridge-primary",
+  "frameworkVersion": "Cambridge Primary Mathematics (0096), Stage 4",
+  "gradeLevel": 4
+}

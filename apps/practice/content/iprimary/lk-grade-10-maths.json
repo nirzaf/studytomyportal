@@ -1,0 +1,465 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "maths",
+  "yearId": "lk-grade-10",
+  "title": "Maths",
+  "order": 0,
+  "board": "sri-lanka-national",
+  "boards": ["sri-lanka-national"],
+  "frameworkVersion": "Sri Lanka National Curriculum, Grade 10 (English medium)",
+  "gradeLevel": 10,
+  "accent": "prussian",
+  "icon": "calculator",
+  "status": "available",
+  "units": [
+    {
+      "id": "perimeter",
+      "title": "Perimeter",
+      "order": 1,
+      "canonicalTopicId": "lk10-perimeter",
+      "lessons": [
+        {
+          "id": "lk10-sugarwing-studio",
+          "title": "Perimeter",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 10 (English medium)",
+          "gradeLevel": 10,
+          "canonicalTopicId": "lk10-perimeter",
+          "objectives": [
+            {
+              "id": "arc",
+              "text": "Design a sector for a given arc length using the angle fraction of the circumference."
+            },
+            {
+              "id": "rim",
+              "text": "Measure the complete perimeter of a sector, including both radii."
+            },
+            {
+              "id": "join",
+              "text": "Subtract both hidden copies of a shared seam when finding a composite outline."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "A sector has a curved arc and two straight radii. With pi taken as 22 over 7, a quarter circle of radius 14 centimetres has an arc of 22 centimetres and a complete perimeter of 50 centimetres."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "callout-key",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "A fraction of a turn gives the same fraction of the circumference. Add both radii for a sector. A join hides the same seam length twice."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Sugarwing Studio",
+              "gameId": "sugarwing-studio",
+              "summary": "Cut curved sugar wings, pipe sector borders and account for hidden seams to wake the sun beetle or glider moth."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Arcs, sectors and joined shapes",
+              "paragraphs": [
+                "A sector has a curved arc and two straight radii. Its arc length is the same fraction of the full circumference as its centre angle is of 360°.",
+                "When two biscuit pieces meet along a straight edge, that seam disappears inside the figure. Both copies of the shared edge are subtracted from the separate perimeters."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Workshop reminder",
+              "tone": "remember",
+              "text": "A fraction of a turn gives a fraction of the circumference. Add both radii for a sector. A join hides the same length twice."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Quarter-circle perimeter",
+              "prompt": "Find the perimeter of a quarter circle of radius 14 cm using π ≈ 22/7.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Curved arc",
+                  "explanation": "The circumference is 2 × (22/7) × 14 cm = 88 cm. A quarter of it is 88 cm ÷ 4 = 22 cm."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Both radii",
+                  "explanation": "Add the two straight edges: 14 cm + 14 cm = 28 cm."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Total perimeter",
+                  "explanation": "22 cm + 28 cm = 50 cm."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "sector",
+                  "term": "Sector",
+                  "definition": "A slice of a circle bounded by a curved arc and two radii."
+                },
+                {
+                  "id": "arc",
+                  "term": "Arc",
+                  "definition": "Part of the curved circumference of a circle."
+                },
+                {
+                  "id": "seam",
+                  "term": "Shared seam",
+                  "definition": "An internal touching edge removed twice from the sum of separate perimeters."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "lk10-sugarwing-studio-check",
+                  "kind": "multiple_choice",
+                  "prompt": "Two pieces have perimeters 48 cm and 52 cm. They share a 6 cm edge when joined. What is the outside length?",
+                  "hint": "Trace the seam on both separate pieces.",
+                  "workedSolution": "Add 48 + 52 = 100 cm, then subtract both copies of the 6 cm seam: 100 − 12 = 88 cm.",
+                  "correctFeedback": "Yes, 88 cm. Subtract both copies of 6 cm.",
+                  "answerId": "88-cm",
+                  "options": [
+                    { "id": "88-cm", "label": "88 cm" },
+                    {
+                      "id": "94-cm",
+                      "label": "94 cm",
+                      "feedback": "At 94 cm only one copy of the 6 cm seam was removed."
+                    },
+                    {
+                      "id": "100-cm",
+                      "label": "100 cm",
+                      "feedback": "At 100 cm both copies of the internal seam were included."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk10-sugarwing-studio-check"]
+        }
+      ]
+    },
+    {
+      "id": "logarithms",
+      "title": "Logarithms I",
+      "order": 19,
+      "canonicalTopicId": "lk10-logarithms",
+      "lessons": [
+        {
+          "id": "lk10-city-in-a-drop",
+          "title": "Logarithms I",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 10 (English medium)",
+          "gradeLevel": 10,
+          "canonicalTopicId": "lk10-logarithms",
+          "objectives": [
+            {
+              "id": "focus",
+              "text": "Recover a base and signed exponent from a scale between index and logarithmic form."
+            },
+            {
+              "id": "splice",
+              "text": "Compose two magnifications by adding logarithms of the same base."
+            },
+            {
+              "id": "return",
+              "text": "Reverse a magnification by subtracting logarithms in order."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "A logarithm gives the exponent for a chosen base. At base 2, scale 8 needs three steps. Dividing 8 by 4 removes two steps, leaving scale 2 at step one."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "callout-key",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "Joining lenses adds signed steps. Reversing a lens subtracts its steps."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The City in a Drop",
+              "gameId": "city-in-a-drop",
+              "summary": "Navigate signed scale steps inside a raindrop lens to reunite Veya’s map."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Steps, products and quotients",
+              "paragraphs": [
+                "A logarithm gives the exponent for a chosen base: if bᵏ = N, then log_b(N) = k. Stepping right multiplies by the base; stepping left divides by it.",
+                "For one base, multiplying factors adds their logarithms and dividing subtracts them in order."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Navigation reminder",
+              "tone": "remember",
+              "text": "A logarithm tells me the signed number of steps. Joining lenses adds those steps. Reversing a lens subtracts its steps."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Dividing scales at base 2",
+              "prompt": "At base 2, find the signed stop for 8 ÷ 4.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Count steps to 8",
+                  "explanation": "2³ = 8, so 8 sits at +3."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Subtract steps for 4",
+                  "explanation": "2² = 4, so dividing removes 2 steps: 3 − 2 = +1 (scale 2)."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "logarithm",
+                  "term": "Logarithm",
+                  "definition": "The signed exponent required to produce a number from a chosen base."
+                },
+                {
+                  "id": "base",
+                  "term": "Base",
+                  "definition": "The repeated factor for each step along the scale rail."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "lk10-city-in-a-drop-check",
+                  "kind": "multiple_choice",
+                  "prompt": "At base 3, which signed stop represents 9 ÷ 81?",
+                  "hint": "Count steps to each factor.",
+                  "workedSolution": "9 = 3² (stop +2) and 81 = 3⁴ (stop +4). Dividing subtracts: 2 − 4 = −2.",
+                  "correctFeedback": "Yes, −2. Subtract four from two.",
+                  "answerId": "minus-2",
+                  "options": [
+                    {
+                      "id": "plus-2",
+                      "label": "2",
+                      "feedback": "A positive 2 reverses the division."
+                    },
+                    {
+                      "id": "minus-2",
+                      "label": "−2"
+                    },
+                    {
+                      "id": "plus-6",
+                      "label": "6",
+                      "feedback": "6 describes multiplication (2 + 4), not division."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk10-city-in-a-drop-check"]
+        }
+      ]
+    },
+    {
+      "id": "algebraic-inequalities",
+      "title": "Algebraic inequalities",
+      "order": 25,
+      "canonicalTopicId": "lk10-inequalities",
+      "lessons": [
+        {
+          "id": "lk10-rain-graffiti-club",
+          "title": "Algebraic inequalities",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 10 (English medium)",
+          "gradeLevel": 10,
+          "canonicalTopicId": "lk10-inequalities",
+          "objectives": [
+            {
+              "id": "threshold",
+              "text": "Solve a linear inequality and mark its endpoint as included or excluded."
+            },
+            {
+              "id": "axis",
+              "text": "Shade the correct side of an axis-parallel line and combine two restrictions."
+            },
+            {
+              "id": "diagonal",
+              "text": "Intersect a half-plane with the region above or below y = x."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "A strict inequality excludes equality. For 5 minus x is greater than 2, the boundary x equals 3 stays open, so the solution is x less than 3."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "callout-key",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "A negative divisor reverses the sign. A solid edge includes equality. A drop must pass every shutter."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Rain Graffiti Club",
+              "gameId": "rain-graffiti-club",
+              "summary": "Set rain shutters on a school art wall to reveal either the balloon or the submarine while keeping y = x dry."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Boundaries, sides and intersections",
+              "paragraphs": [
+                "A strict inequality (< or >) excludes its boundary line and uses an open dot or dashed line. An inclusive inequality (≤ or ≥) includes equality with a solid dot or solid line.",
+                "When multiplying or dividing both sides by a negative number, reverse the inequality sign."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Shutter reminder",
+              "tone": "remember",
+              "text": "A negative divisor reverses the sign. A solid edge includes equality. A drop must pass every shutter."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Open boundary example",
+              "prompt": "Solve 5 − x > 2.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Rearrange",
+                  "explanation": "Subtract 5 from both sides: −x > −3."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Divide by −1 and reverse",
+                  "explanation": "x < 3. At x = 3 both sides equal 2, so the point stays open."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "strict",
+                  "term": "Strict inequality",
+                  "definition": "A comparison (< or >) that excludes equality on the boundary."
+                },
+                {
+                  "id": "half-plane",
+                  "term": "Half-plane",
+                  "definition": "All coordinate points on one side of a dividing line."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "lk10-rain-graffiti-club-check",
+                  "kind": "multiple_choice",
+                  "prompt": "Which of (1, 1), (1, 3) and (−1, 4) meets x ≥ 0 and y > x?",
+                  "hint": "Check the first coordinate, then compare the two coordinates.",
+                  "workedSolution": "(1, 3) has x = 1 ≥ 0 and y = 3 > 1.",
+                  "correctFeedback": "Yes, (1, 3) meets both conditions.",
+                  "answerId": "one-three",
+                  "options": [
+                    {
+                      "id": "one-one",
+                      "label": "(1, 1)",
+                      "feedback": "Equal coordinates miss the strict condition y > x."
+                    },
+                    {
+                      "id": "minus-one-four",
+                      "label": "(−1, 4)",
+                      "feedback": "A negative first coordinate misses x ≥ 0."
+                    },
+                    {
+                      "id": "one-three",
+                      "label": "(1, 3)"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk10-rain-graffiti-club-check"]
+        }
+      ]
+    }
+  ]
+}

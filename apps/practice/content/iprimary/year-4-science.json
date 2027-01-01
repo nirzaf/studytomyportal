@@ -1,0 +1,2586 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "science",
+  "yearId": "year-4",
+  "title": "Science",
+  "order": 1,
+  "board": "edexcel-iprimary",
+  "frameworkVersion": "Edexcel iPrimary Science (2018)",
+  "gradeLevel": 4,
+  "accent": "orange",
+  "icon": "flask",
+  "status": "available",
+  "units": [
+    {
+      "id": "variation-classification",
+      "title": "Variation and classification",
+      "order": 1,
+      "strand": "biology",
+      "canonicalTopicId": "variation-classification-keys",
+      "lessons": [
+        {
+          "id": "y4-edexcel-variation-keys",
+          "title": "Variation and classification keys",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": ["edexcel-iprimary", "cambridge-primary"],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 4,
+          "strand": "biology",
+          "canonicalTopicId": "variation-classification-keys",
+          "objectiveCodes": ["B4.1A", "B4.1B", "B4.1C", "B4.1D", "SE4.1"],
+          "manipulativeIds": ["dichotomous-key-explorer"],
+          "objectives": [
+            {
+              "id": "group-living",
+              "text": "Group living things using shared observable features."
+            },
+            {
+              "id": "distinguish-vertebrates",
+              "text": "Distinguish the five vertebrate classes and common invertebrates."
+            },
+            {
+              "id": "use-keys",
+              "text": "Use and construct simple branching classification keys for plants and animals."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "All animals can be sorted into two main groups: vertebrates (animals with a backbone inside) and invertebrates (animals without a backbone)."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "A dichotomous key splits a group using observable yes-or-no questions, such as \"Does it have feathers?\" rather than opinions like \"Is it pretty?\"."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Grasses ARE flowering plants even though their flowers are small and green. And crabs or snails have hard outer shells, NOT internal backbones—they are invertebrates."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Key Keepers",
+              "gameId": "key-keepers",
+              "summary": "Sort museum displays with a feature net, animal labels and keys that you build."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Vertebrates, invertebrates, and plants",
+              "paragraphs": [
+                "All animals can be sorted into two main groups: vertebrates (animals with a backbone inside) and invertebrates (animals without a backbone).",
+                "The five vertebrate classes are fish, amphibians, reptiles, birds, and mammals. Common invertebrates include insects (6 legs), spiders (8 legs), worms, snails, slugs, and crabs.",
+                "Plants can also be grouped: flowering plants (including grasses and most trees) produce flowers and seeds, whereas non-flowering plants such as ferns and mosses reproduce with spores."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Writing a good classification key",
+              "paragraphs": [
+                "A dichotomous key splits a group using observable yes-or-no questions, such as \"Does it have feathers?\" rather than opinions like \"Is it pretty?\".",
+                "Ask one clear question at each branch so every organism follows only one path to its name."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Watch out for grass and shells",
+              "tone": "watch_out",
+              "text": "Grasses ARE flowering plants even though their flowers are small and green. And crabs or snails have hard outer shells, NOT internal backbones—they are invertebrates."
+            },
+            {
+              "id": "worked-enquiry",
+              "kind": "worked_example",
+              "title": "Sorting four garden organisms",
+              "prompt": "How can a key separate a robin, frog, bee, and fern?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Split plants and animals",
+                  "explanation": "Ask: \"Does it make its own food using green leaves?\" Yes -> fern; No -> animals."
+                },
+                {
+                  "id": "st2",
+                  "title": "Split by backbone",
+                  "explanation": "Among animals, ask: \"Does it have a backbone?\" No -> bee (invertebrate); Yes -> robin or frog."
+                },
+                {
+                  "id": "st3",
+                  "title": "Separate robin and frog",
+                  "explanation": "Ask: \"Does it have feathers?\" Yes -> robin (bird); No -> frog (amphibian)."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "vertebrate",
+                  "term": "Vertebrate",
+                  "definition": "An animal with an internal backbone."
+                },
+                {
+                  "id": "invertebrate",
+                  "term": "Invertebrate",
+                  "definition": "An animal without a backbone."
+                },
+                {
+                  "id": "flowering",
+                  "term": "Flowering plant",
+                  "definition": "A plant that produces flowers and seeds."
+                },
+                {
+                  "id": "key",
+                  "term": "Classification key",
+                  "definition": "A series of yes-or-no questions used to identify organisms."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "y4v-q1",
+                  "kind": "classify_sort",
+                  "objectiveCode": "B4.1B",
+                  "prompt": "Sort each animal into Vertebrate or Invertebrate.",
+                  "hint": "Check whether the animal has an internal backbone.",
+                  "workedSolution": "Trout (fish) and sparrow (bird) have backbones; spider and snail do not.",
+                  "correctFeedback": "Great sorting! Spiders and snails have no internal backbone.",
+                  "buckets": [
+                    {
+                      "id": "vert",
+                      "label": "Vertebrate"
+                    },
+                    {
+                      "id": "invert",
+                      "label": "Invertebrate"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "id": "trout",
+                      "label": "Trout (fish)"
+                    },
+                    {
+                      "id": "sparrow",
+                      "label": "Sparrow (bird)"
+                    },
+                    {
+                      "id": "spider",
+                      "label": "Garden spider"
+                    },
+                    {
+                      "id": "snail",
+                      "label": "Snail"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "itemId": "trout",
+                      "bucketId": "vert"
+                    },
+                    {
+                      "itemId": "sparrow",
+                      "bucketId": "vert"
+                    },
+                    {
+                      "itemId": "spider",
+                      "bucketId": "invert"
+                    },
+                    {
+                      "itemId": "snail",
+                      "bucketId": "invert"
+                    }
+                  ]
+                },
+                {
+                  "id": "y4v-q2",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "B4.1C",
+                  "prompt": "Which pair lists only non-flowering plants?",
+                  "hint": "Look for plants that reproduce using spores instead of flowers.",
+                  "workedSolution": "Ferns and mosses reproduce by spores. Grasses, oak trees and rose bushes all produce flowers.",
+                  "correctFeedback": "Yes! Ferns and mosses do not make flowers.",
+                  "options": [
+                    {
+                      "id": "grass-fern",
+                      "label": "Grasses and ferns",
+                      "feedback": "Grasses actually produce small wind-pollinated flowers, so they are flowering plants."
+                    },
+                    {
+                      "id": "oak-rose",
+                      "label": "Oak trees and rose bushes",
+                      "feedback": "Both oak trees and rose bushes produce flowers and seeds."
+                    },
+                    {
+                      "id": "ferns-moss",
+                      "label": "Ferns and mosses"
+                    }
+                  ],
+                  "answerId": "ferns-moss"
+                },
+                {
+                  "id": "y4v-q3",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "B4.1D",
+                  "prompt": "Which question is best to start a scientific classification key for birds and insects?",
+                  "hint": "Choose an observable feature, not an opinion.",
+                  "workedSolution": "\"Does it have feathers?\" can be observed directly and reliably separates birds from insects.",
+                  "correctFeedback": "Observable physical features make reliable keys.",
+                  "options": [
+                    {
+                      "id": "feathers",
+                      "label": "Does it have feathers?"
+                    },
+                    {
+                      "id": "pretty",
+                      "label": "Is it pretty?",
+                      "feedback": "Opinions differ from person to person and do not work in keys."
+                    },
+                    {
+                      "id": "fast",
+                      "label": "Does it fly fast?",
+                      "feedback": "Speed depends on the moment and is hard to compare cleanly."
+                    }
+                  ],
+                  "answerId": "feathers"
+                },
+                {
+                  "id": "y4v-q4",
+                  "kind": "manipulative_task",
+                  "objectiveCode": "B4.1D",
+                  "prompt": "Use the Dichotomous Key Explorer to identify an organism with a backbone and feathers.",
+                  "hint": "Start at the first question. Use one feature at a time and follow the branch it points to.",
+                  "workedSolution": "Follow Yes for a backbone and then Yes for feathers. In this key those two features identify a bird.",
+                  "correctFeedback": "You followed the key to Vertebrate: Bird.",
+                  "manipulativeId": "dichotomous-key-explorer",
+                  "scenario": "animals",
+                  "expectedKey": "has-backbone",
+                  "expectedValue": "yes",
+                  "secondExpectedKey": "has-feathers",
+                  "secondExpectedValue": "yes"
+                },
+                {
+                  "id": "y4v-q5",
+                  "kind": "true_false",
+                  "objectiveCode": "B4.1B",
+                  "prompt": "True or false: A crab is a vertebrate because it has a hard outer shell.",
+                  "hint": "Is a crab’s shell an internal backbone?",
+                  "workedSolution": "False. A crab has a hard exoskeleton on the outside and no backbone inside.",
+                  "correctFeedback": "Correct. Crabs are invertebrates.",
+                  "answer": false
+                },
+                {
+                  "id": "y4v-q6",
+                  "kind": "fill_blank",
+                  "objectiveCode": "B4.1B",
+                  "prompt": "An animal that has hair or fur and feeds its young with milk is a ____.",
+                  "hint": "Think of the five vertebrate classes.",
+                  "workedSolution": "Mammals have hair or fur and produce milk for their young.",
+                  "correctFeedback": "Yes, mammal!",
+                  "acceptedAnswers": ["mammal", "mammals"],
+                  "comparison": "case_insensitive_text"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y4v-q1",
+            "y4v-q2",
+            "y4v-q3",
+            "y4v-q4",
+            "y4v-q5",
+            "y4v-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skeleton-and-muscles",
+      "title": "Skeleton and muscles",
+      "order": 2,
+      "strand": "biology",
+      "canonicalTopicId": "skeleton-muscles-movement",
+      "lessons": [
+        {
+          "id": "y4-edexcel-skeleton-muscles",
+          "title": "Human skeleton, joints and muscles",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 4,
+          "strand": "biology",
+          "canonicalTopicId": "skeleton-muscles-movement",
+          "objectiveCodes": ["B4.2A", "B4.2B", "B4.2C", "B4.2D"],
+          "manipulativeIds": ["anatomy-diagram-labeler"],
+          "objectives": [
+            {
+              "id": "skel-roles",
+              "text": "Explain how the skeleton supports, protects organs, enables movement, and makes blood cells."
+            },
+            {
+              "id": "joints-muscles",
+              "text": "Describe joints and how antagonistic muscle pairs contract and relax to pull bones."
+            },
+            {
+              "id": "healthy-bones",
+              "text": "Relate balanced diet and exercise to healthy bones and muscles."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "1. Support: The spine and leg bones hold the body upright."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Muscles work in pairs called antagonistic pairs because each muscle can only pull by contracting (getting shorter and thicker); it can never push."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "A common mistake is saying a muscle pushes a bone back. Muscles only pull when they contract; the partner muscle pulls the bone the opposite way."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Clank’s Bone Workshop",
+              "gameId": "bone-workshop",
+              "summary": "Give a robot a skeleton: fit bones, pull muscles in pairs and plan how to stay strong."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Four jobs of the human skeleton",
+              "paragraphs": [
+                "1. Support: The spine and leg bones hold the body upright.",
+                "2. Protection: The skull protects the brain, the rib cage protects the heart and lungs, and the spine protects the spinal cord.",
+                "3. Movement: Bones act as levers pulled by muscles across joints (hinge joints like the elbow/knee, ball-and-socket joints like the shoulder/hip, and fixed joints in the skull).",
+                "4. Blood cell production: Soft bone marrow inside large bones produces red and white blood cells."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "How muscles work in pairs",
+              "paragraphs": [
+                "Muscles work in pairs called antagonistic pairs because each muscle can only pull by contracting (getting shorter and thicker); it can never push.",
+                "To bend your arm, the biceps contracts and pulls the forearm up while the triceps relaxes. To straighten your arm, the triceps contracts and pulls while the biceps relaxes.",
+                "Calcium-rich foods, vitamin D, protein, and regular weight-bearing exercise keep bones and muscles strong."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Muscles NEVER push!",
+              "tone": "watch_out",
+              "text": "A common mistake is saying a muscle pushes a bone back. Muscles only pull when they contract; the partner muscle pulls the bone the opposite way."
+            },
+            {
+              "id": "worked-enquiry",
+              "kind": "worked_example",
+              "title": "Explaining a knee kick",
+              "prompt": "Explain what happens at the knee joint when you straighten your leg to kick a football.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Identify the joint",
+                  "explanation": "The knee is a hinge joint allowing bending and straightening."
+                },
+                {
+                  "id": "st2",
+                  "title": "Name the contracting muscle",
+                  "explanation": "The front thigh muscle contracts and pulls the lower leg bone forward."
+                },
+                {
+                  "id": "st3",
+                  "title": "Name the relaxing muscle",
+                  "explanation": "The back thigh muscle relaxes so the leg can straighten smoothly."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "joint",
+                  "term": "Joint",
+                  "definition": "A place where two or more bones meet."
+                },
+                {
+                  "id": "contract",
+                  "term": "Contract",
+                  "definition": "When a muscle shortens and pulls on a bone."
+                },
+                {
+                  "id": "relax",
+                  "term": "Relax",
+                  "definition": "When a muscle stops pulling and lengthens."
+                },
+                {
+                  "id": "marrow",
+                  "term": "Bone marrow",
+                  "definition": "Soft tissue inside bones that makes blood cells."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "y4s-q1",
+                  "kind": "diagram_label",
+                  "objectiveCode": "B4.2A",
+                  "prompt": "Match each part of the skeleton and arm to its description.",
+                  "hint": "Think about what each structure protects or moves.",
+                  "workedSolution": "Skull protects brain; rib cage protects heart and lungs; spine supports; biceps & triceps move the arm.",
+                  "correctFeedback": "All skeleton and muscle parts labelled accurately!",
+                  "diagramKind": "skeleton",
+                  "hotspots": [
+                    {
+                      "id": "skull",
+                      "label": "Head bone protecting the brain"
+                    },
+                    {
+                      "id": "rib-cage",
+                      "label": "Chest bones protecting heart and lungs"
+                    },
+                    {
+                      "id": "spine",
+                      "label": "Backbone giving upright support"
+                    },
+                    {
+                      "id": "biceps",
+                      "label": "Antagonistic upper-arm muscles"
+                    }
+                  ],
+                  "terms": [
+                    {
+                      "id": "t-skull",
+                      "label": "Skull"
+                    },
+                    {
+                      "id": "t-ribs",
+                      "label": "Rib cage"
+                    },
+                    {
+                      "id": "t-spine",
+                      "label": "Spine"
+                    },
+                    {
+                      "id": "t-biceps",
+                      "label": "Biceps & Triceps"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "hotspotId": "skull",
+                      "termId": "t-skull"
+                    },
+                    {
+                      "hotspotId": "rib-cage",
+                      "termId": "t-ribs"
+                    },
+                    {
+                      "hotspotId": "spine",
+                      "termId": "t-spine"
+                    },
+                    {
+                      "hotspotId": "biceps",
+                      "termId": "t-biceps"
+                    }
+                  ]
+                },
+                {
+                  "id": "y4s-q2",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "B4.2C",
+                  "prompt": "What happens to your biceps and triceps when you bend your arm upward?",
+                  "hint": "Muscles pull only when they contract.",
+                  "workedSolution": "The biceps contracts and pulls the forearm up while the triceps relaxes.",
+                  "correctFeedback": "Correct! One contracts while the other relaxes.",
+                  "options": [
+                    {
+                      "id": "both-c",
+                      "label": "Both biceps and triceps push the bone up",
+                      "feedback": "Muscles cannot push; they only pull when they contract."
+                    },
+                    {
+                      "id": "triceps-c",
+                      "label": "Triceps contracts and biceps relaxes",
+                      "feedback": "Triceps contraction straightens the arm, rather than bending it up."
+                    },
+                    {
+                      "id": "biceps-c",
+                      "label": "Biceps contracts and triceps relaxes"
+                    }
+                  ],
+                  "answerId": "biceps-c"
+                },
+                {
+                  "id": "y4s-q3",
+                  "kind": "matching",
+                  "objectiveCode": "B4.2B",
+                  "prompt": "Match each joint type to an example in the body.",
+                  "hint": "Doors have hinges; shoulders rotate in many directions.",
+                  "workedSolution": "Elbow = hinge, shoulder = ball-and-socket, skull plates = fixed.",
+                  "correctFeedback": "Great joint matching!",
+                  "left": [
+                    {
+                      "id": "hinge",
+                      "label": "Hinge joint"
+                    },
+                    {
+                      "id": "ball",
+                      "label": "Ball-and-socket joint"
+                    },
+                    {
+                      "id": "fixed",
+                      "label": "Fixed joint"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "shoulder",
+                      "label": "Shoulder"
+                    },
+                    {
+                      "id": "skull",
+                      "label": "Between skull bones"
+                    },
+                    {
+                      "id": "elbow",
+                      "label": "Elbow"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "hinge",
+                      "rightId": "elbow"
+                    },
+                    {
+                      "leftId": "ball",
+                      "rightId": "shoulder"
+                    },
+                    {
+                      "leftId": "fixed",
+                      "rightId": "skull"
+                    }
+                  ]
+                },
+                {
+                  "id": "y4s-q4",
+                  "kind": "true_false",
+                  "objectiveCode": "B4.2A",
+                  "prompt": "True or false: Bone marrow inside large bones helps produce new blood cells.",
+                  "hint": "Bones are living tissue with soft marrow inside.",
+                  "workedSolution": "True. Bone marrow produces red and white blood cells.",
+                  "correctFeedback": "Yes! Making blood cells is an important skeletal role.",
+                  "answer": true
+                },
+                {
+                  "id": "y4s-q5",
+                  "kind": "fill_blank",
+                  "objectiveCode": "B4.2C",
+                  "prompt": "As you lift a book by bending your elbow, your biceps muscle gets shorter and thicker. We say the muscle ____.",
+                  "hint": "What is the opposite of relaxing?",
+                  "workedSolution": "As you raise the book, your biceps contracts and shortens to bend your elbow.",
+                  "correctFeedback": "Your biceps contracts as you raise the book.",
+                  "acceptedAnswers": ["contracts", "contract"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y4s-q6",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "B4.2D",
+                  "prompt": "Which combination best keeps bones and muscles healthy?",
+                  "hint": "Think about nutrients for bones and activity for muscles.",
+                  "workedSolution": "A balanced diet with calcium/protein and regular exercise strengthens bones and muscles.",
+                  "correctFeedback": "Balanced nutrition and exercise keep the musculoskeletal system strong.",
+                  "options": [
+                    {
+                      "id": "rest-only",
+                      "label": "Avoiding all movement so joints never wear",
+                      "feedback": "Lack of movement actually weakens both bones and muscles."
+                    },
+                    {
+                      "id": "diet-ex",
+                      "label": "Balanced diet (calcium & protein) plus regular exercise"
+                    },
+                    {
+                      "id": "sugar-only",
+                      "label": "Eating only sugary snacks before sleep",
+                      "feedback": "Sugary snacks lack the calcium and protein needed for bone and muscle growth."
+                    }
+                  ],
+                  "answerId": "diet-ex"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y4s-q1",
+            "y4s-q2",
+            "y4s-q3",
+            "y4s-q4",
+            "y4s-q5",
+            "y4s-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "growing-plants",
+      "title": "Growing plants",
+      "order": 3,
+      "strand": "biology",
+      "canonicalTopicId": "growing-plants-water-transport",
+      "lessons": [
+        {
+          "id": "y4-edexcel-growing-plants",
+          "title": "Growing plants and water transport",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 4,
+          "strand": "biology",
+          "canonicalTopicId": "growing-plants-water-transport",
+          "objectiveCodes": [
+            "B4.3A",
+            "B4.3B",
+            "B4.3C",
+            "B4.3D",
+            "SE4.2",
+            "SE4.3"
+          ],
+          "manipulativeIds": ["anatomy-diagram-labeler", "measurement"],
+          "objectives": [
+            {
+              "id": "organs",
+              "text": "Identify the functions of roots, stem, leaves, and flowers."
+            },
+            {
+              "id": "water-path",
+              "text": "Trace water transport from soil through roots and stem to the leaves."
+            },
+            {
+              "id": "growth-cond",
+              "text": "Explain how water, light, warmth, and soil minerals support healthy growth."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Each plant organ has a clear job: roots absorb water and dissolved minerals from soil; the stem supports the plant and transports water up to the leaves; leaves use sunlight to make food; flowers enable reproduction."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Plants grow well when they receive enough light, warmth, air, and water—too little or too much water harms roots."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Soil provides water and small amounts of minerals, NOT food. Leaves make the plant’s food using light energy, water, and air."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Digby’s Sunny Patch",
+              "gameId": "sunny-patch",
+              "summary": "Grow healthy plants, run fair tests and follow water from the roots to the leaves."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "How water travels through a plant",
+              "paragraphs": [
+                "Each plant organ has a clear job: roots absorb water and dissolved minerals from soil; the stem supports the plant and transports water up to the leaves; leaves use sunlight to make food; flowers enable reproduction.",
+                "The water transport pathway is: soil -> roots -> stem -> leaves."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Conditions for healthy growth",
+              "paragraphs": [
+                "Plants grow well when they receive enough light, warmth, air, and water—too little or too much water harms roots.",
+                "Soil also supplies essential minerals. Farmers and gardeners add organic matter (compost) or fertilisers to replace minerals taken up by earlier crops."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Plants do not eat soil!",
+              "tone": "watch_out",
+              "text": "Soil provides water and small amounts of minerals, NOT food. Leaves make the plant’s food using light energy, water, and air."
+            },
+            {
+              "id": "worked-enquiry",
+              "kind": "worked_example",
+              "title": "Testing warmth on seedling growth",
+              "prompt": "A class places identical cress pots at 5 °C and 22 °C, keeping water and light equal, and measures height in cm after 7 days.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Identify what changed",
+                  "explanation": "Temperature (°C) is the independent variable."
+                },
+                {
+                  "id": "st2",
+                  "title": "Check fair test controls",
+                  "explanation": "Both pots received 20 ml of water daily and the same light."
+                },
+                {
+                  "id": "st3",
+                  "title": "Read the pattern",
+                  "explanation": "Seedlings at 22 °C grew taller (6 cm vs. 1 cm) because warmth speeds growth."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "roots",
+                  "term": "Roots",
+                  "definition": "Plant organs that anchor the plant and absorb water and minerals."
+                },
+                {
+                  "id": "stem",
+                  "term": "Stem",
+                  "definition": "Plant organ that supports leaves and transports water upward."
+                },
+                {
+                  "id": "minerals",
+                  "term": "Minerals",
+                  "definition": "Nutrients in soil that help plants stay healthy."
+                },
+                {
+                  "id": "fertiliser",
+                  "term": "Fertiliser",
+                  "definition": "Material added to soil to replenish minerals."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "y4p-q1",
+                  "kind": "sequence_order",
+                  "objectiveCode": "B4.3B",
+                  "prompt": "Put the water transport pathway in order from soil to leaves.",
+                  "hint": "Water enters at the bottom of the plant and travels upward.",
+                  "workedSolution": "Water moves from soil -> roots -> stem -> leaves.",
+                  "correctFeedback": "Spot on! Soil -> roots -> stem -> leaves.",
+                  "items": [
+                    {
+                      "id": "leaves",
+                      "label": "Leaves"
+                    },
+                    {
+                      "id": "soil",
+                      "label": "Soil"
+                    },
+                    {
+                      "id": "stem",
+                      "label": "Stem"
+                    },
+                    {
+                      "id": "roots",
+                      "label": "Roots"
+                    }
+                  ],
+                  "answerIds": ["soil", "roots", "stem", "leaves"]
+                },
+                {
+                  "id": "y4p-q2",
+                  "kind": "diagram_label",
+                  "objectiveCode": "B4.3A",
+                  "prompt": "Label the four main organs of a flowering plant.",
+                  "hint": "Match each organ to its role.",
+                  "workedSolution": "Roots absorb water; stem transports it; leaves make food; flowers reproduce.",
+                  "correctFeedback": "All plant organs labelled!",
+                  "diagramKind": "plant-water",
+                  "hotspots": [
+                    {
+                      "id": "roots",
+                      "label": "Underground organ absorbing water"
+                    },
+                    {
+                      "id": "stem",
+                      "label": "Upright stalk carrying water"
+                    },
+                    {
+                      "id": "leaves",
+                      "label": "Green organs making food in light"
+                    },
+                    {
+                      "id": "flower",
+                      "label": "Organ for reproduction"
+                    }
+                  ],
+                  "terms": [
+                    {
+                      "id": "t-roots",
+                      "label": "Roots"
+                    },
+                    {
+                      "id": "t-stem",
+                      "label": "Stem"
+                    },
+                    {
+                      "id": "t-leaves",
+                      "label": "Leaves"
+                    },
+                    {
+                      "id": "t-flower",
+                      "label": "Flower"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "hotspotId": "roots",
+                      "termId": "t-roots"
+                    },
+                    {
+                      "hotspotId": "stem",
+                      "termId": "t-stem"
+                    },
+                    {
+                      "hotspotId": "leaves",
+                      "termId": "t-leaves"
+                    },
+                    {
+                      "hotspotId": "flower",
+                      "termId": "t-flower"
+                    }
+                  ]
+                },
+                {
+                  "id": "y4p-q3",
+                  "kind": "fair_test_designer",
+                  "objectiveCode": "SE4.2",
+                  "prompt": "Design a fair test to investigate how water volume affects bean plant height.",
+                  "hint": "Decide what to change, what to measure after 14 days and what to keep the same.",
+                  "workedSolution": "Change the volume of water each day and measure plant height after 14 days. Keep light and temperature the same for each plant.",
+                  "correctFeedback": "Excellent fair test plan!",
+                  "scenario": "Does giving 10 ml, 30 ml, or 60 ml of water affect bean growth over 14 days?",
+                  "variables": [
+                    {
+                      "id": "water",
+                      "label": "Daily water volume (ml)"
+                    },
+                    {
+                      "id": "height",
+                      "label": "Plant height after 14 days (cm)"
+                    },
+                    {
+                      "id": "light",
+                      "label": "Light and room temperature (°C)"
+                    }
+                  ],
+                  "independentId": "water",
+                  "dependentId": "height",
+                  "controlIds": ["light"]
+                },
+                {
+                  "id": "y4p-q4",
+                  "kind": "data_interpretation",
+                  "objectiveCode": "SE4.3",
+                  "prompt": "In a separate study, three bean plants received different amounts of water. Which conclusion do their heights support?",
+                  "hint": "Compare the heights for 5 ml, 30 ml and 80 ml. Which plant was tallest after 14 days?",
+                  "workedSolution": "The plant given 30 ml a day reached 18 cm. The plants given 5 ml and 80 ml reached 6 cm and 7 cm. These heights alone cannot tell us why they differed.",
+                  "correctFeedback": "In this study the plant given 30 ml a day was tallest at 18 cm.",
+                  "chartType": "bar",
+                  "title": "Bean height after 14 days vs. daily water",
+                  "xLabel": "Daily water",
+                  "yLabel": "Height",
+                  "unit": "cm",
+                  "rows": [
+                    {
+                      "id": "r1",
+                      "label": "5 ml",
+                      "value": 6
+                    },
+                    {
+                      "id": "r2",
+                      "label": "30 ml",
+                      "value": 18
+                    },
+                    {
+                      "id": "r3",
+                      "label": "80 ml",
+                      "value": 7
+                    }
+                  ],
+                  "options": [
+                    {
+                      "id": "moderate",
+                      "label": "The plant given 30 ml a day was tallest after 14 days"
+                    },
+                    {
+                      "id": "more-better",
+                      "label": "More water always makes plants taller",
+                      "feedback": "The plant given 80 ml reached 7 cm. Compare that with 18 cm at 30 ml."
+                    }
+                  ],
+                  "answerId": "moderate"
+                },
+                {
+                  "id": "y4p-q5",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "B4.3D",
+                  "prompt": "Why do farmers add compost or fertiliser to soil?",
+                  "hint": "Think about what growing crops remove from soil.",
+                  "workedSolution": "Compost and fertilisers replenish soil minerals needed for healthy plant growth.",
+                  "correctFeedback": "Yes—they replace soil minerals.",
+                  "options": [
+                    {
+                      "id": "minerals",
+                      "label": "To replenish minerals used by previous plants"
+                    },
+                    {
+                      "id": "light",
+                      "label": "To give the roots sunlight underground",
+                      "feedback": "Soil blocks light; roots absorb water and minerals, not sunlight."
+                    }
+                  ],
+                  "answerId": "minerals"
+                },
+                {
+                  "id": "y4p-q6",
+                  "kind": "true_false",
+                  "objectiveCode": "B4.3A",
+                  "prompt": "True or false: Leaves make food for the plant using light.",
+                  "hint": "Which green organ captures sunlight?",
+                  "workedSolution": "True. Leaves capture light energy to make food.",
+                  "correctFeedback": "Correct!",
+                  "answer": true
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y4p-q1",
+            "y4p-q2",
+            "y4p-q3",
+            "y4p-q4",
+            "y4p-q5",
+            "y4p-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "feeding-relationships",
+      "title": "Feeding relationships and habitats",
+      "order": 4,
+      "strand": "biology",
+      "canonicalTopicId": "habitats-food-chains-webs",
+      "lessons": [
+        {
+          "id": "y4-edexcel-food-chains-habitats",
+          "title": "Feeding relationships and food webs",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 4,
+          "strand": "biology",
+          "canonicalTopicId": "habitats-food-chains-webs",
+          "objectiveCodes": ["B4.4A", "B4.4B", "B4.4C"],
+          "manipulativeIds": ["food-web-builder"],
+          "objectives": [
+            {
+              "id": "roles",
+              "text": "Define producer, consumer, herbivore, carnivore, omnivore, predator, and prey."
+            },
+            {
+              "id": "chains-webs",
+              "text": "Construct and interpret 3–4 organism food chains and simple food webs."
+            },
+            {
+              "id": "populations",
+              "text": "Predict how changes in food availability affect population sizes."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Producers (plants and algae) make their own food using light from the Sun. Consumers eat other living things."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "A food chain shows one path of energy transfer, such as Sun -> clover -> snail -> thrush -> hawk."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Think \"is eaten by\": Grass -> Rabbit means grass is eaten by rabbit, so energy moves into the rabbit."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Meadow Web Keepers",
+              "gameId": "meadow-web",
+              "summary": "Build food chains, complete animal cards and predict what happens when a food web changes."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Feeding roles in a habitat",
+              "paragraphs": [
+                "Producers (plants and algae) make their own food using light from the Sun. Consumers eat other living things.",
+                "Herbivores eat only plants, carnivores eat only animals, and omnivores eat both plants and animals. A predator hunts other animals (prey)."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Reading food chains and food webs",
+              "paragraphs": [
+                "A food chain shows one path of energy transfer, such as Sun -> clover -> snail -> thrush -> hawk.",
+                "A food web links several overlapping food chains in a habitat. When food becomes scarce, consumer populations shrink unless they have another food source."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Point the arrow the right way",
+              "tone": "remember",
+              "text": "Think \"is eaten by\": Grass -> Rabbit means grass is eaten by rabbit, so energy moves into the rabbit."
+            },
+            {
+              "id": "worked-enquiry",
+              "kind": "worked_example",
+              "title": "Predicting a change in a pond web",
+              "prompt": "Pondweed -> tadpole -> dragonfly larva -> heron. What happens if all tadpoles die?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Check the producer",
+                  "explanation": "Pondweed has fewer grazers, so pondweed may increase."
+                },
+                {
+                  "id": "st2",
+                  "title": "Check the predator",
+                  "explanation": "Dragonfly larvae lose their food source, so their population decreases."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "producer",
+                  "term": "Producer",
+                  "definition": "An organism (usually a green plant) that makes food using sunlight."
+                },
+                {
+                  "id": "consumer",
+                  "term": "Consumer",
+                  "definition": "An animal that gets energy by eating plants or other animals."
+                },
+                {
+                  "id": "predator",
+                  "term": "Predator",
+                  "definition": "An animal that hunts and eats other animals."
+                },
+                {
+                  "id": "prey",
+                  "term": "Prey",
+                  "definition": "An animal hunted and eaten by a predator."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "y4f-q1",
+                  "kind": "sequence_order",
+                  "objectiveCode": "B4.4B",
+                  "prompt": "Order this 4-step food chain from producer to top predator.",
+                  "hint": "Start with the organism that captures sunlight.",
+                  "workedSolution": "Cabbage (producer) -> caterpillar (herbivore) -> blue tit -> sparrowhawk.",
+                  "correctFeedback": "Correct food chain order!",
+                  "items": [
+                    {
+                      "id": "hawk",
+                      "label": "Sparrowhawk"
+                    },
+                    {
+                      "id": "cabbage",
+                      "label": "Cabbage"
+                    },
+                    {
+                      "id": "tit",
+                      "label": "Blue tit"
+                    },
+                    {
+                      "id": "caterpillar",
+                      "label": "Caterpillar"
+                    }
+                  ],
+                  "answerIds": ["cabbage", "caterpillar", "tit", "hawk"]
+                },
+                {
+                  "id": "y4f-q2",
+                  "kind": "classify_sort",
+                  "objectiveCode": "B4.4A",
+                  "prompt": "Sort each living thing by its role in this food web.",
+                  "hint": "Which makes its own food? Which animals eat plants and which hunt other animals?",
+                  "workedSolution": "The oak tree is a producer. The deer and sheep are herbivores. The eagle is a carnivore.",
+                  "correctFeedback": "Well sorted!",
+                  "buckets": [
+                    {
+                      "id": "prod",
+                      "label": "Producer"
+                    },
+                    {
+                      "id": "herb",
+                      "label": "Herbivore"
+                    },
+                    {
+                      "id": "carn",
+                      "label": "Carnivore"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "id": "oak",
+                      "label": "Oak tree"
+                    },
+                    {
+                      "id": "deer",
+                      "label": "Deer (eats leaves)"
+                    },
+                    {
+                      "id": "eagle",
+                      "label": "Eagle (hunts fish & rabbits)"
+                    },
+                    {
+                      "id": "sheep",
+                      "label": "Sheep (grazes grass)"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "itemId": "oak",
+                      "bucketId": "prod"
+                    },
+                    {
+                      "itemId": "deer",
+                      "bucketId": "herb"
+                    },
+                    {
+                      "itemId": "eagle",
+                      "bucketId": "carn"
+                    },
+                    {
+                      "itemId": "sheep",
+                      "bucketId": "herb"
+                    }
+                  ]
+                },
+                {
+                  "id": "y4f-q3",
+                  "kind": "manipulative_task",
+                  "objectiveCode": "B4.4C",
+                  "prompt": "In the Food Web Builder, remove the Grass population to observe how rabbits are affected.",
+                  "hint": "Follow the arrow that shows what the rabbits eat. Look for that plant in the controls.",
+                  "workedSolution": "In this food web the only food arrow leading to the rabbit comes from grass. Removing grass removes that food link.",
+                  "correctFeedback": "The rabbits have lost their only food source in this model.",
+                  "manipulativeId": "food-web-builder",
+                  "expectedKey": "removedId",
+                  "expectedValue": "grass"
+                },
+                {
+                  "id": "y4f-q4",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "B4.4B",
+                  "prompt": "What does an arrow in a food chain represent?",
+                  "hint": "Follow what passes from the eaten organism to the eater.",
+                  "workedSolution": "Arrows represent the transfer of energy from food to consumer.",
+                  "correctFeedback": "Yes—energy flow!",
+                  "options": [
+                    {
+                      "id": "size",
+                      "label": "Which animal is physically bigger",
+                      "feedback": "Many parasites or packs eat larger animals; arrows track energy, not size."
+                    },
+                    {
+                      "id": "energy",
+                      "label": "The direction of energy transfer"
+                    }
+                  ],
+                  "answerId": "energy"
+                },
+                {
+                  "id": "y4f-q5",
+                  "kind": "true_false",
+                  "objectiveCode": "B4.4A",
+                  "prompt": "True or false: An omnivore eats both plants and animals.",
+                  "hint": "Think of badgers or humans eating berries and meat.",
+                  "workedSolution": "True. Omnivores eat both plant and animal matter.",
+                  "correctFeedback": "Correct!",
+                  "answer": true
+                },
+                {
+                  "id": "y4f-q6",
+                  "kind": "fill_blank",
+                  "objectiveCode": "B4.4A",
+                  "prompt": "An organism at the start of a food chain that makes its own food from light is a ____.",
+                  "hint": "Starts with p.",
+                  "workedSolution": "Green plants are producers.",
+                  "correctFeedback": "Yes, producer!",
+                  "acceptedAnswers": ["producer", "producers"],
+                  "comparison": "case_insensitive_text"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y4f-q1",
+            "y4f-q2",
+            "y4f-q3",
+            "y4f-q4",
+            "y4f-q5",
+            "y4f-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "states-of-matter",
+      "title": "States of matter",
+      "order": 5,
+      "strand": "chemistry",
+      "canonicalTopicId": "states-of-matter-water-changes",
+      "lessons": [
+        {
+          "id": "y4-water-states",
+          "title": "How water changes state",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 4,
+          "strand": "chemistry",
+          "canonicalTopicId": "states-of-matter-water-changes",
+          "objectiveCodes": ["C4.1A", "C4.1B"],
+          "objectives": [
+            {
+              "id": "identify-water-states",
+              "text": "Identify water as a solid, a liquid or a gas."
+            },
+            {
+              "id": "name-four-changes",
+              "text": "Name melting, freezing, evaporation and condensation using the starting and ending states."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "recordedAudio": "/learning/y4-water-states/narration.m4a",
+            "sections": [
+              {
+                "id": "scene-1",
+                "textBlockId": "identify-states",
+                "startMs": 240,
+                "endMs": 7898,
+                "text": "Water can be solid ice, a liquid, or an invisible gas called water vapour. The substance is still water."
+              },
+              {
+                "id": "scene-2",
+                "textBlockId": "solid-liquid",
+                "startMs": 9157,
+                "endMs": 16643,
+                "text": "Ice that warms enough melts into liquid water. When liquid water cools enough, it freezes into solid ice."
+              },
+              {
+                "id": "scene-3",
+                "textBlockId": "worked-second",
+                "startMs": 17907,
+                "endMs": 26713,
+                "text": "A puddle can shrink without boiling. Some liquid water changes into invisible water vapour and mixes with the air. This is evaporation."
+              },
+              {
+                "id": "scene-4",
+                "textBlockId": "glass-example",
+                "startMs": 27990,
+                "endMs": 35646,
+                "text": "Look at a cold glass. Water vapour in the nearby air cools and forms liquid drops on the outside. That is condensation."
+              },
+              {
+                "id": "scene-5",
+                "textBlockId": "name-change",
+                "startMs": 36907,
+                "endMs": 42480,
+                "text": "To name a change, ask: What state did the water start in? What state is it in now?"
+              },
+              {
+                "id": "scene-6",
+                "textBlockId": "three-point-recap",
+                "startMs": 43740,
+                "endMs": 59642,
+                "text": "Ice is solid water. Liquid water can flow. Water vapour is an invisible gas. Melting changes solid to liquid. Freezing changes liquid to solid. Evaporation changes liquid to gas. Condensation changes gas to liquid."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Dew’s Great Journey",
+              "gameId": "droplet-journey",
+              "summary": "Guide Dew between solid, liquid and gas by choosing the right changes of state."
+            },
+            {
+              "id": "identify-states",
+              "kind": "text",
+              "title": "Start with three states",
+              "paragraphs": [
+                "Watch an ice cube shrink in your drink. The water is still there, but it has changed state.",
+                "Solid water is ice. An ice cube keeps its own shape until it melts. Liquid water flows and takes the shape of its container.",
+                "Water vapour is water in its gas state. It is invisible and mixes with the air around us."
+              ]
+            },
+            {
+              "id": "solid-liquid",
+              "kind": "text",
+              "title": "Between solid and liquid",
+              "paragraphs": [
+                "Ice melts when it warms enough. It changes from solid ice into liquid water.",
+                "Liquid water freezes when it cools enough. It changes from liquid water into solid ice."
+              ]
+            },
+            {
+              "id": "liquid-gas",
+              "kind": "text",
+              "title": "Between liquid and gas",
+              "paragraphs": [
+                "Evaporation happens at the surface of liquid water. It changes into water vapour and mixes with the air, so a puddle can get smaller even without boiling.",
+                "When water vapour cools enough, some of it condenses into drops of liquid water."
+              ]
+            },
+            {
+              "id": "name-change",
+              "kind": "callout",
+              "title": "Follow the water",
+              "tone": "tip",
+              "text": "First name the starting state. Then name the ending state. Liquid to gas is evaporation; gas to liquid is condensation."
+            },
+            {
+              "id": "glass-example",
+              "kind": "worked_example",
+              "title": "Why is the outside of the glass wet?",
+              "prompt": "Imagine a cold glass on a table. The outside starts dry, but drops form there later. Explain where the drops came from.",
+              "steps": [
+                {
+                  "id": "trace-start",
+                  "title": "Find the starting state",
+                  "explanation": "There is invisible water vapour in the air next to the glass. The water starts as a gas."
+                },
+                {
+                  "id": "cool-the-air",
+                  "title": "Think about cooling",
+                  "explanation": "The cold surface cools the nearby air. Some of its water vapour changes state."
+                },
+                {
+                  "id": "name-result",
+                  "title": "Name the ending state",
+                  "explanation": "Drops appear outside the glass. Gas changed into liquid: that is condensation."
+                }
+              ]
+            },
+            {
+              "id": "worked-second",
+              "kind": "worked_example",
+              "title": "A shrinking puddle",
+              "prompt": "If no water runs away, how could a shallow puddle get smaller?",
+              "steps": [
+                {
+                  "id": "step-1",
+                  "title": "Step 1",
+                  "explanation": "The puddle starts as liquid water."
+                },
+                {
+                  "id": "step-2",
+                  "title": "Step 2",
+                  "explanation": "Some water at the surface becomes invisible water vapour and mixes with the air. The puddle does not have to boil."
+                },
+                {
+                  "id": "step-3",
+                  "title": "Step 3",
+                  "explanation": "Liquid changing to gas at the surface is evaporation."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "water-vapour",
+                  "term": "Water vapour",
+                  "definition": "Water in its invisible gas state."
+                },
+                {
+                  "id": "melting",
+                  "term": "Melting",
+                  "definition": "A solid changes into a liquid."
+                },
+                {
+                  "id": "freezing",
+                  "term": "Freezing",
+                  "definition": "A liquid changes into a solid."
+                },
+                {
+                  "id": "evaporation",
+                  "term": "Evaporation",
+                  "definition": "A liquid changes into a gas at its surface."
+                },
+                {
+                  "id": "condensation",
+                  "term": "Condensation",
+                  "definition": "A gas changes into a liquid."
+                }
+              ]
+            },
+            {
+              "id": "check",
+              "kind": "practice",
+              "title": "Check your understanding",
+              "questions": [
+                {
+                  "id": "identify-melting",
+                  "kind": "multiple_choice",
+                  "prompt": "An ice cube becomes a small pool of water. What change took place?",
+                  "hint": "The water started as a solid. What state is the pool?",
+                  "workedSolution": "The starting state was solid and the ending state was liquid. A solid changing into a liquid is melting.",
+                  "correctFeedback": "Melting changes ice from a solid into liquid water.",
+                  "options": [
+                    {
+                      "id": "freezing",
+                      "label": "Freezing",
+                      "feedback": "Freezing goes the other way: liquid water becomes solid ice."
+                    },
+                    {
+                      "id": "melting",
+                      "label": "Melting"
+                    },
+                    {
+                      "id": "condensation",
+                      "label": "Condensation",
+                      "feedback": "Condensation starts with a gas. The ice cube started as a solid."
+                    }
+                  ],
+                  "answerId": "melting"
+                },
+                {
+                  "id": "name-freezing",
+                  "kind": "fill_blank",
+                  "prompt": "Complete the sentence with the everyday word that starts with f. The change from liquid water to ice is called ____.",
+                  "hint": "The new solid is ice. Which word describes how it formed?",
+                  "workedSolution": "When liquid water cools enough to become solid ice, it freezes. The process is called freezing.",
+                  "correctFeedback": "Freezing changes water from liquid to solid.",
+                  "acceptedAnswers": ["freezing"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "match-changes",
+                  "kind": "matching",
+                  "prompt": "Match each change to its starting and ending states.",
+                  "hint": "Evaporation makes water vapour. Condensation makes liquid drops.",
+                  "workedSolution": "Evaporation starts with liquid and ends with gas. Condensation starts with gas and ends with liquid.",
+                  "correctFeedback": "Those two changes go in opposite directions.",
+                  "left": [
+                    {
+                      "id": "evaporation",
+                      "label": "Evaporation"
+                    },
+                    {
+                      "id": "condensation",
+                      "label": "Condensation"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "to-liquid",
+                      "label": "Gas to liquid"
+                    },
+                    {
+                      "id": "to-gas",
+                      "label": "Liquid to gas"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "evaporation",
+                      "rightId": "to-gas"
+                    },
+                    {
+                      "leftId": "condensation",
+                      "rightId": "to-liquid"
+                    }
+                  ]
+                },
+                {
+                  "id": "puddle-without-boiling",
+                  "kind": "true_false",
+                  "prompt": "True or false: A puddle must boil before any of its water can evaporate.",
+                  "hint": "Think about a puddle getting smaller on an ordinary day.",
+                  "workedSolution": "False. Evaporation can happen at the surface of a liquid without boiling.",
+                  "correctFeedback": "Evaporation can happen without boiling.",
+                  "answer": false
+                },
+                {
+                  "id": "order-glass-drops",
+                  "kind": "ordering",
+                  "prompt": "Put these events in order to explain drops on the outside of a cold glass.",
+                  "hint": "Start with water as a gas in the air. End with visible liquid drops.",
+                  "workedSolution": "Water vapour is in the air. It cools near the glass. As some of it condenses, liquid drops appear outside the glass.",
+                  "correctFeedback": "You traced the water from an invisible gas to visible drops.",
+                  "items": [
+                    {
+                      "id": "liquid-drops",
+                      "label": "Liquid drops appear on the outside"
+                    },
+                    {
+                      "id": "vapour-in-air",
+                      "label": "Water vapour is in the air"
+                    },
+                    {
+                      "id": "vapour-cools",
+                      "label": "Water vapour cools near the glass"
+                    }
+                  ],
+                  "answerIds": ["vapour-in-air", "vapour-cools", "liquid-drops"]
+                }
+              ]
+            },
+            {
+              "id": "three-point-recap",
+              "kind": "text",
+              "title": "Three things to remember",
+              "paragraphs": [
+                "Ice is solid water. Liquid water can flow. Water vapour is an invisible gas.",
+                "Melting changes solid to liquid. Freezing changes liquid to solid.",
+                "Evaporation changes liquid to gas. Condensation changes gas to liquid."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "identify-melting",
+            "puddle-without-boiling",
+            "name-freezing",
+            "match-changes",
+            "order-glass-drops"
+          ]
+        },
+        {
+          "id": "y4-edexcel-solids-liquids-gases",
+          "title": "Solids, liquids, gases and the water cycle",
+          "order": 2,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 4,
+          "strand": "chemistry",
+          "canonicalTopicId": "states-of-matter-water-changes",
+          "objectiveCodes": ["C4.1A", "C4.1B", "C4.1C", "SE4.4"],
+          "manipulativeIds": ["particle-model-lab"],
+          "objectives": [
+            {
+              "id": "compare-states",
+              "text": "Compare shape, flow, and compressibility of solids, liquids, and gases."
+            },
+            {
+              "id": "water-cycle-link",
+              "text": "Relate evaporation and condensation to drying puddles and the water cycle."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "A solid keeps its own shape and volume and does not flow (unless cut into tiny solid grains like sand)."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Warmth and wind speed up evaporation from wet washing or puddles because moving air carries water vapour away."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "The white mist you see above a kettle is actually tiny drops of condensed liquid water! True water vapour gas is completely invisible."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Weather Workshop",
+              "gameId": "weather-workshop",
+              "summary": "Test solids, liquids and gases, dry a towel and restart the water cycle."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Properties of solids, liquids, and gases",
+              "paragraphs": [
+                "A solid keeps its own shape and volume and does not flow (unless cut into tiny solid grains like sand).",
+                "A liquid has a fixed volume (measured in ml or L), flows easily, and takes the shape of the bottom of its container.",
+                "A gas has no fixed shape or volume: it spreads to fill its whole container and can be compressed into a smaller syringe volume."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Drying and the water cycle",
+              "paragraphs": [
+                "Warmth and wind speed up evaporation from wet washing or puddles because moving air carries water vapour away.",
+                "When warm water vapour meets cool air or a cold window, it condenses back into tiny liquid droplets."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Steam vs. invisible water vapour",
+              "tone": "watch_out",
+              "text": "The white mist you see above a kettle is actually tiny drops of condensed liquid water! True water vapour gas is completely invisible."
+            },
+            {
+              "id": "worked-enquiry",
+              "kind": "worked_example",
+              "title": "Comparing syringe tests",
+              "prompt": "Two sealed syringes hold 20 ml of water and 20 ml of air. Which plunger can be pushed inward?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Check the water syringe",
+                  "explanation": "Liquid water has particles close together, so it cannot be compressed."
+                },
+                {
+                  "id": "st2",
+                  "title": "Check the air syringe",
+                  "explanation": "Air is a gas with large spaces between particles, so its plunger pushes in."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "compressible",
+                  "term": "Compressible",
+                  "definition": "Able to be squashed into a smaller volume."
+                },
+                {
+                  "id": "volume",
+                  "term": "Volume",
+                  "definition": "The amount of space a substance takes up (measured in ml or L)."
+                },
+                {
+                  "id": "vapour",
+                  "term": "Water vapour",
+                  "definition": "Invisible water in its gas state."
+                },
+                {
+                  "id": "condense",
+                  "term": "Condense",
+                  "definition": "Change from a gas to a liquid when cooled."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "y4slg-q1",
+                  "kind": "classify_sort",
+                  "objectiveCode": "C4.1A",
+                  "prompt": "Sort each substance into Solid, Liquid, or Gas at room temperature (20 °C).",
+                  "hint": "Check whether it keeps its shape, flows to fill the bottom, or spreads everywhere.",
+                  "workedSolution": "The copper coin is solid. Milk and sunflower oil are liquids at 20 °C. The oxygen in the balloon is a gas.",
+                  "correctFeedback": "Classified all three states accurately!",
+                  "buckets": [
+                    {
+                      "id": "solid",
+                      "label": "Solid"
+                    },
+                    {
+                      "id": "liquid",
+                      "label": "Liquid"
+                    },
+                    {
+                      "id": "gas",
+                      "label": "Gas"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "id": "coin",
+                      "label": "Copper coin"
+                    },
+                    {
+                      "id": "milk",
+                      "label": "Milk (250 ml)"
+                    },
+                    {
+                      "id": "oxygen",
+                      "label": "Oxygen in a balloon"
+                    },
+                    {
+                      "id": "oil",
+                      "label": "Sunflower oil"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "itemId": "coin",
+                      "bucketId": "solid"
+                    },
+                    {
+                      "itemId": "milk",
+                      "bucketId": "liquid"
+                    },
+                    {
+                      "itemId": "oxygen",
+                      "bucketId": "gas"
+                    },
+                    {
+                      "itemId": "oil",
+                      "bucketId": "liquid"
+                    }
+                  ]
+                },
+                {
+                  "id": "y4slg-q2",
+                  "kind": "manipulative_task",
+                  "objectiveCode": "C4.1B",
+                  "prompt": "In the Particle Model Lab, show water at normal atmospheric pressure. Set the state to Gas and the temperature to 110 °C.",
+                  "hint": "Use the state buttons and then set the temperature in degrees Celsius.",
+                  "workedSolution": "At normal atmospheric pressure, pure water boils at 100 °C. At 110 °C it is water vapour, a gas.",
+                  "correctFeedback": "At 110 °C and normal atmospheric pressure, water is a gas.",
+                  "manipulativeId": "particle-model-lab",
+                  "expectedKey": "state",
+                  "expectedValue": "gas",
+                  "secondExpectedKey": "tempC",
+                  "secondExpectedValue": "110"
+                },
+                {
+                  "id": "y4slg-q3",
+                  "kind": "data_interpretation",
+                  "objectiveCode": "SE4.4",
+                  "prompt": "Three matching cloths held equal amounts of water. Which cloth dried fastest in this test?",
+                  "hint": "Find the shortest drying time. What were the conditions for that cloth?",
+                  "workedSolution": "The cloth in warm, breezy air dried in 25 minutes. The cloth in warm, still air took 55 minutes and the cloth in cold shade took 120 minutes.",
+                  "correctFeedback": "The shortest drying time was 25 minutes in warm, breezy conditions.",
+                  "chartType": "bar",
+                  "title": "Time taken for damp cloth to dry (min)",
+                  "xLabel": "Condition",
+                  "yLabel": "Drying time",
+                  "unit": "min",
+                  "rows": [
+                    {
+                      "id": "c1",
+                      "label": "Cold shade (8 °C)",
+                      "value": 120
+                    },
+                    {
+                      "id": "c2",
+                      "label": "Warm still (25 °C)",
+                      "value": 55
+                    },
+                    {
+                      "id": "c3",
+                      "label": "Warm breezy (25 °C)",
+                      "value": 25
+                    }
+                  ],
+                  "options": [
+                    {
+                      "id": "fast-breeze",
+                      "label": "The cloth in warm, breezy air"
+                    },
+                    {
+                      "id": "cold-fast",
+                      "label": "The cloth in cold shade",
+                      "feedback": "The cloth in cold shade took 120 minutes, the longest time of the three."
+                    }
+                  ],
+                  "answerId": "fast-breeze"
+                },
+                {
+                  "id": "y4slg-q4",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "C4.1A",
+                  "prompt": "Why is it easy to compress air in a sealed syringe while water in a sealed syringe hardly compresses?",
+                  "hint": "Compare the space between particles in a gas and a liquid.",
+                  "workedSolution": "Gas particles have large gaps between them, so they can move closer together. Liquid water particles are already close together.",
+                  "correctFeedback": "Yes! Gases can be compressed because particles are far apart.",
+                  "options": [
+                    {
+                      "id": "spaces",
+                      "label": "Gas particles have wide spaces between them"
+                    },
+                    {
+                      "id": "heavier",
+                      "label": "Air has zero mass",
+                      "feedback": "Air has mass. Think about the gaps between its particles."
+                    }
+                  ],
+                  "answerId": "spaces"
+                },
+                {
+                  "id": "y4slg-q5",
+                  "kind": "true_false",
+                  "objectiveCode": "C4.1C",
+                  "prompt": "True or false: Clouds form when invisible water vapour cools and condenses into tiny liquid droplets.",
+                  "hint": "Think about cooling high in the sky.",
+                  "workedSolution": "True. Cooling turns water vapour gas into tiny liquid water droplets.",
+                  "correctFeedback": "Correct!",
+                  "answer": true
+                },
+                {
+                  "id": "y4slg-q6",
+                  "kind": "fill_blank",
+                  "objectiveCode": "C4.1B",
+                  "prompt": "At normal atmospheric pressure, pure ice melts at ____ °C.",
+                  "hint": "Think of the temperature at which pure liquid water freezes.",
+                  "workedSolution": "At normal atmospheric pressure, pure ice melts and pure liquid water freezes at 0 °C.",
+                  "correctFeedback": "Yes, 0 °C.",
+                  "acceptedAnswers": [
+                    "0",
+                    "0 °c",
+                    "zero",
+                    "0°c",
+                    "0°",
+                    "0 degrees",
+                    "zero degrees"
+                  ],
+                  "comparison": "case_insensitive_text"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y4slg-q1",
+            "y4slg-q2",
+            "y4slg-q3",
+            "y4slg-q4",
+            "y4slg-q5",
+            "y4slg-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "electricity-circuits",
+      "title": "Electricity and simple circuits",
+      "order": 6,
+      "strand": "physics",
+      "canonicalTopicId": "simple-circuits-conductors",
+      "lessons": [
+        {
+          "id": "y4-edexcel-electricity-circuits",
+          "title": "Everyday electricity and simple circuits",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 4,
+          "strand": "physics",
+          "canonicalTopicId": "simple-circuits-conductors",
+          "objectiveCodes": ["P4.1A", "P4.1B", "P4.1C", "P4.1D", "SE4.2"],
+          "manipulativeIds": ["circuit-builder"],
+          "objectives": [
+            {
+              "id": "appliances",
+              "text": "Identify appliances that convert electricity to light, heat, sound, or movement, and practise safety."
+            },
+            {
+              "id": "series-circuit",
+              "text": "Build complete series circuits and diagnose breaks or open switches."
+            },
+            {
+              "id": "conductors",
+              "text": "Test electrical conductors (metals) vs. insulators (plastic, wood, rubber, glass)."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "A simple series circuit connects a cell (or battery of cells), wires, and a component like a lamp or buzzer in one continuous loop."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Metals such as copper, steel, and aluminium conduct electricity well. Non-metals like plastic, dry wood, rubber, and glass are electrical insulators."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Classroom experiments use low-voltage cells (1.5 V), NEVER mains wall sockets. Keep water away from all mains plugs and appliances."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Lights On in Circuit Town",
+              "gameId": "circuit-town",
+              "summary": "Build circuits, test conductors and light up a model town safely."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Building and troubleshooting circuits",
+              "paragraphs": [
+                "A simple series circuit connects a cell (or battery of cells), wires, and a component like a lamp or buzzer in one continuous loop.",
+                "Adding another cell makes a lamp brighter; adding another lamp in the same single loop shares energy so each lamp becomes dimmer.",
+                "If a lamp stays off, check for a loose wire, an open switch, a flat cell, or an insulating object in the loop."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Conductors, insulators, and safety",
+              "paragraphs": [
+                "Metals such as copper, steel, and aluminium conduct electricity well. Non-metals like plastic, dry wood, rubber, and glass are electrical insulators.",
+                "Plug cases and wire sleeves are made of plastic or rubber to keep our hands safe from mains electricity."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Stay safe around mains electricity",
+              "tone": "watch_out",
+              "text": "Classroom experiments use low-voltage cells (1.5 V), NEVER mains wall sockets. Keep water away from all mains plugs and appliances."
+            },
+            {
+              "id": "worked-enquiry",
+              "kind": "worked_example",
+              "title": "Testing a mystery spoon",
+              "prompt": "How do you test whether a spoon is a conductor or an insulator?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Build a working circuit",
+                  "explanation": "Connect a cell, wires, and a lamp first to prove they work."
+                },
+                {
+                  "id": "st2",
+                  "title": "Insert the spoon",
+                  "explanation": "Clip the spoon into a gap in the loop with crocodile clips."
+                },
+                {
+                  "id": "st3",
+                  "title": "Observe the lamp",
+                  "explanation": "If the lamp lights, the spoon conducts; if it stays off, it insulates."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "circuit",
+                  "term": "Complete circuit",
+                  "definition": "An unbroken loop of conducting parts so electricity can flow."
+                },
+                {
+                  "id": "conductor",
+                  "term": "Conductor",
+                  "definition": "A material that allows electricity to pass through easily."
+                },
+                {
+                  "id": "insulator",
+                  "term": "Insulator",
+                  "definition": "A material that blocks electricity from flowing through."
+                },
+                {
+                  "id": "switch",
+                  "term": "Switch",
+                  "definition": "A device that opens or closes a gap in a circuit."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "y4e-q1",
+                  "kind": "classify_sort",
+                  "objectiveCode": "P4.1D",
+                  "prompt": "Sort each material into Electrical Conductor or Electrical Insulator.",
+                  "hint": "Which two objects are made of metal?",
+                  "workedSolution": "The copper wire and steel paperclip conduct electricity. The plastic ruler and rubber eraser are insulators.",
+                  "correctFeedback": "Great conductor/insulator sorting!",
+                  "buckets": [
+                    {
+                      "id": "cond",
+                      "label": "Conductor"
+                    },
+                    {
+                      "id": "ins",
+                      "label": "Insulator"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "id": "copper",
+                      "label": "Copper wire"
+                    },
+                    {
+                      "id": "steel",
+                      "label": "Steel paperclip"
+                    },
+                    {
+                      "id": "plastic",
+                      "label": "Plastic ruler"
+                    },
+                    {
+                      "id": "rubber",
+                      "label": "Rubber eraser"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "itemId": "copper",
+                      "bucketId": "cond"
+                    },
+                    {
+                      "itemId": "steel",
+                      "bucketId": "cond"
+                    },
+                    {
+                      "itemId": "plastic",
+                      "bucketId": "ins"
+                    },
+                    {
+                      "itemId": "rubber",
+                      "bucketId": "ins"
+                    }
+                  ]
+                },
+                {
+                  "id": "y4e-q2",
+                  "kind": "manipulative_task",
+                  "objectiveCode": "P4.1C",
+                  "prompt": "In the Circuit Builder, use 2 cells and copper with the switch closed to make the lamp glow brightly.",
+                  "hint": "Follow the path around the circuit. Is there a gap anywhere?",
+                  "workedSolution": "Choose 2 cells and copper. Close the switch so current can flow around the whole loop.",
+                  "correctFeedback": "With 2 cells, copper and a closed switch, the lamp glows brightly in this model.",
+                  "manipulativeId": "circuit-builder",
+                  "expectedKey": "cells",
+                  "expectedValue": "2",
+                  "secondExpectedKey": "testMaterial",
+                  "secondExpectedValue": "copper"
+                },
+                {
+                  "id": "y4e-q3",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "P4.1C",
+                  "prompt": "A circuit has 1 cell and 1 lit lamp. What happens if you add a second identical lamp into the same loop?",
+                  "hint": "Trace the single loop. The second lamp adds resistance. What happens to the current?",
+                  "workedSolution": "The extra lamp increases the resistance of the loop. The same smaller current flows through both lamps, so each is dimmer than the original lamp.",
+                  "correctFeedback": "Both lamps carry the same current. It is smaller than before, so both lamps are dimmer.",
+                  "options": [
+                    {
+                      "id": "brighter",
+                      "label": "Both lamps glow twice as brightly",
+                      "feedback": "Adding a lamp in the same loop increases resistance. With the same cell, the current decreases."
+                    },
+                    {
+                      "id": "first-only",
+                      "label": "Only the first lamp receives electricity",
+                      "feedback": "Current flows through both lamps in the single loop. It has the same value at each lamp."
+                    },
+                    {
+                      "id": "dimmer",
+                      "label": "Both lamps light, but each is dimmer"
+                    }
+                  ],
+                  "answerId": "dimmer"
+                },
+                {
+                  "id": "y4e-q4",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "P4.1A",
+                  "prompt": "Which appliance is designed mainly to convert electricity into movement?",
+                  "hint": "Look for spinning blades or moving parts.",
+                  "workedSolution": "An electric fan turns electricity into movement of air.",
+                  "correctFeedback": "Yes, an electric fan converts electricity into movement.",
+                  "options": [
+                    {
+                      "id": "fan",
+                      "label": "Electric desk fan"
+                    },
+                    {
+                      "id": "kettle",
+                      "label": "Electric kettle",
+                      "feedback": "A kettle converts electricity mainly into heat."
+                    },
+                    {
+                      "id": "torch",
+                      "label": "Torch",
+                      "feedback": "A torch converts electricity mainly into light."
+                    }
+                  ],
+                  "answerId": "fan"
+                },
+                {
+                  "id": "y4e-q5",
+                  "kind": "true_false",
+                  "objectiveCode": "P4.1B",
+                  "prompt": "True or false: A bulb in a series circuit can light even if one wire is disconnected.",
+                  "hint": "Think about whether electricity needs an unbroken loop.",
+                  "workedSolution": "False. Any break stops current everywhere in a series circuit.",
+                  "correctFeedback": "Correct—series circuits require a complete loop.",
+                  "answer": false
+                },
+                {
+                  "id": "y4e-q6",
+                  "kind": "fill_blank",
+                  "objectiveCode": "P4.1D",
+                  "prompt": "Electrical wire coverings are made from plastic because plastic is an electrical ____.",
+                  "hint": "Opposite of conductor.",
+                  "workedSolution": "Plastic is an electrical insulator that stops current reaching your hand.",
+                  "correctFeedback": "Yes, insulator!",
+                  "acceptedAnswers": ["insulator", "insulators"],
+                  "comparison": "case_insensitive_text"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y4e-q1",
+            "y4e-q2",
+            "y4e-q3",
+            "y4e-q4",
+            "y4e-q5",
+            "y4e-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sound-vibrations",
+      "title": "Sound",
+      "order": 7,
+      "strand": "physics",
+      "canonicalTopicId": "sound-vibrations-pitch-volume",
+      "lessons": [
+        {
+          "id": "y4-edexcel-sound-vibrations",
+          "title": "Sound, vibrations, pitch and volume",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 4,
+          "strand": "physics",
+          "canonicalTopicId": "sound-vibrations-pitch-volume",
+          "objectiveCodes": ["P4.2A", "P4.2B", "P4.2C", "SE4.3"],
+          "manipulativeIds": ["sound-wave-bench"],
+          "objectives": [
+            {
+              "id": "vibrations",
+              "text": "Explain that sounds are made when objects vibrate and travel through solids, liquids, and gases."
+            },
+            {
+              "id": "pitch-volume",
+              "text": "Distinguish pitch (high/low) from volume (loud/quiet) and describe how to change each."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Every sound starts from a vibrating object. Those vibrations pass through neighbouring particles in air (gas), water (liquid), or metal/wood (solid) until they reach our eardrum."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Volume is how loud or quiet a sound is. Plucking or hitting harder creates bigger vibrations and a louder sound."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "A mouse squeak is HIGH-pitched and QUIET; a thunderclap is LOW-pitched and LOUD. High pitch does not mean loud!"
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Echo’s Sound Studio",
+              "gameId": "sound-studio",
+              "summary": "Tune strings for pitch and volume, and send sounds through different materials."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "How sound is made and travels",
+              "paragraphs": [
+                "Every sound starts from a vibrating object. Those vibrations pass through neighbouring particles in air (gas), water (liquid), or metal/wood (solid) until they reach our eardrum.",
+                "Because particles in a solid are packed closely together, sound actually travels faster through solids than through air."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Changing pitch and volume",
+              "paragraphs": [
+                "Volume is how loud or quiet a sound is. Plucking or hitting harder creates bigger vibrations and a louder sound.",
+                "Pitch is how high or low a sound is. Shorter, thinner, or tighter strings (and shorter air columns in bottles) vibrate faster and make a higher pitch."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Do not mix up pitch and volume!",
+              "tone": "watch_out",
+              "text": "A mouse squeak is HIGH-pitched and QUIET; a thunderclap is LOW-pitched and LOUD. High pitch does not mean loud!"
+            },
+            {
+              "id": "worked-enquiry",
+              "kind": "worked_example",
+              "title": "Testing ruler overhang length",
+              "prompt": "A pupil twangs a plastic ruler overhanging a desk by 10 cm, 15 cm, and 20 cm.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Shortest overhang (10 cm)",
+                  "explanation": "Vibrates fastest -> highest pitch."
+                },
+                {
+                  "id": "st2",
+                  "title": "Longest overhang (20 cm)",
+                  "explanation": "Vibrates slowest -> lowest pitch."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "vibration",
+                  "term": "Vibration",
+                  "definition": "A quick back-and-forth movement that makes sound."
+                },
+                {
+                  "id": "pitch",
+                  "term": "Pitch",
+                  "definition": "How high or low a sound is."
+                },
+                {
+                  "id": "volume",
+                  "term": "Volume",
+                  "definition": "How loud or quiet a sound is."
+                },
+                {
+                  "id": "vacuum",
+                  "term": "Vacuum",
+                  "definition": "Empty space with no particles, where sound cannot travel."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "y4snd-q1",
+                  "kind": "manipulative_task",
+                  "objectiveCode": "P4.2C",
+                  "prompt": "Use the Sound Wave Bench to show a HIGH pitch and LOUD volume wave.",
+                  "hint": "Look at the spacing between peaks and the height of each peak. Which control changes each feature?",
+                  "workedSolution": "Choose high pitch for closely spaced peaks and loud volume for tall peaks.",
+                  "correctFeedback": "Great! Tall, tightly packed waves show loud, high-pitched sound.",
+                  "manipulativeId": "sound-wave-bench",
+                  "expectedKey": "pitch",
+                  "expectedValue": "high",
+                  "secondExpectedKey": "volume",
+                  "secondExpectedValue": "loud"
+                },
+                {
+                  "id": "y4snd-q2",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "P4.2C",
+                  "prompt": "You hit a drum gently, then hit the same drum much harder. What changes?",
+                  "hint": "Think about vibration size vs. vibration speed.",
+                  "workedSolution": "Hitting harder makes bigger vibrations, increasing the volume (loudness).",
+                  "correctFeedback": "Yes—bigger vibrations make a louder sound.",
+                  "options": [
+                    {
+                      "id": "higher",
+                      "label": "The pitch rises much higher",
+                      "feedback": "Force mainly changes vibration size (volume); tightening the skin changes pitch."
+                    },
+                    {
+                      "id": "louder",
+                      "label": "The volume becomes louder"
+                    }
+                  ],
+                  "answerId": "louder"
+                },
+                {
+                  "id": "y4snd-q3",
+                  "kind": "fair_test_designer",
+                  "objectiveCode": "SE4.3",
+                  "prompt": "Design a fair test to see how ruler length (cm) affects pitch.",
+                  "hint": "Change only the overhanging length; measure pitch.",
+                  "workedSolution": "Independent: overhanging length (cm); Dependent: pitch; Control: push distance and ruler material.",
+                  "correctFeedback": "Clean fair test variables!",
+                  "scenario": "Does changing the overhanging length of a plastic ruler (10 cm vs. 20 cm) change its pitch?",
+                  "variables": [
+                    {
+                      "id": "len",
+                      "label": "Overhanging ruler length (cm)"
+                    },
+                    {
+                      "id": "pitch",
+                      "label": "Pitch heard (high or low)"
+                    },
+                    {
+                      "id": "push",
+                      "label": "Distance bent down before release (2 cm)"
+                    }
+                  ],
+                  "independentId": "len",
+                  "dependentId": "pitch",
+                  "controlIds": ["push"]
+                },
+                {
+                  "id": "y4snd-q4",
+                  "kind": "sequence_order",
+                  "objectiveCode": "P4.2A",
+                  "prompt": "Put the events in order from tapping a drum to hearing the sound.",
+                  "hint": "Start at the drum skin and end at the listener’s ear.",
+                  "workedSolution": "Drum skin vibrates -> air particles vibrate -> vibrations reach eardrum.",
+                  "correctFeedback": "You traced how sound travels!",
+                  "items": [
+                    {
+                      "id": "ear",
+                      "label": "Vibrations reach your eardrum"
+                    },
+                    {
+                      "id": "drum",
+                      "label": "Drum skin vibrates back and forth"
+                    },
+                    {
+                      "id": "air",
+                      "label": "Air particles pass vibrations outward"
+                    }
+                  ],
+                  "answerIds": ["drum", "air", "ear"]
+                },
+                {
+                  "id": "y4snd-q5",
+                  "kind": "true_false",
+                  "objectiveCode": "P4.2B",
+                  "prompt": "True or false: Sound can travel through solids such as a wooden table as well as through air.",
+                  "hint": "Try putting your ear near a table while someone taps it gently.",
+                  "workedSolution": "True. Sound travels through solids, liquids, and gases.",
+                  "correctFeedback": "Correct—sound travels very well through solids!",
+                  "answer": true
+                },
+                {
+                  "id": "y4snd-q6",
+                  "kind": "fill_blank",
+                  "objectiveCode": "P4.2A",
+                  "prompt": "All sounds are produced when an object ____.",
+                  "hint": "Moves back and forth quickly.",
+                  "workedSolution": "All sounds are produced when an object vibrates.",
+                  "correctFeedback": "Yes, vibrates!",
+                  "acceptedAnswers": ["vibrates", "vibrate"],
+                  "comparison": "case_insensitive_text"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y4snd-q1",
+            "y4snd-q2",
+            "y4snd-q3",
+            "y4snd-q4",
+            "y4snd-q5",
+            "y4snd-q6"
+          ]
+        }
+      ]
+    }
+  ]
+}

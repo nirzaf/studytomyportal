@@ -1,0 +1,578 @@
+/* The games page: a dark band with the search and filters, then every game. */
+.games-page {
+  --deep: #00202f;
+  --navy: #01304c;
+  --flame: #ff9a3c;
+  --ember: #a33d05;
+  --line: #cbd8e0;
+  --quiet: #40556b;
+  color: var(--navy);
+  font-family: 'Plus Jakarta Sans Variable', sans-serif;
+}
+#main-content:has(.games-page) {
+  max-width: none;
+  padding: 0 0 72px;
+}
+.games-wrap {
+  width: min(1168px, 100% - 32px);
+  margin-inline: auto;
+}
+.games-page :is(h1, h2, h3) {
+  margin: 0;
+  font-family: 'Outfit Variable', sans-serif;
+  text-wrap: balance;
+}
+.games-page button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 700;
+  transition: background-color 140ms ease-out;
+}
+.games-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Title */
+.games-top {
+  background: var(--deep);
+  color: #fff;
+}
+.games-top > div {
+  padding-block: 40px 8px;
+}
+.games-top h1 {
+  font-size: clamp(2.1rem, 4.4vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+.games-top p {
+  margin: 12px 0 0;
+  color: #d5e2ea;
+  font-size: 1.06rem;
+}
+
+/* Search and filters */
+.games-tools {
+  background: var(--deep);
+  color: #fff;
+}
+.games-tools > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 16px;
+  padding-block: 16px 20px;
+}
+.games-search {
+  display: flex;
+  flex: 1 1 290px;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 6px 0 16px;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--navy);
+}
+.games-search > svg {
+  flex: none;
+}
+.games-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.04rem;
+}
+.games-search input::placeholder {
+  color: #566b7f;
+  opacity: 1;
+}
+.games-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.games-search input:focus-visible {
+  outline: none;
+}
+.games-search:focus-within {
+  box-shadow: 0 0 0 4px var(--flame);
+}
+.games-search button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+.games-search button:hover {
+  background: #e9eff4;
+}
+.games-tools :is(button, summary):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.games-search button:focus-visible {
+  outline-color: var(--navy);
+  outline-offset: -3px;
+}
+.games-subjects > span {
+  display: none;
+}
+.games-years > span {
+  flex: none;
+  color: #d5e2ea;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.games-tools [role='group'] button {
+  min-width: 0;
+  min-height: 48px;
+  border-radius: 14px;
+  color: #fff;
+}
+.games-tools [role='group'] button:hover {
+  background: rgb(255 255 255 / 14%);
+}
+.games-tools [role='group'] button[aria-pressed='true'] {
+  background: var(--flame);
+  color: var(--deep);
+}
+.games-tools [role='group'] button[data-empty] {
+  color: #9fb4c2;
+}
+/* One joined control, because a game has one subject. */
+.games-subjects > div {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 34%);
+}
+.games-subjects button {
+  padding: 0 16px;
+}
+.games-years {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  /* Wide enough to start a second row, with room left for the syllabus. */
+  flex: 1 1 68%;
+}
+.games-years > div {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 8px;
+}
+.games-tools .games-years button {
+  border: 1px solid rgb(255 255 255 / 34%);
+  font-family: 'Outfit Variable', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.games-tools .games-years button[aria-pressed='true'] {
+  border-color: var(--flame);
+}
+.games-tools .games-years button[data-empty] {
+  border-style: dashed;
+}
+
+/* Syllabus */
+.games-syllabus {
+  position: relative;
+}
+.games-syllabus summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+  max-width: 270px;
+  padding: 0 16px;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 34%);
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+.games-syllabus summary::-webkit-details-marker {
+  display: none;
+}
+.games-syllabus summary:hover {
+  background: rgb(255 255 255 / 14%);
+}
+.games-syllabus summary > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.games-syllabus summary svg {
+  flex: none;
+}
+.games-syllabus[open] summary svg {
+  rotate: 180deg;
+}
+.games-syllabus > div {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  gap: 4px;
+  width: 300px;
+  padding: 12px;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--navy);
+  box-shadow: 0 18px 44px rgb(0 32 47 / 28%);
+}
+.games-tools .games-syllabus button {
+  justify-content: flex-start;
+  padding: 0 14px;
+  color: var(--navy);
+  text-align: left;
+}
+.games-tools .games-syllabus button:hover {
+  background: #e9eff4;
+}
+.games-tools .games-syllabus button[aria-pressed='true'] {
+  background: var(--navy);
+  color: #fff;
+}
+.games-tools .games-syllabus button:focus-visible {
+  outline-color: var(--flame);
+}
+.games-syllabus p {
+  margin: 6px 4px 2px;
+  color: var(--quiet);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+/* Results */
+.games-results {
+  scroll-margin-top: 16px;
+}
+.games-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+  min-height: 48px;
+  padding-top: 20px;
+}
+.games-status p {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 600;
+}
+.games-status p strong {
+  font-family: 'Outfit Variable', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+.games-status > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin-inline: -12px;
+}
+.games-status button {
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: var(--ember);
+}
+.games-status button:hover {
+  background: #e4ecf2;
+}
+.games-results :is(button, .game-card footer a):focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 2px;
+}
+.games-results section {
+  margin-top: 44px;
+  scroll-margin-top: 16px;
+}
+.games-status + section {
+  margin-top: 16px;
+}
+.games-results h2 {
+  margin-bottom: 18px;
+  font-size: clamp(1.55rem, 2.6vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 36px 24px;
+}
+.game-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  scroll-margin-top: 80px;
+}
+.game-card small {
+  order: 1;
+  color: var(--quiet);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+/* The picture comes before the subject line on screen, and is part of the title link. */
+.game-card {
+  position: relative;
+  padding-top: calc(56.25% + 14px);
+}
+.game-card h3 {
+  order: 2;
+  margin: 0 0 4px;
+  font-size: 1.28rem;
+  font-weight: 750;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.game-card h3 a {
+  display: block;
+  padding-block: 2px;
+  color: inherit;
+  text-decoration: none;
+}
+.game-card h3 a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.game-card .game-cover {
+  position: absolute;
+  inset: 0 0 auto;
+  border-radius: 18px;
+}
+.game-card h3 a:focus-visible {
+  outline: none;
+}
+.game-card h3 a:focus-visible .game-cover {
+  outline: 3px solid var(--navy);
+  outline-offset: 3px;
+}
+.game-card p {
+  order: 3;
+  margin: 0;
+  color: var(--quiet);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.game-card footer {
+  order: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.game-card footer > span {
+  flex: 1 1 90px;
+  min-width: 0;
+  color: var(--quiet);
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.game-card footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 0.94rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.game-card footer a:hover {
+  background: #0a4a70;
+}
+.games-empty {
+  max-width: 620px;
+  margin-block: 32px;
+}
+.games-empty > p {
+  margin: 0 0 18px;
+  color: var(--quiet);
+  font-size: 1.06rem;
+}
+.games-empty > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.games-empty button {
+  min-height: 48px;
+  padding: 8px 18px;
+  border: 1px solid #8ba0b2;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--navy);
+}
+.games-empty button:hover {
+  background: #e9eff4;
+}
+
+/* On a tall enough desktop the filters stay in reach down the whole list. */
+@media (min-width: 1000px) and (min-height: 720px) {
+  .games-tools {
+    position: sticky;
+    z-index: 20;
+    top: 0;
+  }
+  .games-results,
+  .games-results section {
+    scroll-margin-top: 170px;
+  }
+  .game-card {
+    scroll-margin-top: 230px;
+  }
+}
+/* Elsewhere the results line stays, with a button that leads back to them. */
+@media (max-width: 999.98px), (max-height: 719.98px) {
+  .games-status {
+    position: sticky;
+    z-index: 20;
+    top: 0;
+  }
+  .games-status[data-passed] {
+    padding-block: 4px;
+    background: #f4f8fb;
+    border-bottom: 1px solid var(--line);
+  }
+  .games-status[data-passed] button:not(.games-back) {
+    display: none;
+  }
+  .games-results section,
+  .game-card {
+    scroll-margin-top: 72px;
+  }
+}
+@media (min-width: 1000px) and (min-height: 720px) {
+  .games-back {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  .games-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 899px) {
+  .games-years > div {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .games-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .games-top > div {
+    padding-top: 22px;
+  }
+  .games-top p {
+    max-width: 30ch;
+    margin-top: 8px;
+    font-size: 1rem;
+  }
+  .games-tools > div {
+    flex-flow: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .games-search {
+    flex: none;
+  }
+  .games-subjects button {
+    flex: 1 1 auto;
+    padding: 0 6px;
+  }
+  .games-subjects button svg {
+    display: none;
+  }
+  .games-years {
+    flex-flow: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .games-years > div {
+    gap: 6px;
+  }
+  .games-tools .games-years button {
+    font-size: 1.12rem;
+  }
+  .games-syllabus summary {
+    max-width: none;
+  }
+  .games-syllabus > div {
+    position: static;
+    width: auto;
+    margin-top: 8px;
+  }
+}
+/* On a phone each game is a row, so far more of them fit on the screen. */
+@media (max-width: 599px) {
+  .games-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .game-card {
+    min-height: 74px;
+    padding: 0 0 0 142px;
+  }
+  .game-card .game-cover {
+    inset: 3px auto auto 0;
+    width: 128px;
+    border-radius: 12px;
+  }
+  .game-card h3 {
+    font-size: 1.12rem;
+  }
+  .game-card footer {
+    padding-top: 8px;
+  }
+  .game-card footer > span {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .game-card {
+    padding-left: 114px;
+  }
+  .game-card .game-cover {
+    width: 102px;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .game-card .game-cover img {
+    transition: transform 300ms ease-out;
+  }
+  .game-card h3 a:hover img {
+    transform: scale(1.045);
+  }
+}

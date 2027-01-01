@@ -1,0 +1,55 @@
+/* Preview layout is test-only. No site route loads it. */
+.ls-preview {
+  min-block-size: 100vh;
+}
+.ls-preview main {
+  display: grid;
+  gap: var(--ls-space-6);
+  max-inline-size: 70rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+.ls-preview-hero {
+  display: grid;
+  gap: var(--ls-space-2);
+  justify-items: start;
+  background: var(--ls-ink);
+  color: white;
+  border-radius: var(--ls-radius-card);
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border-block-end: 5px solid var(--ls-highlight);
+}
+.ls-preview-hero img {
+  padding: 4px;
+  border-radius: 0.65rem;
+  background: white;
+}
+.ls-preview-hero p:first-of-type {
+  color: var(--studytomy-accent-soft, #fff0e8);
+  font-weight: 700;
+}
+.ls-preview h1 {
+  font-size: var(--ls-type-title);
+  font-weight: 700;
+  line-height: 1.15;
+}
+.ls-preview h2 {
+  margin-block-end: var(--ls-space-3);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--ls-ink);
+}
+.ls-preview-grid {
+  display: grid;
+  gap: var(--ls-space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+}
+.ls-preview-badges,
+.ls-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ls-space-2);
+}
+.ls-preview-actions {
+  margin-block-start: var(--ls-space-4);
+}

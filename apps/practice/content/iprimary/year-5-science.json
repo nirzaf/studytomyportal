@@ -1,0 +1,3536 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "science",
+  "yearId": "year-5",
+  "title": "Science",
+  "order": 1,
+  "board": "edexcel-iprimary",
+  "frameworkVersion": "Edexcel iPrimary Science (2018)",
+  "gradeLevel": 5,
+  "accent": "orange",
+  "icon": "flask",
+  "status": "available",
+  "units": [
+    {
+      "id": "plant-adaptations",
+      "title": "Plant adaptations",
+      "order": 1,
+      "strand": "biology",
+      "canonicalTopicId": "plant-adaptations-habitats",
+      "lessons": [
+        {
+          "id": "y5-plant-adaptations",
+          "title": "How plants suit their habitats",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "objectives": [
+            {
+              "id": "predict-a-habitat",
+              "text": "Use a plant feature to predict which habitat a plant might grow in."
+            },
+            {
+              "id": "compare-plant-features",
+              "text": "Explain how a desert cactus and a giant waterlily are suited to their different habitats."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "recordedAudio": "/learning/y5-plant-adaptations/narration.m4a",
+            "sections": [
+              {
+                "id": "scene-1",
+                "textBlockId": "look-for-clues",
+                "startMs": 240,
+                "endMs": 11887,
+                "text": "A garden centre has a desert cactus in a pot and a giant waterlily in a pond. The labels have fallen off. What clues could you use? A habitat is where a living thing lives."
+              },
+              {
+                "id": "scene-2",
+                "textBlockId": "desert-cactus",
+                "startMs": 13157,
+                "endMs": 24433,
+                "text": "A desert can have long periods without rain. This cactus has a thick stem that stores water. The stored water helps it through dry spells. The cactus still needs water."
+              },
+              {
+                "id": "scene-3",
+                "textBlockId": "giant-waterlily",
+                "startMs": 25698,
+                "endMs": 36335,
+                "text": "Air can get trapped in spaces between the ribs under a giant Amazonian waterlily leaf. The air helps the leaf float. At the surface, the leaf can receive light."
+              },
+              {
+                "id": "scene-4",
+                "textBlockId": "three-point-recap",
+                "startMs": 37615,
+                "endMs": 53128,
+                "text": "Notice the feature first. Explain how it helps. Then predict the habitat. A feature is a clue, not proof. Habitats differ in light and water. A useful feature helps a plant cope with the conditions in its habitat."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Greenhouse Rescue",
+              "gameId": "greenhouse-rescue",
+              "summary": "Build and test plants, then use their features as evidence to match them to a habitat."
+            },
+            {
+              "id": "look-for-clues",
+              "kind": "text",
+              "title": "A cactus beside a pond",
+              "paragraphs": [
+                "A garden centre has a cactus in a pot and a giant waterlily in a pond. If the labels fell off, what clues could help you put them back?",
+                "A habitat is where a living thing lives. Plants need water and light, but habitats differ. A desert often has long stretches without rain. A pond has plenty of water."
+              ]
+            },
+            {
+              "id": "use-the-clues",
+              "kind": "text",
+              "title": "Use three clues",
+              "paragraphs": [
+                "1. Notice a feature of the plant.",
+                "2. Explain how that feature helps in a certain condition.",
+                "3. Predict where the plant might grow. A single clue can support your prediction, but it does not prove it."
+              ]
+            },
+            {
+              "id": "desert-cactus",
+              "title": "Worked example: a desert cactus",
+              "kind": "worked_example",
+              "prompt": "How does a thick cactus stem help in a dry habitat?",
+              "steps": [
+                {
+                  "id": "condition",
+                  "title": "Notice the condition",
+                  "explanation": "A desert can have long periods without rain."
+                },
+                {
+                  "id": "feature",
+                  "title": "Find the feature",
+                  "explanation": "This desert cactus has a thick stem that holds water."
+                },
+                {
+                  "id": "benefit",
+                  "title": "Connect the two",
+                  "explanation": "Water stored in the stem helps the cactus through dry spells. The plant still needs to take in water when it is available."
+                }
+              ]
+            },
+            {
+              "id": "giant-waterlily",
+              "title": "Worked example: a giant waterlily",
+              "kind": "worked_example",
+              "prompt": "How do air spaces beneath a giant Amazonian waterlily leaf help it in water?",
+              "steps": [
+                {
+                  "id": "condition",
+                  "title": "Notice the condition",
+                  "explanation": "This waterlily grows in water. Its leaves can get light at the surface."
+                },
+                {
+                  "id": "feature",
+                  "title": "Find the feature",
+                  "explanation": "Look beneath its broad leaf. Spaces under the leaf, between its ribs, can trap air."
+                },
+                {
+                  "id": "benefit",
+                  "title": "Connect the two",
+                  "explanation": "The trapped air helps the leaf float. The floating leaf can receive light at the surface."
+                }
+              ]
+            },
+            {
+              "id": "not-a-choice",
+              "kind": "callout",
+              "title": "A plant does not choose its features",
+              "tone": "remember",
+              "text": "An adaptation is not something a plant decides to grow when it needs it. Plants with useful features can survive in certain conditions. Not all plants in water have floating leaves, and not all cacti grow in deserts."
+            },
+            {
+              "id": "terms",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "habitat",
+                  "term": "Habitat",
+                  "definition": "The place where a living thing lives."
+                },
+                {
+                  "id": "adaptation",
+                  "term": "Adaptation",
+                  "definition": "A feature that helps a living thing survive in its habitat."
+                },
+                {
+                  "id": "feature",
+                  "term": "Feature",
+                  "definition": "Something you can notice about a living thing or object."
+                },
+                {
+                  "id": "rib",
+                  "term": "Rib",
+                  "definition": "A thick part that helps support this giant waterlily leaf."
+                }
+              ]
+            },
+            {
+              "id": "check",
+              "kind": "practice",
+              "title": "Try it yourself",
+              "questions": [
+                {
+                  "id": "spot-habitat",
+                  "kind": "multiple_choice",
+                  "prompt": "Which of these is the habitat of the giant waterlily at the garden centre?",
+                  "hint": "Where does the whole waterlily grow?",
+                  "workedSolution": "The giant waterlily grows in the pond. Its floating leaves are parts of the plant.",
+                  "correctFeedback": "Yes. The pond is the waterlily’s habitat.",
+                  "options": [
+                    {
+                      "id": "pond",
+                      "label": "A pond"
+                    },
+                    {
+                      "id": "stem",
+                      "label": "A thick stem",
+                      "feedback": "A stem is part of a plant, not the place where it lives."
+                    },
+                    {
+                      "id": "leaf",
+                      "label": "A floating leaf",
+                      "feedback": "The floating leaf is part of the waterlily. Where does the whole plant live?"
+                    }
+                  ],
+                  "answerId": "pond"
+                },
+                {
+                  "id": "cactus-water",
+                  "kind": "true_false",
+                  "prompt": "A desert cactus can live without ever taking in water.",
+                  "hint": "What would happen if the water stored in its stem ran out?",
+                  "workedSolution": "False. A desert cactus still needs water. It stores some in its stem to use between rains.",
+                  "correctFeedback": "Right. Storing water helps the cactus through a dry spell, but it still needs water.",
+                  "answer": false
+                },
+                {
+                  "id": "storage-part",
+                  "kind": "fill_blank",
+                  "prompt": "Which plant part stores water in our desert cactus example?",
+                  "hint": "Look between the roots and the top of the cactus.",
+                  "workedSolution": "The thick stem holds water. The cactus can use that stored water between rains.",
+                  "correctFeedback": "Yes. The thick stem is the water store in this example.",
+                  "acceptedAnswers": [
+                    "stem",
+                    "the stem",
+                    "thick stem",
+                    "the thick stem"
+                  ],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "match-features",
+                  "kind": "matching",
+                  "prompt": "Match each plant feature to the way it helps.",
+                  "hint": "One feature helps in a dry spell. The other helps a leaf stay at the surface of water.",
+                  "workedSolution": "The cactus stem stores water. Air spaces beneath the giant waterlily leaf help it float.",
+                  "correctFeedback": "That’s right. Each feature helps with a different condition.",
+                  "left": [
+                    {
+                      "id": "thick-stem",
+                      "label": "Thick cactus stem"
+                    },
+                    {
+                      "id": "air-spaces",
+                      "label": "Air spaces under a giant waterlily leaf"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "float",
+                      "label": "Help the leaf float"
+                    },
+                    {
+                      "id": "store",
+                      "label": "Hold water for dry spells"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "thick-stem",
+                      "rightId": "store"
+                    },
+                    {
+                      "leftId": "air-spaces",
+                      "rightId": "float"
+                    }
+                  ]
+                },
+                {
+                  "id": "reason-from-clues",
+                  "kind": "ordering",
+                  "prompt": "Put the clues in order to make a reasoned prediction about where this plant grows.",
+                  "hint": "Start with what you can see. Save your prediction for last.",
+                  "workedSolution": "Notice the air spaces first. Explain how they help a leaf float. Then predict still water as a likely habitat. One clue makes a prediction, not a guarantee.",
+                  "correctFeedback": "Yes. You used a feature and its benefit to support your prediction.",
+                  "items": [
+                    {
+                      "id": "predict",
+                      "label": "Predict a pond or another area of still water"
+                    },
+                    {
+                      "id": "observe",
+                      "label": "Notice air spaces under the leaf"
+                    },
+                    {
+                      "id": "benefit",
+                      "label": "Explain that the air spaces help the leaf float"
+                    }
+                  ],
+                  "answerIds": ["observe", "benefit", "predict"]
+                }
+              ]
+            },
+            {
+              "id": "three-point-recap",
+              "kind": "text",
+              "title": "Three things to remember",
+              "paragraphs": [
+                "Habitats differ in conditions such as light and how much water is available.",
+                "A plant feature may help it survive in particular conditions.",
+                "Use a feature and its benefit as evidence when you predict a habitat."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "spot-habitat",
+            "cactus-water",
+            "storage-part",
+            "match-features",
+            "reason-from-clues"
+          ],
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 5,
+          "strand": "biology",
+          "canonicalTopicId": "plant-adaptations-habitats",
+          "objectiveCodes": ["B5.1A", "B5.1B"],
+          "manipulativeIds": ["anatomy-diagram-labeler"]
+        }
+      ]
+    },
+    {
+      "id": "flower-reproduction",
+      "title": "Flowering plant life cycles and reproduction",
+      "order": 2,
+      "strand": "biology",
+      "canonicalTopicId": "flower-structure-life-cycle",
+      "lessons": [
+        {
+          "id": "y5-edexcel-flower-reproduction",
+          "title": "Flowering plant life cycles and reproduction",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 5,
+          "strand": "biology",
+          "canonicalTopicId": "flower-structure-life-cycle",
+          "objectiveCodes": ["B5.2A", "B5.2B", "B5.2C"],
+          "manipulativeIds": ["anatomy-diagram-labeler"],
+          "objectives": [
+            {
+              "id": "flower-parts",
+              "text": "Identify petals, sepals, stamen (anther/filament), and carpel (stigma/style/ovary)."
+            },
+            {
+              "id": "poll-fert",
+              "text": "Compare insect and wind pollination and explain fertilisation, seed dispersal, and germination."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "The male stamen consists of the anther (makes pollen) held up by the filament. The female carpel (pistil) consists of the sticky stigma, style, and ovary containing ovules."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "After pollination, a pollen tube grows down the style. A male cell travels through it and joins an egg cell inside an ovule. This is fertilisation. The ovule then develops into a seed."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Do not confuse pollination (moving POLLEN to a stigma) with seed dispersal (moving SEEDS away from the parent plant)."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Bloom Valley",
+              "gameId": "bloom-valley",
+              "summary": "Carry pollen, design flowers, spread seeds and help them to germinate."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Flower parts and pollination",
+              "paragraphs": [
+                "The male stamen consists of the anther (makes pollen) held up by the filament. The female carpel (pistil) consists of the sticky stigma, style, and ovary containing ovules.",
+                "Insect-pollinated flowers have bright petals, scent, and nectar. Wind-pollinated flowers have exposed dangling stamens and feathery stigmas."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Fertilisation, dispersal, and germination",
+              "paragraphs": [
+                "After pollination, a pollen tube grows down the style. A male cell travels through it and joins an egg cell inside an ovule. This is fertilisation. The ovule then develops into a seed.",
+                "Seeds disperse by wind (dandelion parachutes), animals (hooks or juicy berries), water (coconut), or explosion (pea pods). Germination requires water, oxygen, and suitable warmth—most seeds do not need light to germinate."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Pollination vs. seed dispersal",
+              "tone": "watch_out",
+              "text": "Do not confuse pollination (moving POLLEN to a stigma) with seed dispersal (moving SEEDS away from the parent plant)."
+            },
+            {
+              "id": "worked-enquiry",
+              "kind": "worked_example",
+              "title": "Testing germination conditions",
+              "prompt": "Four dishes of cress seeds are tested: A (wet, 20 °C, dark), B (dry, 20 °C, light), C (wet, 2 °C, light), D (wet, 20 °C, light). Which dishes germinate?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Check water & warmth",
+                  "explanation": "Dish B lacks water; Dish C is too cold (2 °C)."
+                },
+                {
+                  "id": "st2",
+                  "title": "Check light",
+                  "explanation": "Both A and D germinate because seeds use stored food until leaves open."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "stamen",
+                  "term": "Stamen",
+                  "definition": "Male flower part (anther + filament) producing pollen."
+                },
+                {
+                  "id": "carpel",
+                  "term": "Carpel",
+                  "definition": "Female flower part (stigma, style, ovary) containing ovules."
+                },
+                {
+                  "id": "pollination",
+                  "term": "Pollination",
+                  "definition": "Transfer of pollen from an anther to a stigma."
+                },
+                {
+                  "id": "germination",
+                  "term": "Germination",
+                  "definition": "When a seed begins to sprout into a seedling."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "y5fl-q1",
+                  "kind": "diagram_label",
+                  "objectiveCode": "B5.2A",
+                  "prompt": "Label the flower parts on the diagram.",
+                  "hint": "Match each reproductive role to its structure.",
+                  "workedSolution": "Petal attracts insects; anther makes pollen; stigma receives pollen; ovary holds ovules; sepal protects bud.",
+                  "correctFeedback": "Every flower part labelled accurately!",
+                  "diagramKind": "flower",
+                  "hotspots": [
+                    {
+                      "id": "petal",
+                      "label": "Colourful part that attracts pollinators"
+                    },
+                    {
+                      "id": "anther",
+                      "label": "Stamen tip producing pollen"
+                    },
+                    {
+                      "id": "stigma",
+                      "label": "Sticky top of carpel catching pollen"
+                    },
+                    {
+                      "id": "ovary",
+                      "label": "Base of carpel containing ovules"
+                    },
+                    {
+                      "id": "sepal",
+                      "label": "Green outer part protecting the bud"
+                    }
+                  ],
+                  "terms": [
+                    {
+                      "id": "t-pe",
+                      "label": "Petal"
+                    },
+                    {
+                      "id": "t-an",
+                      "label": "Anther"
+                    },
+                    {
+                      "id": "t-st",
+                      "label": "Stigma"
+                    },
+                    {
+                      "id": "t-ov",
+                      "label": "Ovary"
+                    },
+                    {
+                      "id": "t-se",
+                      "label": "Sepal"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "hotspotId": "petal",
+                      "termId": "t-pe"
+                    },
+                    {
+                      "hotspotId": "anther",
+                      "termId": "t-an"
+                    },
+                    {
+                      "hotspotId": "stigma",
+                      "termId": "t-st"
+                    },
+                    {
+                      "hotspotId": "ovary",
+                      "termId": "t-ov"
+                    },
+                    {
+                      "hotspotId": "sepal",
+                      "termId": "t-se"
+                    }
+                  ]
+                },
+                {
+                  "id": "y5fl-q2",
+                  "kind": "sequence_order",
+                  "objectiveCode": "B5.2B",
+                  "prompt": "Order these four events in a flowering plant’s life cycle, starting with pollination.",
+                  "hint": "Pollen arrives before fertilisation, then seeds form and disperse.",
+                  "workedSolution": "Pollination -> fertilisation -> seed & fruit formation -> seed dispersal -> germination.",
+                  "correctFeedback": "You followed the plant from pollination to a new seedling!",
+                  "items": [
+                    {
+                      "id": "germ",
+                      "label": "Seed germinates in damp warm soil"
+                    },
+                    {
+                      "id": "poll",
+                      "label": "Pollination brings pollen to the stigma"
+                    },
+                    {
+                      "id": "disp",
+                      "label": "Seeds are dispersed away from the parent"
+                    },
+                    {
+                      "id": "fert",
+                      "label": "A male cell joins an egg cell inside an ovule"
+                    }
+                  ],
+                  "answerIds": ["poll", "fert", "disp", "germ"]
+                },
+                {
+                  "id": "y5fl-q3",
+                  "kind": "classify_sort",
+                  "objectiveCode": "B5.2C",
+                  "prompt": "Match each seed feature to its dispersal method.",
+                  "hint": "Think about how shape helps the seed travel.",
+                  "workedSolution": "Wind carries the dandelion. Animals carry hooked burrs on fur and spread blackberry seeds after eating the fruit. A coconut floats on water.",
+                  "correctFeedback": "Great seed dispersal matching!",
+                  "buckets": [
+                    {
+                      "id": "wind",
+                      "label": "Wind dispersal"
+                    },
+                    {
+                      "id": "animal",
+                      "label": "Animal dispersal"
+                    },
+                    {
+                      "id": "water",
+                      "label": "Water dispersal"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "id": "dandelion",
+                      "label": "Dandelion with fluffy parachute"
+                    },
+                    {
+                      "id": "burdock",
+                      "label": "Burdock burr with tiny hooks"
+                    },
+                    {
+                      "id": "coconut",
+                      "label": "Coconut with a buoyant, fibrous husk"
+                    },
+                    {
+                      "id": "blackberry",
+                      "label": "Sweet blackberry eaten by birds"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "itemId": "dandelion",
+                      "bucketId": "wind"
+                    },
+                    {
+                      "itemId": "burdock",
+                      "bucketId": "animal"
+                    },
+                    {
+                      "itemId": "coconut",
+                      "bucketId": "water"
+                    },
+                    {
+                      "itemId": "blackberry",
+                      "bucketId": "animal"
+                    }
+                  ]
+                },
+                {
+                  "id": "y5fl-q4",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "B5.2C",
+                  "prompt": "Why do plants disperse their seeds far from the parent plant?",
+                  "hint": "Think about competition for resources.",
+                  "workedSolution": "Dispersal reduces competition for light, water, space, and soil minerals.",
+                  "correctFeedback": "Yes—less crowding means better survival!",
+                  "options": [
+                    {
+                      "id": "compete",
+                      "label": "To reduce competition for light, water, and soil minerals"
+                    },
+                    {
+                      "id": "warmth",
+                      "label": "Because parent roots freeze new seeds",
+                      "feedback": "Seeds disperse to avoid overcrowding and shading by the parent plant."
+                    }
+                  ],
+                  "answerId": "compete"
+                },
+                {
+                  "id": "y5fl-q5",
+                  "kind": "true_false",
+                  "objectiveCode": "B5.2C",
+                  "prompt": "True or false: Most seeds must have bright sunlight before they can start germinating underground.",
+                  "hint": "Seeds sprout underground in dark soil.",
+                  "workedSolution": "False. Most seeds can germinate in the dark with water, oxygen and a suitable temperature. A green seedling needs light to make food.",
+                  "correctFeedback": "Correct!",
+                  "answer": false
+                },
+                {
+                  "id": "y5fl-q6",
+                  "kind": "fill_blank",
+                  "objectiveCode": "B5.2B",
+                  "prompt": "A male cell from a pollen grain joins an egg cell inside an ovule. This is called ____.",
+                  "hint": "Starts with f.",
+                  "workedSolution": "The two cells join at fertilisation. The fertilised ovule develops into a seed.",
+                  "correctFeedback": "Yes, fertilisation!",
+                  "acceptedAnswers": ["fertilisation", "fertilization"],
+                  "comparison": "case_insensitive_text"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y5fl-q1",
+            "y5fl-q2",
+            "y5fl-q3",
+            "y5fl-q4",
+            "y5fl-q5",
+            "y5fl-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "animal-human-lifecycles",
+      "title": "Animal life cycles and human growth",
+      "order": 3,
+      "strand": "biology",
+      "canonicalTopicId": "human-digestion-balanced-diet",
+      "lessons": [
+        {
+          "id": "y5-edexcel-animal-human-lifecycles",
+          "title": "Animal life cycles, metamorphosis and human growth",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": ["edexcel-iprimary", "sri-lanka-national"],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 5,
+          "strand": "biology",
+          "canonicalTopicId": "human-digestion-balanced-diet",
+          "objectiveCodes": ["B5.3A", "B5.3B"],
+          "manipulativeIds": ["anatomy-diagram-labeler"],
+          "objectives": [
+            {
+              "id": "cycles",
+              "text": "Compare life cycles of mammals, birds, amphibians, and insects (complete vs. incomplete metamorphosis)."
+            },
+            {
+              "id": "human",
+              "text": "Describe stages of human growth and healthy lifestyle/nutrition links."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Amphibians such as frogs undergo metamorphosis from aquatic tadpoles with gills into air-breathing adults."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Humans grow rapidly during infancy and adolescence. Eating a balanced diet with carbohydrates, proteins, healthy fats, vitamins, minerals, fibre, and water supports growth and repair."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Complete metamorphosis ALWAYS has 4 stages including a pupa/chrysalis; incomplete metamorphosis has 3 stages (egg, nymph, adult) with no pupa."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Life Cycle Nursery",
+              "gameId": "life-nursery",
+              "summary": "Set up life cycles, care for young animals and find out how people grow."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Comparing vertebrate and insect life cycles",
+              "paragraphs": [
+                "Amphibians such as frogs undergo metamorphosis from aquatic tadpoles with gills into air-breathing adults.",
+                "Insects show two patterns: complete metamorphosis (egg -> larva -> pupa -> adult, e.g., butterfly or beetle) and incomplete metamorphosis (egg -> nymph -> adult, e.g., dragonfly or locust)."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Human life stages and healthy growth",
+              "paragraphs": [
+                "Humans grow rapidly during infancy and adolescence. Eating a balanced diet with carbohydrates, proteins, healthy fats, vitamins, minerals, fibre, and water supports growth and repair."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Spot the pupa stage",
+              "tone": "tip",
+              "text": "Complete metamorphosis ALWAYS has 4 stages including a pupa/chrysalis; incomplete metamorphosis has 3 stages (egg, nymph, adult) with no pupa."
+            },
+            {
+              "id": "worked-enquiry",
+              "kind": "worked_example",
+              "title": "Comparing frog and mammal young",
+              "prompt": "How does a newborn lamb differ from a newly hatched tadpole?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Birth & milk",
+                  "explanation": "A lamb is born live resembling a small sheep and drinks mother’s milk."
+                },
+                {
+                  "id": "st2",
+                  "title": "Metamorphosis",
+                  "explanation": "A tadpole hatches from spawn in water, breathes with gills, and later grows legs."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "metamorphosis",
+                  "term": "Metamorphosis",
+                  "definition": "A major body transformation between young and adult stages."
+                },
+                {
+                  "id": "pupa",
+                  "term": "Pupa",
+                  "definition": "The transformation stage between larva and adult in complete metamorphosis."
+                },
+                {
+                  "id": "nymph",
+                  "term": "Nymph",
+                  "definition": "A young insect in incomplete metamorphosis that resembles a small wingless adult."
+                },
+                {
+                  "id": "adolescence",
+                  "term": "Adolescence",
+                  "definition": "Stage of human growth between childhood and adulthood."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "y5ah-q1",
+                  "kind": "sequence_order",
+                  "objectiveCode": "B5.3A",
+                  "prompt": "Order the four stages of complete metamorphosis in a butterfly.",
+                  "hint": "Start with the egg and pass through the chrysalis (pupa).",
+                  "workedSolution": "Egg -> larva (caterpillar) -> pupa (chrysalis) -> adult butterfly.",
+                  "correctFeedback": "All 4 stages in the right order!",
+                  "items": [
+                    {
+                      "id": "adult",
+                      "label": "Adult butterfly"
+                    },
+                    {
+                      "id": "egg",
+                      "label": "Egg"
+                    },
+                    {
+                      "id": "pupa",
+                      "label": "Pupa (chrysalis)"
+                    },
+                    {
+                      "id": "larva",
+                      "label": "Larva (caterpillar)"
+                    }
+                  ],
+                  "answerIds": ["egg", "larva", "pupa", "adult"]
+                },
+                {
+                  "id": "y5ah-q2",
+                  "kind": "classify_sort",
+                  "objectiveCode": "B5.3A",
+                  "prompt": "Sort each animal into Complete Metamorphosis (with pupa) or No Pupa Stage.",
+                  "hint": "Mammals, birds, and incomplete-metamorphosis insects have no pupa.",
+                  "workedSolution": "Butterfly and ladybird have pupae; grasshopper and penguin do not.",
+                  "correctFeedback": "Great life-cycle classification!",
+                  "buckets": [
+                    {
+                      "id": "pupa",
+                      "label": "Has pupa stage"
+                    },
+                    {
+                      "id": "no-pupa",
+                      "label": "No pupa stage"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "id": "butterfly",
+                      "label": "Monarch butterfly"
+                    },
+                    {
+                      "id": "ladybird",
+                      "label": "Seven-spot ladybird"
+                    },
+                    {
+                      "id": "grasshopper",
+                      "label": "Field grasshopper"
+                    },
+                    {
+                      "id": "penguin",
+                      "label": "Emperor penguin"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "itemId": "butterfly",
+                      "bucketId": "pupa"
+                    },
+                    {
+                      "itemId": "ladybird",
+                      "bucketId": "pupa"
+                    },
+                    {
+                      "itemId": "grasshopper",
+                      "bucketId": "no-pupa"
+                    },
+                    {
+                      "itemId": "penguin",
+                      "bucketId": "no-pupa"
+                    }
+                  ]
+                },
+                {
+                  "id": "y5ah-q3",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "B5.3A",
+                  "prompt": "How does a tadpole breathe right after hatching from frogspawn?",
+                  "hint": "Think about living completely underwater at first.",
+                  "workedSolution": "Young tadpoles breathe oxygen dissolved in water using gills.",
+                  "correctFeedback": "Yes—tadpoles start with gills before developing lungs.",
+                  "options": [
+                    {
+                      "id": "gills",
+                      "label": "Using gills underwater"
+                    },
+                    {
+                      "id": "dry-lungs",
+                      "label": "Only by breathing air through dry lungs",
+                      "feedback": "Lungs develop later during metamorphosis into a froglet."
+                    }
+                  ],
+                  "answerId": "gills"
+                },
+                {
+                  "id": "y5ah-q4",
+                  "kind": "data_interpretation",
+                  "objectiveCode": "B5.3B",
+                  "prompt": "Look at the growth chart of a child from birth to age 14 and pick the accurate statement.",
+                  "hint": "Compare the first two years with the six years between ages 8 and 14.",
+                  "workedSolution": "The child gains 36 cm in just two years, from 50 to 86 cm. Growth continues after age 8, from 128 cm to 162 cm by age 14.",
+                  "correctFeedback": "Accurate growth data reading!",
+                  "chartType": "line",
+                  "title": "Example of one child’s growth from birth to age 14",
+                  "xLabel": "Age",
+                  "yLabel": "Height",
+                  "unit": "cm",
+                  "rows": [
+                    {
+                      "id": "a0",
+                      "label": "0 yr",
+                      "value": 50
+                    },
+                    {
+                      "id": "a2",
+                      "label": "2 yr",
+                      "value": 86
+                    },
+                    {
+                      "id": "a8",
+                      "label": "8 yr",
+                      "value": 128
+                    },
+                    {
+                      "id": "a14",
+                      "label": "14 yr",
+                      "value": 162
+                    }
+                  ],
+                  "options": [
+                    {
+                      "id": "rapid",
+                      "label": "This child grows very rapidly in the first two years and continues growing into adolescence"
+                    },
+                    {
+                      "id": "stops",
+                      "label": "Humans stop growing completely at age 8",
+                      "feedback": "Height rose from 128 cm at age 8 to 162 cm at age 14."
+                    }
+                  ],
+                  "answerId": "rapid"
+                },
+                {
+                  "id": "y5ah-q5",
+                  "kind": "true_false",
+                  "objectiveCode": "B5.3B",
+                  "prompt": "True or false: Protein in foods like beans, fish, and eggs helps the body grow and repair muscles.",
+                  "hint": "Think about body-building nutrients.",
+                  "workedSolution": "True. Protein supports growth and tissue repair.",
+                  "correctFeedback": "Correct!",
+                  "answer": true
+                },
+                {
+                  "id": "y5ah-q6",
+                  "kind": "fill_blank",
+                  "objectiveCode": "B5.3A",
+                  "prompt": "In incomplete metamorphosis, the wingless young insect that hatches from an egg is called a ____.",
+                  "hint": "Starts with n.",
+                  "workedSolution": "A young dragonfly or grasshopper is a nymph.",
+                  "correctFeedback": "Yes, nymph!",
+                  "acceptedAnswers": ["nymph"],
+                  "comparison": "case_insensitive_text"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y5ah-q1",
+            "y5ah-q2",
+            "y5ah-q3",
+            "y5ah-q4",
+            "y5ah-q5",
+            "y5ah-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mixing-separating",
+      "title": "Mixing, separating and reversible changes",
+      "order": 4,
+      "strand": "chemistry",
+      "canonicalTopicId": "dissolving-solutions-separating-mixtures",
+      "lessons": [
+        {
+          "id": "y5-edexcel-mixing-separating",
+          "title": "Dissolving solutions and separating mixtures",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 5,
+          "strand": "chemistry",
+          "canonicalTopicId": "dissolving-solutions-separating-mixtures",
+          "objectiveCodes": ["C5.1A", "C5.1B", "SE5.1", "SE5.2"],
+          "manipulativeIds": ["mixture-separator-lab", "particle-model-lab"],
+          "objectives": [
+            {
+              "id": "dissolve",
+              "text": "Define soluble, insoluble, solute, solvent, and solution, and test factors affecting dissolving rate."
+            },
+            {
+              "id": "separate",
+              "text": "Select sieving, magnetism, decanting, filtration, and evaporation to separate mixtures."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Sugar or salt dissolves faster in warmer water (higher °C), when stirred, or when crushed into smaller grains (larger surface area)."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Use a magnet for magnetic metals (iron/steel), a sieve for different-sized solids, decanting or filtration for insoluble solids in liquids, and evaporation to recover a dissolved solid."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Filter paper traps undissolved solid grains (like sand or chalk), NEVER dissolved particles (like salt or sugar in a solution)."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Marlow’s Salvage Lab",
+              "gameId": "salvage-lab",
+              "summary": "Dissolve, weigh and separate mixtures in a seaside lab."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Dissolving faster",
+              "paragraphs": [
+                "Sugar or salt dissolves faster in warmer water (higher °C), when stirred, or when crushed into smaller grains (larger surface area).",
+                "Even though a dissolved solute becomes invisible, its mass is still there: 10 g of salt + 100 g of water makes 110 g of solution."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Matching separation techniques to properties",
+              "paragraphs": [
+                "Use a magnet for magnetic metals (iron/steel), a sieve for different-sized solids, decanting or filtration for insoluble solids in liquids, and evaporation to recover a dissolved solid."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Why filter paper cannot separate salt water",
+              "tone": "watch_out",
+              "text": "Filter paper traps undissolved solid grains (like sand or chalk), NEVER dissolved particles (like salt or sugar in a solution)."
+            },
+            {
+              "id": "worked-enquiry",
+              "kind": "worked_example",
+              "title": "Separating iron, sand, and salt",
+              "prompt": "Plan the order to recover pure iron filings, clean sand, and dry salt from one jar.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Magnet",
+                  "explanation": "Pull out magnetic iron filings while the mixture is dry."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Add water & filter",
+                  "explanation": "Salt dissolves; filter paper traps insoluble sand while saltwater passes through."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Evaporate",
+                  "explanation": "Warm the saltwater solution so water evaporates and salt crystals remain."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "solute",
+                  "term": "Solute",
+                  "definition": "A substance dissolved in a solvent; in our examples it is solid salt or sugar."
+                },
+                {
+                  "id": "solvent",
+                  "term": "Solvent",
+                  "definition": "The substance in which a solute dissolves; water is the solvent in our examples."
+                },
+                {
+                  "id": "filtration",
+                  "term": "Filtration",
+                  "definition": "Separating an insoluble solid from a liquid using filter paper."
+                },
+                {
+                  "id": "evaporation",
+                  "term": "Evaporation",
+                  "definition": "Changing liquid solvent into gas to leave dissolved solute behind."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "y5ms-q1",
+                  "kind": "manipulative_task",
+                  "objectiveCode": "C5.1B",
+                  "prompt": "In the Mixture Separator Lab, separate iron filings, sand and salt in four steps. Collect the iron while the mixture is still dry.",
+                  "hint": "Which tool attracts dry iron? Next, dissolve only the salt. How can you catch the sand before recovering dry salt?",
+                  "workedSolution": "A magnet lifts out the dry iron. Add water to dissolve the salt, filter out the sand and evaporate the water to recover the salt.",
+                  "correctFeedback": "All three substances recovered cleanly!",
+                  "manipulativeId": "mixture-separator-lab",
+                  "scenario": "iron-sand-salt",
+                  "expectedKey": "steps",
+                  "expectedValue": "magnet,add-water,filter-funnel,evaporating-dish"
+                },
+                {
+                  "id": "y5ms-q2",
+                  "kind": "fair_test_designer",
+                  "objectiveCode": "SE5.1",
+                  "prompt": "Design a fair test to investigate how water temperature (°C) affects sugar dissolving time.",
+                  "hint": "Change temperature; measure dissolving time (s); keep water volume and sugar mass the same.",
+                  "workedSolution": "Change only the water temperature and measure the time to dissolve. Use 100 ml of water, 5 g of the same sugar and equal stirring every time.",
+                  "correctFeedback": "Fair test variables identified!",
+                  "scenario": "Does warmer water dissolve 5 g of sugar faster than cooler water?",
+                  "variables": [
+                    {
+                      "id": "temp",
+                      "label": "Water temperature (°C)"
+                    },
+                    {
+                      "id": "time",
+                      "label": "Time for sugar to dissolve (s)"
+                    },
+                    {
+                      "id": "amt",
+                      "label": "100 ml water and 5 g sugar with equal stirring"
+                    }
+                  ],
+                  "independentId": "temp",
+                  "dependentId": "time",
+                  "controlIds": ["amt"]
+                },
+                {
+                  "id": "y5ms-q3",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "C5.1A",
+                  "prompt": "You stir 12 g of sugar into 150 g of water until it completely dissolves. What is the total mass of the solution?",
+                  "hint": "Remember that dissolved solute particles are still inside the beaker.",
+                  "workedSolution": "12 g + 150 g = 162 g because mass is conserved.",
+                  "correctFeedback": "Yes—162 g! Nothing disappeared.",
+                  "options": [
+                    {
+                      "id": "162",
+                      "label": "162 g"
+                    },
+                    {
+                      "id": "150",
+                      "label": "150 g, because dissolved sugar has no mass",
+                      "feedback": "Dissolved sugar particles are still present in the water, so their 12 g mass adds on."
+                    }
+                  ],
+                  "answerId": "162"
+                },
+                {
+                  "id": "y5ms-q4",
+                  "kind": "matching",
+                  "objectiveCode": "C5.1B",
+                  "prompt": "Match each mixture to the best separation method.",
+                  "hint": "Consider particle size, magnetism, and solubility.",
+                  "workedSolution": "Filter sand from water, sieve pebbles from flour, and use a magnet to lift iron filings from sand.",
+                  "correctFeedback": "Right tool for every mixture!",
+                  "left": [
+                    {
+                      "id": "sand-water",
+                      "label": "Sand and water"
+                    },
+                    {
+                      "id": "pebble-flour",
+                      "label": "Pebbles and flour"
+                    },
+                    {
+                      "id": "iron-sand",
+                      "label": "Iron filings and sand"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "sieve",
+                      "label": "Sieving"
+                    },
+                    {
+                      "id": "magnet",
+                      "label": "Magnetism"
+                    },
+                    {
+                      "id": "filter",
+                      "label": "Filtration"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "sand-water",
+                      "rightId": "filter"
+                    },
+                    {
+                      "leftId": "pebble-flour",
+                      "rightId": "sieve"
+                    },
+                    {
+                      "leftId": "iron-sand",
+                      "rightId": "magnet"
+                    }
+                  ]
+                },
+                {
+                  "id": "y5ms-q5",
+                  "kind": "true_false",
+                  "objectiveCode": "C5.1A",
+                  "prompt": "True or false: Crushing a sugar cube into fine powder makes it dissolve faster.",
+                  "hint": "More surface touches the water at once.",
+                  "workedSolution": "True. Smaller pieces dissolve faster.",
+                  "correctFeedback": "Correct!",
+                  "answer": true
+                },
+                {
+                  "id": "y5ms-q6",
+                  "kind": "fill_blank",
+                  "objectiveCode": "C5.1A",
+                  "prompt": "A solid that CANNOT dissolve in water, such as sand, is described as ____.",
+                  "hint": "Add a prefix to soluble.",
+                  "workedSolution": "Sand is insoluble in water.",
+                  "correctFeedback": "Yes, insoluble!",
+                  "acceptedAnswers": ["insoluble"],
+                  "comparison": "case_insensitive_text"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y5ms-q1",
+            "y5ms-q2",
+            "y5ms-q3",
+            "y5ms-q4",
+            "y5ms-q5",
+            "y5ms-q6"
+          ]
+        },
+        {
+          "id": "y5-mixture-mission",
+          "title": "Separating mixtures by their properties",
+          "order": 2,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": ["edexcel-iprimary", "cambridge-primary"],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 5,
+          "strand": "chemistry",
+          "canonicalTopicId": "dissolving-solutions-separating-mixtures",
+          "objectiveCodes": ["C5.1B", "SE5.1", "SE5.2"],
+          "manipulativeIds": ["mixture-separator-lab"],
+          "objectives": [
+            {
+              "id": "properties",
+              "text": "Choose a magnet, a sieve, filtration or evaporation by the properties of the materials in a mixture."
+            },
+            {
+              "id": "fair-test",
+              "text": "Plan a fair test of dissolving and display the results with a suitable graph."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "A mixture has two or more materials together. We separate it by using what is different about them: a magnet pulls out magnetic iron, and a sieve keeps back pieces that are bigger than its holes."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "In a fair test you change one factor, measure one outcome and keep everything else the same. Repeating each trial makes the results more reliable."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "A model bottle filter can make muddy water look clearer, but it does not remove germs or dissolved salt. Never drink water from a model filter."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Mixture Mission: The Coastal Science Lab",
+              "gameId": "mixture-mission",
+              "summary": "Use magnets, sieves, filters and evaporation to restore a seaside lab, then plan a fair dissolving test."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Properties decide the method",
+              "paragraphs": [
+                "A mixture has two or more materials together. We separate it by using what is different about them: a magnet pulls out magnetic iron, and a sieve keeps back pieces that are bigger than its holes.",
+                "Filter paper traps undissolved solids such as sand, while water passes through. Dissolved salt passes through as well, so we warm the solution in an evaporating dish: the water goes into the air and the salt is left."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Fair tests and graphs",
+              "paragraphs": [
+                "In a fair test you change one factor, measure one outcome and keep everything else the same. Repeating each trial makes the results more reliable.",
+                "Use a line graph when the factor you change is a number on a scale, such as temperature. Use a bar chart for separate categories, such as types of sugar."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Clear water is not safe water",
+              "tone": "watch_out",
+              "text": "A model bottle filter can make muddy water look clearer, but it does not remove germs or dissolved salt. Never drink water from a model filter."
+            },
+            {
+              "id": "worked-enquiry",
+              "kind": "worked_example",
+              "title": "Recovering iron, sand and salt",
+              "prompt": "Plan the steps that separate a dry mixture of iron filings, sand and salt.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Magnet",
+                  "explanation": "Pull out the magnetic iron filings while the mixture is dry."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Add water and filter",
+                  "explanation": "The salt dissolves. Filter paper traps the sand, and the salty water passes through."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Evaporate",
+                  "explanation": "Warm the salty water in an evaporating dish. The water goes into the air and the salt is left."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "residue",
+                  "term": "Residue",
+                  "definition": "The solid left on the filter paper after filtering."
+                },
+                {
+                  "id": "filtrate",
+                  "term": "Filtrate",
+                  "definition": "The liquid that passes through the filter paper."
+                },
+                {
+                  "id": "mesh",
+                  "term": "Mesh",
+                  "definition": "The holes in a sieve. Their size decides what passes through."
+                },
+                {
+                  "id": "fair-test",
+                  "term": "Fair test",
+                  "definition": "A test where only one factor is changed and everything else is kept the same."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "objectiveCode": "C5.1B",
+                  "prompt": "Which object will a magnet attract?",
+                  "hint": "Not all metals are magnetic.",
+                  "workedSolution": "The magnet attracts the ordinary steel paperclip. It will not lift the copper wire or the wooden dowel.",
+                  "correctFeedback": "Yes, steel contains iron.",
+                  "options": [
+                    {
+                      "id": "steel",
+                      "label": "A steel paperclip"
+                    },
+                    {
+                      "id": "copper",
+                      "label": "A copper wire",
+                      "feedback": "Copper is a metal, but it is not magnetic."
+                    },
+                    {
+                      "id": "wood",
+                      "label": "A wooden dowel",
+                      "feedback": "Wood is not magnetic."
+                    }
+                  ],
+                  "answerId": "steel",
+                  "id": "y5mm-q1"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "objectiveCode": "C5.1B",
+                  "prompt": "A sieve has 2 mm holes. The seeds are 4 mm wide. Flour, fine sand and salt grains are each smaller than 2 mm. Which mixture can the sieve separate?",
+                  "hint": "Look for one material bigger and one smaller than 2 mm.",
+                  "workedSolution": "Seeds (about 4 mm) stay in the sieve and flour falls through.",
+                  "correctFeedback": "Right, the sizes are different.",
+                  "options": [
+                    {
+                      "id": "flour-seeds",
+                      "label": "Flour and seeds"
+                    },
+                    {
+                      "id": "sand-salt",
+                      "label": "Fine sand and salt",
+                      "feedback": "Both the fine sand and the salt pass through these holes."
+                    },
+                    {
+                      "id": "salt-water",
+                      "label": "Salt water",
+                      "feedback": "The salt is dissolved, so a sieve cannot catch it."
+                    }
+                  ],
+                  "answerId": "flour-seeds",
+                  "id": "y5mm-q2"
+                },
+                {
+                  "kind": "true_false",
+                  "objectiveCode": "C5.1B",
+                  "prompt": "True or false: filter paper can take dissolved salt out of salt water.",
+                  "hint": "Think about the size of the dissolved salt pieces.",
+                  "workedSolution": "False. Dissolved salt passes through the paper with the water; evaporation leaves the salt behind.",
+                  "correctFeedback": "Right. Evaporating the water is one way to recover the salt.",
+                  "answer": false,
+                  "id": "y5mm-q3"
+                },
+                {
+                  "kind": "sequence_order",
+                  "objectiveCode": "C5.1B",
+                  "prompt": "Put the steps for separating iron, sand and salt in order. Collect the iron while the mixture is still dry.",
+                  "hint": "Start with the step that works while everything is dry.",
+                  "workedSolution": "Magnet, then add water, then filter, then evaporate.",
+                  "correctFeedback": "Perfect order!",
+                  "items": [
+                    {
+                      "id": "filter",
+                      "label": "Filter"
+                    },
+                    {
+                      "id": "magnet",
+                      "label": "Use a magnet"
+                    },
+                    {
+                      "id": "evaporate",
+                      "label": "Evaporate"
+                    },
+                    {
+                      "id": "water",
+                      "label": "Add water and stir"
+                    }
+                  ],
+                  "answerIds": ["magnet", "water", "filter", "evaporate"],
+                  "id": "y5mm-q4"
+                },
+                {
+                  "kind": "matching",
+                  "objectiveCode": "SE5.1",
+                  "prompt": "Does warming water change how long sugar takes to dissolve? Match each part of this fair test to its job.",
+                  "hint": "Which do you change, and which do you measure?",
+                  "workedSolution": "Change the water temperature, measure the time to dissolve, keep the amount of water the same.",
+                  "correctFeedback": "Well planned!",
+                  "left": [
+                    {
+                      "id": "change",
+                      "label": "Factor you change"
+                    },
+                    {
+                      "id": "measure",
+                      "label": "Factor you measure"
+                    },
+                    {
+                      "id": "same",
+                      "label": "Factor you keep the same"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "volume",
+                      "label": "Amount of water"
+                    },
+                    {
+                      "id": "temp",
+                      "label": "Water temperature"
+                    },
+                    {
+                      "id": "time",
+                      "label": "Time to dissolve"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "change",
+                      "rightId": "temp"
+                    },
+                    {
+                      "leftId": "measure",
+                      "rightId": "time"
+                    },
+                    {
+                      "leftId": "same",
+                      "rightId": "volume"
+                    }
+                  ],
+                  "id": "y5mm-q5"
+                },
+                {
+                  "kind": "classify_sort",
+                  "objectiveCode": "SE5.2",
+                  "prompt": "Sort each set of results by the graph that suits it.",
+                  "hint": "Is the factor a number on a scale, or a set of names?",
+                  "workedSolution": "Use a line graph for temperature or salt mass against time. Sugar types and sieve materials are categories, so use a bar chart.",
+                  "correctFeedback": "Great choices!",
+                  "buckets": [
+                    {
+                      "id": "line",
+                      "label": "Line graph"
+                    },
+                    {
+                      "id": "bar",
+                      "label": "Bar chart"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "id": "temp",
+                      "label": "Water temperature and dissolving time"
+                    },
+                    {
+                      "id": "type",
+                      "label": "Type of sugar and dissolving time"
+                    },
+                    {
+                      "id": "mass",
+                      "label": "Mass of salt added and time"
+                    },
+                    {
+                      "id": "material",
+                      "label": "Sieve material and flour collected"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "itemId": "temp",
+                      "bucketId": "line"
+                    },
+                    {
+                      "itemId": "type",
+                      "bucketId": "bar"
+                    },
+                    {
+                      "itemId": "mass",
+                      "bucketId": "line"
+                    },
+                    {
+                      "itemId": "material",
+                      "bucketId": "bar"
+                    }
+                  ],
+                  "id": "y5mm-q6"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y5mm-q1",
+            "y5mm-q2",
+            "y5mm-q3",
+            "y5mm-q4",
+            "y5mm-q5",
+            "y5mm-q6"
+          ]
+        },
+        {
+          "id": "y5-edexcel-reversible-irreversible",
+          "title": "Reversible and irreversible changes",
+          "order": 3,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": ["edexcel-iprimary", "cambridge-primary"],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 5,
+          "strand": "chemistry",
+          "canonicalTopicId": "reversible-irreversible-changes",
+          "objectiveCodes": ["C5.1C", "C5.1D"],
+          "manipulativeIds": ["particle-model-lab", "mixture-separator-lab"],
+          "objectives": [
+            {
+              "id": "rev",
+              "text": "Identify melting, freezing, evaporating, condensing, and dissolving as reversible physical changes."
+            },
+            {
+              "id": "irrev",
+              "text": "Identify burning, rusting, baking, and vinegar + bicarbonate of soda as irreversible chemical changes."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Reversible changes (melting, freezing, boiling, condensing, dissolving) only alter state or mixing—no new chemical substance is produced."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Irreversible changes produce new substances: burning wood creates ash and gases; rusting turns iron and oxygen + water into flaky rust; mixing vinegar and bicarbonate of soda releases carbon dioxide gas."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Even though salt \"disappears\" into water, dissolving is a reversible physical change—evaporating the water brings the salt back."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Undo Machine",
+              "gameId": "undo-machine",
+              "summary": "Find out which changes a machine can undo, and which make something new."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Physical vs. chemical changes",
+              "paragraphs": [
+                "Reversible changes (melting, freezing, boiling, condensing, dissolving) only alter state or mixing—no new chemical substance is produced."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Everyday irreversible changes",
+              "paragraphs": [
+                "Irreversible changes produce new substances: burning wood creates ash and gases; rusting turns iron and oxygen + water into flaky rust; mixing vinegar and bicarbonate of soda releases carbon dioxide gas."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Dissolving IS reversible",
+              "tone": "watch_out",
+              "text": "Even though salt \"disappears\" into water, dissolving is a reversible physical change—evaporating the water brings the salt back."
+            },
+            {
+              "id": "worked-enquiry",
+              "kind": "worked_example",
+              "title": "Testing fizzing powder",
+              "prompt": "When 5 g of bicarbonate of soda is added to 30 ml of vinegar, fizzing bubbles appear and a balloon inflates. Why is this irreversible?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Observe new substance",
+                  "explanation": "Carbon dioxide gas formed where none existed as a gas before."
+                },
+                {
+                  "id": "st2",
+                  "title": "Conclusion",
+                  "explanation": "Because new substances formed, cooling or filtering cannot turn it back into vinegar and powder."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "reversible",
+                  "term": "Reversible change",
+                  "definition": "A change that can be undone to recover the original substance."
+                },
+                {
+                  "id": "irreversible",
+                  "term": "Irreversible change",
+                  "definition": "A permanent chemical change forming new substances."
+                },
+                {
+                  "id": "rusting",
+                  "term": "Rusting",
+                  "definition": "Slow chemical reaction of iron with oxygen and water."
+                },
+                {
+                  "id": "combustion",
+                  "term": "Burning",
+                  "definition": "A chemical reaction with oxygen releasing heat and light."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "y5rv-q1",
+                  "kind": "classify_sort",
+                  "objectiveCode": "C5.1C",
+                  "prompt": "Sort each change into Reversible or Irreversible.",
+                  "hint": "Ask if a new substance was formed.",
+                  "workedSolution": "Melting chocolate and dissolving sugar are reversible; burning paper and vinegar + bicarbonate are irreversible.",
+                  "correctFeedback": "Great classification!",
+                  "buckets": [
+                    {
+                      "id": "rev",
+                      "label": "Reversible change"
+                    },
+                    {
+                      "id": "irrev",
+                      "label": "Irreversible change"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "id": "choc",
+                      "label": "Melting chocolate at 45 °C"
+                    },
+                    {
+                      "id": "sugar",
+                      "label": "Dissolving sugar in water"
+                    },
+                    {
+                      "id": "paper",
+                      "label": "Burning paper to ash"
+                    },
+                    {
+                      "id": "vinegar",
+                      "label": "Vinegar + bicarbonate fizzing"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "itemId": "choc",
+                      "bucketId": "rev"
+                    },
+                    {
+                      "itemId": "sugar",
+                      "bucketId": "rev"
+                    },
+                    {
+                      "itemId": "paper",
+                      "bucketId": "irrev"
+                    },
+                    {
+                      "itemId": "vinegar",
+                      "bucketId": "irrev"
+                    }
+                  ]
+                },
+                {
+                  "id": "y5rv-q2",
+                  "kind": "manipulative_task",
+                  "objectiveCode": "C5.1C",
+                  "prompt": "In the Particle Model Lab, show salt dissolved in liquid water.",
+                  "hint": "Click Liquid and toggle \"Dissolve solute\".",
+                  "workedSolution": "Dissolving spreads solute particles among liquid solvent particles.",
+                  "correctFeedback": "Reversible solution modelled!",
+                  "manipulativeId": "particle-model-lab",
+                  "expectedKey": "state",
+                  "expectedValue": "liquid",
+                  "secondExpectedKey": "dissolved",
+                  "secondExpectedValue": "true"
+                },
+                {
+                  "id": "y5rv-q3",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "C5.1D",
+                  "prompt": "Why is rusting of an iron gate an irreversible change?",
+                  "hint": "Think about what rust is.",
+                  "workedSolution": "Iron reacts with oxygen and water to form a new substance (rust).",
+                  "correctFeedback": "Yes—rust is a brand-new substance!",
+                  "options": [
+                    {
+                      "id": "new-sub",
+                      "label": "Iron reacts to form a new substance called rust"
+                    },
+                    {
+                      "id": "paint",
+                      "label": "Because orange paint washes off",
+                      "feedback": "Rust is not paint; it is a chemical compound formed from iron."
+                    }
+                  ],
+                  "answerId": "new-sub"
+                },
+                {
+                  "id": "y5rv-q4",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "C5.1C",
+                  "prompt": "How could you reverse the dissolving of salt in water?",
+                  "hint": "Remove the water as vapour.",
+                  "workedSolution": "Evaporate the water so solid salt crystals remain.",
+                  "correctFeedback": "Correct—evaporation recovers the salt!",
+                  "options": [
+                    {
+                      "id": "evap",
+                      "label": "Evaporate the water"
+                    },
+                    {
+                      "id": "freeze-filter",
+                      "label": "Pour it through paper coffee filter",
+                      "feedback": "Dissolved salt passes straight through filter paper."
+                    }
+                  ],
+                  "answerId": "evap"
+                },
+                {
+                  "id": "y5rv-q5",
+                  "kind": "true_false",
+                  "objectiveCode": "C5.1D",
+                  "prompt": "True or false: Baking bread dough into a loaf is a reversible physical change.",
+                  "hint": "Can you turn baked bread back into raw dough?",
+                  "workedSolution": "False. Baking causes irreversible chemical reactions.",
+                  "correctFeedback": "Correct—baking is irreversible!",
+                  "answer": false
+                },
+                {
+                  "id": "y5rv-q6",
+                  "kind": "fill_blank",
+                  "objectiveCode": "C5.1D",
+                  "prompt": "Mixing vinegar and bicarbonate of soda releases bubbles of ____ dioxide gas.",
+                  "hint": "Common gas starting with c.",
+                  "workedSolution": "The reaction produces carbon dioxide gas.",
+                  "correctFeedback": "Yes, carbon dioxide!",
+                  "acceptedAnswers": ["carbon"],
+                  "comparison": "case_insensitive_text"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y5rv-q1",
+            "y5rv-q2",
+            "y5rv-q3",
+            "y5rv-q4",
+            "y5rv-q5",
+            "y5rv-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forces",
+      "title": "Forces and motion",
+      "order": 5,
+      "strand": "physics",
+      "canonicalTopicId": "forces-friction-resistance-upthrust",
+      "lessons": [
+        {
+          "id": "y5-friction",
+          "title": "Friction: test two surfaces (prior-learning recap)",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 5,
+          "strand": "physics",
+          "canonicalTopicId": "forces-friction-resistance-upthrust",
+          "objectiveCodes": ["P5.1B", "SE5.1", "SE5.2"],
+          "objectives": [
+            {
+              "id": "explain-friction",
+              "text": "Show which way friction acts on a sliding object."
+            },
+            {
+              "id": "plan-a-fair-test",
+              "text": "Plan a fair test of two surfaces and describe what the results show."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "recordedAudio": "/learning/y5-friction/narration.m4a",
+            "sections": [
+              {
+                "id": "scene-1",
+                "textBlockId": "explain-friction",
+                "startMs": 240,
+                "endMs": 9760,
+                "text": "Slide a small block across a desk and let go. The desk and block rub against each other. Friction acts against the sliding and slows the block down."
+              },
+              {
+                "id": "scene-2",
+                "textBlockId": "plan-test",
+                "startMs": 11032,
+                "endMs": 20925,
+                "text": "For a fair test, release the same block without pushing it. Keep the low ramp and starting line the same. Change only the flat surface below the ramp."
+              },
+              {
+                "id": "scene-3",
+                "textBlockId": "worked-second",
+                "startMs": 22198,
+                "endMs": 29798,
+                "text": "Measure from the foot of the ramp to where the front of the block stops. Record the distance in centimetres and repeat on each surface."
+              },
+              {
+                "id": "scene-4",
+                "textBlockId": "read-results",
+                "startMs": 31073,
+                "endMs": 42127,
+                "text": "In our example, the block went about forty centimetres on card, but only about twenty on felt. Felt slowed this block more. Your result may be different with other materials."
+              },
+              {
+                "id": "scene-5",
+                "textBlockId": "three-point-recap",
+                "startMs": 43407,
+                "endMs": 58752,
+                "text": "Friction is a force between touching surfaces. It opposes sliding. In this fair test, change only the surface. Keep the block, starting point and ramp the same. Measure the same way every time. Repeat each test and compare the results."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Sliding Lab",
+              "gameId": "sliding-lab",
+              "summary": "Find out which way friction acts, set up fair tests and read the results."
+            },
+            {
+              "id": "explain-friction",
+              "kind": "text",
+              "title": "Why a sliding block slows down",
+              "paragraphs": [
+                "Slide a block across your desk and let go. It slows even when your hand is no longer touching it.",
+                "Slide a small wooden block to the right along a desk. After you let go, the block slows down and stops.",
+                "The bottom of the block and the desk are touching. The desk’s friction acts on the block to the left, against the slide. A force has a direction, so an arrow can show which way it acts."
+              ]
+            },
+            {
+              "id": "plan-test",
+              "kind": "text",
+              "title": "Plan a fair surface test",
+              "paragraphs": [
+                "1. Ask an adult to steady a low ramp on a clear tabletop, well away from the edge. Use a small wooden block. Leave room for it to stop safely.",
+                "2. Release the block without pushing it. Keep the block, ramp height and marked starting line the same. Change only the flat surface after the ramp: try card and felt, one at a time. Make sure both lie flat and do not move.",
+                "3. Measure from the foot of the ramp to where the front of the block has stopped. Record the distance in centimetres. Repeat each test three times. If the block reaches the end of the surface, use a longer surface and start that comparison again."
+              ]
+            },
+            {
+              "id": "keep-it-fair",
+              "kind": "callout",
+              "title": "A rule for comparing the results",
+              "tone": "remember",
+              "text": "Change only the flat surface. A push or a higher ramp can affect the distance too, and then you cannot tell what made the difference."
+            },
+            {
+              "id": "test-example",
+              "kind": "worked_example",
+              "title": "An example with card and felt",
+              "prompt": "We measured how far a wooden block travelled along each flat surface after leaving the same ramp.",
+              "steps": [
+                {
+                  "id": "set-up",
+                  "title": "Set up the two trials",
+                  "explanation": "Use the same block, ramp and starting line each time. Release without a push. Only change the flat surface."
+                },
+                {
+                  "id": "record",
+                  "title": "Record three distances for each",
+                  "explanation": "Card: 40 cm, 42 cm and 41 cm. Felt: 18 cm, 20 cm and 19 cm. These are example results."
+                },
+                {
+                  "id": "compare",
+                  "title": "Compare the two groups",
+                  "explanation": "Every felt distance in this test was less than every card distance. The same block stopped sooner on felt."
+                }
+              ]
+            },
+            {
+              "id": "worked-second",
+              "kind": "worked_example",
+              "title": "Read the stopping distance",
+              "prompt": "The front of the block stops 20 cm from the foot of the ramp. How should you record it?",
+              "steps": [
+                {
+                  "id": "step-1",
+                  "title": "Step 1",
+                  "explanation": "Line up the ruler’s zero with the foot of the ramp."
+                },
+                {
+                  "id": "step-2",
+                  "title": "Step 2",
+                  "explanation": "Read the distance to the front of the stopped block. It is 20 centimetres."
+                },
+                {
+                  "id": "step-3",
+                  "title": "Step 3",
+                  "explanation": "Write 20 in the distance column labelled cm. Keep the same measuring points each trial."
+                }
+              ]
+            },
+            {
+              "id": "read-results",
+              "kind": "text",
+              "title": "Say what your results show",
+              "paragraphs": [
+                "For this block and these surfaces, the results suggest that friction slowed the block more on felt. This is not a rule about every rough or smooth surface: friction depends on which two surfaces are touching.",
+                "Trials on the same surface may give slightly different results. Repeating the test helps you see whether the same pattern keeps happening."
+              ]
+            },
+            {
+              "id": "terms",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "friction",
+                  "term": "Friction",
+                  "definition": "A force between touching surfaces that acts against sliding."
+                },
+                {
+                  "id": "surface",
+                  "term": "Surface",
+                  "definition": "The outside or top layer of an object that another object can touch."
+                },
+                {
+                  "id": "fair-test",
+                  "term": "Fair test",
+                  "definition": "A comparison in which we change only the thing we want to test."
+                },
+                {
+                  "id": "trial",
+                  "term": "Trial",
+                  "definition": "One go at a test, from start to finish."
+                }
+              ]
+            },
+            {
+              "id": "check",
+              "kind": "practice",
+              "title": "Try it yourself",
+              "questions": [
+                {
+                  "id": "read-distance",
+                  "kind": "fill_blank",
+                  "prompt": "The block stops 16 cm past the foot of the ramp. What number should you record in your distance column, labelled cm?",
+                  "hint": "The column heading already tells you the unit. Enter just the number.",
+                  "workedSolution": "Write 16. The measurement is 16 centimetres from the foot of the ramp to the front of the stopped block.",
+                  "correctFeedback": "Yes, 16. The column heading shows that it means 16 centimetres.",
+                  "acceptedAnswers": ["16", "sixteen", "16 cm"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "friction-direction",
+                  "kind": "multiple_choice",
+                  "prompt": "A block slides to the right across a desk. Which way does friction from the desk act on the block?",
+                  "hint": "Friction acts against the slide. Which way is opposite to right?",
+                  "workedSolution": "The block is sliding right, so friction from the desk acts to the left.",
+                  "correctFeedback": "Yes. The desk’s friction acts to the left, against the block’s slide.",
+                  "options": [
+                    {
+                      "id": "right",
+                      "label": "To the right",
+                      "feedback": "That is the way the block slides. Friction acts against the slide."
+                    },
+                    {
+                      "id": "left",
+                      "label": "To the left"
+                    },
+                    {
+                      "id": "up",
+                      "label": "Straight up",
+                      "feedback": "The desk does push up on the block, but that push is not friction. Friction acts along the surface."
+                    }
+                  ],
+                  "answerId": "left"
+                },
+                {
+                  "id": "test-roles",
+                  "kind": "matching",
+                  "prompt": "Match each part of the test to its job.",
+                  "hint": "Ask: what changes, what do we keep the same, and what do we measure?",
+                  "workedSolution": "Change the flat surface, keep the same block and measure the stopping distance.",
+                  "correctFeedback": "That’s right. You have identified the one change, a control and the measurement.",
+                  "left": [
+                    {
+                      "id": "same-block",
+                      "label": "The block"
+                    },
+                    {
+                      "id": "flat-surface",
+                      "label": "Card or felt"
+                    },
+                    {
+                      "id": "distance",
+                      "label": "How far the block travels after the ramp"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "measure",
+                      "label": "Measure this"
+                    },
+                    {
+                      "id": "control",
+                      "label": "Keep this the same"
+                    },
+                    {
+                      "id": "change",
+                      "label": "Change this"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "same-block",
+                      "rightId": "control"
+                    },
+                    {
+                      "leftId": "flat-surface",
+                      "rightId": "change"
+                    },
+                    {
+                      "leftId": "distance",
+                      "rightId": "measure"
+                    }
+                  ]
+                },
+                {
+                  "id": "ramp-height",
+                  "kind": "true_false",
+                  "prompt": "To find out which flat surface slows the block more, make the ramp higher for the felt trials.",
+                  "hint": "Would changing the height change how fast the block reaches the flat surface?",
+                  "workedSolution": "False. Keep the ramp height the same so that the surface is the only change being tested.",
+                  "correctFeedback": "Exactly. A higher ramp could speed up the block and spoil the comparison.",
+                  "answer": false
+                },
+                {
+                  "id": "test-sequence",
+                  "kind": "ordering",
+                  "prompt": "Put the steps in order for one test, from first to last.",
+                  "hint": "First get the block ready. You can only measure its stopping distance after it has moved and stopped.",
+                  "workedSolution": "Place it at the marked line, release without pushing, wait until it stops, then measure the distance.",
+                  "correctFeedback": "Yes. Starting, releasing, stopping and measuring are in the right order.",
+                  "items": [
+                    {
+                      "id": "measure",
+                      "label": "Measure the distance"
+                    },
+                    {
+                      "id": "stop",
+                      "label": "Wait for the block to stop"
+                    },
+                    {
+                      "id": "release",
+                      "label": "Release the block without pushing"
+                    },
+                    {
+                      "id": "place",
+                      "label": "Place the block at the marked line"
+                    }
+                  ],
+                  "answerIds": ["place", "release", "stop", "measure"]
+                }
+              ]
+            },
+            {
+              "id": "three-point-recap",
+              "kind": "text",
+              "title": "Three things to remember",
+              "paragraphs": [
+                "Friction is a force between touching surfaces. It opposes sliding.",
+                "In this fair test, change only the surface. Keep the block, starting point and ramp the same.",
+                "Measure the same way every time. Repeat each test and compare the results."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "friction-direction",
+            "ramp-height",
+            "read-distance",
+            "test-roles",
+            "test-sequence"
+          ]
+        },
+        {
+          "id": "y5-edexcel-forces-resistance-upthrust",
+          "title": "Gravity, air/water resistance, upthrust and balanced forces",
+          "order": 2,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": ["edexcel-iprimary", "cambridge-primary"],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 5,
+          "strand": "physics",
+          "canonicalTopicId": "forces-friction-resistance-upthrust",
+          "objectiveCodes": [
+            "P5.1A",
+            "P5.1B",
+            "P5.1C",
+            "P5.1D",
+            "SE5.3",
+            "SE5.4"
+          ],
+          "manipulativeIds": ["force-arrow-canvas"],
+          "objectives": [
+            {
+              "id": "grav-weight",
+              "text": "Distinguish mass (kg/g) from weight (N) caused by gravity and measured with a newton-meter."
+            },
+            {
+              "id": "drag-upthrust",
+              "text": "Explain air resistance, water resistance, streamlining, and upthrust."
+            },
+            {
+              "id": "balanced",
+              "text": "Represent balanced and unbalanced forces with labelled arrows."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Mass is measured in grams (g) or kilograms (kg). Weight is a force measured in newtons (N) using a newton-meter (forcemeter)."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Water pushes upward on immersed objects with upthrust. When upthrust balances weight, an object floats; if weight is greater than maximum upthrust, it sinks."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "A book resting on a desk still experiences downward gravity AND an equal upward support force—they are balanced, not absent!"
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Sky and Sea Rescue",
+              "gameId": "sky-sea-rescue",
+              "summary": "Design parachutes and boats, and balance forces to deliver supplies."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Gravity, upthrust, and drag forces",
+              "paragraphs": [
+                "Mass is measured in grams (g) or kilograms (kg). Weight is a force measured in newtons (N) using a newton-meter (forcemeter).",
+                "Air resistance and water resistance are friction-like drag forces opposing motion through air or water. A wider parachute meets more air resistance. A pointed, streamlined shape meets less water resistance."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Floating, sinking, and force diagrams",
+              "paragraphs": [
+                "Water pushes upward on immersed objects with upthrust. When upthrust balances weight, an object floats; if weight is greater than maximum upthrust, it sinks.",
+                "Arrow length shows force size and arrow head shows direction."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Resting objects still have forces acting",
+              "tone": "watch_out",
+              "text": "A book resting on a desk still experiences downward gravity AND an equal upward support force—they are balanced, not absent!"
+            },
+            {
+              "id": "worked-enquiry",
+              "kind": "worked_example",
+              "title": "Spotting an anomalous parachute reading",
+              "prompt": "A 100 cm² parachute fell in 1.2 s. A 200 cm² parachute carrying the same load from the same height fell in 2.1 s, 2.0 s and 0.6 s.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Spot the anomaly",
+                  "explanation": "0.6 s does not match 2.1 s and 2.0 s—it was likely dropped low or mistimed."
+                },
+                {
+                  "id": "st2",
+                  "title": "Conclusion",
+                  "explanation": "Leave out the unusual result and repeat that trial. The larger parachute took longer to fall because it met more air resistance."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "newton",
+                  "term": "Newton (N)",
+                  "definition": "The SI unit used to measure force and weight."
+                },
+                {
+                  "id": "upthrust",
+                  "term": "Upthrust",
+                  "definition": "Upward push of water (or air) on an object."
+                },
+                {
+                  "id": "streamlined",
+                  "term": "Streamlined",
+                  "definition": "Smooth pointed shape that reduces air or water resistance."
+                },
+                {
+                  "id": "balanced",
+                  "term": "Balanced forces",
+                  "definition": "Equal forces in opposite directions causing no change in motion."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "y5fo-q1",
+                  "kind": "manipulative_task",
+                  "objectiveCode": "P5.1D",
+                  "prompt": "The falling parachute weighs 10 N. Keep gravity pointing down and set the air resistance so the forces balance.",
+                  "hint": "Check the direction as well as the size of both arrows. Air resistance acts against the fall.",
+                  "workedSolution": "10 N up and 10 N down gives 0 N net vertical force (balanced).",
+                  "correctFeedback": "Balanced forces achieved (10 N up = 10 N down)!",
+                  "manipulativeId": "force-arrow-canvas",
+                  "scenario": "falling-parachute",
+                  "expectedKey": "up:mag",
+                  "expectedValue": "10"
+                },
+                {
+                  "id": "y5fo-q2",
+                  "kind": "data_interpretation",
+                  "objectiveCode": "SE5.4",
+                  "prompt": "The boats travel the same distance. Spot the unusual reading among the flat hull trials and choose the conclusion supported by the results.",
+                  "hint": "Look for a time (s) that breaks the pattern.",
+                  "workedSolution": "The flat hull took 3.1 s and 3.0 s. Its 5.8 s trial is unusual and worth repeating. The pointed hull took just 1.4 s in its trial.",
+                  "correctFeedback": "Anomalous result spotted and evidence evaluated!",
+                  "chartType": "bar",
+                  "title": "Time to travel 1 m across a water tank",
+                  "xLabel": "Hull shape",
+                  "yLabel": "Time",
+                  "unit": "s",
+                  "rows": [
+                    {
+                      "id": "p1",
+                      "label": "Pointed T1",
+                      "value": 1.4
+                    },
+                    {
+                      "id": "r1",
+                      "label": "Flat T1",
+                      "value": 3.1
+                    },
+                    {
+                      "id": "r2",
+                      "label": "Flat T2",
+                      "value": 3
+                    },
+                    {
+                      "id": "r3",
+                      "label": "Flat T3",
+                      "value": 5.8
+                    }
+                  ],
+                  "options": [
+                    {
+                      "id": "stream",
+                      "label": "The pointed hull took the least time in this test"
+                    },
+                    {
+                      "id": "flat-fast",
+                      "label": "The flat hull took the least time in this test",
+                      "feedback": "Flat hulls took ~3.0 s compared to 1.4 s for the pointed hull."
+                    }
+                  ],
+                  "answerId": "stream",
+                  "anomalyRowId": "r3"
+                },
+                {
+                  "id": "y5fo-q3",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "P5.1A",
+                  "prompt": "Which instrument and unit measure the downward pull of gravity (weight) on a rock?",
+                  "hint": "Weight is a force, not mass.",
+                  "workedSolution": "A newton-meter measures weight in newtons (N).",
+                  "correctFeedback": "Yes—newton-meter in newtons (N)!",
+                  "options": [
+                    {
+                      "id": "nm",
+                      "label": "Newton-meter, in newtons (N)"
+                    },
+                    {
+                      "id": "ruler",
+                      "label": "Balance scale, in centimetres (cm)",
+                      "feedback": "Centimetres measure length, and grams/kilograms measure mass, not weight."
+                    }
+                  ],
+                  "answerId": "nm"
+                },
+                {
+                  "id": "y5fo-q4",
+                  "kind": "classify_sort",
+                  "objectiveCode": "P5.1B",
+                  "prompt": "Sort each force effect into Helpful Friction or Unwanted Friction.",
+                  "hint": "Think of grip vs. wear and heat.",
+                  "workedSolution": "Friction helps brake pads slow a wheel and shoe soles grip the ground. It also wears out the dry hinge and wastes effort in the rusty chain.",
+                  "correctFeedback": "Good everyday force sorting!",
+                  "buckets": [
+                    {
+                      "id": "help",
+                      "label": "Helpful friction"
+                    },
+                    {
+                      "id": "unwant",
+                      "label": "Unwanted friction"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "id": "brakes",
+                      "label": "Bicycle brake pads stopping a wheel"
+                    },
+                    {
+                      "id": "tread",
+                      "label": "Shoe soles gripping wet pavement"
+                    },
+                    {
+                      "id": "hinge",
+                      "label": "Dry door hinge rubbing and wearing out"
+                    },
+                    {
+                      "id": "chain",
+                      "label": "Rusty bike chain wasting pedalling effort"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "itemId": "brakes",
+                      "bucketId": "help"
+                    },
+                    {
+                      "itemId": "tread",
+                      "bucketId": "help"
+                    },
+                    {
+                      "itemId": "hinge",
+                      "bucketId": "unwant"
+                    },
+                    {
+                      "itemId": "chain",
+                      "bucketId": "unwant"
+                    }
+                  ]
+                },
+                {
+                  "id": "y5fo-q5",
+                  "kind": "true_false",
+                  "objectiveCode": "P5.1C",
+                  "prompt": "Two identical loads fall under the same type of open parachute. At the same speed, a larger canopy gives more air resistance, helping the load fall more slowly. True or false?",
+                  "hint": "Larger area collides with more air particles.",
+                  "workedSolution": "True. At a given speed, a larger canopy experiences more drag. The load settles at a lower falling speed.",
+                  "correctFeedback": "Correct!",
+                  "answer": true
+                },
+                {
+                  "id": "y5fo-q6",
+                  "kind": "fill_blank",
+                  "objectiveCode": "P5.1C",
+                  "prompt": "The upward force exerted by water that helps a ship float is called ____.",
+                  "hint": "Think of the force that pushes an object upwards in water.",
+                  "workedSolution": "Upthrust supports floating objects in water.",
+                  "correctFeedback": "Yes! This force is called upthrust or buoyancy.",
+                  "acceptedAnswers": [
+                    "upthrust",
+                    "upward buoyant force",
+                    "buoyant force",
+                    "buoyancy",
+                    "upthrust force",
+                    "up-thrust"
+                  ],
+                  "comparison": "case_insensitive_text"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y5fo-q1",
+            "y5fo-q2",
+            "y5fo-q3",
+            "y5fo-q4",
+            "y5fo-q5",
+            "y5fo-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "earth-and-space",
+      "title": "Earth and space",
+      "order": 6,
+      "strand": "earth-and-space",
+      "canonicalTopicId": "earth-orbit-seasons-moon-phases",
+      "lessons": [
+        {
+          "id": "y5-edexcel-earth-and-space",
+          "title": "Earth, Sun, Moon and the Solar System",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 5,
+          "strand": "earth-and-space",
+          "canonicalTopicId": "earth-orbit-seasons-moon-phases",
+          "objectiveCodes": ["P5.2A", "P5.2B", "P5.2C", "P5.2D"],
+          "manipulativeIds": ["earth-orbit-and-layers"],
+          "objectives": [
+            {
+              "id": "spheres",
+              "text": "Describe the spherical shapes and relative scales of the Sun, Earth, and Moon."
+            },
+            {
+              "id": "rot-orb",
+              "text": "Explain day, night and shadows from Earth’s spin, its 365.25-day orbit around the Sun, and the Moon’s 29.5-day cycle of phases."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Eight planets orbit the Sun: Mercury, Venus, Earth, Mars (rocky inner planets), Jupiter, Saturn (gas giants), Uranus, and Neptune (ice giants)."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "The Moon reflects sunlight. As it orbits Earth, we see different amounts of its sunlit half. One orbit takes about 27.3 days. Earth moves around the Sun too, so it takes about 29.5 days to see the same phase again."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "The dark part of the Moon faces away from the Sun. Earth’s shadow crosses the Moon only during a lunar eclipse. Our phase model uses 28 days to make quarters easy to count."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Orbit Station",
+              "gameId": "orbit-station",
+              "summary": "Turn the Earth, move the Moon and put the planets back in order."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "The Solar System and Earth’s motions",
+              "paragraphs": [
+                "Eight planets orbit the Sun: Mercury, Venus, Earth, Mars (rocky inner planets), Jupiter, Saturn (gas giants), Uranus, and Neptune (ice giants).",
+                "Earth spins once every 24 hours, making the Sun appear to cross the sky and changing shadow length and direction."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Why the Moon appears to change shape",
+              "paragraphs": [
+                "The Moon reflects sunlight. As it orbits Earth, we see different amounts of its sunlit half. One orbit takes about 27.3 days. Earth moves around the Sun too, so it takes about 29.5 days to see the same phase again."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Why does part of the Moon look dark?",
+              "tone": "watch_out",
+              "text": "The dark part of the Moon faces away from the Sun. Earth’s shadow crosses the Moon only during a lunar eclipse. Our phase model uses 28 days to make quarters easy to count."
+            },
+            {
+              "id": "worked-enquiry",
+              "kind": "worked_example",
+              "title": "Matching day, month, and year",
+              "prompt": "Connect Earth spin, Moon orbit, and Earth orbit to calendar times.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "24 hours = 1 day",
+                  "explanation": "Earth completes one spin on its axis."
+                },
+                {
+                  "id": "st2",
+                  "title": "About 27.3 days and 365.25 days",
+                  "explanation": "The Moon orbits Earth in about 27.3 days. Earth orbits the Sun in about 365.25 days, or one year."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "sphere",
+                  "term": "Spherical",
+                  "definition": "Shaped like a ball or 3D sphere."
+                },
+                {
+                  "id": "solar-system",
+                  "term": "Solar System",
+                  "definition": "The Sun and all planets, moons, and bodies orbiting it."
+                },
+                {
+                  "id": "lunar-phase",
+                  "term": "Lunar phase",
+                  "definition": "The shape of the bright part of the Moon as we see it from Earth. The phases repeat about every 29.5 days."
+                },
+                {
+                  "id": "axis",
+                  "term": "Axis",
+                  "definition": "Imaginary line through Earth’s poles around which it spins."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "y5sp-q1",
+                  "kind": "sequence_order",
+                  "objectiveCode": "P5.2C",
+                  "prompt": "Order these five planets from nearest to farthest from the Sun.",
+                  "hint": "Mercury is closest to the Sun. Earth is third and Mars is fourth.",
+                  "workedSolution": "From the Sun, these five planets are Mercury, Venus, Earth, Mars and Jupiter.",
+                  "correctFeedback": "All five planets in order from the Sun!",
+                  "items": [
+                    {
+                      "id": "mars",
+                      "label": "Mars"
+                    },
+                    {
+                      "id": "mercury",
+                      "label": "Mercury"
+                    },
+                    {
+                      "id": "jupiter",
+                      "label": "Jupiter"
+                    },
+                    {
+                      "id": "venus",
+                      "label": "Venus"
+                    },
+                    {
+                      "id": "earth",
+                      "label": "Earth"
+                    }
+                  ],
+                  "answerIds": ["mercury", "venus", "earth", "mars", "jupiter"]
+                },
+                {
+                  "id": "y5sp-q2",
+                  "kind": "manipulative_task",
+                  "objectiveCode": "P5.2D",
+                  "prompt": "In Earth Orbit & Layers, find the day when the 28-day model shows a full Moon. Leave the orbit view open.",
+                  "hint": "In Orbit & Seasons, move the Moon until Earth lies between the Sun and Moon in this model.",
+                  "workedSolution": "Day 14 is halfway round this 28-day model. The Moon is on the far side of Earth from the Sun, so we see its whole sunlit half.",
+                  "correctFeedback": "Day 14 gives a full Moon in this model!",
+                  "manipulativeId": "earth-orbit-and-layers",
+                  "scenario": "orbit",
+                  "expectedKey": "moonDay",
+                  "expectedValue": "14"
+                },
+                {
+                  "id": "y5sp-q3",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "P5.2D",
+                  "prompt": "Why do we see a crescent Moon on day 4 of the 28-day model?",
+                  "hint": "Think about how much of the Moon’s sunlit side faces Earth.",
+                  "workedSolution": "Only a thin slice of the Moon’s sunlit half faces Earth at that point in its orbit.",
+                  "correctFeedback": "Yes—our viewing angle of the sunlit half changes!",
+                  "options": [
+                    {
+                      "id": "angle",
+                      "label": "Only a thin edge of the Moon’s sunlit half faces Earth"
+                    },
+                    {
+                      "id": "clouds",
+                      "label": "Dark space clouds hide the rest of the Moon",
+                      "feedback": "The whole spherical Moon is still there; we only see the part lit by the Sun facing Earth."
+                    }
+                  ],
+                  "answerId": "angle"
+                },
+                {
+                  "id": "y5sp-q4",
+                  "kind": "matching",
+                  "objectiveCode": "P5.2B",
+                  "prompt": "Match each motion in space to the time it takes.",
+                  "hint": "Think about a day, one trip around Earth and one year.",
+                  "workedSolution": "A day lasts 24 hours. The Moon orbits Earth in about 27.3 days, and Earth orbits the Sun in about 365.25 days.",
+                  "correctFeedback": "All space cycles matched!",
+                  "left": [
+                    {
+                      "id": "spin",
+                      "label": "One Earth spin on its axis"
+                    },
+                    {
+                      "id": "moon",
+                      "label": "One Moon orbit around Earth"
+                    },
+                    {
+                      "id": "earth",
+                      "label": "One Earth orbit around the Sun"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "28d",
+                      "label": "About 27.3 days"
+                    },
+                    {
+                      "id": "365d",
+                      "label": "About 365.25 days"
+                    },
+                    {
+                      "id": "24h",
+                      "label": "24 hours"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "spin",
+                      "rightId": "24h"
+                    },
+                    {
+                      "leftId": "moon",
+                      "rightId": "28d"
+                    },
+                    {
+                      "leftId": "earth",
+                      "rightId": "365d"
+                    }
+                  ]
+                },
+                {
+                  "id": "y5sp-q5",
+                  "kind": "true_false",
+                  "objectiveCode": "P5.2A",
+                  "prompt": "True or false: Ancient sailors and modern space photos show that the Sun, Earth, and Moon are approximately spherical.",
+                  "hint": "Think of ships disappearing hull-first over the horizon and Earth’s shadow in eclipses.",
+                  "workedSolution": "True. Gravity pulls large celestial bodies into spheres.",
+                  "correctFeedback": "Correct!",
+                  "answer": true
+                },
+                {
+                  "id": "y5sp-q6",
+                  "kind": "fill_blank",
+                  "objectiveCode": "P5.2C",
+                  "prompt": "Earth takes about ____ days (1 year) to orbit the Sun once.",
+                  "hint": "Think about the length of a year.",
+                  "workedSolution": "Earth orbits the Sun in 365.25 days.",
+                  "correctFeedback": "Yes, ~365.25 days.",
+                  "acceptedAnswers": [
+                    "365",
+                    "365.25",
+                    "365 1/4",
+                    "365¼",
+                    "365 and a quarter",
+                    "365 days"
+                  ],
+                  "comparison": "case_insensitive_text"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y5sp-q1",
+            "y5sp-q2",
+            "y5sp-q3",
+            "y5sp-q4",
+            "y5sp-q5",
+            "y5sp-q6"
+          ]
+        },
+        {
+          "id": "y5-skykeepers",
+          "title": "Planets, day and night, and shadows",
+          "order": 2,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 5,
+          "strand": "earth-and-space",
+          "canonicalTopicId": "earth-orbit-seasons-moon-phases",
+          "objectiveCodes": ["P5.2A", "P5.2B", "P5.2C"],
+          "manipulativeIds": ["earth-orbit-and-layers", "ray-and-shadow-lab"],
+          "objectives": [
+            {
+              "id": "solar-system",
+              "text": "Describe the Sun as a star, order the eight planets and link moons to the planets they orbit."
+            },
+            {
+              "id": "day-shadows",
+              "text": "Explain day and night by Earth’s spin, and how the angle of the light changes a shadow’s length."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "The Sun is a star: it gives out its own light. Eight planets orbit it: Mercury, Venus, Earth and Mars are small and rocky; Jupiter, Saturn, Uranus and Neptune are outer giants."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Earth spins on its axis once in about 24 hours. The half facing the Sun has day and the other half has night. Earth orbits the Sun once in about 365 days."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "The Sun keeps shining all the time. Night comes when your part of Earth has turned to face away from it."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Skykeepers: Restore the Solar Observatory",
+              "gameId": "skykeepers",
+              "summary": "Repair an observatory: order the planets, link moons to planets, turn Earth for day and night, and measure shadows."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Our Solar System",
+              "paragraphs": [
+                "The Sun is a star: it gives out its own light. Eight planets orbit it: Mercury, Venus, Earth and Mars are small and rocky; Jupiter, Saturn, Uranus and Neptune are outer giants.",
+                "The Moon reflects sunlight and orbits Earth in about 27 to 28 days. Other planets have moons too: Mars has Phobos and Deimos, and Jupiter has Io, Europa, Ganymede, Callisto and many more."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Day, night and shadows",
+              "paragraphs": [
+                "Earth spins on its axis once in about 24 hours. The half facing the Sun has day and the other half has night. Earth orbits the Sun once in about 365 days.",
+                "An opaque object blocks light and makes a shadow on the side away from the light. The lower the light source, the longer the shadow, which is why a sundial’s shadow changes during the day."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Night is not the Sun switching off",
+              "tone": "watch_out",
+              "text": "The Sun keeps shining all the time. Night comes when your part of Earth has turned to face away from it."
+            },
+            {
+              "id": "worked-enquiry",
+              "kind": "worked_example",
+              "title": "Measuring a shadow fairly",
+              "prompt": "Find out how the lamp angle changes the shadow of a 20 cm post.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Keep the post the same",
+                  "explanation": "Use the same 20 cm post in the same place every time."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Change one thing",
+                  "explanation": "Set the lamp to 30°, 45° and 60° above the ground."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Measure and compare",
+                  "explanation": "The shadows are about 34.6 cm, 20 cm and 11.5 cm: the lower the lamp, the longer the shadow."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "star",
+                  "term": "Star",
+                  "definition": "A huge ball of hot gas that gives out its own light, such as the Sun."
+                },
+                {
+                  "id": "orbit",
+                  "term": "Orbit",
+                  "definition": "The path one object takes around another, such as Earth around the Sun."
+                },
+                {
+                  "id": "rotation",
+                  "term": "Rotation",
+                  "definition": "Spinning on an axis. One rotation of Earth takes about 24 hours."
+                },
+                {
+                  "id": "gnomon",
+                  "term": "Gnomon",
+                  "definition": "The stick on a sundial that casts the shadow."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "objectiveCode": "P5.2A",
+                  "prompt": "Why does the Moon look bright at night?",
+                  "hint": "Does the Moon make its own light?",
+                  "workedSolution": "The Moon reflects light from the Sun.",
+                  "correctFeedback": "Yes, it reflects sunlight.",
+                  "options": [
+                    {
+                      "id": "reflects",
+                      "label": "It reflects sunlight"
+                    },
+                    {
+                      "id": "own",
+                      "label": "It makes its own light",
+                      "feedback": "The Sun is a star and gives out light. The Moon shines by reflecting that light."
+                    },
+                    {
+                      "id": "earth",
+                      "label": "Earth lights it up with its own light",
+                      "feedback": "Earth is a planet: it does not make its own light."
+                    }
+                  ],
+                  "answerId": "reflects",
+                  "id": "y5sk-q1"
+                },
+                {
+                  "kind": "sequence_order",
+                  "objectiveCode": "P5.2C",
+                  "prompt": "Put these planets in order, nearest the Sun first.",
+                  "hint": "Mercury is first, and Earth is third.",
+                  "workedSolution": "Mercury, Venus, Earth, Mars, Jupiter.",
+                  "correctFeedback": "Correct order!",
+                  "items": [
+                    {
+                      "id": "jupiter",
+                      "label": "Jupiter"
+                    },
+                    {
+                      "id": "venus",
+                      "label": "Venus"
+                    },
+                    {
+                      "id": "mars",
+                      "label": "Mars"
+                    },
+                    {
+                      "id": "mercury",
+                      "label": "Mercury"
+                    },
+                    {
+                      "id": "earth",
+                      "label": "Earth"
+                    }
+                  ],
+                  "answerIds": ["mercury", "venus", "earth", "mars", "jupiter"],
+                  "id": "y5sk-q2"
+                },
+                {
+                  "kind": "matching",
+                  "objectiveCode": "P5.2B",
+                  "prompt": "Match each moon to the planet it orbits.",
+                  "hint": "Phobos and Deimos belong to the red planet.",
+                  "workedSolution": "The Moon orbits Earth, Phobos orbits Mars and Ganymede orbits Jupiter.",
+                  "correctFeedback": "All moons matched!",
+                  "left": [
+                    {
+                      "id": "moon",
+                      "label": "The Moon"
+                    },
+                    {
+                      "id": "phobos",
+                      "label": "Phobos"
+                    },
+                    {
+                      "id": "ganymede",
+                      "label": "Ganymede"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "jupiter",
+                      "label": "Jupiter"
+                    },
+                    {
+                      "id": "earth",
+                      "label": "Earth"
+                    },
+                    {
+                      "id": "mars",
+                      "label": "Mars"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "moon",
+                      "rightId": "earth"
+                    },
+                    {
+                      "leftId": "phobos",
+                      "rightId": "mars"
+                    },
+                    {
+                      "leftId": "ganymede",
+                      "rightId": "jupiter"
+                    }
+                  ],
+                  "id": "y5sk-q3"
+                },
+                {
+                  "kind": "true_false",
+                  "objectiveCode": "P5.2B",
+                  "prompt": "True or false: we have night because the Sun goes out.",
+                  "hint": "Is the Sun still shining on the other side of Earth?",
+                  "workedSolution": "False. Earth spins, so our side turns away from the Sun.",
+                  "correctFeedback": "Correct: Earth’s spin causes night.",
+                  "answer": false,
+                  "id": "y5sk-q4"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "objectiveCode": "P5.2B",
+                  "prompt": "A lamp beside a post moves straight down but stays above the top of the post. What happens to the shadow on the ground?",
+                  "hint": "Think of your shadow early in the morning.",
+                  "workedSolution": "A lower light source makes a longer shadow.",
+                  "correctFeedback": "Yes, it gets longer.",
+                  "options": [
+                    {
+                      "id": "longer",
+                      "label": "It gets longer"
+                    },
+                    {
+                      "id": "shorter",
+                      "label": "It gets shorter",
+                      "feedback": "That happens when the lamp is raised."
+                    },
+                    {
+                      "id": "same",
+                      "label": "It stays the same",
+                      "feedback": "The angle of the light changes the shadow."
+                    }
+                  ],
+                  "answerId": "longer",
+                  "id": "y5sk-q5"
+                },
+                {
+                  "kind": "fill_blank",
+                  "objectiveCode": "P5.2B",
+                  "prompt": "Earth takes about ____ hours to spin once on its axis.",
+                  "hint": "One spin gives one day and one night.",
+                  "workedSolution": "Earth spins once in about 24 hours.",
+                  "correctFeedback": "Yes, about 24 hours.",
+                  "acceptedAnswers": ["24", "twenty-four", "twenty four"],
+                  "comparison": "case_insensitive_text",
+                  "id": "y5sk-q6"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y5sk-q1",
+            "y5sk-q2",
+            "y5sk-q3",
+            "y5sk-q4",
+            "y5sk-q5",
+            "y5sk-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seeing-reflecting",
+      "title": "Seeing and reflecting",
+      "order": 7,
+      "strand": "physics",
+      "canonicalTopicId": "light-rays-reflection-vision",
+      "lessons": [
+        {
+          "id": "y5-lightkeepers",
+          "title": "Seeing, shadows and reflection",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 5,
+          "strand": "physics",
+          "canonicalTopicId": "light-rays-reflection-vision",
+          "objectiveCodes": ["Y5T6.1", "Y5T6.2", "Y5T6.3"],
+          "manipulativeIds": ["ray-and-shadow-lab"],
+          "objectives": [
+            {
+              "id": "light",
+              "text": "Tell light sources from reflectors, and explain that we see objects when light travels from them into our eyes."
+            },
+            {
+              "id": "reflect",
+              "text": "Explain shadows, and use the rule that light leaves a mirror at the same angle to the normal as it arrives."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "A light source makes its own light, like the Sun, a torch or a lit screen. The Moon and mirrors are not sources: they reflect light from a source."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "An opaque object blocks light and makes a shadow. The closer the object is to the light source, the bigger its shadow."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Rays are always drawn with arrows pointing from the light source, through any reflections, to the eye. Never from the eye."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Lightkeepers: The Reflection Rescue",
+              "gameId": "lightkeepers",
+              "summary": "Restore a museum after a blackout: sort light sources, line up a straight beam, aim mirrors and build a periscope."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Sources, rays and seeing",
+              "paragraphs": [
+                "A light source makes its own light, like the Sun, a torch or a lit screen. The Moon and mirrors are not sources: they reflect light from a source.",
+                "Light travels in straight lines. We see a lamp when its light enters our eyes, and we see a book when light from a lamp bounces off the book and into our eyes."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Shadows and mirrors",
+              "paragraphs": [
+                "An opaque object blocks light and makes a shadow. The closer the object is to the light source, the bigger its shadow.",
+                "A smooth mirror reflects rays in an orderly way. Measured from the normal, a ray leaves the mirror at the same angle as it arrives. A periscope uses two mirrors to reflect light twice."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Eyes do not send out light",
+              "tone": "watch_out",
+              "text": "Rays are always drawn with arrows pointing from the light source, through any reflections, to the eye. Never from the eye."
+            },
+            {
+              "id": "worked-enquiry",
+              "kind": "worked_example",
+              "title": "Seeing round a wall with a periscope",
+              "prompt": "Trace the light from a hidden object to the viewer’s eye.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Top mirror",
+                  "explanation": "Light from the object hits the top mirror, tilted at 45°, and reflects down the tube."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Bottom mirror",
+                  "explanation": "The light hits the bottom mirror, also at 45°, and reflects out to the eye."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Explain",
+                  "explanation": "The light was reflected twice. It never bent round the wall."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "light-source",
+                  "term": "Light source",
+                  "definition": "Something that makes its own light, such as the Sun or a lit bulb."
+                },
+                {
+                  "id": "opaque",
+                  "term": "Opaque",
+                  "definition": "Does not let light through, so it makes a dark shadow."
+                },
+                {
+                  "id": "normal",
+                  "term": "Normal",
+                  "definition": "An imaginary line at right angles to a mirror, used to measure the angles of rays."
+                },
+                {
+                  "id": "periscope",
+                  "term": "Periscope",
+                  "definition": "A tube with two mirrors for seeing over or around things."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "classify_sort",
+                  "objectiveCode": "Y5T6.1",
+                  "prompt": "Sort each object: does it make light, or reflect light?",
+                  "hint": "Would it glow in a completely dark room?",
+                  "workedSolution": "The torch and the candle flame make light; the Moon and the mirror reflect it.",
+                  "correctFeedback": "Great sorting!",
+                  "buckets": [
+                    {
+                      "id": "source",
+                      "label": "Makes light"
+                    },
+                    {
+                      "id": "reflector",
+                      "label": "Reflects light"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "id": "torch",
+                      "label": "Switched-on torch"
+                    },
+                    {
+                      "id": "moon",
+                      "label": "The Moon"
+                    },
+                    {
+                      "id": "flame",
+                      "label": "Candle flame"
+                    },
+                    {
+                      "id": "mirror",
+                      "label": "Mirror"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "itemId": "torch",
+                      "bucketId": "source"
+                    },
+                    {
+                      "itemId": "moon",
+                      "bucketId": "reflector"
+                    },
+                    {
+                      "itemId": "flame",
+                      "bucketId": "source"
+                    },
+                    {
+                      "itemId": "mirror",
+                      "bucketId": "reflector"
+                    }
+                  ],
+                  "id": "y5lk-q1"
+                },
+                {
+                  "kind": "sequence_order",
+                  "objectiveCode": "Y5T6.1",
+                  "prompt": "Put the path of light in order, for seeing a book lit by a lamp.",
+                  "hint": "Where does the light start?",
+                  "workedSolution": "Lamp, then book, then eye.",
+                  "correctFeedback": "That is how we see objects!",
+                  "items": [
+                    {
+                      "id": "eye",
+                      "label": "Your eye"
+                    },
+                    {
+                      "id": "lamp",
+                      "label": "The lamp"
+                    },
+                    {
+                      "id": "book",
+                      "label": "The book"
+                    }
+                  ],
+                  "answerIds": ["lamp", "book", "eye"],
+                  "id": "y5lk-q2"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "objectiveCode": "Y5T6.2",
+                  "prompt": "A puppet moves closer to the lamp. What happens to its shadow on the screen?",
+                  "hint": "Think about how much light it blocks.",
+                  "workedSolution": "Closer to the lamp, the puppet blocks more light, so the shadow gets bigger.",
+                  "correctFeedback": "Yes, it gets bigger.",
+                  "options": [
+                    {
+                      "id": "bigger",
+                      "label": "It gets bigger"
+                    },
+                    {
+                      "id": "smaller",
+                      "label": "It gets smaller",
+                      "feedback": "That happens when it moves towards the screen."
+                    },
+                    {
+                      "id": "same",
+                      "label": "It stays the same size",
+                      "feedback": "Try it with a torch: the size changes with distance."
+                    }
+                  ],
+                  "answerId": "bigger",
+                  "id": "y5lk-q3"
+                },
+                {
+                  "kind": "fill_blank",
+                  "objectiveCode": "Y5T6.3",
+                  "prompt": "A ray hits a mirror 40° from the normal. It leaves at ____° from the normal.",
+                  "hint": "The angle out equals the angle in.",
+                  "workedSolution": "It leaves at 40° on the other side of the normal.",
+                  "correctFeedback": "Correct: 40°.",
+                  "acceptedAnswers": ["40", "40°", "forty", "40 degrees"],
+                  "comparison": "case_insensitive_text",
+                  "id": "y5lk-q4"
+                },
+                {
+                  "kind": "true_false",
+                  "objectiveCode": "Y5T6.3",
+                  "prompt": "True or false: a brick wall reflects no light at all.",
+                  "hint": "How can you see the wall?",
+                  "workedSolution": "False. The brick reflects light, but its rough surface scatters it in many directions.",
+                  "correctFeedback": "Right: rough surfaces scatter light.",
+                  "answer": false,
+                  "id": "y5lk-q5"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "objectiveCode": "Y5T6.2",
+                  "prompt": "Which clothing best helps a driver see you in headlights at night?",
+                  "hint": "What happens when headlights shine on it?",
+                  "workedSolution": "A reflective strip sends light from the headlights back towards the driver.",
+                  "correctFeedback": "Yes, the strip reflects the headlights back.",
+                  "options": [
+                    {
+                      "id": "strip",
+                      "label": "A jacket with a reflective strip"
+                    },
+                    {
+                      "id": "dark",
+                      "label": "A dark coat",
+                      "feedback": "Dark colours reflect very little light."
+                    },
+                    {
+                      "id": "fabric",
+                      "label": "Bright fabric with no strip",
+                      "feedback": "Bright colours help by day, but a strip works better in headlights."
+                    }
+                  ],
+                  "answerId": "strip",
+                  "id": "y5lk-q6"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y5lk-q1",
+            "y5lk-q2",
+            "y5lk-q3",
+            "y5lk-q4",
+            "y5lk-q5",
+            "y5lk-q6"
+          ]
+        }
+      ]
+    }
+  ]
+}

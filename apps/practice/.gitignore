@@ -1,0 +1,26 @@
+node_modules/
+.output/
+/dist/
+/practice-release.tgz
+/credentials/
+__pycache__/
+.tanstack/
+.vite/
+.playwright-cli/
+test-results/
+!test-results/
+test-results/*
+!test-results/practice-objective-results.json
+coverage/
+*.tsbuildinfo
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+.cloudflare/
+

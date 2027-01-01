@@ -1,0 +1,2946 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "science",
+  "yearId": "year-2",
+  "title": "Science",
+  "order": 1,
+  "board": "edexcel-iprimary",
+  "frameworkVersion": "Edexcel iPrimary Science (2018)",
+  "gradeLevel": 2,
+  "accent": "orange",
+  "icon": "flask",
+  "status": "available",
+  "units": [
+    {
+      "id": "health-and-growth",
+      "title": "Health and growth",
+      "order": 1,
+      "strand": "biology",
+      "canonicalTopicId": "health-and-growth",
+      "lessons": [
+        {
+          "id": "y2-balanced-diet",
+          "title": "Food, water and a balanced diet",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 2,
+          "strand": "biology",
+          "canonicalTopicId": "health-balanced-diet",
+          "objectives": [
+            {
+              "id": "groups",
+              "text": "Sort foods into fruit and vegetables, starchy, protein, dairy or alternatives, and oils and spreads."
+            },
+            {
+              "id": "balance",
+              "text": "Build a balanced meal or day of meals with variety, sensible portions and water."
+            },
+            {
+              "id": "needs",
+              "text": "Explain that food gives energy and helps the body grow and repair, and that bodies need water."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "We need food and water to stay alive. Food gives energy and helps our bodies grow and repair."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "A balanced day mixes foods from different groups. Sweets and crisps are sometimes foods."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Sweets are not a food group. A balanced meal mixes foods from different groups, with water to drink."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Rainbow Lunchbox",
+              "gameId": "rainbow-lunchbox",
+              "summary": "Help Bea the bee sort foods into groups, pack balanced lunchboxes and fill water bottles for a meadow picnic."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Food groups and water",
+              "paragraphs": [
+                "People and other animals need food and water to stay alive. Food gives us energy to move and play. It also helps our bodies grow and repair themselves.",
+                "Foods fit into groups. Fruit and vegetables, starchy foods like bread and rice, protein foods like eggs and beans, dairy foods or alternatives, and oils and spreads used in small amounts.",
+                "Water is very important. Our bodies use water all day, so we need to drink regularly. Water is the best drink for thirst."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "A balanced day",
+              "paragraphs": [
+                "A balanced diet means eating a variety of foods from the different groups across the day, in sensible amounts. No single food has everything our bodies need.",
+                "Foods high in sugar, salt or fat, like sweets and crisps, are sometimes foods. Different people eat different diets, and vegetarian meals can be balanced too, with protein from beans, lentils or eggs."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Sweets are not a food group",
+              "tone": "watch_out",
+              "text": "Sweets give quick sugar, but they are sometimes foods. Starchy foods are better for lasting energy, and a balanced meal mixes foods from different groups."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Pack a balanced lunchbox",
+              "prompt": "Bea wants a balanced lunch with water. What should she pack?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Choose a mix",
+                  "explanation": "Pick foods from different groups, like rice, beans and vegetables."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Add fruit and vegetables",
+                  "explanation": "Add 2 or 3 portions, such as carrot sticks and an apple."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Fill the bottle",
+                  "explanation": "Fill the bottle with water, at least 400 millilitres for the picnic."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "balanced-diet",
+                  "term": "Balanced diet",
+                  "definition": "Eating a variety of foods from different groups, in sensible amounts."
+                },
+                {
+                  "id": "starchy",
+                  "term": "Starchy food",
+                  "definition": "Food like bread, rice or pasta that gives us energy."
+                },
+                {
+                  "id": "protein",
+                  "term": "Protein food",
+                  "definition": "Food like eggs, beans or lentils that helps the body grow and repair."
+                },
+                {
+                  "id": "portion",
+                  "term": "Portion",
+                  "definition": "The amount of a food that is served or eaten at one time."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y2bd-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "Which food is a protein food: an apple, a boiled egg, a bread roll or olive oil spread?",
+                  "hint": "Protein foods help the body grow and repair.",
+                  "workedSolution": "A boiled egg is a protein food. An apple is fruit, a bread roll is starchy and olive oil spread is in the oils and spreads group.",
+                  "correctFeedback": "Yes! Egg is a protein food.",
+                  "options": [
+                    {
+                      "id": "apple",
+                      "label": "An apple",
+                      "feedback": "An apple is in the fruit and vegetables group."
+                    },
+                    {
+                      "id": "egg",
+                      "label": "A boiled egg"
+                    },
+                    {
+                      "id": "bread",
+                      "label": "A bread roll",
+                      "feedback": "Bread is a starchy food."
+                    },
+                    {
+                      "id": "butter",
+                      "label": "Olive oil spread",
+                      "feedback": "Olive oil spread is in the oils and spreads group."
+                    }
+                  ],
+                  "answerId": "egg"
+                },
+                {
+                  "id": "y2bd-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "A lunchbox has only sweets and crisps. Why is it not balanced?",
+                  "hint": "Think about variety from different food groups.",
+                  "workedSolution": "It is not balanced because it has no variety. Sweets and crisps are sometimes foods, high in sugar, salt or fat.",
+                  "correctFeedback": "That is right!",
+                  "options": [
+                    {
+                      "id": "variety",
+                      "label": "It has no variety from different groups"
+                    },
+                    {
+                      "id": "colour",
+                      "label": "The foods are the wrong colour",
+                      "feedback": "Colour does not decide balance. Variety does."
+                    },
+                    {
+                      "id": "cold",
+                      "label": "The food is cold",
+                      "feedback": "Cold food can still be balanced."
+                    },
+                    {
+                      "id": "small",
+                      "label": "The lunchbox is too small",
+                      "feedback": "Balance is about the mix of foods, not the box."
+                    }
+                  ],
+                  "answerId": "variety"
+                },
+                {
+                  "id": "y2bd-q3",
+                  "kind": "true_false",
+                  "prompt": "True or false: our bodies need water every day.",
+                  "hint": "What happens when you feel thirsty?",
+                  "workedSolution": "True. Our bodies use water all day, so we need to drink regularly.",
+                  "correctFeedback": "True! Water every day.",
+                  "answer": true
+                },
+                {
+                  "id": "y2bd-q4",
+                  "kind": "fill_blank",
+                  "prompt": "Bread, rice and pasta are ______ foods that give us energy. Type the missing word.",
+                  "hint": "It starts with the letter s.",
+                  "workedSolution": "Bread, rice and pasta are starchy foods.",
+                  "correctFeedback": "Yes, starchy foods.",
+                  "acceptedAnswers": ["starchy"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y2bd-q5",
+                  "kind": "classify_sort",
+                  "prompt": "Sort these foods into their groups.",
+                  "hint": "Think about where each food comes from.",
+                  "workedSolution": "Carrots are vegetables and bread is starchy. Cheese is a dairy food and beans are protein foods.",
+                  "correctFeedback": "Great sorting!",
+                  "buckets": [
+                    {
+                      "id": "fruitveg",
+                      "label": "Fruit and vegetables"
+                    },
+                    {
+                      "id": "starchy",
+                      "label": "Starchy foods"
+                    },
+                    {
+                      "id": "dairy",
+                      "label": "Dairy foods"
+                    },
+                    {
+                      "id": "protein",
+                      "label": "Protein foods"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "id": "carrot",
+                      "label": "Carrot"
+                    },
+                    {
+                      "id": "bread",
+                      "label": "Bread"
+                    },
+                    {
+                      "id": "cheese",
+                      "label": "Cheese"
+                    },
+                    {
+                      "id": "beans",
+                      "label": "Beans"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "itemId": "carrot",
+                      "bucketId": "fruitveg"
+                    },
+                    {
+                      "itemId": "bread",
+                      "bucketId": "starchy"
+                    },
+                    {
+                      "itemId": "cheese",
+                      "bucketId": "dairy"
+                    },
+                    {
+                      "itemId": "beans",
+                      "bucketId": "protein"
+                    }
+                  ]
+                },
+                {
+                  "id": "y2bd-q6",
+                  "kind": "multiple_choice",
+                  "prompt": "A vegetarian lunch has lentil soup, yoghurt and a banana. Which food belongs in the protein foods group?",
+                  "hint": "Plants can give protein too.",
+                  "workedSolution": "Lentils are in the protein foods group. Yoghurt has some protein too, but it goes in the dairy group. A banana is a fruit.",
+                  "correctFeedback": "Well done! Lentils are a protein food.",
+                  "options": [
+                    {
+                      "id": "banana",
+                      "label": "The banana",
+                      "feedback": "A banana is a fruit."
+                    },
+                    {
+                      "id": "yoghurt",
+                      "label": "The yoghurt",
+                      "feedback": "Yoghurt has some protein, but its group is dairy."
+                    },
+                    {
+                      "id": "lentils",
+                      "label": "The lentils"
+                    },
+                    {
+                      "id": "none",
+                      "label": "None of them",
+                      "feedback": "Beans and lentils are protein foods."
+                    }
+                  ],
+                  "answerId": "lentils"
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Eat a variety of foods from different groups, drink water every day, and keep sweets as sometimes foods."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y2bd-q1",
+            "y2bd-q2",
+            "y2bd-q3",
+            "y2bd-q4",
+            "y2bd-q5",
+            "y2bd-q6"
+          ]
+        },
+        {
+          "id": "y2-exercise-hygiene-medicines",
+          "title": "Exercise, hygiene and staying safe",
+          "order": 2,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 2,
+          "strand": "biology",
+          "canonicalTopicId": "health-exercise-hygiene",
+          "objectives": [
+            {
+              "id": "move",
+              "text": "Explain that exercise makes the heart beat faster and breathing quicker, and that bodies need rest and sleep."
+            },
+            {
+              "id": "clean",
+              "text": "Order handwashing steps, choose when to wash hands, and describe brushing teeth twice a day."
+            },
+            {
+              "id": "safe",
+              "text": "Explain that medicines are only given by a trusted adult and unknown things must not be tasted."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Exercise makes the heart beat faster. Bodies also need rest and sleep."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Medicines are only given by a trusted adult. Never share medicine or taste unknown things."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Water alone is not enough to wash hands. Use soap, rub everywhere, rinse and dry."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Hana’s Healthy Habits",
+              "gameId": "healthy-habits",
+              "summary": "Help Hana the hedgehog plan active days, wash hands with soap, brush teeth and make safe choices about medicines and the sun."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Moving, resting and keeping clean",
+              "paragraphs": [
+                "Exercise makes our hearts beat faster and our breathing quicker. Running, dancing, cycling and active play all count, and exercise is for everyone. Bodies also need rest and sleep to grow and mend.",
+                "Tiny germs can be on our hands even when they look clean. Washing with soap helps lift germs off. Wash before eating, after the toilet, after coughing or sneezing, and after playing outside or touching animals.",
+                "Brush teeth in the morning and at night with a pea-sized amount of toothpaste. A grown-up can help check that every tooth is brushed."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Medicines and sun safety",
+              "paragraphs": [
+                "Medicines help people when they are poorly, but they are not like sweets. Only a trusted adult should give medicine, and medicines should be stored locked away, up high. Never share medicine or taste unknown things like berries you find.",
+                "In strong sun, protect skin with a hat, shade and sun cream. If you find medicine or something unknown, leave it and tell a trusted adult."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Water alone is not enough",
+              "tone": "watch_out",
+              "text": "Rinsing hands with water alone does not wash germs away well. Use soap, rub palms, backs and between fingers, then rinse and dry."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Wash hands before lunch",
+              "prompt": "Hana has been playing outside and lunch is ready. What should she do?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Wet and soap",
+                  "explanation": "Wet hands under the tap and add soap."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Rub everywhere",
+                  "explanation": "Rub palms, backs and between fingers while singing a short song."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Rinse and dry",
+                  "explanation": "Rinse the soap away and dry hands on a clean towel."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "exercise",
+                  "term": "Exercise",
+                  "definition": "Moving the body, like running or dancing, so the heart beats faster."
+                },
+                {
+                  "id": "germs",
+                  "term": "Germs",
+                  "definition": "Tiny living things that can make us poorly. Soap helps wash them off hands."
+                },
+                {
+                  "id": "hygiene",
+                  "term": "Hygiene",
+                  "definition": "Keeping clean, like washing hands and brushing teeth, to stay healthy."
+                },
+                {
+                  "id": "medicine",
+                  "term": "Medicine",
+                  "definition": "Something given by a trusted adult to help when a person is poorly."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y2hh-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "What happens to your heart when you run and play?",
+                  "hint": "Put a hand on your chest after jumping.",
+                  "workedSolution": "Exercise makes the heart beat faster and breathing quicker.",
+                  "correctFeedback": "Yes! Faster heartbeat.",
+                  "options": [
+                    {
+                      "id": "faster",
+                      "label": "It beats faster"
+                    },
+                    {
+                      "id": "stops",
+                      "label": "It stops beating",
+                      "feedback": "The heart keeps beating and works harder."
+                    },
+                    {
+                      "id": "slower",
+                      "label": "It beats much slower",
+                      "feedback": "Exercise makes it beat faster, not slower."
+                    },
+                    {
+                      "id": "same",
+                      "label": "Nothing changes at all",
+                      "feedback": "Running changes heartbeat and breathing."
+                    }
+                  ],
+                  "answerId": "faster"
+                },
+                {
+                  "id": "y2hh-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "Which is the best way to wash germs off hands?",
+                  "hint": "Think about what soap does.",
+                  "workedSolution": "Washing with soap, rubbing everywhere, then rinsing and drying is best. Water alone is not enough.",
+                  "correctFeedback": "Soap and rubbing — correct!",
+                  "options": [
+                    {
+                      "id": "water",
+                      "label": "Rinse with water only",
+                      "feedback": "Water alone is not enough. Soap helps lift germs off."
+                    },
+                    {
+                      "id": "soap",
+                      "label": "Wash with soap, rub, rinse and dry"
+                    },
+                    {
+                      "id": "clothes",
+                      "label": "Wipe hands on clothes",
+                      "feedback": "Wiping does not wash germs away."
+                    },
+                    {
+                      "id": "shake",
+                      "label": "Shake hands in the air",
+                      "feedback": "Shaking does not remove germs."
+                    }
+                  ],
+                  "answerId": "soap"
+                },
+                {
+                  "id": "y2hh-q3",
+                  "kind": "true_false",
+                  "prompt": "True or false: it is safe to share your medicine with a friend who feels poorly.",
+                  "hint": "Medicine is given for one person.",
+                  "workedSolution": "False. Never share medicine. It can harm someone it was not given for. Ask a trusted adult.",
+                  "correctFeedback": "False — never share medicine.",
+                  "answer": false
+                },
+                {
+                  "id": "y2hh-q4",
+                  "kind": "fill_blank",
+                  "prompt": "Brush your teeth in the morning and at ______. Type the missing word.",
+                  "hint": "It is the opposite of morning.",
+                  "workedSolution": "Brush teeth in the morning and at night.",
+                  "correctFeedback": "Yes, morning and night.",
+                  "acceptedAnswers": [
+                    "night",
+                    "bedtime",
+                    "night time",
+                    "night-time",
+                    "nighttime"
+                  ],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y2hh-q5",
+                  "kind": "sequence_order",
+                  "prompt": "Put the handwashing steps in order.",
+                  "hint": "Soap comes before rinsing.",
+                  "workedSolution": "Wet hands and add soap, rub everywhere, then rinse and dry.",
+                  "correctFeedback": "Perfect order!",
+                  "items": [
+                    {
+                      "id": "rinsedry",
+                      "label": "Rinse, then dry hands"
+                    },
+                    {
+                      "id": "wetsoap",
+                      "label": "Wet hands and add soap"
+                    },
+                    {
+                      "id": "rub",
+                      "label": "Rub palms, backs and between fingers"
+                    }
+                  ],
+                  "answerIds": ["wetsoap", "rub", "rinsedry"]
+                },
+                {
+                  "id": "y2hh-q6",
+                  "kind": "multiple_choice",
+                  "prompt": "You find berries outside that you do not know. What is the safe choice?",
+                  "hint": "Pretty berries are not always safe berries.",
+                  "workedSolution": "Leave unknown berries alone and tell a trusted adult. Never taste things you do not know.",
+                  "correctFeedback": "Safe choice!",
+                  "options": [
+                    {
+                      "id": "taste",
+                      "label": "Taste a little bit",
+                      "feedback": "Never taste unknown things. They might be poisonous."
+                    },
+                    {
+                      "id": "share",
+                      "label": "Share them with friends",
+                      "feedback": "Sharing unknown food is not safe either."
+                    },
+                    {
+                      "id": "leave",
+                      "label": "Leave them and tell a trusted adult"
+                    },
+                    {
+                      "id": "eat",
+                      "label": "Eat them all quickly",
+                      "feedback": "Eating unknown berries can make you very poorly."
+                    }
+                  ],
+                  "answerId": "leave"
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Move and play every day, rest and sleep well, wash hands with soap, brush teeth twice a day, and ask a trusted adult about medicines."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y2hh-q1",
+            "y2hh-q2",
+            "y2hh-q3",
+            "y2hh-q4",
+            "y2hh-q5",
+            "y2hh-q6"
+          ]
+        },
+        {
+          "id": "y2-offspring-and-growth",
+          "title": "Babies, offspring and growing up",
+          "order": 3,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 2,
+          "strand": "biology",
+          "canonicalTopicId": "offspring-growth-care",
+          "objectives": [
+            {
+              "id": "match",
+              "text": "Match offspring such as calf, chick, lamb and foal to their adult parents."
+            },
+            {
+              "id": "needs",
+              "text": "Explain that babies need food, warmth, safety and care, and that needs change as they grow."
+            },
+            {
+              "id": "change",
+              "text": "Order growth stages and measure height in centimetres to show how someone has grown."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Offspring usually resemble their parents. A calf grows into a cow and a chick into a hen."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "As babies grow, their needs change. Growing means new teeth, words and skills, not just getting taller."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Babies are not tiny adults. They need food, warmth, safety and care."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Growing-Up Hollow",
+              "gameId": "growing-up-hollow",
+              "summary": "Help Uma the owl match babies to parents, pack care kits for offspring, and measure growth on the height chart."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Babies and their parents",
+              "paragraphs": [
+                "Baby animals and baby humans are called offspring. Offspring usually resemble their parents. A calf grows into a cow, a lamb into a sheep, a foal into a horse and a chick into a hen.",
+                "Some babies look different from their parents at first. Chicks and ducklings are fluffy and yellow, then grow feathers and new colours as they get older.",
+                "Babies are not tiny adults. They need food, warmth, safety and care from a parent or trusted carer."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Growing and changing",
+              "paragraphs": [
+                "As offspring grow, their needs change. A newborn lamb drinks its mother’s milk. An older lamb eats grass and hay. A toddler eats family meals cut up small.",
+                "Growing means more than getting taller. Teeth, words, skills and strength change too. We can measure height in centimetres on a chart to see growth over time."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Babies need care",
+              "tone": "remember",
+              "text": "Babies cannot feed, warm or protect themselves. They need a parent or trusted carer until they are old enough to do more alone."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Measure the growth",
+              "prompt": "Sam was 105 centimetres tall last year. The new chart mark is 112 centimetres. How much has Sam grown?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Read the chart",
+                  "explanation": "The new mark is at 112 centimetres."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Compare with last year",
+                  "explanation": "Last year Sam was 105 centimetres tall."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Count the difference",
+                  "explanation": "Count up from 105 to 112. Sam grew 7 centimetres."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "offspring",
+                  "term": "Offspring",
+                  "definition": "The babies or young of a person or animal."
+                },
+                {
+                  "id": "resemble",
+                  "term": "Resemble",
+                  "definition": "To look a bit like someone or something else."
+                },
+                {
+                  "id": "toddler",
+                  "term": "Toddler",
+                  "definition": "A young child who is learning to walk and talk."
+                },
+                {
+                  "id": "centimetre",
+                  "term": "Centimetre",
+                  "definition": "A unit for measuring length and height. 100 centimetres make 1 metre."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y2og-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "A calf will grow up to be which adult animal?",
+                  "hint": "Think about farm animals.",
+                  "workedSolution": "A calf grows up to be a cow.",
+                  "correctFeedback": "Yes, calf to cow!",
+                  "options": [
+                    {
+                      "id": "sheep",
+                      "label": "A sheep",
+                      "feedback": "A lamb grows into a sheep."
+                    },
+                    {
+                      "id": "cow",
+                      "label": "A cow"
+                    },
+                    {
+                      "id": "horse",
+                      "label": "A horse",
+                      "feedback": "A foal grows into a horse."
+                    },
+                    {
+                      "id": "hen",
+                      "label": "A hen",
+                      "feedback": "A chick grows into a hen."
+                    }
+                  ],
+                  "answerId": "cow"
+                },
+                {
+                  "id": "y2og-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "What do newborn baby rabbits need most?",
+                  "hint": "Babies cannot look after themselves.",
+                  "workedSolution": "Newborn rabbits need their mother’s milk, a warm safe burrow and a parent nearby.",
+                  "correctFeedback": "That is right!",
+                  "options": [
+                    {
+                      "id": "alone",
+                      "label": "To be left alone all day",
+                      "feedback": "Babies need care, warmth and safety."
+                    },
+                    {
+                      "id": "sweets",
+                      "label": "Sweets to eat",
+                      "feedback": "Sweets are not food for baby rabbits."
+                    },
+                    {
+                      "id": "care",
+                      "label": "Milk, warmth, safety and care"
+                    },
+                    {
+                      "id": "road",
+                      "label": "A home next to a busy road",
+                      "feedback": "Babies need a safe place, away from danger."
+                    }
+                  ],
+                  "answerId": "care"
+                },
+                {
+                  "id": "y2og-q3",
+                  "kind": "true_false",
+                  "prompt": "True or false: a fluffy yellow chick can grow into a hen.",
+                  "hint": "Feathers and colours can change as birds grow.",
+                  "workedSolution": "True. Chicks look different from hens at first, but they grow feathers and become hens.",
+                  "correctFeedback": "True!",
+                  "answer": true
+                },
+                {
+                  "id": "y2og-q4",
+                  "kind": "fill_blank",
+                  "prompt": "A baby sheep is called a ______. Type the missing word.",
+                  "hint": "It rhymes with ham, with an l at the start.",
+                  "workedSolution": "A baby sheep is called a lamb.",
+                  "correctFeedback": "Yes, a lamb.",
+                  "acceptedAnswers": ["lamb"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y2og-q5",
+                  "kind": "matching",
+                  "prompt": "Match each baby to the adult it will grow into.",
+                  "hint": "Say each baby’s name and think of the adult.",
+                  "workedSolution": "A foal grows into a horse, a duckling into a duck and a lamb into a sheep.",
+                  "correctFeedback": "All matched!",
+                  "left": [
+                    {
+                      "id": "foal",
+                      "label": "Foal"
+                    },
+                    {
+                      "id": "duckling",
+                      "label": "Duckling"
+                    },
+                    {
+                      "id": "lamb",
+                      "label": "Lamb"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "duck",
+                      "label": "Duck"
+                    },
+                    {
+                      "id": "sheep",
+                      "label": "Sheep"
+                    },
+                    {
+                      "id": "horse",
+                      "label": "Horse"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "foal",
+                      "rightId": "horse"
+                    },
+                    {
+                      "leftId": "duckling",
+                      "rightId": "duck"
+                    },
+                    {
+                      "leftId": "lamb",
+                      "rightId": "sheep"
+                    }
+                  ]
+                },
+                {
+                  "id": "y2og-q6",
+                  "kind": "multiple_choice",
+                  "prompt": "Sam was 105 centimetres tall. Now Sam is 112 centimetres tall. How much has Sam grown?",
+                  "hint": "Count up from 105 to 112.",
+                  "workedSolution": "112 take away 105 is 7, so Sam grew 7 centimetres.",
+                  "correctFeedback": "Correct — 7 centimetres!",
+                  "options": [
+                    {
+                      "id": "5cm",
+                      "label": "5 centimetres",
+                      "feedback": "Count again: 106, 107, 108, 109, 110, 111, 112."
+                    },
+                    {
+                      "id": "7cm",
+                      "label": "7 centimetres"
+                    },
+                    {
+                      "id": "17cm",
+                      "label": "17 centimetres",
+                      "feedback": "That is too much. The difference is smaller."
+                    },
+                    {
+                      "id": "112cm",
+                      "label": "112 centimetres",
+                      "feedback": "112 centimetres is the new height, not the growth."
+                    }
+                  ],
+                  "answerId": "7cm"
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Offspring resemble their parents, need food, warmth, safety and care, and grow and change in many ways."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y2og-q1",
+            "y2og-q2",
+            "y2og-q3",
+            "y2og-q4",
+            "y2og-q5",
+            "y2og-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "materials",
+      "title": "Materials",
+      "order": 2,
+      "strand": "chemistry",
+      "canonicalTopicId": "materials-properties-and-uses",
+      "lessons": [
+        {
+          "id": "y2-materials-properties",
+          "title": "Materials and their properties",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 2,
+          "strand": "chemistry",
+          "canonicalTopicId": "materials-properties-grouping",
+          "objectives": [
+            {
+              "id": "describe",
+              "text": "Describe materials as hard, soft, bendy, stiff, shiny, dull, rough, smooth or stretchy."
+            },
+            {
+              "id": "origin",
+              "text": "Say whether materials like wood, wool, plastic, glass and metal are natural or made by people."
+            },
+            {
+              "id": "test",
+              "text": "Test materials fairly by changing only one thing and keeping everything else the same."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Materials are what objects are made from. Properties describe them: hard, soft, bendy, stiff, shiny, rough, smooth or stretchy."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Wood and wool are natural. Plastic, glass and metal are made by people, often from natural materials."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Shiny does not mean metal. A glass bead is shiny because it reflects light."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Texture Trail",
+              "gameId": "texture-trail",
+              "summary": "Help Skye the squirrel describe materials, sort natural and manufactured materials, and run fair bend, stretch and absorb tests."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Properties of materials",
+              "paragraphs": [
+                "Materials are what objects are made from. A chair is an object. It might be made from wood, plastic or metal. Materials have properties, which are words that describe what they are like.",
+                "A stone is hard and a sponge is soft. A plastic straw is bendy and a wooden ruler is stiff. A metal spoon is shiny, sandpaper is rough, a polished pebble is smooth and a rubber band is stretchy."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Natural or made by people?",
+              "paragraphs": [
+                "Some materials are natural. Wood comes from trees, wool comes from sheep and stone comes from rocks. Natural materials are not always soft: stone and bark are hard or rough.",
+                "Other materials are manufactured, which means made by people. Plastic, glass and metal are manufactured. Glass is made from sand and metal from rocks, so they start from natural materials. Made by people does not mean fake or bad."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Shiny does not mean metal",
+              "tone": "watch_out",
+              "text": "Shiny means a material reflects light. A glass bead is shiny, but it is not metal. Describe what you see and feel."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "A fair bend test",
+              "prompt": "Which bends more: a card strip or a rubber strip? How can Skye test fairly?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Choose the strips",
+                  "explanation": "Test a card strip and a rubber strip on the bench."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Keep weights the same",
+                  "explanation": "Hang the same weights on both strips."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Compare the bend",
+                  "explanation": "Only the material is different, so the bendier strip really is bendier."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "material",
+                  "term": "Material",
+                  "definition": "What an object is made from, like wood, plastic, glass or metal."
+                },
+                {
+                  "id": "property",
+                  "term": "Property",
+                  "definition": "A word that describes a material, like hard, soft, bendy or shiny."
+                },
+                {
+                  "id": "natural",
+                  "term": "Natural material",
+                  "definition": "A material from nature, like wood from trees or wool from sheep."
+                },
+                {
+                  "id": "manufactured",
+                  "term": "Manufactured",
+                  "definition": "Made by people, like plastic, glass and metal."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y2mp-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "Which word best describes a rubber band?",
+                  "hint": "Think about pulling it longer.",
+                  "workedSolution": "A rubber band is stretchy because it can be pulled longer and springs back.",
+                  "correctFeedback": "Yes, stretchy!",
+                  "options": [
+                    {
+                      "id": "hard",
+                      "label": "Hard",
+                      "feedback": "A stone is hard. A rubber band stretches."
+                    },
+                    {
+                      "id": "rough",
+                      "label": "Rough",
+                      "feedback": "Sandpaper is rough. A rubber band stretches."
+                    },
+                    {
+                      "id": "stretchy",
+                      "label": "Stretchy"
+                    },
+                    {
+                      "id": "stiff",
+                      "label": "Stiff",
+                      "feedback": "A wooden ruler is stiff. A rubber band stretches."
+                    }
+                  ],
+                  "answerId": "stretchy"
+                },
+                {
+                  "id": "y2mp-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "A spoon is made from wood. Which is the material?",
+                  "hint": "Objects are things. Materials are what they are made from.",
+                  "workedSolution": "Wood is the material. Spoon is the object made from the wood.",
+                  "correctFeedback": "Correct — wood is the material.",
+                  "options": [
+                    {
+                      "id": "spoon",
+                      "label": "Spoon",
+                      "feedback": "Spoon is the object, not the material."
+                    },
+                    {
+                      "id": "wood",
+                      "label": "Wood"
+                    },
+                    {
+                      "id": "soup",
+                      "label": "Soup",
+                      "feedback": "Soup goes in the spoon. It is not the material."
+                    },
+                    {
+                      "id": "kitchen",
+                      "label": "Kitchen",
+                      "feedback": "A kitchen is a room, not a material."
+                    }
+                  ],
+                  "answerId": "wood"
+                },
+                {
+                  "id": "y2mp-q3",
+                  "kind": "true_false",
+                  "prompt": "True or false: glass is a manufactured material made by people from sand.",
+                  "hint": "Think about where glass jars come from.",
+                  "workedSolution": "True. People manufacture glass, using sand, a natural material.",
+                  "correctFeedback": "True!",
+                  "answer": true
+                },
+                {
+                  "id": "y2mp-q4",
+                  "kind": "fill_blank",
+                  "prompt": "Wool is a natural material that comes from ______. Type the missing word.",
+                  "hint": "These farm animals have thick fleeces.",
+                  "workedSolution": "Wool comes from sheep.",
+                  "correctFeedback": "Yes, sheep.",
+                  "acceptedAnswers": ["sheep"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y2mp-q5",
+                  "kind": "classify_sort",
+                  "prompt": "Sort these materials into natural and made by people.",
+                  "hint": "Think about trees, sheep, factories and rocks.",
+                  "workedSolution": "Wood and wool are natural. Plastic and glass are manufactured by people.",
+                  "correctFeedback": "Great sorting!",
+                  "buckets": [
+                    {
+                      "id": "natural",
+                      "label": "Natural materials"
+                    },
+                    {
+                      "id": "manufactured",
+                      "label": "Made by people"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "id": "wood",
+                      "label": "Wood"
+                    },
+                    {
+                      "id": "plastic",
+                      "label": "Plastic"
+                    },
+                    {
+                      "id": "wool",
+                      "label": "Wool"
+                    },
+                    {
+                      "id": "glass",
+                      "label": "Glass"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "itemId": "wood",
+                      "bucketId": "natural"
+                    },
+                    {
+                      "itemId": "plastic",
+                      "bucketId": "manufactured"
+                    },
+                    {
+                      "itemId": "wool",
+                      "bucketId": "natural"
+                    },
+                    {
+                      "itemId": "glass",
+                      "bucketId": "manufactured"
+                    }
+                  ]
+                },
+                {
+                  "id": "y2mp-q6",
+                  "kind": "multiple_choice",
+                  "prompt": "Skye tests which strip bends more. She hangs more weights on the rubber strip than the card strip. Why is the test not fair?",
+                  "hint": "A fair test changes only one thing.",
+                  "workedSolution": "It is not fair because the weights are different as well as the material. Both strips need the same weights.",
+                  "correctFeedback": "Exactly — same weights for a fair test.",
+                  "options": [
+                    {
+                      "id": "colour",
+                      "label": "The strips are different colours",
+                      "feedback": "Colour does not change bending. Weights do."
+                    },
+                    {
+                      "id": "weights",
+                      "label": "The weights are different, so two things changed"
+                    },
+                    {
+                      "id": "bench",
+                      "label": "The bench is made of wood",
+                      "feedback": "The bench material does not make the test unfair."
+                    },
+                    {
+                      "id": "day",
+                      "label": "It is a sunny day",
+                      "feedback": "Sunshine does not make this test unfair."
+                    }
+                  ],
+                  "answerId": "weights"
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Materials have properties we can describe and test. Some are natural, and some are made by people from natural materials."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y2mp-q1",
+            "y2mp-q2",
+            "y2mp-q3",
+            "y2mp-q4",
+            "y2mp-q5",
+            "y2mp-q6"
+          ],
+          "curriculumRef": {
+            "objectiveCode": "C2.1B, C2.1D, C2.1G",
+            "sourceEdition": "Pearson iPrimary Science (2018), public Year 2 sample scheme of work",
+            "sourceLocator": "Public example scheme, p. 1, Year 2 Term 1: Materials, properties and uses."
+          },
+          "objectiveCodes": ["C2.1B", "C2.1D", "C2.1G"]
+        },
+        {
+          "id": "y2-choosing-materials",
+          "title": "Choosing materials for a job",
+          "order": 2,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 2,
+          "strand": "chemistry",
+          "canonicalTopicId": "materials-properties-uses",
+          "objectives": [
+            {
+              "id": "purpose",
+              "text": "Choose a material for a job using its properties, such as waterproof or absorbent."
+            },
+            {
+              "id": "test",
+              "text": "Plan a fair test of materials, changing only the material."
+            },
+            {
+              "id": "improve",
+              "text": "Use test results to improve a design, balancing trade-offs."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Materials have properties. Plastic is waterproof for raincoats, glass is transparent for windows, cotton is absorbent for towels, wood is strong for bridges and wool is warm for jumpers."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Test materials fairly by changing only the material, then use the results to improve your design."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Remember: thick does not mean waterproof. Thick cotton soaks water up like a towel."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Raincoat Workshop",
+              "gameId": "raincoat-workshop",
+              "summary": "Choose materials for Waddles the duck, test them fairly and improve your designs."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "The right material for the job",
+              "paragraphs": [
+                "Materials have properties. Plastic is waterproof, so rain cannot soak through it. That makes plastic good for a raincoat or an umbrella. Glass is transparent, so light can pass through it. That makes glass good for a window.",
+                "Cotton cloth is absorbent, so it soaks water up. That makes it good for a towel. Wood is strong, so it can hold a load, like a bridge plank. Wool is warm because it traps air, so it is good for a jumper."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Testing and improving",
+              "paragraphs": [
+                "To find out which material is best, test them fairly. Change only the material. Keep the amount of water and the size of each piece the same, then measure what happens.",
+                "Test results help us improve designs. A plastic coat keeps rain out but is not very warm, so we can add a wool lining. Each material does the job it is good at."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Thick does not mean waterproof",
+              "tone": "watch_out",
+              "text": "Thick cotton still soaks water up, like a thick towel. A raincoat needs a waterproof material, even a thin one."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "A fair drip test",
+              "prompt": "Tray A has thin plastic with 10 millilitres of water on a square 10 centimetres across. How do we test cotton fairly in tray B?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Change one thing",
+                  "explanation": "Only the material changes, from plastic to cotton."
+                },
+                {
+                  "id": "st2",
+                  "title": "Keep the rest the same",
+                  "explanation": "Tray B also gets 10 millilitres of water on a square 10 centimetres across."
+                },
+                {
+                  "id": "st3",
+                  "title": "Measure the result",
+                  "explanation": "See how much water soaks through each material, then compare."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "waterproof",
+                  "term": "Waterproof",
+                  "definition": "Water cannot soak through it."
+                },
+                {
+                  "id": "absorbent",
+                  "term": "Absorbent",
+                  "definition": "Soaks water up."
+                },
+                {
+                  "id": "transparent",
+                  "term": "Transparent",
+                  "definition": "Light can pass through it, so you can see through it."
+                },
+                {
+                  "id": "fair-test",
+                  "term": "Fair test",
+                  "definition": "A test where only one thing changes."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y2cm-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "Waddles needs a raincoat that stops rain soaking through. Which material is best?",
+                  "hint": "Think about which property a raincoat needs.",
+                  "workedSolution": "Plastic is waterproof, so rain runs off it instead of soaking through.",
+                  "correctFeedback": "Yes — plastic is waterproof.",
+                  "answerId": "plastic",
+                  "options": [
+                    {
+                      "id": "plastic",
+                      "label": "Thin plastic"
+                    },
+                    {
+                      "id": "cotton",
+                      "label": "Cotton cloth",
+                      "feedback": "Cotton is absorbent, so rain would soak through."
+                    },
+                    {
+                      "id": "paper",
+                      "label": "Paper",
+                      "feedback": "Paper soaks water up and tears when wet."
+                    },
+                    {
+                      "id": "wool",
+                      "label": "Wool",
+                      "feedback": "Wool is warm, but it absorbs water."
+                    }
+                  ]
+                },
+                {
+                  "id": "y2cm-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "A workshop window must let light in and keep rain out. Which material is best?",
+                  "hint": "A window needs to be transparent.",
+                  "workedSolution": "Glass is transparent, so light passes through it, and it keeps rain out.",
+                  "correctFeedback": "Yes — glass is transparent.",
+                  "answerId": "glass",
+                  "options": [
+                    {
+                      "id": "glass",
+                      "label": "Glass"
+                    },
+                    {
+                      "id": "wood",
+                      "label": "Wood",
+                      "feedback": "Wood blocks the light."
+                    },
+                    {
+                      "id": "wool",
+                      "label": "Wool",
+                      "feedback": "Wool blocks the light and absorbs rain."
+                    },
+                    {
+                      "id": "metal",
+                      "label": "Metal",
+                      "feedback": "Metal blocks the light and is very heavy."
+                    }
+                  ]
+                },
+                {
+                  "id": "y2cm-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "Tray A tests plastic with 10 millilitres of water on a square 10 centimetres across. Which tray B makes a fair test of cotton?",
+                  "hint": "A fair test changes only the material.",
+                  "workedSolution": "Tray B must have cotton, with the same 10 millilitres of water and the same 10 centimetre square.",
+                  "correctFeedback": "Yes — only the material changed.",
+                  "answerId": "fair",
+                  "options": [
+                    {
+                      "id": "fair",
+                      "label": "Cotton, 10 millilitres, 10 centimetre square"
+                    },
+                    {
+                      "id": "more-water",
+                      "label": "Cotton, 30 millilitres, 10 centimetre square",
+                      "feedback": "The water changed too, so the test is not fair."
+                    },
+                    {
+                      "id": "same",
+                      "label": "Plastic, 10 millilitres, 10 centimetre square",
+                      "feedback": "Both trays are the same, so there is nothing to compare."
+                    },
+                    {
+                      "id": "bigger",
+                      "label": "Cotton, 10 millilitres, 20 centimetre square",
+                      "feedback": "The size changed too, so the test is not fair."
+                    }
+                  ]
+                },
+                {
+                  "id": "y2cm-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: a thick cotton coat is waterproof because it is thick.",
+                  "hint": "Think about a thick towel in water.",
+                  "workedSolution": "False. Thick cotton soaks water up like a towel. Thick does not mean waterproof.",
+                  "correctFeedback": "Correct — thick cotton still absorbs water.",
+                  "answer": false
+                },
+                {
+                  "id": "y2cm-q5",
+                  "kind": "fill_blank",
+                  "prompt": "A material that soaks water up, like cotton in a towel, is called _____.",
+                  "hint": "It is the opposite of waterproof.",
+                  "workedSolution": "Cotton is absorbent because it soaks water up.",
+                  "correctFeedback": "Yes — absorbent.",
+                  "acceptedAnswers": ["absorbent"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y2cm-q6",
+                  "kind": "matching",
+                  "prompt": "Match each job to the best material.",
+                  "hint": "Think about the property each job needs.",
+                  "workedSolution": "A towel needs absorbent cotton, a window needs transparent glass, a jumper needs warm wool and a bridge needs strong wood.",
+                  "correctFeedback": "Well matched!",
+                  "left": [
+                    {
+                      "id": "towel",
+                      "label": "Towel"
+                    },
+                    {
+                      "id": "window",
+                      "label": "Window"
+                    },
+                    {
+                      "id": "jumper",
+                      "label": "Jumper"
+                    },
+                    {
+                      "id": "bridge",
+                      "label": "Bridge plank"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "glass",
+                      "label": "Glass"
+                    },
+                    {
+                      "id": "wool",
+                      "label": "Wool"
+                    },
+                    {
+                      "id": "wood",
+                      "label": "Wood"
+                    },
+                    {
+                      "id": "cotton",
+                      "label": "Cotton cloth"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "towel",
+                      "rightId": "cotton"
+                    },
+                    {
+                      "leftId": "window",
+                      "rightId": "glass"
+                    },
+                    {
+                      "leftId": "jumper",
+                      "rightId": "wool"
+                    },
+                    {
+                      "leftId": "bridge",
+                      "rightId": "wood"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Choose materials by their properties: waterproof for rain, absorbent for towels, transparent for windows, strong for bridges and warm for jumpers. Test fairly, changing only one thing."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y2cm-q1",
+            "y2cm-q2",
+            "y2cm-q3",
+            "y2cm-q4",
+            "y2cm-q5",
+            "y2cm-q6"
+          ],
+          "curriculumRef": {
+            "objectiveCode": "C2.1C, C2.1F, C2.1G",
+            "sourceEdition": "Pearson iPrimary Science (2018), public Year 2 sample scheme of work",
+            "sourceLocator": "Public example scheme, p. 1, Year 2 Term 1: Materials, properties and uses."
+          },
+          "objectiveCodes": ["C2.1C", "C2.1F", "C2.1G"]
+        },
+        {
+          "id": "y2-two-materials-one-object",
+          "title": "One object, two suitable materials",
+          "order": 3,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": ["edexcel-iprimary"],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 2,
+          "strand": "chemistry",
+          "canonicalTopicId": "materials-properties-uses",
+          "objectiveCodes": ["C2.1A", "C2.1C", "C2.1F"],
+          "curriculumRef": {
+            "objectiveCode": "C2.1A, C2.1C, C2.1F",
+            "sourceEdition": "Pearson iPrimary Science (2018), public Year 2 sample scheme of work",
+            "sourceLocator": "Public example scheme, p. 1, Year 2 Term 1: Materials, properties and uses."
+          },
+          "objectives": [
+            {
+              "id": "pair",
+              "text": "Choose two different materials that can do the same job."
+            },
+            {
+              "id": "test",
+              "text": "Explain a choice using the result of a suitable test."
+            }
+          ],
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Twin Sample Studio",
+              "gameId": "twin-sample-studio",
+              "summary": "Compare two samples, run the same test on both, and find more than one way to make an object."
+            },
+            {
+              "id": "read",
+              "kind": "text",
+              "title": "The job stays the same",
+              "paragraphs": [
+                "A coin tray is an object. A potter might make one from clay and a carpenter might make one from wood. Different materials can make the same kind of object.",
+                "Ask what the object must do. A bend test can tell you whether a sample will curl round a handle. It cannot tell you whether the sample will blot a spill."
+              ]
+            },
+            {
+              "id": "example",
+              "kind": "worked_example",
+              "title": "Two handles for one bag",
+              "prompt": "A cloth strip and a webbing strip both bent round a test handle. Can either strip hold a heavy bag?",
+              "steps": [
+                {
+                  "id": "s1",
+                  "title": "Read the observation",
+                  "explanation": "Both strips can bend round the test handle."
+                },
+                {
+                  "id": "s2",
+                  "title": "Spot the missing evidence",
+                  "explanation": "Bending does not show how much weight a material can hold. A load test would be needed for that question."
+                }
+              ]
+            },
+            {
+              "id": "one-test",
+              "kind": "callout",
+              "title": "What did your test show?",
+              "tone": "tip",
+              "text": "Say what happened to the piece you tested. A clear piece of plastic film and an opaque piece of plastic do not act the same way in a window test."
+            },
+            {
+              "id": "word-box",
+              "kind": "vocabulary",
+              "title": "Workshop words",
+              "terms": [
+                {
+                  "id": "object",
+                  "term": "Object",
+                  "definition": "A thing, such as a bowl or a sleeve."
+                },
+                {
+                  "id": "material",
+                  "term": "Material",
+                  "definition": "What an object is made from."
+                },
+                {
+                  "id": "sample",
+                  "term": "Sample",
+                  "definition": "A piece you choose to look at or test."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Explain your evidence",
+              "questions": [
+                {
+                  "id": "ts-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "A wooden bowl and a steel bowl both hold counters. What stayed the same?",
+                  "hint": "Name each object before naming its material.",
+                  "workedSolution": "Both objects are bowls.",
+                  "correctFeedback": "Both objects are bowls.",
+                  "answerId": "option-2",
+                  "options": [
+                    {
+                      "id": "option-1",
+                      "label": "The material",
+                      "feedback": "Wood and steel are different materials."
+                    },
+                    {
+                      "id": "option-2",
+                      "label": "The kind of object"
+                    },
+                    {
+                      "id": "option-3",
+                      "label": "The colour of every counter",
+                      "feedback": "The test did not tell us about the colours."
+                    }
+                  ]
+                },
+                {
+                  "id": "ts-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "You need a panel that lets you read a sign behind it. Which comparison gives useful evidence?",
+                  "hint": "Test the property needed for this job.",
+                  "workedSolution": "Keeping the sign the same lets you compare what you can see.",
+                  "correctFeedback": "Keeping the sign the same lets you compare what you can see.",
+                  "answerId": "option-3",
+                  "options": [
+                    {
+                      "id": "option-1",
+                      "label": "See which panel feels heavier",
+                      "feedback": "Weight does not tell you whether you can read through it."
+                    },
+                    {
+                      "id": "option-2",
+                      "label": "Fold both panels",
+                      "feedback": "Bending tests flexibility, not whether the sign is visible."
+                    },
+                    {
+                      "id": "option-3",
+                      "label": "Look at the same sign through each panel"
+                    }
+                  ]
+                },
+                {
+                  "id": "ts-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "Two different samples both lifted a water drop. Which conclusion fits that test?",
+                  "hint": "Say what you observed, not a property you did not test.",
+                  "workedSolution": "Both samples showed absorption in this test.",
+                  "correctFeedback": "Both samples showed absorption in this test.",
+                  "answerId": "option-1",
+                  "options": [
+                    {
+                      "id": "option-1",
+                      "label": "Either sample could help blot a small spill"
+                    },
+                    {
+                      "id": "option-2",
+                      "label": "Both samples must be made of cotton",
+                      "feedback": "Different materials can both take up water."
+                    },
+                    {
+                      "id": "option-3",
+                      "label": "Both samples are see-through",
+                      "feedback": "No one checked whether light passes through."
+                    }
+                  ]
+                },
+                {
+                  "id": "ts-q4",
+                  "kind": "multiple_choice",
+                  "prompt": "A sleeve has to bend AND blot a drop. The sample bends but leaves the drop on the tile. What can you say?",
+                  "hint": "Check each need separately.",
+                  "workedSolution": "Bending alone is not enough for this sleeve.",
+                  "correctFeedback": "Bending alone is not enough for this sleeve.",
+                  "answerId": "option-2",
+                  "options": [
+                    {
+                      "id": "option-1",
+                      "label": "It cannot bend",
+                      "feedback": "You saw it bend."
+                    },
+                    {
+                      "id": "option-2",
+                      "label": "It meets only one of the two needs"
+                    },
+                    {
+                      "id": "option-3",
+                      "label": "It meets both needs",
+                      "feedback": "It left the drop on the tile."
+                    }
+                  ]
+                },
+                {
+                  "id": "ts-q5",
+                  "kind": "multiple_choice",
+                  "prompt": "Mira compared the very same piece of felt on both benches. Did she compare two different materials?",
+                  "hint": "Which material was on each bench?",
+                  "workedSolution": "Both benches had felt. A new material is needed for this comparison.",
+                  "correctFeedback": "Both benches had felt. A new material is needed for this comparison.",
+                  "answerId": "option-1",
+                  "options": [
+                    {
+                      "id": "option-1",
+                      "label": "No. She needs a different material on one bench."
+                    },
+                    {
+                      "id": "option-2",
+                      "label": "Yes. There were two benches.",
+                      "feedback": "Count the materials, not the benches."
+                    },
+                    {
+                      "id": "option-3",
+                      "label": "Yes. She tested it twice.",
+                      "feedback": "Repeating a test is useful, but does not change the material."
+                    }
+                  ]
+                },
+                {
+                  "id": "ts-q6",
+                  "kind": "multiple_choice",
+                  "prompt": "A clear window panel and a shiny steel tile are tested with the same printed star. The star is visible only through the clear panel. What does this show?",
+                  "hint": "Think about what you saw, not how shiny the tile looked.",
+                  "workedSolution": "The shiny tile hid the star in this test.",
+                  "correctFeedback": "The shiny tile hid the star in this test.",
+                  "answerId": "option-3",
+                  "options": [
+                    {
+                      "id": "option-1",
+                      "label": "Both let you read the star.",
+                      "feedback": "The tile hid the star."
+                    },
+                    {
+                      "id": "option-2",
+                      "label": "The tile will not fold.",
+                      "feedback": "There was no folding test."
+                    },
+                    {
+                      "id": "option-3",
+                      "label": "A shiny surface need not be see-through."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "ts-q1",
+            "ts-q2",
+            "ts-q3",
+            "ts-q4",
+            "ts-q5",
+            "ts-q6"
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "job",
+                "textBlockId": "read",
+                "startMs": 0,
+                "endMs": 7500,
+                "text": "A wooden tray and a clay tray are still trays. Think about the job as well as the material."
+              },
+              {
+                "id": "evidence",
+                "textBlockId": "example",
+                "startMs": 7500,
+                "endMs": 15000,
+                "text": "A strip can bend, but a bend test does not tell us how much weight it holds. Pick the test that answers your question."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "living-things",
+      "title": "Living things and their habitats",
+      "order": 3,
+      "strand": "biology",
+      "canonicalTopicId": "living-things-habitats",
+      "lessons": [
+        {
+          "id": "y2-habitats",
+          "title": "Habitats and microhabitats",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 2,
+          "strand": "biology",
+          "canonicalTopicId": "habitats-microhabitats",
+          "objectives": [
+            {
+              "id": "home",
+              "text": "Match animals and plants to a habitat that provides what they need."
+            },
+            {
+              "id": "needs",
+              "text": "Explain that a habitat provides food, water and shelter."
+            },
+            {
+              "id": "micro",
+              "text": "Describe microhabitats and the conditions minibeasts need there."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "A habitat provides food, water and shelter. Frogs need a pond, crabs need the seashore, dormice need a hedgerow and bluebells need the shady woodland floor."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Microhabitats are tiny homes. Woodlice and worms need damp, dark places under logs, but ladybirds hunt on sunny leaves."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Remember: a habitat is more than a house. It provides everything a living thing needs."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Hedgerow Homes",
+              "gameId": "hedgerow-homes",
+              "summary": "Find the right home for each living thing with Hazel the dormouse."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Homes that provide what is needed",
+              "paragraphs": [
+                "A habitat is where a living thing lives. It provides food, water and shelter. Frogs and newts live in a pond, where they can swim and lay eggs. Crabs live on the seashore, in salty rock pools. Dormice and robins live in a hedgerow, with berries to eat and branches for nests.",
+                "Plants need habitats too. Bluebells grow on the woodland floor, where the soil is shady and damp. A habitat is more than a house — living things depend on it for everything they need."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Tiny homes",
+              "paragraphs": [
+                "A microhabitat is a very small habitat, like under a log or in leaf litter. Woodlice and earthworms live there because it is damp and dark. They would dry out on a sunny path.",
+                "Not all minibeasts want damp and dark. Ladybirds hunt aphids on sunny leaves. Different living things need different conditions, even in tiny homes."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "More than a house",
+              "tone": "remember",
+              "text": "A habitat is more than a house or bed. It must provide food, water and shelter, in the right conditions."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Stocking Hazel's hedgerow",
+              "prompt": "Hazel the dormouse lives in a hedgerow with a stream. What does her habitat provide?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Food",
+                  "explanation": "Hazelnuts and berries grow in the hedge for Hazel to eat."
+                },
+                {
+                  "id": "st2",
+                  "title": "Water",
+                  "explanation": "The stream beside the hedge gives Hazel water to drink."
+                },
+                {
+                  "id": "st3",
+                  "title": "Shelter",
+                  "explanation": "Hazel weaves a round nest in the hedge branches to sleep in safely."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "habitat",
+                  "term": "Habitat",
+                  "definition": "The place where a living thing lives, providing food, water and shelter."
+                },
+                {
+                  "id": "microhabitat",
+                  "term": "Microhabitat",
+                  "definition": "A very small habitat, like under a log or in leaf litter."
+                },
+                {
+                  "id": "shelter",
+                  "term": "Shelter",
+                  "definition": "A safe place to hide, rest or sleep."
+                },
+                {
+                  "id": "depend",
+                  "term": "Depend",
+                  "definition": "To need something to live, like food, water or shelter."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y2ha-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "A frog needs water to swim in and lay eggs in, and reeds to hide among. Which habitat suits a frog?",
+                  "hint": "Think about where frogspawn is found.",
+                  "workedSolution": "A pond provides water for swimming and eggs, and reeds for shelter.",
+                  "correctFeedback": "Yes — a pond suits a frog.",
+                  "answerId": "pond",
+                  "options": [
+                    {
+                      "id": "pond",
+                      "label": "Pond"
+                    },
+                    {
+                      "id": "hedgerow",
+                      "label": "Hedgerow",
+                      "feedback": "A hedgerow has no water to swim in."
+                    },
+                    {
+                      "id": "woodland",
+                      "label": "Woodland floor",
+                      "feedback": "The woodland floor has no pond water for eggs."
+                    },
+                    {
+                      "id": "seashore",
+                      "label": "Seashore",
+                      "feedback": "Seashore water is salty, which does not suit frogs."
+                    }
+                  ]
+                },
+                {
+                  "id": "y2ha-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "Hazel the dormouse lives in a hedgerow. Which food and shelter suit her?",
+                  "hint": "Dormice live in hedge branches.",
+                  "workedSolution": "Dormice eat hazelnuts and berries and sleep in a nest woven in the hedge.",
+                  "correctFeedback": "Yes — nuts, berries and a hedge nest.",
+                  "answerId": "nuts-nest",
+                  "options": [
+                    {
+                      "id": "nuts-nest",
+                      "label": "Hazelnuts and berries, nest in the hedge"
+                    },
+                    {
+                      "id": "seaweed-rock",
+                      "label": "Seaweed, crack beside a rock pool",
+                      "feedback": "That suits a crab on the seashore, not a dormouse."
+                    },
+                    {
+                      "id": "pondweed-reeds",
+                      "label": "Pondweed, reeds at a pond edge",
+                      "feedback": "That suits pond animals, not a dormouse."
+                    },
+                    {
+                      "id": "fish-sand",
+                      "label": "Small fish, burrow in dry sand",
+                      "feedback": "Dormice do not catch fish or live in sand."
+                    }
+                  ]
+                },
+                {
+                  "id": "y2ha-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "Woodlice dry out quickly in sunshine. Where is the best microhabitat for woodlice?",
+                  "hint": "Woodlice need to stay damp.",
+                  "workedSolution": "Under a damp log it is damp and dark, so woodlice do not dry out.",
+                  "correctFeedback": "Yes — under a damp log.",
+                  "answerId": "log",
+                  "options": [
+                    {
+                      "id": "log",
+                      "label": "Under a damp log"
+                    },
+                    {
+                      "id": "path",
+                      "label": "On a dry, sunny path",
+                      "feedback": "Woodlice would dry out on a sunny path."
+                    },
+                    {
+                      "id": "pond",
+                      "label": "In pond water",
+                      "feedback": "Woodlice live on land, not in pond water."
+                    },
+                    {
+                      "id": "stone",
+                      "label": "On a hot, dry stone",
+                      "feedback": "A hot stone would dry woodlice out."
+                    }
+                  ]
+                },
+                {
+                  "id": "y2ha-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: plants do not need a habitat, only animals do.",
+                  "hint": "Think about bluebells under trees.",
+                  "workedSolution": "False. Plants need a habitat too. Bluebells need shady, damp soil on the woodland floor.",
+                  "correctFeedback": "Correct — plants need habitats too.",
+                  "answer": false
+                },
+                {
+                  "id": "y2ha-q5",
+                  "kind": "fill_blank",
+                  "prompt": "A very small habitat, like under a log or in leaf litter, is called a _____.",
+                  "hint": "Micro means very small.",
+                  "workedSolution": "A tiny habitat such as under a log is a microhabitat.",
+                  "correctFeedback": "Yes — microhabitat.",
+                  "acceptedAnswers": ["microhabitat"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y2ha-q6",
+                  "kind": "matching",
+                  "prompt": "Match each living thing to its habitat.",
+                  "hint": "Think about what each one needs.",
+                  "workedSolution": "Crabs need salty rock pools, robins need hedge branches, frogs need pond water and bluebells need shady woodland soil.",
+                  "correctFeedback": "Well matched!",
+                  "left": [
+                    {
+                      "id": "crab",
+                      "label": "Crab"
+                    },
+                    {
+                      "id": "robin",
+                      "label": "Robin"
+                    },
+                    {
+                      "id": "frog",
+                      "label": "Frog"
+                    },
+                    {
+                      "id": "bluebell",
+                      "label": "Bluebell"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "pond",
+                      "label": "Pond"
+                    },
+                    {
+                      "id": "woodland",
+                      "label": "Woodland floor"
+                    },
+                    {
+                      "id": "seashore",
+                      "label": "Seashore"
+                    },
+                    {
+                      "id": "hedgerow",
+                      "label": "Hedgerow"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "crab",
+                      "rightId": "seashore"
+                    },
+                    {
+                      "leftId": "robin",
+                      "rightId": "hedgerow"
+                    },
+                    {
+                      "leftId": "frog",
+                      "rightId": "pond"
+                    },
+                    {
+                      "leftId": "bluebell",
+                      "rightId": "woodland"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "A habitat provides food, water and shelter. Microhabitats are tiny homes: woodlice and worms need damp, dark places, but ladybirds hunt in sunny leaves."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y2ha-q1",
+            "y2ha-q2",
+            "y2ha-q3",
+            "y2ha-q4",
+            "y2ha-q5",
+            "y2ha-q6"
+          ]
+        },
+        {
+          "id": "y2-seeds-and-growing",
+          "title": "Seeds, germination and growing plants",
+          "order": 2,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 2,
+          "strand": "biology",
+          "canonicalTopicId": "seeds-germination-growth",
+          "objectives": [
+            {
+              "id": "germinate",
+              "text": "Describe what seeds need to germinate and the order root and shoot grow."
+            },
+            {
+              "id": "grow",
+              "text": "Explain what seedlings need to grow healthily."
+            },
+            {
+              "id": "measure",
+              "text": "Measure sprout height in centimetres and plan a fair test."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Seeds need water, warmth and air to germinate, but not light. The root grows down first, then the shoot grows up and the leaves open."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Seedlings in the dark grow pale and leggy. Test conditions fairly, changing one thing, and measure height in centimetres."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Remember: soil is not plant food. Leaves make the food using light."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Sprout Station",
+              "gameId": "sprout-station",
+              "summary": "Wake seeds up and grow healthy sprouts with Sage the snail."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Waking up and growing",
+              "paragraphs": [
+                "A seed germinates when it starts to grow. Seeds need water, warmth and air to germinate. They do not need light to germinate — seeds germinate underground in the dark. The root grows down first, then the shoot grows up, and then the leaves open.",
+                "Once leaves open, the seedling needs bright light and the right amount of water to grow healthily. Leaves make the plant's food using light. Soil gives water and minerals, but not ready-made food."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Healthy or pale and leggy?",
+              "paragraphs": [
+                "Seedlings grown in the dark grow pale and leggy — tall, thin and weak — because their leaves cannot make food without light. Too much water harms roots too, because roots need air as well as water.",
+                "We can test growing conditions fairly. Change only one thing, such as the amount of water, keep everything else the same, and measure sprout height in centimetres to compare."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Soil is not plant food",
+              "tone": "watch_out",
+              "text": "Soil gives a plant water and minerals, not ready-made food. Leaves make the food using light, and a seed starts with food stored inside it."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Testing water fairly",
+              "prompt": "Tray A gets 10 millilitres of water in a bright window, in warm air. How do we test 30 millilitres fairly in tray B?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Change one thing",
+                  "explanation": "Only the water changes, from 10 millilitres to 30 millilitres."
+                },
+                {
+                  "id": "st2",
+                  "title": "Keep the rest the same",
+                  "explanation": "Tray B also sits in a bright window in warm air."
+                },
+                {
+                  "id": "st3",
+                  "title": "Measure and compare",
+                  "explanation": "Measure each sprout's height in centimetres after a week."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "germinate",
+                  "term": "Germinate",
+                  "definition": "When a seed starts to grow."
+                },
+                {
+                  "id": "seedling",
+                  "term": "Seedling",
+                  "definition": "A young plant that has just started growing."
+                },
+                {
+                  "id": "root",
+                  "term": "Root",
+                  "definition": "The part that grows down first and takes in water."
+                },
+                {
+                  "id": "shoot",
+                  "term": "Shoot",
+                  "definition": "The part that grows up towards the light."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y2sg-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "A bean seed is in a tray. Which conditions will help it germinate?",
+                  "hint": "Seeds need water, warmth and air.",
+                  "workedSolution": "Damp, warm conditions with air getting in help a seed germinate.",
+                  "correctFeedback": "Yes — damp, warm and airy.",
+                  "answerId": "damp-warm",
+                  "options": [
+                    {
+                      "id": "damp-warm",
+                      "label": "Damp, warm, lid open for air"
+                    },
+                    {
+                      "id": "dry-cold",
+                      "label": "Dry, cold, sealed tight",
+                      "feedback": "A dry, cold seed stays asleep."
+                    },
+                    {
+                      "id": "flooded",
+                      "label": "Flooded under water, warm",
+                      "feedback": "Under water the seed cannot get air."
+                    },
+                    {
+                      "id": "frozen",
+                      "label": "Frozen solid, lid open",
+                      "feedback": "A frozen seed cannot germinate."
+                    }
+                  ]
+                },
+                {
+                  "id": "y2sg-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "Bean seedlings grown in a dark cupboard are pale, tall, thin and weak. Why?",
+                  "hint": "Think about what leaves need to make food.",
+                  "workedSolution": "Without light, leaves cannot make food, so seedlings grow pale and leggy.",
+                  "correctFeedback": "Yes — they need light to make food.",
+                  "answerId": "no-light",
+                  "options": [
+                    {
+                      "id": "no-light",
+                      "label": "Their leaves cannot make food without light"
+                    },
+                    {
+                      "id": "too-much-food",
+                      "label": "The soil gave them too much ready-made food",
+                      "feedback": "Soil does not contain ready-made food for plants."
+                    },
+                    {
+                      "id": "too-warm",
+                      "label": "The cupboard was too warm",
+                      "feedback": "Warmth helps seedlings; darkness is the problem."
+                    },
+                    {
+                      "id": "roots-first",
+                      "label": "Their roots grew before their shoots",
+                      "feedback": "Roots growing first is normal and healthy."
+                    }
+                  ]
+                },
+                {
+                  "id": "y2sg-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "A sprout reaches the 8 mark on a ruler marked in centimetres. How tall is the sprout?",
+                  "hint": "Height is measured in centimetres.",
+                  "workedSolution": "The sprout reaches 8 on the centimetre ruler, so it is 8 centimetres tall.",
+                  "correctFeedback": "Yes — 8 centimetres.",
+                  "answerId": "8cm",
+                  "options": [
+                    {
+                      "id": "8cm",
+                      "label": "8 centimetres"
+                    },
+                    {
+                      "id": "8ml",
+                      "label": "8 millilitres",
+                      "feedback": "Millilitres measure water, not height."
+                    },
+                    {
+                      "id": "8g",
+                      "label": "8 grams",
+                      "feedback": "Grams measure mass, not height."
+                    },
+                    {
+                      "id": "80cm",
+                      "label": "80 centimetres",
+                      "feedback": "Read the ruler mark again: it reaches 8, not 80."
+                    }
+                  ]
+                },
+                {
+                  "id": "y2sg-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: seeds need light to germinate.",
+                  "hint": "Think about seeds underground in soil.",
+                  "workedSolution": "False. Seeds need water, warmth and air to germinate. Seedlings need light after their leaves open.",
+                  "correctFeedback": "Correct — seeds germinate in the dark.",
+                  "answer": false
+                },
+                {
+                  "id": "y2sg-q5",
+                  "kind": "fill_blank",
+                  "prompt": "When a seed germinates, the first part to grow, downwards into the soil, is the _____.",
+                  "hint": "It anchors the seedling and takes in water.",
+                  "workedSolution": "The root grows down first, before the shoot grows up.",
+                  "correctFeedback": "Yes — the root.",
+                  "acceptedAnswers": ["root", "roots", "the root"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y2sg-q6",
+                  "kind": "ordering",
+                  "prompt": "Put the stages of a seed growing in order, starting with the seed.",
+                  "hint": "What grows out of the seed first?",
+                  "workedSolution": "First the seed, then the root grows down, then the shoot grows up, then the leaves open.",
+                  "correctFeedback": "That is how a seed grows!",
+                  "items": [
+                    {
+                      "id": "leaves",
+                      "label": "Leaves open"
+                    },
+                    {
+                      "id": "seed",
+                      "label": "Seed"
+                    },
+                    {
+                      "id": "shoot",
+                      "label": "Shoot grows up"
+                    },
+                    {
+                      "id": "root",
+                      "label": "Root grows down"
+                    }
+                  ],
+                  "answerIds": ["seed", "root", "shoot", "leaves"]
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Seeds need water, warmth and air to germinate, and the root grows first. Seedlings need bright light and the right amount of water. Measure height in centimetres."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y2sg-q1",
+            "y2sg-q2",
+            "y2sg-q3",
+            "y2sg-q4",
+            "y2sg-q5",
+            "y2sg-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seasons",
+      "title": "Seasons and weather",
+      "order": 4,
+      "strand": "earth-and-space",
+      "canonicalTopicId": "seasons-weather",
+      "lessons": [
+        {
+          "id": "y2-seasons-and-weather",
+          "title": "Seasons, weather and day length",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Edexcel iPrimary Science (2018)",
+          "gradeLevel": 2,
+          "strand": "earth-and-space",
+          "canonicalTopicId": "seasons-weather-day-length",
+          "objectives": [
+            {
+              "id": "seasons",
+              "text": "Match signs to spring, summer, autumn and winter in many northern places."
+            },
+            {
+              "id": "daylight",
+              "text": "Describe how day length and the Sun's path change through the year."
+            },
+            {
+              "id": "record",
+              "text": "Record weather with symbols and temperature, and dress for the day."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "In many northern places the year turns through spring, summer, autumn and winter. Days are longest in summer and shortest in winter."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Weather is what happens today. A season is the pattern over many weeks, and animals like Alba change their coats with the seasons."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Remember: one day's weather does not make a season. A snowy April day is still spring."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Season Wheel",
+              "gameId": "season-wheel",
+              "summary": "Turn the wheel through the year with Alba the arctic fox."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "The turning year",
+              "paragraphs": [
+                "In many places in the northern part of the world, the year turns through four seasons. In spring, blossom opens and lambs are born. In summer, days are long and warm. In autumn, leaves turn orange and fall. In winter, frost sparkles and trees are bare. Seasons are different in other parts of the world.",
+                "Day length changes through the year. In many northern places, a June day has about 16 hours of daylight and the Sun climbs high. A December day has about 8 hours and the Sun stays low."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Weather and responding to seasons",
+              "paragraphs": [
+                "Weather is what happens today, like rain, sunshine or snow. A season is the pattern over many weeks. One snowy day in April does not make it winter — it is still spring.",
+                "Plants, animals and people respond to the seasons. Alba the arctic fox has a white, thick coat in winter and a brown, thinner coat in summer. We record weather in a diary with symbols and temperature in degrees Celsius, then choose clothing to suit the day."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "One day is not a season",
+              "tone": "remember",
+              "text": "One day's weather does not make a season. Winter does not mean snow every day, and a snowy April day is still spring."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Recording a rainy day",
+              "prompt": "Rain is falling and the thermometer shows 10 °C. How do we record the day and dress for a walk?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Choose the symbol",
+                  "explanation": "A cloud with raindrops is the symbol for rainy weather."
+                },
+                {
+                  "id": "st2",
+                  "title": "Record the temperature",
+                  "explanation": "Write 10 °C, the temperature the thermometer shows."
+                },
+                {
+                  "id": "st3",
+                  "title": "Dress for the weather",
+                  "explanation": "A waterproof coat and boots keep the rain out."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "season",
+                  "term": "Season",
+                  "definition": "One of four parts of the year: spring, summer, autumn or winter."
+                },
+                {
+                  "id": "weather",
+                  "term": "Weather",
+                  "definition": "What the air is like today, such as sunny, rainy or snowy."
+                },
+                {
+                  "id": "daylight",
+                  "term": "Daylight",
+                  "definition": "The light part of the day, from sunrise to sunset."
+                },
+                {
+                  "id": "thermometer",
+                  "term": "Thermometer",
+                  "definition": "A tool that measures temperature in degrees Celsius."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y2se-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "In many northern places, blossom is opening and lambs are being born in March. Which season is it?",
+                  "hint": "Blossom and baby animals mean new growth.",
+                  "workedSolution": "Blossom and lambs in March are signs of spring in many northern places.",
+                  "correctFeedback": "Yes — spring.",
+                  "answerId": "spring",
+                  "options": [
+                    {
+                      "id": "spring",
+                      "label": "Spring"
+                    },
+                    {
+                      "id": "summer",
+                      "label": "Summer",
+                      "feedback": "Summer has long, warm days and green trees."
+                    },
+                    {
+                      "id": "autumn",
+                      "label": "Autumn",
+                      "feedback": "In autumn leaves turn orange and fall."
+                    },
+                    {
+                      "id": "winter",
+                      "label": "Winter",
+                      "feedback": "In winter there is frost and trees are bare."
+                    }
+                  ]
+                },
+                {
+                  "id": "y2se-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "In many northern places, a June day has about 16 hours of daylight and a December day has about 8 hours. Which day is longer?",
+                  "hint": "Compare 16 hours with 8 hours.",
+                  "workedSolution": "16 hours is more than 8 hours, so the June day has more daylight.",
+                  "correctFeedback": "Yes — the June day is longer.",
+                  "answerId": "june",
+                  "options": [
+                    {
+                      "id": "june",
+                      "label": "The June day"
+                    },
+                    {
+                      "id": "december",
+                      "label": "The December day",
+                      "feedback": "December has about 8 hours, which is less than 16."
+                    },
+                    {
+                      "id": "same",
+                      "label": "Both are the same length",
+                      "feedback": "Day length changes through the year."
+                    },
+                    {
+                      "id": "night",
+                      "label": "The December night is a longer day",
+                      "feedback": "A long night means a short day."
+                    }
+                  ]
+                },
+                {
+                  "id": "y2se-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "In April, blossom was opening last week, but snow fell today and the thermometer shows 0 °C. Which season is it still?",
+                  "hint": "One day's weather does not change the season.",
+                  "workedSolution": "April is in spring in many northern places. One snowy day is weather, not a new season.",
+                  "correctFeedback": "Yes — it is still spring.",
+                  "answerId": "spring",
+                  "options": [
+                    {
+                      "id": "spring",
+                      "label": "Spring"
+                    },
+                    {
+                      "id": "winter",
+                      "label": "Winter",
+                      "feedback": "One snowy day does not make it winter."
+                    },
+                    {
+                      "id": "summer",
+                      "label": "Summer",
+                      "feedback": "Snow and 0 °C are not summer weather, and April is not summer here."
+                    },
+                    {
+                      "id": "autumn",
+                      "label": "Autumn",
+                      "feedback": "Autumn comes after summer, not in April here."
+                    }
+                  ]
+                },
+                {
+                  "id": "y2se-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: in winter, it snows every single day.",
+                  "hint": "Think about frosty or rainy winter days.",
+                  "workedSolution": "False. Many winter days are frosty, rainy or just cold. Snow does not fall every day.",
+                  "correctFeedback": "Correct — winter is not snowy every day.",
+                  "answer": false
+                },
+                {
+                  "id": "y2se-q5",
+                  "kind": "fill_blank",
+                  "prompt": "In many northern places, days are longest in _____, when the Sun climbs highest.",
+                  "hint": "Think of June and long, warm days.",
+                  "workedSolution": "Days are longest in summer, when the Sun follows a high path.",
+                  "correctFeedback": "Yes — summer.",
+                  "acceptedAnswers": ["summer"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y2se-q6",
+                  "kind": "matching",
+                  "prompt": "Match each season to its sign, in many northern places.",
+                  "hint": "Think about blossom, falling leaves and frost.",
+                  "workedSolution": "Spring has blossom, summer has long warm days, autumn has falling leaves and winter has frost and bare trees.",
+                  "correctFeedback": "Well matched!",
+                  "left": [
+                    {
+                      "id": "spring",
+                      "label": "Spring"
+                    },
+                    {
+                      "id": "summer",
+                      "label": "Summer"
+                    },
+                    {
+                      "id": "autumn",
+                      "label": "Autumn"
+                    },
+                    {
+                      "id": "winter",
+                      "label": "Winter"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "leaves",
+                      "label": "Leaves turn orange and fall"
+                    },
+                    {
+                      "id": "frost",
+                      "label": "Frost and bare trees"
+                    },
+                    {
+                      "id": "blossom",
+                      "label": "Blossom opens"
+                    },
+                    {
+                      "id": "long-warm",
+                      "label": "Long, warm days"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "spring",
+                      "rightId": "blossom"
+                    },
+                    {
+                      "leftId": "summer",
+                      "rightId": "long-warm"
+                    },
+                    {
+                      "leftId": "autumn",
+                      "rightId": "leaves"
+                    },
+                    {
+                      "leftId": "winter",
+                      "rightId": "frost"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "In many northern places, spring brings blossom, summer long warm days, autumn falling leaves and winter frost. Weather is one day; a season is a pattern over many weeks."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y2se-q1",
+            "y2se-q2",
+            "y2se-q3",
+            "y2se-q4",
+            "y2se-q5",
+            "y2se-q6"
+          ]
+        }
+      ]
+    }
+  ]
+}

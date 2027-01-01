@@ -1,0 +1,334 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "maths",
+  "yearId": "year-4",
+  "title": "Maths",
+  "order": 0,
+  "accent": "prussian",
+  "icon": "calculator",
+  "status": "available",
+  "units": [
+    {
+      "id": "fractions",
+      "title": "Fractions",
+      "order": 1,
+      "lessons": [
+        {
+          "id": "y4-compare-fractions",
+          "title": "Compare fractions with the same denominator",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "objectives": [
+            {
+              "id": "compare-same-denominator",
+              "text": "I can compare fractions of equal-sized wholes when the denominators are the same."
+            },
+            {
+              "id": "order-same-denominator",
+              "text": "I can put fractions with the same denominator in order, from smallest to greatest."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "recordedAudio": "/learning/y4-compare-fractions/narration.m4a",
+            "sections": [
+              {
+                "id": "scene-1",
+                "textBlockId": "same-whole",
+                "startMs": 240,
+                "endMs": 8405,
+                "text": "Start with two paper strips of the same length. Divide each strip into eight equal pieces, so each small piece is one eighth."
+              },
+              {
+                "id": "scene-2",
+                "textBlockId": "fraction-rule",
+                "startMs": 9657,
+                "endMs": 16253,
+                "text": "The denominator tells us the number of equal parts in one whole. The numerator counts the parts we have."
+              },
+              {
+                "id": "scene-3",
+                "textBlockId": "worked-eighths",
+                "startMs": 17532,
+                "endMs": 25274,
+                "text": "Both strips have eighths of the same size. Five pieces cover more than three pieces, so five eighths is greater than three eighths."
+              },
+              {
+                "id": "scene-4",
+                "textBlockId": "worked-second",
+                "startMs": 26532,
+                "endMs": 34962,
+                "text": "When all the pieces are the same size, order the fractions by the number of pieces. One eighth comes before four eighths, then seven eighths."
+              },
+              {
+                "id": "scene-5",
+                "textBlockId": "three-point-recap",
+                "startMs": 36240,
+                "endMs": 49188,
+                "text": "The denominator tells how many equal parts make one whole. With the same denominator, a greater numerator gives a greater fraction. To compare physical lengths, check the sizes of the original wholes."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "fraction-video",
+              "kind": "game",
+              "title": "Plank Bridge Builders",
+              "gameId": "plank-bridge",
+              "summary": "Cut, compare and order planks to rebuild the bridges at Mosswick Gorge."
+            },
+            {
+              "id": "same-whole",
+              "kind": "text",
+              "title": "Start with equal-sized wholes",
+              "paragraphs": [
+                "You and a friend start with equal lengths of ribbon. You use three eighths and your friend uses five eighths. Who uses more?",
+                "Imagine two paper strips that are the same length. If we divide each strip into eight equal pieces, each piece is one eighth of its strip.",
+                "Check that the two whole strips are the same length before you compare shaded lengths. One eighth of a long strip is longer than one eighth of a short strip."
+              ]
+            },
+            {
+              "id": "fraction-rule",
+              "kind": "text",
+              "title": "Compare the number of pieces",
+              "paragraphs": [
+                "The denominator is the bottom number. It tells you how many equal parts make one whole.",
+                "The numerator is the top number. It counts those parts. With the same denominator, the greater numerator gives the greater fraction.",
+                "When you compare real lengths, check the wholes first. A quarter of one ribbon might be longer than a quarter of another."
+              ]
+            },
+            {
+              "id": "same-denominator-tip",
+              "kind": "callout",
+              "title": "Only use this shortcut when the denominators match",
+              "tone": "watch_out",
+              "text": "A higher numerator does not always mean a greater fraction. Check the denominators before comparing the top numbers. When you compare real amounts, check that the wholes match too."
+            },
+            {
+              "id": "worked-eighths",
+              "kind": "worked_example",
+              "title": "Which strip has more shaded?",
+              "prompt": "On two equal-sized strips, 3/8 of the first strip and 5/8 of the second are shaded. Which strip has more shaded?",
+              "steps": [
+                {
+                  "id": "equal-pieces",
+                  "title": "Check the whole and the parts",
+                  "explanation": "Both strips are the same length and both have eight equal parts. That means every eighth has the same length."
+                },
+                {
+                  "id": "compare-counts",
+                  "title": "Count the shaded pieces",
+                  "explanation": "The first strip has three shaded pieces. The second has five. Five same-sized pieces cover more than three."
+                },
+                {
+                  "id": "record-comparison",
+                  "title": "Write the comparison",
+                  "explanation": "The second strip has more shaded: 5/8 > 3/8. The open side of the greater-than sign faces 5/8."
+                }
+              ]
+            },
+            {
+              "id": "worked-second",
+              "kind": "worked_example",
+              "title": "Order three fractions",
+              "prompt": "Put 7/8, 1/8 and 4/8 in order from smallest to greatest.",
+              "steps": [
+                {
+                  "id": "step-1",
+                  "title": "Step 1",
+                  "explanation": "They are all eighths."
+                },
+                {
+                  "id": "step-2",
+                  "title": "Step 2",
+                  "explanation": "Order the numerators: 1, 4 and 7."
+                },
+                {
+                  "id": "step-3",
+                  "title": "Step 3",
+                  "explanation": "Write 1/8 < 4/8 < 7/8."
+                }
+              ]
+            },
+            {
+              "id": "fraction-words",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "whole",
+                  "term": "Whole",
+                  "definition": "The complete strip or object before it is divided."
+                },
+                {
+                  "id": "numerator",
+                  "term": "Numerator",
+                  "definition": "The top number in a fraction. It counts the parts we are using."
+                },
+                {
+                  "id": "denominator",
+                  "term": "Denominator",
+                  "definition": "The bottom number in a fraction. It tells how many equal parts make up the whole."
+                },
+                {
+                  "id": "equal-parts",
+                  "term": "Equal parts",
+                  "definition": "Pieces of the same size."
+                }
+              ]
+            },
+            {
+              "id": "fraction-check",
+              "kind": "practice",
+              "title": "Try comparing fractions",
+              "questions": [
+                {
+                  "id": "read-top",
+                  "kind": "fill_blank",
+                  "prompt": "A strip is divided into nine equal parts. Six are shaded. What is the numerator? Type just that number.",
+                  "hint": "The numerator counts the shaded parts, not all the parts.",
+                  "workedSolution": "The fraction is 6/9. The numerator is 6 because six parts are shaded; the denominator is 9 because there are nine equal parts in the whole.",
+                  "correctFeedback": "Yes. The numerator is 6, the number of shaded parts.",
+                  "acceptedAnswers": ["6", "six"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "match-shading",
+                  "kind": "matching",
+                  "prompt": "Match each fraction to the number of shaded parts on a same-sized strip divided into seven equal parts.",
+                  "hint": "The denominator is 7 in every fraction. Look at the top number.",
+                  "workedSolution": "The numerator counts the shaded parts: 1/7 has one, 4/7 has four and 6/7 has six shaded parts.",
+                  "correctFeedback": "Well done. Each numerator matches the number of shaded parts.",
+                  "left": [
+                    {
+                      "id": "one-part",
+                      "label": "1/7"
+                    },
+                    {
+                      "id": "four-parts",
+                      "label": "4/7"
+                    },
+                    {
+                      "id": "six-parts",
+                      "label": "6/7"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "six-shaded",
+                      "label": "6 shaded parts"
+                    },
+                    {
+                      "id": "one-shaded",
+                      "label": "1 shaded part"
+                    },
+                    {
+                      "id": "four-shaded",
+                      "label": "4 shaded parts"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "one-part",
+                      "rightId": "one-shaded"
+                    },
+                    {
+                      "leftId": "four-parts",
+                      "rightId": "four-shaded"
+                    },
+                    {
+                      "leftId": "six-parts",
+                      "rightId": "six-shaded"
+                    }
+                  ]
+                },
+                {
+                  "id": "find-longer",
+                  "kind": "multiple_choice",
+                  "prompt": "Two ribbons started the same length. Which piece is longer: 4/6 of one ribbon or 5/6 of the other?",
+                  "hint": "Both pieces are measured in sixths. Which piece has more sixths?",
+                  "workedSolution": "Each piece is made of sixths of the same size. Five sixths cover more of a ribbon than four sixths, so 5/6 > 4/6.",
+                  "correctFeedback": "Yes. Five same-sized sixths are more than four.",
+                  "options": [
+                    {
+                      "id": "four-sixths",
+                      "label": "4/6",
+                      "feedback": "Four sixths is one piece shorter than five sixths."
+                    },
+                    {
+                      "id": "five-sixths",
+                      "label": "5/6"
+                    },
+                    {
+                      "id": "same-length",
+                      "label": "They are the same length",
+                      "feedback": "The ribbons started the same length, but one piece has four sixths and the other has five."
+                    }
+                  ],
+                  "answerId": "five-sixths"
+                },
+                {
+                  "id": "order-tenths",
+                  "kind": "ordering",
+                  "prompt": "Order these fractions from smallest to greatest. They refer to strips of the same length.",
+                  "hint": "They are all tenths. Put the numerators in order, starting with the smallest.",
+                  "workedSolution": "Two tenths is the smallest. Then come five tenths and eight tenths. The order is 2/10 < 5/10 < 8/10.",
+                  "correctFeedback": "Exactly. Two, five and eight tenths are in increasing order.",
+                  "items": [
+                    {
+                      "id": "eight-tenths",
+                      "label": "8/10"
+                    },
+                    {
+                      "id": "two-tenths",
+                      "label": "2/10"
+                    },
+                    {
+                      "id": "five-tenths",
+                      "label": "5/10"
+                    }
+                  ],
+                  "answerIds": ["two-tenths", "five-tenths", "eight-tenths"]
+                },
+                {
+                  "id": "check-the-whole",
+                  "kind": "true_false",
+                  "prompt": "True or false: 3/4 of a short ribbon must be longer than 2/4 of a much longer ribbon.",
+                  "hint": "Picture folding each ribbon into four. Would a quarter of each ribbon have the same length?",
+                  "workedSolution": "False. Quarters of the shorter ribbon are smaller. If the ribbons are 8 cm and 20 cm long, 3/4 of the short one is 6 cm and 2/4 of the long one is 10 cm.",
+                  "correctFeedback": "Correct. First check that the two wholes are the same size.",
+                  "answer": false
+                }
+              ]
+            },
+            {
+              "id": "three-point-recap",
+              "kind": "text",
+              "title": "Three things to remember",
+              "paragraphs": [
+                "The denominator tells how many equal parts make one whole.",
+                "With the same denominator, a greater numerator gives a greater fraction.",
+                "To compare physical lengths, check the sizes of the original wholes."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "find-longer",
+            "check-the-whole",
+            "read-top",
+            "match-shading",
+            "order-tenths"
+          ]
+        }
+      ]
+    }
+  ]
+}

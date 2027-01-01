@@ -1,0 +1,72 @@
+# Studytomy crawler policy
+
+# Traditional search engines and AI search/answer/training crawlers
+# Policy: explicitly allow public educational content for search and AI visibility.
+# To opt out of AI training while keeping search indexing, switch GPTBot, ClaudeBot,
+# Google-Extended, Applebot-Extended, and CCBot to Disallow: / below.
+User-agent: Googlebot
+Allow: /
+Disallow: /progress
+Disallow: /api/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /progress
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /progress
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /progress
+Disallow: /api/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /progress
+Disallow: /api/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /progress
+Disallow: /api/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /progress
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /progress
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /progress
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /progress
+Disallow: /api/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /progress
+Disallow: /api/
+
+User-agent: CCBot
+Allow: /
+Disallow: /progress
+Disallow: /api/
+
+User-agent: *
+Allow: /
+Disallow: /progress
+Disallow: /api/
+
+Sitemap: https://practice.studytomy.com/sitemap.xml

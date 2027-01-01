@@ -1,0 +1,309 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "maths",
+  "yearId": "cam-stage-4",
+  "title": "Maths",
+  "order": 0,
+  "board": "cambridge-primary",
+  "boards": [
+    "cambridge-primary"
+  ],
+  "frameworkVersion": "Cambridge Primary Mathematics (0096), Stage 4",
+  "gradeLevel": 4,
+  "accent": "prussian",
+  "icon": "calculator",
+  "status": "available",
+  "units": [
+    {
+      "id": "place-value",
+      "title": "Place value",
+      "order": 1,
+      "canonicalTopicId": "whole-number-place-value-scaling",
+      "lessons": [
+        {
+          "id": "cam4-digit-lift",
+          "title": "Whole-number place-value routes",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "cambridge-primary",
+          "boards": [
+            "cambridge-primary"
+          ],
+          "frameworkVersion": "Cambridge Primary Mathematics (0096), Stage 4",
+          "gradeLevel": 4,
+          "canonicalTopicId": "whole-number-place-value-scaling",
+          "objectiveCodes": [
+            "4Np.02"
+          ],
+          "curriculumRef": {
+            "objectiveCode": "4Np.02",
+            "sourceEdition": "Cambridge Primary Mathematics (0096), Stage 4; Cambridge International Education curriculum coherence example",
+            "sourceLocator": "Number strand, place value, example 4Np.02: https://blog.cambridgeinternational.org/describing-coherence-of-curriculum-pedagogy-and-assessment/"
+          },
+          "objectives": [
+            {
+              "id": "scale",
+              "text": "Use place value to multiply or divide whole numbers by 10 and 100."
+            },
+            {
+              "id": "trace",
+              "text": "Track the value of a marked digit through a move, including a number containing a placeholder zero."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "signs",
+                "textBlockId": "read",
+                "startMs": 0,
+                "endMs": 7000,
+                "text": "The bay signs stay still. Move every digit equally far to change its value."
+              },
+              {
+                "id": "example",
+                "textBlockId": "worked",
+                "startMs": 7000,
+                "endMs": 15000,
+                "text": "Seven hundred and twenty divided by ten is seventy-two. Each digit moves one column to the right."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Digit Lift Depot",
+              "gameId": "digit-lift-depot",
+              "summary": "Control a place-value switchyard. Choose a route for the whole train and predict the column of one marked digit."
+            },
+            {
+              "id": "read",
+              "kind": "text",
+              "title": "The signs stay still",
+              "paragraphs": [
+                "The same digit has a different value in a new column. A 3 in hundreds is worth 300; a 3 in tens is worth 30. The place-value columns do not move.",
+                "Move all digits one place towards larger values to multiply by ten. Two such moves multiply by one hundred. To divide, travel towards smaller values."
+              ]
+            },
+            {
+              "id": "worked",
+              "kind": "worked_example",
+              "title": "A ticket for 720",
+              "prompt": "The ticket reads 720. After division by 10, what happens to the 7?",
+              "steps": [
+                {
+                  "id": "before",
+                  "title": "Locate it",
+                  "explanation": "In 720, 7 is in the hundreds column. It is worth 700."
+                },
+                {
+                  "id": "after",
+                  "title": "Follow the same digit",
+                  "explanation": "After one move right, 7 is in the tens column and 2 is in ones. The new number is 72."
+                }
+              ]
+            },
+            {
+              "id": "zero",
+              "kind": "callout",
+              "title": "A zero can hold a place",
+              "tone": "tip",
+              "text": "Do not erase every zero when dividing. In 4,070 divided by 10 the result is 407: the zero between the 4 and the 7 remains."
+            },
+            {
+              "id": "words",
+              "kind": "vocabulary",
+              "title": "Signal words",
+              "terms": [
+                {
+                  "id": "digit",
+                  "term": "Digit",
+                  "definition": "One of the ten symbols from 0 to 9."
+                },
+                {
+                  "id": "column",
+                  "term": "Place value",
+                  "definition": "The value represented by a digit because of its position."
+                },
+                {
+                  "id": "scale",
+                  "term": "Scale factor",
+                  "definition": "A number used to multiply another quantity."
+                }
+              ]
+            },
+            {
+              "id": "questions",
+              "kind": "practice",
+              "title": "Read the depot tickets",
+              "questions": [
+                {
+                  "id": "dd-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "Multiply 62 by 10. Where does its 2 land?",
+                  "hint": "Track the same digit between fixed place-value columns.",
+                  "workedSolution": "The 2 starts in ones and moves one place left, into tens.",
+                  "correctFeedback": "The 2 starts in ones and moves one place left, into tens.",
+                  "answerId": "option-2",
+                  "options": [
+                    {
+                      "id": "option-1",
+                      "label": "Ones",
+                      "feedback": "That is where it started."
+                    },
+                    {
+                      "id": "option-2",
+                      "label": "Tens"
+                    },
+                    {
+                      "id": "option-3",
+                      "label": "Hundreds",
+                      "feedback": "Two places left would scale by 100."
+                    }
+                  ]
+                },
+                {
+                  "id": "dd-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "A ticket reads 307. What does it read after multiplying by 100?",
+                  "hint": "Track the same digit between fixed place-value columns.",
+                  "workedSolution": "Every digit moves two places left. The zero between 3 and 7 stays between them.",
+                  "correctFeedback": "Every digit moves two places left. The zero between 3 and 7 stays between them.",
+                  "answerId": "option-3",
+                  "options": [
+                    {
+                      "id": "option-1",
+                      "label": "3,070",
+                      "feedback": "That is one stop."
+                    },
+                    {
+                      "id": "option-2",
+                      "label": "3,700",
+                      "feedback": "Keep the internal zero between the 3 and 7."
+                    },
+                    {
+                      "id": "option-3",
+                      "label": "30,700"
+                    }
+                  ]
+                },
+                {
+                  "id": "dd-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "A ticket reads 8,200. Divide it by 100. What is the result?",
+                  "hint": "Track the same digit between fixed place-value columns.",
+                  "workedSolution": "Eight thousands become eight tens and two hundreds become two ones.",
+                  "correctFeedback": "Eight thousands become eight tens and two hundreds become two ones.",
+                  "answerId": "option-1",
+                  "options": [
+                    {
+                      "id": "option-1",
+                      "label": "82"
+                    },
+                    {
+                      "id": "option-2",
+                      "label": "820",
+                      "feedback": "That divides by 10."
+                    },
+                    {
+                      "id": "option-3",
+                      "label": "820,000",
+                      "feedback": "That multiplies by 100."
+                    }
+                  ]
+                },
+                {
+                  "id": "dd-q4",
+                  "kind": "multiple_choice",
+                  "prompt": "In 5,500, mark the second 5 from the left. After dividing by 10, what is that digit worth?",
+                  "hint": "Track the same digit between fixed place-value columns.",
+                  "workedSolution": "The marked 5 starts in hundreds; one place right puts it in tens, worth 50.",
+                  "correctFeedback": "The marked 5 starts in hundreds; one place right puts it in tens, worth 50.",
+                  "answerId": "option-1",
+                  "options": [
+                    {
+                      "id": "option-1",
+                      "label": "50"
+                    },
+                    {
+                      "id": "option-2",
+                      "label": "500",
+                      "feedback": "The first 5 is worth 500 after this move."
+                    },
+                    {
+                      "id": "option-3",
+                      "label": "5",
+                      "feedback": "It did not move two places."
+                    }
+                  ]
+                },
+                {
+                  "id": "dd-q5",
+                  "kind": "multiple_choice",
+                  "prompt": "A train goes from 91 to 9,100. Which two-stop route matches?",
+                  "hint": "Track the same digit between fixed place-value columns.",
+                  "workedSolution": "91 becomes 910 and then 9,100. Two successive factors of ten give a factor of one hundred.",
+                  "correctFeedback": "91 becomes 910 and then 9,100. Two successive factors of ten give a factor of one hundred.",
+                  "answerId": "option-2",
+                  "options": [
+                    {
+                      "id": "option-1",
+                      "label": "Divide by 10, then divide by 10",
+                      "feedback": "Those moves make the value smaller."
+                    },
+                    {
+                      "id": "option-2",
+                      "label": "Multiply by 10, then multiply by 10"
+                    },
+                    {
+                      "id": "option-3",
+                      "label": "Multiply by 10, then add 10",
+                      "feedback": "Adding ten does not shift every digit."
+                    }
+                  ]
+                },
+                {
+                  "id": "dd-q6",
+                  "kind": "multiple_choice",
+                  "prompt": "A pupil says 6,030 divided by 10 is 63 because both zeros go away. Which explanation fits?",
+                  "hint": "Track the same digit between fixed place-value columns.",
+                  "workedSolution": "Each digit moves one place right. Six hundreds, no tens and three ones make 603.",
+                  "correctFeedback": "Each digit moves one place right. Six hundreds, no tens and three ones make 603.",
+                  "answerId": "option-3",
+                  "options": [
+                    {
+                      "id": "option-1",
+                      "label": "All zeros are removed",
+                      "feedback": "A zero between other digits still holds a place."
+                    },
+                    {
+                      "id": "option-2",
+                      "label": "The digits move left",
+                      "feedback": "Dividing makes the digits move right, not left."
+                    },
+                    {
+                      "id": "option-3",
+                      "label": "The result is 603; the zero between 6 and 3 remains"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "dd-q1",
+            "dd-q2",
+            "dd-q3",
+            "dd-q4",
+            "dd-q5",
+            "dd-q6"
+          ]
+        }
+      ]
+    }
+  ]
+}

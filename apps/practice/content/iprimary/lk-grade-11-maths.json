@@ -1,0 +1,532 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "maths",
+  "yearId": "lk-grade-11",
+  "title": "Maths",
+  "order": 0,
+  "board": "sri-lanka-national",
+  "frameworkVersion": "Sri Lanka National Curriculum, Grade 11 (English medium)",
+  "gradeLevel": 11,
+  "accent": "prussian",
+  "icon": "calculator",
+  "status": "available",
+  "units": [
+    {
+      "id": "volume-of-solids",
+      "title": "Volume of solids",
+      "order": 5,
+      "canonicalTopicId": "lk11-volume-of-solids",
+      "lessons": [
+        {
+          "id": "lk11-hollow-sea",
+          "title": "Volume of solids",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 11 (English medium)",
+          "gradeLevel": 11,
+          "canonicalTopicId": "lk11-volume-of-solids",
+          "objectives": [
+            {
+              "id": "basin",
+              "text": "Size a square-based right pyramid from its capacity, using one third of base area times perpendicular height."
+            },
+            {
+              "id": "siphon",
+              "text": "Measure repeated cone discharges, halving the diameter for the radius and squaring it."
+            },
+            {
+              "id": "bank",
+              "text": "Conserve volume when distributing a fixed discharge among equal spheres."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "Capacity is the volume inside a container. A square-based pyramid holds one third of base area times perpendicular height: side 6 dm and height 9 dm give 6² × 9 ÷ 3 = 108 dm³."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "A cone also takes a third: one third of πr²h, with r half the diameter. Equal tips add, so n tips deliver n times one cone."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 12000,
+                "endMs": 18000,
+                "text": "Compare whole volumes, not single dimensions. The same pulse can fill one large chamber or several small ones."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Hollow Sea",
+              "gameId": "hollow-sea",
+              "summary": "Route a glowing tide through a hidden cavern: size a pyramidal basin, programme a tipping cone and share the pulse between spherical chambers."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Capacity and the third",
+              "paragraphs": [
+                "Capacity is the volume inside a container. A square-based pyramid holds one third of base area times perpendicular height: side 6 dm and height 9 dm give 6² × 9 ÷ 3 = 108 dm³.",
+                "A prism on the same base with the same height holds three times as much, 324 dm³. The point of the pyramid is what removes the other two thirds."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Cones and spheres",
+              "paragraphs": [
+                "A cone also takes a third: one third of πr²h, with r half the diameter. Equal tips add, so n tips deliver n times one cone.",
+                "A sphere holds 4⁄3πr³. Doubling the radius multiplies capacity by eight, so eight small spheres can hold exactly as much as one sphere of twice the radius."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Equal volumes, different shapes",
+              "tone": "tip",
+              "text": "Compare whole volumes, not single dimensions. The same pulse can fill one large chamber or several small ones."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Fill a pyramid",
+              "prompt": "A square-based pyramid has side 6 dm and perpendicular height 9 dm. Find its capacity.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Square the side",
+                  "explanation": "The mouth area is 6² = 36 dm²."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Multiply by the height",
+                  "explanation": "36 × 9 = 324, the volume of the matching prism."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Take a third",
+                  "explanation": "324 ÷ 3 = 108 dm³."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "capacity",
+                  "term": "Capacity",
+                  "definition": "The volume inside a container, here measured in cubic decimetres (dm³)."
+                },
+                {
+                  "id": "perpendicular-height",
+                  "term": "Perpendicular height",
+                  "definition": "The vertical depth from the mouth to the apex, measured at right angles to the base."
+                },
+                {
+                  "id": "radius",
+                  "term": "Radius",
+                  "definition": "Half the diameter: the distance from the centre of a circle to its rim."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "How much does a cone hold if its radius is 3 dm and its height is 6 dm?",
+                  "hint": "Start with the circular base.",
+                  "workedSolution": "One third of π × 3² × 6 is 18π dm³.",
+                  "correctFeedback": "Yes. A third of π × 9 × 6 is 18π dm³.",
+                  "options": [
+                    {
+                      "id": "6pi",
+                      "label": "6π dm³",
+                      "feedback": "That misses the square on the radius: 3² is 9, not 3."
+                    },
+                    {
+                      "id": "18pi",
+                      "label": "18π dm³"
+                    },
+                    {
+                      "id": "54pi",
+                      "label": "54π dm³",
+                      "feedback": "That is the cylinder volume. A cone takes a third of it."
+                    }
+                  ],
+                  "answerId": "18pi",
+                  "id": "lk11-hollow-sea-check"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk11-hollow-sea-check"]
+        }
+      ]
+    },
+    {
+      "id": "quadratic-graphs",
+      "title": "Quadratic graphs",
+      "order": 12,
+      "canonicalTopicId": "lk11-quadratic-graphs",
+      "lessons": [
+        {
+          "id": "lk11-afterimage-harbour",
+          "title": "Quadratic graphs",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 11 (English medium)",
+          "gradeLevel": 11,
+          "canonicalTopicId": "lk11-quadratic-graphs",
+          "objectives": [
+            {
+              "id": "vertex",
+              "text": "Locate and classify the turning point of a quadratic graph from completed-square form."
+            },
+            {
+              "id": "synchronise",
+              "text": "Find two distinct positions at the same height, equally far from the axis of symmetry."
+            },
+            {
+              "id": "factor",
+              "text": "Build a factored quadratic from its crossings and turning constraints."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "The axis of symmetry of y = (x − 2)² − 4 is x = 2. The squared term vanishes there, so the lowest point, the turning point, is (2, −4)."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "In y = (x + 2)(x − 3), each factor fixes a crossing: set a factor to zero and x is −2 or 3. Swapping the factors changes nothing."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 12000,
+                "endMs": 18000,
+                "text": "Multiply the whole expression by minus one. Every height changes sign, so the two crossings stay at zero height."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Afterimage Harbour",
+              "gameId": "afterimage-harbour",
+              "summary": "Choreograph a long-exposure photograph: bend one light trail into a ferry hull and another into its canopy."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "The turning point",
+              "paragraphs": [
+                "The axis of symmetry of y = (x − 2)² − 4 is x = 2. The squared term vanishes there, so the lowest point, the turning point, is (2, −4).",
+                "At x = 1 and x = 3 the squared distance from the axis is the same, so both give y = −3. Equal heights sit at equal distances from the axis."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Factors and crossings",
+              "paragraphs": [
+                "In y = (x + 2)(x − 3), each factor fixes a crossing: set a factor to zero and x is −2 or 3. Swapping the factors changes nothing.",
+                "Replacing y = (x + 2)(x − 3) with y = −(x + 2)(x − 3) reflects the graph in the horizontal axis. The crossings stay fixed. Every other point moves to the opposite side."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Crossings stay, the turn moves",
+              "tone": "tip",
+              "text": "Multiply the whole expression by minus one. Every height changes sign, so the two crossings stay at zero height."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Read a completed square",
+              "prompt": "For y = (x − 2)² − 4, find the turning point and the height at x = 1.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Vanish the square",
+                  "explanation": "The bracket is zero at x = 2, leaving y = −4: the turning point is (2, −4)."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Step one unit away",
+                  "explanation": "At x = 1 the bracket is −1, whose square is 1."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Finish",
+                  "explanation": "y = 1 − 4 = −3, the same as at x = 3."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "axis-of-symmetry",
+                  "term": "Axis of symmetry",
+                  "definition": "The vertical line through the turning point; equal heights sit equally far from it."
+                },
+                {
+                  "id": "turning-point",
+                  "term": "Turning point",
+                  "definition": "The lowest point of an upward parabola or the highest point of a downward one."
+                },
+                {
+                  "id": "factor",
+                  "term": "Factor",
+                  "definition": "One bracket of a product such as (x + 2)(x − 3); each factor fixes one crossing."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "Where does y = (x + 2)(x − 3) cross the horizontal axis?",
+                  "hint": "Set each factor equal to zero.",
+                  "workedSolution": "The first factor needs x = −2 and the second needs x = 3.",
+                  "correctFeedback": "Yes. Each value of x makes one of the brackets zero.",
+                  "options": [
+                    {
+                      "id": "neg2-3",
+                      "label": "−2 and 3"
+                    },
+                    {
+                      "id": "2-neg3",
+                      "label": "2 and −3",
+                      "feedback": "Each crossing has the opposite sign to the number in its bracket."
+                    },
+                    {
+                      "id": "2-3",
+                      "label": "2 and 3",
+                      "feedback": "The first bracket, x + 2, is zero at x = −2."
+                    }
+                  ],
+                  "answerId": "neg2-3",
+                  "id": "lk11-afterimage-harbour-check"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk11-afterimage-harbour-check"]
+        }
+      ]
+    },
+    {
+      "id": "matrices",
+      "title": "Matrices",
+      "order": 19,
+      "canonicalTopicId": "lk11-matrices",
+      "lessons": [
+        {
+          "id": "lk11-foldaway-sky",
+          "title": "Matrices",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 11 (English medium)",
+          "gradeLevel": 11,
+          "canonicalTopicId": "lk11-matrices",
+          "objectives": [
+            {
+              "id": "locate",
+              "text": "Read a matrix entry by row first, then column, including entries of zero."
+            },
+            {
+              "id": "refit",
+              "text": "Add, subtract and scale matrices entry by entry in corresponding positions."
+            },
+            {
+              "id": "extend",
+              "text": "Compute and interpret a matrix product: each row of counts meets the same column of lengths."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "A matrix entry has an address: row first, column second. An entry of zero still has a valid address, and swapping the labels moves every drawer."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "A matrix product pairs each row of the first matrix with each column of the next. A row of 3 ribs and 2 links with lengths 2 and 4 gives reach 3 × 2 + 2 × 4 = 14."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 12000,
+                "endMs": 18000,
+                "text": "First entry with first length, second with second. Never add all four numbers together."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Foldaway Sky",
+              "gameId": "foldaway-sky",
+              "summary": "Assemble a folding observatory from a grid of parts: read entries, refit trays and unfold two arms to different windows on the sky."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Rows, columns and trays",
+              "paragraphs": [
+                "A matrix entry has an address: row first, column second. An entry of zero still has a valid address, and swapping the labels moves every drawer.",
+                "Addition and subtraction work on corresponding positions. A scalar multiplier affects every entry, so two identical trays double the whole board."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Rows meet columns",
+              "paragraphs": [
+                "A matrix product pairs each row of the first matrix with each column of the next. A row of 3 ribs and 2 links with lengths 2 and 4 gives reach 3 × 2 + 2 × 4 = 14.",
+                "If the two arms together use as many ribs as links, swapping the rib and link lengths keeps the total reach the same. The longer arm can change sides."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Pair entries in order",
+              "tone": "tip",
+              "text": "First entry with first length, second with second. Never add all four numbers together."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Reach of one arm",
+              "prompt": "A row reads 3 ribs and 2 links. Ribs are 2 m and links 4 m. Find the reach.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Pair the ribs",
+                  "explanation": "3 ribs × 2 m = 6 m."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Pair the links",
+                  "explanation": "2 links × 4 m = 8 m."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Add the parts",
+                  "explanation": "6 + 8 = 14 m."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "matrix",
+                  "term": "Matrix",
+                  "definition": "A rectangular grid of entries arranged in rows and columns."
+                },
+                {
+                  "id": "entry",
+                  "term": "Entry",
+                  "definition": "One number in a matrix, addressed by its row and then its column."
+                },
+                {
+                  "id": "scalar",
+                  "term": "Scalar",
+                  "definition": "A single number that multiplies every entry of a matrix."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "A row reads 1, 4. The length column reads 3 above 2. What is the product entry?",
+                  "hint": "Pair entries in order.",
+                  "workedSolution": "One lot of three plus four lots of two gives 11.",
+                  "correctFeedback": "Yes. 1 × 3 + 4 × 2 = 11.",
+                  "options": [
+                    {
+                      "id": "11",
+                      "label": "11"
+                    },
+                    {
+                      "id": "14",
+                      "label": "14",
+                      "feedback": "That reverses the column: pair 1 with 3 and 4 with 2."
+                    },
+                    {
+                      "id": "10",
+                      "label": "10",
+                      "feedback": "That adds all four entries instead of pairing them."
+                    }
+                  ],
+                  "answerId": "11",
+                  "id": "lk11-foldaway-sky-check"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk11-foldaway-sky-check"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Frame comparison</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --ink: #f3f3ef;
+        --line: #373938;
+        --muted: #b0b6b3;
+        --a: #9fe6d2;
+        --b: #ffca8e;
+      }
+      body {
+        background: #131514;
+        color: var(--ink);
+        font:
+          14px/1.55 system-ui,
+          sans-serif;
+        max-width: 1920px;
+        margin: auto;
+        padding: clamp(14px, 3vw, 50px);
+      }
+      header,
+      nav,
+      footer,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(22px, 2.5vw, 38px);
+        letter-spacing: -0.04em;
+        font-weight: 570;
+      }
+      h2 {
+        color: var(--muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-weight: 600;
+      }
+      button,
+      #choose,
+      select {
+        font: inherit;
+        max-width: 100%;
+        border: 1px solid var(--line);
+        color: inherit;
+        border-radius: 6px;
+        padding: 6px 12px;
+        background: #1d201f;
+        cursor: pointer;
+      }
+      button:hover,
+      #choose:hover,
+      select:hover {
+        border-color: #818681;
+      }
+      :focus-visible {
+        outline: 2px solid var(--a);
+        outline-offset: 3px;
+      }
+      [aria-pressed='true'] {
+        color: #17221f;
+        background: var(--a);
+        border-color: var(--a);
+      }
+      nav {
+        justify-content: start;
+        gap: 6px;
+        margin: 24px 0 14px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(260px, 22%);
+        gap: clamp(18px, 2vw, 38px);
+      }
+      #plate {
+        position: relative;
+        margin: auto;
+        width: min(100%, calc(72vh * var(--aspect)));
+        isolation: isolate;
+        background: #050606;
+        --split: 50%;
+      }
+      img {
+        display: block;
+        width: 100%;
+      }
+      #layer,
+      #split,
+      #area {
+        position: absolute;
+        inset: 0;
+      }
+      #plate[data-mode='wipe'] #layer {
+        clip-path: inset(0 calc(100% - var(--split)) 0 0);
+      }
+      #plate[data-mode='wipe']::after {
+        content: '';
+        position: absolute;
+        left: var(--split);
+        width: 2px;
+        top: 0;
+        bottom: 0;
+        background: #fff;
+        box-shadow: 0 0 3px #000b;
+        pointer-events: none;
+      }
+      #split {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: ew-resize;
+        z-index: 1;
+        direction: ltr;
+      }
+      #plate:has(#split:focus-visible) {
+        outline: 2px solid var(--a);
+        outline-offset: 2px;
+      }
+      #area {
+        border: 1px solid var(--a);
+        box-shadow: 0 0 0 1px #142122;
+        pointer-events: none;
+      }
+      #plate[data-diff] #layer {
+        mix-blend-mode: difference;
+      }
+      #plate[data-diff] {
+        filter: brightness(4);
+      }
+      #plate:is([data-mode='a'], [data-mode='b'], [data-mode='repeat']) #layer,
+      #plate:not([data-mode='wipe']) input {
+        display: none;
+      }
+      #image {
+        background: #080a09;
+        display: grid;
+        align-items: center;
+        overflow: hidden;
+      }
+      #readout,
+      pre,
+      output,
+      td,
+      footer {
+        font:
+          13px/1.55 ui-monospace,
+          monospace;
+        font-variant-numeric: tabular-nums;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        max-height: 26rem;
+        overflow: auto;
+      }
+      section,
+      aside {
+        min-width: 0;
+      }
+      aside {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        padding: 15px 0;
+        border-block: 1px solid var(--line);
+      }
+      output {
+        font-size: 24px;
+        letter-spacing: -0.04em;
+        color: var(--a);
+      }
+      #noise {
+        color: var(--b);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: right;
+      }
+      th {
+        font-weight: 450;
+        text-align: left;
+      }
+      td,
+      th {
+        padding: 5px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      p,
+      footer,
+      #readout {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      footer {
+        padding: 12px 0;
+      }
+      summary {
+        cursor: pointer;
+      }
+      a {
+        color: var(--a);
+      }
+      #steps {
+        display: flex;
+        gap: 4px;
+        padding: 4px 2px 8px;
+        overflow: auto;
+      }
+      #steps button {
+        flex: 1;
+        font:
+          12px ui-monospace,
+          monospace;
+        padding: 6px;
+        min-width: 5ch;
+        border-bottom: 3px solid var(--line);
+      }
+      #steps button[aria-current='step'] {
+        border-bottom-color: var(--a);
+        color: var(--a);
+      }
+      .bars {
+        display: flex;
+        align-items: end;
+        justify-content: center;
+        gap: 2px;
+        height: 42px;
+        margin-bottom: 5px;
+      }
+      .bars span {
+        width: min(37%, 16px);
+        background: var(--a);
+      }
+      .bars span + span {
+        background: var(--b);
+      }
+      #events {
+        overflow-wrap: anywhere;
+      }
+      #detail {
+        margin-top: 20px;
+        border-top: 1px solid var(--line);
+        padding-top: 12px;
+      }
+      #choose {
+        position: relative;
+        overflow: hidden;
+      }
+      #choose:focus-within {
+        outline: 2px solid var(--a);
+      }
+      #file {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        opacity: 0;
+        cursor: pointer;
+      }
+      #crops {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+        align-items: start;
+        gap: 10px;
+        margin: 8px 0;
+      }
+      figure {
+        min-width: 0;
+        margin: 0;
+      }
+      figcaption {
+        margin: 4px 0;
+        color: var(--muted);
+      }
+      .crop {
+        position: relative;
+        overflow: hidden;
+        margin: auto;
+        width: min(100%, calc(36vh * var(--ratio)));
+        aspect-ratio: var(--ratio);
+      }
+      .crop img {
+        position: absolute;
+      }
+      #photo {
+        max-height: 36vh;
+        object-fit: contain;
+      }
+      @media (max-width: 880px) {
+        main {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        body {
+          padding: 16px;
+        }
+        nav {
+          margin-top: 16px;
+        }
+        button {
+          padding: 5px 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h2 id="subject"></h2>
+        <h1>Frame comparison</h1>
+      </div>
+      <select id="time" aria-label="Sample frame"></select>
+    </header>
+    <nav aria-label="View">
+      <button data-view="wipe">Split</button><button data-view="a">A</button
+      ><button data-view="b">B</button> <button data-view="repeat">Repeat A</button
+      ><button data-view="change">Change ×4</button
+      ><button data-view="drift">Repeat drift ×4</button>
+    </nav>
+    <main>
+      <section>
+        <div id="image">
+          <div id="plate" data-mode="wipe">
+            <img id="base" alt="Selected frame" />
+            <img id="layer" alt="" />
+            <span id="area" hidden></span>
+            <input
+              type="range"
+              id="split"
+              aria-label="Amount of A shown on the left"
+              min="0"
+              max="100"
+              value="50"
+              step="0.1"
+            />
+          </div>
+        </div>
+        <footer><span id="caption"></span><span id="resolution"></span></footer>
+        <div id="history" hidden>
+          <h2>Sampled steps</h2>
+          <div id="steps" role="group" aria-label="Select a step"></div>
+          <p>
+            Change (mint) and repeat drift (amber) share a scale within this region. Steps are
+            spaced by sample.
+          </p>
+        </div>
+        <p id="events"></p>
+        <div id="detail">
+          <div class="row">
+            <h2>Compare with a reference</h2>
+            <div class="row">
+              <label id="choose"
+                >Choose local image
+                <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/avif" />
+              </label>
+              <button id="clear" hidden>Remove</button>
+            </div>
+          </div>
+          <div id="crops">
+            <figure>
+              <figcaption>A · Baseline</figcaption>
+              <div class="crop"><img id="cropA" alt="Region from A" /></div>
+            </figure>
+            <figure>
+              <figcaption>B · Variation</figcaption>
+              <div class="crop"><img id="cropB" alt="Region from B" /></div>
+            </figure>
+            <figure id="reference" hidden>
+              <figcaption>Local reference</figcaption>
+              <img id="photo" alt="Chosen reference" />
+            </figure>
+          </div>
+          <p id="hint" role="status">
+            Choose a photograph or crop at a comparable scale. It stays in this tab and is excluded
+            from measurements.
+          </p>
+        </div>
+      </section>
+      <aside>
+        <div class="row">
+          <h2>Region</h2>
+          <select id="region" aria-label="Measurement region"></select>
+        </div>
+        <div class="stats">
+          <div>
+            <h2>Change</h2>
+            <output id="delta"></output>
+          </div>
+          <div>
+            <h2>Repeat drift</h2>
+            <output id="noise"></output>
+          </div>
+        </div>
+        <p>Mean absolute RGB difference in 8-bit values. Compare A to B and A to its repeat.</p>
+        <p id="interpretation" role="status"></p>
+        <h2>Mean display luminance</h2>
+        <table>
+          <tbody id="values"></tbody>
+        </table>
+        <p>Relative luminance from decoded sRGB, after the scene’s display transform.</p>
+        <details>
+          <summary>Stage readings</summary>
+          <pre id="readings"></pre>
+        </details>
+        <details>
+          <summary>Replay plan</summary>
+          <pre id="plan"></pre>
+        </details>
+        <a id="link">Link to this frame and region</a>
+        <a href="comparison.json">Open measurements</a>
+      </aside>
+    </main>
+    <script type="text/plain" id="report">
+      /*REPORT*/
+    </script>
+    <script>
+      const byId = (id) => document.getElementById(id);
+      const difference = (n) => (n > 0 && n < 0.0005 ? '<0.001' : n.toFixed(3));
+      const { sceneId, plan, warmup, samples, results } = JSON.parse(byId('report').textContent);
+      const time = byId('time'),
+        region = byId('region'),
+        plate = byId('plate');
+      const views = document.querySelectorAll('button[data-view]');
+      const captions = {
+        wipe: 'A on the left · Drag to reveal B',
+        a: 'A · Baseline',
+        b: 'B · Variation',
+        repeat: 'A · Replay',
+        change: 'Absolute RGB difference · A and B · ×4',
+        drift: 'Absolute RGB difference · A and its repeat · ×4',
+      };
+      samples.forEach(({ frame, seconds }, i) =>
+        time.add(new Option('Frame ' + frame + '  ·  ' + seconds.toFixed(3) + ' s', i)),
+      );
+      for (const name of Object.keys(samples[0].regions))
+        region.add(new Option(name === 'full' ? 'Full frame' : name, name));
+      byId('subject').textContent = sceneId ?? '';
+      byId('plan').textContent = JSON.stringify({ plan, warmup, results }, null, 2);
+      const buttons = samples.map(({ frame }, index) => {
+        const button = document.createElement('button');
+        const bars = document.createElement('span');
+        bars.className = 'bars';
+        bars.append(document.createElement('span'), document.createElement('span'));
+        button.append(bars, String(frame));
+        button.onclick = () => {
+          time.selectedIndex = index;
+          render();
+        };
+        byId('steps').append(button);
+        return button;
+      });
+      byId('history').hidden = samples.length < 2;
+      function drawHistory() {
+        const areas = samples.map((s) => s.regions[region.value]);
+        const scale = areas.reduce((peak, r) => Math.max(peak, r.changeRGB, r.driftRGB), 0) || 1;
+        buttons.forEach((button, i) => {
+          const { changeRGB, driftRGB } = areas[i];
+          const bars = button.firstElementChild.children;
+          bars[0].style.height = (100 * changeRGB) / scale + '%';
+          bars[1].style.height = (100 * driftRGB) / scale + '%';
+          button.title =
+            'Step ' +
+            samples[i].frame +
+            ' · Change ' +
+            difference(changeRGB) +
+            ' · Drift ' +
+            difference(driftRGB);
+          button.setAttribute('aria-label', button.title);
+          button.setAttribute('aria-current', i === time.selectedIndex ? 'step' : 'false');
+        });
+        const events = (plan.events || []).filter(
+          (e) => e.frame <= samples[time.selectedIndex].frame,
+        );
+        const last = events.at(-1);
+        byId('events').textContent = last
+          ? 'Last input before step ' +
+            last.frame +
+            ['a', 'b']
+              .filter((key) => last[key]?.length)
+              .map((key) => ' · ' + key.toUpperCase() + ' ' + JSON.stringify(last[key]))
+              .join('')
+          : '';
+      }
+
+      const file = byId('file'),
+        photo = byId('photo'),
+        hint = byId('hint');
+      const guidance = hint.textContent;
+      function clearPhoto() {
+        if (photo.src) URL.revokeObjectURL(photo.src);
+        photo.removeAttribute('src');
+        file.value = '';
+        byId('reference').hidden = byId('clear').hidden = true;
+        hint.textContent = guidance;
+      }
+      byId('clear').onclick = clearPhoto;
+      file.onchange = async () => {
+        const input = file.files[0];
+        if (!input) return;
+        if (photo.src) URL.revokeObjectURL(photo.src);
+        const url = URL.createObjectURL(input);
+        photo.src = url;
+        try {
+          await photo.decode();
+          if (url !== photo.src) return;
+          byId('reference').hidden = byId('clear').hidden = false;
+          hint.textContent =
+            'A and B follow the selected region. The reference keeps its original framing. Only A, B and repeat A are measured.';
+        } catch {
+          if (url !== photo.src) return;
+          clearPhoto();
+          hint.textContent = 'Could not open this image. Try a PNG, JPEG, WebP or AVIF file.';
+        }
+      };
+      function render() {
+        const sample = samples[time.selectedIndex],
+          mode = plate.dataset.mode;
+        const { a, b, repeat } = sample.takes;
+        const [, , w, h] = sample.regions.full.rect;
+        const stats = sample.regions[region.value];
+        byId('link').href =
+          '#' + new URLSearchParams({ frame: sample.frame, region: region.value });
+        const [x, y, rw, rh] = stats.rect;
+        drawHistory();
+        for (const [id, take] of [
+          ['cropA', a],
+          ['cropB', b],
+        ]) {
+          const crop = byId(id);
+          crop.parentElement.style.setProperty('--ratio', rw / rh);
+          crop.src = take.image;
+          Object.assign(crop.style, {
+            width: (100 * w) / rw + '%',
+            left: (-100 * x) / rw + '%',
+            top: (-100 * y) / rh + '%',
+          });
+        }
+        const area = byId('area');
+        area.hidden = region.value === 'full';
+        Object.assign(area.style, {
+          left: (x / w) * 100 + '%',
+          top: (y / h) * 100 + '%',
+          width: (rw / w) * 100 + '%',
+          height: (rh / h) * 100 + '%',
+        });
+        plate.style.setProperty('--aspect', w / h);
+        plate.toggleAttribute('data-diff', mode === 'change' || mode === 'drift');
+        byId('base').src = (
+          mode === 'a' ? a : mode === 'repeat' || mode === 'drift' ? repeat : b
+        ).image;
+        byId('layer').src = a.image;
+        byId('caption').textContent = captions[mode];
+        const sizes = [a, b, repeat].map((take) => take.drawingBuffer?.join(' × ') ?? 'unknown');
+        const buffer = new Set(sizes).size === 1 ? sizes[0] : 'A / B / repeat ' + sizes.join(' / ');
+        byId('resolution').textContent = 'Capture ' + w + ' × ' + h + ' · Canvas ' + buffer;
+        byId('readings').textContent = JSON.stringify(sample.takes, null, 2);
+        byId('delta').value = difference(stats.changeRGB);
+        byId('noise').value = difference(stats.driftRGB);
+        byId('interpretation').textContent =
+          stats.driftRGB > 0
+            ? 'A changed on replay. Inspect the drift image for motion, history or exposure changes.'
+            : stats.changeRGB === 0
+              ? 'All three captures match here. If a change was expected, check the input, time and region.'
+              : 'A repeated exactly in this region. Check where the change appears and whether it follows the intended cause.';
+        for (const button of views)
+          button.setAttribute('aria-pressed', String(mode === button.dataset.view));
+        const table = byId('values');
+        table.replaceChildren();
+        for (const [label, value] of [
+          ['A', stats.aY],
+          ['B', stats.bY],
+          ['Repeat A', stats.repeatY],
+        ]) {
+          const row = table.insertRow();
+          row.append(document.createElement('th'));
+          row.cells[0].textContent = label;
+          row.insertCell().textContent = value.toFixed(6);
+        }
+      }
+      for (const button of views)
+        button.onclick = () => {
+          plate.dataset.mode = button.dataset.view;
+          render();
+        };
+      byId('split').oninput = (e) => plate.style.setProperty('--split', e.target.value + '%');
+      time.onchange = region.onchange = render;
+      function openSelection() {
+        const params = new URLSearchParams(location.hash.slice(1));
+        const index = samples.findIndex((s) => String(s.frame) === params.get('frame'));
+        const name = params.get('region');
+        time.selectedIndex = index < 0 ? 0 : index;
+        region.value = name && Object.hasOwn(samples[0].regions, name) ? name : 'full';
+        render();
+      }
+      window.onhashchange = openSelection;
+      openSelection();
+    </script>
+  </body>
+</html>

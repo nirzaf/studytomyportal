@@ -1,0 +1,478 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "english",
+  "yearId": "lk-grade-9",
+  "title": "English",
+  "order": 1,
+  "board": "sri-lanka-national",
+  "frameworkVersion": "Sri Lanka National Curriculum, Grade 9 (English medium)",
+  "gradeLevel": 9,
+  "accent": "cinnabar",
+  "icon": "book",
+  "status": "available",
+  "units": [
+    {
+      "id": "adverbials",
+      "title": "Extinct Friends",
+      "order": 4,
+      "canonicalTopicId": "lk9-adverbials",
+      "lessons": [
+        {
+          "id": "lk9-paper-rainmakers",
+          "title": "Adverbials of time, manner and frequency",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 9 (English medium)",
+          "gradeLevel": 9,
+          "canonicalTopicId": "lk9-adverbials",
+          "objectives": [
+            {
+              "id": "gesture",
+              "text": "Distinguish when an action happens from how it happens."
+            },
+            {
+              "id": "rhythm",
+              "text": "Infer how often an action repeats."
+            },
+            {
+              "id": "duet",
+              "text": "Change time, manner and frequency to direct a second performer without altering the simple present."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 7000,
+                "text": "An adverbial adds detail to a verb. A time adverbial, such as at dawn, tells us when something happens. A manner adverbial, such as softly, tells us how it happens."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 7000,
+                "endMs": 14000,
+                "text": "A frequency adverbial, such as every other day, tells us how often something happens. Each adverbial can change on its own while the verb stays the same: Every third day at dusk, Pip plays the drum softly."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 14000,
+                "endMs": 20000,
+                "text": "Time picks the sky. Frequency spreads the visits. Manner changes the gesture. The verb plays stays in the simple present."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Paper Rainmakers",
+              "gameId": "paper-rainmakers",
+              "summary": "Conduct a seven-day paper performance over a dry town. Change when, how and how often Pip plays the drum until the paper rain falls."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "When and how",
+              "paragraphs": [
+                "An adverbial adds detail to a verb. A time adverbial, such as at dawn, tells us when something happens. A manner adverbial, such as softly, tells us how it happens.",
+                "In “At dawn, Pip plays the drum softly.”, at dawn places the action in the day and softly describes the way Pip plays. Changing one does not change the other: “At dusk, Pip plays the drum softly.” moves the action to the evening but keeps the gentle tap."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "How often",
+              "paragraphs": [
+                "A frequency adverbial, such as every day, every other day, every third day or once a week, tells us how often an action happens. Every other day means day one, day three, day five and so on, with one quiet day between each visit.",
+                "The three kinds of adverbial can change on their own around the same verb. In “Every third day at dusk, Pip plays the drum softly.”, the verb plays stays in the simple present while the director changes how often, when and how."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "How often, when and how",
+              "tone": "tip",
+              "text": "Time picks the sky: at dawn, at noon, at dusk, at night. Frequency spreads the visits: every day, every other day, every third day, once a week. Manner changes the gesture: softly, loudly, with a roll. The verb plays stays the same."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Read a stage direction",
+              "prompt": "“Every Monday at noon, Ara knocks gently.” Name the frequency, time and manner adverbials.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Find the verb",
+                  "explanation": "The action is knocks, in the simple present."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Ask how often and when",
+                  "explanation": "Every Monday gives the frequency. At noon gives the time."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Ask how",
+                  "explanation": "Gently gives the manner: it describes the way Ara knocks."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "adverbial",
+                  "term": "Adverbial",
+                  "definition": "A word or phrase that describes when, how often or how an action takes place."
+                },
+                {
+                  "id": "time-adverbial",
+                  "term": "Time adverbial",
+                  "definition": "Tells when an action happens, such as at dawn or at night."
+                },
+                {
+                  "id": "manner-adverbial",
+                  "term": "Manner adverbial",
+                  "definition": "Tells how an action is done, such as softly, loudly or with a roll."
+                },
+                {
+                  "id": "frequency-adverbial",
+                  "term": "Frequency adverbial",
+                  "definition": "Tells how often an action happens, such as every other day or once a week."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "“Every morning, the keeper walks slowly.” Change only how the keeper walks.",
+                  "hint": "Keep the verb and the time.",
+                  "workedSolution": "Briskly changes the manner. The other versions change the time or the action.",
+                  "correctFeedback": "Yes. Briskly changes the manner and keeps every morning and walks.",
+                  "options": [
+                    {
+                      "id": "evening",
+                      "label": "Every evening, the keeper walks slowly.",
+                      "feedback": "Every evening changes the time, not the manner."
+                    },
+                    {
+                      "id": "runs",
+                      "label": "Every morning, the keeper runs.",
+                      "feedback": "Runs changes the action itself. Keep the verb walks."
+                    },
+                    {
+                      "id": "briskly",
+                      "label": "Every morning, the keeper walks briskly."
+                    }
+                  ],
+                  "answerId": "briskly",
+                  "id": "lk9-paper-rainmakers-check"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "“Every other day, the baker opens the shop at six.” On which days of a week does the baker open, starting on day one?",
+                  "hint": "Every other day leaves one quiet day between visits.",
+                  "workedSolution": "Start on day one and count forward by two: days one, three, five and seven.",
+                  "correctFeedback": "Correct. One quiet day separates each opening.",
+                  "options": [
+                    {
+                      "id": "odd",
+                      "label": "Days 1, 3, 5 and 7"
+                    },
+                    {
+                      "id": "third",
+                      "label": "Days 1, 4 and 7",
+                      "feedback": "That leaves two quiet days between openings: every third day."
+                    },
+                    {
+                      "id": "all",
+                      "label": "Days 1 to 7",
+                      "feedback": "That is every day. Every other day skips one day each time."
+                    }
+                  ],
+                  "answerId": "odd",
+                  "id": "lk9-paper-rainmakers-q2"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "Which word in “Once a week at night, Rill sings loudly.” tells us how Rill sings?",
+                  "hint": "Ask how, not when or how often.",
+                  "workedSolution": "Loudly describes the way Rill sings, so it is the manner adverbial. Once a week is frequency and at night is time.",
+                  "correctFeedback": "Yes. Loudly is the manner adverbial.",
+                  "options": [
+                    {
+                      "id": "once",
+                      "label": "Once a week",
+                      "feedback": "Once a week tells us how often Rill sings."
+                    },
+                    {
+                      "id": "night",
+                      "label": "At night",
+                      "feedback": "At night tells us when Rill sings."
+                    },
+                    {
+                      "id": "loudly",
+                      "label": "Loudly"
+                    }
+                  ],
+                  "answerId": "loudly",
+                  "id": "lk9-paper-rainmakers-q3"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "lk9-paper-rainmakers-check",
+            "lk9-paper-rainmakers-q2",
+            "lk9-paper-rainmakers-q3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reported-speech",
+      "title": "Be happy, be bright, be you!",
+      "order": 10,
+      "canonicalTopicId": "lk9-reported-speech",
+      "lessons": [
+        {
+          "id": "lk9-vanishing-carriage",
+          "title": "Reported speech",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 9 (English medium)",
+          "gradeLevel": 9,
+          "canonicalTopicId": "lk9-reported-speech",
+          "objectives": [
+            {
+              "id": "transfer",
+              "text": "Recover the participants and dates of a reported promise."
+            },
+            {
+              "id": "enquiry",
+              "text": "Report a question with the intended owner, meaning and word order."
+            },
+            {
+              "id": "proof",
+              "text": "Join two reports to locate independent photographic evidence."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 7000,
+                "text": "Reported speech passes on someone’s words from a new point of view. In the speaker’s own words, I, me and my mean the speaker, and you and your mean the listener. When you report the words later, name the people instead: “Aya told Beni that Aya would lend Beni the paint on Tuesday.”"
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 7000,
+                "endMs": 14000,
+                "text": "To report a question, keep a question word such as where or when, or use whether for a yes/no question. Then put the subject before the verb, as in a statement: “Beni asked Kit where Beni’s brush was drying.”"
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 14000,
+                "endMs": 21000,
+                "text": "Follow each speaker. Put the subject before the verb in a reported question. Compare the report with independent evidence: a promise shows an intention, and only a dated record shows what happened."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Vanishing Carriage",
+              "gameId": "vanishing-carriage",
+              "summary": "A museum model train enters a tunnel with three carriages and leaves with two. Follow the volunteers’ reported promises and questions into the right drawers of a photographic archive to find the missing carriage."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Whose words are they?",
+              "paragraphs": [
+                "Reported speech passes on someone’s words from a new point of view. In the speaker’s own words, I, me and my mean the speaker, and you and your mean the listener. When you report the words later, name the people instead: “Aya told Beni that Aya would lend Beni the paint on Tuesday.”",
+                "A report written later often moves the verb back: will becomes would and is becomes was. Words such as today and tomorrow depend on the day the person spoke, so a careful report gives the weekday. If Aya spoke on Monday and said tomorrow, the report says Tuesday."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Reporting questions",
+              "paragraphs": [
+                "To report a question, keep a question word such as where or when, or use whether for a yes/no question. Then put the subject before the verb, as in a statement: “Beni asked Kit where Beni’s brush was drying.” not “where was Beni’s brush drying”.",
+                "A report is not proof by itself. A promise tells you what someone intended to do. A dated photograph, a label or a receipt is separate evidence that shows whether it really happened."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Follow each speaker",
+              "tone": "tip",
+              "text": "Follow each speaker. Put the subject before the verb in a reported question. Compare the report with independent evidence: a promise shows an intention, and only a dated record shows what happened."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Report a promise for the archive",
+              "prompt": "On Tuesday Ari told Uma, “I will bring you the box tomorrow.” Write the archive entry on Friday.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Follow the pronouns",
+                  "explanation": "Ari is speaking, so I means Ari. Uma is listening, so you means Uma. Ari brings the box to Uma."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Fix the day",
+                  "explanation": "Ari spoke on Tuesday, so tomorrow means Wednesday."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Write the report",
+                  "explanation": "Ari told Uma that Ari would bring Uma the box on Wednesday. The named day keeps the intended date."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "reported-speech",
+                  "term": "Reported speech",
+                  "definition": "Someone’s words passed on from a new point of view, without quotation marks."
+                },
+                {
+                  "id": "reporting-verb",
+                  "term": "Reporting verb",
+                  "definition": "The verb that introduces a report, such as told or asked."
+                },
+                {
+                  "id": "embedded-question",
+                  "term": "Embedded question",
+                  "definition": "A question inside a report. It keeps where or when, or uses whether, and puts the subject before the verb."
+                },
+                {
+                  "id": "evidence",
+                  "term": "Independent evidence",
+                  "definition": "A separate record, such as a dated photograph or receipt, that confirms what happened."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "Tia asked Bo, “Where is your badge?” Which entry fits the archive?",
+                  "hint": "Follow the word your to the listener. Put the subject before the verb.",
+                  "workedSolution": "The badge belongs to Bo. The embedded question keeps where and uses statement order: Tia asked Bo where Bo’s badge was.",
+                  "correctFeedback": "Yes. The badge belongs to Bo, and the embedded question keeps where with statement order.",
+                  "options": [
+                    {
+                      "id": "inverted",
+                      "label": "Tia asked Bo where was Bo’s badge.",
+                      "feedback": "Inside a report the question uses statement order: put Bo’s badge before was."
+                    },
+                    {
+                      "id": "statement-order",
+                      "label": "Tia asked Bo where Bo’s badge was."
+                    },
+                    {
+                      "id": "wrong-owner",
+                      "label": "Tia asked Bo where Tia’s badge was.",
+                      "feedback": "Your points to the listener. Bo owns the badge."
+                    }
+                  ],
+                  "answerId": "statement-order",
+                  "id": "lk9-vanishing-carriage-check"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "On Monday Ravi told Nila, “I will lend you the bicycle tomorrow.” Choose the archive entry.",
+                  "hint": "Ravi says I. Then work out tomorrow from Monday.",
+                  "workedSolution": "Ravi is the speaker, so Ravi lends the bicycle to Nila. Tomorrow from Monday is Tuesday: Ravi told Nila that Ravi would lend Nila the bicycle on Tuesday.",
+                  "correctFeedback": "Correct. The giver is the speaker, and the named day keeps the intended date.",
+                  "options": [
+                    {
+                      "id": "right",
+                      "label": "Ravi told Nila that Ravi would lend Nila the bicycle on Tuesday."
+                    },
+                    {
+                      "id": "reversed",
+                      "label": "Ravi told Nila that Nila would lend Ravi the bicycle on Tuesday.",
+                      "feedback": "I means Ravi, the speaker. Ravi is the one lending."
+                    },
+                    {
+                      "id": "recording-day",
+                      "label": "Ravi told Nila that Ravi would lend Nila the bicycle on Monday.",
+                      "feedback": "Monday is the day Ravi spoke. Tomorrow means the next day."
+                    }
+                  ],
+                  "answerId": "right",
+                  "id": "lk9-vanishing-carriage-q2"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "Sana asked Dev, “Is your kite flying?” Choose the archive entry.",
+                  "hint": "A yes or no would answer this question.",
+                  "workedSolution": "A yes/no question is reported with whether, and your points to Dev: Sana asked Dev whether Dev’s kite was flying.",
+                  "correctFeedback": "Yes. Whether reports a yes/no question, and the subject comes before was.",
+                  "options": [
+                    {
+                      "id": "where",
+                      "label": "Sana asked Dev where Dev’s kite was flying.",
+                      "feedback": "Sana did not ask about a place. A yes or no would answer the question, so use whether."
+                    },
+                    {
+                      "id": "whether",
+                      "label": "Sana asked Dev whether Dev’s kite was flying."
+                    },
+                    {
+                      "id": "inverted",
+                      "label": "Sana asked Dev whether was Dev’s kite flying.",
+                      "feedback": "Inside a report, put the subject before the verb: Dev’s kite was flying."
+                    }
+                  ],
+                  "answerId": "whether",
+                  "id": "lk9-vanishing-carriage-q3"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "lk9-vanishing-carriage-check",
+            "lk9-vanishing-carriage-q2",
+            "lk9-vanishing-carriage-q3"
+          ]
+        }
+      ]
+    }
+  ]
+}
