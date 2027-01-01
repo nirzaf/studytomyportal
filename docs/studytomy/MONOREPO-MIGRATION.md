@@ -1,8 +1,22 @@
 # Studytomy monorepo migration
 
-Status: **in progress; production cutover authorised only after verified readiness.** The original
-Practice repository and all three existing production deployments remain in
-place. This is a migration branch, not a release.
+## Release ownership on 1 January 2027
+
+[Practice Ground joined the workspace](https://github.com/nirzaf/studytomyportal/pull/93) with its history. The monorepo now owns the website, Studytomy Portal, Practice and the separate Practice narration Worker. See the [architecture](ARCHITECTURE.md) for components and the [operator guide](DEPLOYMENT.md) for current controls.
+
+Before switching Practice, the prior release matched the original repository at `65b20b32e52732688c3027d31166df0cd77f2edf`. All three recovery copies passed their 4,042-file checks. The original deploy workflow was disabled before both monorepo switches were enabled. Keep only one deployer active, including during recovery.
+
+[Browser balancing](https://github.com/nirzaf/studytomyportal/pull/95), [Worker preflight](https://github.com/nirzaf/studytomyportal/pull/96), [shared speech](https://github.com/nirzaf/studytomyportal/pull/97), [deployment notes](https://github.com/nirzaf/studytomyportal/pull/98) and the [guide test correction](https://github.com/nirzaf/studytomyportal/pull/99) are included at `1e1a3f2fc`.
+
+| Target | Verified deployment record |
+| --- | --- |
+| Website | [Static export](https://github.com/nirzaf/studytomyportal/releases/tag/website-53163731877-20270101162058-1e1a3f2fc991) |
+| Studytomy Portal | [Combined image](https://github.com/nirzaf/studytomyportal/releases/tag/portal-53163731702-20270101162027-1e1a3f2fc991) |
+| Practice narration Worker | [Cloudflare release](https://github.com/nirzaf/studytomyportal/releases/tag/practice-worker-53165041349-20270101162905-1e1a3f2fc991) |
+
+The [first Practice run](https://github.com/nirzaf/studytomyportal/actions/runs/53165041349) published the Worker but stopped the site before upload because the Node version differed from the build receipt. [The runtime correction](https://github.com/nirzaf/studytomyportal/pull/100) keeps the exact receipt comparison.
+
+> **Historical checkpoints follow.** These record the migration as it happened. Earlier instructions to leave deployment off and references to unfinished work describe their original checkpoints.
 
 ## Baseline checkpoint, 1 January 2027
 

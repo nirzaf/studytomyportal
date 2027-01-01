@@ -2,21 +2,43 @@
 
 # How the independently operated applications fit together
 
-Source reviewed on 2026-12-27 at [d336f3ef0](https://github.com/nirzaf/studytomyportal/tree/d336f3ef0a79d89827a06a0d8587ababe804d9a8).
+[Source baseline](https://github.com/nirzaf/studytomyportal/tree/1e1a3f2fc9916847f16fc3ef0d7b00c4861ec070) · [Migration evidence](MONOREPO-MIGRATION.md) · [Deployment records](https://github.com/nirzaf/studytomyportal/releases)
+
+The root workspace supplies build inputs to three frontends. A package import shares code. Access to an account, a submitted answer or a protected document still requires the owning application's authorisation.
 
 ## Workspaces and deployable outputs
 
-The [root manifest](../../package.json) and [lock](../../bun.lock) install two Next.js apps together with Bun 1.5.0. [check-shared](../../scripts/check-shared.mjs) compares physical resolutions for React, Next.js, Tailwind and type packages with the standalone Portal versions. Neither application imports the other's runtime.
+The [root manifest](../../package.json) and [lock](../../bun.lock) install the Next.js website and Portal, TanStack Start Practice, and the Tomy and UI packages with Bun 1.5.0. [check-shared](../../scripts/check-shared.mjs) compares physical resolutions for React, Next.js, Tailwind and type packages with the standalone Portal versions. Each frontend builds and serves its own assets.
 
 | Component | Source of dependencies | Output and ownership |
 | --- | --- | --- |
 | Website | [Website manifest](../../apps/website/package.json), root lock | [Static export](../../apps/website/next.config.mjs) under `apps/website/out`. Website operators own form submissions. |
+| Practice Ground | [Practice manifest](../../apps/practice/package.json), root lock | Vite builds a Hostinger site and separate Cloudflare output. The [Practice workflow](../../.github/workflows/practice.yml) checks and publishes each artifact independently. |
+| Tomy and UI | [Companion](../../packages/tomy/README.md), [visual practice](../../packages/ui/README.md) | TypeScript, styles, character art and static recordings bundled by consumers. No shared login or runtime server. |
 | Portal | [Web manifest](../../apps/web/package.json), [standalone lock](../../apps/web/bun.lock) for image builds | Next.js server and browser assets. The [combined image](../../Dockerfile) excludes the public site. |
 | API | [Python project](../../apps/api/pyproject.toml), [uv lock](../../apps/api/uv.lock) | FastAPI services own Portal data and authorisation. |
 | Collaboration | [Source entry](../../apps/collab/src/index.ts), [lock](../../apps/collab/bun.lock) | TypeScript compiles during the build. Node runs the server. |
 | Tooling | [CLI](../../apps/cli/package.json), [E2E](../../apps/e2e/package.json), [docs](../package.json), [packages](../../packages/package.json) | Independent frozen installs. Use [lockfile checks](../../scripts/lockfiles.sh) after manifest edits. |
 
 Manifests and locks are the dependency inventory. The [earlier README](https://github.com/nirzaf/studytomyportal/blob/d336f3ef0a79d89827a06a0d8587ababe804d9a8/README.md) preserves the historical dependency tables, original product journeys and proposals.
+
+## From an approved script to playback
+
+```mermaid
+flowchart LR
+  Text["Reviewed tips and voice profile"] --> Batch["Isolated CPU worker"]
+  Batch --> Cache["Persistent recordings and receipts"]
+  Cache --> Verify["Decode and validate each MP3"]
+  Verify --> Manifest["Versioned manifest in packages/tomy"]
+  Manifest --> Next["Next.js staging for website and Portal"]
+  Manifest --> Vite["Vite staging for Practice"]
+  Next --> Local["Same-origin playback"]
+  Vite --> Local
+```
+
+The [offline generator](../../scripts/tomy-voice/README.md) uses a fixed input catalogue. CI verifies the manifest and audio hashes without running inference. A profile or spoken-text change requires new matching assets. A worker outage does not invalidate the recordings already deployed.
+
+The Practice narration Worker is a separate Cloudflare deployment. It has its own release identity and provider preflight. The offline generator has no public inference route. Neither the Portal nor the website depends on another site's availability to play a packaged tip.
 
 ## Trust boundaries
 
@@ -45,44 +67,10 @@ This diagram describes the [acceptance target](TOPIC-LEARNING-LOOP.md). The [rou
 
 ## Operations
 
-The [website workflow](../../.github/workflows/website.yml) checks the static export. The [build workflow](../../.github/workflows/ci-build.yml) tests application components. Release each application independently with explicit approval. For Portal releases record the exact revision, image and rollback target, verify a database backup, review migrations and check service health plus the signed-in journey. A backup listing alone cannot establish recoverability.
+The [website workflow](../../.github/workflows/website.yml) checks the static export. The [build workflow](../../.github/workflows/ci-build.yml) tests application components. The [Practice workflow](../../.github/workflows/practice.yml) validates the game client, records and Worker. [Affected-project selection](CI-AFFECTED-PROJECTS.md) and the [release gates](DEPLOYMENT.md) determine which artifacts can ship. For Portal releases record the exact revision, image and rollback target, verify a database backup, review migrations and check service health plus the signed-in journey. A backup listing alone cannot establish recoverability.
 
 ---
 
 [← Developer workflow](DEVELOPER-WORKFLOW.md) · [Documentation](README.md) · [Status →](12-project-status/README.md)
 
 Related reading includes the [dated architecture inventory](AGENT-ARCHITECTURE-GUIDE.md), [operations guide](OPERATIONS.md) and [telemetry policy](TELEMETRY.md).
-
-## Monorepo migration target
-
-The history-preserving import and workspace migration are tracked in
-[the migration checkpoint](MONOREPO-MIGRATION.md). The following diagram
-shows the intended independently deployed structure; it is not a claim
-of completed acceptance or authorised cutover.
-
-```mermaid
-flowchart TD
-    R["studytomyportal"]
-    R --> A["apps"]
-    R --> P["packages"]
-    R --> D["Infrastructure & CI/CD"]
-    A --> W["website · Next.js"]
-    A --> L["web · LMS"]
-    A --> G["practice · TanStack Start"]
-    A --> B["api · FastAPI"]
-    P --> T["Shared Tomy"]
-    P --> U["Shared UI"]
-    P --> S["API SDK"]
-    T --> W
-    T --> L
-    T --> G
-    U --> T
-    U --> W
-    U --> L
-    W --> X["studytomy.com"]
-    L --> Y["lms.studytomy.com"]
-    G --> Z["practice.studytomy.com"]
-```
-
-Existing collaboration, labs, E2E, CLI, packages and documentation tooling
-remain intact. No new data-sharing service or identity store is introduced.

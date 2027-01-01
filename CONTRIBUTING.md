@@ -1,10 +1,12 @@
-# Contributing to Studytomy Portal
+# Contributing to the Studytomy monorepo
 
 This repository is public. Follow [AGENTS.md](AGENTS.md) and [LOCAL-ONLY.md](LOCAL-ONLY.md) for the project conventions and local setup.
 
 ## Getting Started
 
-To use the local development CLI from this checkout, build it locally:
+For a website or Practice change, follow the [frontend quick start](README.md#quick-start). For shared Tomy changes, check all three hosts and follow the [voice and character guide](packages/tomy/README.md). The [architecture guide](docs/studytomy/ARCHITECTURE.md) maps each package to its runtime owners.
+
+For local Portal services, build the CLI from this checkout.
 
 ```bash
 git clone https://github.com/nirzaf/studytomyportal.git
@@ -18,7 +20,7 @@ This starts the local development services using this checkout. The published `n
 
 ## Dependencies and lockfiles
 
-Use the [workspace instructions](docs/studytomy/DEVELOPER-WORKFLOW.md) for the two Next.js apps. Run `bun run docs:verify` before submitting documentation or changing tracked outputs.
+Use the [workspace instructions](docs/studytomy/DEVELOPER-WORKFLOW.md) for the two Next.js apps, Practice Ground and the shared packages. Run `bun run docs:verify` before submitting documentation or changing tracked outputs.
 
 Local and Docker image installs use frozen lockfiles, so a manifest change
 that skips the lockfile fails with `lockfile had changes, but lockfile is

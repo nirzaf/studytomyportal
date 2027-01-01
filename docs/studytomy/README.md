@@ -10,7 +10,7 @@ Start with the [implementation dashboard](12-project-status/README.md), [workspa
 | --- | --- |
 | New developers | [Setup and tests](DEVELOPER-WORKFLOW.md) and [contributing](../../CONTRIBUTING.md) |
 | Architects | [Application boundaries](ARCHITECTURE.md) and [credential decision](ADR-LEARNER-CREDENTIALS.md) |
-| Frontend engineers | [Design system](../../DESIGN.md), [Portal](../../apps/web/README.md) and [public website](../../apps/website/README.md) |
+| Frontend engineers | [Design system](../../DESIGN.md), [Portal](../../apps/web/README.md), [public website](../../apps/website/README.md), [Practice Ground](../../apps/practice/README.md) and [shared Tomy](../../packages/tomy/README.md) |
 | Backend engineers | [API workflow](API-PRODUCTIVITY.md) and [schema changes](MIGRATION-AND-ROLLBACK.md) |
 | AI engineers | [Retrieval evaluation](GROUNDED-RETRIEVAL-EVALUATION.md) and [source permissions](SYLLABUS-KNOWLEDGE-LIBRARY.md) |
 | Curriculum specialists | [Decision baseline](SRI-LANKA-DECISION-BASELINE.md), [lesson checks](TOPIC-LEARNING-LOOP.md) and [Momentum lab](VIRTUAL-LAB-MOMENTUM-PILOT-SPEC.md) |
@@ -25,7 +25,9 @@ Read only the documents needed for the task. Source, mounted routes and tests ar
 
 | Task | Start with | Then inspect |
 |---|---|---|
-| Recent user-visible changes | [Release notes](RELEASE-NOTES.md) | [Verification and rollback](LEARNHOUSE-2.0.1-SELECTIVE.md#verification-and-rollback) for the latest candidate |
+| Recent user-visible changes | [Release notes](RELEASE-NOTES.md) | [GitHub Releases](https://github.com/nirzaf/studytomyportal/releases) for the exact target and verified commit |
+| Change shared speech or animation | [Tomy integration](../../packages/tomy/INTEGRATION.md) and [voice profile](../../packages/tomy/voice-profile.json) | [Recording workflow](../../scripts/tomy-voice/README.md) and [asset checks](../../scripts/ci/check-tomy-boundaries.mjs) |
+| Understand a build or skipped release | [Affected projects](CI-AFFECTED-PROJECTS.md) | [Deployment and rollback](DEPLOYMENT.md) and [migration checkpoints](MONOREPO-MIGRATION.md) |
 | Any code change | Root `AGENTS.md` and applicable scoped instructions | Current HEAD, worktree/index, actual callers and tests |
 | Local development and CI | [Developer workflow](DEVELOPER-WORKFLOW.md) | [Python tooling and service boundaries](API-PRODUCTIVITY.md) |
 | API contracts and web services | [Portal SDK guide](../../packages/api-sdk/README.md) | [Migration evidence and rollback](PORTAL-SDK-MIGRATION.md) and [type coverage](SDK-TYPES.md) |

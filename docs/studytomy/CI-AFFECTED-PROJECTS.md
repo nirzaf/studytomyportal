@@ -1,6 +1,6 @@
 # Affected-project CI/CD
 
-The migration centralises selection in `scripts/ci/detect-changes.ts`. PRs
+The [change detector](../../scripts/ci/detect-changes.ts) selects checks and identifies release inputs. PRs
 compare the merge base and full head; pushes compare the complete range,
 including deletions and both sides of renames. Workspace dependency manifests,
 tracked source imports, and declared runtime edges include transitive consumers.
@@ -20,7 +20,7 @@ unavailable comparison history run full validation, never an inferred deploy.
 | Root lock / shared configuration | Build, test | Build, test | Build, test |
 | Unknown comparison | Full | Full | Full |
 
-Security scans remain mandatory. The detector's 18-case unit suite covers the
+Security scans remain mandatory. The [detector suite](../../scripts/ci/detect-changes.test.ts) covers the
 matrix plus multiple apps, deletion/rename, shared dependency closure, unknown
 history, failed/cancelled/concurrent deployment attempts, verified rollback, and
 exact required status results. A verified deployment base is distinct from an
@@ -40,6 +40,15 @@ below GitHub's one-megabyte limit. The three scheduled workflows perform a full
 regression without deployment.
 
 Required check guidance: [GitHub required status checks](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks).
+
+## Reading a run
+
+1. Start with the detector’s plan. A change to `packages/tomy` reaches three hosts. An edit to a guide test runs browser validation even if the exported application is unchanged.
+2. In the [website workflow](../../.github/workflows/website.yml), Chromium, Firefox and WebKit each run two complementary test lists. One runs the long guided journeys. The other uses the inverted list, so newly added specs are included. Both consume the same verified export.
+3. [Practice](../../.github/workflows/practice.yml) has four browser jobs, plus separate build, records, design and code checks. Before a release the protected Worker preflight checks the active version. A superseded run cannot claim publication.
+4. Check the deployment job and its [release record](https://github.com/nirzaf/studytomyportal/releases). A green validation or a skipped deploy does not establish which revision is live. The [operator guide](DEPLOYMENT.md) explains the public probes and recovery path.
+
+The measurements below describe specific historical runs. Use the current workflows for shard selection and the current repository rules for required checks.
 
 ## Baseline and outcomes
 
