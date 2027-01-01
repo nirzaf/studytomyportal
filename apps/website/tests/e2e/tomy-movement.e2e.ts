@@ -239,11 +239,37 @@ test('a manual grab takes over from a walkthrough drag and restores pointer capt
   await expect(page.locator('[data-guide-hand="comma"]')).toBeVisible();
   await comma.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await expect(comma).toBeInViewport({ ratio: 0.95 });
-  const go = page.getByRole('button', { name: 'Do this step for me', exact: true });
-  const bring = page.getByRole('button', { name: 'Go to this step', exact: true });
-  if (await bring.isVisible()) await bring.click();
-  await expect(go).toBeVisible();
-  await go.click({ trial: true });
+  // Floating guide controls deliberately change with the actual viewport;
+  // locator.click() (even a trial) scrolls them into view and can change the
+  // operation under the pointer from Perform to Bring. A real visitor would
+  // wait until the scroll settles and click at the button they can see.
+  const stableRemote = () => page.evaluate(async () => {
+    const limit = performance.now() + 8000;
+    let previous = '', consecutive = 0;
+    do {
+      const target = document.querySelector('[data-guide="comma"]');
+      const button = document.querySelector<HTMLButtonElement>(
+        '.guide-remote button[aria-label="Do this step for me"], .guide-remote button[aria-label="Go to this step"]');
+      if (target && button) {
+        const box = button.getBoundingClientRect(), targetBox = target.getBoundingClientRect();
+        const x = box.left + box.width / 2, y = box.top + box.height / 2;
+        const label = button.getAttribute('aria-label')!;
+        const hit = document.elementFromPoint(x, y);
+        const visible = box.width > 0 && box.height > 0 &&
+          box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight &&
+          targetBox.top >= 0 && targetBox.bottom <= innerHeight &&
+          hit !== null && button.contains(hit) && !button.disabled;
+        const geometry = [scrollX, scrollY, box.x, box.y, box.width, box.height, targetBox.x, targetBox.y]
+          .map(number => Math.round(number * 100) / 100).join(',');
+        const snapshot = `${label}:${geometry}`;
+        consecutive = visible ? (previous === snapshot ? consecutive + 1 : 1) : 0;
+        previous = snapshot;
+        if (consecutive >= 9) return { x, y, label };
+      } else consecutive = 0;
+      await new Promise(requestAnimationFrame);
+    } while (performance.now() < limit);
+    throw Error('The actual guide button and target did not become stable and hittable');
+  });
 
   await comma.evaluate(el => {
     const proof = { started: false, captured: false, cancelled: false, completed: false, realHit: false };
@@ -264,7 +290,13 @@ test('a manual grab takes over from a walkthrough drag and restores pointer capt
       proof.realHit = event.target instanceof Element && !!event.target.closest('aside[data-area="website"] > button');
     }, true);
   });
-  await go.click();
+  let aim = await stableRemote();
+  if (aim.label === 'Go to this step') {
+    await page.mouse.click(aim.x, aim.y);
+    aim = await stableRemote();
+  }
+  expect(aim.label).toBe('Do this step for me');
+  await page.mouse.click(aim.x, aim.y);
   // Capture the current pinned avatar only *after* the guide's real
   // synthetic drag has started; a previous scroll position is not an aim.
   const start = await page.waitForFunction(() => {
