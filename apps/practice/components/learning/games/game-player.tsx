@@ -64,6 +64,7 @@ function reveal(part: HTMLElement, block: 'start' | 'nearest') {
 }
 
 interface PlayerProps {
+  gradeLevel?: number;
   /** False while another learning mode is on screen. */
   active: boolean;
 }
@@ -71,6 +72,7 @@ interface PlayerProps {
 /** Waits for one game to load. Render it inside a Suspense boundary. */
 export function GamePlayer({
   gameId,
+  gradeLevel,
   active,
 }: PlayerProps & { gameId: GameId }) {
   const loaded = use(loadGame(gameId));
@@ -79,6 +81,7 @@ export function GamePlayer({
     <LoadedPlayer
       key={gameId + (profile.account ?? 'guest')}
       {...loaded}
+      gradeLevel={gradeLevel}
       active={active}
     />
   );
@@ -90,6 +93,7 @@ function LoadedPlayer({
   Opening,
   Tools,
   model,
+  gradeLevel,
   active,
 }: PlayerProps & LoadedGame) {
   const [session, dispatch] = useReducer(
@@ -129,6 +133,7 @@ function LoadedPlayer({
         ? {
             key: `${game.id}:${session.index}:${level.id}`,
             kind: 'game' as const,
+            gradeLevel,
             audience: audienceForGame(game.id),
             action: game.testLabel,
             solved: session.outcome === 'solved',
@@ -156,6 +161,7 @@ function LoadedPlayer({
         : null,
     [
       active,
+      gradeLevel,
       level,
       game.id,
       game.testLabel,
@@ -350,6 +356,7 @@ function LoadedPlayer({
         view={view}
         solved={ending}
         sound={sound}
+        gradeLevel={gradeLevel}
         active={active}
         onBack={() => setComparing('offer')}
       />

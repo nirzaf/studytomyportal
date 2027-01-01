@@ -26,17 +26,19 @@ Manifests and locks are the dependency inventory. The [earlier README](https://g
 
 ```mermaid
 flowchart LR
-  Text["Reviewed tips and voice profile"] --> Batch["Isolated CPU worker"]
+  Text["Approved tips, challenge lines and voice profile"] --> Batch["Isolated CPU worker"]
   Batch --> Cache["Persistent recordings and receipts"]
   Cache --> Verify["Decode and validate each MP3"]
-  Verify --> Manifest["Versioned manifest in packages/tomy"]
-  Manifest --> Next["Next.js staging for website and Portal"]
-  Manifest --> Vite["Vite staging for Practice"]
+  Verify --> Tips["204 individual tips and manifest"]
+  Verify --> Replies["38 challenge lines with offsets in one MP3"]
+  Replies --> Next["Next.js staging for website and Portal"]
+  Tips --> Next
+  Tips --> Vite["Vite staging for Practice"]
   Next --> Local["Same-origin playback"]
   Vite --> Local
 ```
 
-The [offline generator](../../scripts/tomy-voice/README.md) uses a fixed input catalogue. CI verifies the manifest and audio hashes without running inference. A profile or spoken-text change requires new matching assets. A worker outage does not invalidate the recordings already deployed.
+The [offline generator](../../scripts/tomy-voice/README.md) uses a fixed input catalogue. CI verifies both manifests and audio hashes without running inference. The website and Portal select a reaction and its explanation locally. Practice keeps its own game recordings and uses the published lesson grade to suggest a tip band. A profile or spoken-text change requires new matching assets. A worker outage does not invalidate the recordings already deployed.
 
 The Practice narration Worker is a separate Cloudflare deployment. It has its own release identity and provider preflight. The offline generator has no public inference route. Neither the Portal nor the website depends on another site's availability to play a packaged tip.
 

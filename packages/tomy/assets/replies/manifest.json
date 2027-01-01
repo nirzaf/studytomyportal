@@ -1,0 +1,349 @@
+{
+  "profile": "39eebc6349c9284809ddb88b4b8547e7c4f75a8084828712b4b9efbb5964f28a",
+  "path": "/tomy-replies-9d366e9b051dd507-v1.mp3",
+  "sha256": "9d366e9b051dd507066c48a766b6c83003e592a009c0728e4f3b6b429d6fbf05",
+  "entries": [
+    {
+      "id": "reply-exactly-high-five-",
+      "audience": "challenge",
+      "emotion": "excited",
+      "text": "Exactly! High five!",
+      "spoken": "Exactly! High five!",
+      "start": 0.0,
+      "seconds": 1.6853333333333333
+    },
+    {
+      "id": "reply-spot-on-fraction-detective-",
+      "audience": "challenge",
+      "emotion": "excited",
+      "text": "Spot on, fraction detective!",
+      "spoken": "Spot on, fraction detective!",
+      "start": 1.9353333333333333,
+      "seconds": 2.005333333333333
+    },
+    {
+      "id": "reply-you-pieced-it-together-",
+      "audience": "challenge",
+      "emotion": "excited",
+      "text": "You pieced it together!",
+      "spoken": "You pieced it together!",
+      "start": 4.190666666666667,
+      "seconds": 1.5573333333333332
+    },
+    {
+      "id": "reply-spot-on-time-traveller-",
+      "audience": "challenge",
+      "emotion": "excited",
+      "text": "Spot on, time traveller!",
+      "spoken": "Spot on, time traveller!",
+      "start": 5.998,
+      "seconds": 1.8133333333333332
+    },
+    {
+      "id": "reply-right-on-time-",
+      "audience": "challenge",
+      "emotion": "excited",
+      "text": "Right on time!",
+      "spoken": "Right on time!",
+      "start": 8.061333333333334,
+      "seconds": 1.344
+    },
+    {
+      "id": "reply-you-caught-that-verb-",
+      "audience": "challenge",
+      "emotion": "excited",
+      "text": "You caught that verb!",
+      "spoken": "You caught that verb!",
+      "start": 9.655333333333333,
+      "seconds": 1.472
+    },
+    {
+      "id": "reply-you-nailed-the-prediction-",
+      "audience": "challenge",
+      "emotion": "excited",
+      "text": "You nailed the prediction!",
+      "spoken": "You nailed the prediction!",
+      "start": 11.377333333333333,
+      "seconds": 1.6
+    },
+    {
+      "id": "reply-exactly-scientist-",
+      "audience": "challenge",
+      "emotion": "excited",
+      "text": "Exactly, scientist!",
+      "spoken": "Exactly, scientist!",
+      "start": 13.227333333333334,
+      "seconds": 1.7493333333333334
+    },
+    {
+      "id": "reply-your-prediction-checks-out-",
+      "audience": "challenge",
+      "emotion": "excited",
+      "text": "Your prediction checks out!",
+      "spoken": "Your prediction checks out!",
+      "start": 15.226666666666667,
+      "seconds": 1.792
+    },
+    {
+      "id": "reply-want-a-clue-",
+      "audience": "challenge",
+      "emotion": "encouraging",
+      "text": "Want a clue?",
+      "spoken": "Want a clue?",
+      "start": 17.268666666666668,
+      "seconds": 1.1093333333333333
+    },
+    {
+      "id": "reply-try-a-clue-for-a-fresh-angle-",
+      "audience": "challenge",
+      "emotion": "encouraging",
+      "text": "Try a clue for a fresh angle.",
+      "spoken": "Try a clue for a fresh angle.",
+      "start": 18.628,
+      "seconds": 1.932
+    },
+    {
+      "id": "reply-what-changed-in-the-picture-",
+      "audience": "challenge",
+      "emotion": "thinking",
+      "text": "What changed in the picture?",
+      "spoken": "What changed in the picture?",
+      "start": 20.81,
+      "seconds": 1.8133333333333332
+    },
+    {
+      "id": "reply-new-idea-compare-the-drawings-",
+      "audience": "challenge",
+      "emotion": "thinking",
+      "text": "New idea! Compare the drawings.",
+      "spoken": "New idea! Compare the drawings.",
+      "start": 22.873333333333335,
+      "seconds": 2.005333333333333
+    },
+    {
+      "id": "reply-pause-and-check-the-question-",
+      "audience": "challenge",
+      "emotion": "thinking",
+      "text": "Pause and check the question.",
+      "spoken": "Pause and check the question.",
+      "start": 25.128666666666668,
+      "seconds": 1.7570416666666666
+    },
+    {
+      "id": "reply-try-again-here-s-why-",
+      "audience": "challenge",
+      "emotion": "reassuring",
+      "text": "Try again. Here’s why.",
+      "spoken": "Try again. Here's why.",
+      "start": 27.135708333333334,
+      "seconds": 1.6757083333333334
+    },
+    {
+      "id": "reply-let-s-check-that-idea-",
+      "audience": "challenge",
+      "emotion": "reassuring",
+      "text": "Let’s check that idea.",
+      "spoken": "Let's check that idea.",
+      "start": 29.061416666666666,
+      "seconds": 1.6426666666666667
+    },
+    {
+      "id": "reply-take-another-look-",
+      "audience": "challenge",
+      "emotion": "reassuring",
+      "text": "Take another look.",
+      "spoken": "Take another look.",
+      "start": 30.954083333333333,
+      "seconds": 1.3653333333333333
+    },
+    {
+      "id": "reply-you-cracked-it-on-review-",
+      "audience": "challenge",
+      "emotion": "proud",
+      "text": "You cracked it on review!",
+      "spoken": "You cracked it on review!",
+      "start": 32.56941666666667,
+      "seconds": 1.6426666666666667
+    },
+    {
+      "id": "reply-that-one-s-yours-now-",
+      "audience": "challenge",
+      "emotion": "proud",
+      "text": "That one’s yours now!",
+      "spoken": "That one's yours now!",
+      "start": 34.46208333333333,
+      "seconds": 1.536
+    },
+    {
+      "id": "reply-you-stuck-with-it-",
+      "audience": "challenge",
+      "emotion": "supportive",
+      "text": "You stuck with it!",
+      "spoken": "You stuck with it!",
+      "start": 36.248083333333334,
+      "seconds": 1.3013333333333332
+    },
+    {
+      "id": "reply-you-tested-a-new-idea-and-got-it-",
+      "audience": "challenge",
+      "emotion": "supportive",
+      "text": "You tested a new idea and got it!",
+      "spoken": "You tested a new idea and got it!",
+      "start": 37.799416666666666,
+      "seconds": 2.24
+    },
+    {
+      "id": "reply-you-put-the-clue-to-work-",
+      "audience": "challenge",
+      "emotion": "happy",
+      "text": "You put the clue to work!",
+      "spoken": "You put the clue to work!",
+      "start": 40.28941666666667,
+      "seconds": 1.6
+    },
+    {
+      "id": "reply-nice-detective-work-",
+      "audience": "challenge",
+      "emotion": "happy",
+      "text": "Nice detective work!",
+      "spoken": "Nice detective work!",
+      "start": 42.13941666666667,
+      "seconds": 1.664
+    },
+    {
+      "id": "reply-why-did-the-fraction-smile-it-found-its-other-ha",
+      "audience": "challenge",
+      "emotion": "playful",
+      "text": "Why did the fraction smile? It found its other half!",
+      "spoken": "Why did the fraction smile? It found its other half!",
+      "start": 44.053416666666664,
+      "seconds": 3.029333333333333
+    },
+    {
+      "id": "reply-one-whole-round-zero-crumbs-",
+      "audience": "challenge",
+      "emotion": "playful",
+      "text": "One whole round, zero crumbs!",
+      "spoken": "One whole round, zero crumbs!",
+      "start": 47.33275,
+      "seconds": 2.112
+    },
+    {
+      "id": "reply-why-did-the-verb-take-a-holiday-it-was-feeling-t",
+      "audience": "challenge",
+      "emotion": "playful",
+      "text": "Why did the verb take a holiday? It was feeling tense!",
+      "spoken": "Why did the verb take a holiday? It was feeling tense!",
+      "start": 49.69475,
+      "seconds": 3.072
+    },
+    {
+      "id": "reply-you-beat-the-bus-",
+      "audience": "challenge",
+      "emotion": "playful",
+      "text": "You beat the bus!",
+      "spoken": "You beat the bus!",
+      "start": 53.01675,
+      "seconds": 1.3226666666666667
+    },
+    {
+      "id": "reply-that-lift-deserves-a-raise-",
+      "audience": "challenge",
+      "emotion": "playful",
+      "text": "That lift deserves a raise!",
+      "spoken": "That lift deserves a raise!",
+      "start": 54.589416666666665,
+      "seconds": 1.8346666666666667
+    },
+    {
+      "id": "reply-what-goes-up-and-down-without-moving-a-staircase",
+      "audience": "challenge",
+      "emotion": "playful",
+      "text": "What goes up and down without moving? A staircase!",
+      "spoken": "What goes up and down without moving? A staircase!",
+      "start": 56.674083333333336,
+      "seconds": 2.944
+    },
+    {
+      "id": "reply-that-comeback-took-patience-",
+      "audience": "challenge",
+      "emotion": "celebrating",
+      "text": "That comeback took patience!",
+      "spoken": "That comeback took patience!",
+      "start": 59.86808333333333,
+      "seconds": 1.8986666666666667
+    },
+    {
+      "id": "reply-what-a-comeback-on-that-tricky-one-",
+      "audience": "challenge",
+      "emotion": "celebrating",
+      "text": "What a comeback on that tricky one!",
+      "spoken": "What a comeback on that tricky one!",
+      "start": 62.01675,
+      "seconds": 1.9413333333333334
+    },
+    {
+      "id": "reply-a-double-comeback-",
+      "audience": "challenge",
+      "emotion": "celebrating",
+      "text": "A double comeback!",
+      "spoken": "A double comeback!",
+      "start": 64.20808333333333,
+      "seconds": 1.408
+    },
+    {
+      "id": "reply-let-s-share-a-chocolate-bar-with-six-squares-how",
+      "audience": "challenge",
+      "emotion": "patient",
+      "text": "Let’s share a chocolate bar with six squares. How many squares would you break off for half the bar?",
+      "spoken": "Let's share a chocolate bar with six squares. How many squares would you break off for half the bar?",
+      "start": 65.86608333333334,
+      "seconds": 5.1626666666666665
+    },
+    {
+      "id": "reply-fold-a-square-in-half-then-in-half-again-how-man",
+      "audience": "challenge",
+      "emotion": "patient",
+      "text": "Fold a square in half, then in half again. How many little squares cover the first half?",
+      "spoken": "Fold a square in half, then in half again. How many little squares cover the first half?",
+      "start": 71.27875,
+      "seconds": 5.141333333333334
+    },
+    {
+      "id": "reply-draw-a-line-from-to-today-does-nimal-s-story-sto",
+      "audience": "challenge",
+      "emotion": "patient",
+      "text": "Draw a line from 2019 to today. Does Nimal’s story stop before it reaches today?",
+      "spoken": "Draw a line from 2019 to today. Does Nimal's story stop before it reaches today?",
+      "start": 76.67008333333334,
+      "seconds": 5.8453333333333335
+    },
+    {
+      "id": "reply-imagine-you-re-at-the-stop-with-me-we-got-here-a",
+      "audience": "challenge",
+      "emotion": "patient",
+      "text": "Imagine you’re at the stop with me. We got here at seven and the bus is late. Are we still waiting?",
+      "spoken": "Imagine you're at the stop with me. We got here at seven and the bus is late. Are we still waiting?",
+      "start": 82.76541666666667,
+      "seconds": 5.461333333333333
+    },
+    {
+      "id": "reply-picture-a-camera-taking-one-photo-each-second-wi",
+      "audience": "challenge",
+      "emotion": "patient",
+      "text": "Picture a camera taking one photo each second. With no net push, what happens to the gaps between photos of the puck?",
+      "spoken": "Picture a camera taking one photo each second. With no net push, what happens to the gaps between photos of the puck?",
+      "start": 88.47675,
+      "seconds": 7.424
+    },
+    {
+      "id": "reply-imagine-standing-on-scales-in-the-lift-once-the-",
+      "audience": "challenge",
+      "emotion": "patient",
+      "text": "Imagine standing on scales in the lift. Once the speed is steady, would you feel heavier, lighter or just the same?",
+      "spoken": "Imagine standing on scales in the lift. Once the speed is steady, would you feel heavier, lighter or just the same?",
+      "start": 96.15075,
+      "seconds": 6.741333333333333
+    }
+  ]
+}

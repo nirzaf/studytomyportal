@@ -8,8 +8,7 @@ grades or learner progress. Existing website and Portal demonstrations use
 the shared UI question bank. Practice keeps its activity-specific guide
 adapter and existing anonymous/authenticated Records boundaries.
 
-Preferences are origin-local. The Practice mute default is unchanged;
-website/LMS retain their historical default of automatic voice off. All use
+Preferences are origin-local. All three sites start with automatic voice off. Only an explicit saved unmute enables it on return. All use
 the same local mute preference and display the same tape. Explicit Read to me
 replay remains intentional. No cross-domain storage/session transfer or
 external text transmission is introduced. LMS account/organisation and route

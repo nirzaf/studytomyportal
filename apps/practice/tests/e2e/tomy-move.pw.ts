@@ -100,6 +100,7 @@ test('successive taps change tricks, mute silences effects and reduced motion ke
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.addInitScript(() => {
+    localStorage.setItem('studytomy:guide', JSON.stringify({ muted: false }));
     const start = OscillatorNode.prototype.start;
     OscillatorNode.prototype.start = function (when) {
       document.body.dataset.cues = String(
@@ -192,6 +193,9 @@ test('scrolling defers obstacle reads and help keeps the cleared spot', async ({
 test('the pinned companion stays mounted across navigation during speech', async ({
   page,
 }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('studytomy:guide', JSON.stringify({ muted: false }));
+  });
   await page.goto('/');
   const dock = page.locator('.tg-dock');
   await drag(page, 250, 290);

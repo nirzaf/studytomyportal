@@ -2,6 +2,13 @@
 
 Find the latest deployments in [GitHub Releases](https://github.com/nirzaf/studytomyportal/releases). Match the application and commit with the [live revision checks](DEPLOYMENT.md). Practice Ground and its narration Worker publish separately.
 
+## 1 January 2027 — Tomy challenge feedback and playback controls
+
+- On the website and Studytomy Portal, **Quick challenge → Read to me** plays feedback for the current answer, followed by the explanation. One recording contains 38 short reactions, clues and endings. The browser picks the right segment without sending the learner’s choice. If the extra recording fails to load, the original explanation can still play.
+- Practice Ground starts with automatic speech off for new visitors. **Read to me** plays one message. **Unmute Tomy** enables automatic readings on that site. Games inside a lesson can suggest its published grade band for study tips.
+- Learners can tab from **Study tips** to the grade selector and playback button. Closing the tips stops the recording. Moving to a new question, changing accounts or signing out cancels obsolete Portal speech and pending downloads.
+- The [recording guide](../../scripts/tomy-voice/README.md) explains how to disable the added responses and restore the prior recordings. This change requires no database migration.
+
 ## 1 January 2027 — Shared Tomy study tips
 
 Learners can choose a grade band, read a tip silently or play a recording. Playback speed and volume stay on the current site when browser storage is available. The [shared package](../../packages/tomy/README.md) includes 204 recorded tips. See the [migration record](MONOREPO-MIGRATION.md) for the rollout by application.

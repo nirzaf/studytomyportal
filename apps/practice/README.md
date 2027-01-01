@@ -107,7 +107,7 @@ bun run tts:prewarm --execute --max-cues 887 --concurrency 3
 
 See the [Tomy package and integration guide](../../packages/tomy/README.md) for the coaching rules, accessibility controls, shared source pin and optional on-device speech.
 
-Tomy plays short, same-origin MP3s in Kokoro's British English `bf_emma` voice at 0.90× speed. The browser fetches only the lines being spoken. A hint with new numbers or an unavailable recording can use a local English device voice. Mute turns off automatic speech in this browser. **Read to me** still plays the current message.
+Tomy plays short, same-origin MP3s in Kokoro's British English `bf_emma` voice at 0.90× speed. The browser fetches only the lines being spoken. A hint with new numbers or an unavailable recording can use a local English device voice. Automatic speech starts off. Select **Unmute Tomy** to enable it on this site. Published game grades suggest a study tip band that the learner can change. **Read to me** still plays the current message.
 
 To update Tomy's recordings, install `uv` and `ffmpeg`. Keep `kokoro-v1.0.int8.onnx` and `voices-v1.0.bin` from the [Kokoro ONNX model release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) together outside the repository.
 

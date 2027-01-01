@@ -22,7 +22,9 @@ Access to learner records depends on permissions and, for family access, verifie
 
 Open **Ask Tomy → Voice settings → Study tips**. Pick a grade band or the teacher and parent option, then choose **Show a tip**. Select **Read this tip** to hear it. Choosing **Another tip** stops the current recording. You can also read silently.
 
-The [shared Tomy package](packages/tomy/README.md) supplies the character, speech controls and 204 recorded tips. Each site serves its own audio and keeps its own preferences. The offline generator receives approved scripts only. Learner names, answers and private lessons stay out of that pipeline.
+The [shared Tomy package](packages/tomy/README.md) supplies the character, speech controls and 204 recorded tips. Automatic speech starts off on all three sites. Each site serves its own audio and remembers its own settings.
+
+In the website and Portal **Quick challenge**, choose **Read to me** after an answer to hear Tomy react and explain it. The 38 reactions, follow-up clues and endings share one audio file. The browser selects the right part locally, keeping the chosen answer out of the request. The [offline generator](scripts/tomy-voice/README.md) receives approved scripts only.
 
 ## Current Implementation Status
 

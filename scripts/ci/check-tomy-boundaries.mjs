@@ -39,8 +39,27 @@ console.log('Shared Tomy: one renderer source, compatible React peer, verified g
 const tips = (await import('../../packages/tomy/stage-tips.cjs')).default;
 tips.stageTips();
 for (const dir of process.argv.slice(2)) tips.stageTips(dir, true);
-const approved = JSON.parse(execFileSync('bun',['scripts/tomy-voice/catalogue.ts'],{encoding:'utf8'}));
+const catalogue = JSON.parse(execFileSync('bun',['scripts/tomy-voice/catalogue.ts','--include-replies'],{encoding:'utf8'}));
+const approved = catalogue.filter(line=>line.audience!=='challenge');
+const replies = read('packages/tomy/assets/replies/manifest.json');
+assert.equal(replies.profile, tips.manifest.profile);
+assert.deepEqual(replies.entries.map(({start,seconds,...line})=>line),catalogue.filter(line=>line.audience==='challenge'),'Stale challenge lines');
+let end = 0;
+for(const {start,seconds} of replies.entries) {
+  assert.ok(Math.abs(start-end)<0.0001 && seconds>0 && seconds<20, 'Invalid challenge offsets');
+  end = start + seconds + 0.25;
+}
+assert.ok(end>0 && /^[a-f0-9]{64}$/.test(replies.sha256));
+assert.equal(replies.path,'/tomy-replies-'+replies.sha256.slice(0,16)+'-v1.mp3');
+for(const dir of ['packages/tomy/assets/replies', ...process.argv.slice(2)]) {
+  const bank = readFileSync(join(dir, replies.path));
+  assert.equal(createHash('sha256').update(bank).digest('hex'),replies.sha256);
+  assert.ok(Math.abs(bank.length/6000-end)<0.2,'Unexpected duration for 48 kbps challenge bank');
+}
+console.log('Verified '+replies.entries.length+' grouped challenge lines.');
 assert.deepEqual(tips.manifest.entries.map(({path,sha256,...line})=>line),approved,'Stale voice catalogue');
 assert.ok(approved.length>=200);
-assert.ok(existsSync('scripts/tomy-voice/NOTICE.md'));
+const notices=readFileSync('scripts/tomy-voice/NOTICE.md','utf8');
+for(const token of ['Kokoro-82M','Ming Q8_0','MIT','audio.cpp','Apache-2.0','eSpeak NG','FFmpeg'])
+  assert.ok(notices.includes(token), 'Missing voice licence notice for '+token);
 console.log('Verified '+approved.length+' study tips and voice profile '+tips.manifest.profile.slice(0,12));

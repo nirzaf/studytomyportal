@@ -9,6 +9,9 @@ function number(n: string): string {
 
 export function educationalSpeech(text: string) {
   return text
+    // Expand variable terms, keeping dates, year ranges and hyphenated words intact.
+    .replace(/\b(\d+(?:\.\d+)?)([xyz])(?=\b|[²³])/gi, '$1 $2')
+    .replace(/\b([a-z])\s*[-−]\s*(?=\d)/gi, '$1 minus ')
     .replace(/(^|[\s(])[−-](?=\d)/g, '$1minus ')
     .replace(/\bH₂O(?![A-Za-z₀-₉])/g, 'H two O')
     .replace(/\bCO₂(?![A-Za-z₀-₉])/g, 'carbon dioxide')

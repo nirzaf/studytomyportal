@@ -2,6 +2,8 @@
 export interface Clip {
   path: string;
   line?: string;
+  /** A short introduction can be skipped if the explanation is still available. */
+  optional?: boolean;
   start?: number;
   seconds?: number;
 }
@@ -104,6 +106,7 @@ export function synthesiser(signal: AbortSignal) {
 export function busyReading() {
   return (
     !!window.speechSynthesis?.speaking ||
+    !!window.speechSynthesis?.pending ||
     Array.from(
       document.querySelectorAll<HTMLMediaElement>('audio, video'),
     ).some((media) => !media.paused)

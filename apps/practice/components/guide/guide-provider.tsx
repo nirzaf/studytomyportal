@@ -44,6 +44,7 @@ export interface GuideTask {
   readonly key: string;
   readonly kind: ActivityKind;
   readonly audience: Audience;
+  readonly gradeLevel?: number;
   /** The button that tests or checks an idea. */
   readonly action: string;
   readonly solved: boolean;
