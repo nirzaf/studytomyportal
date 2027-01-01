@@ -10,11 +10,12 @@
   ],
   "overrides": {
     "cross-spawn": "7.1.1",
-    "js-yaml": "4.3.2",
+    "js-yaml": "4.3.3",
     "semver": "7.8.6",
-    "glob": "^14.0.2",
+    "glob": "15.0.14",
     "katex": "^0.19.0",
-    "minimatch": "^11.0.10"
+    "minimatch": "11.0.28",
+    "@isaacs/nonrecursive-glob-match": "1.1.13"
   },
   "scripts": {
     "build": "bun run --cwd sdk build && bun run --cwd react build && bun run --cwd vue build",
