@@ -498,3 +498,36 @@ a real trusted pointerdown and explicitly proves cancellation
 before resuming the clock, without changing the production drag
 duration or synthesizing the visitor's pointer. The existing
 precise drop and capture-restoration assertions remain.
+
+Exact `c7a57c408ed9ad64917ce1c95c0608d59af83e93` independent
+production builds and prior-failure real-browser retests passed
+16/16 focused cases: seven Website on Mac Chromium/WebKit, seven
+Website on Linux Firefox and the two actual Practice greeting
+cases on isolated Mac Chromium. Hosted Practice all 310 real
+browser cases passed first attempt, zero flaky, including the
+original /practice/L01 axe and both greeting contrast/viewport
+regressions, actual Slipstream canvas and restored pin. The sole
+Practice checks failure was standalone shared TypeScript generic
+inference of an impossible number/string intersection; the
+explicit Omit-based return accurately describes the same runtime
+string max-height while retaining every other property. Actual
+standalone shared unit/type checks and the three consuming app
+typechecks passed. The original shared geometry tests are
+unchanged.
+
+The c7 hosted Firefox full phone balance walkthrough also exposed
+one remaining helper assumption: x+3=7 requires six accepted
+lifts *within the same guide step*. The retained trace verifies
+one real native accepted left lift (x+2<7), then the actual next
+right-side target, and 67 following polls with no repeat input.
+The guide's existing real post-action guard now exposes its
+settling readiness until it expires or an actual step changes.
+The test uses the actual accepted action generation and visible
+busy-state release, rather than suppressing the same step
+forever. The existing mobile case now explicitly proves exactly
+six distinct real accepted lifts alternating left/right and the
+actual working x+3=7, x+2=6, x+1=5 and x=4 before advancing to
+the real next equation, then requires the original guide finish,
+replay and responsive geometry. Neither model truth nor original
+guide deadline is changed. No completion claim until final exact
+hosted validation and controlled cutover.
