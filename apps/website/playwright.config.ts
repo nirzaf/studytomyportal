@@ -12,7 +12,7 @@ export default defineConfig({
   timeout: 30_000,
   reporter: [['list']],
   outputDir: `node_modules/.cache/playwright/${port}`,
-  use: { baseURL: `http://localhost:${port}` },
+  use: { baseURL: `http://localhost:${port}`, screenshot: 'only-on-failure', trace: 'retain-on-failure' },
   webServer: { command: `serve out -l ${port} -L`, url: `http://localhost:${port}`, reuseExistingServer: false },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },

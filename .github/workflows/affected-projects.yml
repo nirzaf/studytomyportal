@@ -21,7 +21,7 @@ jobs:
         with:
           bun-version-file: .bun-version
       - name: Verify the change detector
-        run: bun test scripts/ci/detect-changes.test.ts
+        run: bun test scripts/ci/detect-changes.test.ts scripts/ci/release-base.test.ts
       - name: Detect exact affected projects
         id: plan
         run: bun scripts/ci/detect-changes.ts

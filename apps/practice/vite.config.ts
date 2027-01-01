@@ -26,6 +26,11 @@ const coverVersions = Object.fromEntries(
 
 export default defineConfig({
   define: {
+    'import.meta.env.STUDYTOMY_BUILD_REVISION': JSON.stringify(
+      /^[a-f0-9]{40}$/.test(process.env.GITHUB_SHA ?? '')
+        ? process.env.GITHUB_SHA
+        : 'local',
+    ),
     'import.meta.env.GAME_COVER_VERSIONS': JSON.stringify(coverVersions),
     'import.meta.env.VITE_PRACTICE_RECORDS': JSON.stringify(hostinger),
   },

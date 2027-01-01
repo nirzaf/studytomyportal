@@ -40,13 +40,15 @@ MODE=${1:-}
 [ -n "$MODE" ] || fail "usage: deploy.sh deploy|rollback --dir DIR [...]"
 shift
 
-DIR='' IMAGE='' REVISION='' SERVICE='learnhouse-app'
+DIR='' IMAGE='' REVISION='' SERVICE='learnhouse-app' EXPECTED_REVISION='' EXPECTED_IDENTITY=''
 while [ $# -gt 0 ]; do
   case "$1" in
     --dir) DIR=$2; shift 2 ;;
     --image) IMAGE=$2; shift 2 ;;
     --revision) REVISION=$2; shift 2 ;;
     --service) SERVICE=$2; shift 2 ;;
+    --expected-revision) EXPECTED_REVISION=$2; shift 2 ;;
+    --expected-identity) EXPECTED_IDENTITY=$2; shift 2 ;;
     *) fail "unknown argument: $1" ;;
   esac
 done
@@ -57,6 +59,7 @@ case "$MODE" in
   deploy)
     [[ "$IMAGE" =~ ^ghcr\.io/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$ ]] || fail "--image must be a ghcr.io digest reference"
     [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]] || fail "--revision must be a full commit SHA"
+    if [ -n "$EXPECTED_REVISION" ]; then [[ "$EXPECTED_REVISION" =~ ^[0-9a-f]{40}$ ]] || fail "invalid expected current revision"; fi
     ;;
   rollback) ;;
   *) fail "unknown mode: $MODE" ;;
@@ -161,6 +164,19 @@ APPROVED=$(sed -e 's/#.*//' "$SCRIPT_DIR/approved-migrations.txt" | tr -s '[:spa
 
 CURRENT=$(app_container)
 [ -n "$CURRENT" ] || fail "service '$SERVICE' has no container. Start the existing install before deploying."
+# The gate selects the real live release. Verify again under the server lock,
+# before touching registry, database or running containers. Bootstrap images
+# predating OCI labels require their exact independently attested image ID.
+if [ -n "$EXPECTED_REVISION" ]; then
+  actual_revision=$(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$CURRENT")
+  if [ "$actual_revision" != "$EXPECTED_REVISION" ]; then
+    actual_image=$(docker inspect --format '{{.Image}}' "$CURRENT")
+    actual_tag=$(docker inspect --format '{{.Config.Image}}' "$CURRENT")
+    [[ "$EXPECTED_IDENTITY" =~ ^sha256:[0-9a-f]{64}$ && "$actual_image" = "$EXPECTED_IDENTITY" && "$actual_tag" = *"sha-$EXPECTED_REVISION" ]] \
+      || fail "the live Portal revision changed after validation; nothing was deployed"
+  fi
+fi
+wait_healthy || fail "current Portal must be healthy before deployment"
 log "currently running image: $(docker inspect --format '{{.Config.Image}}' "$CURRENT")"
 
 # 1. Pull the new image with a throwaway registry login.
@@ -220,24 +236,61 @@ fi
 [ -s "$BACKUP" ] || fail "backup $BACKUP is empty"
 log "backup written ($(du -h "$BACKUP" | cut -f1))"
 
-# 4. Switch. Keep the previous override so the image can be restored exactly.
-rm -f "$STATE/override.previous" "$STATE/had-no-override"
-if [ -f "$OVERRIDE" ]; then cp "$OVERRIDE" "$STATE/override.previous"; else : >"$STATE/had-no-override"; fi
+# 4. Switch. Archive the exact healthy current image and rollback settings.
+# Do not replace prior verified pointers on a failed candidate. Old images,
+# database backups and recovery receipts are never automatically deleted here.
+ROLLBACKS="$STATE/rollback-points"
+mkdir -p "$ROLLBACKS"
+chmod 700 "$ROLLBACKS"
+current_image_id=$(docker inspect --format '{{.Image}}' "$CURRENT")
+current_revision=$(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$CURRENT")
+if ! [[ "$current_revision" =~ ^[0-9a-f]{40}$ ]]; then
+  current_revision=$EXPECTED_REVISION
+fi
+[[ "$current_revision" =~ ^[0-9a-f]{40}$ && "$current_image_id" =~ ^sha256:[0-9a-f]{64}$ ]] \
+  || fail "cannot retain a verified current rollback image"
+ATTEMPT=$(mktemp -d "$ROLLBACKS/${current_revision}-${current_image_id:7:16}.XXXXXX")
+if [ -f "$OVERRIDE" ]; then cp "$OVERRIDE" "$ATTEMPT/override"; else : >"$ATTEMPT/had-no-override"; fi
+printf '%s\n' "$current_revision" >"$ATTEMPT/revision"
+printf '%s\n' "$current_image_id" >"$ATTEMPT/image-id"
+printf '%s\n' "$BACKUP" >"$ATTEMPT/database-backup"
+date -u +%FT%TZ >"$ATTEMPT/verified-at"
 printf '%s\n' "$BACKUP" >"$STATE/last-backup"
 write_override "$IMAGE"
 log "starting $SERVICE on $IMAGE"
 recreate_app
 
 # 5. Health check, with automatic image rollback.
-if wait_healthy; then
+if wait_healthy && [ "$(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$(app_container)")" = "$REVISION" ]; then
+  # Roll the two verified pointer slots forward only after the candidate's
+  # health and immutable revision are confirmed. Historical receipts remain.
+  if [ -f "$STATE/override.previous" ]; then
+    cp "$STATE/override.previous" "$STATE/override.previous2"
+    rm -f "$STATE/had-no-override2"
+  elif [ -f "$STATE/had-no-override" ]; then
+    : >"$STATE/had-no-override2"
+    rm -f "$STATE/override.previous2"
+  fi
+  if [ -f "$ATTEMPT/override" ]; then
+    cp "$ATTEMPT/override" "$STATE/override.previous"
+    rm -f "$STATE/had-no-override"
+  else
+    : >"$STATE/had-no-override"
+    rm -f "$STATE/override.previous"
+  fi
   printf '%s deployed %s %s backup=%s db_before=%s\n' "$(date -u +%FT%TZ)" "$REVISION" "$IMAGE" "$BACKUP" "$DB_REVISION_BEFORE" >>"$STATE/history.log"
   log "deploy healthy: $REVISION"
   exit 0
 fi
 
-log "new build is unhealthy; restoring the previous image"
+log "new build is unhealthy; restoring the image from this attempt's verified rollback receipt"
 docker logs --tail 80 "$(app_container)" 2>&1 | sed -E 's/(password|secret|token|key)=[^ ]*/\1=***/Ig' || true
-restore_previous_override
+if [ -f "$ATTEMPT/override" ]; then
+  cp "$ATTEMPT/override" "$OVERRIDE"
+  chmod 644 "$OVERRIDE"
+else
+  rm -f "$OVERRIDE"
+fi
 recreate_app
 printf '%s FAILED %s, image rolled back, backup=%s\n' "$(date -u +%FT%TZ)" "$REVISION" "$BACKUP" >>"$STATE/history.log"
 if wait_healthy; then

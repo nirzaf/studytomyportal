@@ -29,14 +29,17 @@ jobs:
     outputs:
       deploy: ${{ steps.decide.outputs.deploy }}
       sha: ${{ steps.decide.outputs.sha }}
+      previous: ${{ steps.decide.outputs.previous }}
+      previous_identity: ${{ steps.decide.outputs.previous_identity }}
     steps:
-      - name: Check out push history for change detection
-        if: github.event_name == 'push'
+      - name: Check out complete history for the verified release comparison
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
           fetch-depth: 0
-          sparse-checkout: scripts
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version-file: .bun-version
       - name: Decide whether to deploy
         id: decide
         env:
@@ -45,7 +48,6 @@ jobs:
           EVENT: ${{ github.event_name }}
           REF: ${{ github.ref }}
           RUN_SHA: ${{ github.sha }}
-          BEFORE: ${{ github.event.before }}
           ENABLED: ${{ vars.STUDYTOMY_PORTAL_DEPLOY_ENABLED }}
         shell: bash
         run: |
@@ -57,16 +59,6 @@ jobs:
             echo "deploy=false" >> "$GITHUB_OUTPUT"
             exit 0
           }
-
-          if [ "$EVENT" = push ]; then
-            changed=$(bash scripts/deploy-changed.sh portal "$BEFORE" "$RUN_SHA")
-            if [ "$changed" = false ]; then
-              echo "No portal release inputs changed." >> "$GITHUB_STEP_SUMMARY"
-              echo "deploy=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            test "$changed" = true
-          fi
 
           if [ "$ENABLED" != "true" ]; then
             skip "Portal deploys are switched off. Set the repository variable STUDYTOMY_PORTAL_DEPLOY_ENABLED to true after following docs/studytomy/DEPLOYMENT.md."
@@ -80,6 +72,19 @@ jobs:
           if [ "$RUN_SHA" != "$main_sha" ]; then
             skip "Commit $RUN_SHA is no longer the head of main ($main_sha). The run for the newer commit deploys instead."
           fi
+
+          # Compare to the independently verified currently deployed revision,
+          # not the previous push. Failed/cancelled releases remain pending.
+          evidence=$(bun scripts/ci/release-base.ts web --json)
+          previous=$(printf '%s' "$evidence" | jq -er .revision)
+          identity=$(printf '%s' "$evidence" | jq -er .identity)
+          changed=$(bash scripts/deploy-changed.sh portal "$previous" "$RUN_SHA")
+          if [ "$changed" = false ]; then
+            skip "No portal release inputs changed since the verified live revision $previous."
+          fi
+          test "$changed" = true
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+          echo "previous_identity=$identity" >> "$GITHUB_OUTPUT"
 
           # Both check workflows must have passed for this exact commit.
           for workflow in "CI Build" "Repository security checks"; do
@@ -224,6 +229,8 @@ jobs:
           IMAGE: ${{ needs.build.outputs.image }}
           SHA: ${{ needs.gate.outputs.sha }}
           GHCR_TOKEN: ${{ github.token }}
+          EXPECTED_PREVIOUS: ${{ needs.gate.outputs.previous }}
+          PREVIOUS_IDENTITY: ${{ needs.gate.outputs.previous_identity }}
         shell: bash
         run: |
           set -euo pipefail
@@ -236,16 +243,22 @@ jobs:
           tar -C deploy/portal -cf - deploy.sh migration_guard.py approved-migrations.txt \
             | "${ssh_cmd[@]}" "umask 077 && rm -rf '$remote_dir' && mkdir -p '$remote_dir' && tar -C '$remote_dir' -xf -"
 
-          remote=$(printf 'bash %q deploy --dir %q --image %q --revision %q --service %q' \
-            "$remote_dir/deploy.sh" "$DEPLOY_DIR" "$IMAGE" "$SHA" "$APP_SERVICE")
+          remote=$(printf 'bash %q deploy --dir %q --image %q --revision %q --service %q --expected-revision %q --expected-identity %q' \
+            "$remote_dir/deploy.sh" "$DEPLOY_DIR" "$IMAGE" "$SHA" "$APP_SERVICE" "$EXPECTED_PREVIOUS" "$PREVIOUS_IDENTITY")
           status=0
           printf '%s' "$GHCR_TOKEN" | "${ssh_cmd[@]}" "$remote; s=\$?; rm -rf '$remote_dir'; exit \$s" || status=$?
           if [ "$status" -ne 0 ]; then
             echo "::error::The server-side deploy stopped (exit $status). Read the log above; the server keeps or restores the previous build."
             exit "$status"
           fi
+          for attempt in $(seq 12); do
+            served=$(curl -fsSI --max-time 20 "https://lms.studytomy.com/?revision_probe=$SHA" | awk 'tolower($1)=="x-studytomy-revision:"{gsub(/\r/,"",$2);print $2}' || true)
+            [ "$served" = "$SHA" ] && break
+            sleep 5
+          done
+          test "$served" = "$SHA"
           {
-            echo "### Portal deployed"
+            echo "### Portal deployed and publicly verified"
             echo "- Commit: \`$SHA\`"
             echo "- Image: \`$IMAGE\`"
           } >> "$GITHUB_STEP_SUMMARY"

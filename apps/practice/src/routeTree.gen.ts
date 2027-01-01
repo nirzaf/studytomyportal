@@ -14,6 +14,7 @@ import { Route as CatalogueDotjsonRouteImport } from './routes/catalogue[.]json'
 import { Route as CurriculumRouteImport } from './routes/curriculum'
 import { Route as DailyRouteImport } from './routes/daily'
 import { Route as GamesRouteImport } from './routes/games'
+import { Route as HealthzRouteImport } from './routes/healthz'
 import { Route as LlmsFullDottxtRouteImport } from './routes/llms-full[.]txt'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as ProgressRouteImport } from './routes/progress'
@@ -55,6 +56,11 @@ const DailyRoute = DailyRouteImport.update({
 const GamesRoute = GamesRouteImport.update({
   id: '/games',
   path: '/games',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HealthzRoute = HealthzRouteImport.update({
+  id: '/healthz',
+  path: '/healthz',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LlmsFullDottxtRoute = LlmsFullDottxtRouteImport.update({
@@ -149,6 +155,7 @@ export interface FileRoutesByFullPath {
   '/curriculum': typeof CurriculumRoute
   '/daily': typeof DailyRoute
   '/games': typeof GamesRouteWithChildren
+  '/healthz': typeof HealthzRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/progress': typeof ProgressRoute
@@ -172,6 +179,7 @@ export interface FileRoutesByTo {
   '/catalogue.json': typeof CatalogueDotjsonRoute
   '/curriculum': typeof CurriculumRoute
   '/daily': typeof DailyRoute
+  '/healthz': typeof HealthzRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/progress': typeof ProgressRoute
@@ -197,6 +205,7 @@ export interface FileRoutesById {
   '/curriculum': typeof CurriculumRoute
   '/daily': typeof DailyRoute
   '/games': typeof GamesRouteWithChildren
+  '/healthz': typeof HealthzRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/progress': typeof ProgressRoute
@@ -223,6 +232,7 @@ export interface FileRouteTypes {
     | '/curriculum'
     | '/daily'
     | '/games'
+    | '/healthz'
     | '/llms-full.txt'
     | '/llms.txt'
     | '/progress'
@@ -246,6 +256,7 @@ export interface FileRouteTypes {
     | '/catalogue.json'
     | '/curriculum'
     | '/daily'
+    | '/healthz'
     | '/llms-full.txt'
     | '/llms.txt'
     | '/progress'
@@ -270,6 +281,7 @@ export interface FileRouteTypes {
     | '/curriculum'
     | '/daily'
     | '/games'
+    | '/healthz'
     | '/llms-full.txt'
     | '/llms.txt'
     | '/progress'
@@ -295,6 +307,7 @@ export interface RootRouteChildren {
   CurriculumRoute: typeof CurriculumRoute
   DailyRoute: typeof DailyRoute
   GamesRoute: typeof GamesRouteWithChildren
+  HealthzRoute: typeof HealthzRoute
   LlmsFullDottxtRoute: typeof LlmsFullDottxtRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   ProgressRoute: typeof ProgressRoute
@@ -347,6 +360,13 @@ declare module '@tanstack/react-router' {
       path: '/games'
       fullPath: '/games'
       preLoaderRoute: typeof GamesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/healthz': {
+      id: '/healthz'
+      path: '/healthz'
+      fullPath: '/healthz'
+      preLoaderRoute: typeof HealthzRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/llms-full.txt': {
@@ -489,6 +509,7 @@ const rootRouteChildren: RootRouteChildren = {
   CurriculumRoute: CurriculumRoute,
   DailyRoute: DailyRoute,
   GamesRoute: GamesRouteWithChildren,
+  HealthzRoute: HealthzRoute,
   LlmsFullDottxtRoute: LlmsFullDottxtRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
   ProgressRoute: ProgressRoute,
@@ -510,10 +531,13 @@ export const routeTree = rootRouteImport
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
+
 import type { createStart } from '@tanstack/react-start'
+
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
+
     router: Awaited<ReturnType<typeof getRouter>>
   }
 }

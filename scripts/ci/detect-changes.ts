@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, appendFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, posix } from 'node:path'
+import { liveBase, releaseTargets, type LiveBase, type ReleaseTarget } from './release-base'
 
 export const projects = ['website', 'web', 'practice', 'api', 'collab', 'tomy', 'ui', 'sdk', 'packages', 'cli', 'e2e', 'lab', 'docs', 'automation'] as const
 export type Project = typeof projects[number]
@@ -62,7 +63,7 @@ export function declaredGraph():Graph {
   for(const [from,to] of [
     ['api','sdk'],['api','web'],['api','e2e'],['sdk','web'],['sdk','e2e'],
     ['sdk','packages'],['web','packages'],['web','e2e'],['collab','web'],
-    ['lab','web'],['cli','e2e'],
+    ['lab','web'],['cli','e2e'],['tomy','website'],['tomy','web'],['tomy','practice'],['ui','tomy'],['ui','website'],['ui','web'],
   ] as [Project,Project][]) edge(graph,from,to)
   return graph
 }
@@ -96,7 +97,7 @@ export function discoverGraph(cwd:string):Graph {
 
 const docOnly=(f:string)=>/^(?:README|CHANGELOG|CONTRIBUTING|AGENTS|DESIGN|SECURITY|LICENSE)(?:\.[a-z]+)?$/i.test(f)
   || (/\.(?:md|rst)$/i.test(f) && !/(?:\/content\/|\/public\/|\/curriculum\/)/.test(f))
-  || /^(?:docs\/studytomy\/|apps\/practice\/docs\/)/.test(f)
+  || /^(?:docs\/|apps\/(?:practice|api|web|website)\/docs\/)/.test(f)
 const testOnly=(f:string)=>/(?:^|\/)(?:tests?|__tests__|test-results|fixtures)(?:\/|$)|\.(?:test|spec|pw|e2e)\.[^.]+$/.test(f)
 const development=(f:string)=>/(?:^|\/)(?:eslint|prettier|playwright|vitest)\.config\.|(?:^|\/)\.?(?:eslint|prettier)ignore$/.test(f)
 function closure(direct:Set<Project>,graph:Graph) {
@@ -117,6 +118,8 @@ export function classify(changes:Changes,graph:Graph,reliable=true, reason='Comp
     }
     if (testOnly(file)||development(file)) { tests.add(owner); continue }
     if (owner==='automation') { projects.forEach(p=>tests.add(p));continue }
+    // The committed generated web SDK is also an API contract input.
+    if(file.startsWith('apps/web/services/api-sdk/'))source.add('sdk')
     // Markdown is not an exclusion for curriculum/materials in production.
     source.add(owner)
   }
@@ -148,7 +151,7 @@ export function classify(changes:Changes,graph:Graph,reliable=true, reason='Comp
     for (const key of portalJobs) required[key]=true
   const deploys=reliable?['website','web','practice'].filter(p=>changed.has(p as Project)):[]
   return { reliable,reason,changes,files,affected:[...affected].sort(),production:[...changed].sort(),
-    tests:[...tests].sort(),required,website:has('website'),websiteBuild:builds('website'),
+    tests:[...tests].sort(),required,website:has('website'),websiteBuild:builds('website'),websiteBrowser:builds('website')||files.some(f=>f.startsWith('apps/website/tests/e2e/')),
     practice:has('practice'),practiceBuild:builds('practice'),tomy:has('tomy'),deploys }
 }
 
@@ -174,24 +177,66 @@ export function lastDeployed(receipts:DeploymentReceipt[],target:string,environm
   return latest.revision
 }
 
+export type ReleasePlan = LiveBase & { changed: boolean }
+export type MainPlan = ReturnType<typeof classify> & { releases?: Record<ReleaseTarget,ReleasePlan>; releaseChanges?: Partial<Record<ReleaseTarget,Changes>> }
+/** The current main commit must rerun affected gates if a prior real release
+ * is still pending, even when the latest push itself is documentation-only. */
+export function includeUnreleased(eventPlan:ReturnType<typeof classify>, cwd:string, graph:Graph, after:unknown, bases:Record<ReleaseTarget,LiveBase>):MainPlan {
+  const releases={} as Record<ReleaseTarget,ReleasePlan>
+  const plan:MainPlan={...eventPlan, required:{...eventPlan.required}, deploys:[], affected:[...eventPlan.affected], production:[...eventPlan.production],releases,releaseChanges:{}}
+  let uncertain=false
+  for(const target of releaseTargets) {
+    const base=bases[target]
+    const comparison=base?.verified?compare(cwd,base.revision,after):{reliable:false,changes:[] as Changes,reason:base?.reason??'No current deployment evidence'}
+    const selection=classify(comparison.changes,graph,comparison.reliable,comparison.reason)
+    const application=target==='practice-worker'?'practice':target
+    const changed=comparison.reliable && selection.deploys.includes(application)
+    releases[target]={...base,verified:!!base?.verified&&comparison.reliable,changed,reason:comparison.reliable?base.reason:comparison.reason}
+    if(!comparison.reliable){uncertain=true;continue}
+    plan.releaseChanges![target]=comparison.changes
+    if(!changed) continue
+    if(!plan.deploys.includes(application))plan.deploys.push(application)
+    if(application==='website') { plan.website=true;plan.websiteBuild=true;plan.websiteBrowser=true }
+    if(application==='practice') { plan.practice=true;plan.practiceBuild=true }
+    if(application==='web') for(const job of portalJobs) if(selection.required[job])plan.required[job]=true
+    plan.affected=[...new Set([...plan.affected,...selection.affected])].sort()
+    plan.production=[...new Set([...plan.production,...selection.production])].sort()
+  }
+  if(uncertain){
+    // Unknown release evidence must not skip any validations, and only known
+    // individually changed deployment targets remain eligible.
+    plan.website=plan.websiteBuild=plan.websiteBrowser=plan.practice=plan.practiceBuild=plan.tomy=true
+    for(const job of portalJobs)plan.required[job]=true
+    plan.affected=[...projects].sort()
+    plan.reliable=false
+    plan.reason+='; one or more live release comparisons are unverified'
+  }
+  return plan
+}
+
 /** A large import can exceed Actions' one-megabyte job-output limit. Keep
  * names and raw diffs in the downloadable evidence, not in job outputs. */
-export function compactPlan(plan: ReturnType<typeof classify>) {
-  const { changes, files, ...aggregate } = plan
+export function compactPlan(plan: MainPlan) {
+  const { changes, files, releaseChanges, ...aggregate } = plan
   return { ...aggregate, reason: aggregate.reason.slice(0, 400), changedPaths: files.length, changedEntries: changes.length }
 }
 
-function main() {
+async function main() {
   const cwd=process.cwd()
   const event=process.env.GITHUB_EVENT_NAME??'local'
   const payload=process.env.GITHUB_EVENT_PATH ? JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8')):{}
   const before=process.argv[2]??(event==='pull_request'?payload.pull_request?.base?.sha:payload.before)
   const after=process.argv[3]??(event==='pull_request'?payload.pull_request?.head?.sha:process.env.GITHUB_SHA)
   const all=event==='workflow_dispatch'||event==='schedule'
-  let plan:ReturnType<typeof classify>
+  let plan:MainPlan
   try {
     const diff=all?{reliable:false,changes:[] as Changes,reason:'Requested full regression'}:compare(cwd,before,after,event==='pull_request')
-    plan=classify(diff.changes,discoverGraph(cwd),diff.reliable,diff.reason)
+    const graph=discoverGraph(cwd)
+    plan=classify(diff.changes,graph,diff.reliable,diff.reason)
+    if ((event==='push'||event==='workflow_dispatch') && process.env.GITHUB_REF==='refs/heads/main') {
+      const bases=Object.fromEntries(await Promise.all(releaseTargets.map(async target=>[target,await liveBase(target)]))) as Record<ReleaseTarget,LiveBase>
+      plan=includeUnreleased(plan,cwd,graph,after,bases)
+    }
   } catch {
     plan=classify([],declaredGraph(),false,'Dependency analysis failed; run all validation')
   }
@@ -203,4 +248,4 @@ function main() {
   if(process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,
     `## Affected projects\n\n${plan.reason}\n\nValidation: ${plan.affected.join(', ') || 'none'}\n\nProduction inputs: ${plan.production.join(', ') || 'none'}\n\nEligible inputs: ${plan.deploys.join(', ') || 'none'} (release verification still required).\n\nChanged paths: ${plan.files.length}\n`)
 }
-if(import.meta.main) main()
+if(import.meta.main) await main()

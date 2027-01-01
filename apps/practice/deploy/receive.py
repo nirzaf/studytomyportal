@@ -1,6 +1,8 @@
 """Forced SSH command installed by an administrator outside the app mount."""
 import fcntl
 import hashlib
+import datetime
+import json
 import os
 from pathlib import Path
 import re
@@ -62,7 +64,9 @@ def healthy(revision):
             result = subprocess.run(
                 ["curl", "-kfs", "--max-time", "5", "--resolve", f"{HOST}:443:127.0.0.1",
                  f"https://{HOST}{path}"], capture_output=True)
-            if result.returncode or marker.encode() not in result.stdout:
+            matches = (result.stdout.strip() == revision.encode() if path == "/healthz"
+                       else marker.encode() in result.stdout)
+            if result.returncode or not matches:
                 break
         else:
             return True
@@ -73,6 +77,8 @@ def healthy(revision):
 def publish(revision, checksum):
     old = (ROOT / "current").resolve(strict=True)
     previous = (old / "REVISION").read_text().strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", previous) or not healthy(previous):
+        raise RuntimeError("Current release must be verified before switching")
     release = Path(tempfile.mkdtemp(dir=RELEASES, prefix=revision + "-"))
     try:
         unpack(sys.stdin.buffer, release, checksum)
@@ -90,9 +96,13 @@ def publish(revision, checksum):
     finally:
         if (ROOT / "current").resolve() != release:
             shutil.rmtree(release)
-    for item in RELEASES.iterdir():
-        if item not in (release, old) and re.fullmatch(r"[0-9a-f]{40}-[\w-]+", item.name):
-            shutil.rmtree(item)
+    # Never automatically delete older rollback points. The operator must first
+    # verify the two most recent previous releases and durable recovery copies.
+    receipt = {"revision": revision, "archive_sha256": checksum,
+               "previous_revision": previous, "previous_release": old.name,
+               "verified": True,
+               "verified_at": datetime.datetime.now(datetime.timezone.utc).isoformat()}
+    (release / "release.json").write_text(json.dumps(receipt, indent=2) + "\n")
     print("Serving", revision, "previous release", old.name)
 
 

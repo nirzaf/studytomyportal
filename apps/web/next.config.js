@@ -104,6 +104,7 @@ const nextConfig = {
       {
         source: '/:path*',
         headers: [
+          ...(/^[a-f0-9]{40}$/.test(process.env.BUILD_ID || '') ? [{ key: 'X-Studytomy-Revision', value: process.env.BUILD_ID }] : []),
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'X-Frame-Options', value: 'DENY' },

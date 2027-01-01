@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process'
 import { parseArgs } from 'node:util'
 import { join } from 'node:path'
+import { classify, discoverGraph } from './ci/detect-changes.ts'
 
 const root = join(import.meta.dirname, '..')
 const bun = (cwd, ...args) => ({ cwd, argv: [process.execPath, ...args] })
@@ -13,6 +14,8 @@ const lab = 'apps/labs/momentum-pilot'
 const lint = {
   api: [api('ruff', 'check', 'src', '--exclude', 'src/tests'), api('python', '-m', 'scripts.check_api_format')],
   web: [run(web, 'lint')],
+  website: [run('apps/website','lint')],
+  practice: [run('apps/practice','lint')],
 }
 const typecheck = {
   api: [api('basedpyright')],
@@ -23,6 +26,9 @@ const typecheck = {
     bun(web, './node_modules/next/dist/bin/next', 'typegen'),
     { cwd: web, argv: ['node', './node_modules/typescript/bin/tsc', '--noEmit', '--incremental'] },
   ],
+  website: [run('apps/website','typecheck')],
+  practice: [run('apps/practice','typecheck')],
+  tomy: [bun('packages/tomy','--bun','tsc','-p','tsconfig.json')],
   cli: [run('apps/cli', 'typecheck')],
   collab: [bun('apps/collab', './node_modules/typescript/bin/tsc', '--noEmit')],
   e2e: [run('apps/e2e', 'typecheck')],
@@ -30,6 +36,9 @@ const typecheck = {
 export const testGroups = {
   api: [api('pytest', '-n', 'auto', '--dist', 'worksteal', '-q', '-m', 'not studytomy_postgres and not ollama', '--tb=short')],
   web: [run(web, 'test')],
+  website: [run('apps/website','test')],
+  practice: [run('apps/practice','test')],
+  tomy: [bun('.','test','packages/tomy')],
   sdk: [run(sdk, 'generate:check'), run(sdk, 'test')],
   packages: ['build', 'test', 'check'].map(name => run('packages', name)),
   cli: [run('apps/cli', 'test')],
@@ -37,7 +46,7 @@ export const testGroups = {
   e2e: ['test:database-guard', 'test:browser-egress', 'test:identity'].map(name => run('apps/e2e', name)),
   lab: ['build', 'verify', 'test'].map(name => run(lab, name)),
   docs: [run('docs', 'test:snippets')],
-  automation: [bun('.', 'test', 'scripts/developer.test.mjs')],
+  automation: [bun('.', 'test', 'scripts/developer.test.mjs', 'scripts/ci/detect-changes.test.ts', 'scripts/ci/release-base.test.ts')],
 }
 
 export function changedFiles(base, cwd = root) {
@@ -60,30 +69,17 @@ export function changedFiles(base, cwd = root) {
 
 // Conservative reverse dependencies. The public packages compile web code
 // directly and consume the API schema. CI always executes all suites.
-const consumers = [
-  ['apps/api/src/tests/', ['api']],
-  ['apps/api/', ['api', 'sdk', 'packages', 'web', 'e2e']],
-  ['apps/web/tests/', ['web']],
-  ['apps/web/', ['web', 'sdk', 'packages', 'e2e']],
-  ['packages/api-sdk/', ['sdk', 'web', 'e2e']],
-  ['packages/', ['packages', 'sdk', 'web', 'e2e', 'docs']],
-  ['apps/cli/', ['cli', 'e2e']],
-  ['apps/collab/tests/', ['collab']],
-  ['apps/collab/', ['collab', 'web']],
-  ['apps/e2e/', ['e2e']],
-  [lab + '/', ['lab', 'web', 'e2e']],
-  ['docs/', ['docs']],
-]
-export function selectTests(files) {
+// Reuse the same authoritative production/test classifier locally. Local
+// uncommitted names are collected by changedFiles, not by a second path map.
+export function selectTests(files, cwd = root) {
   const all = Object.keys(testGroups)
   if (!files?.length) return all
-  const selected = new Set()
-  for (const file of files) {
-    const match = consumers.find(([prefix]) => file.startsWith(prefix))
-    if (!match) return all
-    for (const group of match[1]) selected.add(group)
-  }
-  return all.filter(name => selected.has(name))
+  try {
+    const plan = classify(files.map(file=>({status:'M',paths:[file]})), discoverGraph(cwd))
+    if (!plan.reliable) return all
+    const selected = new Set([...plan.production, ...plan.tests])
+    return all.filter(name=>selected.has(name))
+  } catch { return all }
 }
 
 async function execute({ cwd, argv }) {

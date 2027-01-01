@@ -131,19 +131,21 @@ The shared Caddy configuration includes the block in `practice.Caddyfile`.
 Keep the origin key on the server. The Cloudflare origin certificate expires
 on 25 December 2041.
 
-GitHub Actions runs [Practice CI/CD](.github/workflows/deploy.yml) on pull
-requests and pushes to main. After checks and narration deployment pass on
-main, the deploy job publishes the built site and checks the exact commit at
+In the monorepo, GitHub Actions runs [Practice CI/CD](../../.github/workflows/practice.yml) on pull
+requests, pushes to main and scheduled full regressions. It uses the common affected-project detector
+and compares releases with verified live revisions. Practice site and Worker publish only after exact
+same-commit required gates and both explicitly authorised cutover switches. Until verified cutover,
+the original repository remains the sole production deployer. Verify the exact commit at
 [the production health endpoint](https://practice.studytomy.com/healthz).
-Use **Run workflow** on main to republish the current site manually.
 
-The main-only GitHub environment `hostinger` stores `VPS_DEPLOY_KEY` and
+The original main-only GitHub environment `hostinger` stores `VPS_DEPLOY_KEY` and
 `VPS_KNOWN_HOSTS`. The corresponding authorized key uses
 `restrict,command="/usr/bin/python3 -I /opt/studytomy-practice/receive.py"`.
 The receiver accepts a checksummed archive of `dist` and `hostinger.mjs`
 up to 96 MiB compressed and 256 MiB extracted, with at most 10,000 entries.
 It recreates only the Practice container. Failed origin checks automatically
-restore the previous release. For a manual rollback, revert the change on
+restore the previous release. The revised receiver retains previous release directories and verification
+receipts; it does not automatically delete older rollback points. For a manual rollback, revert the change on
 main and let CI publish the revert.
 
 The VPS keeps releases under `/opt/studytomy-practice/releases` and mounts
@@ -188,10 +190,8 @@ Verify production with a signed-in dashboard refresh.
 
 ## Cloudflare narration and CI
 
-The `deploy.yml` GitHub Actions workflow runs on pull requests to
-`main` and on pushes to `main`. It runs the project checks and browser suite,
-verifies the VPS build and deploys the narration Worker on `main`.
-Manual runs publish the VPS site only after verification.
+The monorepo [Practice CI/CD](../../.github/workflows/practice.yml) runs all affected tests,
+validates the VPS and Worker build, and keeps independent serialized deployment gates.
 Keep the Worker available at `ai-studio-applet.quadrate-lk.workers.dev`
 for the VPS relay at `/api/tts`. Do not attach the public hostname to the Worker.
 Pull requests do not receive Cloudflare credentials.

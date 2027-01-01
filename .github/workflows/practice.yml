@@ -2,6 +2,8 @@ name: Practice CI/CD (monorepo)
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '55 2 * * 0'
   pull_request:
     branches: [main]
   push:
@@ -17,7 +19,7 @@ env:
   # run on the same branch, so a superseded commit stops early. The deploy
   # jobs never cancel each other and skip a commit that is no longer the tip
   # of main, without failing the run.
-  DEPLOYS: ${{ github.ref == 'refs/heads/main' && vars.STUDYTOMY_PRACTICE_DEPLOY_ENABLED == 'true' && vars.STUDYTOMY_PRACTICE_CUTOVER_CONFIRMED == 'true' }}
+  DEPLOYS: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.STUDYTOMY_PRACTICE_DEPLOY_ENABLED == 'true' && vars.STUDYTOMY_PRACTICE_CUTOVER_CONFIRMED == 'true' }}
 
 jobs:
   detect:
@@ -65,7 +67,10 @@ jobs:
           bun-version: 1.5.0
       - name: Install dependencies
         working-directory: .
-        run: bun install --frozen-lockfile
+        run: bun install --frozen-lockfile --filter practice-studytomy --filter @studytomy/tomy --filter @studytomy/ui
+      - name: Verify exact Playwright and Axe toolchain
+        working-directory: .
+        run: bun scripts/ci/check-browser-toolchain.mjs apps/practice
       - name: Generate and validate curriculum
         run: |
           bun run curriculum:generate
@@ -84,7 +89,11 @@ jobs:
         run: bunx --no-install prettier --check compose.hostinger.yaml
       - name: Verify shared Tomy
         working-directory: .
-        run: bun run test:tomy
+        run: |
+          bun run test:tomy
+          bun run --cwd packages/tomy typecheck
+      - name: Verify receiver rollback retention
+        run: python3 -m unittest discover -s deploy -p test_receive.py
 
   build:
     defaults:
@@ -107,7 +116,7 @@ jobs:
           bun-version: 1.5.0
       - name: Install dependencies
         working-directory: .
-        run: bun install --frozen-lockfile
+        run: bun install --frozen-lockfile --filter practice-studytomy --filter @studytomy/tomy --filter @studytomy/ui
       - name: Verify Hostinger site build
         run: bun run build:hostinger
       - name: Package the VPS release
@@ -158,7 +167,7 @@ jobs:
           bun-version: 1.5.0
       - name: Install dependencies
         working-directory: .
-        run: bun install --frozen-lockfile
+        run: bun install --frozen-lockfile --filter practice-studytomy --filter @studytomy/tomy --filter @studytomy/ui
       - name: Install Playwright Chromium
         run: bunx --no-install playwright install --with-deps chromium
       - name: Build the site under test
@@ -189,7 +198,7 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
           bun-version-file: .bun-version
-      - run: bun install --frozen-lockfile
+      - run: bun install --frozen-lockfile --filter practice-studytomy --filter @studytomy/tomy --filter @studytomy/ui
       - working-directory: apps/practice
         run: bunx --no-install playwright install --with-deps chromium
       - working-directory: apps/practice
@@ -217,13 +226,43 @@ jobs:
               raise SystemExit(f"Practice gate {job} did not pass: {state['result']}")
           PY
 
+  release-gate:
+    needs: [regression, detect]
+    if: github.ref == 'refs/heads/main' && vars.STUDYTOMY_PRACTICE_DEPLOY_ENABLED == 'true' && vars.STUDYTOMY_PRACTICE_CUTOVER_CONFIRMED == 'true' && (fromJSON(needs.detect.outputs.plan).releases.practice.changed || fromJSON(needs.detect.outputs.plan).releases['practice-worker'].changed)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Verify current revision and exact required hosted checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAN: ${{ needs.detect.outputs.plan }}
+        run: |
+          set -euo pipefail
+          jq -e '.releases.practice.verified and .releases["practice-worker"].verified' <<< "$PLAN" >/dev/null
+          for workflow in "CI Build" "Repository security checks"; do
+            deadline=$((SECONDS + 2400))
+            while :; do
+              [ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA" ] || exit 1
+              result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&event=push&branch=main&per_page=100" --jq "[.workflow_runs[] | select(.name == \"$workflow\")] | sort_by(.run_number, .run_attempt) | last | if . == null then \"missing\" else \"\(.status)/\(.conclusion)\" end")
+              case "$result" in
+                completed/success) echo "$workflow passed for $GITHUB_SHA"; break;;
+                completed/*) echo "::error::$workflow did not pass for the exact commit"; exit 1;;
+              esac
+              [ "$SECONDS" -lt "$deadline" ] || exit 1
+              sleep 20
+            done
+          done
+
   deploy-worker:
     defaults:
       run:
         working-directory: apps/practice
     environment: practice-cloudflare
-    needs: [regression, detect]
-    if: github.ref == 'refs/heads/main' && vars.STUDYTOMY_PRACTICE_DEPLOY_ENABLED == 'true' && vars.STUDYTOMY_PRACTICE_CUTOVER_CONFIRMED == 'true' && fromJSON(needs.detect.outputs.plan).practice
+    needs: [release-gate, detect]
+    if: fromJSON(needs.detect.outputs.plan).releases['practice-worker'].verified && fromJSON(needs.detect.outputs.plan).releases['practice-worker'].changed
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
@@ -256,7 +295,7 @@ jobs:
       - name: Install dependencies
         if: steps.tip.outputs.current == 'true'
         working-directory: .
-        run: bun install --frozen-lockfile
+        run: bun install --frozen-lockfile --filter practice-studytomy --filter @studytomy/tomy --filter @studytomy/ui
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         if: steps.tip.outputs.current == 'true'
         with:
@@ -276,16 +315,43 @@ jobs:
             echo "::error::Add the CLOUDFLARE_ACCOUNT_ID repository secret before deploying."
             exit 1
           fi
+      - name: Verify active narration worker before publishing
+        working-directory: .
+        if: steps.tip.outputs.current == 'true'
+        env:
+          EXPECTED_PREVIOUS: ${{ fromJSON(needs.detect.outputs.plan).releases['practice-worker'].revision }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          evidence=$(bun scripts/ci/release-base.ts practice-worker --json)
+          [ "$(jq -er .revision <<< "$evidence")" = "$EXPECTED_PREVIOUS" ]
+          if [ "$(jq -er .method <<< "$evidence")" = attested-bootstrap ]; then
+            active=$(curl -fsS --max-time 20 --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/ai-studio-applet/deployments" | jq -er '.result[0].versions | select(length == 1 and .[0].percentage == 100) | .[0].version_id')
+            [ "$active" = "$(jq -er .identity <<< "$evidence")" ]
+          fi
       - name: Deploy narration Worker to workers.dev
         if: steps.tip.outputs.current == 'true'
         run: ./node_modules/.bin/cf deploy --prebuilt
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Verify narration worker live revision
+        working-directory: .
+        if: steps.tip.outputs.current == 'true'
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 12); do
+            served=$(bun scripts/ci/release-base.ts practice-worker || true)
+            [ "$served" = "$GITHUB_SHA" ] && break
+            sleep 5
+          done
+          test "$served" = "$GITHUB_SHA"
+          echo "Narration Worker: verified $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
-    needs: [regression, detect]
-    if: github.ref == 'refs/heads/main' && vars.STUDYTOMY_PRACTICE_DEPLOY_ENABLED == 'true' && vars.STUDYTOMY_PRACTICE_CUTOVER_CONFIRMED == 'true' && fromJSON(needs.detect.outputs.plan).practice
+    needs: [release-gate, detect]
+    if: fromJSON(needs.detect.outputs.plan).releases.practice.verified && fromJSON(needs.detect.outputs.plan).releases.practice.changed
     environment:
       name: practice-hostinger
       url: https://practice.studytomy.com
@@ -308,6 +374,20 @@ jobs:
           else
             echo "current=true" >> "$GITHUB_OUTPUT"
           fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: steps.tip.outputs.current == 'true'
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/ci
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        if: steps.tip.outputs.current == 'true'
+        with:
+          bun-version: 1.5.0
+      - name: Verify current Practice release before publishing
+        if: steps.tip.outputs.current == 'true'
+        env:
+          EXPECTED_PREVIOUS: ${{ fromJSON(needs.detect.outputs.plan).releases.practice.revision }}
+        run: test "$(bun scripts/ci/release-base.ts practice)" = "$EXPECTED_PREVIOUS"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         if: steps.tip.outputs.current == 'true'
         with:
@@ -343,3 +423,4 @@ jobs:
           test "$served" = "$GITHUB_SHA"
           curl -fsS --retry 3 --retry-all-errors --max-time 20 "$url/" -o homepage.html
           grep -q 'Studytomy' homepage.html
+          echo "Practice: public revision verified $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

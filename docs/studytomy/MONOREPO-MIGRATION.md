@@ -74,3 +74,48 @@ website remains a static export; Portal remains a Next.js/FastAPI/Docker
 application; Practice remains TanStack Start/Vite with separate
 Cloudflare/Hostinger and Records services. No mandatory sign-in for
 anonymous Practice activities. No data or auth cross-origin migration.
+
+
+## Verified live rollback baseline and cutover gates (1 January 2027)
+
+The authenticated operator performed read-only on-host/provider verification.
+These are the current and two prior verified source identities, not an authorisation
+to overwrite either service or a claim that all rollback binaries already exist.
+
+| Target | Current | Previous | Previous 2 | Recovery status |
+| --- | --- | --- | --- | --- |
+| Website | `4749b66bdae04eb9869f4059e05c787c79c639b9` / build `iXZrQ1owzUzX1Yr3CQtoe` | `b930e957762d31194c6bb43b451796bb9eb8a681` / `HSWjzCcHm4azX3bbp46U8` | `0442387ed4829a413eaf6f31f9ca3671b2d6a3ae` / `4IgvNwU55oBjkNwuEOkkG` | Three existing release archives and receipts verified |
+| Portal | `4749b66bdae04eb9869f4059e05c787c79c639b9` | `b930e957762d31194c6bb43b451796bb9eb8a681` | `da1c0a7c35b15e1f20a48d2a0c5f1fd1e07f697b` | Live image/health verified; older exact binaries missing locally and recovery reconstruction must pass schema and runtime tests |
+| Practice site | `65b20b32e52732688c3027d31166df0cd77f2edf` | `a9829ce4bce24c853a917bedbf5480aeb07dfa72` | `71b3ec862bb13b701a4043b42ff9f11634bc4a9b` | Three exact host archives verified in private durable copies; third on-host point must be restored/staged without replacing live |
+| Narration Worker | `a6c9ab70-bb9d-4c48-aace-0d324d2da144` | `2f302d70-8069-4d0f-86bd-52264b1c165c` | `3c4e0179-5c02-4db1-9cb5-ab07630801ca` | Provider readback confirms current 100% traffic and both prior deployable versions |
+
+The Portal's actual live image identity is
+`sha256:ccde8150865facd6e24da2a2968572847600786111797418d4abcda1365387cf`.
+Read-only Alembic head is `e91a6f4c2b7d`; older source diffs did not change
+migration/model paths. A rebuilt old release is a **new reconstructed artifact**,
+not the original historical binary, and must be proved compatible in isolated
+runtime and database checks before counting as a verified rollback point.
+
+The existing Practice receiver is administrator-managed outside the application
+mount: it currently deletes all but current and one prior release. The source
+revision removes unattended rollback cleanup, verifies exact local health, and
+records a checksummed receipt. Before cutover, the authorised operator must back
+up the prior receiver, install and verify the reviewed exact revision under the
+existing restricted SSH boundary, restore/stage the second prior verified archive,
+and independently verify that the active release and two previous recovery points
+remain intact. Never perform both old and monorepo Practice deployments together.
+Keep the new deploy switches off until the candidate passes all gates, production
+credentials and reviewed environments are ready, and the previous production
+deployer has been disabled for cutover with an explicit rollback procedure.
+No production secret values, user data, account permissions, DNS or API contracts
+have been changed by this migration source branch.
+
+The initial three scanner/contract blockers were resolved. Combined full-history
+and current-source Gitleaks passed using only exact previously reviewed historical
+dispositions; the 14 distinct dependency-lock advisories were remediated and hosted
+security [53125912997](https://github.com/nirzaf/studytomyportal/actions/runs/53125912997)
+passed both scans. Website hosted typecheck/build
+[53126570870](https://github.com/nirzaf/studytomyportal/actions/runs/53126570870)
+passed with the explicit shared React type dependencies. The Practice browser test dependencies were aligned with the Website-supported Playwright 1.66.0, including the standalone Practice and E2E locks, after typechecking detected two different Page implementations. Browser suites and security scans remain required. The final combined
+main/PR candidate, full browser tests, current rollback reconstructions and
+production smoke are still required. No release or completed-migration claim.

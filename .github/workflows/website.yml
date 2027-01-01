@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '45 2 * * 0'
 
 permissions:
   contents: read
@@ -20,7 +22,7 @@ jobs:
       group: website-ci-${{ github.ref }}
       cancel-in-progress: true
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
@@ -35,13 +37,14 @@ jobs:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
       - run: bun run check:shared
+      - run: bun scripts/ci/check-browser-toolchain.mjs apps/website
       - run: bun run test:website
       - run: bun run --cwd apps/website lint
       - run: bun run --cwd apps/website typecheck
-      - if: ${{ fromJSON(needs.detect.outputs.plan).websiteBuild }}
+      - if: ${{ (fromJSON(needs.detect.outputs.plan).websiteBuild || fromJSON(needs.detect.outputs.plan).websiteBrowser) }}
         run: bun run build:website
       - name: Check website output boundaries
-        if: ${{ fromJSON(needs.detect.outputs.plan).websiteBuild }}
+        if: ${{ (fromJSON(needs.detect.outputs.plan).websiteBuild || fromJSON(needs.detect.outputs.plan).websiteBrowser) }}
         working-directory: apps/website
         run: |
           test -f out/index.html
@@ -50,6 +53,23 @@ jobs:
           test ! -e out/staff
           test ! -e out/tutor
           test ! -e out/supabase
+
+      - name: Install all supported browser engines
+        if: ${{ fromJSON(needs.detect.outputs.plan).websiteBrowser }}
+        working-directory: apps/website
+        run: bunx --no-install playwright install --with-deps chromium firefox webkit
+      - name: Verify the actual static site in three browsers
+        if: ${{ fromJSON(needs.detect.outputs.plan).websiteBrowser }}
+        working-directory: apps/website
+        run: bun run test:e2e
+      - name: Retain browser proof and failure screenshots
+        if: ${{ !cancelled() && fromJSON(needs.detect.outputs.plan).websiteBrowser }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: website-browser-evidence-${{ github.sha }}-${{ github.run_attempt }}
+          path: apps/website/node_modules/.cache/playwright/
+          if-no-files-found: warn
+          retention-days: 14
 
   website:
     if: always()

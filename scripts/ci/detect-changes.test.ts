@@ -41,3 +41,33 @@ test('large import remains below the Actions output limit without losing full ev
   expect(summary.deploys).toEqual(full.deploys)
   expect(Buffer.byteLength(JSON.stringify(summary),'utf16le')).toBeLessThan(16384)
 })
+
+test('last verified target revision catches unreleased source changes on later docs-only push', async()=>{
+  const { mkdtempSync, writeFileSync, mkdirSync, rmSync }=await import('node:fs')
+  const { tmpdir }=await import('node:os')
+  const { join }=await import('node:path')
+  const { execFileSync }=await import('node:child_process')
+  const { includeUnreleased }=await import('./detect-changes')
+  const cwd=mkdtempSync(join(tmpdir(),'studytomy-release-catchup-'))
+  const git=(...args:string[])=>execFileSync('git',args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim()
+  const commit=(file:string)=>{mkdirSync(join(cwd,file,'..'),{recursive:true});writeFileSync(join(cwd,file),file);git('add','.');git('-c','user.name=Test','-c','user.email=test@example.invalid','commit','-qm','fixture');return git('rev-parse','HEAD')}
+  const live=(revision:string)=>({revision,verified:true,method:'live' as const,reason:'exact fixture'})
+  try {
+    git('init','-q')
+    const old=commit('README.md')
+    const missed=commit('apps/practice/lib/game.ts')
+    const head=commit('docs/end.md')
+    const event=classify(compare(cwd,missed,head).changes,graph)
+    expect(event.deploys).toEqual([])
+    const bases={website:live(head),web:live(head),practice:live(old),'practice-worker':live(head)}
+    const pending=includeUnreleased(event,cwd,graph,head,bases)
+    expect(pending.deploys).toEqual(['practice'])
+    expect(pending.practiceBuild).toBe(true)
+    expect(pending.releases?.practice.changed).toBe(true)
+    expect(pending.releases?.['practice-worker'].changed).toBe(false)
+    const unknown=includeUnreleased(event,cwd,graph,head,{...bases,practice:{revision:null,verified:false,method:'unknown',reason:'missing'}})
+    expect(unknown.deploys).toEqual([])
+    expect(Object.values(unknown.required).every(Boolean)).toBe(true)
+    expect(unknown.releases?.practice.verified).toBe(false)
+  } finally {rmSync(cwd,{recursive:true,force:true})}
+})

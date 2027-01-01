@@ -1,5 +1,6 @@
 """Exercise the archive checks without publishing a build or touching Docker."""
 import hashlib
+import json
 import io
 import tarfile
 import tempfile
@@ -41,3 +42,47 @@ class ReceiverTests(unittest.TestCase):
                 data = archive(path)
                 with self.assertRaisesRegex(ValueError, "Invalid release archive"):
                     receive.unpack(io.BytesIO(data), target, hashlib.sha256(data).hexdigest())
+
+
+class ReceiverRetention(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.releases = self.root / 'releases'
+        self.releases.mkdir()
+        self.old, self.prior, self.prior2 = [self.releases / (c * 40 + '-fixture') for c in 'abc']
+        for entry, letter in zip((self.old, self.prior, self.prior2), 'abc'):
+            entry.mkdir()
+            (entry / 'REVISION').write_text(letter * 40)
+        (self.root / 'current').symlink_to(self.old)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def switch(self, release):
+        (self.root / 'current').unlink()
+        (self.root / 'current').symlink_to(release)
+
+    def run_publish(self, valid):
+        healthy = lambda revision: revision != 'd' * 40 or valid
+        with patch.multiple(receive, ROOT=self.root, RELEASES=self.releases), \
+                patch.object(receive, 'unpack'), patch.object(receive, 'switch', self.switch), \
+                patch.object(receive, 'healthy', healthy), patch('sys.stdin', io.TextIOWrapper(io.BytesIO())):
+            receive.publish('d' * 40, 'e' * 64)
+
+    def test_success_keeps_all_previous_releases_and_writes_receipt(self):
+        self.run_publish(True)
+        active = (self.root / 'current').resolve()
+        self.assertEqual((active / 'REVISION').read_text(), 'd' * 40)
+        self.assertTrue(all(path.is_dir() for path in (self.old, self.prior, self.prior2)))
+        receipt = json.loads((active / 'release.json').read_text())
+        self.assertEqual(receipt['previous_revision'], 'a' * 40)
+        self.assertEqual(receipt['archive_sha256'], 'e' * 64)
+        self.assertIs(receipt['verified'], True)
+
+    def test_failed_candidate_restores_the_exact_prior_and_preserves_history(self):
+        with self.assertRaisesRegex(RuntimeError, 'Practice health checks failed'):
+            self.run_publish(False)
+        self.assertEqual((self.root / 'current').resolve(), self.old)
+        self.assertTrue(all(path.is_dir() for path in (self.old, self.prior, self.prior2)))
+        self.assertFalse(list(self.releases.glob('d' * 40 + '-*')))
