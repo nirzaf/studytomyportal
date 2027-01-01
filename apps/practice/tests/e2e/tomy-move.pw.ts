@@ -221,6 +221,63 @@ test('the pinned companion stays mounted across navigation during speech', async
 
 test.describe('touch input', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  test('a second native pointer cannot open Practice help during a held touch', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/progress');
+    await settle(page);
+    const dock = page.locator('.tg-dock');
+    const avatar = dock.locator('.tg-avatar');
+    const box = (await avatar.boundingBox())!;
+    const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    await avatar.evaluate((el) => {
+      const clicks: { device: string; pointer: number; trusted: boolean }[] =
+        [];
+      document.addEventListener(
+        'click',
+        (event) => {
+          if (
+            !(event instanceof PointerEvent) ||
+            !el.contains(event.target as Node)
+          )
+            return;
+          clicks.push({
+            device: event.pointerType,
+            pointer: event.pointerId,
+            trusted: event.isTrusted,
+          });
+          el.setAttribute('data-native-clicks', JSON.stringify(clicks));
+        },
+        { capture: true },
+      );
+    });
+    const session = await page.context().newCDPSession(page);
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [point],
+    });
+    await page.mouse.click(point.x, point.y);
+    const premature = JSON.parse(
+      (await avatar.getAttribute('data-native-clicks'))!,
+    );
+    expect(premature).toHaveLength(1);
+    expect(premature[0]).toMatchObject({ device: 'mouse', trusted: true });
+    await expect(dock.locator('.tg-bubble')).toBeHidden();
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    });
+    const clicks = JSON.parse(
+      (await avatar.getAttribute('data-native-clicks'))!,
+    );
+    expect(clicks).toHaveLength(2);
+    expect(clicks[1]).toMatchObject({ device: 'touch', trusted: true });
+    expect(clicks[1].pointer).not.toBe(clicks[0].pointer);
+    await expect(dock.locator('.tg-bubble')).toBeInViewport({ ratio: 1 });
+    await expect(dock).toHaveAttribute('data-pinned', 'false');
+  });
+
   test('touch cancellation restores the last pin, including after rotation', async ({
     page,
   }) => {

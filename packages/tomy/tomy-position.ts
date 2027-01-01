@@ -6,6 +6,7 @@ import {
   type RefObject,
   type PointerEvent,
   type KeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
 } from 'react';
 import {
   placement,
@@ -27,12 +28,15 @@ const TAP_HANDOFF_MS = 500;
 
 interface Grab {
   pointer: number;
+  device: string;
+  button: HTMLButtonElement;
   start: Position;
   left: number;
   top: number;
   preview?: Position;
   frame?: number;
-  released?: boolean;
+  released?: Position & { time: number };
+  otherPointer?: boolean;
   releaseTimer?: number;
   flights: Animation[];
 }
@@ -76,10 +80,6 @@ export function useTomyPosition(
   const cancelReleasedTap = useCallback(() => {
     if (grab.current?.released) cancel();
   }, [cancel]);
-  const finishTap = useCallback(() => {
-    if (grab.current?.released) finish();
-  }, [finish]);
-
   useLayoutEffect(() => {
     const button = avatar.current;
     if (!button || hidden) return;
@@ -109,7 +109,13 @@ export function useTomyPosition(
     window.addEventListener('resize', measure);
     window.addEventListener('blur', cancel);
     document.addEventListener('visibilitychange', cancel);
-    window.addEventListener('pointerdown', cancelReleasedTap, true);
+    const anotherPress = (event: WindowEventMap['pointerdown']) => {
+      const hold = grab.current;
+      if (hold?.released) return cancel();
+      if (hold && (hold.pointer !== event.pointerId || hold.device !== event.pointerType))
+        hold.otherPointer = true;
+    };
+    window.addEventListener('pointerdown', anotherPress, true);
     window.addEventListener('keydown', cancelReleasedTap, true);
     const outsideClick = (event: Event) => {
       if (!(event.target instanceof Node) || !button.contains(event.target))
@@ -120,7 +126,7 @@ export function useTomyPosition(
       window.removeEventListener('resize', measure);
       window.removeEventListener('blur', cancel);
       document.removeEventListener('visibilitychange', cancel);
-      window.removeEventListener('pointerdown', cancelReleasedTap, true);
+      window.removeEventListener('pointerdown', anotherPress, true);
       window.removeEventListener('keydown', cancelReleasedTap, true);
       window.removeEventListener('click', outsideClick, true);
       resize.disconnect();
@@ -155,6 +161,8 @@ export function useTomyPosition(
     const { left, top } = dockBox.width > 0 ? dockBox : button.getBoundingClientRect();
     grab.current = {
       pointer: event.pointerId,
+      device: event.pointerType,
+      button,
       start: { x: event.clientX, y: event.clientY },
       left,
       top,
@@ -211,10 +219,65 @@ export function useTomyPosition(
     // Keep the same grabbed box and paused animations through native click.
     // In particular the panel host must freeze the presented translation
     // before any frame is allowed to advance after pointerup.
-    hold.released = true;
+    hold.released = {
+      x: event.clientX,
+      y: event.clientY,
+      time: event.nativeEvent.timeStamp,
+    };
     hold.releaseTimer = window.setTimeout(() => {
       if (grab.current === hold) cancel();
     }, TAP_HANDOFF_MS);
+  }
+
+  /** Run only the native click belonging to the released grab. Keep that
+   * grab paused during activation, because the host may freeze its location. */
+  function activate(event: ReactMouseEvent<HTMLButtonElement>, action: () => void) {
+    const native = event.nativeEvent as typeof event.nativeEvent & {
+      pointerId?: number;
+      pointerType?: string;
+      sourceCapabilities?: { firesTouchEvents?: boolean } | null;
+    };
+    // An explicit non-pointing activation is independent of pointer input.
+    // Keep keyboard and assistive clicks, retiring any interrupted grab.
+    if (event.detail === 0 || native.pointerId === -1) {
+      try {
+        action();
+      } finally {
+        cancel();
+      }
+      return;
+    }
+
+    const hold = grab.current;
+    const released = hold?.released;
+    if (
+      !hold || !released || moved.current || !native.isTrusted ||
+      hold.button !== event.currentTarget ||
+      !(event.target instanceof Node) || !hold.button.contains(event.target) ||
+      native.timeStamp < released.time ||
+      Math.abs(native.clientX - released.x) > 1 ||
+      Math.abs(native.clientY - released.y) > 1
+    ) return;
+
+    // Pointer clicks normally retain their up's identity. Legacy MouseEvent
+    // clicks have no such identity, and some WebKit touch implementations
+    // report the compatibility click as the primary mouse. Allow those
+    // only at the matching released point/time, with no competing press.
+    const identified = typeof native.pointerId === 'number' &&
+      native.pointerId >= 0 && !!native.pointerType;
+    const samePointer = identified &&
+      native.pointerId === hold.pointer && native.pointerType === hold.device;
+    const compatibleTouch = hold.device === 'touch' && native.pointerType === 'mouse' &&
+      (native.sourceCapabilities?.firesTouchEvents === true ||
+        (native.sourceCapabilities?.firesTouchEvents !== false &&
+          (native.pointerId === 0 || native.pointerId === 1)));
+    if (!samePointer && (hold.otherPointer || (identified && !compatibleTouch))) return;
+
+    try {
+      action();
+    } finally {
+      finish();
+    }
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
@@ -262,12 +325,11 @@ export function useTomyPosition(
     grab,
     held,
     release: cancel,
-    finishTap,
+    activate,
     width: !persist && view ? bubbleWidth(view.width) : undefined,
     pinned:
       current && view ? placement(current, view, persist ? 320 : 352) : null,
     dragging: !!preview,
-    wasDragged: () => moved.current,
     reset: () => {
       cancel();
       remember(null);

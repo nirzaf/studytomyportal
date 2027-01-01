@@ -287,13 +287,10 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
           if (event.defaultPrevented) setInteractionPosition(null)
         }}
         onClick={event => {
-          try {
-            if (small || event.detail === 0 || !position.wasDragged()) toggle()
-          } finally {
-            // Freeze the presented location while the native tap still
-            // owns it, then release even if activation was not accepted.
-            position.finishTap()
-          }
+          // The minimised button uses ordinary native activation. A full
+          // avatar freezes its presented location before releasing its tap.
+          if (small) toggle()
+          else position.activate(event, toggle)
         }}>
         <span className="tg-body" ref={body}>
           <Figure active={!calm && !small} mood={mood} reaction={reaction} mouth={mouth}
