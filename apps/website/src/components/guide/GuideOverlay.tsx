@@ -491,29 +491,31 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
     if (view?.away) return bring(thing);
     state.busy = true;
     setDoing(step.gesture === 'tap' ? 'press' : 'move');
-    const path = handPath(demo, step, thing);
-    if (step.gesture === 'tap') {
-      await wait(calm ? 0 : 360);
-      if (!state.gone) click(tapped(demo, step, thing));
-    } else if (step.gesture === 'slide' && isRange(thing)) {
-      const from = thing.valueAsNumber;
-      await over(750, (share) => {
-        write(thing, String(from + (step.to! - from) * share), share === 1);
-        measure();
-      });
-    } else if (step.gesture === 'drag' && path?.end) {
-      if (!await drag(thing, path)) {
-        state.busy = false;
-        if (!state.gone) setDoing(null);
-        return;
+    let completed = false;
+    try {
+      const path = handPath(demo, step, thing);
+      if (step.gesture === 'tap') {
+        await wait(calm ? 0 : 360);
+        if (!state.gone) click(tapped(demo, step, thing));
+      } else if (step.gesture === 'slide' && isRange(thing)) {
+        const from = thing.valueAsNumber;
+        await over(750, (share) => {
+          write(thing, String(from + (step.to! - from) * share), share === 1);
+          measure();
+        });
+      } else if (step.gesture === 'drag' && path?.end) {
+        if (!await drag(thing, path)) return;
+      } else if (step.types && thing instanceof HTMLInputElement) {
+        write(thing, step.types, true);
       }
-    } else if (step.types && thing instanceof HTMLInputElement) {
-      write(thing, step.types, true);
+      if (!state.gone && step.gesture !== 'tap' && !step.until) tour.current?.advance();
+      if (!state.gone && step.gesture === 'watch') tour.current?.advance();
+      completed = !state.gone;
+    } finally {
+      state.busy = false;
+      if (completed) state.helped = performance.now();
+      if (!state.gone) setDoing(null);
     }
-    if (!state.gone && step.gesture !== 'tap' && !step.until) tour.current?.advance();
-    if (!state.gone && step.gesture === 'watch') tour.current?.advance();
-    Object.assign(state, { busy: false, helped: performance.now() });
-    setDoing(null);
   };
 
   const close = () => {
@@ -523,6 +525,11 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
 
   if (phase === 'closed' || !view) return null;
   const done = phase === 'done';
+  // The real pointer/keyboard action must not be performed again while a
+  // synthetic drag/press owns it or a new step is still being resolved.
+  // Keep focus on the remote; aria-disabled and the existing handler
+  // guards supply honest state without losing a keyboard visitor's focus.
+  const actionBusy = doing !== null || (!done && index === null);
   const at = index ?? view.step;
   const step = steps[at];
   // A hint waits out of sight until its control is on screen. Once it has been used, it says which way to go.
@@ -566,6 +573,7 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
         ref={remote}
         role="group"
         aria-label={done ? 'Guide finished' : `Guide, step ${at + 1} of ${steps.length}`}
+        aria-busy={actionBusy}
         className={`guide-remote absolute left-0 top-0 flex items-center gap-1 rounded-full bg-navy py-1 pl-3 pr-1 text-white ${shown ? '' : 'is-away'}`}
         style={{ transform: `translate(${view.remote.x}px, ${view.remote.y}px)` }}
       >
@@ -582,6 +590,7 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
           type="button"
           title={label}
           aria-label={label}
+          aria-disabled={actionBusy}
           className="demo-press on-dark grid size-11 shrink-0 place-items-center rounded-full bg-brand text-navy hover:bg-[#ff8d35]"
           onClick={(event) => {
             if (!done) return void perform();

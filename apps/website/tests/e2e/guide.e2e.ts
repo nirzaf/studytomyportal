@@ -5,50 +5,116 @@ import { expect, test } from './portal';
 const remote = (page: Page) => page.getByRole('group', { name: /^Guide/ });
 const step = (page: Page, index: number) => expect(remote(page)).toHaveAccessibleName(new RegExp(`^Guide, step ${index} of`), { timeout: 15_000 });
 
+type GuideActionProof = { abort: AbortController; clicked: boolean; hit: boolean; otherControl: boolean };
+type GuideProofWindow = Window & { guideActionProof?: GuideActionProof };
+
 /** Lets the guide do every step, and waits for the ones that are only to be watched. */
 async function play(page: Page) {
   const guide = remote(page);
-  let missed = false;
+  let misdirected = false;
+  let lastDelivered: { step: string; label: string } | null = null;
+  const takeProof = () => page.evaluate(() => {
+    const active = (window as GuideProofWindow).guideActionProof;
+    active?.abort.abort();
+    return { clicked: Boolean(active?.clicked), hit: Boolean(active?.hit), otherControl: Boolean(active?.otherControl) };
+  });
   await expect(async () => {
-    const act = guide.getByRole('button', { name: /^(Do this step for me|Go to this step)$/ });
-    if (await guide.locator('.lucide-eye').count() === 0 && await act.isVisible()) {
-      // The guide is an absolutely positioned floating control. Playwright's
-      // scroll-into-view action can scroll the demo itself, changing Perform
-      // into Bring or withholding the click. A real visitor only clicks the
-      // currently visible, hit-tested control; do not scroll it implicitly.
-      const point = await act.evaluate(async el => {
-        const sample = () => {
-          const box = el.getBoundingClientRect();
-          const x = box.left + box.width / 2, y = box.top + box.height / 2;
-          const hit = document.elementFromPoint(x, y);
-          return hit && el.contains(hit) && box.width > 0 && box.height > 0
-            ? { x, y, scrollX, scrollY, label: el.getAttribute('aria-label') }
-            : null;
-        };
-        let previous = sample();
-        if (!previous) return null;
-        for (let i = 0; i < 2; i++) {
-          await new Promise(requestAnimationFrame);
-          const next = sample();
-          if (!next || Math.hypot(next.x - previous.x, next.y - previous.y) > 0.25 ||
-              next.scrollX !== previous.scrollX || next.scrollY !== previous.scrollY || next.label !== previous.label) return null;
-          previous = next;
+    // Read the current action synchronously in the browser. A final
+    // action can become Show me again between an isVisible check and a
+    // locator.resolve; never wait for a locator that no longer exists.
+    const before = await page.evaluate(() => {
+      const groups = [...document.querySelectorAll<HTMLElement>('.guide-remote:not(.is-away)[role="group"]')]
+        .filter(group => group.getClientRects().length && getComputedStyle(group).visibility === 'visible');
+      const group = groups.length === 1 ? groups[0] : null;
+      const el = group?.querySelector<HTMLButtonElement>('button[aria-label="Do this step for me"],button[aria-label="Go to this step"]');
+      const step = group?.getAttribute('aria-label'), label = el?.getAttribute('aria-label');
+      if (!el || !step || !label || group?.querySelector('.lucide-eye') ||
+          group?.getAttribute('aria-busy') === 'true' || el.getAttribute('aria-disabled') === 'true' ||
+          !el.getClientRects().length) return null;
+      const host = window as GuideProofWindow;
+      host.guideActionProof?.abort.abort();
+      const proof: GuideActionProof = host.guideActionProof = {
+        abort: new AbortController(), clicked: false, hit: false, otherControl: false,
+      };
+      document.addEventListener('click', event => {
+        proof.clicked = event.isTrusted;
+        proof.hit = event.isTrusted && event.target instanceof Node && el.contains(event.target);
+        proof.otherControl = event.target instanceof Element && !!event.target.closest('button,a[href],input,select,textarea,summary,[role="button"]');
+      }, { signal: proof.abort.signal, capture: true, once: true });
+      return { step, label };
+    });
+    if (before && (lastDelivered?.step !== before.step || lastDelivered?.label !== before.label)) {
+      // Prefer the normal user-like native locator click. In certain WebKit
+      // runs a fully visible floating guide passed actionability but hung in
+      // Playwright's implicit scroll-into-view. Record actual native click
+      // delivery and its step so a fallback cannot repeat a delivered action.
+      const act = page.getByRole('group', { name: before.step, exact: true })
+        .getByRole('button', { name: before.label, exact: true });
+      let failedToDeliver = false;
+      try { await act.click({ timeout: 1000 }); }
+      catch { failedToDeliver = true; }
+      const native = await takeProof();
+      if (native.hit) lastDelivered = before;
+      if (native.clicked && !native.hit && native.otherControl) misdirected = true;
+      if (failedToDeliver && !native.clicked) {
+        // No real click happened. A resampled physical click can deliver the
+        // very same step without auto-scrolling it. No force, no synthetic
+        // element.click, no action if a new step or operation has appeared.
+        const point = await page.evaluate(async before => {
+          const groups = [...document.querySelectorAll<HTMLElement>('.guide-remote:not(.is-away)[role="group"]')]
+            .filter(group => group.getClientRects().length && getComputedStyle(group).visibility === 'visible' &&
+              group.getAttribute('aria-label') === before.step);
+          const group = groups.length === 1 ? groups[0] : null;
+          const el = group?.querySelector<HTMLButtonElement>('button[aria-label="Do this step for me"],button[aria-label="Go to this step"]');
+          if (!group || !el || group.getAttribute('aria-label') !== before.step ||
+              group.getAttribute('aria-busy') === 'true' || el.getAttribute('aria-disabled') === 'true' ||
+              el.getAttribute('aria-label') !== before.label) return null;
+          const sample = () => {
+            if (!el.isConnected || group.getAttribute('aria-busy') === 'true' || el.getAttribute('aria-disabled') === 'true') return null;
+            const box = el.getBoundingClientRect();
+            const x = box.left + box.width / 2, y = box.top + box.height / 2;
+            const hit = document.elementFromPoint(x, y);
+            const step = el.closest('[role="group"]')?.getAttribute('aria-label');
+            return hit && el.contains(hit) && box.width > 0 && box.height > 0 &&
+              step === before.step && el.getAttribute('aria-label') === before.label
+              ? { x, y, scrollX, scrollY }
+              : null;
+          };
+          let previous = sample();
+          if (!previous) return null;
+          for (let i = 0; i < 3; i++) {
+            await new Promise(requestAnimationFrame);
+            const next = sample();
+            if (!next || Math.hypot(next.x - previous.x, next.y - previous.y) > 0.1 ||
+                next.scrollX !== previous.scrollX || next.scrollY !== previous.scrollY) return null;
+            previous = next;
+          }
+          const host = window as GuideProofWindow;
+          host.guideActionProof?.abort.abort();
+          const proof: GuideActionProof = host.guideActionProof = {
+            abort: new AbortController(), clicked: false, hit: false, otherControl: false,
+          };
+          document.addEventListener('click', event => {
+            proof.clicked = event.isTrusted;
+            proof.hit = event.isTrusted && event.target instanceof Node && el.contains(event.target);
+            proof.otherControl = event.target instanceof Element && !!event.target.closest('button,a[href],input,select,textarea,summary,[role="button"]');
+          }, { signal: proof.abort.signal, capture: true, once: true });
+          return previous;
+        }, before);
+        if (point) {
+          await page.mouse.click(point.x, point.y);
+          const delivered = await takeProof();
+          if (delivered.hit) lastDelivered = before;
+          // A late browser frame may move away from the sampled point. A
+          // background miss isn't a performed action; keep waiting for the
+          // actual guide state instead. Never accept a different control.
+          if (delivered.clicked && !delivered.hit && delivered.otherControl) misdirected = true;
         }
-        document.documentElement.dataset.guidePressProof = 'waiting';
-        document.addEventListener('pointerdown', event => {
-          document.documentElement.dataset.guidePressProof =
-            event.isTrusted && event.target instanceof Node && el.contains(event.target) ? 'hit' : 'miss';
-        }, { once: true, capture: true });
-        return previous;
-      });
-      if (point) {
-        await page.mouse.click(point.x, point.y);
-        missed ||= await page.evaluate(() => document.documentElement.dataset.guidePressProof !== 'hit');
       }
-    }
+    } else if (before) await takeProof();
     await expect(guide).toHaveAccessibleName('Guide finished', { timeout: 600 });
   }).toPass({ timeout: 50_000, intervals: [100] });
-  expect(missed, 'Every performed action must hit the actual guide control with a trusted pointer').toBe(false);
+  expect(misdirected, 'An automatic click must not activate any unrelated control').toBe(false);
 }
 
 /** After the end, "Show me again" starts from the first step, with its control on the page. */
@@ -248,6 +314,21 @@ test('pressing anything while the guide turns the 3D picture does no harm', asyn
       // Inject a second pointer during the actual synthetic grab. Waiting for
       // Playwright's next round trip can miss the whole drag on a slow GPU.
       await canvas.evaluate(el => {
+        // Observe the real rendered readiness through synthetic drag and
+        // completion. The main remote stays focusable but cannot perform a
+        // second action while it owns the current pointer.
+        const guide = document.querySelector('.guide-remote')!;
+        let busy = false;
+        const readiness = new MutationObserver(() => {
+          const button = guide.querySelector('button[aria-label="Do this step for me"]');
+          if (guide.getAttribute('aria-busy') === 'true' && button?.getAttribute('aria-disabled') === 'true')
+            busy = true;
+          if (busy && guide.getAttribute('aria-busy') === 'false') {
+            el.setAttribute('data-guide-ready-proof', 'released');
+            readiness.disconnect();
+          }
+        });
+        readiness.observe(guide, { subtree: true, attributes: true, attributeFilter: ['aria-busy', 'aria-disabled'] });
         el.addEventListener('pointerdown', () => {
           const other = new PointerEvent('pointerup', { bubbles: true, pointerId: 99, pointerType: 'mouse' });
           let leaked = false;
@@ -263,6 +344,7 @@ test('pressing anything while the guide turns the 3D picture does no harm', asyn
     await remote(page).getByRole('button', { name: 'Do this step for me' }).click();
   }
   await expect(canvas).toHaveAttribute('data-interrupted-at', 'Guide, step 4 of 5');
+  await expect(canvas).toHaveAttribute('data-guide-ready-proof', 'released');
   await step(page, 5);
 });
 

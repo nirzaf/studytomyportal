@@ -320,4 +320,5 @@ test('a manual grab takes over from a walkthrough drag and restores pointer capt
   expect(await comma.evaluate(el => Object.hasOwn(el, 'setPointerCapture'))).toBe(false);
   expect((await avatar.boundingBox())!.x).toBeCloseTo(188);
   await expect(dock.getByRole('region')).toHaveCount(0);
+  await expect(page.locator('.guide-remote[aria-busy="true"]')).toHaveCount(0);
 });
