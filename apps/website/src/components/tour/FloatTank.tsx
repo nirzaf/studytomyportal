@@ -145,7 +145,7 @@ export default function FloatTank() {
 
   return (
     <div className="lg:relative">
-      <div ref={stage} className="relative h-[352px] touch-pan-y select-none overflow-hidden lg:h-[564px]" style={{ height }}>
+      <div ref={stage} data-guide-scroll-frame="" className="relative h-[352px] touch-pan-y select-none overflow-hidden lg:h-[564px]" style={{ height }}>
         <svg aria-hidden="true" className="absolute inset-0 h-full w-full">
           <defs>
             <linearGradient id="tour-water" x1="0" y1="0" x2="0" y2="1">

@@ -66,6 +66,15 @@ function clearWindow(root: Element): Box {
   return { x: 0, y: top, width: clientWidth, height: Math.max(0, bottom - top) };
 }
 
+/** A floating object can leave the viewport mid-scroll. Centre its stationary
+ * frame when it fits, while keeping the object itself as the action target. */
+function scrollTarget(thing: Element, screen: Box): Element {
+  const frame = thing.closest('[data-guide-scroll-frame]');
+  if (!frame) return thing;
+  const { width, height } = frame.getBoundingClientRect();
+  return width <= screen.width && height <= screen.height ? frame : thing;
+}
+
 /** The part of a thing that can be seen, after every box that scrolls or cuts it off. */
 function seenPart(thing: Element, root: Element, screen: Box): Box {
   let seen = overlap(thing.getBoundingClientRect(), screen);
@@ -320,7 +329,9 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
       if (latest.current.engaged && state.broughtFor !== state.index && time - state.since > SETTLE_MS) {
         state.broughtFor = state.index;
         const screen = clearWindow(demo);
-        if (!comfortablySeen(thing.getBoundingClientRect(), seenPart(thing, demo, screen), screen)) bring(thing);
+        const target = scrollTarget(thing, screen);
+        if (!comfortablySeen(target.getBoundingClientRect(), seenPart(target, demo, screen), screen) ||
+            !comfortablySeen(thing.getBoundingClientRect(), seenPart(thing, demo, screen), screen)) bring(target);
       }
     };
     tick();
@@ -500,7 +511,7 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
     if (state.busy || state.pending || !thing || justHelped()) return;
     setActionSequence(sequence => sequence + 1);
     follow(id);
-    if (view?.away) return bring(thing);
+    if (view?.away) return bring(scrollTarget(thing, clearWindow(demo)));
     state.busy = true;
     setDoing(step.gesture === 'tap' ? 'press' : 'move');
     let completed = false;

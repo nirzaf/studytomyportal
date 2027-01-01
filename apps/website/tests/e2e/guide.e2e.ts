@@ -352,6 +352,10 @@ test.describe('every guide can be played to the end, and again', () => {
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       await replay(page);
+      if (id === 'labs') {
+        await expect(page.locator('[data-guide-hand]')).toHaveAttribute('data-guide-hand', 'tank-teak');
+        await expect(page.locator('#labs [data-guide="tank-teak"]')).toBeInViewport({ ratio: 0.92 });
+      }
     });
   }
 });
