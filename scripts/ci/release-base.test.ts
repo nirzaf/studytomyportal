@@ -35,3 +35,38 @@ test('network errors and cross-origin redirects fail closed',async()=>{
  expect((await liveBase('website',async()=>{throw Error('offline')})).verified).toBe(false)
  expect((await liveBase('website',async()=>new Response(null,{status:302,headers:{location:'https://example.org/'}}))).verified).toBe(false)
 })
+
+test('a timed-out public probe gets one fresh request, never a guessed revision', async () => {
+  const calls: AbortSignal[] = []
+  const probe = async (_url: unknown, options?: RequestInit) => {
+    calls.push(options!.signal!)
+    if (calls.length === 1) throw new DOMException('Timed out', 'TimeoutError')
+    return new Response(null, { headers: { 'X-Studytomy-Revision': a } })
+  }
+  const result = await liveBase('web', probe)
+  expect(result).toMatchObject({ revision: a, verified: true })
+  expect(calls).toHaveLength(2)
+  expect(calls[0]).not.toBe(calls[1])
+
+  let attempts = 0
+  const unavailable = await liveBase('web', async () => {
+    attempts++
+    throw Object.assign(new Error('Timed out'), { code: 'ETIMEDOUT' })
+  })
+  expect(attempts).toBe(2)
+  expect(unavailable).toMatchObject({ verified: false, revision: null })
+})
+
+test('an invalid live response or TLS failure is final', async () => {
+  let calls = 0
+  const bad = await liveBase('web', async () => {
+    calls++
+    return new Response(null, { headers: { 'X-Studytomy-Revision': 'bad' } })
+  })
+  const tls = await liveBase('web', async () => {
+    calls++
+    throw Object.assign(new Error('Certificate verification failed'), { code: 'CERT_HAS_EXPIRED' })
+  })
+  expect(calls).toBe(2)
+  expect([bad.verified, tls.verified]).toEqual([false, false])
+})

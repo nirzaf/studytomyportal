@@ -66,11 +66,28 @@ export function interpretLive(target:ReleaseTarget, status:number, header:string
   }
   return status===200 && validSha(text?.trim()) ? known(text!.trim(),text!.trim(),'Verified public health revision') : unknown('Health response has no exact Git revision')
 }
+// Only repeat an idempotent public read after a transport timeout. A response
+// (including bad evidence), certificate failure or second timeout is final.
+async function probe(fetcher: typeof fetch, url: URL, method: 'HEAD' | 'GET') {
+  const read = () => fetcher(url, {
+    method, redirect: 'manual', cache: 'no-store',
+    headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(15000),
+  })
+  try {
+    return await read()
+  } catch (error) {
+    if (error instanceof Error && (error.name === 'TimeoutError' || ('code' in error && error.code === 'ETIMEDOUT'))) {
+      return read()
+    }
+    throw error
+  }
+}
+
 export async function liveBase(target:ReleaseTarget,fetcher:typeof fetch=fetch):Promise<LiveBase> {
   try {
     const url=new URL(releaseUrls[target]);url.searchParams.set('revision_probe',Date.now().toString())
     const headerOnly=target==='website'||target==='web'
-    const response=await fetcher(url,{method:headerOnly?'HEAD':'GET',redirect:'manual',cache:'no-store',headers:{'Cache-Control':'no-cache'},signal:AbortSignal.timeout(15000)})
+    const response=await probe(fetcher,url,headerOnly?'HEAD':'GET')
     // Do not accept a redirect to a different service as deployment evidence.
     if(response.status>=300&&response.status<400) {
       const location=response.headers.get('location')
@@ -78,7 +95,7 @@ export async function liveBase(target:ReleaseTarget,fetcher:typeof fetch=fetch):
     }
     const header=response.headers.get(target==='website'?'X-Studytomy-Build':'X-Studytomy-Revision')
     if(target==='web' && header===null) {
-      const page=await fetcher(url,{redirect:'manual',cache:'no-store',headers:{'Cache-Control':'no-cache'},signal:AbortSignal.timeout(15000)})
+      const page=await probe(fetcher,url,'GET')
       if(page.status!==200) return unknown('Legacy Portal build probe did not return a public page')
       const html=await page.text()
       if(html.length>2*1024*1024)return unknown('Legacy Portal build probe exceeded safe response size')
