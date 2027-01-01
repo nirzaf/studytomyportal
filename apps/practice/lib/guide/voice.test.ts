@@ -15,7 +15,7 @@ import {
 } from '../../scripts/tomy-lines';
 import { CLIPS } from './clips.generated';
 import { greetLine } from './copy';
-import { clipName, clipUrl, spokenForm } from './voice';
+import { clipName, clipUrl, spokenForm } from '@studytomy/tomy/voice';
 
 test('a stand-in question generator never changes the recorded lines', async () => {
   await ensureAllGenerators();

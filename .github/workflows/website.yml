@@ -53,6 +53,8 @@ jobs:
           test ! -e out/staff
           test ! -e out/tutor
           test ! -e out/supabase
+          cd ../..
+          bun scripts/ci/check-tomy-boundaries.mjs apps/website/out
 
       - name: Install all supported browser engines
         if: ${{ fromJSON(needs.detect.outputs.plan).websiteBrowser }}

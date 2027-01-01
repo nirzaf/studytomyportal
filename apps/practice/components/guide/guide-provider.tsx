@@ -21,7 +21,7 @@ import {
   type CoachState,
   type Prompt,
   type TaskView,
-} from '@/lib/guide/coach';
+} from '@studytomy/tomy/coach';
 import {
   buttonLabels,
   clueTitle,
@@ -35,7 +35,7 @@ import {
   loadPrefs,
   storePrefs,
   type GuidePrefs,
-} from '@/lib/guide/prefs';
+} from '@studytomy/tomy/prefs';
 
 /** What an activity tells the guide about the task on screen. */
 export interface GuideTask {

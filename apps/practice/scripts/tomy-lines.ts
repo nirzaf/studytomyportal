@@ -21,7 +21,7 @@ import {
   type ActivityKind,
   type Audience,
 } from '../lib/guide/copy';
-import { clipName, spokenForm } from '../lib/guide/voice';
+import { clipName, spokenForm } from '@studytomy/tomy/voice';
 import { unitGeneratorLoaders } from '../lib/practice/registry';
 import { learningRepository } from '../src/server/learning-catalogue.server';
 

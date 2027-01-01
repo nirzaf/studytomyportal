@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { games } from '../../lib/games';
-import { clipUrl } from '../../lib/guide/voice';
+import { clipUrl } from '@studytomy/tomy/voice';
 
 const city = games['sideways-city'];
 const region = (page: Page) =>

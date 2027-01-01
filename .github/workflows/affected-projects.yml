@@ -20,6 +20,8 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
           bun-version-file: .bun-version
+      - name: Enforce shared Tomy source and asset boundaries
+        run: bun scripts/ci/check-tomy-boundaries.mjs
       - name: Verify the change detector
         run: bun test scripts/ci/detect-changes.test.ts scripts/ci/release-base.test.ts
       - name: Detect exact affected projects

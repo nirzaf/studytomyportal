@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { idleHelpLine } from '../../lib/guide/copy';
-import { clipUrl } from '../../lib/guide/voice';
+import { clipUrl } from '@studytomy/tomy/voice';
 
 test('Tomy plays a recording on tap, remembers mute and lets a learner replay', async ({
   page,

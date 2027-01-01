@@ -1,5 +1,7 @@
 const fs = require('fs')
 const path = require('path')
+const { stageRecordings } = require('@studytomy/tomy/stage-recordings')
+stageRecordings(path.join(__dirname, 'public'))
 const { withSentryConfig } = require("@sentry/nextjs/config");
 
 // Enterprise Edition modules are imported as `@ee/*`. They resolve to

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { tricks } from '../../lib/guide/reaction';
+import { tricks } from '@studytomy/tomy/reaction';
 
 async function drag(page: Page, x: number, y: number) {
   const avatar = page.locator('.tg-avatar');

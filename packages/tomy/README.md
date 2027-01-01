@@ -74,3 +74,16 @@ See [character guidelines](CHARACTER-GUIDELINES.md), [personality](PERSONALITY.m
 Run `bun run test:tomy`, `bun run check:shared`, and the independent application
 checks before release. Do not declare global consistency until real browser
 runs establish the same character's behaviour in each host.
+
+
+## Shared grouped recording assets
+
+`assets/recordings/` holds the three existing, byte-identical approved Portal and
+Website grouped narration recordings. The independent Next hosts stage the exact
+checked bytes through `@studytomy/tomy/stage-recordings` into their own static public
+directories, preserving the original `/tomy-check-v1.mp3`, `/tomy-clues-v1.mp3` and
+`/tomy-welcome-v1.mp3` URLs. The generated copies are not tracked. Practice-specific
+learning and game dialogue remains in its existing content audio catalogue. No new
+voice recordings, music, model weights or external runtime dependencies were added.
+`check-tomy-boundaries.mjs` verifies one source and release bytes; `assets.test.mjs`
+rehearses offline staging separately for both hosts.

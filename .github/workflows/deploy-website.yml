@@ -169,6 +169,8 @@ jobs:
           test ! -e out/staff
           test ! -e out/tutor
           test ! -e out/supabase
+          cd ../..
+          bun scripts/ci/check-tomy-boundaries.mjs apps/website/out
 
       - name: Publish the static export on the website VPS
         env:

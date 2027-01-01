@@ -119,3 +119,11 @@ passed both scans. Website hosted typecheck/build
 passed with the explicit shared React type dependencies. The Practice browser test dependencies were aligned with the Website-supported Playwright 1.66.0, including the standalone Practice and E2E locks, after typechecking detected two different Page implementations. Browser suites and security scans remain required. The final combined
 main/PR candidate, full browser tests, current rollback reconstructions and
 production smoke are still required. No release or completed-migration claim.
+
+
+The final source deduplication moved only the three existing byte-identical grouped
+Tomy narration assets into `packages/tomy/assets/recordings` (1,473,708 duplicate
+bytes removed), preserving their same-origin public URLs and SHA-256 checksums.
+Nineteen pure re-export compatibility files were removed and their users import
+`@studytomy/tomy` directly. Host-specific coaching, auth and page adapters and all
+game/lesson recordings remain. Source/asset drift checks enforce the shared boundary.

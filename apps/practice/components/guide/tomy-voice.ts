@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
-import type { Trick } from '@/lib/guide/reaction';
+import type { Trick } from '@studytomy/tomy/reaction';
 import { CLIPS } from '@/lib/guide/clips.generated';
-import { clipName, clipUrl, spokenForm } from '@/lib/guide/voice';
+import { clipName, clipUrl, spokenForm } from '@studytomy/tomy/voice';
 import { useNarrator } from '@studytomy/tomy/narration';
 import { busyReading, localVoice } from '@studytomy/tomy/speech';
 

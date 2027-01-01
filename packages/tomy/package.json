@@ -36,7 +36,8 @@
     "./panel/lines": "./panel/lines.ts",
     "./panel/recordings": "./panel/recordings.ts",
     "./panel/position": "./panel/position.ts",
-    "./panel/QuickCheck": "./panel/QuickCheck.tsx"
+    "./panel/QuickCheck": "./panel/QuickCheck.tsx",
+    "./stage-recordings": "./stage-recordings.cjs"
   },
   "peerDependencies": {
     "react": "^19.0.0",

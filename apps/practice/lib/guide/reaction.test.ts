@@ -1,8 +1,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
-import { restingPose } from './pose';
-import { placement, readPosition, relativePosition } from './position';
-import { pickTrick, tricks, trickPose, TRICK_MS } from './reaction';
+import { restingPose } from '@studytomy/tomy/pose';
+import {
+  placement,
+  readPosition,
+  relativePosition,
+} from '@studytomy/tomy/position';
+import {
+  pickTrick,
+  tricks,
+  trickPose,
+  TRICK_MS,
+} from '@studytomy/tomy/reaction';
 
 test('a tap can pick any other trick and always settles into the current pose', () => {
   const talking = { ...restingPose, mouth: 0.62 };

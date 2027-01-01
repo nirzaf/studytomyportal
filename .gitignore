@@ -96,3 +96,7 @@ apps/web/runtime-config.json
 # Private Enterprise overlays can also be bare symlinks.
 apps/api/ee
 apps/web/ee
+
+# Generated from the single verified shared TOMY recording source.
+/apps/web/public/tomy-*-v1.mp3
+/apps/website/public/tomy-*-v1.mp3

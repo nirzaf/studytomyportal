@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
-import { restingPose, type Pose } from './pose';
+import { restingPose, type Pose } from '@studytomy/tomy/pose';
 import {
   ANTIC_MS,
   anticPose,

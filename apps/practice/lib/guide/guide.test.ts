@@ -8,7 +8,7 @@ import {
   type CoachState,
   type Prompt,
   type TaskView,
-} from './coach';
+} from '@studytomy/tomy/coach';
 import {
   audienceFor,
   buttonLabels,
@@ -19,8 +19,18 @@ import {
   nudgeLine,
   offerClueLine,
 } from './copy';
-import { decodePrefs, defaultPrefs, loadPrefs, storePrefs } from './prefs';
-import { easePose, poseAt, restingPose, type GuideMood } from './pose';
+import {
+  decodePrefs,
+  defaultPrefs,
+  loadPrefs,
+  storePrefs,
+} from '@studytomy/tomy/prefs';
+import {
+  easePose,
+  poseAt,
+  restingPose,
+  type GuideMood,
+} from '@studytomy/tomy/pose';
 
 const task = (over: Partial<TaskView> = {}): TaskView => ({
   key: 'level-1',

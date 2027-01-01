@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { games } from '../../lib/games';
-import { GUIDE_TIMING } from '../../lib/guide/coach';
+import { GUIDE_TIMING } from '@studytomy/tomy/coach';
 import type { GameDefinition, Level, Setup } from '../../lib/games/types';
 
 // Each game has its own page at /games/<id>.

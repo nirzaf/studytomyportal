@@ -1,3 +1,7 @@
+import { fileURLToPath } from 'node:url';
+import stage from '@studytomy/tomy/stage-recordings';
+stage.stageRecordings(fileURLToPath(new URL('./public', import.meta.url)));
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   transpilePackages: ['@studytomy/tomy', '@studytomy/ui'],

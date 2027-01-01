@@ -19,17 +19,17 @@ import {
   X,
 } from 'lucide-react';
 import { GUIDE_NAME, buttonLabels } from '@/lib/guide/copy';
-import type { GuideMood } from '@/lib/guide/pose';
+import type { GuideMood } from '@studytomy/tomy/pose';
 import {
   pickTrick,
   TRICK_MS,
   type Reaction,
   type Trick,
-} from '@/lib/guide/reaction';
-import { useTomyPosition } from './tomy-position';
+} from '@studytomy/tomy/reaction';
+import { useTomyPosition } from '@studytomy/tomy/tomy-position';
 import { useTomyVoice } from './tomy-voice';
 import type { GuideDockProps } from './guide-provider';
-import { TomyFigure } from './tomy-figure';
+import { TomyFigure } from '@studytomy/tomy/tomy-figure';
 import { NarrationTools, SpokenText } from '@studytomy/tomy/narration';
 import { NextIdeas } from './guide-next';
 import { useClearance } from '@studytomy/tomy/clearance';
