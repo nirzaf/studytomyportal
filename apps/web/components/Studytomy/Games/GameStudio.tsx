@@ -40,7 +40,7 @@ export default function GameStudio({ orgslug, gameId, initialLab }: {
   }, [gameId, attempt])
 
   return (
-    <main lang="en" dir="ltr" className={cn(CONTAINER, 'pb-24 pt-4 text-foreground sm:pt-7')}>
+    <div lang="en" dir="ltr" className={cn(CONTAINER, 'pb-24 pt-4 text-foreground sm:pt-7')}>
       <Link href={getUriWithOrg(orgslug, '/games')} className={cn(FOCUS_RING, 'mb-4 inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:underline')}>
         <ArrowLeft aria-hidden className="size-4" /> All games
       </Link>
@@ -50,7 +50,7 @@ export default function GameStudio({ orgslug, gameId, initialLab }: {
           <button className={SOLID_BUTTON} onClick={() => { setFailed(false); setAttempt(n => n + 1) }}>Retry</button>
         </div>
       ) : <p role="status" className="rounded-2xl bg-secondary p-12 text-center text-primary">Loading your game…</p>}
-    </main>
+    </div>
   )
 }
 

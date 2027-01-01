@@ -160,5 +160,5 @@ apps/labs/*/dist
 courses/
 
 # Staged from packages/game-player/covers
-apps/web/public/game-covers/
+apps/web/public/game-cover-*.webp
 apps/practice/public/game-covers/

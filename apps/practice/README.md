@@ -238,13 +238,13 @@ Run `bun run learning:check` to find problems by file and field. It also runs in
 
 ### Games
 
-A `game` block names a `gameId` from `lib/games/ids.ts`. To add a game:
+A `game` block names a `gameId` from `packages/game-engine/ids.ts`. To add a game from the monorepo root:
 
-1. Define its rules in `lib/games/<id>.ts`, then add it to `ids.ts` and `index.ts`.
-2. Draw its scene in `components/learning/games/scenes/<id>.tsx` and its character in `guides.tsx`.
-3. Add it to `components/learning/games/load.ts`, which downloads a game only when it is played.
-4. Add its lesson to `tests/e2e/games.pw.ts`.
-5. Run `bun run games:specs` to write its specification.
+1. Define its rules in `packages/game-engine/<id>.ts`, then register it in the engine’s `ids.ts` and `games.ts`.
+2. Draw its scene in `packages/game-player/scenes/<id>.tsx` and its Practice guide in `apps/practice/components/learning/games/guides.tsx`.
+3. Register its dynamic imports in `packages/game-player/load.ts` and place both WebP sizes in `packages/game-player/covers`.
+4. Add the lesson to Practice content and exercise it in `apps/practice/tests/e2e/games.pw.ts`.
+5. Run `bun run --cwd apps/practice games:specs` and review the regenerated catalogue and specification.
 
 `lib/games/games.test.ts` tries every setup in every game. It rejects levels that are easy to guess and levels that cannot be solved.
 

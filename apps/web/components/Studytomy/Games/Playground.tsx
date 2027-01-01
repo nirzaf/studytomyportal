@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 const groups = [...new Set(catalogue.map(card => card.group))]
 const subjects = ['English', 'Mathematics', 'Science']
 const featured = catalogue.find(card => card.id === 'orbit-station')!
-const cover = (card: GameCard) => `/game-covers/${card.id}-480.webp?v=${card.version}`
+const cover = (card: GameCard) => `/game-cover-${card.id}-480.webp?v=${card.version}`
 
 export default function Playground({ orgslug }: { orgslug: string }) {
   const [query, setQuery] = useState('')
@@ -32,7 +32,7 @@ export default function Playground({ orgslug }: { orgslug: string }) {
   }
 
   return (
-    <main lang="en" dir="ltr" className={cn(CONTAINER, 'pb-24 pt-4 text-foreground sm:pt-7')}>
+    <div lang="en" dir="ltr" className={cn(CONTAINER, 'pb-24 pt-4 text-foreground sm:pt-7')}>
       <Link className={cn(FOCUS_RING, 'mb-4 inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:underline')} href={getUriWithOrg(orgslug, '/')}>
         <ArrowLeft aria-hidden className="size-4" /> Back to home
       </Link>
@@ -79,7 +79,7 @@ export default function Playground({ orgslug }: { orgslug: string }) {
         {(subject || group || query) && <button className={cn(FOCUS_RING, 'inline-flex min-h-10 items-center gap-1 text-sm font-semibold underline')} onClick={reset}><X aria-hidden className="size-4" /> Clear filters</button>}
       </div>
       {!shown.length && <p className="rounded-2xl bg-secondary p-7 text-center text-primary">No games match those filters. Try a topic like fractions or plants.</p>}
-      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <ul aria-label="Game catalogue" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {shown.map(card => (
           <li key={card.id} className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-sm transition-shadow hover:shadow-md focus-within:shadow-md">
             <Image unoptimized loading="lazy" width={480} height={270} className="aspect-video w-full object-cover" src={cover(card)} alt="" />
@@ -95,6 +95,6 @@ export default function Playground({ orgslug }: { orgslug: string }) {
           </li>
         ))}
       </ul>
-    </main>
+    </div>
   )
 }

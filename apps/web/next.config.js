@@ -3,7 +3,7 @@ const path = require('path')
 const { stageRecordings } = require('@studytomy/tomy/stage-recordings')
 const { stageCovers } = require('@studytomy/game-player/stage-covers')
 stageRecordings(path.join(__dirname, 'public'))
-stageCovers(path.join(__dirname, 'public'), true)
+stageCovers(path.join(__dirname, 'public'), { portal: true })
 const { withSentryConfig } = require("@sentry/nextjs/config");
 
 // Enterprise Edition modules are imported as `@ee/*`. They resolve to

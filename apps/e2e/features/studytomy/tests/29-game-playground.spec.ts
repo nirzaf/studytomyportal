@@ -14,7 +14,7 @@ test('browse and search the playground and compare two experiments without chang
   await page.goto('/', { waitUntil: 'domcontentloaded' })
   await page.getByRole('link', { name: 'Explore all games' }).click()
   await expect(page.getByRole('heading', { name: 'Learning playground' })).toBeVisible()
-  const games = page.getByRole('main').getByRole('listitem')
+  const games = page.getByRole('list', { name: 'Game catalogue' }).getByRole('listitem')
   await expect(games).toHaveCount(113)
   await page.getByRole('button', { name: 'Science', exact: true }).click()
   await expect(games).toHaveCount(catalogue.filter(card => card.subject === 'Science').length)
