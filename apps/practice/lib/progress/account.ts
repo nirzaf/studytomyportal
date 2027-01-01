@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { restoreLibrary, collectRecords, type ProgressRow } from './records';
 import { tab, lifetime } from './tab';
+import { requestPracticeRecords } from './session';
 export const login = 'https://lms.studytomy.com/login?next=%2Fpractice-return';
 export type SavedRow = ProgressRow & { updatedAt: string };
 export type Profile = {
@@ -105,21 +106,14 @@ async function call(
   body?: object,
 ): Promise<Profile> {
   device ||= read(accountStorageName)?.device ?? crypto.randomUUID();
-  const response = await fetch(
-    'https://lms.studytomy.com/api/practice/records?v=2',
+  const response = await requestPracticeRecords(
+    method,
     {
-      method,
-      credentials: 'include',
-      redirect: 'error',
-      cache: 'no-store',
-      signal: AbortSignal.timeout(9000),
-      headers: {
-        'X-Practice': device,
-        ...(account ? { 'X-Practice-Account': account } : {}),
-        ...(body ? { 'Content-Type': 'application/json' } : {}),
-      },
-      body: body && JSON.stringify(body),
+      'X-Practice': device,
+      ...(account ? { 'X-Practice-Account': account } : {}),
+      ...(body ? { 'Content-Type': 'application/json' } : {}),
     },
+    body,
   );
   if (response.status === 401) return empty;
   if (response.status === 409)
