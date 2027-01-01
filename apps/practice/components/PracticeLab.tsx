@@ -117,6 +117,12 @@ export function PracticeLab({
   const [lastFeedback, setLastFeedback] = useState<GradeResult | null>(null);
   const [isExploring, setIsExploring] = useState(false);
   const [hydratedKey, setHydratedKey] = useState<string>('');
+  const restoringKey = useRef('');
+  // Progress storage loading and the selected activity being restored are
+  // separate milestones. Never expose a provisional SSR question as ready.
+  const sessionReady = hydrated && hydratedKey === `${lesson.id}:${mode}`;
+  const readyRef = useRef(sessionReady);
+  readyRef.current = sessionReady;
   const feedbackAudioContext = useRef<AudioContext | null>(null);
 
   const { session, error } = sessionState;
@@ -188,12 +194,13 @@ export function PracticeLab({
       progressState.attempts,
     ],
   );
-  useGuideTask(guideTask);
+  useGuideTask(sessionReady ? guideTask : null);
   const sessionRef = useRef(session);
   sessionRef.current = session;
 
   const handleExplorationChange = useCallback(
     (exploring: boolean) => {
+      if (!readyRef.current) return;
       setIsExploring(exploring);
       const current = sessionRef.current;
       const question = current?.questions[current.currentIndex];
@@ -202,10 +209,10 @@ export function PracticeLab({
       if (next !== current) {
         setSessionState({ session: next, error: null });
         sessionRef.current = next;
-        if (hydrated) savePracticeSession(next);
+        savePracticeSession(next);
       }
     },
-    [hydrated, savePracticeSession],
+    [savePracticeSession],
   );
 
   useEffect(
@@ -235,8 +242,10 @@ export function PracticeLab({
     if (!hydrated) {
       return;
     }
-    if (hydratedKey === key) return;
-    setHydratedKey(key);
+    // Record the request immediately, but publish readiness only when its
+    // restored (or newly created) session has been selected.
+    if (restoringKey.current === key) return;
+    restoringKey.current = key;
     const existing = progressState.practiceSessions.find(
       (s) =>
         s.lessonId === lesson.id &&
@@ -253,8 +262,10 @@ export function PracticeLab({
       cur && (Object.keys(cur.drafts).length > 0 || cur.attemptIds.length > 0);
     if (curDirty && cur) {
       savePracticeSession(cur);
+      setHydratedKey(key);
     } else if (existing) {
       setSessionState({ session: existing, error: null });
+      setHydratedKey(key);
     } else if (
       initialSession &&
       initialSession.lessonId === lesson.id &&
@@ -265,11 +276,15 @@ export function PracticeLab({
         setSessionState({ session: initialSession, error: null });
       }
       savePracticeSession(target);
+      setHydratedKey(key);
     } else {
       void Promise.all([
         ensureUnitGenerators(lesson.unitId),
         mix && ensureUnitGenerators(mix.unitId),
       ]).then(() => {
+        // A later activity selection/restart must not be overwritten by
+        // this earlier asynchronous generator load.
+        if (restoringKey.current !== key) return;
         const created = tryCreateSession(lesson, seed, mode, count, mix);
         if (resume && created.session) {
           const data = resume.data;
@@ -295,11 +310,11 @@ export function PracticeLab({
         if (created.session) {
           savePracticeSession(created.session);
         }
+        setHydratedKey(key);
       });
     }
   }, [
     hydrated,
-    hydratedKey,
     count,
     mix,
     resume,
@@ -324,7 +339,8 @@ export function PracticeLab({
     setMode(nextMode);
     setLastFeedback(null);
     setIsExploring(false);
-    setHydratedKey(`${lesson.id}:${nextMode}`);
+    restoringKey.current = `${lesson.id}:${nextMode}`;
+    setHydratedKey(restoringKey.current);
     const created = tryCreateSession(lesson, nextSeed, nextMode, count, mix);
     setSessionState(created);
     if (created.session && hydrated) {
@@ -414,7 +430,9 @@ export function PracticeLab({
   return (
     <div
       data-testid="practice-lab"
-      data-hydrated={hydrated ? 'true' : 'false'}
+      data-hydrated={sessionReady ? 'true' : 'false'}
+      aria-busy={!sessionReady}
+      inert={!sessionReady}
       className="study-essential-controls space-y-5"
     >
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">

@@ -432,6 +432,63 @@ async function changeAnyModelControl(controls: Locator, modelKind: string) {
   throw new Error(`No learner-editable control found for ${modelKind}.`);
 }
 
+test('restoring a saved practice session reports readiness only at its real objective', async ({
+  browser,
+}) => {
+  await withPracticePage(browser, 'L02', 'L02-C', async (page) => {
+    await page.getByRole('button', { name: 'Explore model' }).click();
+    await expect(
+      page.locator('[data-model-controls="base-ten"]'),
+    ).toBeVisible();
+
+    // Observe the first readiness claim on the next document, before any
+    // late restoration can hide an incorrect provisional SSR question.
+    await page.addInitScript(() => {
+      const probe = window as Window & { firstReadyModel?: string | null };
+      const watch = new MutationObserver(() => {
+        const lab = document.querySelector('[data-testid="practice-lab"]');
+        if (lab?.getAttribute('data-hydrated') !== 'true') return;
+        probe.firstReadyModel =
+          lab
+            .querySelector('[data-manipulative]')
+            ?.getAttribute('data-manipulative') ?? null;
+        watch.disconnect();
+      });
+      watch.observe(document, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ['data-hydrated'],
+      });
+    });
+    await page.reload();
+    const lab = page.getByTestId('practice-lab');
+    await expect(lab).toHaveAttribute('data-hydrated', 'true');
+    await expect(lab).toHaveAttribute('aria-busy', 'false');
+    expect(
+      await page.evaluate(
+        () =>
+          (window as Window & { firstReadyModel?: string | null })
+            .firstReadyModel,
+      ),
+    ).toBe('base-ten');
+    await expect(page.getByText('L02-C', { exact: true })).toBeVisible();
+
+    // Moving to a different objective of the same persisted lesson cannot
+    // lose the Explore click or show the previous objective's controls.
+    await moveToObjective(page, 'L02', 'L02-A');
+    const explore = page.getByRole('button', { name: 'Explore model' });
+    await explore.click();
+    await expect(explore).toHaveAttribute('aria-pressed', 'true');
+    await expect(
+      page.locator('[data-model-controls="number-line"]'),
+    ).toBeVisible();
+    await expect(
+      page.locator('[data-manipulative="number-line"]'),
+    ).toBeVisible();
+  });
+});
+
 test('every registered manipulative changes its mathematical SVG model in a real browser', async ({
   browser,
 }) => {
