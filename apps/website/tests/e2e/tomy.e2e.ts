@@ -298,4 +298,11 @@ test('shared grey mute tape survives reload and can be removed without reduced-m
   await expect(figure).toHaveAttribute('data-muted', 'true');
   await expect(tape).toHaveCSS('opacity', '1');
   await expect(dock).toHaveAttribute('data-speaking', 'false');
+  await page.keyboard.press('Escape');
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(avatar).toBeInViewport();
+    await expect(tape).toHaveCSS('opacity', '1');
+    await page.screenshot({ path: testInfo.outputPath(`tomy-website-${width}.png`) });
+  }
 });

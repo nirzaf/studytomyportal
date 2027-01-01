@@ -2,7 +2,7 @@ import { expect, test } from './portal';
 
 test.use({ hasTouch: true });
 
-test('Tomy holds a clear position through scroll bursts and opening a clue', async ({ page, portal }) => {
+test('Tomy holds a clear position through scroll bursts and opening a clue', async ({ page, portal }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await portal.open();
   const dock = page.locator('aside[data-area="website"]');
@@ -40,6 +40,7 @@ test('Tomy holds a clear position through scroll bursts and opening a clue', asy
     return positions.size;
   });
   expect(samples).toBe(1);
+  await page.screenshot({ path: testInfo.outputPath('tomy-website-scroll-clearance.png') });
 });
 
 test('Tomy keeps a manual pin across cancelled touch drags, scrolling and rotation', async ({ page, portal, browserName }) => {

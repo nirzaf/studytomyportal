@@ -54,7 +54,7 @@ used for migration verification.
 - **3. Regression:** clean frozen install, production builds for all three
   applications and existing suites, actual browser comparison and timing.
 - **4. CI and deployment:** independent checks and guarded staging/release
-  workflows; no new production secret or enable-switch changes.
+  workflows; protected environment credentials prepared separately, with new deployment switches still disabled.
 - **5. Cutover:** blocked pending verified parity, rechecked source heads,
   environment/rollback evidence and passing release prerequisites.
 
@@ -147,3 +147,60 @@ privately preserved; each reconstructed archive's complete OCI blob/layer
 inventory is independently verified. No live database mutation or release
 activation was part of the test. On-host recovery-only staging and readback,
 and the explicit exclusive cutover, remain required.
+
+
+### Candidate acceptance checkpoint (before release)
+
+The operator has now staged the three exact Practice host recovery archives
+and the three Portal OCI archives (one original live image and two tested
+reconstructed prior images) in private, root-owned recovery storage. The
+server re-read the SHA-256, byte length and ownership of all 16 relevant
+archive/receipt files, and both reconstructed Portal images were loaded as
+unique recovery-only image aliases with their verified IDs. The original
+Portal and Practice live release identities remained unchanged. Provider
+read-back also confirmed all three deployable narration Worker versions;
+all six Practice site/Worker CI artifacts were retained privately with
+their original checksums. This is recovery preparation, not activation.
+
+Protected main-only deployment environments have been created under explicit
+owner authorisation. The new Hostinger automation-only key is restricted to
+the existing fixed Practice receiver command; arbitrary SSH commands were rejected. The new receiver must still be installed and verified during cutover.
+The Portal deployment identity is not authorised on the host until the exact
+reviewed, fixed-command receiver is installed. All new deployment switches
+remain off, and the existing Practice deployment is still active. Scoped Worker editor access in the new protected environment must be verified before its publication. Never use
+an unrestricted SSH key, copy existing credential values, enable overlapping
+deployers, or substitute a candidate archive for a verified release.
+
+Candidate evidence to date:
+
+- The full Portal CI checks for `23d7e074adc876d8110783b65404a1942efe9dab`
+  passed (19 jobs). Practice and security checks for that revision passed too.
+- Practice CI [53129210881](https://github.com/nirzaf/studytomyportal/actions/runs/53129210881)
+  and security [53129210885](https://github.com/nirzaf/studytomyportal/actions/runs/53129210885)
+  passed on `83ec3dea82f8920f159a6e0c0b88fbe36efff44b`, including all four
+  Practice browser shards, full-history and tracked-source secret scanning,
+  and the dependency vulnerability scan.
+- Portal CI [53129210941](https://github.com/nirzaf/studytomyportal/actions/runs/53129210941)
+  rejected a stale audio-test fixture that still read the removed per-app
+  source copies. The focused correction stages both hosts using the actual
+  shared build helper, maintains the original prompt coverage/timing checks,
+  and verifies the canonical byte lengths and SHA-256. Pinned Bun 1.5.0
+  local focused audio test: 9 passed, 551 assertions; combined Portal/shared
+  Tomy regressions: 33 passed, 793 assertions.
+- Website static export, lint, typecheck and 189 unit tests passed on prior
+  candidates; three-browser acceptance has not passed yet. Historical
+  website CI did not run that suite, so earlier green builds are not proof
+  of browser parity. Do not release with a cancelled or failing browser gate.
+
+Browser acceptance retains rendered PNG evidence for the Practice and Website
+Tomy views at 320, 390, 768, 1024 and 1440 pixels, muted/unmuted transitions,
+and scroll/contrast checks. Portal's enrolled synthetic learner acceptance
+runs only against a loopback instance, blocks non-loopback browser traffic and
+retains the responsive mute/scroll/keyboard/fallback screenshots without
+accessing production learner data. Screenshot files and reports are
+workflow artifacts, not newly invented visual proof: inspect the actual
+successful output before signing off. Website additionally emits bounded
+per-test assertion diagnostics while retaining the complete browser report.
+
+All gates must pass on the exact final combined revision before merge or
+deployment. Previous intermediate successes cannot stand in for that proof.

@@ -7,7 +7,7 @@ test.use({
 
 test('both sides of Tomy’s slim limbs stay legible on dark and pale surfaces', async ({
   page,
-}) => {
+}, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   // Use a stationary real pose. Flat mode is deterministic even without a GPU.
   await page.goto('/progress', { waitUntil: 'domcontentloaded' });
@@ -44,7 +44,14 @@ test('both sides of Tomy’s slim limbs stay legible on dark and pale surfaces',
     await figure.evaluate((el, unfiltered) => {
       el.style.filter = unfiltered ? 'none' : el.dataset.edgeFilter!;
     }, raw);
-    return (await figure.screenshot({ scale: 'device' })).toString('base64');
+    return (
+      await figure.screenshot({
+        scale: 'device',
+        path: testInfo.outputPath(
+          `tomy-contrast-${colour.slice(1)}${raw ? '-reference' : ''}.png`,
+        ),
+      })
+    ).toString('base64');
   };
   const frames = [
     await snapshot('#ffffff', true),

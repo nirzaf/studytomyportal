@@ -70,6 +70,7 @@ jobs:
         with:
           name: website-browser-evidence-${{ github.sha }}-${{ github.run_attempt }}
           path: apps/website/node_modules/.cache/playwright/
+          include-hidden-files: true
           if-no-files-found: warn
           retention-days: 14
 

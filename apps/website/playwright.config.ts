@@ -10,7 +10,7 @@ export default defineConfig({
   fullyParallel: true,
   workers: 5,
   timeout: 30_000,
-  reporter: [['list']],
+  reporter: [['list'], ['./tests/e2e/immediate-failure.ts']],
   outputDir: `node_modules/.cache/playwright/${port}`,
   use: { baseURL: `http://localhost:${port}`, screenshot: 'only-on-failure', trace: 'retain-on-failure' },
   webServer: { command: `serve out -l ${port} -L`, url: `http://localhost:${port}`, reuseExistingServer: false },

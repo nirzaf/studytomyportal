@@ -11,7 +11,7 @@ const toggle = (page: Page, muted: boolean) =>
 
 test('the flat mute tape covers the mouth, stays on after reload and removes without motion', async ({
   page,
-}) => {
+}, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
@@ -22,6 +22,9 @@ test('the flat mute tape covers the mouth, stays on after reload and removes wit
   await toggle(page, false).click();
   await expect(figure(page)).toHaveAttribute('data-muted', 'true');
   await expect(tape(page)).toHaveCSS('opacity', '1');
+  await page.screenshot({
+    path: testInfo.outputPath('tomy-practice-muted-390.png'),
+  });
   await expect(
     figure(page).locator('linearGradient[id$=tape] stop').nth(1),
   ).toHaveAttribute('stop-color', '#d4d6d9');
@@ -56,11 +59,22 @@ test('the flat mute tape covers the mouth, stays on after reload and removes wit
   await expect(figure(page)).toHaveAttribute('data-muted', 'false');
   await expect(tape(page)).toHaveCSS('transition-duration', '0s');
   await expect(tape(page)).toHaveCSS('opacity', '0');
+  await page.screenshot({
+    path: testInfo.outputPath('tomy-practice-unmuted-390.png'),
+  });
+  for (const width of [320, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(avatar(page)).toBeInViewport();
+    await expect(tape(page)).toHaveCSS('opacity', '0');
+    await page.screenshot({
+      path: testInfo.outputPath(`tomy-practice-${width}.png`),
+    });
+  }
 });
 
 test('muted Tomy keeps his cue across turns, rapid toggles, WebGL fallback and scroll', async ({
   page,
-}) => {
+}, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/progress');
   await expect(avatar(page)).toBeVisible();
@@ -86,8 +100,14 @@ test('muted Tomy keeps his cue across turns, rapid toggles, WebGL fallback and s
     });
   await toggle(page, false).click();
   await expect.poll(paintedTape).toBe(0);
+  await page.screenshot({
+    path: testInfo.outputPath('tomy-practice-motion-muted.png'),
+  });
   await toggle(page, true).click();
   await expect.poll(paintedTape).toBe(1);
+  await page.screenshot({
+    path: testInfo.outputPath('tomy-practice-motion-unmuted.png'),
+  });
   await toggle(page, false).click();
   await toggle(page, true).click();
   await toggle(page, false).click();
