@@ -288,8 +288,31 @@ test.describe('every guide can be played to the end, and again', () => {
       if (electric || momentum) test.setTimeout(momentum ? 90_000 : 85_000);
       await portal.open();
       await portal.go(menu, ...(name ? [name] : []));
+      if (momentum) {
+        // The exact dca WebKit trace rendered both correct results at the
+        // default 0.5× speed, with only 1.66s left for the deliberately
+        // delayed final guide transition. Test default real time separately
+        // in the conservation case; here use the visitor's existing, real
+        // accessible speed control for the complete two-experiment guide.
+        // No fake clock, simulation shortcut, physics change or longer cap.
+        const speed = portal.stage.getByRole('slider', { name: /^Playback speed(?:\s|$)/ });
+        await expect(speed).toHaveValue('0.5');
+        await speed.press('End');
+        await expect(speed).toHaveValue('2');
+        await expect(speed).toHaveAttribute('aria-valuetext', '2 times normal speed');
+      }
       await portal.button('Show me').click();
-      await play(page, undefined, momentum ? 70_000 : electric ? 65_000 : 50_000);
+      await play(page, momentum ? async action => {
+        if (action.step === 'Guide, step 5 of 8') {
+          // First genuine elastic experiment must finish before accepting
+          // the visitor's next action and replacing its actual feedback.
+          await expect(portal.stage).toContainText('Cart A ends at −1 m/s and Cart B at 2 m/s.');
+        }
+      } : undefined, momentum ? 70_000 : electric ? 65_000 : 50_000);
+      if (momentum) {
+        await expect(portal.stage).toContainText('The carts stuck and moved together at 1 m/s. Total momentum stayed at 6 kg m/s, but 6 J');
+        await expect(portal.stage).toContainText('Time 3.17 s');
+      }
       await expect(remote(page).getByRole('button', { name: /^Next: / })).toBeVisible();
       await replay(page);
     });

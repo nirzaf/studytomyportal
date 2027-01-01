@@ -290,7 +290,12 @@ introduced root workspace/shared build inputs and all changes since the
 verified full-history import are included. Subsequent monorepo releases
 return to normal exact Git comparisons; a verified rollback to a former
 standalone revision selects the affected target again. Unknown/unproven
-legacy layouts never receive guessed path mappings or release approval.
+legacy layouts never receive guessed path mappings or release approval. One
+plan now reuses the same exact Git revision/layout assessment for targets
+with matching baselines without conflating their verified live receipts;
+the actual large mixed-layout raw rejection has its own bounded regression.
+The complete detector/release/artifact suite passed 34 tests, 170 assertions
+in 3.06s locally after reducing redundant history comparisons.
 
 ### Post-merge Portal API shutdown race
 
@@ -327,3 +332,28 @@ additional cases: both original controlled loss interleavings, committed
 barrier/cancellation/debounce methods, 30 original repeats, shared cleanup
 with repeated waiter cancellation and a controlled pre-claim socket timeout.
 Full Python3.14 hosted API/real integration gates remain required.
+
+### Real WebKit Momentum guide playback evidence
+
+The merged-main WebKit shard 1, Website run 53145379770/job 164572843592,
+retained the sole guide failure (58 other cases passed). Its exact trace
+proves no erroneous model or stalled clock: the native default playback was
+0.5×; the first real watch took 23.447s; the second advanced through 0.50,
+1.50, 2.50, 3.15 and the terminal 3.17 simulated seconds (19/6 before display
+rounding). Its correct visible result (1 m/s common velocity, 6 kg m/s total
+momentum, 6 J kinetic energy transferred) appeared ~68.329 real seconds into
+the previous 70s budget; the deliberately delayed 1.2s result-settling
+transition and slow browser tick left the guide at step 8 when that budget
+expired. 243 actual clock observations and all 30 HTTP resources confirm
+progress, not a fabricated or incorrect learning result.
+
+Rather than manipulating the clock or growing this bound again, the complete
+3D guide uses the existing real accessible **Playback speed** slider: verify
+its default 0.5×, send trusted native End, verify actual 2× selection, then
+perform all eight genuine guide steps and replay, assert the first elastic
+result (−1 and +2 m/s) before replacing it, and the second exact inelastic
+feedback plus terminal 3.17s. The separately retained default-speed diagram
+case now explicitly verifies real timer advancement at 0.5× and still
+requires the existing exact conservation/kinetic-loss result. Existing
+70s journey/90s whole-case bound, all native input, learning and replay
+assertions remain. No application/RunClock/physics/playback default changed.
