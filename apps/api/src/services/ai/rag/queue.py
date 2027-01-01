@@ -44,7 +44,12 @@ JOB_TIMEOUT_SECONDS = 45 * 60
 _consumer_task: Optional[asyncio.Task] = None
 _idle_backoff: IdleBackoff | None = None
 _children: set[asyncio.Task] = set()
-_inflight: dict[str, bool] = {}
+# Track claimed work by the task that owns it, including a task which has
+# been spawned but not had its first event-loop turn. A later edit can
+# legitimately create another task for the same ref; never overwrite its flag.
+_inflight: dict[asyncio.Task, tuple[str, bool]] = {}
+_claim_task: Optional[asyncio.Task] = None
+_stop_task: Optional[asyncio.Task] = None
 _local_timers: dict[str, asyncio.TimerHandle] = {}
 _local_transcribe: set[str] = set()
 
@@ -129,25 +134,29 @@ def _schedule_local(ref: ContentRef, delay: float) -> None:
 
 
 def _spawn(ref: ContentRef, sem: Optional[asyncio.Semaphore] = None, *, transcribe: bool = False) -> None:
-    task = asyncio.create_task(_run(ref, sem, transcribe=transcribe))
+    task = asyncio.create_task(_run(ref, transcribe=transcribe))
     _children.add(task)
-    task.add_done_callback(_children.discard)
+    _inflight[task] = (ref.key, transcribe)
+
+    def finished(done: asyncio.Task) -> None:
+        _children.discard(done)
+        _inflight.pop(done, None)
+        # Even cancellation before _run's first instruction returns its slot.
+        if sem is not None:
+            sem.release()
+
+    task.add_done_callback(finished)
 
 
-async def _run(ref: ContentRef, sem: Optional[asyncio.Semaphore] = None, *, transcribe: bool = False) -> None:
+async def _run(ref: ContentRef, *, transcribe: bool = False) -> None:
     from src.services.ai.rag.pipeline import run
 
-    _inflight[ref.key] = transcribe
     try:
         await asyncio.wait_for(run(ref, transcribe=transcribe), timeout=JOB_TIMEOUT_SECONDS)
     except asyncio.CancelledError:
         raise
     except Exception as e:
         log_ai_failure(logger, e, "RAG: indexing failed for %s", ref.key)
-    finally:
-        _inflight.pop(ref.key, None)
-        if sem is not None:
-            sem.release()
 
 
 def _claim_due(client) -> tuple[tuple[str, bool] | None, float | None]:
@@ -163,7 +172,7 @@ def _claim_due(client) -> tuple[tuple[str, bool] | None, float | None]:
 
 
 async def _consumer_loop() -> None:
-    global _idle_backoff
+    global _idle_backoff, _claim_task
     client = get_redis_client()
     if client is None:
         return
@@ -173,13 +182,20 @@ async def _consumer_loop() -> None:
     try:
         while True:
             await sem.acquire()
+            # Cancelling an await of to_thread does not stop the thread.
+            # Own its result separately until the consumer hands it over
+            # synchronously to _spawn, or shutdown collects the actual claim.
+            claim = _claim_task = asyncio.create_task(asyncio.to_thread(_claim_due, client))
             try:
-                claimed, next_due = await asyncio.to_thread(_claim_due, client)
+                claimed, next_due = await asyncio.shield(claim)
+                _claim_task = None
                 failures = 0
             except asyncio.CancelledError:
+                # Leave the live claim task recorded for stop_consumer.
                 sem.release()
                 raise
             except Exception as e:
+                _claim_task = None
                 failures += 1
                 (logger.error if failures >= 3 else logger.warning)("RAG consumer: poll error: %s", e)
                 sem.release()
@@ -202,34 +218,87 @@ def start_consumer() -> None:
     global _consumer_task
     if get_redis_client() is None:
         return
+    # Never start a new poller while a previous claim/stop owns a result.
+    if _claim_task is not None or (_stop_task is not None and not _stop_task.done()):
+        return
     if _consumer_task is None or _consumer_task.done():
         _consumer_task = asyncio.create_task(_consumer_loop())
 
 
-async def stop_consumer() -> None:
-    """Stop consuming; in-flight refs go back on the queue for the next pod."""
-    global _consumer_task
+async def _stop() -> None:
+    global _consumer_task, _claim_task
     for timer in _local_timers.values():
         timer.cancel()
     _local_timers.clear()
     _local_transcribe.clear()
-    client = get_redis_client()
-    if client is not None and _inflight:
+
+    # Stop our only consumer before returning any refs to Redis: a still
+    # running claim can otherwise steal its own freshly requeued work.
+    consumer = _consumer_task
+    if consumer is not None:
+        consumer.cancel()
         try:
-            transcribing = [key for key, transcribe in _inflight.items() if transcribe]
-            if transcribing:
-                client.sadd(TRANSCRIBE_KEY, *transcribing)
-            client.zadd(REDIS_KEY, {key: time.time() for key in _inflight})
-        except Exception:
-            logger.warning("RAG: could not requeue in-flight refs", exc_info=True)
-    if _consumer_task is not None:
-        _consumer_task.cancel()
-        try:
-            await _consumer_task
+            await consumer
         except asyncio.CancelledError:
             pass
+        except Exception:
+            logger.warning("RAG: consumer failed while stopping", exc_info=True)
         _consumer_task = None
-    for task in list(_children):
+
+    requeue: dict[str, bool] = {}
+
+    def remember(key: str, transcribe: bool) -> None:
+        requeue[key] = requeue.get(key, False) or transcribe
+
+    # Retrieve a claim taken by the actual Redis thread but not handed to
+    # a child. The production Redis client has finite socket/connect
+    # timeouts and _claim_due has a bounded candidate count. Do not abandon
+    # its result on cancellation of the consumer's asyncio await.
+    claim = _claim_task
+    if claim is not None:
+        try:
+            claimed, _ = await asyncio.shield(claim)
+            if claimed is not None and ContentRef.parse(claimed[0]) is not None:
+                remember(*claimed)
+        except Exception:
+            logger.warning("RAG: outstanding claim failed during shutdown", exc_info=True)
+        finally:
+            _claim_task = None
+
+    # Snapshot before cancelling, but only return unfinished tasks that
+    # were actually cancelled; a completed index is not a pending job.
+    active = {task: work for task, work in _inflight.items() if not task.done()}
+    for task in active:
         task.cancel()
-    if _children:
-        await asyncio.gather(*list(_children), return_exceptions=True)
+    if active:
+        await asyncio.gather(*active, return_exceptions=True)
+        for task, work in active.items():
+            if task.cancelled():
+                remember(*work)
+
+    client = get_redis_client()
+    if client is not None and requeue:
+        try:
+            transcribing = [key for key, transcribe in requeue.items() if transcribe]
+            if transcribing:
+                client.sadd(TRANSCRIBE_KEY, *transcribing)
+            # A newer save might already have debounced the same ref. Keep
+            # that existing due time and OR the transcription permission.
+            client.zadd(REDIS_KEY, {key: time.time() for key in requeue}, nx=True)
+        except Exception:
+            logger.warning("RAG: could not requeue in-flight refs", exc_info=True)
+
+
+async def stop_consumer() -> None:
+    """Stop consuming and hand unfinished work back once, even on cancel."""
+    global _stop_task
+    if _stop_task is None or _stop_task.done():
+        _stop_task = asyncio.create_task(_stop())
+    shutdown = _stop_task
+    try:
+        await asyncio.shield(shutdown)
+    except asyncio.CancelledError:
+        # A caller aborting the shutdown wait must not abandon the actual
+        # Redis claim/handoff. Complete the single shared cleanup first.
+        await asyncio.shield(shutdown)
+        raise

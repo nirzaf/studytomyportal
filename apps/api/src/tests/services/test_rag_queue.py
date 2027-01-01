@@ -1,6 +1,7 @@
 """Debounced indexing queue."""
 
 import asyncio
+import threading
 import time
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -35,9 +36,10 @@ class FakeRedis:
             return 1
         return 0
 
-    def zadd(self, key, mapping):
+    def zadd(self, key, mapping, *, nx=False):
         assert key == queue.REDIS_KEY
-        self.due.update(mapping)
+        self.due.update({member: score for member, score in mapping.items()
+                         if not nx or member not in self.due})
 
     def zrangebyscore(self, key, low, high, start=0, num=None, withscores=False):
         members = sorted((score, member) for member, score in self.due.items() if low <= score <= float(high))
@@ -204,6 +206,119 @@ class TestConsumer:
         assert "activity:5" in redis.due
         # The upload's right to transcribe survives the handover.
         assert redis.transcribe == {"activity:5"}
+
+    @pytest.mark.parametrize("pause_at", ["before_claim", "after_claim", "cancelled_shutdown_waiter"])
+    async def test_stop_retains_claim_owned_by_actual_redis_thread(self, redis, monkeypatch, pause_at):
+        """Force the two real shutdown interleavings, not scheduler sleeps.
+
+        An off-thread claim can start *after* shutdown previously requeued
+        activity:5, or remove a distinct key before its result reaches the
+        consumer. Both genuine claims and their upload flags must survive.
+        """
+        monkeypatch.setenv("LEARNHOUSE_RAG_CONCURRENCY", "2")
+        redis.due = {"activity:5": 0.0}
+        redis.transcribe = {"activity:5"}
+        if pause_at != "before_claim":
+            redis.due["activity:6"] = 0.0
+            redis.transcribe.add("activity:6")
+        expected = set(redis.due)
+        loop = asyncio.get_running_loop()
+        started = asyncio.Event()
+        gated = asyncio.Event()
+        finished = asyncio.Event()
+        release = threading.Event()
+        claim = queue._claim_due
+        calls = 0
+        ran = []
+
+        def wait_for_release():
+            loop.call_soon_threadsafe(gated.set)
+            assert release.wait(5), "test must release the real claim thread"
+
+        def controlled_claim(client):
+            nonlocal calls
+            calls += 1
+            if calls != 2:
+                return claim(client)
+            try:
+                if pause_at == "before_claim":
+                    wait_for_release()
+                    return claim(client)
+                result = claim(client)
+                assert result == (("activity:6", True), None)
+                wait_for_release()
+                return result
+            finally:
+                loop.call_soon_threadsafe(finished.set)
+
+        async def run(ref, transcribe):
+            ran.append((ref.key, transcribe))
+            started.set()
+            await asyncio.Event().wait()
+
+        monkeypatch.setattr(queue, "_claim_due", controlled_claim)
+        with patch("src.services.ai.rag.pipeline.run", new=run):
+            queue.start_consumer()
+            consumer = queue._consumer_task
+            assert consumer is not None
+            shutdown = None
+            try:
+                await asyncio.wait_for(started.wait(), 5)
+                await asyncio.wait_for(gated.wait(), 5)
+                shutdown = asyncio.create_task(queue.stop_consumer())
+                # Observe actual consumer cancellation, before allowing the
+                # actual threaded Redis operations/handoff to finish.
+                async with asyncio.timeout(5):
+                    while not consumer.cancelling() and not consumer.done():
+                        await asyncio.sleep(0)
+                if pause_at == "cancelled_shutdown_waiter":
+                    shutdown.cancel()
+                    await asyncio.sleep(0)
+                    assert not shutdown.done(), "caller cancellation must not abandon the claim"
+                release.set()
+                if pause_at == "cancelled_shutdown_waiter":
+                    with pytest.raises(asyncio.CancelledError):
+                        await asyncio.wait_for(shutdown, 5)
+                else:
+                    await asyncio.wait_for(shutdown, 5)
+                await asyncio.wait_for(finished.wait(), 5)
+            finally:
+                release.set()
+                await queue.stop_consumer()
+        assert ran == [("activity:5", True)]
+        assert set(redis.due) == expected
+        assert redis.transcribe == expected
+        assert queue._consumer_task is None
+        assert queue._claim_task is None
+        assert not queue._children and not queue._inflight
+
+    async def test_stop_preserves_newer_debounce_and_or_of_unfinished_upload_permissions(self, redis):
+        started = asyncio.Event()
+        ran = []
+
+        async def run(ref, transcribe):
+            ran.append((ref.key, transcribe))
+            if len(ran) == 2:
+                started.set()
+            await asyncio.Event().wait()
+
+        ref = ContentRef.activity(9)
+        with patch("src.services.ai.rag.pipeline.run", new=run):
+            try:
+                queue._spawn(ref, transcribe=True)
+                queue._spawn(ref, transcribe=False)
+                # Ownership exists before either spawned coroutine can run.
+                assert list(queue._inflight.values()).count((ref.key, True)) == 1
+                assert list(queue._inflight.values()).count((ref.key, False)) == 1
+                await asyncio.wait_for(started.wait(), 5)
+                queue.enqueue(ref, delay=600)
+                latest_deadline = redis.due[ref.key]
+            finally:
+                await queue.stop_consumer()
+        assert sorted(ran) == [(ref.key, False), (ref.key, True)]
+        assert redis.due == {ref.key: latest_deadline}
+        assert redis.transcribe == {ref.key}
+        assert not queue._children and not queue._inflight
 
     async def test_local_enqueue_wakes_consumer_at_a_future_deadline(self, redis, monkeypatch):
         monkeypatch.setattr(queue, "POLL_SECONDS", 20)

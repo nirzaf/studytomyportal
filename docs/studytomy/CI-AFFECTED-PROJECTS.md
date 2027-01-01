@@ -291,3 +291,39 @@ verified full-history import are included. Subsequent monorepo releases
 return to normal exact Git comparisons; a verified rollback to a former
 standalone revision selects the affected target again. Unknown/unproven
 legacy layouts never receive guessed path mappings or release approval.
+
+### Post-merge Portal API shutdown race
+
+The exact merged-main Portal CI 53145379832, Test API job
+164572407064, failed the existing `TestConsumer.test_stop_requeues_in_flight_refs`
+assertion (`activity:5` was missing) despite an earlier green PR. A controlled
+real-thread/FakeRedis reproduction using the unchanged dca queue proved two
+actual loss interleavings: (1) a pending off-thread poll starts its Redis
+claim after shutdown requeues the running result, and steals the ref and
+transcription flag; (2) a distinct ref was already removed by the worker,
+but cancellation abandoned its result before the consumer spawned work.
+Both reproduced deterministically; ordinary repetitions alone could pass.
+
+The consumer now separately owns/shields its claim task until the synchronous
+handoff to the spawned task, or collects the real completed claim on stop.
+Stop cancels its poller before returning work, maintains cancellation-safe
+shared shutdown, tracks each spawned task from creation, waits for actual
+unfinished child cancellation, combines original upload permissions by ref,
+and preserves any newer debounced due time with Redis `ZADD NX`. Completed
+work is not returned merely because shutdown began. The existing Redis
+client connect timeout (2s), socket timeout (5s) and bounded five-candidate
+claim are retained. This is
+a graceful shutdown handoff correction, not a new crash-recovery queue or a
+claim that an unavailable Redis service can persist work.
+
+Retain the original functional test and exercise both real-thread interleavings
+with explicit barriers, a canceled shutdown waiter, same-ref independent
+tasks/OR permissions and preservation of a newer debounce. A hermetic local
+run of the exact queue and test methods (real asyncio, thread, ContentRef and
+FakeRedis, only unavailable unused ORM/provider and pytest plumbing stubbed)
+passed 49 cases including 31 instances of the original formerly flaky
+shutdown test. An independent source-digest-verified hermetic run passed 41
+additional cases: both original controlled loss interleavings, committed
+barrier/cancellation/debounce methods, 30 original repeats, shared cleanup
+with repeated waiter cancellation and a controlled pre-claim socket timeout.
+Full Python3.14 hosted API/real integration gates remain required.
