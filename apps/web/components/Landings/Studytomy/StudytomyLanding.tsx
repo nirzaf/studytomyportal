@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import BridgeInvite from '@components/Studytomy/PlankBridge/BridgeInvite'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import { ChevronDown } from 'lucide-react'
@@ -69,6 +70,7 @@ export default function StudytomyLanding({
       />
 
       <TryLessons id={TRY_ID} />
+      <BridgeInvite orgslug={orgslug} />
 
       <section id={STEPS_ID} className="scroll-mt-16 bg-primary py-16 text-primary-foreground lg:py-24">
         <div className={CONTAINER}>

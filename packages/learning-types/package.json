@@ -1,0 +1,9 @@
+{
+  "name": "@studytomy/learning-types",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  }
+}

@@ -13,6 +13,7 @@ import { Award, Lightbulb, Play, Volume2, VolumeX } from 'lucide-react';
 import type { GameId } from '@/lib/games/ids';
 import {
   SUPPORT_AFTER,
+  canPlayBonus,
   currentLevel,
   earnedBadges,
   levelById,
@@ -23,10 +24,10 @@ import {
   type Action,
   type Session,
   type SkillStatus,
-} from '@/lib/games/engine';
+} from '@studytomy/game-engine';
 import { capturedEnding, successLine } from '@/lib/games/ending';
 import { finishGame, loadSave, storeSave } from '@/lib/games/save';
-import { STAGE_NAMES, type Setup } from '@/lib/games/types';
+import { STAGE_NAMES, type Setup } from '@studytomy/learning-types';
 import { LearningButton, LearningCallout, LearningCard } from '../primitives';
 import { useLocalSpeech } from '../local-speech';
 import { GameCover } from './game-cover';
@@ -376,7 +377,6 @@ function LoadedPlayer({
         />
       );
     const badges = earnedBadges(game, session);
-    const secure = badges.includes(game.badges.secure);
     const independentCore = game.levels.filter(
       ({ id }) => session.results[id]?.independent,
     ).length;
@@ -492,7 +492,7 @@ function LoadedPlayer({
           </p>
         )}
         <div className="ls-viewer-controls">
-          {secure && !session.queue.includes(game.bonus.id) && (
+          {canPlayBonus(game, session) && (
             <LearningButton onClick={() => dispatch({ type: 'bonus' })}>
               Try the bonus mission
             </LearningButton>

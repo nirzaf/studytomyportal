@@ -192,3 +192,12 @@ test('a real but unrelated historical root cannot impersonate the legacy Practic
   expect(held.deploys).toEqual([])
   expect(Object.values(held.required).every(Boolean)).toBe(true)
 })
+
+test('shared games and learning contracts reach both game hosts', () => {
+  for (const path of ['packages/game-engine/index.ts', 'packages/game-engine/plank-bridge.ts', 'packages/learning-types/index.ts']) {
+    const affected = plan(path)
+    expect(affected.deploys).toEqual(['web', 'practice'])
+    expect(affected.required['test-e2e-studytomy-browser']).toBe(true)
+    expect(affected.practiceBuild).toBe(true)
+  }
+})

@@ -8,12 +8,13 @@ The root workspace supplies build inputs to three frontends. A package import sh
 
 ## Workspaces and deployable outputs
 
-The [root manifest](../../package.json) and [lock](../../bun.lock) install the Next.js website and Portal, TanStack Start Practice, and the Tomy and UI packages with Bun 1.5.0. [check-shared](../../scripts/check-shared.mjs) compares physical resolutions for React, Next.js, Tailwind and type packages with the standalone Portal versions. Each frontend builds and serves its own assets.
+The [root manifest](../../package.json) and [lock](../../bun.lock) install the Next.js website and Portal, TanStack Start Practice, and the Tomy, UI, game engine and learning types packages with Bun 1.5.0. [check-shared](../../scripts/check-shared.mjs) compares physical resolutions for React, Next.js, Tailwind and type packages with the standalone Portal versions. Each frontend builds and serves its own assets.
 
 | Component | Source of dependencies | Output and ownership |
 | --- | --- | --- |
 | Website | [Website manifest](../../apps/website/package.json), root lock | [Static export](../../apps/website/next.config.mjs) under `apps/website/out`. Website operators own form submissions. |
 | Practice Ground | [Practice manifest](../../apps/practice/package.json), root lock | Vite builds a Hostinger site and separate Cloudflare output. The [Practice workflow](../../.github/workflows/practice.yml) checks and publishes each artifact independently. |
+| Shared games | [Engine](../../packages/game-engine/index.ts), [learning types](../../packages/learning-types/index.ts) | Framework-independent actions, session state, hints, adaptive reviews and scoring. Both apps bundle the same rules. |
 | Tomy and UI | [Companion](../../packages/tomy/README.md), [visual practice](../../packages/ui/README.md) | TypeScript, styles, character art and static recordings bundled by consumers. No shared login or runtime server. |
 | Portal | [Web manifest](../../apps/web/package.json), [standalone lock](../../apps/web/bun.lock) for image builds | Next.js server and browser assets. The [combined image](../../Dockerfile) excludes the public site. |
 | API | [Python project](../../apps/api/pyproject.toml), [uv lock](../../apps/api/uv.lock) | FastAPI services own Portal data and authorisation. |
@@ -21,6 +22,14 @@ The [root manifest](../../package.json) and [lock](../../bun.lock) install the N
 | Tooling | [CLI](../../apps/cli/package.json), [E2E](../../apps/e2e/package.json), [docs](../package.json), [packages](../../packages/package.json) | Independent frozen installs. Use [lockfile checks](../../scripts/lockfiles.sh) after manifest edits. |
 
 Manifests and locks are the dependency inventory. The [earlier README](https://github.com/nirzaf/studytomyportal/blob/d336f3ef0a79d89827a06a0d8587ababe804d9a8/README.md) preserves the historical dependency tables, original product journeys and proposals.
+
+## Plank Bridge Builders
+
+The Portal and Practice Ground each expose `/games/plank-bridge`. The [game definition](../../packages/game-engine/plank-bridge.ts) owns the levels, possible controls, correct answers, hints, feedback and board lengths. Consumers import the game through `@studytomy/game-engine/plank-bridge`. The engine entry point contains no game registry, framework, network or storage code. [Learning types](../../packages/learning-types/index.ts) let each host constrain the game IDs it knows.
+
+The [Portal player](../../apps/web/components/Studytomy/PlankBridge/PlankBridge.tsx) holds one ungraded session in memory. Reloading clears it. [Practice Ground](../../apps/practice/components/learning/games/game-player.tsx) keeps its existing game loader, renderer, profile saves and rewards. The [Practice adapters](../../apps/practice/lib/games/types.ts) retain the local ID union and import paths for the other games. Neither host transfers game results to the other or converts a game score into a course grade.
+
+Run `bun run check:shared` from the root to verify package resolution. The [shared rule tests](../../apps/practice/lib/games/shared-engine.test.ts) and the [Portal browser journeys](../../apps/e2e/features/studytomy/tests/28-plank-bridge.spec.ts) exercise the pilot alongside the existing Practice game tests.
 
 ## From an approved script to playback
 
