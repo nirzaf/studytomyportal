@@ -46,7 +46,7 @@ export const testGroups = {
   e2e: ['test:database-guard', 'test:browser-egress', 'test:identity'].map(name => run('apps/e2e', name)),
   lab: ['build', 'verify', 'test'].map(name => run(lab, name)),
   docs: [run('docs', 'test:snippets')],
-  automation: [bun('.', 'test', 'scripts/developer.test.mjs', 'scripts/ci/detect-changes.test.ts', 'scripts/ci/release-base.test.ts')],
+  automation: [bun('.', 'test', 'scripts/developer.test.mjs', 'scripts/ci/detect-changes.test.ts', 'scripts/ci/release-base.test.ts', 'scripts/ci/build-artifact.test.ts')],
 }
 
 export function changedFiles(base, cwd = root) {

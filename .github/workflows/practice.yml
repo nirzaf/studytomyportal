@@ -119,27 +119,36 @@ jobs:
         run: bun install --frozen-lockfile --filter practice-studytomy --filter @studytomy/tomy --filter @studytomy/ui
       - name: Verify Hostinger site build
         run: bun run build:hostinger
-      - name: Package the VPS release
-        if: env.DEPLOYS == 'true'
+      - name: Package the verified VPS candidate (also while deployment is off)
         run: tar -czf practice-release.tgz dist hostinger.mjs
+      - name: Record exact VPS artifact source and bytes
+        working-directory: .
+        run: bun scripts/ci/build-artifact.ts create practice apps/practice/practice-release.tgz apps/practice/practice-build-receipt.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: env.DEPLOYS == 'true'
         with:
-          name: practice-${{ github.sha }}
-          path: apps/practice/practice-release.tgz
-          retention-days: 7
+          name: practice-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            apps/practice/practice-release.tgz
+            apps/practice/practice-build-receipt.json
+          if-no-files-found: error
+          retention-days: 14
           compression-level: 0
       - name: Build Cloudflare output
         run: ./node_modules/.bin/cf build
       - name: Validate Cloudflare deployment output
         run: ./node_modules/.bin/cf deploy --prebuilt --dry-run
+      - name: Record exact Worker artifact source and bytes
+        working-directory: .
+        run: bun scripts/ci/build-artifact.ts create practice-worker apps/practice/.cloudflare/output apps/practice/worker-build-receipt.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: env.DEPLOYS == 'true'
         with:
-          name: worker-${{ github.sha }}
-          path: apps/practice/.cloudflare/output
+          name: worker-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            apps/practice/.cloudflare/output
+            apps/practice/worker-build-receipt.json
           include-hidden-files: true
-          retention-days: 7
+          if-no-files-found: error
+          retention-days: 14
 
   e2e:
     defaults:
@@ -299,8 +308,12 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         if: steps.tip.outputs.current == 'true'
         with:
-          name: worker-${{ github.sha }}
-          path: apps/practice/.cloudflare/output
+          name: worker-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: apps/practice
+      - name: Verify exact Worker artifact and its source receipt
+        working-directory: .
+        if: steps.tip.outputs.current == 'true'
+        run: bun scripts/ci/build-artifact.ts verify practice-worker apps/practice/.cloudflare/output apps/practice/worker-build-receipt.json
       - name: Check Cloudflare deployment secrets
         if: steps.tip.outputs.current == 'true'
         env:
@@ -391,7 +404,10 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         if: steps.tip.outputs.current == 'true'
         with:
-          name: practice-${{ github.sha }}
+          name: practice-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Verify exact VPS artifact and its source receipt
+        if: steps.tip.outputs.current == 'true'
+        run: bun scripts/ci/build-artifact.ts verify practice practice-release.tgz practice-build-receipt.json
       - name: Publish the verified build to Hostinger
         if: steps.tip.outputs.current == 'true'
         env:

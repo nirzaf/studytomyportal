@@ -54,3 +54,45 @@ the hosted output-limit correction succeeded. This is not an end-to-end CI timin
 must record exact commit and compared change, jobs selected, queued/executed
 runner minutes, cache state, test count and wall clock. Full-catalog and shared
 Tomy changes intentionally keep all affected gates. No speedup is yet claimed.
+
+
+## Measured baseline and actual plan audit (1 January 2027)
+
+Historical same-source full-run job durations, fetched from GitHub's actual
+concluded jobs: Portal `52788417137` had **1,539 runner-seconds** across the
+15 heavy logical gates (including all three image matrix builds), and the
+Website job took 40 seconds. Practice `53120454755` had **1,423 runner-seconds**
+for its four browser shards, build, checks and records (excluding deployment).
+These sums are not wall-clock times: GitHub jobs execute in parallel.
+
+The real dependency graph of 9,505 tracked paths at the migration branch,
+not a toy graph, took 642 ms to discover locally. The following simulation
+uses representative tracked paths and the old **measured** Portal job durations
+only to estimate avoided heavy runner work. It is not a measured new CI run.
+
+| Representative change | Heavy Portal jobs selected (15 possible) | Modeled Portal heavy runner seconds | Other validation selected | Deployment inputs |
+| --- | ---: | ---: | --- | --- |
+| `apps/website/src/pages/404.tsx` | 0 | 0 | Website | Website |
+| `apps/practice/content/iprimary/cam-stage-4-maths.json` | 0 | 0 | Practice | Practice |
+| `apps/web/components/Admin/AdminLeftMenu.tsx` | 8 | 974 | — | LMS/API |
+| `packages/tomy/tape.ts` | 8 | 974 | Website, Practice | All three |
+| `apps/api/src/services/__init__.py` | 10 | 1,433 | — | LMS/API |
+| `docs/studytomy/README.md` | 1 | 42 | — | None |
+| `apps/practice/tests/e2e/tomy-tape.pw.ts` | 0 | 0 | Practice tests | None |
+
+This preserves the benefit that Practice previously had as a separate repository,
+without running all monorepo builds and browser suites for an unrelated change.
+Website-only edits no longer schedule Portal heavy jobs; docs-only edits do not
+deploy. The estimate excludes analysis/summary jobs, mandatory security scans,
+new Website three-browser acceptance, Practice design and deployment. It therefore
+must not be reported as measured end-to-end speedup or a promised price saving.
+The exact final hosted full candidate and later like-for-like single-app changes
+are the appropriate measured after comparators.
+
+The Practice site and Worker build candidates are uploaded even while deployment
+switches are off, allowing verified private staging before exclusive cutover.
+Their immutable artifact names include SHA, run ID and attempt; each receipt
+records actual Bun and Node versions, platform, architecture, root lock digest,
+file inventory, byte lengths and SHA-256. Production publication re-verifies the
+same run/attempt/source and every exact file before using credentials. Candidate
+artifacts are not a release, and unverified or altered files cannot be deployed.
