@@ -286,7 +286,15 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
           position.controls.onKeyDown(event)
           if (event.defaultPrevented) setInteractionPosition(null)
         }}
-        onClick={event => { if (small || event.detail === 0 || !position.wasDragged()) toggle() }}>
+        onClick={event => {
+          try {
+            if (small || event.detail === 0 || !position.wasDragged()) toggle()
+          } finally {
+            // Freeze the presented location while the native tap still
+            // owns it, then release even if activation was not accepted.
+            position.finishTap()
+          }
+        }}>
         <span className="tg-body" ref={body}>
           <Figure active={!calm && !small} mood={mood} reaction={reaction} mouth={mouth}
             speaking={voice.talking} muted={!auto} dir={travelling ? travel.plan.dir : restDir} travel={travel} />

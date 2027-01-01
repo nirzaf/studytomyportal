@@ -329,13 +329,17 @@ function GuideDock({
         {...position.controls}
         onPointerEnter={lively.wake}
         onClick={(event) => {
-          if (event.detail && position.wasDragged()) return;
-          lively.wake();
-          const trick = pickTrick(lastTrick.current);
-          lastTrick.current = trick;
-          if (!reduced) setReaction({ trick, start: performance.now() });
-          voice.react(trick);
-          onTap();
+          try {
+            if (event.detail && position.wasDragged()) return;
+            lively.wake();
+            const trick = pickTrick(lastTrick.current);
+            lastTrick.current = trick;
+            if (!reduced) setReaction({ trick, start: performance.now() });
+            voice.react(trick);
+            onTap();
+          } finally {
+            position.finishTap();
+          }
         }}
       >
         {/* The body hops and squashes on its own layer, above the shadow. */}

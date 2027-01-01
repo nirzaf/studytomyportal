@@ -20,6 +20,10 @@ import { readTranslate, TRAVEL_ID } from './tomy-travel';
 const KEY = 'studytomy:guide-position';
 const STEP = 24;
 const DRAG_THRESHOLD = 6;
+// Native touch activation may deliver click after pointerup. Keep the
+// presented tap target held until that click, with a bounded cancellation
+// only for a browser that never delivers it (e.g. a cancelled touchend).
+const TAP_HANDOFF_MS = 500;
 
 interface Grab {
   pointer: number;
@@ -28,6 +32,8 @@ interface Grab {
   top: number;
   preview?: Position;
   frame?: number;
+  released?: boolean;
+  releaseTimer?: number;
   flights: Animation[];
 }
 
@@ -55,10 +61,24 @@ export function useTomyPosition(
     grab.current = null;
     setHeld(false);
     if (hold.frame !== undefined) cancelAnimationFrame(hold.frame);
+    if (hold.releaseTimer !== undefined) clearTimeout(hold.releaseTimer);
     for (const flight of hold.flights)
       if (flight.playState === 'paused') flight.play();
     setPreview(null);
   }, []);
+  const cancel = useCallback(() => {
+    if (!grab.current) return;
+    // An interrupted pointer is not an activation, even if a browser later
+    // delivers a compatibility click for it. Keyboard clicks are separate.
+    moved.current = true;
+    finish();
+  }, [finish]);
+  const cancelReleasedTap = useCallback(() => {
+    if (grab.current?.released) cancel();
+  }, [cancel]);
+  const finishTap = useCallback(() => {
+    if (grab.current?.released) finish();
+  }, [finish]);
 
   useLayoutEffect(() => {
     const button = avatar.current;
@@ -78,7 +98,7 @@ export function useTomyPosition(
           size === previous.size)
       )
         return;
-      if (previous) finish();
+      if (previous) cancel();
       previous = { width, height, size };
       setView(previous);
     };
@@ -87,16 +107,26 @@ export function useTomyPosition(
     resize.observe(button);
     resize.observe(document.documentElement);
     window.addEventListener('resize', measure);
-    window.addEventListener('blur', finish);
-    document.addEventListener('visibilitychange', finish);
+    window.addEventListener('blur', cancel);
+    document.addEventListener('visibilitychange', cancel);
+    window.addEventListener('pointerdown', cancelReleasedTap, true);
+    window.addEventListener('keydown', cancelReleasedTap, true);
+    const outsideClick = (event: Event) => {
+      if (!(event.target instanceof Node) || !button.contains(event.target))
+        cancelReleasedTap();
+    };
+    window.addEventListener('click', outsideClick, true);
     return () => {
       window.removeEventListener('resize', measure);
-      window.removeEventListener('blur', finish);
-      document.removeEventListener('visibilitychange', finish);
+      window.removeEventListener('blur', cancel);
+      document.removeEventListener('visibilitychange', cancel);
+      window.removeEventListener('pointerdown', cancelReleasedTap, true);
+      window.removeEventListener('keydown', cancelReleasedTap, true);
+      window.removeEventListener('click', outsideClick, true);
       resize.disconnect();
-      finish();
+      cancel();
     };
-  }, [avatar, hidden, finish]);
+  }, [avatar, hidden, cancel, cancelReleasedTap]);
 
   function remember(next: Position | null) {
     setPosition(next);
@@ -110,10 +140,13 @@ export function useTomyPosition(
   }
 
   function start(event: PointerEvent<HTMLButtonElement>) {
-    if (!event.isPrimary || event.button !== 0 || !view || grab.current) return;
+    if (!event.isPrimary || event.button !== 0 || !view) return;
+    cancelReleasedTap();
+    if (grab.current) return;
     const button = event.currentTarget;
     // A trick scales/rotates the button. The parent is the actual moving box.
-    // Freeze a journey under the finger; a drag cancels it, a tap resumes it.
+    // Freeze a journey under the finger; only an accepted native click or
+    // cancellation releases the held tap, while a drag owns the position.
     const dock = button.parentElement ?? button;
     const flights = (dock.getAnimations?.({ subtree: true }) ?? [])
       .filter((a) => a.id === TRAVEL_ID && a.playState === 'running');
@@ -134,7 +167,7 @@ export function useTomyPosition(
 
   function move(event: PointerEvent<HTMLButtonElement>) {
     const hold = grab.current;
-    if (!view || !hold || event.pointerId !== hold.pointer) return;
+    if (!view || !hold || hold.released || event.pointerId !== hold.pointer) return;
     const dx = event.clientX - hold.start.x,
       dy = event.clientY - hold.start.y;
     if (!moved.current && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
@@ -150,7 +183,14 @@ export function useTomyPosition(
   function end(event: PointerEvent<HTMLButtonElement>) {
     const hold = grab.current;
     if (!hold || event.pointerId !== hold.pointer) return;
-    if (moved.current && view && event.type === 'pointerup') {
+    if (hold.released) {
+      // Implicit pointer-capture release follows a genuine pointerup,
+      // often before the compatibility click. It does not cancel that tap.
+      if (event.type === 'pointercancel') cancel();
+      return;
+    }
+    if (event.type !== 'pointerup') return cancel();
+    if (moved.current && view) {
       remember(
         relativePosition(
           hold.left + event.clientX - hold.start.x,
@@ -158,13 +198,28 @@ export function useTomyPosition(
           view,
         ),
       );
+      return finish();
     }
-    finish();
+    // Pointer capture can send an up from outside the visible avatar.
+    // Only an up on the actual held target may become an activation.
+    const hit = event.currentTarget.ownerDocument.elementFromPoint(
+      event.clientX,
+      event.clientY,
+    );
+    if (!hit || !event.currentTarget.contains(hit)) return cancel();
+
+    // Keep the same grabbed box and paused animations through native click.
+    // In particular the panel host must freeze the presented translation
+    // before any frame is allowed to advance after pointerup.
+    hold.released = true;
+    hold.releaseTimer = window.setTimeout(() => {
+      if (grab.current === hold) cancel();
+    }, TAP_HANDOFF_MS);
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     if (!view || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (event.key === 'Escape') return finish();
+    if (event.key === 'Escape') return cancel();
     if (
       grab.current ||
       !['Home', 'ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(
@@ -206,14 +261,15 @@ export function useTomyPosition(
     view,
     grab,
     held,
-    release: finish,
+    release: cancel,
+    finishTap,
     width: !persist && view ? bubbleWidth(view.width) : undefined,
     pinned:
       current && view ? placement(current, view, persist ? 320 : 352) : null,
     dragging: !!preview,
     wasDragged: () => moved.current,
     reset: () => {
-      finish();
+      cancel();
       remember(null);
     },
     controls: {
