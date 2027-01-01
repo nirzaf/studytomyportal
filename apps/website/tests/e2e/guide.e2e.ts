@@ -5,7 +5,7 @@ import { expect, test } from './portal';
 const remote = (page: Page) => page.getByRole('group', { name: /^Guide/ });
 const step = (page: Page, index: number) => expect(remote(page)).toHaveAccessibleName(new RegExp(`^Guide, step ${index} of`), { timeout: 15_000 });
 
-type ActualGuideAction = { step: string; label: string; sequence: number };
+type ActualGuideAction = { step: string; label: string; sequence: number; balanceTarget?: string };
 type GuideActionProof = {
   abort: AbortController; clicked: boolean; hit: boolean; otherControl: boolean;
   actual: ActualGuideAction | null;
@@ -13,10 +13,11 @@ type GuideActionProof = {
 type GuideProofWindow = Window & { guideActionProof?: GuideActionProof };
 
 /** Lets the guide do every step, and waits for the ones that are only to be watched. */
-async function play(page: Page) {
+async function play(page: Page, beforeAction?: (action: ActualGuideAction) => Promise<void>) {
   const guide = remote(page);
   let misdirected = false;
-  let lastDelivered: { step: string; label: string } | null = null;
+  let lastDelivered: ActualGuideAction | null = null;
+  const acceptedActions: ActualGuideAction[] = [];
   const takeProof = () => page.evaluate(() => {
     const active = (window as GuideProofWindow).guideActionProof;
     active?.abort.abort();
@@ -44,7 +45,7 @@ async function play(page: Page) {
       const group = groups.length === 1 ? groups[0] : null;
       const el = group?.querySelector<HTMLButtonElement>('button[aria-label="Do this step for me"],button[aria-label="Go to this step"]');
       const step = group?.getAttribute('aria-label'), label = el?.getAttribute('aria-label');
-      if (!el || !step || !label || group?.querySelector('.lucide-eye') ||
+      if (!group || !el || !step || !label || group.querySelector('.lucide-eye') ||
           group?.getAttribute('aria-busy') === 'true' || el.getAttribute('aria-disabled') === 'true' ||
           !el.getClientRects().length) return null;
       const host = window as GuideProofWindow;
@@ -60,11 +61,20 @@ async function play(page: Page) {
         // click arrived, not its label before implicit browser scrolling.
         const current = el.closest<HTMLElement>('[role="group"]');
         const step = current?.getAttribute('aria-label'), label = el.getAttribute('aria-label');
-        if (proof.hit && step && label && current) proof.actual = { step, label, sequence: Number(current.dataset.guideActionSequence) };
+        if (proof.hit && step && label && current) proof.actual = {
+            step, label, sequence: Number(current.dataset.guideActionSequence),
+            balanceTarget: current.closest('#balance')?.querySelector('[data-guide="take-next"]')?.textContent?.trim(),
+          };
       }, { signal: proof.abort.signal, capture: true, once: true });
-      return { step, label };
+      return { step, label, sequence: Number(group.dataset.guideActionSequence) };
     });
-    if (before && (lastDelivered?.step !== before.step || lastDelivered?.label !== before.label)) {
+    // Some real educational steps intentionally repeat a native action:
+    // e.g. take one off BOTH equation sides until the box is alone. A
+    // previous accepted action may therefore repeat only after a NEW
+    // accepted generation and the remote's genuine settling/busy release.
+    if (before && (!lastDelivered || lastDelivered.step !== before.step ||
+        lastDelivered.label !== before.label || before.sequence > lastDelivered.sequence)) {
+      await beforeAction?.(before);
       // Prefer the normal user-like native locator click. In certain WebKit
       // runs a fully visible floating guide passed actionability but hung in
       // Playwright's implicit scroll-into-view. Record actual native click
@@ -75,7 +85,10 @@ async function play(page: Page) {
       try { await act.click({ timeout: 1000 }); }
       catch { failedToDeliver = true; }
       const native = await takeProof();
-      if (native.hit && native.actual && await accepted(native.actual)) lastDelivered = native.actual;
+      if (native.hit && native.actual && await accepted(native.actual)) {
+        lastDelivered = native.actual;
+        acceptedActions.push(native.actual);
+      }
       if (native.clicked && !native.hit && native.otherControl) misdirected = true;
       if (failedToDeliver && !native.clicked) {
         // No real click happened. A resampled physical click can deliver the
@@ -89,9 +102,11 @@ async function play(page: Page) {
           const el = group?.querySelector<HTMLButtonElement>('button[aria-label="Do this step for me"],button[aria-label="Go to this step"]');
           if (!group || !el || group.getAttribute('aria-label') !== before.step ||
               group.getAttribute('aria-busy') === 'true' || el.getAttribute('aria-disabled') === 'true' ||
+              Number(group.dataset.guideActionSequence) !== before.sequence ||
               el.getAttribute('aria-label') !== before.label) return null;
           const sample = () => {
-            if (!el.isConnected || group.getAttribute('aria-busy') === 'true' || el.getAttribute('aria-disabled') === 'true') return null;
+            if (!el.isConnected || group.getAttribute('aria-busy') === 'true' || el.getAttribute('aria-disabled') === 'true' ||
+                Number(group.dataset.guideActionSequence) !== before.sequence) return null;
             const box = el.getBoundingClientRect();
             const x = box.left + box.width / 2, y = box.top + box.height / 2;
             const hit = document.elementFromPoint(x, y);
@@ -121,14 +136,20 @@ async function play(page: Page) {
             proof.otherControl = event.target instanceof Element && !!event.target.closest('button,a[href],input,select,textarea,summary,[role="button"]');
             const current = el.closest<HTMLElement>('[role="group"]');
             const step = current?.getAttribute('aria-label'), label = el.getAttribute('aria-label');
-            if (proof.hit && step && label && current) proof.actual = { step, label, sequence: Number(current.dataset.guideActionSequence) };
+            if (proof.hit && step && label && current) proof.actual = {
+            step, label, sequence: Number(current.dataset.guideActionSequence),
+            balanceTarget: current.closest('#balance')?.querySelector('[data-guide="take-next"]')?.textContent?.trim(),
+          };
           }, { signal: proof.abort.signal, capture: true, once: true });
           return previous;
         }, before);
         if (point) {
           await page.mouse.click(point.x, point.y);
           const delivered = await takeProof();
-          if (delivered.hit && delivered.actual && await accepted(delivered.actual)) lastDelivered = delivered.actual;
+          if (delivered.hit && delivered.actual && await accepted(delivered.actual)) {
+            lastDelivered = delivered.actual;
+            acceptedActions.push(delivered.actual);
+          }
           // A late browser frame may move away from the sampled point. A
           // background miss isn't a performed action; keep waiting for the
           // actual guide state instead. Never accept a different control.
@@ -139,6 +160,7 @@ async function play(page: Page) {
     await expect(guide).toHaveAccessibleName('Guide finished', { timeout: 600 });
   }).toPass({ timeout: 50_000, intervals: [100] });
   expect(misdirected, 'An automatic click must not activate any unrelated control').toBe(false);
+  return acceptedActions;
 }
 
 /** After the end, "Show me again" starts from the first step, with its control on the page. */
@@ -173,7 +195,33 @@ test.describe('every guide can be played to the end, and again', () => {
       await page.setViewportSize({ width: 390, height: 844 });
       await portal.open();
       await page.locator('#' + id).getByRole('button', { name: 'Show me' }).first().click();
-      await play(page);
+      const acceptedActions = await play(page, id === 'balance' ? async action => {
+        if (action.step !== 'Guide, step 2 of 2') return;
+        // Verify the actual solved state BEFORE the guide's next-equation
+        // action replaces it, including every recorded balanced equation.
+        const balance = page.locator('#balance');
+        const working = balance.getByRole('list', { name: 'Your working' }).locator('.demo-formula');
+        await expect(working).toHaveText([
+          /^x\s*\+\s*3\s*=\s*7$/, /^x\s*\+\s*2\s*=\s*6$/,
+          /^x\s*\+\s*1\s*=\s*5$/, /^x\s*=\s*4$/,
+        ]);
+        await expect(balance.getByRole('status').filter({ hasText: 'Correct! Solved.' })).toContainText('One box balances 4.');
+      } : undefined);
+      if (id === 'balance') {
+        // The initial equation is x + 3 = 7. This same guide step must
+        // perform six distinct trusted accepted lifts, three from each
+        // side, before the next equation can actually appear.
+        const lifts = acceptedActions.filter(action => action.step === 'Guide, step 1 of 2' && action.label === 'Do this step for me');
+        expect(lifts).toHaveLength(6);
+        expect(lifts.map(action => action.balanceTarget)).toEqual([
+          'Take off 1 from the left', 'Take off 1 from the right',
+          'Take off 1 from the left', 'Take off 1 from the right',
+          'Take off 1 from the left', 'Take off 1 from the right',
+        ]);
+        expect(new Set(lifts.map(action => action.sequence)).size).toBe(6);
+        for (let i = 1; i < lifts.length; i++) expect(lifts[i].sequence).toBeGreaterThan(lifts[i - 1].sequence);
+        await expect(page.locator('#balance').getByText('Mathematics · Algebra · 2 of 3', { exact: true })).toBeVisible();
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       await replay(page);
     });

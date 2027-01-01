@@ -150,6 +150,10 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
   const [doing, setDoing] = useState<'press' | 'move' | null>(null);
   // Advances only after the handler accepts a real Perform/Bring action.
   const [actionSequence, setActionSequence] = useState(0);
+  // The existing post-action guard is a real settling period, not a
+  // second enabled action. Expose it until a step changes or it expires.
+  const [settling, setSettling] = useState(false);
+  const settleTimer = useRef<number | undefined>(undefined);
   const remote = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLButtonElement>(null);
   const tour = useRef<Driver | null>(null);
@@ -252,6 +256,9 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
         const from = thing && isRange(thing) ? thing.valueAsNumber : 0;
         Object.assign(state, { index: at, pending: false, since: performance.now(), from, down: null, typed: 0, resultSince: 0, lostSince: 0, helped: -Infinity });
         saved.set(id, at);
+        if (settleTimer.current !== undefined) window.clearTimeout(settleTimer.current);
+        settleTimer.current = undefined;
+        setSettling(false);
         setIndex(at);
         setAside(false);
         measure();
@@ -269,6 +276,8 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
     guide.drive(start);
     return () => {
       state.gone = true;
+      if (settleTimer.current !== undefined) window.clearTimeout(settleTimer.current);
+      settleTimer.current = undefined;
       cancelDrag.current?.();
       guide.destroy();
     };
@@ -516,7 +525,15 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
       completed = !state.gone;
     } finally {
       state.busy = false;
-      if (completed) state.helped = performance.now();
+      if (completed) {
+        state.helped = performance.now();
+        if (settleTimer.current !== undefined) window.clearTimeout(settleTimer.current);
+        setSettling(true);
+        settleTimer.current = window.setTimeout(() => {
+          settleTimer.current = undefined;
+          if (!state.gone) setSettling(false);
+        }, 3 * SETTLE_MS);
+      }
       if (!state.gone) setDoing(null);
     }
   };
@@ -532,7 +549,7 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
   // synthetic drag/press owns it or a new step is still being resolved.
   // Keep focus on the remote; aria-disabled and the existing handler
   // guards supply honest state without losing a keyboard visitor's focus.
-  const actionBusy = doing !== null || (!done && index === null);
+  const actionBusy = doing !== null || settling || (!done && index === null);
   const at = index ?? view.step;
   const step = steps[at];
   // A hint waits out of sight until its control is on screen. Once it has been used, it says which way to go.
