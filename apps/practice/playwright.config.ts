@@ -26,7 +26,10 @@ export default defineConfig({
     channel: process.env.PLAYWRIGHT_CHANNEL,
     launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH },
     baseURL: 'http://127.0.0.1:4173',
-    trace: ci ? 'on-first-retry' : 'retain-on-failure',
+    // A successful retry is not evidence of what failed the first time.
+    // Keep both the original failure and retry evidence for diagnosis.
+    trace: ci ? 'retain-on-failure-and-retries' : 'retain-on-failure',
+    screenshot: 'only-on-failure',
   },
   webServer: {
     command,

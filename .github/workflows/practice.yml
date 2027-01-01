@@ -190,7 +190,9 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: playwright-traces-${{ matrix.shard }}-${{ github.run_attempt }}
-          path: apps/practice/test-results/**/trace.zip
+          path: |
+            apps/practice/test-results/**/trace.zip
+            apps/practice/test-results/**/test-failed-*.png
           if-no-files-found: ignore
           retention-days: 7
       - name: Retain successful Tomy render evidence

@@ -134,7 +134,21 @@ test('Slipstream makes controlled trial states visible and supports actual optio
   const { viewer, button, picture, caption } = await open(page, 390);
   await button('3D model').click();
   const stage = viewer.getByRole('img', { name: /turn the 3D model/ });
+  // The software-rendered CI GPU actually created this canvas 7.39s
+  // after selection while the old 5s visibility poll had already timed
+  // out. Require genuine renderer creation and the disappearance of its
+  // loader within a bounded 15s initialization budget, then rotate it.
+  await expect(viewer.locator('.ls-game-3d')).toHaveAttribute(
+    'data-ready',
+    'true',
+    {
+      timeout: 15_000,
+    },
+  );
   await expect(stage.locator('canvas')).toBeVisible();
+  await expect(
+    viewer.getByText('Loading the 3D view…', { exact: true }),
+  ).toHaveCount(0);
   await stage.focus();
   await stage.press('ArrowRight');
   await stage.screenshot({ path: info.outputPath('3d-instrument.png') });
