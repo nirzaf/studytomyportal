@@ -2,15 +2,10 @@
 # Studytomy Portal production deploy, run on the server by the
 # "Deploy Portal" and "Roll back Portal" GitHub workflows.
 #
-# It expects the standard Studytomy Portal / LearnHouse CLI layout: a Docker
-# Compose install directory with docker-compose.yml (or compose.yaml) and .env,
-# whose application service (default "learnhouse-app") runs the combined image
-# built from the repository's root Dockerfile.
-#
-# The image is switched through the Compose override file next to the base file
-# (docker-compose.override.yml), which plain `docker compose` and the
-# LearnHouse CLI both pick up. The script refuses to touch an override file it
-# did not write.
+# The installed Studytomy service uses project studytomy, service portal,
+# /opt/studytomy/compose.yaml followed by compose.override.yaml. Neither
+# administrator-managed file is modified. Only the third, image-only
+# compose.studytomy-release.yaml overlay is written by this script.
 #
 #   deploy.sh deploy   --dir DIR --image REF --revision SHA [--service NAME]
 #   deploy.sh rollback --dir DIR [--service NAME]
@@ -40,13 +35,16 @@ MODE=${1:-}
 [ -n "$MODE" ] || fail "usage: deploy.sh deploy|rollback --dir DIR [...]"
 shift
 
-DIR='' IMAGE='' REVISION='' SERVICE='learnhouse-app'
+DIR='' IMAGE='' REVISION='' SERVICE='portal' EXPECTED_REVISION='' EXPECTED_IDENTITY='' ROLLBACK_POINT='previous'
 while [ $# -gt 0 ]; do
   case "$1" in
     --dir) DIR=$2; shift 2 ;;
     --image) IMAGE=$2; shift 2 ;;
     --revision) REVISION=$2; shift 2 ;;
     --service) SERVICE=$2; shift 2 ;;
+    --expected-revision) EXPECTED_REVISION=$2; shift 2 ;;
+    --expected-identity) EXPECTED_IDENTITY=$2; shift 2 ;;
+    --rollback-point) ROLLBACK_POINT=$2; shift 2 ;;
     *) fail "unknown argument: $1" ;;
   esac
 done
@@ -57,8 +55,9 @@ case "$MODE" in
   deploy)
     [[ "$IMAGE" =~ ^ghcr\.io/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$ ]] || fail "--image must be a ghcr.io digest reference"
     [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]] || fail "--revision must be a full commit SHA"
+    if [ -n "$EXPECTED_REVISION" ]; then [[ "$EXPECTED_REVISION" =~ ^[0-9a-f]{40}$ ]] || fail "invalid expected current revision"; fi
     ;;
-  rollback) ;;
+  rollback) [[ "$ROLLBACK_POINT" == previous || "$ROLLBACK_POINT" == previous2 ]] || fail "invalid verified rollback point" ;;
   *) fail "unknown mode: $MODE" ;;
 esac
 
@@ -69,30 +68,41 @@ docker compose version >/dev/null 2>&1 || fail "the docker compose v2 plugin is 
 [ -d "$DIR" ] || fail "deploy directory does not exist: $DIR"
 cd "$DIR"
 
-BASE=''
-for candidate in docker-compose.yml docker-compose.yaml compose.yaml compose.yml; do
-  if [ -f "$candidate" ]; then BASE=$candidate; break; fi
-done
-[ -n "$BASE" ] || fail "no docker-compose.yml or compose.yaml in $DIR"
-[ -f .env ] || fail "no .env in $DIR"
-OVERRIDE="${BASE%.*}.override.${BASE##*.}"
+BASE=compose.yaml
+SITE_OVERRIDE=compose.override.yaml
+OVERRIDE=compose.studytomy-release.yaml
+PROJECT=studytomy
+[ -f "$BASE" ] && [ -f "$SITE_OVERRIDE" ] || fail "expected the existing compose.yaml and compose.override.yaml"
+[ ! -L "$BASE" ] && [ ! -L "$SITE_OVERRIDE" ] && [ ! -L "$OVERRIDE" ] || fail "linked Compose paths are not accepted"
 
 STATE=.studytomy-deploy
-mkdir -p "$STATE" backups
-chmod 700 "$STATE" backups
-
+ROLLBACKS="$STATE/rollback-points"
+[ ! -L "$STATE" ] && [ ! -L "$ROLLBACKS" ] || fail "linked deployment state is not accepted"
+mkdir -p "$STATE" "$ROLLBACKS" backups
+chmod 700 "$STATE" "$ROLLBACKS" backups
 exec 9>"$STATE/lock"
 flock -n 9 || fail "another deploy is running in $DIR"
-
 if [ -f "$OVERRIDE" ] && ! grep -qxF "$MARKER" "$OVERRIDE"; then
-  fail "$OVERRIDE exists and was not written by this script. Move its settings into $BASE first."
+  fail "$OVERRIDE exists and was not written by this script; original Compose files are untouched"
 fi
 
-compose() { docker compose "$@"; }
-SERVICES=$(compose config --services) || fail "docker compose could not read $BASE"
-grep -qxF "$SERVICE" <<<"$SERVICES" || fail "service '$SERVICE' is not in $BASE"
-
+compose() {
+  local compose_files=(-p "$PROJECT" -f "$BASE" -f "$SITE_OVERRIDE")
+  [ ! -f "$OVERRIDE" ] || compose_files+=(-f "$OVERRIDE")
+  docker compose "${compose_files[@]}" "$@"
+}
+SERVICES=$(compose config --services) || fail "docker compose could not read the verified ordered configuration"
+grep -qxF "$SERVICE" <<<"$SERVICES" || fail "service '$SERVICE' is absent"
 app_container() { compose ps -q "$SERVICE" | sed -n 1p; }
+validate_running_layout() {
+  local container=$1 actual_project actual_service actual_files actual_dir
+  actual_project=$(docker inspect --format '{{index .Config.Labels "com.docker.compose.project"}}' "$container")
+  actual_service=$(docker inspect --format '{{index .Config.Labels "com.docker.compose.service"}}' "$container")
+  actual_dir=$(docker inspect --format '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' "$container")
+  actual_files=$(docker inspect --format '{{index .Config.Labels "com.docker.compose.project.config_files"}}' "$container")
+  [[ "$actual_project" = "$PROJECT" && "$actual_service" = "$SERVICE" && "$actual_dir" = "$DIR" ]] || fail "running Compose project/service/directory identity is unexpected"
+  [[ "$actual_files" = "$DIR/$BASE,$DIR/$SITE_OVERRIDE" || "$actual_files" = "$DIR/$BASE,$DIR/$SITE_OVERRIDE,$DIR/$OVERRIDE" ]] || fail "running container has unexpected Compose files; nothing switched"
+}
 
 write_override() {
   # $1 = image reference
@@ -108,13 +118,62 @@ write_override() {
   mv "$tmp" "$OVERRIDE"
 }
 
-restore_previous_override() {
-  if [ -f "$STATE/override.previous" ]; then
-    cp "$STATE/override.previous" "$OVERRIDE"
-    chmod 644 "$OVERRIDE"
+# Recovery metadata is always under the trusted root-owned state directory.
+# Tags are local recovery-only names; both exact image ID and source label are
+# checked before any switch. Never delete old verified artifacts automatically.
+validate_receipt() {
+  local point=$1 revision image tag
+  [[ "$point" =~ ^[a-f0-9]{40}-[a-f0-9]{16}(\.[A-Za-z0-9-]+)?$ ]] || fail "invalid recovery receipt name"
+  [ -d "$ROLLBACKS/$point" ] && [ ! -L "$ROLLBACKS/$point" ] || fail "verified rollback receipt is absent"
+  for name in revision image-id recovery-tag verified-at; do
+    [ -f "$ROLLBACKS/$point/$name" ] && [ ! -L "$ROLLBACKS/$point/$name" ] || fail "incomplete rollback receipt"
+  done
+  revision=$(cat "$ROLLBACKS/$point/revision"); image=$(cat "$ROLLBACKS/$point/image-id"); tag=$(cat "$ROLLBACKS/$point/recovery-tag")
+  [[ "$revision" =~ ^[a-f0-9]{40}$ && "$image" =~ ^sha256:[a-f0-9]{64}$ && "$tag" = "studytomy-portal-recovery:sha-$revision-${image:7:16}" ]] || fail "invalid rollback image identity"
+  [ "$(docker image inspect --format '{{.Id}}' "$tag")" = "$image" ] || fail "rollback image bytes are unavailable or changed"
+  [ "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$tag")" = "$revision" ] || fail "rollback source revision is unverified"
+}
+read_slot() {
+  local slot=$1 value
+  [ -f "$STATE/rollback.$slot" ] && [ ! -L "$STATE/rollback.$slot" ] || fail "verified rollback slot $slot has not been staged"
+  value=$(cat "$STATE/rollback.$slot")
+  validate_receipt "$value"
+  printf '%s\n' "$value"
+}
+archive_running() {
+  local container=$1 backup=${2:-} revision image tag point
+  revision=$(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$container")
+  image=$(docker inspect --format '{{.Image}}' "$container")
+  [[ "$revision" =~ ^[a-f0-9]{40}$ && "$image" =~ ^sha256:[a-f0-9]{64}$ ]] || fail "cannot retain a verified running rollback image"
+  tag="studytomy-portal-recovery:sha-$revision-${image:7:16}"
+  if docker image inspect "$tag" >/dev/null 2>&1; then
+    [ "$(docker image inspect --format '{{.Id}}' "$tag")" = "$image" ] || fail "existing recovery tag identifies different bytes"
   else
-    rm -f "$OVERRIDE"
+    docker image tag "$image" "$tag"
   fi
+  point=$(mktemp -d "$ROLLBACKS/$revision-${image:7:16}.XXXXXX")
+  printf '%s\n' "$revision" >"$point/revision"
+  printf '%s\n' "$image" >"$point/image-id"
+  printf '%s\n' "$tag" >"$point/recovery-tag"
+  date -u +%FT%TZ >"$point/verified-at"
+  if [ -n "$backup" ]; then printf '%s\n' "$backup" >"$point/database-backup"; fi
+  if [ -f "$OVERRIDE" ]; then cp "$OVERRIDE" "$point/prior-managed-overlay"; fi
+  validate_receipt "$(basename "$point")"
+  basename "$point"
+}
+restore_receipt() {
+  local point=$1
+  validate_receipt "$point"
+  write_override "$(cat "$ROLLBACKS/$point/recovery-tag")"
+  recreate_app && wait_healthy || return 1
+  [ "$(docker inspect --format '{{.Image}}' "$(app_container)")" = "$(cat "$ROLLBACKS/$point/image-id")" ]
+}
+set_slot() {
+  local slot=$1 point=$2 tmp
+  validate_receipt "$point"
+  tmp=$(mktemp "$STATE/rollback-pointer.XXXXXX")
+  printf '%s\n' "$point" >"$tmp"
+  mv "$tmp" "$STATE/rollback.$slot"
 }
 
 wait_healthy() {
@@ -134,24 +193,38 @@ wait_healthy() {
   return 1
 }
 
-recreate_app() { compose up -d --no-deps --force-recreate "$SERVICE"; }
+recreate_app() { compose up -d --no-deps --force-recreate --no-build --pull never "$SERVICE"; }
+
+# Both verified prior rollback points must exist before the first switch.
+PRIOR1=$(read_slot previous)
+PRIOR2=$(read_slot previous2)
+[[ "$PRIOR1" != "$PRIOR2" && "$(cat "$ROLLBACKS/$PRIOR1/image-id")" != "$(cat "$ROLLBACKS/$PRIOR2/image-id")" ]] || fail "two independent verified rollback points are required"
+CURRENT=$(app_container)
+[ -n "$CURRENT" ] || fail "service '$SERVICE' has no running container"
+validate_running_layout "$CURRENT"
+wait_healthy || fail "current Portal is not healthy before a switch"
+CURRENT_IMAGE_ID=$(docker inspect --format '{{.Image}}' "$CURRENT")
+[[ "$CURRENT_IMAGE_ID" != "$(cat "$ROLLBACKS/$PRIOR1/image-id")" && "$CURRENT_IMAGE_ID" != "$(cat "$ROLLBACKS/$PRIOR2/image-id")" ]] || fail "prior rollback slots must differ from the live image"
 
 # ── Rollback mode ────────────────────────────────────────────────────────────
 if [ "$MODE" = rollback ]; then
-  [ -f "$STATE/override.previous" ] || [ -f "$STATE/had-no-override" ] \
-    || fail "no recorded previous deploy in $DIR/$STATE; nothing to roll back to"
-  log "restoring the image that ran before the last deploy"
-  restore_previous_override
-  recreate_app
-  if wait_healthy; then
-    log "rollback healthy"
-    printf '%s rollback to previous image\n' "$(date -u +%FT%TZ)" >>"$STATE/history.log"
+  # Keep the current verified artifact recoverable if the rollback fails.
+  FROM=$(archive_running "$CURRENT")
+  TARGET=$PRIOR1
+  OTHER=$PRIOR2
+  if [ "$ROLLBACK_POINT" = previous2 ]; then TARGET=$PRIOR2; OTHER=$PRIOR1; fi
+  log "restoring the explicitly selected verified rollback point $ROLLBACK_POINT"
+  if restore_receipt "$TARGET"; then
+    restored_revision=$(cat "$ROLLBACKS/$TARGET/revision")
+    set_slot previous "$FROM"
+    set_slot previous2 "$OTHER"
+    printf '%s rollback to %s\n' "$(date -u +%FT%TZ)" "$restored_revision" >>"$STATE/history.log"
+    printf 'ROLLBACK_REVISION=%s\n' "$restored_revision"
     exit 0
   fi
-  log "the previous image did not become healthy."
-  log "If the last deploy applied migrations, the older app refuses the newer Alembic head."
-  log "See docs/studytomy/DEPLOYMENT.md (Rolling back) before restoring a backup."
-  exit 1
+  log "rollback failed health/identity checks; restoring the verified pre-rollback image"
+  if restore_receipt "$FROM"; then fail "rollback failed; original image restored"; fi
+  fail "rollback and recovery failed; consult private operator evidence before a database restore"
 fi
 
 # ── Deploy mode ──────────────────────────────────────────────────────────────
@@ -159,9 +232,21 @@ fi
 [ -f "$SCRIPT_DIR/approved-migrations.txt" ] || fail "approved-migrations.txt missing next to deploy.sh"
 APPROVED=$(sed -e 's/#.*//' "$SCRIPT_DIR/approved-migrations.txt" | tr -s '[:space:]' ' ' | sed -e 's/^ //' -e 's/ $//')
 
-CURRENT=$(app_container)
-[ -n "$CURRENT" ] || fail "service '$SERVICE' has no container. Start the existing install before deploying."
-log "currently running image: $(docker inspect --format '{{.Config.Image}}' "$CURRENT")"
+# Verify the public gate's exact previous revision against the live OCI label
+# under the server-side lock, before registry pull, backup or container switch.
+[[ "$EXPECTED_REVISION" =~ ^[0-9a-f]{40}$ ]] || fail "missing verified previous source revision"
+actual_revision=$(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$CURRENT")
+[ "$actual_revision" = "$EXPECTED_REVISION" ] || fail "live Portal revision changed after validation; nothing was deployed"
+if [[ "$EXPECTED_IDENTITY" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+  [ "$CURRENT_IMAGE_ID" = "$EXPECTED_IDENTITY" ] || fail "live Portal image identity changed after validation"
+else
+  [ "$EXPECTED_IDENTITY" = "$EXPECTED_REVISION" ] || fail "invalid prior identity evidence"
+fi
+if [ "$actual_revision" = "$REVISION" ]; then
+  log "requested exact revision is already healthy; nothing was changed"
+  exit 0
+fi
+log "currently running Portal revision: $actual_revision"
 
 # 1. Pull the new image with a throwaway registry login.
 TOKEN=$(cat)
@@ -172,11 +257,14 @@ printf '%s' "$TOKEN" | docker --config "$PULL_CONFIG" login ghcr.io -u studytomy
 unset TOKEN
 docker --config "$PULL_CONFIG" pull --quiet "$IMAGE"
 rm -rf "$PULL_CONFIG"
+NEW_IMAGE_ID=$(docker image inspect --format '{{.Id}}' "$IMAGE")
+[[ "$NEW_IMAGE_ID" =~ ^sha256:[a-f0-9]{64}$ ]] || fail "pulled image has no exact identity"
+[ "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$IMAGE")" = "$REVISION" ] || fail "pulled image source label differs from the reviewed commit"
 
 # 2. Migration guard, run in the new image against the production database.
 GUARD_OVERRIDE=$(mktemp "$STATE/guard.XXXXXX")
 printf 'services:\n  %s:\n    image: %s\n' "$SERVICE" "$IMAGE" >"$GUARD_OVERRIDE"
-GUARD_FILES=(-f "$BASE")
+GUARD_FILES=(-p "$PROJECT" -f "$BASE" -f "$SITE_OVERRIDE")
 [ -f "$OVERRIDE" ] && GUARD_FILES+=(-f "$OVERRIDE")
 GUARD_FILES+=(-f "$GUARD_OVERRIDE")
 log "checking pending migrations against the production database"
@@ -220,27 +308,28 @@ fi
 [ -s "$BACKUP" ] || fail "backup $BACKUP is empty"
 log "backup written ($(du -h "$BACKUP" | cut -f1))"
 
-# 4. Switch. Keep the previous override so the image can be restored exactly.
-rm -f "$STATE/override.previous" "$STATE/had-no-override"
-if [ -f "$OVERRIDE" ]; then cp "$OVERRIDE" "$STATE/override.previous"; else : >"$STATE/had-no-override"; fi
+# 4. Keep an exact verified local recovery-only image and immutable receipt.
+# Previous slots remain untouched until the new candidate is healthy.
+ATTEMPT=$(archive_running "$CURRENT" "$BACKUP")
 printf '%s\n' "$BACKUP" >"$STATE/last-backup"
 write_override "$IMAGE"
-log "starting $SERVICE on $IMAGE"
-recreate_app
+log "starting $SERVICE on the reviewed image digest"
 
-# 5. Health check, with automatic image rollback.
-if wait_healthy; then
+# 5. Health and exact immutable identity. A compose command failure also rolls back.
+if recreate_app && wait_healthy && [ "$(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$(app_container)")" = "$REVISION" ] && [ "$(docker inspect --format '{{.Image}}' "$(app_container)")" = "$NEW_IMAGE_ID" ]; then
+  set_slot previous2 "$PRIOR1"
+  set_slot previous "$ATTEMPT"
   printf '%s deployed %s %s backup=%s db_before=%s\n' "$(date -u +%FT%TZ)" "$REVISION" "$IMAGE" "$BACKUP" "$DB_REVISION_BEFORE" >>"$STATE/history.log"
   log "deploy healthy: $REVISION"
   exit 0
 fi
 
-log "new build is unhealthy; restoring the previous image"
-docker logs --tail 80 "$(app_container)" 2>&1 | sed -E 's/(password|secret|token|key)=[^ ]*/\1=***/Ig' || true
-restore_previous_override
-recreate_app
-printf '%s FAILED %s, image rolled back, backup=%s\n' "$(date -u +%FT%TZ)" "$REVISION" "$BACKUP" >>"$STATE/history.log"
-if wait_healthy; then
-  fail "deploy of $REVISION failed its health check; the previous image is running again"
+# Never print container logs (which may contain learner or private traffic) to
+# GitHub. Keep diagnostic evidence root-only on the trusted server.
+log "new release unsuccessful; restoring the exact verified prior image"
+docker logs --tail 80 "$(app_container)" >"$STATE/failed-${REVISION}.log" 2>&1 || true
+if restore_receipt "$ATTEMPT"; then
+  printf '%s FAILED %s, image restored, backup=%s\n' "$(date -u +%FT%TZ)" "$REVISION" "$BACKUP" >>"$STATE/history.log"
+  fail "deploy failed its switch, health or revision check; verified prior image restored"
 fi
-fail "deploy of $REVISION failed and the previous image is not healthy either. If migrations ran, follow docs/studytomy/DEPLOYMENT.md (Rolling back) with $BACKUP."
+fail "deploy failed and the previous image is not healthy; consult the private backup/recovery evidence before database changes"

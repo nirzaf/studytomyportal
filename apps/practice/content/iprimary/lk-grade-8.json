@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "kind": "year",
+  "id": "lk-grade-8",
+  "title": "Grade 8 (Sri Lanka)",
+  "order": 8,
+  "board": "sri-lanka-national",
+  "frameworkVersion": "Sri Lanka National Curriculum, Grade 8 (English medium)",
+  "gradeLevel": 8
+}

@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test'
-import { createTomyRenderer } from '../components/Studytomy/Tomy/runtime/tomy-gl'
+import { createTomyRenderer } from '@studytomy/tomy/tomy-gl'
 
 test('a failed WebGL link releases the program and both shaders before SVG fallback', () => {
   const gl = {

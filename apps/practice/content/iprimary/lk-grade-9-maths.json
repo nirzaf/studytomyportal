@@ -1,0 +1,712 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "maths",
+  "yearId": "lk-grade-9",
+  "title": "Maths",
+  "order": 0,
+  "board": "sri-lanka-national",
+  "frameworkVersion": "Sri Lanka National Curriculum, Grade 9 (English medium)",
+  "gradeLevel": 9,
+  "accent": "prussian",
+  "icon": "calculator",
+  "status": "available",
+  "units": [
+    {
+      "id": "binary-numbers",
+      "title": "Binary Numbers",
+      "order": 2,
+      "canonicalTopicId": "lk9-binary-numbers",
+      "lessons": [
+        {
+          "id": "lk9-bitwing-cinema",
+          "title": "Binary Numbers",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 9 (English medium)",
+          "gradeLevel": 9,
+          "canonicalTopicId": "lk9-binary-numbers",
+          "objectives": [
+            {
+              "id": "expose",
+              "text": "Encode and decode a five-place binary row, reading place values in both directions."
+            },
+            {
+              "id": "carry",
+              "text": "Add two binary numbers and show which columns pass a carry."
+            },
+            {
+              "id": "borrow",
+              "text": "Subtract binary numbers, tracing a borrow across empty columns."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 7000,
+                "text": "In a binary number each place is worth twice the place on its right. With five places the values are sixteen, eight, four, two and one, read from left to right. A one means that place is counted and a zero means it is not, but the zero still holds its position."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 7000,
+                "endMs": 14000,
+                "text": "When two binary numbers are added, work from the ones column to the left. Two units in one column make one unit of the next place, so the column records 0 and carries 1. If a carry arrives in a column that already holds two units, there are three: one is carried and one stays behind."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 14000,
+                "endMs": 20000,
+                "text": "Read the places from the front: sixteen, eight, four, two, one, and keep every zero in its place. Trade two for one on the way up. Split one into two on the way down."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Bitwing Cinema",
+              "gameId": "bitwing-cinema",
+              "summary": "Restore eight film frames on a five-shutter projector: open the shutters for a number, turn a strip round, connect carry bridges to add and loan bridges to subtract, then choose the final cut that sends Piri the gecko home."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Five places, five values",
+              "paragraphs": [
+                "In a binary number each place is worth twice the place on its right. With five places the values are sixteen, eight, four, two and one, read from left to right. A one means that place is counted and a zero means it is not, but the zero still holds its position.",
+                "To find the value of a binary row, add the values of the places that hold a one. The row 10101 is sixteen plus four plus one, which is twenty-one. To write a number in binary, take the largest place value that fits, then repeat with what is left."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Carrying and borrowing",
+              "paragraphs": [
+                "When two binary numbers are added, work from the ones column to the left. Two units in one column make one unit of the next place, so the column records 0 and carries 1. If a carry arrives in a column that already holds two units, there are three: one is carried and one stays behind.",
+                "When one binary number is subtracted from another, also work from the ones end. If a column cannot pay, it borrows one unit from the place on its left, and that unit becomes two units here. An empty column has to borrow from further left before it can lend, so a loan can pass through several columns."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Three rules for the projector",
+              "tone": "watch_out",
+              "text": "Read the places from the front: sixteen, eight, four, two, one, and keep every zero in its place. Trade two for one on the way up. Split one into two on the way down."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Adding with a chain of carries",
+              "prompt": "Add 00011 and 00001 using five places.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Start with the ones",
+                  "explanation": "One plus one makes two ones. Record 0 in the ones place and carry one two to the left."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Follow the carry",
+                  "explanation": "The twos column already holds a two. With the carried two there are two twos, so record 0 and carry one four."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Record what remains",
+                  "explanation": "The fours column now holds a single four, so record 1. The answer is 00100, which is three plus one, or four."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "binary",
+                  "term": "Binary number",
+                  "definition": "A number written with only the digits 0 and 1, where each place is worth twice the place on its right."
+                },
+                {
+                  "id": "place-value",
+                  "term": "Place value",
+                  "definition": "What a digit is worth because of its position: sixteen, eight, four, two or one in a five-place row."
+                },
+                {
+                  "id": "carry",
+                  "term": "Carry",
+                  "definition": "Exchanging two units of one place for one unit of the next place to the left."
+                },
+                {
+                  "id": "borrow",
+                  "term": "Borrow",
+                  "definition": "Splitting one unit of a place into two units of the next place to the right, so a column can pay."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "A strip marked 01000 loses 00011. Which row remains?",
+                  "hint": "Split the eight until you can pay one and two.",
+                  "workedSolution": "Eight minus three gives five. Four and one stay open, so the row is 00101.",
+                  "correctFeedback": "Yes. Eight minus three gives five. Four and one stay open.",
+                  "options": [
+                    {
+                      "id": "r00111",
+                      "label": "00111",
+                      "feedback": "Seven removes only one from eight. The cut takes three."
+                    },
+                    {
+                      "id": "r00101",
+                      "label": "00101"
+                    },
+                    {
+                      "id": "r01011",
+                      "label": "01011",
+                      "feedback": "Eleven would add three instead of taking it away."
+                    }
+                  ],
+                  "answerId": "r00101",
+                  "id": "lk9-bitwing-cinema-check"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "What is the value of the binary row 10110?",
+                  "hint": "Add the place values that hold a one.",
+                  "workedSolution": "The ones are in the sixteens, fours and twos places: 16 + 4 + 2 = 22.",
+                  "correctFeedback": "Yes, twenty-two.",
+                  "options": [
+                    {
+                      "id": "v13",
+                      "label": "13",
+                      "feedback": "That reads the row from right to left. Start with sixteen on the left."
+                    },
+                    {
+                      "id": "v3",
+                      "label": "3",
+                      "feedback": "Count the value of each place, not just the number of ones."
+                    },
+                    {
+                      "id": "v22",
+                      "label": "22"
+                    }
+                  ],
+                  "answerId": "v22",
+                  "id": "lk9-bitwing-cinema-q2"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "Add 01101 and 01011. Which row is the total?",
+                  "hint": "Work from the ones end. Watch the column where three units meet.",
+                  "workedSolution": "A carry reaches the eights column. Three eights make 24. Keep one eight and carry one sixteen into the next column. The sum is 11000.",
+                  "correctFeedback": "Yes, 11000, which is twenty-four.",
+                  "options": [
+                    {
+                      "id": "s11000",
+                      "label": "11000"
+                    },
+                    {
+                      "id": "s10000",
+                      "label": "10000",
+                      "feedback": "Three eights make one sixteen and one eight. Keep the eight as well as the sixteen."
+                    },
+                    {
+                      "id": "s01110",
+                      "label": "01110",
+                      "feedback": "Each column needs its carry from the column on its right."
+                    }
+                  ],
+                  "answerId": "s11000",
+                  "id": "lk9-bitwing-cinema-q3"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "lk9-bitwing-cinema-check",
+            "lk9-bitwing-cinema-q2",
+            "lk9-bitwing-cinema-q3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loci-and-constructions",
+      "title": "Loci and constructions",
+      "order": 14,
+      "canonicalTopicId": "lk9-loci-and-constructions",
+      "lessons": [
+        {
+          "id": "lk9-rainwhale-atlas",
+          "title": "Loci and constructions",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 9 (English medium)",
+          "gradeLevel": 9,
+          "canonicalTopicId": "lk9-loci-and-constructions",
+          "objectives": [
+            {
+              "id": "sweep",
+              "text": "Construct the locus of points at a fixed distance from a point or from a straight line."
+            },
+            {
+              "id": "fold",
+              "text": "Construct the locus of points equidistant from two points, and from two intersecting lines."
+            },
+            {
+              "id": "locate",
+              "text": "Locate the points that satisfy two conditions by finding where their loci intersect."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 7000,
+                "text": "A locus is the set of all points that satisfy a condition. Every point a fixed distance from one point lies on a circle with that point as its centre. Every point a fixed distance from a straight line lies on one of two parallel lines, one on each side."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 7000,
+                "endMs": 14000,
+                "text": "Points equally far from two points lie on the perpendicular bisector of the segment that joins them. Points equally far from two crossing lines lie on the two lines that bisect the angles between them. Where two loci cross, a point satisfies both conditions at once."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 14000,
+                "endMs": 21000,
+                "text": "A fixed distance makes a trail. Equal distances invite a fold. A meeting point must satisfy every clue, and more than one crossing may fit."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Rainwhale Atlas",
+              "gameId": "rainwhale-atlas",
+              "summary": "Fly a survey kite, crease a weather atlas and layer two transparent trails to find where a cloud-whale is hiding: fixed-distance paths, equidistant folds and points that meet two conditions."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Paths at a fixed distance",
+              "paragraphs": [
+                "A locus is the set of all points that satisfy a condition. In The Rainwhale Atlas, a survey kite on a cord of fixed length leaves a trail behind it, and that whole trail is the locus.",
+                "When the cord is tied to one point, the kite stays the same distance from it all the way round, so its trail is a circle with that point as its centre and the cord as its radius. When the cord rides along a straight stream, the kite stays the same perpendicular distance from the water, so it leaves two parallel lines, one on each bank.",
+                "The marked pegs on a grid are only samples. The locus is the complete, continuous path, including all the points between the pegs."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Equal distances and meeting points",
+              "paragraphs": [
+                "Fold a sheet so that one mark lands exactly on another, and the crease is the perpendicular bisector of the segment joining them. Every point on that crease is equally far from both marks.",
+                "Two straight lines that cross make two pairs of opposite angles. The points equally far from both lines lie on the two angle bisectors, so this locus is a pair of perpendicular lines through the crossing, not just one.",
+                "When a point must satisfy two conditions, draw both loci on the same sheet. The point lies where they cross. Often there is more than one crossing, and an extra clue, such as a direction, picks out the one that is wanted."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Three rules from the atlas",
+              "tone": "remember",
+              "text": "A fixed distance makes a trail: round a point it is a circle, beside a straight line it is two parallel lines. Equal distances invite a fold: two points give their perpendicular bisector, and two crossing lines give both angle bisectors. A meeting point must satisfy every clue: it lies on every trail at once, and more than one crossing may fit."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Where can the kite land?",
+              "prompt": "A beacon stands at (4, 4). Find the points that are 5 units from the beacon and also 1 unit from the line y = 7, on the side away from the beacon.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Draw the first locus",
+                  "explanation": "All points 5 units from (4, 4) lie on a circle with centre (4, 4) and radius 5."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Draw the second locus",
+                  "explanation": "Points 1 unit from y = 7 lie on y = 6 and y = 8. The side away from the beacon is y = 8."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Find the crossings",
+                  "explanation": "On y = 8 the point is 4 units above the beacon, so it must be 3 units across, because 3, 4 and 5 make a right triangle. The crossings are (1, 8) and (7, 8)."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "locus",
+                  "term": "Locus",
+                  "definition": "Every point that obeys a rule. All points three units from a peg make a circle round it; a few marked pegs are only samples."
+                },
+                {
+                  "id": "perpendicular-bisector",
+                  "term": "Perpendicular bisector",
+                  "definition": "The line that cuts a segment in half at right angles. Every point on it is equally far from the segment's two ends."
+                },
+                {
+                  "id": "angle-bisector",
+                  "term": "Angle bisector",
+                  "definition": "The line that divides an angle into two equal angles. Every point on it is equally far from the angle's two arms."
+                },
+                {
+                  "id": "equidistant",
+                  "term": "Equidistant",
+                  "definition": "Equally far from two or more points or lines."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "Two beacons are at (2, 4) and (8, 4). Which whole path stays equally far from both?",
+                  "hint": "Fold one beacon onto the other.",
+                  "workedSolution": "The midpoint is (5, 4). A vertical fold through it cuts the joining segment at right angles. Every point on that fold is equidistant.",
+                  "correctFeedback": "Yes. The line x = 5 is the perpendicular bisector of the two beacons.",
+                  "options": [
+                    {
+                      "id": "y4",
+                      "label": "The line y = 4",
+                      "feedback": "That line passes through both beacons. Points on it near one beacon are far from the other."
+                    },
+                    {
+                      "id": "circle",
+                      "label": "A circle of radius 3 around (5, 4)",
+                      "feedback": "That circle passes through both beacons, but most of its points are nearer one beacon than the other."
+                    },
+                    {
+                      "id": "x5",
+                      "label": "The line x = 5"
+                    }
+                  ],
+                  "answerId": "x5",
+                  "id": "lk9-rainwhale-atlas-check"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "A canal runs along the line x = 5. What is the locus of points exactly 3 units from the canal?",
+                  "hint": "Measure at right angles to the water, on both sides.",
+                  "workedSolution": "Three units west of x = 5 is x = 2, and three units east is x = 8. The locus is both lines, x = 2 and x = 8.",
+                  "correctFeedback": "Correct: one line on each side of the canal.",
+                  "options": [
+                    {
+                      "id": "both",
+                      "label": "The lines x = 2 and x = 8"
+                    },
+                    {
+                      "id": "one",
+                      "label": "The line x = 8 only",
+                      "feedback": "The distance can be measured on either side of the canal."
+                    },
+                    {
+                      "id": "circle",
+                      "label": "A circle of radius 3 around (5, 5)",
+                      "feedback": "A circle measures from one point. Here the distance is measured from a whole line."
+                    }
+                  ],
+                  "answerId": "both",
+                  "id": "lk9-rainwhale-atlas-q2"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "A stream runs along y = 5 and a channel runs along x = 4, crossing at (4, 5). Which describes every point equally far from both?",
+                  "hint": "Two crossing lines make two pairs of opposite angles.",
+                  "workedSolution": "Each pair of opposite angles has its own bisector. The locus is both diagonal lines through (4, 5): one rising and one falling.",
+                  "correctFeedback": "Yes. Both angle bisectors are needed.",
+                  "options": [
+                    {
+                      "id": "rising",
+                      "label": "One rising diagonal through (4, 5)",
+                      "feedback": "That covers one pair of opposite angles. What about the other pair?"
+                    },
+                    {
+                      "id": "both",
+                      "label": "Both diagonals through (4, 5)"
+                    },
+                    {
+                      "id": "midline",
+                      "label": "The line y = 4.5",
+                      "feedback": "Points on that line are close to the stream but can be far from the channel."
+                    }
+                  ],
+                  "answerId": "both",
+                  "id": "lk9-rainwhale-atlas-q3"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "lk9-rainwhale-atlas-check",
+            "lk9-rainwhale-atlas-q2",
+            "lk9-rainwhale-atlas-q3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sets",
+      "title": "Sets",
+      "order": 22,
+      "canonicalTopicId": "lk9-sets",
+      "lessons": [
+        {
+          "id": "lk9-walking-grove",
+          "title": "Sets",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 9 (English medium)",
+          "gradeLevel": 9,
+          "canonicalTopicId": "lk9-sets",
+          "objectives": [
+            {
+              "id": "gather",
+              "text": "Form the intersection and the union of two sets, counting each member of a union once."
+            },
+            {
+              "id": "shelter",
+              "text": "Construct the complement of a set relative to the current universal set."
+            },
+            {
+              "id": "steer",
+              "text": "Predict how two sets interact, and use a set and its complement to split a universal set into two parts."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 7000,
+                "text": "The intersection of two sets holds only the members that belong to both. The union holds every member of either set, and a member on both lists is still counted once."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 7000,
+                "endMs": 14000,
+                "text": "The universal set lists everyone under discussion. The complement of a set holds the members of the universal set that are outside it, so it changes when the universal set changes."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 14000,
+                "endMs": 21000,
+                "text": "Count each member once in a union. Check the whole universal set before taking a complement. Shared members belong to both sets."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Walking Grove",
+              "gameId": "walking-grove",
+              "summary": "Pilot a travelling forest: call the right flits with intersections and unions, shelter complements on a living Venn diagram and split the crew between two boughs to wake a day garden or a night garden."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Both, or either",
+              "paragraphs": [
+                "The intersection of two sets, written A ∩ B, holds only the members that belong to both A and B. A member needs every required feature to be included.",
+                "The union, written A ∪ B, holds every member of A or B or both. A member that appears on both lists is still listed, and counted, only once."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "The universal set and complements",
+              "paragraphs": [
+                "The universal set U lists everyone being discussed at the moment. In a Venn diagram it is the rectangle, and each set is a region inside it.",
+                "The complement of A, written A′, holds the members of U that are not in A. If U changes, the complement changes too. The complement of A ∪ B is outside both sets, which is different from the complement of A ∩ B, which leaves out only the shared members.",
+                "Two sets split U into four parts: the overlap, the two parts that belong to only one set, and the members outside both. A set together with its complement covers every member of U exactly once."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Three rules for sets",
+              "tone": "watch_out",
+              "text": "Count each member once in a union. Check the whole universal set before taking a complement. Shared members belong to both sets."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Union and intersection of two small sets",
+              "prompt": "A = {fern, moss} and B = {moss, grass}. Find A ∩ B and A ∪ B.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Look for shared members",
+                  "explanation": "Only moss appears in both A and B, so A ∩ B = {moss}."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Combine the lists",
+                  "explanation": "Write every member of A, then add the members of B that are not already listed."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Strike repeats",
+                  "explanation": "Moss is written once, so A ∪ B = {fern, moss, grass}, which has three members."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "intersection",
+                  "term": "Intersection",
+                  "definition": "The set of members shared by two sets, written A ∩ B."
+                },
+                {
+                  "id": "union",
+                  "term": "Union",
+                  "definition": "The set of all members of either set, each listed once, written A ∪ B."
+                },
+                {
+                  "id": "universal",
+                  "term": "Universal set",
+                  "definition": "The set of everything being considered, written U."
+                },
+                {
+                  "id": "complement",
+                  "term": "Complement",
+                  "definition": "The members of the universal set that are not in a given set, written A′."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "Dawn visitors are {Jay, Luma, Nix}. Dusk visitors are {Nix, Tiko}. How many different visitors came altogether, and how many came at both times?",
+                  "hint": "Track Nix across the two lists.",
+                  "workedSolution": "Four distinct names form the union. Only Nix belongs to both lists.",
+                  "correctFeedback": "Yes: four different visitors, and one came at both times.",
+                  "options": [
+                    {
+                      "id": "four-one",
+                      "label": "4 and 1"
+                    },
+                    {
+                      "id": "five-one",
+                      "label": "5 and 1",
+                      "feedback": "Nix has been counted twice. A union lists each member once."
+                    },
+                    {
+                      "id": "four-two",
+                      "label": "4 and 2",
+                      "feedback": "Only one name appears on both lists. Check Tiko and Jay again."
+                    }
+                  ],
+                  "answerId": "four-one",
+                  "id": "lk9-walking-grove-check"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "U = {1, 2, 3, 4, 5, 6} and A = {2, 4, 6}. What is A′?",
+                  "hint": "Keep the members of U that are not in A.",
+                  "workedSolution": "Remove 2, 4 and 6 from U. The members left are 1, 3 and 5, so A′ = {1, 3, 5}.",
+                  "correctFeedback": "Correct: A′ = {1, 3, 5}.",
+                  "options": [
+                    {
+                      "id": "same",
+                      "label": "{2, 4, 6}",
+                      "feedback": "That is A itself. The complement holds the members outside A."
+                    },
+                    {
+                      "id": "odd",
+                      "label": "{1, 3, 5}"
+                    },
+                    {
+                      "id": "seven",
+                      "label": "{1, 3, 5, 7}",
+                      "feedback": "7 is not in this universal set, so it cannot be in the complement."
+                    }
+                  ],
+                  "answerId": "odd",
+                  "id": "lk9-walking-grove-q2"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "P = {a, b, c} and Q = {c, d}, inside U = {a, b, c, d, e}. Which set is (P ∪ Q)′?",
+                  "hint": "Find the union first, then take everything in U outside it.",
+                  "workedSolution": "P ∪ Q = {a, b, c, d}. The only member of U outside the union is e, so (P ∪ Q)′ = {e}.",
+                  "correctFeedback": "Yes: only e is outside both sets.",
+                  "options": [
+                    {
+                      "id": "abde",
+                      "label": "{a, b, d, e}",
+                      "feedback": "That is the complement of the intersection, P ∩ Q = {c}. Here the whole union is left out."
+                    },
+                    {
+                      "id": "c",
+                      "label": "{c}",
+                      "feedback": "That is the intersection. The complement of the union is outside both sets."
+                    },
+                    {
+                      "id": "e",
+                      "label": "{e}"
+                    }
+                  ],
+                  "answerId": "e",
+                  "id": "lk9-walking-grove-q3"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "lk9-walking-grove-check",
+            "lk9-walking-grove-q2",
+            "lk9-walking-grove-q3"
+          ]
+        }
+      ]
+    }
+  ]
+}

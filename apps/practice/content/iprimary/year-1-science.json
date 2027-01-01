@@ -1,0 +1,1371 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "science",
+  "yearId": "year-1",
+  "title": "Science",
+  "order": 1,
+  "board": "edexcel-iprimary",
+  "frameworkVersion": "Pearson International Primary Science Year 1 (2023)",
+  "gradeLevel": 1,
+  "accent": "orange",
+  "icon": "flask",
+  "status": "available",
+  "units": [
+    {
+      "id": "plants",
+      "title": "Plants",
+      "order": 4,
+      "strand": "biology",
+      "canonicalTopicId": "plants-parts-growth",
+      "lessons": [
+        {
+          "id": "y1-garden-of-discovery",
+          "title": "Plants: parts, leaves, flowers and seeds",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Pearson International Primary Science Year 1 (2023)",
+          "gradeLevel": 1,
+          "strand": "biology",
+          "canonicalTopicId": "plants-parts-growth",
+          "objectiveCodes": ["Y1T4.1", "Y1T4.2", "Y1T4.3"],
+          "objectives": [
+            {
+              "id": "parts",
+              "text": "Name the roots, stem and leaves of a plant and say what each part does."
+            },
+            {
+              "id": "grow",
+              "text": "Say what seeds and plants need to grow, and help plan a fair test."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Roots grow under the soil. They hold the plant in the ground and take in water."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "A seed can grow into a new plant. It needs water and warmth to start growing. A root grows first, then a shoot and leaves."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Plants take in water through their roots, but they make their food in their leaves, using light."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Garden of Discovery",
+              "gameId": "garden-of-discovery",
+              "summary": "Help Pip open a garden: build a plant, follow a leaf key, count petals, grow seeds and plan a fair test."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Parts of a plant",
+              "paragraphs": [
+                "Roots grow under the soil. They hold the plant in the ground and take in water.",
+                "The stem holds the plant up. Leaves catch light so the plant can make its food. Trees have a strong woody stem called a trunk."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Seeds and growing",
+              "paragraphs": [
+                "A seed can grow into a new plant. It needs water and warmth to start growing. A root grows first, then a shoot and leaves.",
+                "Plants need water, air and light. They grow towards the light."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Water is not plant food",
+              "tone": "watch_out",
+              "text": "Plants take in water through their roots, but they make their food in their leaves, using light."
+            },
+            {
+              "id": "worked-enquiry",
+              "kind": "worked_example",
+              "title": "A fair seed test",
+              "prompt": "Do seeds need water to start growing?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Two dishes",
+                  "explanation": "Put the same number of the same seeds in two dishes."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Change one thing",
+                  "explanation": "Give water to one dish only. Keep everything else the same."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Look and count",
+                  "explanation": "Count how many seeds sprout in each dish."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "root",
+                  "term": "Root",
+                  "definition": "The part of a plant under the soil. It holds the plant and takes in water."
+                },
+                {
+                  "id": "stem",
+                  "term": "Stem",
+                  "definition": "The part that holds the plant up."
+                },
+                {
+                  "id": "petal",
+                  "term": "Petal",
+                  "definition": "One of the coloured parts of a flower."
+                },
+                {
+                  "id": "seed",
+                  "term": "Seed",
+                  "definition": "A small part of a plant that can grow into a new plant."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "matching",
+                  "objectiveCode": "Y1T4.1",
+                  "prompt": "Match each part to its job.",
+                  "hint": "Where is each part on the plant?",
+                  "workedSolution": "Roots take in water, the stem holds the plant up and leaves catch light.",
+                  "correctFeedback": "Well done!",
+                  "left": [
+                    {
+                      "id": "roots",
+                      "label": "Roots"
+                    },
+                    {
+                      "id": "stem",
+                      "label": "Stem"
+                    },
+                    {
+                      "id": "leaves",
+                      "label": "Leaves"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "light",
+                      "label": "Catch light"
+                    },
+                    {
+                      "id": "water",
+                      "label": "Take in water"
+                    },
+                    {
+                      "id": "hold",
+                      "label": "Hold the plant up"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "roots",
+                      "rightId": "water"
+                    },
+                    {
+                      "leftId": "stem",
+                      "rightId": "hold"
+                    },
+                    {
+                      "leftId": "leaves",
+                      "rightId": "light"
+                    }
+                  ],
+                  "id": "y1gd-q1"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "objectiveCode": "Y1T4.1",
+                  "prompt": "Where are the roots of the plant in our garden pot?",
+                  "hint": "Think about where this plant takes in water.",
+                  "workedSolution": "The roots grow down into the soil in the pot.",
+                  "correctFeedback": "The soil covers the roots of this plant.",
+                  "options": [
+                    {
+                      "id": "top",
+                      "label": "At the top of the plant",
+                      "feedback": "That is where flowers and leaves are."
+                    },
+                    {
+                      "id": "under",
+                      "label": "In the soil"
+                    },
+                    {
+                      "id": "air",
+                      "label": "In the air",
+                      "feedback": "Some plants have roots in the air. Our plant has its roots in the soil."
+                    }
+                  ],
+                  "answerId": "under",
+                  "id": "y1gd-q2"
+                },
+                {
+                  "kind": "true_false",
+                  "objectiveCode": "Y1T4.2",
+                  "prompt": "The cherry flower in the garden game has 5 petals. Is that true or false?",
+                  "hint": "Start at the top of the flower. Count each petal once as you go round.",
+                  "workedSolution": "The flower in the game has five round petals. Other cherry flowers can have more.",
+                  "correctFeedback": "You counted the five petals on this flower.",
+                  "answer": true,
+                  "id": "y1gd-q3"
+                },
+                {
+                  "kind": "classify_sort",
+                  "objectiveCode": "Y1T4.2",
+                  "prompt": "Sort these into living flowers and made flowers.",
+                  "hint": "Did it grow on a plant?",
+                  "workedSolution": "A blossom and a daisy grew on plants. A paper flower and a keyring were made by people.",
+                  "correctFeedback": "Great sorting!",
+                  "buckets": [
+                    {
+                      "id": "living",
+                      "label": "Grew on a plant"
+                    },
+                    {
+                      "id": "made",
+                      "label": "Made by people"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "id": "blossom",
+                      "label": "Pink blossom"
+                    },
+                    {
+                      "id": "paper",
+                      "label": "Paper flower"
+                    },
+                    {
+                      "id": "daisy",
+                      "label": "Daisy"
+                    },
+                    {
+                      "id": "keyring",
+                      "label": "Flower keyring"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "itemId": "blossom",
+                      "bucketId": "living"
+                    },
+                    {
+                      "itemId": "paper",
+                      "bucketId": "made"
+                    },
+                    {
+                      "itemId": "daisy",
+                      "bucketId": "living"
+                    },
+                    {
+                      "itemId": "keyring",
+                      "bucketId": "made"
+                    }
+                  ],
+                  "id": "y1gd-q4"
+                },
+                {
+                  "kind": "sequence_order",
+                  "objectiveCode": "Y1T4.3",
+                  "prompt": "Put the seed’s growth in order.",
+                  "hint": "What comes out of the seed first?",
+                  "workedSolution": "Seed, then root, then shoot and leaves.",
+                  "correctFeedback": "That is how a seed grows!",
+                  "items": [
+                    {
+                      "id": "leaves",
+                      "label": "Shoot and leaves"
+                    },
+                    {
+                      "id": "seed",
+                      "label": "Seed"
+                    },
+                    {
+                      "id": "root",
+                      "label": "Root"
+                    }
+                  ],
+                  "answerIds": ["seed", "root", "leaves"],
+                  "id": "y1gd-q5"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "objectiveCode": "Y1T4.3",
+                  "prompt": "A plant is drooping and its soil is dry. What does it need?",
+                  "hint": "Feel the soil.",
+                  "workedSolution": "It needs water.",
+                  "correctFeedback": "Yes, water!",
+                  "options": [
+                    {
+                      "id": "water",
+                      "label": "Water"
+                    },
+                    {
+                      "id": "dark",
+                      "label": "A dark cupboard",
+                      "feedback": "Plants need light."
+                    },
+                    {
+                      "id": "cold",
+                      "label": "Cold air",
+                      "feedback": "The soil is dry, so it needs water."
+                    }
+                  ],
+                  "answerId": "water",
+                  "id": "y1gd-q6"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y1gd-q1",
+            "y1gd-q2",
+            "y1gd-q3",
+            "y1gd-q4",
+            "y1gd-q5",
+            "y1gd-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "materials",
+      "title": "Sorting and grouping materials",
+      "order": 5,
+      "strand": "chemistry",
+      "canonicalTopicId": "everyday-materials-properties",
+      "lessons": [
+        {
+          "id": "y1-travelling-workshop",
+          "title": "Materials: naming, describing and sorting",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Pearson International Primary Science Year 1 (2023)",
+          "gradeLevel": 1,
+          "strand": "chemistry",
+          "canonicalTopicId": "everyday-materials-properties",
+          "objectiveCodes": ["Y1T5.1", "Y1T5.2", "Y1T5.3"],
+          "objectives": [
+            {
+              "id": "name",
+              "text": "Name wood, stone, glass, fabric, plastic and metal, and say where wood, cotton and wool come from."
+            },
+            {
+              "id": "describe",
+              "text": "Describe materials with words like hard, soft, rough, smooth and shiny, and sort them."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "An object is a thing. A material is what it is made from. Wood comes from trees, cotton comes from plants and wool comes from sheep and goats."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "We can describe materials as hard or soft, rough or smooth, and shiny or dull. A rough surface grips, and a hard tool keeps its shape."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "A spoon can be made of metal, wood or plastic. Look at what it is made from, not just what it is."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Travelling Workshop",
+              "gameId": "travelling-workshop",
+              "summary": "Fix an exhibition cart by choosing wood, glass, fabric, plastic and metal for each part, then sort and use a key."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Objects and materials",
+              "paragraphs": [
+                "An object is a thing. A material is what it is made from. Wood comes from trees, cotton comes from plants and wool comes from sheep and goats.",
+                "Glass lets light through, so we use it for windows. Most plastic is made from oil."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Describing and sorting",
+              "paragraphs": [
+                "We can describe materials as hard or soft, rough or smooth, and shiny or dull. A rough surface grips, and a hard tool keeps its shape.",
+                "We can sort the same things in different ways. Something can belong in two groups at once."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "The same object, different materials",
+              "tone": "watch_out",
+              "text": "A spoon can be made of metal, wood or plastic. Look at what it is made from, not just what it is."
+            },
+            {
+              "id": "worked-enquiry",
+              "kind": "worked_example",
+              "title": "Choosing a material for a job",
+              "prompt": "Which material should a window be made from?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. What does it need to do?",
+                  "explanation": "A window must let us see through it."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Test the materials",
+                  "explanation": "Light passes through glass. It is blocked by wood and stone."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Choose",
+                  "explanation": "Glass is the best material for a window."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "material",
+                  "term": "Material",
+                  "definition": "What a thing is made from, such as wood or plastic."
+                },
+                {
+                  "id": "rough",
+                  "term": "Rough",
+                  "definition": "Bumpy to touch."
+                },
+                {
+                  "id": "smooth",
+                  "term": "Smooth",
+                  "definition": "Flat and even to touch."
+                },
+                {
+                  "id": "shiny",
+                  "term": "Shiny",
+                  "definition": "Bright when light shines on it."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "matching",
+                  "objectiveCode": "Y1T5.1",
+                  "prompt": "Match each object from the workshop to its material.",
+                  "hint": "Look for clues. Which object came from a tree?",
+                  "workedSolution": "The steel spoon and fork are metal. The fence is made of wood. The light, bendy bucket is plastic.",
+                  "correctFeedback": "You matched the three workshop objects to their materials.",
+                  "left": [
+                    {
+                      "id": "cutlery",
+                      "label": "Steel spoon and fork"
+                    },
+                    {
+                      "id": "fence",
+                      "label": "Fence made from tree trunks"
+                    },
+                    {
+                      "id": "bucket",
+                      "label": "Light, bendy beach bucket"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "plastic",
+                      "label": "Plastic"
+                    },
+                    {
+                      "id": "metal",
+                      "label": "Metal"
+                    },
+                    {
+                      "id": "wood",
+                      "label": "Wood"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "cutlery",
+                      "rightId": "metal"
+                    },
+                    {
+                      "leftId": "fence",
+                      "rightId": "wood"
+                    },
+                    {
+                      "leftId": "bucket",
+                      "rightId": "plastic"
+                    }
+                  ],
+                  "id": "y1tw-q1"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "objectiveCode": "Y1T5.1",
+                  "prompt": "Where does wool come from?",
+                  "hint": "Think of a woolly animal.",
+                  "workedSolution": "Wool comes from sheep and goats.",
+                  "correctFeedback": "Yes!",
+                  "options": [
+                    {
+                      "id": "plants",
+                      "label": "Plants",
+                      "feedback": "Cotton comes from plants."
+                    },
+                    {
+                      "id": "oil",
+                      "label": "Oil",
+                      "feedback": "Plastic is made from oil."
+                    },
+                    {
+                      "id": "animals",
+                      "label": "Sheep and goats"
+                    }
+                  ],
+                  "answerId": "animals",
+                  "id": "y1tw-q2"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "objectiveCode": "Y1T5.2",
+                  "prompt": "Which is best for a window?",
+                  "hint": "You need to see through it.",
+                  "workedSolution": "Glass, because light passes through it.",
+                  "correctFeedback": "Yes, glass!",
+                  "options": [
+                    {
+                      "id": "glass",
+                      "label": "Glass"
+                    },
+                    {
+                      "id": "wood",
+                      "label": "Wood",
+                      "feedback": "Light cannot pass through wood."
+                    },
+                    {
+                      "id": "stone",
+                      "label": "Stone",
+                      "feedback": "Light cannot pass through stone."
+                    }
+                  ],
+                  "answerId": "glass",
+                  "id": "y1tw-q3"
+                },
+                {
+                  "kind": "true_false",
+                  "objectiveCode": "Y1T5.2",
+                  "prompt": "A rough step can help your shoes grip. Is that true or false?",
+                  "hint": "Think of the bumps on the bottom of a shoe.",
+                  "workedSolution": "A rough surface can help a shoe grip. A wet step can still be slippery.",
+                  "correctFeedback": "A rough surface can help your shoes grip.",
+                  "answer": true,
+                  "id": "y1tw-q4"
+                },
+                {
+                  "kind": "classify_sort",
+                  "objectiveCode": "Y1T5.3",
+                  "prompt": "Sort these into hard and soft.",
+                  "hint": "Press each one gently.",
+                  "workedSolution": "A stone and a spanner are hard. A cushion and a scarf are soft.",
+                  "correctFeedback": "Well sorted!",
+                  "buckets": [
+                    {
+                      "id": "hard",
+                      "label": "Hard"
+                    },
+                    {
+                      "id": "soft",
+                      "label": "Soft"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "id": "stone",
+                      "label": "Stone"
+                    },
+                    {
+                      "id": "cushion",
+                      "label": "Cushion"
+                    },
+                    {
+                      "id": "spanner",
+                      "label": "Spanner"
+                    },
+                    {
+                      "id": "scarf",
+                      "label": "Scarf"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "itemId": "stone",
+                      "bucketId": "hard"
+                    },
+                    {
+                      "itemId": "cushion",
+                      "bucketId": "soft"
+                    },
+                    {
+                      "itemId": "spanner",
+                      "bucketId": "hard"
+                    },
+                    {
+                      "itemId": "scarf",
+                      "bucketId": "soft"
+                    }
+                  ],
+                  "id": "y1tw-q5"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "objectiveCode": "Y1T5.3",
+                  "prompt": "A blue scarf is soft. Where does it go on mats for “soft” and “blue”?",
+                  "hint": "Is it soft? Is it blue?",
+                  "workedSolution": "It is soft and blue, so it goes where the mats overlap.",
+                  "correctFeedback": "Yes, in the middle!",
+                  "options": [
+                    {
+                      "id": "soft",
+                      "label": "Only on the soft mat",
+                      "feedback": "It is blue too."
+                    },
+                    {
+                      "id": "both",
+                      "label": "In the middle, in both"
+                    },
+                    {
+                      "id": "neither",
+                      "label": "Outside both mats",
+                      "feedback": "It is soft and blue."
+                    }
+                  ],
+                  "answerId": "both",
+                  "id": "y1tw-q6"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y1tw-q1",
+            "y1tw-q2",
+            "y1tw-q3",
+            "y1tw-q4",
+            "y1tw-q5",
+            "y1tw-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "light-dark",
+      "title": "Light and dark",
+      "order": 6,
+      "strand": "physics",
+      "canonicalTopicId": "light-sources-day-night",
+      "lessons": [
+        {
+          "id": "y1-lighthouse-letter",
+          "title": "Light and dark",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Pearson International Primary Science Year 1 (2023)",
+          "gradeLevel": 1,
+          "strand": "physics",
+          "canonicalTopicId": "light-sources-day-night",
+          "objectiveCodes": ["Y1T6.1", "Y1T6.2", "Y1T6.3"],
+          "objectives": [
+            {
+              "id": "sources",
+              "text": "Say what a light source is and that we need light to see."
+            },
+            {
+              "id": "earth",
+              "text": "Explain that the Sun gives us light and warmth, and that Earth turns to make day and night."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "A light source makes its own light. The Sun, a candle, a lit bulb and a switched-on torch are light sources."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Mirrors and shiny things reflect light. They send light back, but they do not make it. The Moon reflects light from the Sun."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Never look straight at the Sun. It can hurt your eyes."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Lighthouse Letter",
+              "gameId": "lighthouse-letter",
+              "summary": "Find light sources, send light round a corner with a mirror, and turn a globe to answer a letter from a faraway harbour."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Light sources",
+              "paragraphs": [
+                "A light source makes its own light. The Sun, a candle, a lit bulb and a switched-on torch are light sources.",
+                "We see with our eyes, and our eyes need light. With no light at all, we cannot see anything."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Mirrors and day and night",
+              "paragraphs": [
+                "Mirrors and shiny things reflect light. They send light back, but they do not make it. The Moon reflects light from the Sun.",
+                "Earth turns all the time. The side facing the Sun has day, and the side facing away has night."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Stay safe",
+              "tone": "watch_out",
+              "text": "Never look straight at the Sun. It can hurt your eyes."
+            },
+            {
+              "id": "worked-enquiry",
+              "kind": "worked_example",
+              "title": "Why is it night here and day there?",
+              "prompt": "A letter says the sky is sunny, but our sky is dark. Can both be right?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Find the Sun",
+                  "explanation": "The Sun lights the side of Earth that faces it."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Turn the Earth",
+                  "explanation": "As Earth turns, our side faces away from the Sun."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Answer",
+                  "explanation": "Both are right. It is night here and day on the other side of Earth."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "light-source",
+                  "term": "Light source",
+                  "definition": "Something that makes its own light."
+                },
+                {
+                  "id": "reflect",
+                  "term": "Reflect",
+                  "definition": "To send light back, like a mirror does."
+                },
+                {
+                  "id": "bright",
+                  "term": "Bright",
+                  "definition": "Giving a lot of light."
+                },
+                {
+                  "id": "dim",
+                  "term": "Dim",
+                  "definition": "Giving only a little light."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "classify_sort",
+                  "objectiveCode": "Y1T6.1",
+                  "prompt": "Sort these into “makes light” and “does not”.",
+                  "hint": "Would it glow in a dark cupboard?",
+                  "workedSolution": "A candle and a torch make light. A mirror and a puddle do not.",
+                  "correctFeedback": "Well sorted!",
+                  "buckets": [
+                    {
+                      "id": "makes",
+                      "label": "Makes light"
+                    },
+                    {
+                      "id": "not",
+                      "label": "Does not"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "id": "candle",
+                      "label": "Lit candle"
+                    },
+                    {
+                      "id": "mirror",
+                      "label": "Mirror"
+                    },
+                    {
+                      "id": "torch",
+                      "label": "Switched-on torch"
+                    },
+                    {
+                      "id": "puddle",
+                      "label": "Puddle"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "itemId": "candle",
+                      "bucketId": "makes"
+                    },
+                    {
+                      "itemId": "mirror",
+                      "bucketId": "not"
+                    },
+                    {
+                      "itemId": "torch",
+                      "bucketId": "makes"
+                    },
+                    {
+                      "itemId": "puddle",
+                      "bucketId": "not"
+                    }
+                  ],
+                  "id": "y1ll-q1"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "objectiveCode": "Y1T6.1",
+                  "prompt": "What do we see with?",
+                  "hint": "Point to them.",
+                  "workedSolution": "We see with our eyes, and our eyes need light.",
+                  "correctFeedback": "Yes, our eyes!",
+                  "options": [
+                    {
+                      "id": "ears",
+                      "label": "Our ears",
+                      "feedback": "We hear with our ears."
+                    },
+                    {
+                      "id": "eyes",
+                      "label": "Our eyes"
+                    },
+                    {
+                      "id": "nose",
+                      "label": "Our nose",
+                      "feedback": "We smell with our nose."
+                    }
+                  ],
+                  "answerId": "eyes",
+                  "id": "y1ll-q2"
+                },
+                {
+                  "kind": "true_false",
+                  "objectiveCode": "Y1T6.2",
+                  "prompt": "True or false: a mirror makes its own light.",
+                  "hint": "Imagine a room with no light at all. Could you see yourself in the mirror?",
+                  "workedSolution": "A mirror reflects light that shines on it. In a dark room there is no light for the mirror to reflect.",
+                  "correctFeedback": "A mirror needs light to shine on it.",
+                  "answer": false,
+                  "id": "y1ll-q3"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "objectiveCode": "Y1T6.2",
+                  "prompt": "Which light could light up a whole football pitch at night?",
+                  "hint": "Which light can reach both goals?",
+                  "workedSolution": "Bright floodlights can light the whole pitch. A candle or a small paper lantern lights a much smaller space.",
+                  "correctFeedback": "Floodlights help the players see across the pitch.",
+                  "options": [
+                    {
+                      "id": "candle",
+                      "label": "A candle",
+                      "feedback": "One candle can only light a small space."
+                    },
+                    {
+                      "id": "lantern",
+                      "label": "A small paper lantern",
+                      "feedback": "A small lantern lights the area close to it."
+                    },
+                    {
+                      "id": "flood",
+                      "label": "Floodlights"
+                    }
+                  ],
+                  "answerId": "flood",
+                  "id": "y1ll-q4"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "objectiveCode": "Y1T6.3",
+                  "prompt": "Why is it night?",
+                  "hint": "Think of a ball turning in front of a lamp.",
+                  "workedSolution": "Earth turns, so our side faces away from the Sun.",
+                  "correctFeedback": "Yes!",
+                  "options": [
+                    {
+                      "id": "turns",
+                      "label": "Earth turns away from the Sun"
+                    },
+                    {
+                      "id": "off",
+                      "label": "The Sun switches off",
+                      "feedback": "The Sun keeps shining all the time."
+                    },
+                    {
+                      "id": "cloud",
+                      "label": "Clouds cover the Sun",
+                      "feedback": "Clouds can make it dull, but they do not make night."
+                    }
+                  ],
+                  "answerId": "turns",
+                  "id": "y1ll-q5"
+                },
+                {
+                  "kind": "true_false",
+                  "objectiveCode": "Y1T6.3",
+                  "prompt": "True or false: it is safe to look straight at the Sun.",
+                  "hint": "Think of your eyes.",
+                  "workedSolution": "False. Never look straight at the Sun.",
+                  "correctFeedback": "Correct!",
+                  "answer": false,
+                  "id": "y1ll-q6"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y1ll-q1",
+            "y1ll-q2",
+            "y1ll-q3",
+            "y1ll-q4",
+            "y1ll-q5",
+            "y1ll-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pushes-pulls",
+      "title": "Pushes and pulls",
+      "order": 7,
+      "strand": "physics",
+      "canonicalTopicId": "pushes-pulls-movement",
+      "lessons": [
+        {
+          "id": "y1-toy-parade",
+          "title": "Pushes and pulls",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "frameworkVersion": "Pearson International Primary Science Year 1 (2023)",
+          "gradeLevel": 1,
+          "strand": "physics",
+          "canonicalTopicId": "pushes-pulls-movement",
+          "objectiveCodes": ["Y1T7.1", "Y1T7.2", "Y1T7.3"],
+          "objectives": [
+            {
+              "id": "moving",
+              "text": "Describe different ways people and things move, and compare how fast they go."
+            },
+            {
+              "id": "forces",
+              "text": "Say that pushes and pulls are forces that can start, stop and change movement, and follow a turn clockwise or anticlockwise."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "People and things move in many ways. We can walk, run, jump, climb and swing. Toys can roll, spin, rock and bounce."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "A push moves something away from you. A pull moves something towards you. Pushes and pulls are forces."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "When two people push something equally hard from opposite sides, it stays still."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Pip’s Moving Toy Parade",
+              "gameId": "toy-parade",
+              "summary": "Get a toy parade moving: compare speeds, tally animals, use pushes and pulls to start and stop things, and follow turning wheels."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Ways of moving",
+              "paragraphs": [
+                "People and things move in many ways. We can walk, run, jump, climb and swing. Toys can roll, spin, rock and bounce.",
+                "Something that goes the same distance in less time is faster."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Pushes and pulls",
+              "paragraphs": [
+                "A push moves something away from you. A pull moves something towards you. Pushes and pulls are forces.",
+                "A force can start something moving, stop it, or change its direction. A bigger push can make something go further."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Equal pushes balance",
+              "tone": "watch_out",
+              "text": "When two people push something equally hard from opposite sides, it stays still."
+            },
+            {
+              "id": "worked-enquiry",
+              "kind": "worked_example",
+              "title": "Who pushes and who pulls?",
+              "prompt": "Two people move a crate to the left. One holds a rope on the left. One has flat hands on the right.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Look at the hands",
+                  "explanation": "A rope can only pull. Flat hands push."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Name each force",
+                  "explanation": "The person with the rope pulls. The person with flat hands pushes."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Check",
+                  "explanation": "Both forces act to the left, so the crate moves left."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "force",
+                  "term": "Force",
+                  "definition": "A push or a pull."
+                },
+                {
+                  "id": "push",
+                  "term": "Push",
+                  "definition": "Moving something away from you."
+                },
+                {
+                  "id": "pull",
+                  "term": "Pull",
+                  "definition": "Moving something towards you."
+                },
+                {
+                  "id": "clockwise",
+                  "term": "Clockwise",
+                  "definition": "Turning the same way as a clock’s hands."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "classify_sort",
+                  "objectiveCode": "Y1T7.2",
+                  "prompt": "Sort each action into a push or a pull.",
+                  "hint": "Are you pressing something away from you or drawing it towards you?",
+                  "workedSolution": "You push the chair away and press down on the scooter brake. You pull the rope and the door towards you.",
+                  "correctFeedback": "Well sorted!",
+                  "buckets": [
+                    {
+                      "id": "push",
+                      "label": "Push"
+                    },
+                    {
+                      "id": "pull",
+                      "label": "Pull"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "id": "pushchair",
+                      "label": "Moving a pushchair away from you"
+                    },
+                    {
+                      "id": "rope",
+                      "label": "Tugging a rope towards you"
+                    },
+                    {
+                      "id": "scooter",
+                      "label": "Pressing down on a scooter brake"
+                    },
+                    {
+                      "id": "door",
+                      "label": "Opening a door towards you"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "itemId": "pushchair",
+                      "bucketId": "push"
+                    },
+                    {
+                      "itemId": "rope",
+                      "bucketId": "pull"
+                    },
+                    {
+                      "itemId": "scooter",
+                      "bucketId": "push"
+                    },
+                    {
+                      "itemId": "door",
+                      "bucketId": "pull"
+                    }
+                  ],
+                  "id": "y1tp-q1"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "objectiveCode": "Y1T7.2",
+                  "prompt": "What do scientists call pushes and pulls?",
+                  "hint": "It is one word.",
+                  "workedSolution": "Pushes and pulls are forces.",
+                  "correctFeedback": "Yes, forces!",
+                  "options": [
+                    {
+                      "id": "speeds",
+                      "label": "Speeds",
+                      "feedback": "Speed is how fast something goes."
+                    },
+                    {
+                      "id": "turns",
+                      "label": "Turns",
+                      "feedback": "A turn is a way of moving."
+                    },
+                    {
+                      "id": "forces",
+                      "label": "Forces"
+                    }
+                  ],
+                  "answerId": "forces",
+                  "id": "y1tp-q2"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "objectiveCode": "Y1T7.1",
+                  "prompt": "A walker and a runner start together on the same path. The runner moves faster all the way. Who finishes first?",
+                  "hint": "Both travel the same distance. Who takes less time?",
+                  "workedSolution": "They start together. The faster runner takes less time to reach the end.",
+                  "correctFeedback": "The runner moves faster and reaches the end first.",
+                  "options": [
+                    {
+                      "id": "walker",
+                      "label": "The walker",
+                      "feedback": "This walker moves more slowly than the runner."
+                    },
+                    {
+                      "id": "runner",
+                      "label": "The runner"
+                    },
+                    {
+                      "id": "same",
+                      "label": "They arrive together",
+                      "feedback": "They start together, but the runner moves faster."
+                    }
+                  ],
+                  "answerId": "runner",
+                  "id": "y1tp-q3"
+                },
+                {
+                  "kind": "true_false",
+                  "objectiveCode": "Y1T7.2",
+                  "prompt": "A stone is still. Two children push straight towards each other on opposite sides of it. They push equally hard. Does the stone stay still?",
+                  "hint": "Which side has the stronger push?",
+                  "workedSolution": "The pushes are equal and opposite. They balance, so the stone stays still.",
+                  "correctFeedback": "The two pushes balance.",
+                  "answer": true,
+                  "id": "y1tp-q4"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "objectiveCode": "Y1T7.3",
+                  "prompt": "Which toy turns like a Ferris wheel?",
+                  "hint": "Which one goes round and round?",
+                  "workedSolution": "The pinwheel turns round and round.",
+                  "correctFeedback": "Yes!",
+                  "options": [
+                    {
+                      "id": "kite",
+                      "label": "A kite",
+                      "feedback": "A kite flies in the wind."
+                    },
+                    {
+                      "id": "horse",
+                      "label": "A rocking horse",
+                      "feedback": "A rocking horse goes back and forth."
+                    },
+                    {
+                      "id": "pinwheel",
+                      "label": "A pinwheel"
+                    }
+                  ],
+                  "answerId": "pinwheel",
+                  "id": "y1tp-q5"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "objectiveCode": "Y1T7.3",
+                  "prompt": "Which way do a clock’s hands turn?",
+                  "hint": "It has a special name.",
+                  "workedSolution": "Clockwise.",
+                  "correctFeedback": "Yes!",
+                  "options": [
+                    {
+                      "id": "clockwise",
+                      "label": "Clockwise"
+                    },
+                    {
+                      "id": "anticlockwise",
+                      "label": "Anticlockwise",
+                      "feedback": "That is the opposite way."
+                    }
+                  ],
+                  "answerId": "clockwise",
+                  "id": "y1tp-q6"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y1tp-q1",
+            "y1tp-q2",
+            "y1tp-q3",
+            "y1tp-q4",
+            "y1tp-q5",
+            "y1tp-q6"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import '../styles/globals.css'
+import '@studytomy/tomy/styles.css';
 import React from 'react'
 import type { Metadata, Viewport } from 'next'
 import Providers from '@components/Providers'

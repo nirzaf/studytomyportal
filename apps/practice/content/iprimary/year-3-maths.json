@@ -1,0 +1,2606 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "maths",
+  "yearId": "year-3",
+  "title": "Maths",
+  "order": 0,
+  "accent": "prussian",
+  "icon": "calculator",
+  "status": "available",
+  "units": [
+    {
+      "id": "place-value",
+      "title": "Place value",
+      "order": 1,
+      "lessons": [
+        {
+          "assessmentVersion": 1,
+          "blocks": [
+            {
+              "gameId": "hundreds-observatory",
+              "id": "watch",
+              "kind": "game",
+              "summary": "Build star numbers with Aster the owl, compare clusters and plant rounding flags on the star line.",
+              "title": "The Hundreds Observatory"
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "paragraphs": [
+                "Every three-digit number is made of hundreds, tens and ones. In 472, the 4 means 4 hundreds, which is 400, the 7 means 7 tens, which is 70, and the 2 means 2 ones. So 472 = 400 + 70 + 2.",
+                "You can split a number in other ways too. 472 is also 4 hundreds, 6 tens and 12 ones, because one ten can be swapped for 10 ones. It is also 3 hundreds, 17 tens and 2 ones.",
+                "On a number line, jumping 10 more changes the tens digit only, and jumping 100 more changes the hundreds digit only. 472, then 482, then 572."
+              ],
+              "title": "Hundreds, tens and ones"
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "paragraphs": [
+                "Swapping pieces does not change the total. One hundred is worth 10 tens, and one ten is worth 10 ones, so 635 can be 6 hundreds, 3 tens and 5 ones, or 5 hundreds, 13 tens and 5 ones.",
+                "When you compare numbers, look at the hundreds first. Only if the hundreds are the same do you look at the tens, and only then at the ones."
+              ],
+              "title": "Same number, different split"
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "text": "908 is bigger than 899, even though 99 looks big, because 9 hundreds beat 8 hundreds. Compare hundreds first, then tens, then ones.",
+              "title": "Hundreds first!",
+              "tone": "watch_out"
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "prompt": "What is 648 rounded to the nearest ten?",
+              "steps": [
+                {
+                  "explanation": "648 sits between 640 and 650.",
+                  "id": "st1",
+                  "title": "Find the tens either side"
+                },
+                {
+                  "explanation": "The ones digit is 8, which is 5 or more, so we round up.",
+                  "id": "st2",
+                  "title": "Look at the ones digit"
+                },
+                {
+                  "explanation": "648 rounded to the nearest ten is 650.",
+                  "id": "st3",
+                  "title": "Write the answer"
+                }
+              ],
+              "title": "Rounding 648 to the nearest ten"
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "terms": [
+                {
+                  "definition": "Groups of one hundred. The first digit of a three-digit number counts the hundreds.",
+                  "id": "hundreds",
+                  "term": "Hundreds"
+                },
+                {
+                  "definition": "Split a number into parts, like 472 = 400 + 70 + 2.",
+                  "id": "partition",
+                  "term": "Partition"
+                },
+                {
+                  "definition": "The multiple of ten closest to a number. The nearest ten to 648 is 650.",
+                  "id": "nearest-ten",
+                  "term": "Nearest ten"
+                },
+                {
+                  "definition": "The multiple of one hundred closest to a number. The nearest hundred to 715 is 700.",
+                  "id": "nearest-hundred",
+                  "term": "Nearest hundred"
+                }
+              ],
+              "title": "Words to know"
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "questions": [
+                {
+                  "answerId": "seventy",
+                  "correctFeedback": "Yes, the 7 means 7 tens, which is 70.",
+                  "hint": "The 7 is in the tens place.",
+                  "id": "y3pv-q1",
+                  "kind": "multiple_choice",
+                  "options": [
+                    {
+                      "feedback": "7 is the digit, but its place makes it worth more.",
+                      "id": "seven",
+                      "label": "7"
+                    },
+                    {
+                      "id": "seventy",
+                      "label": "70"
+                    },
+                    {
+                      "feedback": "700 would need the 7 in the hundreds place.",
+                      "id": "seven-hundred",
+                      "label": "700"
+                    },
+                    {
+                      "feedback": "Adding digits does not give a digit's value.",
+                      "id": "seventeen",
+                      "label": "17"
+                    }
+                  ],
+                  "prompt": "In the number 472, what is the value of the digit 7?",
+                  "workedSolution": "472 = 400 + 70 + 2, so the 7 is worth 70."
+                },
+                {
+                  "answerId": "nine-hundred-eight",
+                  "correctFeedback": "Correct. Hundreds first!",
+                  "hint": "Compare the hundreds first.",
+                  "id": "y3pv-q2",
+                  "kind": "multiple_choice",
+                  "options": [
+                    {
+                      "id": "nine-hundred-eight",
+                      "label": "908"
+                    },
+                    {
+                      "feedback": "99 looks big, but 899 has only 8 hundreds.",
+                      "id": "eight-nine-nine",
+                      "label": "899"
+                    },
+                    {
+                      "feedback": "They are different numbers. Compare the hundreds.",
+                      "id": "same",
+                      "label": "They are the same"
+                    },
+                    {
+                      "feedback": "You can tell by comparing the hundreds digits.",
+                      "id": "cannot-tell",
+                      "label": "You cannot tell"
+                    }
+                  ],
+                  "prompt": "Which number is bigger: 908 or 899?",
+                  "workedSolution": "908 has 9 hundreds and 899 has 8 hundreds. 9 hundreds is more, so 908 is bigger."
+                },
+                {
+                  "answerId": "seven-fifteen",
+                  "correctFeedback": "Yes, 815 − 100 = 715.",
+                  "hint": "100 less changes the hundreds digit only.",
+                  "id": "y3pv-q3",
+                  "kind": "multiple_choice",
+                  "options": [
+                    {
+                      "feedback": "That is 10 less, not 100 less.",
+                      "id": "eight-oh-five",
+                      "label": "805"
+                    },
+                    {
+                      "id": "seven-fifteen",
+                      "label": "715"
+                    },
+                    {
+                      "feedback": "The tens digit should stay 1.",
+                      "id": "seven-oh-five",
+                      "label": "705"
+                    },
+                    {
+                      "feedback": "That is 200 less. Take away only one hundred.",
+                      "id": "six-fifteen",
+                      "label": "615"
+                    }
+                  ],
+                  "prompt": "What is 100 less than 815?",
+                  "workedSolution": "815 has 8 hundreds. One fewer hundred makes 7 hundreds, and 15 stays. 100 less than 815 is 715."
+                },
+                {
+                  "answer": true,
+                  "correctFeedback": "True. Same total, different split.",
+                  "hint": "Add the parts: 400 + 60 + 12.",
+                  "id": "y3pv-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: 472 can be split as 4 hundreds, 6 tens and 12 ones.",
+                  "workedSolution": "True. 400 + 60 + 12 = 472. One ten was swapped for 10 ones."
+                },
+                {
+                  "acceptedAnswers": ["5", "five"],
+                  "comparison": "case_insensitive_text",
+                  "correctFeedback": "Yes, 5 ones.",
+                  "hint": "5 hundreds and 13 tens make 630.",
+                  "id": "y3pv-q5",
+                  "kind": "fill_blank",
+                  "prompt": "635 can be split as 5 hundreds, 13 tens and how many ones? Type just the number.",
+                  "workedSolution": "500 + 130 = 630. 635 − 630 = 5, so there are 5 ones."
+                },
+                {
+                  "answerIds": ["n295", "n529", "n592", "n925"],
+                  "correctFeedback": "Well done. Hundreds first, then tens.",
+                  "hint": "Compare the hundreds first, then the tens.",
+                  "id": "y3pv-q6",
+                  "items": [
+                    {
+                      "id": "n529",
+                      "label": "529"
+                    },
+                    {
+                      "id": "n592",
+                      "label": "592"
+                    },
+                    {
+                      "id": "n295",
+                      "label": "295"
+                    },
+                    {
+                      "id": "n925",
+                      "label": "925"
+                    }
+                  ],
+                  "kind": "ordering",
+                  "prompt": "Put these numbers in order from smallest to biggest: 529, 592, 295, 925.",
+                  "workedSolution": "295 has 2 hundreds, so it is smallest. Then 529 and 592, split by their tens. 925 has 9 hundreds, so it is biggest."
+                }
+              ],
+              "title": "Check what you know"
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "paragraphs": [
+                "Split numbers into hundreds, tens and ones, compare hundreds first, and round by looking at the next digit."
+              ],
+              "title": "Remember"
+            }
+          ],
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "contentVersion": 1,
+          "id": "y3-place-value",
+          "mapping": "needs_review",
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "endMs": 5000,
+                "id": "sec-1",
+                "startMs": 0,
+                "text": "A three-digit number is made of hundreds, tens and ones. In 472, there are 4 hundreds, 7 tens and 2 ones.",
+                "textBlockId": "read-main"
+              },
+              {
+                "endMs": 10000,
+                "id": "sec-2",
+                "startMs": 5000,
+                "text": "You can swap one ten for ten ones, or one hundred for ten tens. The total stays the same.",
+                "textBlockId": "read-deep"
+              },
+              {
+                "endMs": 15000,
+                "id": "sec-3",
+                "startMs": 10000,
+                "text": "Always compare the hundreds first. A big tens and ones part cannot beat a bigger hundreds digit.",
+                "textBlockId": "callout-key"
+              }
+            ]
+          },
+          "objectives": [
+            {
+              "id": "partition-hundreds",
+              "text": "I can split a three-digit number into hundreds, tens and ones in different ways."
+            },
+            {
+              "id": "compare-hundreds",
+              "text": "I can compare and order three-digit numbers, hundreds first."
+            },
+            {
+              "id": "jump-round",
+              "text": "I can find 10 or 100 more or less and round to the nearest ten or hundred."
+            }
+          ],
+          "order": 1,
+          "requiredChecks": [
+            "y3pv-q1",
+            "y3pv-q2",
+            "y3pv-q3",
+            "y3pv-q4",
+            "y3pv-q5",
+            "y3pv-q6"
+          ],
+          "title": "Place value to 1000"
+        }
+      ]
+    },
+    {
+      "id": "addition-and-subtraction",
+      "title": "Addition and subtraction",
+      "order": 2,
+      "lessons": [
+        {
+          "assessmentVersion": 1,
+          "blocks": [
+            {
+              "gameId": "parcel-post-office",
+              "id": "watch",
+              "kind": "game",
+              "summary": "Add and subtract parcel weights with Milo the mole, give QAR change and check answers by adding back.",
+              "title": "The Parcel Post Office"
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "paragraphs": [
+                "To add three-digit numbers, line up the hundreds, tens and ones, then add the ones first. In 468 + 375, the ones make 13, so write 3 and carry 1 ten. The tens make 14, so write 4 and carry 1 hundred. The total is 843.",
+                "To subtract, start with the ones too. If the top digit is too small, exchange: swap 1 ten for 10 ones, or 1 hundred for 10 tens. The amount does not change, but each column can be subtracted.",
+                "Addition and subtraction undo each other. If ? + 286 = 715, then the missing number is 715 − 286 = 429, and you can check by adding back: 429 + 286 = 715."
+              ],
+              "title": "Adding and subtracting in columns"
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "paragraphs": [
+                "In 542 − 318, the ones column asks for 2 take away 8. Swapping the digits to make 8 take away 2 gives the wrong answer. Instead, exchange 1 ten for 10 ones, so 542 becomes 5 hundreds, 3 tens and 12 ones. Now 12 − 8 = 4, and the answer is 224.",
+                "Change works the same way. Change from QAR 500 for a QAR 237 parcel is 500 − 237 = QAR 263. Counting up from 237 to 500 is subtraction in disguise."
+              ],
+              "title": "Why exchange works"
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "text": "If a subtraction column is too small, never take the smaller digit from the bigger one. Exchange 1 ten for 10 ones, or 1 hundred for 10 tens, then subtract.",
+              "title": "Exchange, do not swap!",
+              "tone": "watch_out"
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "prompt": "What is 814 − 356?",
+              "steps": [
+                {
+                  "explanation": "4 take away 6 will not work. Exchange 1 ten for 10 ones: 14 − 6 = 8.",
+                  "id": "st1",
+                  "title": "Ones column"
+                },
+                {
+                  "explanation": "Now there are 0 tens. Exchange 1 hundred for 10 tens: 10 − 5 = 5.",
+                  "id": "st2",
+                  "title": "Tens column"
+                },
+                {
+                  "explanation": "7 hundreds take away 3 hundreds is 4. The answer is 458.",
+                  "id": "st3",
+                  "title": "Hundreds column"
+                }
+              ],
+              "title": "Working out 814 − 356"
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "terms": [
+                {
+                  "definition": "Swap 10 ones for 1 ten, or 10 tens for 1 hundred, when adding.",
+                  "id": "regroup",
+                  "term": "Regroup"
+                },
+                {
+                  "definition": "Swap 1 ten for 10 ones, or 1 hundred for 10 tens, when subtracting.",
+                  "id": "exchange",
+                  "term": "Exchange"
+                },
+                {
+                  "definition": "The operation that undoes another. Subtraction is the inverse of addition.",
+                  "id": "inverse",
+                  "term": "Inverse"
+                },
+                {
+                  "definition": "Money given back when you pay more than the price. QAR 500 for QAR 237 gives QAR 263.",
+                  "id": "change",
+                  "term": "Change"
+                }
+              ],
+              "title": "Words to know"
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "questions": [
+                {
+                  "answerId": "eight-four-three",
+                  "correctFeedback": "Yes, 468 + 375 = 843.",
+                  "hint": "Add the ones first and carry any overflow.",
+                  "id": "y3as-q1",
+                  "kind": "multiple_choice",
+                  "options": [
+                    {
+                      "feedback": "That forgets both carries. Regroup each overflow.",
+                      "id": "seven-three-three",
+                      "label": "733"
+                    },
+                    {
+                      "id": "eight-four-three",
+                      "label": "843"
+                    },
+                    {
+                      "feedback": "Check the tens column: 6 + 7 + 1 carried is 14.",
+                      "id": "eight-three-three",
+                      "label": "833"
+                    },
+                    {
+                      "feedback": "Check the hundreds: 4 + 3 + 1 carried is 8.",
+                      "id": "seven-four-three",
+                      "label": "743"
+                    }
+                  ],
+                  "prompt": "What is 468 + 375?",
+                  "workedSolution": "Ones: 8 + 5 = 13, write 3 carry 1. Tens: 6 + 7 + 1 = 14, write 4 carry 1. Hundreds: 4 + 3 + 1 = 8. The total is 843."
+                },
+                {
+                  "answerId": "two-two-four",
+                  "correctFeedback": "Correct, 542 − 318 = 224.",
+                  "hint": "The ones column needs an exchange.",
+                  "id": "y3as-q2",
+                  "kind": "multiple_choice",
+                  "options": [
+                    {
+                      "feedback": "That swaps the ones digits. Exchange a ten instead.",
+                      "id": "two-three-six",
+                      "label": "236"
+                    },
+                    {
+                      "id": "two-two-four",
+                      "label": "224"
+                    },
+                    {
+                      "feedback": "After exchanging, the tens column is 3 − 1, not 4 − 1.",
+                      "id": "two-three-four",
+                      "label": "234"
+                    },
+                    {
+                      "feedback": "That adds instead of subtracting.",
+                      "id": "eight-six-zero",
+                      "label": "860"
+                    }
+                  ],
+                  "prompt": "What is 542 − 318?",
+                  "workedSolution": "Exchange 1 ten for 10 ones: 12 − 8 = 4. Tens: 3 − 1 = 2. Hundreds: 5 − 3 = 2. The answer is 224."
+                },
+                {
+                  "answerId": "q263",
+                  "correctFeedback": "Yes, QAR 263 change.",
+                  "hint": "Change is 500 − 237. Check by adding back.",
+                  "id": "y3as-q3",
+                  "kind": "multiple_choice",
+                  "options": [
+                    {
+                      "feedback": "That swaps digits in the columns. Exchange instead.",
+                      "id": "q337",
+                      "label": "QAR 337"
+                    },
+                    {
+                      "id": "q263",
+                      "label": "QAR 263"
+                    },
+                    {
+                      "feedback": "That is the price, not the change.",
+                      "id": "q237",
+                      "label": "QAR 237"
+                    },
+                    {
+                      "feedback": "Check by adding back: 363 + 237 is 600, not 500.",
+                      "id": "q363",
+                      "label": "QAR 363"
+                    }
+                  ],
+                  "prompt": "A parcel costs QAR 237. You pay with QAR 500. How much change should you get?",
+                  "workedSolution": "500 − 237 = 263, and 263 + 237 = 500. The change is QAR 263."
+                },
+                {
+                  "answer": true,
+                  "correctFeedback": "True. Adding back checks it.",
+                  "hint": "Check by adding back: 429 + 286.",
+                  "id": "y3as-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: if ? + 286 = 715, then the missing number is 429.",
+                  "workedSolution": "True. 429 + 286 = 715, so the missing number is 429."
+                },
+                {
+                  "acceptedAnswers": ["427"],
+                  "comparison": "case_insensitive_text",
+                  "correctFeedback": "Yes, 427.",
+                  "hint": "Exchange across the empty tens column.",
+                  "id": "y3as-q5",
+                  "kind": "fill_blank",
+                  "prompt": "902 − 475 = ? Type just the number.",
+                  "workedSolution": "902 becomes 8 hundreds, 9 tens and 12 ones. Subtracting 475 gives 427."
+                },
+                {
+                  "correctFeedback": "Well matched!",
+                  "hint": "Work out each one, then check by adding back where you can.",
+                  "id": "y3as-q6",
+                  "kind": "matching",
+                  "prompt": "Match each calculation to its answer.",
+                  "workedSolution": "342 + 215 = 557. 814 − 356 = 458. 1000 − 468 = 532.",
+                  "left": [
+                    {
+                      "id": "m1",
+                      "label": "342 + 215"
+                    },
+                    {
+                      "id": "m2",
+                      "label": "814 − 356"
+                    },
+                    {
+                      "id": "m3",
+                      "label": "1000 − 468"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "a458",
+                      "label": "458"
+                    },
+                    {
+                      "id": "a532",
+                      "label": "532"
+                    },
+                    {
+                      "id": "a557",
+                      "label": "557"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "m1",
+                      "rightId": "a557"
+                    },
+                    {
+                      "leftId": "m2",
+                      "rightId": "a458"
+                    },
+                    {
+                      "leftId": "m3",
+                      "rightId": "a532"
+                    }
+                  ]
+                }
+              ],
+              "title": "Check what you know"
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "paragraphs": [
+                "Add with regrouping, subtract with exchanging, and check missing numbers and change by adding back."
+              ],
+              "title": "Remember"
+            }
+          ],
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "contentVersion": 1,
+          "id": "y3-addition-subtraction",
+          "mapping": "needs_review",
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "endMs": 5000,
+                "id": "sec-1",
+                "startMs": 0,
+                "text": "Add column by column, ones first. If a column reaches ten or more, regroup ten of them as one of the next column.",
+                "textBlockId": "read-main"
+              },
+              {
+                "endMs": 10000,
+                "id": "sec-2",
+                "startMs": 5000,
+                "text": "In subtraction, if the top digit is too small, exchange one ten for ten ones, or one hundred for ten tens.",
+                "textBlockId": "read-deep"
+              },
+              {
+                "endMs": 15000,
+                "id": "sec-3",
+                "startMs": 10000,
+                "text": "Never swap the digits in a column. Exchange instead, so you can subtract properly.",
+                "textBlockId": "callout-key"
+              }
+            ]
+          },
+          "objectives": [
+            {
+              "id": "add-hundreds",
+              "text": "I can add three-digit numbers, regrouping when a column overflows."
+            },
+            {
+              "id": "subtract-hundreds",
+              "text": "I can subtract three-digit numbers, exchanging when a column is too small."
+            },
+            {
+              "id": "inverse-change",
+              "text": "I can find missing numbers and change, and check by adding back."
+            }
+          ],
+          "order": 2,
+          "requiredChecks": [
+            "y3as-q1",
+            "y3as-q2",
+            "y3as-q3",
+            "y3as-q4",
+            "y3as-q5",
+            "y3as-q6"
+          ],
+          "title": "Addition and subtraction to 1000"
+        }
+      ]
+    },
+    {
+      "id": "multiplication-and-division",
+      "title": "Multiplication and division",
+      "order": 3,
+      "lessons": [
+        {
+          "id": "y3-multiplication-division",
+          "title": "Multiplication and division: the 3, 4 and 8 tables",
+          "order": 3,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "objectives": [
+            {
+              "id": "honey-facts",
+              "text": "I can use multiplication facts for the 3, 4 and 8 tables."
+            },
+            {
+              "id": "honey-division",
+              "text": "I can divide by sharing equally and by grouping, and check with multiplication."
+            },
+            {
+              "id": "honey-scaling",
+              "text": "I can scale amounts by 3, 4 and 8 and find missing factors."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Multiplication counts equal groups. Four frames of eight cells is four lots of eight, which makes thirty-two."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Division undoes multiplication. If six times eight is forty-eight, then forty-eight divided by eight is six."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Multiplication means lots of, not plus. Four times eight is thirty-two, not twelve."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Honeycomb Works",
+              "gameId": "honeycomb-works",
+              "summary": "Fill honeycomb frames, share honey into jars and scale up Mira's recipe with the 3, 4 and 8 tables."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Equal groups in the honey workshop",
+              "paragraphs": [
+                "Multiplication counts equal groups. 4 frames with 8 cells in each frame is 4 lots of 8, written 4 × 8. Counting in eights gives 8, 16, 24, 32.",
+                "The 3, 4 and 8 tables are linked. The 4 table is double the 2 table, and the 8 table is double the 4 table: 4 × 8 is double 4 × 4.",
+                "Division shares equally or makes equal groups. Sharing 48 spoonfuls into 8 jars gives 6 in each jar, and grouping 32 cells into groups of 8 makes 4 groups."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Division undoes multiplication",
+              "paragraphs": [
+                "Multiplication and division are inverse operations: they undo each other. If 6 × 8 = 48, then 48 ÷ 8 = 6 and 48 ÷ 6 = 8.",
+                "That helps with missing factors. In □ × 8 = 48, divide 48 by 8 to find that the missing factor is 6. Scaling a recipe works the same way: 3 times as much as 4 spoonfuls is 3 lots of 4, which is 12."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Lots of, not plus",
+              "tone": "watch_out",
+              "text": "4 × 8 does not mean 4 + 8. It means 4 lots of 8, which is 32. The same total can be grouped differently: 24 is 3 × 8 and also 4 × 6."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Sharing honey into jars",
+              "prompt": "48 spoonfuls of honey are shared equally into 8 jars. How many spoonfuls are in each jar?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Choose the operation",
+                  "explanation": "Sharing equally is division: 48 ÷ 8."
+                },
+                {
+                  "id": "st2",
+                  "title": "Use the inverse fact",
+                  "explanation": "Think of the 8 table. 6 × 8 = 48."
+                },
+                {
+                  "id": "st3",
+                  "title": "Write the answer",
+                  "explanation": "Each jar gets 6 spoonfuls, because 48 ÷ 8 = 6."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "factor",
+                  "term": "Factor",
+                  "definition": "A number that is multiplied. In 6 × 8 = 48, 6 and 8 are factors."
+                },
+                {
+                  "id": "product",
+                  "term": "Product",
+                  "definition": "The answer when numbers are multiplied. The product of 6 and 8 is 48."
+                },
+                {
+                  "id": "inverse",
+                  "term": "Inverse",
+                  "definition": "The opposite operation that undoes another. Division is the inverse of multiplication."
+                },
+                {
+                  "id": "scale",
+                  "term": "Scale",
+                  "definition": "To make an amount a number of times as big. Scaling 4 by 3 gives 12."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y3md-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "What is 7 × 8?",
+                  "hint": "Count in eights, or use 10 × 8 and subtract 3 lots of 8.",
+                  "workedSolution": "7 lots of 8 is 56, so 7 × 8 = 56.",
+                  "correctFeedback": "Correct, 7 × 8 = 56.",
+                  "options": [
+                    {
+                      "id": "fifteen",
+                      "label": "15",
+                      "feedback": "That is 7 + 8. Multiplication means lots of."
+                    },
+                    {
+                      "id": "fifty-six",
+                      "label": "56"
+                    },
+                    {
+                      "id": "forty-eight",
+                      "label": "48",
+                      "feedback": "That is 6 × 8, the neighbouring fact."
+                    },
+                    {
+                      "id": "sixty-four",
+                      "label": "64",
+                      "feedback": "That is 8 × 8, one lot of 8 too many."
+                    }
+                  ],
+                  "answerId": "fifty-six"
+                },
+                {
+                  "id": "y3md-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "48 spoonfuls are shared equally into 8 jars. How many spoonfuls are in each jar?",
+                  "hint": "Sharing equally is division: 48 ÷ 8.",
+                  "workedSolution": "6 × 8 = 48, so 48 ÷ 8 = 6 spoonfuls in each jar.",
+                  "correctFeedback": "Yes, 6 spoonfuls in each jar.",
+                  "options": [
+                    {
+                      "id": "forty",
+                      "label": "40",
+                      "feedback": "That subtracts 8. Sharing equally is division."
+                    },
+                    {
+                      "id": "six",
+                      "label": "6"
+                    },
+                    {
+                      "id": "eight",
+                      "label": "8",
+                      "feedback": "That is the number of jars, not the amount in each jar."
+                    },
+                    {
+                      "id": "seven",
+                      "label": "7",
+                      "feedback": "7 × 8 = 56, not 48."
+                    }
+                  ],
+                  "answerId": "six"
+                },
+                {
+                  "id": "y3md-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "A recipe uses 4 spoonfuls of honey. How many spoonfuls are needed for a cake 3 times as big?",
+                  "hint": "Three times as much means 3 lots of 4.",
+                  "workedSolution": "3 × 4 = 12, so 12 spoonfuls are needed.",
+                  "correctFeedback": "Correct, 12 spoonfuls.",
+                  "options": [
+                    {
+                      "id": "seven",
+                      "label": "7",
+                      "feedback": "That adds 3 and 4. Scaling means lots of."
+                    },
+                    {
+                      "id": "twelve",
+                      "label": "12"
+                    },
+                    {
+                      "id": "sixteen",
+                      "label": "16",
+                      "feedback": "That is 4 lots of 4, one part too many."
+                    },
+                    {
+                      "id": "one",
+                      "label": "1",
+                      "feedback": "That divides. Scaling up makes the amount bigger."
+                    }
+                  ],
+                  "answerId": "twelve"
+                },
+                {
+                  "id": "y3md-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: 3 × 8 and 4 × 6 give the same answer.",
+                  "hint": "Work out both products.",
+                  "workedSolution": "True. 3 × 8 = 24 and 4 × 6 = 24, so the same total can be grouped in different ways.",
+                  "correctFeedback": "True. Both make 24.",
+                  "answer": true
+                },
+                {
+                  "id": "y3md-q5",
+                  "kind": "fill_blank",
+                  "prompt": "Fill in the missing number: □ × 8 = 56. Type just the number.",
+                  "hint": "Use the inverse: work out 56 ÷ 8.",
+                  "workedSolution": "56 ÷ 8 = 7, so the missing factor is 7.",
+                  "correctFeedback": "Yes, 7.",
+                  "acceptedAnswers": ["7", "seven"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y3md-q6",
+                  "kind": "matching",
+                  "prompt": "Match each calculation to its answer.",
+                  "hint": "Use the 3, 4 and 8 tables and their division facts.",
+                  "workedSolution": "6 × 4 = 24, 27 ÷ 3 = 9 and 5 × 8 = 40.",
+                  "correctFeedback": "All matched. Equal groups counted quickly.",
+                  "left": [
+                    {
+                      "id": "m1",
+                      "label": "6 × 4"
+                    },
+                    {
+                      "id": "m2",
+                      "label": "27 ÷ 3"
+                    },
+                    {
+                      "id": "m3",
+                      "label": "5 × 8"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "a9",
+                      "label": "9"
+                    },
+                    {
+                      "id": "a40",
+                      "label": "40"
+                    },
+                    {
+                      "id": "a24",
+                      "label": "24"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "m1",
+                      "rightId": "a24"
+                    },
+                    {
+                      "leftId": "m2",
+                      "rightId": "a9"
+                    },
+                    {
+                      "leftId": "m3",
+                      "rightId": "a40"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "The 3, 4 and 8 tables count equal groups, division shares or groups and undoes multiplication, and scaling means lots of the same part."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y3md-q1",
+            "y3md-q2",
+            "y3md-q3",
+            "y3md-q4",
+            "y3md-q5",
+            "y3md-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "four-operations",
+      "title": "The four operations",
+      "order": 4,
+      "lessons": [
+        {
+          "id": "y3-four-operations",
+          "title": "Choosing operations and solving two-step problems",
+          "order": 4,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "objectives": [
+            {
+              "id": "choose-operation",
+              "text": "I can choose addition, subtraction, multiplication or division to solve a problem."
+            },
+            {
+              "id": "two-step-problems",
+              "text": "I can solve two-step problems in the right order, including plans within a budget."
+            },
+            {
+              "id": "missing-numbers",
+              "text": "I can find missing numbers in equations using inverse operations."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "The story chooses the operation. Sharing equally is division, equal lots are multiplication, and change is subtraction."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Two-step problems need both steps in order, and missing numbers can be found with the inverse operation."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Finish the first part of the story before starting the second part."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Expedition Supplies",
+              "gameId": "expedition-supplies",
+              "summary": "Help Noor choose operations, solve two-step supply problems and find missing numbers on the checklist."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Choosing the right operation",
+              "paragraphs": [
+                "The story tells you which operation to use. Putting amounts together is addition, and finding a difference or change is subtraction: change from QAR 100 for a QAR 64 tent is QAR 36.",
+                "Equal lots are multiplication: 8 tents needing 7 metres of rope each need 8 × 7 = 56 metres. Sharing equally is division: 24 bottles shared between 4 explorers gives 6 each.",
+                "Checking with the inverse operation helps. If 24 ÷ 4 = 6, then 4 × 6 should give back 24."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Two steps and missing numbers",
+              "paragraphs": [
+                "Some problems need two steps, in the right order. Buying 4 packs of 6 bars gives 24 bars, and after eating 5 bars there are 19 left: multiply first, then subtract.",
+                "Missing numbers can be found with the inverse operation. In □ + 36 = 84, subtract 36 from 84 to find 48. In 72 ÷ □ = 9, divide 72 by 9 to find 8."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Do step 1 first",
+              "tone": "remember",
+              "text": "In a two-step problem, finish the first part of the story before starting the second. The answer to step 1 is not the final answer."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "A two-step supply problem",
+              "prompt": "An expedition buys 4 packs with 6 snack bars in each pack. The team eats 5 bars. How many bars are left?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Step 1: equal lots",
+                  "explanation": "4 packs of 6 bars is 4 × 6 = 24 bars."
+                },
+                {
+                  "id": "st2",
+                  "title": "Step 2: bars eaten",
+                  "explanation": "Eating bars is subtraction: 24 − 5."
+                },
+                {
+                  "id": "st3",
+                  "title": "Write the answer",
+                  "explanation": "24 − 5 = 19, so 19 bars are left."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "operation",
+                  "term": "Operation",
+                  "definition": "A way of calculating: addition, subtraction, multiplication or division."
+                },
+                {
+                  "id": "inverse",
+                  "term": "Inverse",
+                  "definition": "The opposite operation that undoes another, used for checking and missing numbers."
+                },
+                {
+                  "id": "difference",
+                  "term": "Difference",
+                  "definition": "How much bigger one amount is than another. The difference between 100 and 64 is 36."
+                },
+                {
+                  "id": "budget",
+                  "term": "Budget",
+                  "definition": "The most money that may be spent. A plan within budget spends no more than that."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y3fo-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "24 water bottles are shared equally between 4 explorers. How many bottles does each explorer get?",
+                  "hint": "Sharing equally is division: 24 ÷ 4.",
+                  "workedSolution": "24 ÷ 4 = 6, so each explorer gets 6 bottles.",
+                  "correctFeedback": "Correct, 6 bottles each.",
+                  "options": [
+                    {
+                      "id": "twenty-eight",
+                      "label": "28",
+                      "feedback": "That adds 24 and 4. Sharing equally is division."
+                    },
+                    {
+                      "id": "six",
+                      "label": "6"
+                    },
+                    {
+                      "id": "twenty",
+                      "label": "20",
+                      "feedback": "That subtracts 4. Sharing equally is division."
+                    },
+                    {
+                      "id": "four",
+                      "label": "4",
+                      "feedback": "That is the number of explorers, not the bottles each."
+                    }
+                  ],
+                  "answerId": "six"
+                },
+                {
+                  "id": "y3fo-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "A tent costs QAR 64. Noor pays with QAR 100. How much change does she get?",
+                  "hint": "Change is the difference between 100 and 64.",
+                  "workedSolution": "100 − 64 = 36, so the change is QAR 36.",
+                  "correctFeedback": "Yes, QAR 36 change.",
+                  "options": [
+                    {
+                      "id": "q46",
+                      "label": "QAR 46",
+                      "feedback": "That is out by 10. Count up from 64 to 100 again."
+                    },
+                    {
+                      "id": "q36",
+                      "label": "QAR 36"
+                    },
+                    {
+                      "id": "q164",
+                      "label": "QAR 164",
+                      "feedback": "That adds the amounts. Change is a difference."
+                    },
+                    {
+                      "id": "q35",
+                      "label": "QAR 35",
+                      "feedback": "That is out by one. 64 + 36 = 100."
+                    }
+                  ],
+                  "answerId": "q36"
+                },
+                {
+                  "id": "y3fo-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "An expedition buys 4 packs with 6 bars in each pack, then eats 5 bars. How many bars are left?",
+                  "hint": "First find 4 × 6, then subtract 5.",
+                  "workedSolution": "4 × 6 = 24 bars, then 24 − 5 = 19 bars left.",
+                  "correctFeedback": "Correct, 19 bars left.",
+                  "options": [
+                    {
+                      "id": "twenty-four",
+                      "label": "24",
+                      "feedback": "That is only step 1. The team then eats 5 bars."
+                    },
+                    {
+                      "id": "nineteen",
+                      "label": "19"
+                    },
+                    {
+                      "id": "five",
+                      "label": "5",
+                      "feedback": "5 is the number of bars eaten, not the number left."
+                    },
+                    {
+                      "id": "twenty-nine",
+                      "label": "29",
+                      "feedback": "That adds the 5 bars instead of subtracting them."
+                    }
+                  ],
+                  "answerId": "nineteen"
+                },
+                {
+                  "id": "y3fo-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: to find □ in □ + 36 = 84, you work out 84 − 36.",
+                  "hint": "Addition is undone by subtraction.",
+                  "workedSolution": "True. 84 − 36 = 48, and 48 + 36 = 84.",
+                  "correctFeedback": "True. Subtraction undoes the addition.",
+                  "answer": true
+                },
+                {
+                  "id": "y3fo-q5",
+                  "kind": "fill_blank",
+                  "prompt": "Fill in the missing number: 72 ÷ □ = 9. Type just the number.",
+                  "hint": "Think of the 9 table: what times 9 makes 72?",
+                  "workedSolution": "8 × 9 = 72, so 72 ÷ 8 = 9 and the missing number is 8.",
+                  "correctFeedback": "Yes, 8.",
+                  "acceptedAnswers": ["8", "eight"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y3fo-q6",
+                  "kind": "matching",
+                  "prompt": "Match each problem to the operation it needs.",
+                  "hint": "Sharing is division, equal lots are multiplication, change is subtraction.",
+                  "workedSolution": "Sharing 24 bottles between 4 explorers is division, 8 lots of 7 metres is multiplication, and change from QAR 100 is subtraction.",
+                  "correctFeedback": "All matched. The story chooses the operation.",
+                  "left": [
+                    {
+                      "id": "m1",
+                      "label": "Share 24 bottles between 4 explorers"
+                    },
+                    {
+                      "id": "m2",
+                      "label": "8 tents need 7 metres of rope each"
+                    },
+                    {
+                      "id": "m3",
+                      "label": "Change from QAR 100 for a QAR 64 tent"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "a-multiply",
+                      "label": "Multiply"
+                    },
+                    {
+                      "id": "a-subtract",
+                      "label": "Subtract"
+                    },
+                    {
+                      "id": "a-divide",
+                      "label": "Divide"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "m1",
+                      "rightId": "a-divide"
+                    },
+                    {
+                      "leftId": "m2",
+                      "rightId": "a-multiply"
+                    },
+                    {
+                      "leftId": "m3",
+                      "rightId": "a-subtract"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Choose the operation from the story, do two-step problems in order, and use inverse operations to check answers and find missing numbers."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y3fo-q1",
+            "y3fo-q2",
+            "y3fo-q3",
+            "y3fo-q4",
+            "y3fo-q5",
+            "y3fo-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fractions",
+      "title": "Fractions",
+      "order": 5,
+      "lessons": [
+        {
+          "id": "y3-fractions",
+          "title": "Tenths, equivalence and fractions of amounts",
+          "order": 5,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "objectives": [
+            {
+              "id": "tenths",
+              "text": "I can count in tenths, write unit fractions, and compare fractions on a number line."
+            },
+            {
+              "id": "equivalent",
+              "text": "I can show that 1/2, 2/4 and 5/10 are equivalent fractions."
+            },
+            {
+              "id": "amounts",
+              "text": "I can find unit and non-unit fractions of amounts by sharing into equal groups."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "A bottle split into ten equal parts gives tenths. Five tenths fill exactly half the bottle."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "A bigger bottom number means more equal parts, so each part is smaller. One fifth is smaller than one third."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Watch out: to find a fraction of an amount, share into equal groups. Do not take the bottom number away."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Potion Measures",
+              "gameId": "potion-measures",
+              "summary": "Pour tenths, match halves and quarters, and share berries fairly with Mina the owl."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Tenths, halves and quarters",
+              "paragraphs": [
+                "A fraction is part of a whole split into equal parts. If a bottle is split into ten equal parts, each part is one tenth, written 1/10. Counting in tenths goes 1/10, 2/10, 3/10 and so on up to 10/10, which is one whole bottle.",
+                "Five tenths fill exactly half the bottle, so 5/10 is the same amount as 1/2. Two quarters also make a half, so 1/2, 2/4 and 5/10 are equivalent fractions: different names for the same amount.",
+                "On a number line from 0 to 1, each step is one tenth. Seven tenths, 7/10, sits past the half mark because 7 tenths is more than 5 tenths."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Unit fractions and sharing amounts",
+              "paragraphs": [
+                "A unit fraction has 1 on top, like 1/3, 1/5 or 1/10. The bottom number says how many equal parts the whole is split into. More parts means each part is smaller, so 1/5 is smaller than 1/3, even though 5 is bigger than 3.",
+                "To find a fraction of an amount, share it into equal groups first. One quarter of 20 berries means sharing into 4 equal piles of 5. For three quarters, take three of those piles."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Watch out",
+              "tone": "watch_out",
+              "text": "A bigger bottom number means more equal parts, so each part is smaller. One tenth is much smaller than one half."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Three quarters of 24 petals",
+              "prompt": "Mina picks 24 petals. Three quarters of them go into a potion. How many petals is that?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Find one quarter",
+                  "explanation": "Share 24 petals into 4 equal piles. Four piles of 6 make 24, so one quarter is 6 petals."
+                },
+                {
+                  "id": "st2",
+                  "title": "Take three parts",
+                  "explanation": "Three quarters means three of those piles: 6 + 6 + 6."
+                },
+                {
+                  "id": "st3",
+                  "title": "Say the answer",
+                  "explanation": "Three quarters of 24 is 18 petals."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "tenth",
+                  "term": "Tenth",
+                  "definition": "One of ten equal parts of a whole, written 1/10."
+                },
+                {
+                  "id": "unit-fraction",
+                  "term": "Unit fraction",
+                  "definition": "A fraction with 1 on top, such as 1/3, 1/5 or 1/10."
+                },
+                {
+                  "id": "equivalent",
+                  "term": "Equivalent fractions",
+                  "definition": "Fractions that name the same amount, such as 1/2, 2/4 and 5/10."
+                },
+                {
+                  "id": "numerator-denominator",
+                  "term": "Top and bottom numbers",
+                  "definition": "The bottom number counts equal parts. The top number counts the parts taken."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y3fr-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "A bottle is split into 10 equal parts and 3 parts are filled. What fraction of the bottle is filled?",
+                  "hint": "Count the filled parts, then count all the equal parts.",
+                  "workedSolution": "There are 10 equal parts and 3 are filled, so the fraction is 3/10.",
+                  "correctFeedback": "Yes. Three parts out of ten equal parts is 3/10.",
+                  "options": [
+                    {
+                      "id": "three-tenths",
+                      "label": "3/10"
+                    },
+                    {
+                      "id": "ten-thirds",
+                      "label": "10/3",
+                      "feedback": "The top number counts filled parts, so it cannot be bigger than the bottom number here."
+                    },
+                    {
+                      "id": "one-third",
+                      "label": "1/3",
+                      "feedback": "That would mean the bottle was split into 3 equal parts."
+                    },
+                    {
+                      "id": "seven-tenths",
+                      "label": "7/10",
+                      "feedback": "That counts the empty parts, not the filled ones."
+                    }
+                  ],
+                  "answerId": "three-tenths"
+                },
+                {
+                  "id": "y3fr-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "Which fraction is the same amount as one half?",
+                  "hint": "Think of a bottle split into quarters, then into tenths.",
+                  "workedSolution": "Two quarters make a half, and so do five tenths. Of the choices, 5/10 is the same amount as 1/2.",
+                  "correctFeedback": "Correct. Five tenths fill half the bottle.",
+                  "options": [
+                    {
+                      "id": "two-tenths",
+                      "label": "2/10",
+                      "feedback": "Two tenths is less than half. Half is five tenths."
+                    },
+                    {
+                      "id": "five-tenths",
+                      "label": "5/10"
+                    },
+                    {
+                      "id": "one-quarter",
+                      "label": "1/4",
+                      "feedback": "One quarter is half of a half."
+                    },
+                    {
+                      "id": "nine-tenths",
+                      "label": "9/10",
+                      "feedback": "Nine tenths is nearly the whole bottle."
+                    }
+                  ],
+                  "answerId": "five-tenths"
+                },
+                {
+                  "id": "y3fr-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "What is three quarters of 20 berries?",
+                  "hint": "Find one quarter first by sharing 20 into 4 equal piles.",
+                  "workedSolution": "One quarter of 20 is 5, so three quarters is 5 + 5 + 5 = 15 berries.",
+                  "correctFeedback": "Correct. Three piles of 5 make 15.",
+                  "options": [
+                    {
+                      "id": "five",
+                      "label": "5 berries",
+                      "feedback": "That is one quarter of 20. You need three quarters."
+                    },
+                    {
+                      "id": "fifteen",
+                      "label": "15 berries"
+                    },
+                    {
+                      "id": "seventeen",
+                      "label": "17 berries",
+                      "feedback": "That is 20 take away 3. Fractions of amounts mean sharing, not taking away."
+                    },
+                    {
+                      "id": "sixty",
+                      "label": "60 berries",
+                      "feedback": "That is more berries than you started with."
+                    }
+                  ],
+                  "answerId": "fifteen"
+                },
+                {
+                  "id": "y3fr-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: 1/5 of a bottle is bigger than 1/3 of the same bottle.",
+                  "hint": "More equal parts means each part is smaller.",
+                  "workedSolution": "False. Splitting into 5 parts makes smaller parts than splitting into 3, so 1/5 is smaller than 1/3.",
+                  "correctFeedback": "Correct. A bigger bottom number means smaller parts.",
+                  "answer": false
+                },
+                {
+                  "id": "y3fr-q5",
+                  "kind": "fill_blank",
+                  "prompt": "On a number line from 0 to 1, one half is the same as how many tenths? Type the number of tenths.",
+                  "hint": "Half of ten equal parts is five parts.",
+                  "workedSolution": "One half is 5/10, so it is the same as 5 tenths.",
+                  "correctFeedback": "Yes. One half is five tenths.",
+                  "acceptedAnswers": ["5", "five", "5/10"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y3fr-q6",
+                  "kind": "matching",
+                  "prompt": "Match each fraction to the words or fraction that show the same amount.",
+                  "hint": "Picture a bottle split into ten equal parts. How many tenths fill half of it?",
+                  "workedSolution": "2/4 is one half, and so is 5/10. 3/10 is three of ten equal parts, and 10/10 is one whole.",
+                  "correctFeedback": "Well done. Each pair names the same amount.",
+                  "left": [
+                    {
+                      "id": "three-tenths",
+                      "label": "3/10"
+                    },
+                    {
+                      "id": "two-quarters",
+                      "label": "2/4"
+                    },
+                    {
+                      "id": "ten-tenths",
+                      "label": "10/10"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "whole",
+                      "label": "One whole"
+                    },
+                    {
+                      "id": "five-tenths",
+                      "label": "5/10"
+                    },
+                    {
+                      "id": "three-parts",
+                      "label": "Three of ten equal parts"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "three-tenths",
+                      "rightId": "three-parts"
+                    },
+                    {
+                      "leftId": "two-quarters",
+                      "rightId": "five-tenths"
+                    },
+                    {
+                      "leftId": "ten-tenths",
+                      "rightId": "whole"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Tenths are ten equal parts, and 5/10 is one half. Fractions like 1/2, 2/4 and 5/10 are equivalent. To find a fraction of an amount, share into equal groups, count one part, then take the parts you need."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y3fr-q1",
+            "y3fr-q2",
+            "y3fr-q3",
+            "y3fr-q4",
+            "y3fr-q5",
+            "y3fr-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "measure",
+      "title": "Measure",
+      "order": 6,
+      "lessons": [
+        {
+          "id": "y3-measure",
+          "title": "Perimeter, time and converting units",
+          "order": 6,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "objectives": [
+            {
+              "id": "perimeter",
+              "text": "I can measure the perimeter of rectangles and L-shaped rectilinear shapes."
+            },
+            {
+              "id": "time",
+              "text": "I can tell the time to five minutes, use am and pm, and find finishing times."
+            },
+            {
+              "id": "convert",
+              "text": "I can convert between mm and cm, cm and m, g and kg, and ml and litres."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Perimeter is the distance all the way round a shape. For a rectangle, add length, width, length and width."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Clock numbers count minutes in fives. Am is before midday, and pm is after midday."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Watch out: perimeter is the fence round the edge, not the area inside. Add the sides."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Festival Grounds",
+              "gameId": "festival-grounds",
+              "summary": "Fence pens by their perimeter, set the festival clock, and convert metric units with Felix the fox."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Perimeter, time and metric units",
+              "paragraphs": [
+                "The perimeter of a shape is the distance all the way round its edge. For a rectangle, add length, width, length and width. A pen 8 metres long and 4 metres wide has a perimeter of 8 + 4 + 8 + 4 = 24 metres.",
+                "On a clock, the short hand shows the hour and the long hand counts minutes in fives: each number is five minutes. Times before midday are am, and times after midday are pm, so twenty-five past three in the afternoon is 3:25 pm.",
+                "Metric units convert in tens, hundreds and thousands. One centimetre is 10 millimetres, one metre is 100 centimetres, one kilogram is 1000 grams, and one litre is 1000 millilitres."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "L-shapes, durations and conversions",
+              "paragraphs": [
+                "An L-shaped stall still has a perimeter you can work out. The edges of the notch match the missing pieces, so the perimeter equals that of the full rectangle with the same whole width and depth.",
+                "To find a finishing time, count on from the start in jumps of five minutes. If you cross midday, am becomes pm. To convert an amount like 2 kilograms and 500 grams, turn the kilograms into 2000 grams first, then add the spare 500 grams."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Watch out",
+              "tone": "watch_out",
+              "text": "Perimeter is the fence round the edge, not the area inside. Add the sides; do not multiply length by width."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Fencing a pen with 24 metres",
+              "prompt": "A rectangular pen is 8 metres long. Felix has 24 metres of fence. How wide is the pen?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Count the long sides",
+                  "explanation": "The two long sides use 8 + 8 = 16 metres of fence."
+                },
+                {
+                  "id": "st2",
+                  "title": "Share what is left",
+                  "explanation": "That leaves 24 - 16 = 8 metres for the two short sides, so each short side is 4 metres."
+                },
+                {
+                  "id": "st3",
+                  "title": "Check the perimeter",
+                  "explanation": "8 + 4 + 8 + 4 = 24 metres. The pen is 4 metres wide."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "perimeter",
+                  "term": "Perimeter",
+                  "definition": "The distance all the way round the edge of a shape."
+                },
+                {
+                  "id": "rectilinear",
+                  "term": "Rectilinear",
+                  "definition": "A shape whose sides meet at right angles, like a rectangle or an L-shape."
+                },
+                {
+                  "id": "am-pm",
+                  "term": "am and pm",
+                  "definition": "am is before midday. pm is after midday, in the afternoon or evening."
+                },
+                {
+                  "id": "convert",
+                  "term": "Convert",
+                  "definition": "Change an amount from one unit to another, such as metres to centimetres."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y3me-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "A rectangular pen is 9 metres long and 3 metres wide. What is its perimeter?",
+                  "hint": "Add length, width, length and width.",
+                  "workedSolution": "9 + 3 + 9 + 3 = 24, so the perimeter is 24 metres.",
+                  "correctFeedback": "Yes. The fence is 24 metres long.",
+                  "options": [
+                    {
+                      "id": "twelve",
+                      "label": "12 metres",
+                      "feedback": "That is only halfway round: 9 + 3. Add all four sides."
+                    },
+                    {
+                      "id": "twenty-four",
+                      "label": "24 metres"
+                    },
+                    {
+                      "id": "twenty-seven",
+                      "label": "27 metres",
+                      "feedback": "That multiplies 9 by 3, which gives the area inside, not the perimeter."
+                    },
+                    {
+                      "id": "eighteen",
+                      "label": "18 metres",
+                      "feedback": "That counts the two long sides but forgets the short sides."
+                    }
+                  ],
+                  "answerId": "twenty-four"
+                },
+                {
+                  "id": "y3me-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "A puppet show starts at 2:10 pm and lasts 45 minutes. What time does it end?",
+                  "hint": "Count on from ten past two in jumps of five minutes.",
+                  "workedSolution": "Ten minutes past plus 45 minutes is 55 minutes past two, so the show ends at 2:55 pm.",
+                  "correctFeedback": "Correct. The show ends at 2:55 pm.",
+                  "options": [
+                    {
+                      "id": "two-fifty-five",
+                      "label": "2:55 pm"
+                    },
+                    {
+                      "id": "three-ten",
+                      "label": "3:10 pm",
+                      "feedback": "That adds a whole hour, not 45 minutes."
+                    },
+                    {
+                      "id": "two-forty-five",
+                      "label": "2:45 pm",
+                      "feedback": "That is only 35 minutes after the start."
+                    },
+                    {
+                      "id": "two-fifty-five-am",
+                      "label": "2:55 am",
+                      "feedback": "The show is in the afternoon, so it is pm."
+                    }
+                  ],
+                  "answerId": "two-fifty-five"
+                },
+                {
+                  "id": "y3me-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "A sack holds 2 kilograms and 500 grams of flour. How many grams is that altogether?",
+                  "hint": "One kilogram is 1000 grams. Convert the kilograms first.",
+                  "workedSolution": "Two kilograms is 2000 grams, and 2000 + 500 = 2500 grams.",
+                  "correctFeedback": "Correct. The sack holds 2500 grams.",
+                  "options": [
+                    {
+                      "id": "seven-hundred",
+                      "label": "700 grams",
+                      "feedback": "That uses 100 grams in a kilogram. One kilogram is 1000 grams."
+                    },
+                    {
+                      "id": "two-thousand-five-hundred",
+                      "label": "2500 grams"
+                    },
+                    {
+                      "id": "two-hundred-fifty",
+                      "label": "250 grams",
+                      "feedback": "That is far too light for two kilograms of flour."
+                    },
+                    {
+                      "id": "two-thousand-fifty",
+                      "label": "2050 grams",
+                      "feedback": "Check the spare grams: there are 500, not 50."
+                    }
+                  ],
+                  "answerId": "two-thousand-five-hundred"
+                },
+                {
+                  "id": "y3me-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: 3 metres and 50 centimetres is the same length as 350 centimetres.",
+                  "hint": "One metre is 100 centimetres.",
+                  "workedSolution": "True. Three metres is 300 centimetres, and 300 + 50 = 350 centimetres.",
+                  "correctFeedback": "Correct. The lengths are the same.",
+                  "answer": true
+                },
+                {
+                  "id": "y3me-q5",
+                  "kind": "fill_blank",
+                  "prompt": "A parade sets off at 11:40 in the morning and takes 35 minutes. It arrives at 12:15. Type am or pm for the arrival time.",
+                  "hint": "Twenty minutes takes the parade to midday. What happens after midday?",
+                  "workedSolution": "The parade crosses midday, so it arrives at 12:15 pm.",
+                  "correctFeedback": "Yes. After midday is pm.",
+                  "acceptedAnswers": ["pm", "p.m.", "p.m"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y3me-q6",
+                  "kind": "matching",
+                  "prompt": "Match each amount to the same amount in the smaller unit.",
+                  "hint": "One litre is 1000 millilitres, one metre is 100 centimetres, and one centimetre is 10 millimetres.",
+                  "workedSolution": "1 litre is 1000 millilitres, 4 metres is 400 centimetres, and 6 centimetres is 60 millimetres.",
+                  "correctFeedback": "Well done. Each pair is the same amount.",
+                  "left": [
+                    {
+                      "id": "litre",
+                      "label": "1 litre"
+                    },
+                    {
+                      "id": "metres",
+                      "label": "4 metres"
+                    },
+                    {
+                      "id": "centimetres",
+                      "label": "6 centimetres"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "cm",
+                      "label": "400 centimetres"
+                    },
+                    {
+                      "id": "mm",
+                      "label": "60 millimetres"
+                    },
+                    {
+                      "id": "ml",
+                      "label": "1000 millilitres"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "litre",
+                      "rightId": "ml"
+                    },
+                    {
+                      "leftId": "metres",
+                      "rightId": "cm"
+                    },
+                    {
+                      "leftId": "centimetres",
+                      "rightId": "mm"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Perimeter is the distance all the way round a shape. Clock numbers count minutes in fives, with am before midday and pm after. Convert metric units by turning big units into small units, then adding the spare part."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y3me-q1",
+            "y3me-q2",
+            "y3me-q3",
+            "y3me-q4",
+            "y3me-q5",
+            "y3me-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shape-and-position",
+      "title": "Shape and position",
+      "order": 7,
+      "lessons": [
+        {
+          "id": "y3-shape-position",
+          "title": "Right angles, turns and shape properties",
+          "order": 7,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "objectives": [
+            {
+              "id": "turns",
+              "text": "I can make quarter, half and three-quarter turns clockwise and anticlockwise, counting right angles."
+            },
+            {
+              "id": "shapes",
+              "text": "I can describe 2D shapes by sides and vertices, and 3D solids by faces, vertices and edges."
+            },
+            {
+              "id": "lines",
+              "text": "I can spot parallel and perpendicular lines and find lines of symmetry, including shapes with none."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "A quarter turn is one right angle. A half turn is two right angles, and a three-quarter turn is three."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Parallel lines never meet and stay the same distance apart. Perpendicular lines meet at a right angle."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Watch out: a slanted parallelogram with two long and two short sides looks balanced, but it has no lines of symmetry at all."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Angle Architects",
+              "gameId": "angle-architects",
+              "summary": "Turn Mira's crane, build shape tiles and roof blocks, and line up parallel and perpendicular beams."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Right angles and turns",
+              "paragraphs": [
+                "A right angle is the corner of a square or a book. It is also a quarter of a whole turn. Two right angles make a half turn, and three right angles make a three-quarter turn.",
+                "Clockwise is the way the hands of a clock travel: north, east, south, west. Anticlockwise is the opposite way. A three-quarter turn clockwise lands in the same place as a quarter turn anticlockwise, but the way round is different.",
+                "Flat 2D shapes are described by their sides and vertices, the corners where sides meet. Solids are described by their faces, vertices and edges, where two faces meet."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Parallel, perpendicular and symmetry",
+              "paragraphs": [
+                "Parallel lines never meet, however far they go, and the gap between them stays the same all along, like train tracks. Perpendicular lines meet at a right angle, like the corner of a book. The two words are easy to swap, so check whether the lines meet.",
+                "A line of symmetry is a fold line where the two halves match exactly. A square has 4, a rectangle has 2, and an isosceles triangle has 1. A slanted parallelogram with two long sides and two short sides has none, even though it looks balanced: folding it never makes the slanted corners land on each other. A rhombus, with four equal sides, has 2."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "The parallelogram trick",
+              "tone": "watch_out",
+              "text": "A slanted parallelogram with two long and two short sides can look as if it folds in half, but it has 0 lines of symmetry. Always picture the fold and check where every corner lands."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Which way does the crane face?",
+              "prompt": "A crane points south. It turns anticlockwise by a three-quarter turn. Which way does it face, and how many right angles did it turn?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Count the right angles",
+                  "explanation": "A three-quarter turn is three quarter turns, so it is 3 right angles."
+                },
+                {
+                  "id": "st2",
+                  "title": "Turn step by step",
+                  "explanation": "Anticlockwise from south goes east, then north, then west."
+                },
+                {
+                  "id": "st3",
+                  "title": "Say the answer",
+                  "explanation": "The crane faces west, after turning through 3 right angles."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "right-angle",
+                  "term": "Right angle",
+                  "definition": "A quarter turn, like the corner of a square or a book."
+                },
+                {
+                  "id": "perpendicular",
+                  "term": "Perpendicular",
+                  "definition": "Lines that meet at a right angle."
+                },
+                {
+                  "id": "parallel",
+                  "term": "Parallel",
+                  "definition": "Lines that never meet and stay the same distance apart."
+                },
+                {
+                  "id": "symmetry",
+                  "term": "Line of symmetry",
+                  "definition": "A fold line where the two halves of a shape match exactly."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y3sh-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "A crane points north and turns clockwise by a quarter turn. Which way does it face now?",
+                  "hint": "Clockwise follows the hands of a clock: north, east, south, west.",
+                  "workedSolution": "Clockwise from north, a quarter turn faces east.",
+                  "correctFeedback": "Correct. A clockwise quarter turn from north faces east.",
+                  "options": [
+                    {
+                      "id": "west",
+                      "label": "West",
+                      "feedback": "That is an anticlockwise quarter turn. Clockwise goes the other way."
+                    },
+                    {
+                      "id": "east",
+                      "label": "East"
+                    },
+                    {
+                      "id": "south",
+                      "label": "South",
+                      "feedback": "That is a half turn, not a quarter turn."
+                    },
+                    {
+                      "id": "north",
+                      "label": "North",
+                      "feedback": "That would be a full turn, back to the start."
+                    }
+                  ],
+                  "answerId": "east"
+                },
+                {
+                  "id": "y3sh-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "How many right angles are there in a three-quarter turn?",
+                  "hint": "A quarter turn is 1 right angle. A three-quarter turn is three quarter turns.",
+                  "workedSolution": "Three quarter turns make 3 right angles.",
+                  "correctFeedback": "Yes. A three-quarter turn is 3 right angles.",
+                  "options": [
+                    {
+                      "id": "one",
+                      "label": "1 right angle",
+                      "feedback": "That is a quarter turn."
+                    },
+                    {
+                      "id": "two",
+                      "label": "2 right angles",
+                      "feedback": "That is a half turn."
+                    },
+                    {
+                      "id": "three",
+                      "label": "3 right angles"
+                    },
+                    {
+                      "id": "four",
+                      "label": "4 right angles",
+                      "feedback": "That is a whole full turn."
+                    }
+                  ],
+                  "answerId": "three"
+                },
+                {
+                  "id": "y3sh-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "A solid has 5 faces, 6 vertices and 9 edges, with triangle ends. What is it?",
+                  "hint": "A prism keeps the same shape all the way along. This one has triangle ends.",
+                  "workedSolution": "Triangle ends with rectangle sides make a triangular prism, with 5 faces, 6 vertices and 9 edges.",
+                  "correctFeedback": "Correct. It is a triangular prism.",
+                  "options": [
+                    {
+                      "id": "cube",
+                      "label": "Cube",
+                      "feedback": "A cube has 6 faces, 8 vertices and 12 edges."
+                    },
+                    {
+                      "id": "pyramid",
+                      "label": "Square-based pyramid",
+                      "feedback": "A square-based pyramid has 5 faces but only 5 vertices and 8 edges."
+                    },
+                    {
+                      "id": "prism",
+                      "label": "Triangular prism"
+                    },
+                    {
+                      "id": "cuboid",
+                      "label": "Cuboid",
+                      "feedback": "A cuboid has 6 faces, 8 vertices and 12 edges."
+                    }
+                  ],
+                  "answerId": "prism"
+                },
+                {
+                  "id": "y3sh-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: a slanted parallelogram with two long sides and two short sides has 2 lines of symmetry because it looks balanced.",
+                  "hint": "Picture folding a slanted parallelogram. Where do the corners land?",
+                  "workedSolution": "False. This parallelogram has 0 lines of symmetry. Folding it never makes the halves match exactly.",
+                  "correctFeedback": "Correct. This parallelogram has no lines of symmetry.",
+                  "answer": false
+                },
+                {
+                  "id": "y3sh-q5",
+                  "kind": "fill_blank",
+                  "prompt": "A rectangle is folded so the two halves match exactly. Type how many lines of symmetry a rectangle has in total. Type just the number.",
+                  "hint": "A rectangle folds down the middle and across the middle. Diagonal folds do not match.",
+                  "workedSolution": "A rectangle has 2 lines of symmetry: one down the middle and one across the middle.",
+                  "correctFeedback": "Yes. A rectangle has 2 lines of symmetry.",
+                  "acceptedAnswers": ["2", "two"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y3sh-q6",
+                  "kind": "matching",
+                  "prompt": "Match each shape to its number of lines of symmetry.",
+                  "hint": "Picture folding each shape so the halves match exactly.",
+                  "workedSolution": "A square has 4 lines of symmetry, an isosceles triangle has 1, and the slanted parallelogram has 0.",
+                  "correctFeedback": "Well done. Each shape matches its symmetry count.",
+                  "left": [
+                    {
+                      "id": "square",
+                      "label": "Square"
+                    },
+                    {
+                      "id": "isosceles",
+                      "label": "Isosceles triangle"
+                    },
+                    {
+                      "id": "parallelogram",
+                      "label": "Slanted parallelogram with two long and two short sides"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "zero",
+                      "label": "0 lines of symmetry"
+                    },
+                    {
+                      "id": "four",
+                      "label": "4 lines of symmetry"
+                    },
+                    {
+                      "id": "one",
+                      "label": "1 line of symmetry"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "square",
+                      "rightId": "four"
+                    },
+                    {
+                      "leftId": "isosceles",
+                      "rightId": "one"
+                    },
+                    {
+                      "leftId": "parallelogram",
+                      "rightId": "zero"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "A quarter turn is 1 right angle. Parallel lines never meet, perpendicular lines meet at a right angle, and a fold line must make the halves match exactly."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y3sh-q1",
+            "y3sh-q2",
+            "y3sh-q3",
+            "y3sh-q4",
+            "y3sh-q5",
+            "y3sh-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "statistics",
+      "title": "Statistics",
+      "order": 8,
+      "lessons": [
+        {
+          "id": "y3-statistics",
+          "title": "Bar charts, pictograms and tables",
+          "order": 8,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "objectives": [
+            {
+              "id": "charts",
+              "text": "I can build pictograms and bar charts where one picture or square stands for 2, 5 or 10."
+            },
+            {
+              "id": "tables",
+              "text": "I can complete a table, find a missing value from the total, and work out totals."
+            },
+            {
+              "id": "interpret",
+              "text": "I can say which is most and least, find differences, and find totals from charts and tables."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Read the key or the axis first. One picture or square can stand for two, five or ten books."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "In a table, a missing value can be found from the total. Add the known rows, then take away."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Watch out: how many more means take the smaller amount from the bigger amount. Do not add them."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Library Data Desk",
+              "gameId": "library-data-desk",
+              "summary": "Build scaled pictograms and bar charts of library lending with Bertie, finish tables and compare amounts."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Scales on charts",
+              "paragraphs": [
+                "A pictogram uses pictures to show amounts, and a bar chart uses bars. When amounts get big, one picture or one square can stand for 2, 5 or even 10. The key on a pictogram, or the numbers up the side of a bar chart, tells you the scale.",
+                "To build a chart, count in the scale. If 1 picture stands for 5 books, then 25 books need five pictures, because counting in fives goes 5, 10, 15, 20, 25.",
+                "To read a chart, do the same in reverse: count the pictures in the scale to find how many books they stand for."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Tables, totals and differences",
+              "paragraphs": [
+                "A table keeps each day or kind in its own row. Adding all the rows gives the total. If one value is missing, add the known rows and take that away from the total to find it.",
+                "Most means the biggest amount and least means the smallest, wherever they sit on the chart. How many more means the difference: take the smaller amount away from the bigger amount, or count on from the smaller to the bigger."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "How many more means take away",
+              "tone": "watch_out",
+              "text": "If 30 story books and 10 poem books were lent, there were 20 more story books, not 40. Adding gives the total of the two, not how many more."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "How many books in the row?",
+              "prompt": "A pictogram key says 1 picture = 5 books. The fact book row has 5 pictures. How many fact books were lent?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Read the key",
+                  "explanation": "Each picture stands for 5 books, not 1 book."
+                },
+                {
+                  "id": "st2",
+                  "title": "Count in fives",
+                  "explanation": "Count the pictures in fives: 5, 10, 15, 20, 25."
+                },
+                {
+                  "id": "st3",
+                  "title": "Say the answer",
+                  "explanation": "Five pictures stand for 25 fact books."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "pictogram",
+                  "term": "Pictogram",
+                  "definition": "A chart that uses pictures to show amounts."
+                },
+                {
+                  "id": "scale",
+                  "term": "Scale",
+                  "definition": "What one picture or square stands for, such as 2, 5 or 10."
+                },
+                {
+                  "id": "bar-chart",
+                  "term": "Bar chart",
+                  "definition": "A chart that uses bars, with numbers up the side."
+                },
+                {
+                  "id": "difference",
+                  "term": "Difference",
+                  "definition": "How many more one amount is than another, found by taking away."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y3st-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "A pictogram key says 1 picture = 5 books. The comic row has 4 pictures. How many comics were lent?",
+                  "hint": "Count the pictures in fives.",
+                  "workedSolution": "Counting 4 pictures in fives gives 5, 10, 15, 20, so 20 comics were lent.",
+                  "correctFeedback": "Correct. Four pictures stand for 20 comics.",
+                  "options": [
+                    {
+                      "id": "four",
+                      "label": "4 comics",
+                      "feedback": "That counts each picture as one book. Read the key."
+                    },
+                    {
+                      "id": "twenty",
+                      "label": "20 comics"
+                    },
+                    {
+                      "id": "nine",
+                      "label": "9 comics",
+                      "feedback": "That adds 5 and 4. Count in fives instead."
+                    },
+                    {
+                      "id": "twenty-five",
+                      "label": "25 comics",
+                      "feedback": "That is five pictures, not four."
+                    }
+                  ],
+                  "answerId": "twenty"
+                },
+                {
+                  "id": "y3st-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "A library lent 40 books on Monday, 70 on Tuesday and 30 on Wednesday. A pictogram key says 1 picture = 10 books. How many pictures does Tuesday need?",
+                  "hint": "Count in tens to 70.",
+                  "workedSolution": "Counting in tens to 70 takes seven pictures: 10, 20, 30, 40, 50, 60, 70.",
+                  "correctFeedback": "Yes. Tuesday needs 7 pictures.",
+                  "options": [
+                    {
+                      "id": "seventy",
+                      "label": "70 pictures",
+                      "feedback": "That is one picture per book. The key says each picture is 10 books."
+                    },
+                    {
+                      "id": "seven",
+                      "label": "7 pictures"
+                    },
+                    {
+                      "id": "ten",
+                      "label": "10 pictures",
+                      "feedback": "Count in tens again: 70 is seven tens."
+                    },
+                    {
+                      "id": "four",
+                      "label": "4 pictures",
+                      "feedback": "That is Monday's row: 40 books is four tens."
+                    }
+                  ],
+                  "answerId": "seven"
+                },
+                {
+                  "id": "y3st-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "A table shows Monday 20 books, Wednesday 10 books, and 45 books in total for Monday, Tuesday and Wednesday. How many books were lent on Tuesday?",
+                  "hint": "Add Monday and Wednesday, then take that away from the total.",
+                  "workedSolution": "Monday and Wednesday make 30. Tuesday is 45 take away 30, which is 15.",
+                  "correctFeedback": "Correct. Tuesday lent 15 books.",
+                  "options": [
+                    {
+                      "id": "thirty",
+                      "label": "30 books",
+                      "feedback": "That adds Monday and Wednesday. Take that away from the total instead."
+                    },
+                    {
+                      "id": "fifteen",
+                      "label": "15 books"
+                    },
+                    {
+                      "id": "twenty-five",
+                      "label": "25 books",
+                      "feedback": "Check: 20 and 25 and 10 would total 55, not 45."
+                    },
+                    {
+                      "id": "forty-five",
+                      "label": "45 books",
+                      "feedback": "That is the total for all three days, not Tuesday alone."
+                    }
+                  ],
+                  "answerId": "fifteen"
+                },
+                {
+                  "id": "y3st-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: if 30 story books and 10 poem books were lent, there were 40 more story books than poem books.",
+                  "hint": "How many more means take the smaller amount from the bigger amount.",
+                  "workedSolution": "False. 30 take away 10 is 20, so there were 20 more story books. Adding gives 40, which is the total of the two.",
+                  "correctFeedback": "Correct. There were 20 more story books, not 40.",
+                  "answer": false
+                },
+                {
+                  "id": "y3st-q5",
+                  "kind": "fill_blank",
+                  "prompt": "A chart shows 25 comics, 15 story books and 5 poem books lent. Type the total number of books lent. Type just the number.",
+                  "hint": "Add all three amounts together: 25 + 15 + 5.",
+                  "workedSolution": "25 + 15 = 40, and 40 + 5 = 45 books in total.",
+                  "correctFeedback": "Yes. The total is 45 books.",
+                  "acceptedAnswers": ["45", "forty-five"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y3st-q6",
+                  "kind": "matching",
+                  "prompt": "Match each pictogram row to the number of books it stands for. The key says 1 picture = 10 books.",
+                  "hint": "Count each row of pictures in tens.",
+                  "workedSolution": "Three pictures stand for 30 books, five pictures for 50 books, and one picture for 10 books.",
+                  "correctFeedback": "Well done. Each row matches its number of books.",
+                  "left": [
+                    {
+                      "id": "three-pics",
+                      "label": "3 pictures"
+                    },
+                    {
+                      "id": "five-pics",
+                      "label": "5 pictures"
+                    },
+                    {
+                      "id": "one-pic",
+                      "label": "1 picture"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "fifty",
+                      "label": "50 books"
+                    },
+                    {
+                      "id": "ten",
+                      "label": "10 books"
+                    },
+                    {
+                      "id": "thirty",
+                      "label": "30 books"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "three-pics",
+                      "rightId": "thirty"
+                    },
+                    {
+                      "leftId": "five-pics",
+                      "rightId": "fifty"
+                    },
+                    {
+                      "leftId": "one-pic",
+                      "rightId": "ten"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Read the scale first: one picture or square can stand for 2, 5 or 10. Use totals to find missing table values, and take away to find how many more."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y3st-q1",
+            "y3st-q2",
+            "y3st-q3",
+            "y3st-q4",
+            "y3st-q5",
+            "y3st-q6"
+          ]
+        }
+      ]
+    }
+  ]
+}

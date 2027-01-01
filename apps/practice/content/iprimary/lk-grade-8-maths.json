@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "maths",
+  "yearId": "lk-grade-8",
+  "title": "Maths",
+  "order": 0,
+  "board": "sri-lanka-national",
+  "boards": ["sri-lanka-national"],
+  "frameworkVersion": "Sri Lanka National Curriculum, Grade 8 (English medium)",
+  "gradeLevel": 8,
+  "accent": "prussian",
+  "icon": "calculator",
+  "status": "available",
+  "units": [
+    {
+      "id": "number-patterns",
+      "title": "Number patterns",
+      "order": 1,
+      "canonicalTopicId": "lk8-number-patterns",
+      "lessons": [
+        {
+          "id": "lk8-lantern-arcade",
+          "title": "Number patterns",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 8 (English medium)",
+          "gradeLevel": 8,
+          "canonicalTopicId": "lk8-number-patterns",
+          "objectives": [
+            {
+              "id": "rule",
+              "text": "Infer the general term of a growing pattern from how the shape is built."
+            },
+            {
+              "id": "assemble",
+              "text": "Calculate the term at a specified position in a pattern."
+            },
+            {
+              "id": "recover",
+              "text": "Find the position of a term when its value is known."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "A number pattern gives a value at each position: position 1, position 2, position 3, and so on. The value at a position is called a term. A column of three beads per step gives 3, 6, 9, 12, so the term at position n is 3n."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "To find a missing position, undo the rule. If a square uses 49 beads, its side is 7 because 7² = 49. A staircase of n rows uses 1 + 2 + … + n beads, which is n(n + 1) ÷ 2."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 12000,
+                "endMs": 18000,
+                "text": "Read the position first, then apply the rule. The same position can give very different terms in different patterns."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Lantern Arcade",
+              "gameId": "lantern-arcade",
+              "summary": "Fit pattern drums to parade arches with Imani the lantern maker: infer each general term, build a chosen term, and recover a missing position from a bead count."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Patterns that grow by a rule",
+              "paragraphs": [
+                "A number pattern gives a value at each position: position 1, position 2, position 3, and so on. The value at a position is called a term. A column of three beads per step gives 3, 6, 9, 12, so the term at position n is 3n.",
+                "Different constructions give different rules. An elbow that shares its corner bead gives the odd numbers 1, 3, 5, 7, so its general term is 2n − 1. A filled square with n beads in each of n rows uses n² beads."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Working backwards",
+              "paragraphs": [
+                "To find a missing position, undo the rule. If a square uses 49 beads, its side is 7 because 7² = 49. A staircase of n rows uses 1 + 2 + … + n beads, which is n(n + 1) ÷ 2.",
+                "Two rules can agree at one position yet differ everywhere else, so always check how the shape grows, not just one count."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Position is not the term",
+              "tone": "tip",
+              "text": "Read the position first, then apply the rule. The same position can give very different terms in different patterns."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Count a staircase",
+              "prompt": "A staircase has six rows of one to six beads. How many beads are there altogether?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Add the rows",
+                  "explanation": "1 + 2 + 3 + 4 + 5 + 6 = 21 beads."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. See the rectangle",
+                  "explanation": "Two such staircases fit a 6 × 7 rectangle of 42 beads."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Halve it",
+                  "explanation": "One staircase needs 42 ÷ 2 = 21 beads."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "term",
+                  "term": "Term",
+                  "definition": "The value of a pattern at a particular position."
+                },
+                {
+                  "id": "general-term",
+                  "term": "General term",
+                  "definition": "A rule, such as 3n or n², that gives the term at any position n."
+                },
+                {
+                  "id": "position",
+                  "term": "Position",
+                  "definition": "Where a term sits in the pattern: first, second, third, and so on."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "A staircase has nine rows. The first has one bead and each new row adds one more. How many beads are there altogether?",
+                  "hint": "Two copies form a rectangle.",
+                  "workedSolution": "Nine groups of ten make 90 beads in two staircases. One needs 45. A nine-by-nine square would have 81.",
+                  "correctFeedback": "Yes — 45 beads.",
+                  "options": [
+                    {
+                      "id": "eighty-one",
+                      "label": "81",
+                      "feedback": "A 9 × 9 square would have 81. A staircase is half of a 9 × 10 rectangle."
+                    },
+                    {
+                      "id": "forty-five",
+                      "label": "45"
+                    },
+                    {
+                      "id": "ninety",
+                      "label": "90",
+                      "feedback": "90 counts two staircases. Halve it for one."
+                    }
+                  ],
+                  "answerId": "forty-five",
+                  "id": "lk8-lantern-arcade-check"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk8-lantern-arcade-check"]
+        }
+      ]
+    },
+    {
+      "id": "probability",
+      "title": "Probability",
+      "order": 29,
+      "canonicalTopicId": "lk8-probability",
+      "lessons": [
+        {
+          "id": "lk8-windseed-park",
+          "title": "Probability",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 8 (English medium)",
+          "gradeLevel": 8,
+          "canonicalTopicId": "lk8-probability",
+          "objectives": [
+            {
+              "id": "forecast",
+              "text": "Calculate theoretical probability, including the probability of the opposite event."
+            },
+            {
+              "id": "record",
+              "text": "Find an experimental probability from recorded trials and compare it with the design."
+            },
+            {
+              "id": "plan",
+              "text": "Choose sector counts so that linked probability conditions hold together."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "When every sector of a wheel is equally likely, the theoretical probability of an event is the number of favourable sectors divided by the total number of sectors. Two petal spaces among eight equal sectors give a petal chance of 2/8."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "Experimental probability divides recorded successes by recorded trials. A sample of five spins might land on a petal only once, giving 1/5, even though the design chance is 2/8. Short samples need not match the design."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 12000,
+                "endMs": 18000,
+                "text": "Ask which fraction is wanted. The design counts sectors; the record counts turns. They use different totals."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Windseed Park",
+              "gameId": "windseed-park",
+              "summary": "Design a rooftop-garden wheel whose petal, spiral and shell sectors trigger displays: forecast chances, record what really happens, and engineer sectors to meet linked conditions."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Chances from the design",
+              "paragraphs": [
+                "When every sector of a wheel is equally likely, the theoretical probability of an event is the number of favourable sectors divided by the total number of sectors. Two petal spaces among eight equal sectors give a petal chance of 2/8.",
+                "The opposite event takes the remaining sectors, so the two chances always add to one. If petals are 2/8, not-petals are 6/8."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Chances from a record",
+              "paragraphs": [
+                "Experimental probability divides recorded successes by recorded trials. A sample of five spins might land on a petal only once, giving 1/5, even though the design chance is 2/8. Short samples need not match the design.",
+                "To pool recordings, divide the total hits by the total trials. Simply averaging the two fractions can give the wrong result when the trial counts differ."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Design or record?",
+              "tone": "tip",
+              "text": "Ask which fraction is wanted. The design counts sectors; the record counts turns. They use different totals."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Two fractions for one wheel",
+              "prompt": "A wheel has two petal spaces among eight equal sectors. In five spins it lands on a petal once. Give both chances.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Theoretical",
+                  "explanation": "Petals cover 2 of 8 sectors, so the design chance is 2/8."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Experimental",
+                  "explanation": "One hit in five trials gives a recorded fraction of 1/5."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Compare",
+                  "explanation": "The record is lower this time; a short sample may differ from the design."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "theoretical-probability",
+                  "term": "Theoretical probability",
+                  "definition": "Favourable outcomes divided by total equally likely outcomes."
+                },
+                {
+                  "id": "experimental-probability",
+                  "term": "Experimental probability",
+                  "definition": "Recorded successes divided by recorded trials."
+                },
+                {
+                  "id": "complement",
+                  "term": "Opposite event",
+                  "definition": "Everything that is not the event; the two chances add to one."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "Three of twelve equal sectors are painted. A fair pointer stops on paint twice in six turns. Which pair gives the recorded fraction first and the theoretical fraction second?",
+                  "hint": "Use the six turns for the record.",
+                  "workedSolution": "The record counts two hits in six trials. The design counts three painted sectors in twelve.",
+                  "correctFeedback": "Yes — record first, design second.",
+                  "options": [
+                    {
+                      "id": "design-first",
+                      "label": "3/12 and 2/6",
+                      "feedback": "That pair is design first, record second. The question asks for the record first."
+                    },
+                    {
+                      "id": "swapped",
+                      "label": "2/12 and 3/6",
+                      "feedback": "The totals are swapped: six turns for the record, twelve sectors for the design."
+                    },
+                    {
+                      "id": "record-first",
+                      "label": "2/6 and 3/12"
+                    }
+                  ],
+                  "answerId": "record-first",
+                  "id": "lk8-windseed-park-check"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk8-windseed-park-check"]
+        }
+      ]
+    }
+  ]
+}

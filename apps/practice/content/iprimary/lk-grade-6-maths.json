@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "maths",
+  "yearId": "lk-grade-6",
+  "title": "Maths",
+  "order": 1,
+  "board": "sri-lanka-national",
+  "boards": ["sri-lanka-national"],
+  "frameworkVersion": "Sri Lanka National Curriculum Grade 6 Maths (English Medium)",
+  "gradeLevel": 6,
+  "accent": "prussian",
+  "icon": "calculator",
+  "status": "available",
+  "units": [
+    {
+      "id": "area",
+      "title": "Area and perimeter",
+      "order": 1,
+      "lessons": [
+        {
+          "id": "lk6-mosaic-ferry",
+          "title": "The Mosaic Ferry",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum Grade 6 Maths (English Medium)",
+          "gradeLevel": 6,
+          "objectives": [
+            {
+              "id": "measure",
+              "text": "Measure a surface with printing blocks and label the area in square centimetres (cm²)."
+            },
+            {
+              "id": "make",
+              "text": "Build rectangles and stepped shapes with an exact number of unit squares."
+            },
+            {
+              "id": "rim",
+              "text": "Measure exposed outside edges (perimeter in cm) and save edging without losing area."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "Area measures covered surface in square centimetres. Perimeter measures the outside length in centimetres."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "callout-key",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "A block may cover several squares. Count squares for area and count exposed outside edges for perimeter."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Mosaic Ferry",
+              "gameId": "mosaic-ferry",
+              "summary": "Build tiled enamel plaques with Pipiri, trace their exposed copper edges and save edging without losing area."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Area and perimeter",
+              "paragraphs": [
+                "A square covers a patch, and a strip follows an edge. When we cover a flat plaque with 1 cm × 1 cm tiles without gaps or overlaps, the total number of squares is its area in square centimetres (cm²).",
+                "When we wrap copper edging all the way around the outside of a shape—including any ledges inside a notch—the total length is its perimeter in centimetres (cm)."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Same tiles, different rim",
+              "tone": "remember",
+              "text": "A block may cover several squares. Count occupied squares for area (cm²). Count every exposed outside edge for perimeter (cm). Changing a rectangle's shape can save edging while keeping every tile."
+            },
+            {
+              "id": "worked-1",
+              "kind": "worked_example",
+              "title": "A 3 cm by 2 cm plaque",
+              "prompt": "Find the area and perimeter of a 3 cm by 2 cm enamel board.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Count squares for area",
+                  "explanation": "Two rows of three unit squares cover 3 + 3 = 6 cm²."
+                },
+                {
+                  "id": "st2",
+                  "title": "Trace all four edges",
+                  "explanation": "The outside edging measures 3 + 2 + 3 + 2 = 10 cm."
+                }
+              ]
+            },
+            {
+              "id": "vocab-1",
+              "kind": "vocabulary",
+              "title": "Key words",
+              "terms": [
+                {
+                  "id": "area",
+                  "term": "Area",
+                  "definition": "The amount of flat surface covered, measured in square units such as cm²."
+                },
+                {
+                  "id": "perimeter",
+                  "term": "Perimeter",
+                  "definition": "The total outside boundary length around a shape, measured in units such as cm."
+                },
+                {
+                  "id": "unit-square",
+                  "term": "Unit square",
+                  "definition": "A 1 cm by 1 cm square used to measure area."
+                }
+              ]
+            },
+            {
+              "id": "practice-1",
+              "kind": "practice",
+              "title": "Quick check",
+              "questions": [
+                {
+                  "id": "lk6-mosaic-ferry-check",
+                  "kind": "multiple_choice",
+                  "prompt": "A 5 cm by 3 cm plaque needs edging. How much?",
+                  "hint": "Trace all four sides.",
+                  "workedSolution": "Two fives and two threes make sixteen centimetres (5 + 3 + 5 + 3 = 16 cm). Fifteen counts squares and eight stops halfway.",
+                  "correctFeedback": "Two fives and two threes make sixteen centimetres. Fifteen counts squares and eight stops halfway.",
+                  "options": [
+                    {
+                      "id": "15cm",
+                      "label": "15 cm",
+                      "feedback": "Fifteen counts the square tiles inside the plaque, not the outside edging."
+                    },
+                    {
+                      "id": "16cm",
+                      "label": "16 cm"
+                    },
+                    {
+                      "id": "8cm",
+                      "label": "8 cm",
+                      "feedback": "Eight stops halfway around the plaque. Trace the other two sides home."
+                    }
+                  ],
+                  "answerId": "16cm"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk6-mosaic-ferry-check"]
+        }
+      ]
+    }
+  ]
+}

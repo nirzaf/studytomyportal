@@ -6,16 +6,26 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '45 2 * * 0'
 
 permissions:
   contents: read
 
 jobs:
-  website:
+  detect:
+    uses: ./.github/workflows/affected-projects.yml
+  website-validation:
+    needs: detect
+    if: ${{ fromJSON(needs.detect.outputs.plan).website }}
+    concurrency:
+      group: website-ci-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       NEXT_TELEMETRY_DISABLED: '1'
+      BUILD_ID: ${{ github.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -26,18 +36,168 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
           bun-version-file: .bun-version
+      - name: Cache exact Bun package downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-${{ runner.arch }}-website-bun-node26.13.0-${{ hashFiles('.bun-version', 'bun.lock') }}
       - run: bun install --frozen-lockfile
       - run: bun run check:shared
+      - run: bun scripts/ci/check-browser-toolchain.mjs apps/website
       - run: bun run test:website
       - run: bun run --cwd apps/website lint
       - run: bun run --cwd apps/website typecheck
-      - run: bun run build:website
+      - if: ${{ (fromJSON(needs.detect.outputs.plan).websiteBuild || fromJSON(needs.detect.outputs.plan).websiteBrowser) }}
+        run: bun run build:website
       - name: Check website output boundaries
+        if: ${{ (fromJSON(needs.detect.outputs.plan).websiteBuild || fromJSON(needs.detect.outputs.plan).websiteBrowser) }}
         working-directory: apps/website
         run: |
           test -f out/index.html
           test -f out/sitemap.xml
+          test "$(cat .next/BUILD_ID)" = "$GITHUB_SHA"
+          grep -Fq 'rel="canonical" href="https://studytomy.com/"' out/index.html
+          grep -Fq '<loc>https://studytomy.com/</loc>' out/sitemap.xml
           test ! -e out/admin
           test ! -e out/staff
           test ! -e out/tutor
           test ! -e out/supabase
+          cd ../..
+          bun scripts/ci/check-tomy-boundaries.mjs apps/website/out
+
+      - name: Record the exact static build tested by all browser engines
+        if: ${{ fromJSON(needs.detect.outputs.plan).websiteBrowser }}
+        run: bun scripts/ci/build-artifact.ts create website apps/website/out apps/website/website-build-receipt.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: ${{ fromJSON(needs.detect.outputs.plan).websiteBrowser }}
+        with:
+          name: website-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            apps/website/out
+            apps/website/website-build-receipt.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+  website-browser:
+    needs: [detect, website-validation]
+    if: ${{ fromJSON(needs.detect.outputs.plan).websiteBrowser }}
+    name: website browser (${{ matrix.engine }} ${{ matrix.shard }}/2)
+    concurrency:
+      group: website-browser-${{ github.ref }}-${{ matrix.engine }}-${{ matrix.shard }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '26.13.0'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version-file: .bun-version
+      - name: Cache exact Bun package downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-${{ runner.arch }}-website-bun-node26.13.0-${{ hashFiles('.bun-version', 'bun.lock') }}
+      - run: bun install --frozen-lockfile --filter @studytomy/website --filter @studytomy/tomy --filter @studytomy/ui
+      - run: bun scripts/ci/check-browser-toolchain.mjs apps/website
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: website-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: apps/website
+      - name: Verify the same static build and every file before browser acceptance
+        run: bun scripts/ci/build-artifact.ts verify website apps/website/out apps/website/website-build-receipt.json
+      - name: Cache this engine's exact Playwright browser binaries
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-${{ runner.arch }}-website-playwright-${{ matrix.engine }}-node26.13.0-${{ hashFiles('bun.lock') }}
+      - name: Install this browser engine
+        working-directory: apps/website
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: bunx --no-install playwright install --with-deps "$ENGINE"
+      - name: Prepare a private real audio output endpoint for headless Linux
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v pulseaudio >/dev/null || ! command -v pactl >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
+          fi
+          export PULSE_RUNTIME_PATH="$RUNNER_TEMP/studytomy-pulse-runtime"
+          export PULSE_STATE_PATH="$RUNNER_TEMP/studytomy-pulse-state"
+          install -d -m 700 "$PULSE_RUNTIME_PATH" "$PULSE_STATE_PATH"
+          unset PULSE_SERVER
+          pulseaudio --start --disable-shm=true --exit-idle-time=-1 --log-target="file:$RUNNER_TEMP/studytomy-pulse.log"
+          export PULSE_SERVER="unix:$PULSE_RUNTIME_PATH/native"
+          pactl info
+          pactl load-module module-null-sink sink_name=studytomy_ci format=s16le rate=48000 channels=2
+          pactl set-default-sink studytomy_ci
+          test "$(pactl get-default-sink)" = studytomy_ci
+          pactl list sinks short
+          export PULSE_SINK=studytomy_ci
+          {
+            echo "PULSE_RUNTIME_PATH=$PULSE_RUNTIME_PATH"
+            echo "PULSE_STATE_PATH=$PULSE_STATE_PATH"
+            echo "PULSE_SERVER=$PULSE_SERVER"
+            echo "PULSE_SINK=$PULSE_SINK"
+            echo "STUDYTOMY_CI_AUDIO=1"
+          } >> "$GITHUB_ENV"
+      - name: Prove actual Web Audio runs in this browser
+        working-directory: apps/website
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: node tests/e2e/probe-audio.mjs "$ENGINE"
+      - name: Verify every test for this engine with one worker per shard
+        working-directory: apps/website
+        env:
+          ENGINE: ${{ matrix.engine }}
+          SHARD: ${{ matrix.shard }}
+        run: bun run test:e2e --project "$ENGINE" --shard "$SHARD/2" --workers=1
+      - name: Retain browser proof and failure screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: website-browser-evidence-${{ matrix.engine }}-${{ matrix.shard }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: apps/website/node_modules/.cache/playwright/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14
+
+  website:
+    if: always()
+    needs: [detect, website-validation, website-browser]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Preserve the required website status
+        env:
+          DETECT: ${{ needs.detect.result }}
+          VALIDATION: ${{ needs.website-validation.result }}
+          BROWSER_VALIDATION: ${{ needs.website-browser.result }}
+          BROWSER_REQUIRED: ${{ fromJSON(needs.detect.outputs.plan || '{"websiteBrowser":true}').websiteBrowser }}
+          REQUIRED: ${{ fromJSON(needs.detect.outputs.plan || '{"website":true}').website }}
+        run: |
+          test "$DETECT" = success
+          check() {
+            result=$1
+            required=$2
+            label=$3
+            if [ "$result" = success ] || { [ "$required" = false ] && [ "$result" = skipped ]; }; then
+              echo "$label: $result (required=$required)." >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::error::$label did not pass ($result, required=$required)"
+              exit 1
+            fi
+          }
+          check "$VALIDATION" "$REQUIRED" "Website validation"
+          check "$BROWSER_VALIDATION" "$BROWSER_REQUIRED" "Website browser matrix"

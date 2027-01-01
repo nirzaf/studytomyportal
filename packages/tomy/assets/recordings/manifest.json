@@ -1,0 +1,14 @@
+{
+  "tomy-check-v1.mp3": {
+    "sha256": "1cae463a821603e90e20f03b6766321faf07a5b6650302308ba78ebc27faae2b",
+    "bytes": 743276
+  },
+  "tomy-clues-v1.mp3": {
+    "sha256": "01d8680884569fd097e5baaaa1569d2b996249a32ed0969c0fbb24ece80c0c43",
+    "bytes": 620276
+  },
+  "tomy-welcome-v1.mp3": {
+    "sha256": "86a9672a80cc4420c21bbc6424765c3c6e5b69eb58ca45a089b984fdf932fa45",
+    "bytes": 110156
+  }
+}

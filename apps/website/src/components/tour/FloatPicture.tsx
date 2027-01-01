@@ -1,4 +1,4 @@
-import { ForceArrow, FORCE } from '../../../../web/components/Playground/visual-practice/ForceArrow';
+import { ForceArrow, FORCE } from '@studytomy/ui/visual-practice/ForceArrow';
 import { useId } from 'react';
 import type { FloatPicture as Picture } from '@/content/tour/floating';
 import { floatingDepth, saltWaterDensity, shareUnder } from '@/lib/tour/buoyancy';

@@ -1,0 +1,482 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "science",
+  "yearId": "lk-grade-9",
+  "title": "Science",
+  "order": 2,
+  "board": "sri-lanka-national",
+  "frameworkVersion": "Sri Lanka National Curriculum, Grade 9 (English medium)",
+  "gradeLevel": 9,
+  "accent": "orange",
+  "icon": "flask",
+  "status": "available",
+  "units": [
+    {
+      "id": "pressure",
+      "title": "Pressure exerted by solids",
+      "order": 5,
+      "strand": "physics",
+      "canonicalTopicId": "lk9-pressure",
+      "lessons": [
+        {
+          "id": "lk9-clayback-parade",
+          "title": "Pressure exerted by solids",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 9 (English medium)",
+          "gradeLevel": 9,
+          "strand": "physics",
+          "canonicalTopicId": "lk9-pressure",
+          "objectives": [
+            {
+              "id": "read",
+              "text": "Find the mean pressure under a solid by dividing the total perpendicular force by the area actually in contact."
+            },
+            {
+              "id": "stride",
+              "text": "Change pressure by changing only the contact area or only the force, and predict which way it moves."
+            },
+            {
+              "id": "compose",
+              "text": "Share a fixed supply of contact area so that several forces each give a pressure inside a target range."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 7000,
+                "text": "Pressure tells us how concentrated a push is. Divide the whole force pushing straight down, in newtons, by the area that is really touching, in square metres. The answer is in pascals: one pascal is one newton on each square metre."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 7000,
+                "endMs": 14000,
+                "text": "Keep the force the same and spread it over a larger area, and the pressure falls. Keep the area the same and push harder, and the pressure rises. Double both together and the pressure stays the same."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 14000,
+                "endMs": 20000,
+                "text": "Count only the surfaces that touch. Add every downward push before you share it. Multiply force and area by the same number to keep the pressure steady."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Clayback Parade",
+              "gameId": "clayback-parade",
+              "summary": "Programme the feet of Polo, a mechanical pangolin, so each footprint in pressure-sensitive clay reveals part of a river mural: read contact patches, change one variable at a time and share twelve scales across three feet."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Force, contact area and pressure",
+              "paragraphs": [
+                "Pressure tells us how concentrated a push is. Divide the whole force pushing straight down, in newtons, by the area that is really touching, in square metres. The answer is in pascals: one pascal is one newton on each square metre.",
+                "Only the parts that touch count. A sole with eight scales, two of them lifted clear of the floor, touches with six. If two pistons press on one rigid shoe, add both forces first and then share the total over the contact area."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Changing pressure on purpose",
+              "paragraphs": [
+                "Keep the force the same and spread it over a larger area, and the pressure falls. Keep the area the same and push harder, and the pressure rises. Double both together and the pressure stays the same.",
+                "This is why a wide sole leaves a gentle print and a narrow point leaves a deep one. When several feet share a fixed number of scales, every scale given to one foot is a scale another foot cannot use, so different shares of the same supply can still meet the same targets."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Count, share, scale",
+              "tone": "remember",
+              "text": "Count only the surfaces that touch. Add every downward push before you share it. Multiply force and area by the same number to keep the pressure steady."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Spread the same force",
+              "prompt": "A force of 150 N acts on a contact area of 5 m². The same force is then spread over 10 m². Find both pressures.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Divide force by area",
+                  "explanation": "150 N ÷ 5 m² = 30 Pa."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Spread the same force",
+                  "explanation": "150 N ÷ 10 m² = 15 Pa."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Compare",
+                  "explanation": "Twice the area with the same force gives half the pressure."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "pressure",
+                  "term": "Pressure",
+                  "definition": "The perpendicular force on a surface divided by the area in contact."
+                },
+                {
+                  "id": "pascal",
+                  "term": "Pascal (Pa)",
+                  "definition": "The unit of pressure: one newton acting on each square metre."
+                },
+                {
+                  "id": "contact-area",
+                  "term": "Contact area",
+                  "definition": "The part of a surface that is actually touching, measured in square metres."
+                },
+                {
+                  "id": "perpendicular",
+                  "term": "Perpendicular force",
+                  "definition": "A force acting at right angles to a surface, such as a push straight down on a floor."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "A press exerts 240 N over 6 m². Which change doubles the pressure while keeping the force fixed?",
+                  "hint": "Keep the numerator fixed.",
+                  "workedSolution": "The first pressure is 40 Pa. Halving the area gives 80 Pa, twice the pressure.",
+                  "correctFeedback": "Yes: 240 N ÷ 3 m² = 80 Pa, twice 40 Pa.",
+                  "options": [
+                    {
+                      "id": "twelve",
+                      "label": "Use 12 m²",
+                      "feedback": "A larger area spreads the force: 240 N ÷ 12 m² is only 20 Pa."
+                    },
+                    {
+                      "id": "three",
+                      "label": "Use 3 m²"
+                    },
+                    {
+                      "id": "six",
+                      "label": "Use 6 m²",
+                      "feedback": "That is the same area, so the pressure stays at 40 Pa."
+                    }
+                  ],
+                  "answerId": "three",
+                  "id": "lk9-clayback-parade-check"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "A pad has six square scales of 1 m² each, but one is folded up off the floor. A force of 300 N pushes straight down. What is the pressure?",
+                  "hint": "Count only the scales that touch.",
+                  "workedSolution": "Five scales touch, so the contact area is 5 m². 300 N ÷ 5 m² = 60 Pa.",
+                  "correctFeedback": "Correct: 60 Pa.",
+                  "options": [
+                    {
+                      "id": "sixty",
+                      "label": "60 Pa"
+                    },
+                    {
+                      "id": "fifty",
+                      "label": "50 Pa",
+                      "feedback": "That shares the force over six scales, but the folded scale carries no load."
+                    },
+                    {
+                      "id": "three-hundred",
+                      "label": "300 Pa",
+                      "feedback": "Pressure is force divided by contact area, not the force alone."
+                    }
+                  ],
+                  "answerId": "sixty",
+                  "id": "lk9-clayback-parade-q2"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "One foot presses with 120 N on 2 m². The next foot presses with 240 N. Which contact area keeps the same pressure?",
+                  "hint": "The force doubles, so think about the area.",
+                  "workedSolution": "120 N ÷ 2 m² = 60 Pa. To keep 60 Pa with 240 N, the area must also double: 240 N ÷ 4 m² = 60 Pa.",
+                  "correctFeedback": "Yes: doubling force and area together keeps 60 Pa.",
+                  "options": [
+                    {
+                      "id": "two",
+                      "label": "2 m²",
+                      "feedback": "With the same area and twice the force, the pressure doubles to 120 Pa."
+                    },
+                    {
+                      "id": "one",
+                      "label": "1 m²",
+                      "feedback": "A smaller area would make the pressure even larger: 240 Pa."
+                    },
+                    {
+                      "id": "four",
+                      "label": "4 m²"
+                    }
+                  ],
+                  "answerId": "four",
+                  "id": "lk9-clayback-parade-q3"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "lk9-clayback-parade-check",
+            "lk9-clayback-parade-q2",
+            "lk9-clayback-parade-q3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reflection",
+      "title": "Reflection of light",
+      "order": 14,
+      "strand": "physics",
+      "canonicalTopicId": "lk9-reflection",
+      "lessons": [
+        {
+          "id": "lk9-glass-reef",
+          "title": "Reflection of light",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 9 (English medium)",
+          "gradeLevel": 9,
+          "strand": "physics",
+          "canonicalTopicId": "lk9-reflection",
+          "objectives": [
+            {
+              "id": "angle",
+              "text": "Predict a reflected ray from its angle to the normal."
+            },
+            {
+              "id": "image",
+              "text": "Locate a virtual image in a plane mirror, or the object that makes it."
+            },
+            {
+              "id": "route",
+              "text": "Plan multiple reflections, where more than one route can be valid."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "Angles in reflection are measured from the normal, the line at right angles to the mirror where the ray strikes it. The angle of reflection always equals the angle of incidence, and the two rays lie on opposite sides of the normal."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "A plane mirror's image appears as far behind the mirror as the object is in front of it, on the same perpendicular line. The reflected rays only appear to come from that point. They do not meet there, so a screen cannot capture this virtual image."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 12000,
+                "endMs": 18000,
+                "text": "Measure from the normal. Trace back to find an image. Follow every reflection to find where light really goes."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Glass Reef",
+              "gameId": "glass-reef",
+              "summary": "Help Nelu fix her reef theatre illusion: catch reflected rays on a fan, pin down where creatures appear behind a mirror and set mirror sockets so a pulse of light reveals a hidden creature."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "The laws of reflection",
+              "paragraphs": [
+                "Angles in reflection are measured from the normal, the line at right angles to the mirror where the ray strikes it. The angle of reflection always equals the angle of incidence, and the two rays lie on opposite sides of the normal.",
+                "If an angle is given from the mirror surface instead, subtract it from 90°. A ray that travels along the normal has an angle of incidence of zero, so it returns along the same line."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Virtual images",
+              "paragraphs": [
+                "A plane mirror's image appears as far behind the mirror as the object is in front of it, on the same perpendicular line. The reflected rays only appear to come from that point. They do not meet there, so a screen cannot capture this virtual image.",
+                "To find an image, draw two rays from the object to the mirror, reflect each one and extend the reflected rays backwards with dotted lines. They meet at the image. With several mirrors, follow the ray through each reflection in turn: different routes can end at the same place."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Three rules for mirrors",
+              "tone": "remember",
+              "text": "Measure from the normal. Trace back to find an image. Follow every reflection to find where light really goes."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "From the surface to the normal",
+              "prompt": "A ray strikes a plane mirror making 60° with the mirror surface.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Find the normal",
+                  "explanation": "The normal is at right angles to the surface, so it makes 90° with the mirror."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Measure from the normal",
+                  "explanation": "90° − 60° = 30°, so the angle of incidence is 30°."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Reflect",
+                  "explanation": "The angle of reflection is also 30° from the normal, on the other side of it."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "normal",
+                  "term": "Normal",
+                  "definition": "A line perpendicular to the reflecting surface at the point of incidence."
+                },
+                {
+                  "id": "incidence",
+                  "term": "Angle of incidence",
+                  "definition": "The angle between the incoming ray and the normal."
+                },
+                {
+                  "id": "reflection",
+                  "term": "Angle of reflection",
+                  "definition": "The angle between the reflected ray and the normal."
+                },
+                {
+                  "id": "virtual",
+                  "term": "Virtual image",
+                  "definition": "An image that light only seems to come from, so it cannot be caught on a screen."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "A plane mirror stands on a line. A model is 4 cm in front of the mirror. Where does its image appear?",
+                  "hint": "Compare the distances on the two sides of the mirror.",
+                  "workedSolution": "The image distance equals the object distance. The full separation between model and image is 8 cm.",
+                  "correctFeedback": "Yes: 4 cm behind the mirror.",
+                  "options": [
+                    {
+                      "id": "on",
+                      "label": "On the mirror",
+                      "feedback": "The image is behind the glass, not on its surface."
+                    },
+                    {
+                      "id": "eight",
+                      "label": "8 cm behind it",
+                      "feedback": "8 cm is the full separation between the model and its image."
+                    },
+                    {
+                      "id": "four",
+                      "label": "4 cm behind it"
+                    }
+                  ],
+                  "answerId": "four",
+                  "id": "lk9-glass-reef-check"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "A ray makes 25° with a mirror's surface. What is its angle of reflection?",
+                  "hint": "Measure from the normal, not from the mirror.",
+                  "workedSolution": "The angle of incidence is 90° − 25° = 65°, so the angle of reflection is also 65°.",
+                  "correctFeedback": "Correct.",
+                  "options": [
+                    {
+                      "id": "twenty-five",
+                      "label": "25°",
+                      "feedback": "25° is measured from the surface. Angles of reflection are measured from the normal."
+                    },
+                    {
+                      "id": "sixty-five",
+                      "label": "65°"
+                    },
+                    {
+                      "id": "fifty",
+                      "label": "50°",
+                      "feedback": "Doubling the surface angle does not give the reflection. Subtract 25° from 90° to measure from the normal."
+                    }
+                  ],
+                  "answerId": "sixty-five",
+                  "id": "lk9-glass-reef-q2"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "Why can a plane mirror's image not be caught on a screen placed behind the mirror?",
+                  "hint": "Think about where the reflected light actually travels.",
+                  "workedSolution": "The reflected rays spread out in front of the mirror. Only their backward extensions meet behind it, so the image is virtual.",
+                  "correctFeedback": "The reflected rays only appear to come from behind the mirror.",
+                  "options": [
+                    {
+                      "id": "virtual",
+                      "label": "The reflected rays do not actually meet behind the mirror"
+                    },
+                    {
+                      "id": "dim",
+                      "label": "The image is too dim to show up",
+                      "feedback": "Even with a brighter object, the reflected rays would still spread out in front of the mirror."
+                    },
+                    {
+                      "id": "small",
+                      "label": "The image is smaller than the object",
+                      "feedback": "A plane mirror's image is the same size as the object."
+                    }
+                  ],
+                  "answerId": "virtual",
+                  "id": "lk9-glass-reef-q3"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "lk9-glass-reef-check",
+            "lk9-glass-reef-q2",
+            "lk9-glass-reef-q3"
+          ]
+        }
+      ]
+    }
+  ]
+}

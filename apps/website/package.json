@@ -28,7 +28,9 @@
     "react-hot-toast": "2.6.1",
     "slick-carousel": "^1.8.1",
     "three": "0.188.0",
-    "zod": "^4.3.6"
+    "zod": "^4.3.6",
+    "@studytomy/tomy": "workspace:*",
+    "@studytomy/ui": "workspace:*"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

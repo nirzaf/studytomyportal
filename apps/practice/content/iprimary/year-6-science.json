@@ -1,0 +1,1424 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "science",
+  "yearId": "year-6",
+  "title": "Science",
+  "order": 1,
+  "board": "edexcel-iprimary",
+  "boards": ["edexcel-iprimary"],
+  "frameworkVersion": "Pearson iPrimary Science (2018)",
+  "gradeLevel": 6,
+  "accent": "prussian",
+  "icon": "flask",
+  "status": "available",
+  "units": [
+    {
+      "id": "circulation",
+      "title": "Heart, blood and circulation",
+      "order": 1,
+      "canonicalTopicId": "circulation-pulse-rates",
+      "lessons": [
+        {
+          "id": "y6-pulse-courier",
+          "title": "The heart, blood and circulation",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": ["edexcel-iprimary"],
+          "frameworkVersion": "Pearson iPrimary Science (2018); JSC11 award Issue 2 (Nov 2024)",
+          "gradeLevel": 6,
+          "strand": "biology",
+          "canonicalTopicId": "circulation-pulse-rates",
+          "objectiveCodes": ["7.1", "7.2", "7.3", "7.4", "7.5", "7.8"],
+          "curriculumRef": {
+            "objectiveCode": "7.1, 7.2, 7.3, 7.4, 7.5, 7.8",
+            "sourceEdition": "Pearson International Award in Primary Science, JSC11, Issue 2, November 2024",
+            "sourceLocator": "Printed p. 12, topic 7; source URL under docs/board-scope.md."
+          },
+          "objectives": [
+            {
+              "id": "circulation",
+              "text": "Trace blood as the heart pumps it through vessels to the lungs and around the body."
+            },
+            {
+              "id": "deliveries",
+              "text": "Describe how blood brings oxygen, water and nutrients to body tissues."
+            },
+            {
+              "id": "pulse",
+              "text": "Convert a pulse count into beats per minute, and explain why active muscles need more oxygen and nutrients."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "pump",
+                "textBlockId": "read",
+                "startMs": 0,
+                "endMs": 9000,
+                "text": "The heart is a pump. Blood passes through vessels to the lungs and returns, then travels to the body and returns to the heart."
+              },
+              {
+                "id": "rate",
+                "textBlockId": "worked",
+                "startMs": 9000,
+                "endMs": 18000,
+                "text": "Count twenty-seven beats in fifteen seconds. Multiply by four because one minute has four fifteen-second windows. The rate is one hundred and eight beats per minute."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Pulse Courier: The Living Loop",
+              "gameId": "pulse-courier",
+              "summary": "Follow two connected routes in the circulation map. Compare fictional pulse counts from rest and after movement, using the same length of time."
+            },
+            {
+              "id": "read",
+              "kind": "text",
+              "title": "Two connected loops",
+              "paragraphs": [
+                "The heart pumps blood through blood vessels. Blood leaving the heart travels to the lungs, picks up oxygen and returns to the heart. Another route takes oxygen-rich blood from the heart to other organs, including muscles, and returns blood to the heart.",
+                "Blood also carries water and nutrients. Working muscles need increased supplies of oxygen and nutrients, so the heart normally beats faster during activity. Only compare counts over the same period, or convert each one into beats per minute.",
+                "The lungs bring air into the body; they do not pump blood. Breathing moves air in and out of the lungs. Respiration happens in cells, releasing energy from food. This game focuses on circulation and pulse, not all respiratory-system objectives."
+              ]
+            },
+            {
+              "id": "worked",
+              "kind": "worked_example",
+              "title": "A recording at the dispatch station",
+              "prompt": "In two recordings of a fictional character, 18 beats and 27 beats are counted in 15 seconds. Compare the pulse rates.",
+              "steps": [
+                {
+                  "id": "convert",
+                  "title": "Convert the resting count",
+                  "explanation": "Four 15-second windows make 60 seconds. 18 × 4 = 72 beats per minute."
+                },
+                {
+                  "id": "compare",
+                  "title": "Convert the active count",
+                  "explanation": "27 × 4 = 108 beats per minute. This is 36 beats per minute faster; the heart is supplying active muscles."
+                }
+              ]
+            },
+            {
+              "id": "notes",
+              "kind": "callout",
+              "title": "A model, not a health measurement",
+              "tone": "tip",
+              "text": "The recordings here are invented to practise science and arithmetic. Real pulse varies between people and with many factors. No personal measurements are required."
+            },
+            {
+              "id": "words",
+              "kind": "vocabulary",
+              "title": "Dispatch words",
+              "terms": [
+                {
+                  "id": "circulation",
+                  "term": "Circulation",
+                  "definition": "The continuous movement of blood through the heart and vessels."
+                },
+                {
+                  "id": "pulse",
+                  "term": "Pulse rate",
+                  "definition": "The number of heartbeats in a minute, often measured by feeling the pressure wave in an artery."
+                },
+                {
+                  "id": "nutrients",
+                  "term": "Nutrients",
+                  "definition": "Substances our bodies use for energy, growth and repair."
+                }
+              ]
+            },
+            {
+              "id": "questions",
+              "kind": "practice",
+              "title": "Check the dispatch report",
+              "questions": [
+                {
+                  "id": "pc-q1",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "7.1",
+                  "prompt": "Which organ pumps blood round the body?",
+                  "hint": "The lungs exchange gases; the stomach helps digest food.",
+                  "workedSolution": "The heart supplies the pumping force.",
+                  "correctFeedback": "The heart supplies the pumping force.",
+                  "answerId": "option-2",
+                  "options": [
+                    {
+                      "id": "option-1",
+                      "label": "The lungs",
+                      "feedback": "The lungs exchange gases; the stomach helps digest food."
+                    },
+                    {
+                      "id": "option-2",
+                      "label": "The heart"
+                    },
+                    {
+                      "id": "option-3",
+                      "label": "The stomach",
+                      "feedback": "The lungs exchange gases; the stomach helps digest food."
+                    }
+                  ]
+                },
+                {
+                  "id": "pc-q2",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "7.3",
+                  "prompt": "What carries blood between the heart and other organs?",
+                  "hint": "The question asks for the tubes that carry blood.",
+                  "workedSolution": "Blood moves in vessels. Airways carry air, not blood.",
+                  "correctFeedback": "Blood moves in vessels. Airways carry air, not blood.",
+                  "answerId": "option-1",
+                  "options": [
+                    {
+                      "id": "option-1",
+                      "label": "Blood vessels"
+                    },
+                    {
+                      "id": "option-2",
+                      "label": "Nerves",
+                      "feedback": "The question asks for the tubes that carry blood."
+                    },
+                    {
+                      "id": "option-3",
+                      "label": "Airways",
+                      "feedback": "The question asks for the tubes that carry blood."
+                    }
+                  ]
+                },
+                {
+                  "id": "pc-q3",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "7.8",
+                  "prompt": "Blood returning from the lungs goes where next?",
+                  "hint": "Follow the connected circulation route.",
+                  "workedSolution": "Oxygen-rich blood returns to the heart before being pumped to the body.",
+                  "correctFeedback": "Oxygen-rich blood returns to the heart before being pumped to the body.",
+                  "answerId": "option-3",
+                  "options": [
+                    {
+                      "id": "option-1",
+                      "label": "Directly to the feet",
+                      "feedback": "Follow the connected circulation route."
+                    },
+                    {
+                      "id": "option-2",
+                      "label": "Into the airways",
+                      "feedback": "Follow the connected circulation route."
+                    },
+                    {
+                      "id": "option-3",
+                      "label": "To the heart"
+                    }
+                  ]
+                },
+                {
+                  "id": "pc-q4",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "7.2",
+                  "prompt": "What else does blood carry besides oxygen?",
+                  "hint": "Think of what tissues need.",
+                  "workedSolution": "Blood carries dissolved nutrients and water around the body.",
+                  "correctFeedback": "Blood carries dissolved nutrients and water around the body.",
+                  "answerId": "option-2",
+                  "options": [
+                    {
+                      "id": "option-1",
+                      "label": "Only air",
+                      "feedback": "Think of what tissues need."
+                    },
+                    {
+                      "id": "option-2",
+                      "label": "Water and nutrients"
+                    },
+                    {
+                      "id": "option-3",
+                      "label": "Only bones",
+                      "feedback": "Think of what tissues need."
+                    }
+                  ]
+                },
+                {
+                  "id": "pc-q5",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "7.4",
+                  "prompt": "A fictional recording has 25 beats in 15 seconds. What is the rate?",
+                  "hint": "A count is not a rate until you convert the time.",
+                  "workedSolution": "15 seconds is one quarter of a minute, so 25 × 4 = 100.",
+                  "correctFeedback": "15 seconds is one quarter of a minute, so 25 × 4 = 100.",
+                  "answerId": "option-1",
+                  "options": [
+                    {
+                      "id": "option-1",
+                      "label": "100 beats per minute"
+                    },
+                    {
+                      "id": "option-2",
+                      "label": "25 beats per minute",
+                      "feedback": "A count is not a rate until you convert the time."
+                    },
+                    {
+                      "id": "option-3",
+                      "label": "50 beats per minute",
+                      "feedback": "A count is not a rate until you convert the time."
+                    }
+                  ]
+                },
+                {
+                  "id": "pc-q6",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "7.5",
+                  "prompt": "Why does pulse normally increase during movement?",
+                  "hint": "The heart pumps blood to tissues. Think why active muscles need more supply.",
+                  "workedSolution": "A faster heart rate helps supply working muscles with oxygen and nutrients in blood.",
+                  "correctFeedback": "A faster heart rate helps supply working muscles with oxygen and nutrients in blood.",
+                  "answerId": "option-3",
+                  "options": [
+                    {
+                      "id": "option-1",
+                      "label": "The lungs pump the blood",
+                      "feedback": "The heart pumps blood to tissues. Think why active muscles need more supply."
+                    },
+                    {
+                      "id": "option-2",
+                      "label": "Blood stops carrying nutrients",
+                      "feedback": "The heart pumps blood to tissues. Think why active muscles need more supply."
+                    },
+                    {
+                      "id": "option-3",
+                      "label": "Working muscles need more oxygen and nutrients"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "pc-q1",
+            "pc-q2",
+            "pc-q3",
+            "pc-q4",
+            "pc-q5",
+            "pc-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "microorganisms",
+      "title": "Micro-organisms",
+      "order": 2,
+      "canonicalTopicId": "microorganisms-hygiene-decomposition",
+      "lessons": [
+        {
+          "id": "y6-microbe-commons",
+          "title": "Micro-organisms, food hygiene and nutrient recycling",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": ["edexcel-iprimary"],
+          "frameworkVersion": "Pearson iPrimary Science (2018); JSC11 award Issue 2 (Nov 2024)",
+          "gradeLevel": 6,
+          "strand": "biology",
+          "canonicalTopicId": "microorganisms-hygiene-decomposition",
+          "objectiveCodes": ["5.1", "5.2", "5.3", "5.4", "5.5"],
+          "curriculumRef": {
+            "objectiveCode": "5.1, 5.2, 5.3, 5.4, 5.5",
+            "sourceEdition": "Pearson International Award in Primary Science, JSC11, Issue 2, November 2024",
+            "sourceLocator": "Printed p. 10, topic 5; public specification and factual references under docs/board-scope.md."
+          },
+          "objectives": [
+            {
+              "id": "microbe-groups",
+              "text": "Distinguish bacteria, microscopic fungi and viruses in familiar useful and harmful situations."
+            },
+            {
+              "id": "food-hygiene",
+              "text": "Explain why some harmful bacteria can cause illness and how food-hygiene precautions reduce risk."
+            },
+            {
+              "id": "nutrient-return",
+              "text": "Trace how bacteria and fungi help break down dead organic matter and return some nutrients to soil."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "groups",
+                "textBlockId": "read",
+                "startMs": 0,
+                "endMs": 12000,
+                "text": "Microbes are so tiny that special viewing tools are needed to see them individually. Bacteria, microscopic fungi such as yeast, and viruses are different groups. Their roles depend on the particular example."
+              },
+              {
+                "id": "cycle",
+                "textBlockId": "worked",
+                "startMs": 12000,
+                "endMs": 24000,
+                "text": "A dead leaf becomes food for decomposers such as bacteria and fungi. Some nutrients return to the soil, where plants can use them again. Nutrients are recycled; they do not turn into sunlight."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Microbe Commons: The Invisible City",
+              "gameId": "microbe-commons",
+              "summary": "Curate symbolic microbe exhibits, build a virtual hygiene plan and trace nutrient routes from dead matter to soil."
+            },
+            {
+              "id": "read",
+              "kind": "text",
+              "title": "The invisible world",
+              "paragraphs": [
+                "Micro-organisms are usually far too small to see individually with unaided eyes. Scientists use microscopes and other specialised tools; many viruses are too small for ordinary light microscopes. Microscopic fungi include yeasts and moulds. Bacteria are another group; viruses need a host cell to reproduce. The game uses symbolic models, not real microscopy or a way to identify organisms by shape.",
+                "Selected yeasts help bakers produce bread; selected bacteria help make yoghurt and cheese. Some microbes are harmful: certain bacteria cause food poisoning, viruses can cause disease, and mould may spoil food. We cannot label all members of a group as harmful or useful."
+              ]
+            },
+            {
+              "id": "hygiene",
+              "kind": "text",
+              "title": "Hidden risks and safer decisions",
+              "paragraphs": [
+                "Some harmful bacteria can increase in number on food. The food may look normal even when it is unsafe. Washing hands with soap and water, using clean surfaces and following storage instructions help reduce the risk. Suitable refrigeration slows the growth of many harmful bacteria, but does not sterilise food.",
+                "These are virtual exhibits, not practical instructions for growing or collecting microorganisms. Do not taste food to test its safety. If you are unsure about food, ask a responsible adult."
+              ]
+            },
+            {
+              "id": "worked",
+              "kind": "worked_example",
+              "title": "Follow the nutrients",
+              "prompt": "A fallen leaf and a dead insect lie on soil. Explain how material in either one becomes part of the woodland nutrient cycle.",
+              "steps": [
+                {
+                  "id": "source",
+                  "title": "1. Source",
+                  "explanation": "Dead plant or animal material provides matter for decomposers."
+                },
+                {
+                  "id": "decompose",
+                  "title": "2. Decomposers",
+                  "explanation": "Many bacteria and fungi break down dead organic material."
+                },
+                {
+                  "id": "return",
+                  "title": "3. Nutrient return",
+                  "explanation": "Some nutrients are released back into soil, where plants can take them up. Matter is recycled, rather than turning into sunlight."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Useful words",
+              "terms": [
+                {
+                  "id": "microbe",
+                  "term": "Micro-organism (microbe)",
+                  "definition": "A very small organism; at this level the term microbes also includes viruses, which are not cells."
+                },
+                {
+                  "id": "bacterium",
+                  "term": "Bacterium / bacteria",
+                  "definition": "A single bacterium is one cell; bacteria is the plural."
+                },
+                {
+                  "id": "fungus",
+                  "term": "Fungus / fungi",
+                  "definition": "A group that includes yeasts and moulds. Fungi is the plural."
+                },
+                {
+                  "id": "virus",
+                  "term": "Virus",
+                  "definition": "A tiny infectious agent that depends on a host cell to reproduce."
+                },
+                {
+                  "id": "decomposer",
+                  "term": "Decomposer",
+                  "definition": "An organism that breaks down dead organic matter."
+                },
+                {
+                  "id": "hygiene",
+                  "term": "Food hygiene",
+                  "definition": "Precautions that help reduce contamination and foodborne illness."
+                }
+              ]
+            },
+            {
+              "id": "callout",
+              "kind": "callout",
+              "title": "Looking is not testing",
+              "tone": "watch_out",
+              "text": "Never taste questionable food or collect and grow unknown microbes as an experiment. The museum is a virtual model; an adult should guide real food-safety decisions."
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "y6mc-q1",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "5.1",
+                  "prompt": "A bakery exhibit describes a tiny yeast that helps dough rise. Which group should the curator label?",
+                  "hint": "A yeast belongs to the same broad group as moulds.",
+                  "workedSolution": "Yeast is a microscopic fungus.",
+                  "correctFeedback": "Correct. Yeast is a microscopic fungus.",
+                  "options": [
+                    {
+                      "id": "bacterium",
+                      "label": "Bacterium",
+                      "feedback": "Some bacteria are helpful, but yeast belongs to fungi."
+                    },
+                    {
+                      "id": "fungus",
+                      "label": "Microscopic fungus"
+                    },
+                    {
+                      "id": "virus",
+                      "label": "Virus",
+                      "feedback": "A virus needs a living host cell to multiply; yeast is not a virus."
+                    }
+                  ],
+                  "answerId": "fungus"
+                },
+                {
+                  "id": "y6mc-q2",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "5.2",
+                  "prompt": "One exhibit uses selected bacteria to produce yoghurt. Another describes bacteria that may cause food poisoning. What does this tell us?",
+                  "hint": "Compare the two examples, not just the group name.",
+                  "workedSolution": "Some bacteria are useful, while others can be harmful. Their roles depend on the particular organisms.",
+                  "correctFeedback": "Correct. Some bacteria are useful, while others can be harmful. Their roles depend on the particular organisms.",
+                  "options": [
+                    {
+                      "id": "all-harm",
+                      "label": "Every bacterium is harmful",
+                      "feedback": "Selected bacteria help produce yoghurt."
+                    },
+                    {
+                      "id": "varied",
+                      "label": "Bacteria can have different roles"
+                    },
+                    {
+                      "id": "only-help",
+                      "label": "Every bacterium is useful",
+                      "feedback": "Some bacteria can cause illness."
+                    }
+                  ],
+                  "answerId": "varied"
+                },
+                {
+                  "id": "y6mc-q3",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "5.3",
+                  "prompt": "A model lunchbox looks normal, but the safe storage record is missing. Why is a photograph not enough to decide whether it is safe?",
+                  "hint": "Unwanted microbes may not be visible to our eyes.",
+                  "workedSolution": "Some harmful bacteria can multiply on food even when its appearance does not change.",
+                  "correctFeedback": "Correct. Some harmful bacteria can multiply on food even when its appearance does not change.",
+                  "options": [
+                    {
+                      "id": "multiply",
+                      "label": "Harmful bacteria may be present and multiply without visible changes"
+                    },
+                    {
+                      "id": "colour",
+                      "label": "The food colour proves it is safe",
+                      "feedback": "Appearance alone is not a safety test."
+                    },
+                    {
+                      "id": "visible",
+                      "label": "Bacteria become directly visible whenever food is unsafe",
+                      "feedback": "Individual bacteria are tiny and may not produce visible changes."
+                    }
+                  ],
+                  "answerId": "multiply"
+                },
+                {
+                  "id": "y6mc-q4",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "5.4",
+                  "prompt": "The model café is writing a food-hygiene sign. Which plan reduces the risk?",
+                  "hint": "Consider hands, the surfaces and suitable storage.",
+                  "workedSolution": "Wash hands with soap and water, use clean surfaces and follow food storage instructions. Ask an adult if safety is uncertain.",
+                  "correctFeedback": "Correct. Wash hands with soap and water, use clean surfaces and follow food storage instructions. Ask an adult if safety is uncertain.",
+                  "options": [
+                    {
+                      "id": "look",
+                      "label": "Check appearance alone and skip cleaning",
+                      "feedback": "Appearance alone cannot establish safety."
+                    },
+                    {
+                      "id": "hygiene",
+                      "label": "Wash hands, clean surfaces and store food as instructed"
+                    },
+                    {
+                      "id": "chill-only",
+                      "label": "Refrigerate but ignore hygiene",
+                      "feedback": "Suitable refrigeration helps, but hand and surface hygiene still matter."
+                    }
+                  ],
+                  "answerId": "hygiene"
+                },
+                {
+                  "id": "y6mc-q5",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "5.4",
+                  "prompt": "Why may suitable refrigeration help protect perishable food?",
+                  "hint": "Think about the effect of cold on the growth of many bacteria.",
+                  "workedSolution": "Cold slows the growth of many harmful bacteria. It does not kill every microbe or make unsafe food safe.",
+                  "correctFeedback": "Correct. Cold slows the growth of many harmful bacteria. It does not kill every microbe or make unsafe food safe.",
+                  "options": [
+                    {
+                      "id": "slow",
+                      "label": "It slows the growth of many harmful bacteria"
+                    },
+                    {
+                      "id": "all",
+                      "label": "It kills all microorganisms instantly",
+                      "feedback": "Refrigeration does not sterilise food."
+                    },
+                    {
+                      "id": "look",
+                      "label": "It proves by appearance that food is safe",
+                      "feedback": "Storage and handling matter; appearance is not enough."
+                    }
+                  ],
+                  "answerId": "slow"
+                },
+                {
+                  "id": "y6mc-q6",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "5.5",
+                  "prompt": "A dead leaf breaks down on soil. Which description best completes the nutrient route?",
+                  "hint": "Think of the decomposers and what plants can take up later.",
+                  "workedSolution": "Many bacteria and fungi break down dead organic matter. Some nutrients are released back to soil and become available to plants.",
+                  "correctFeedback": "Correct. Many bacteria and fungi break down dead organic matter. Some nutrients are released back to soil and become available to plants.",
+                  "options": [
+                    {
+                      "id": "vanish",
+                      "label": "All nutrients disappear",
+                      "feedback": "Matter is recycled rather than disappearing."
+                    },
+                    {
+                      "id": "soil",
+                      "label": "Decomposers release some nutrients into the soil"
+                    },
+                    {
+                      "id": "light",
+                      "label": "Dead leaves turn directly into sunlight",
+                      "feedback": "Sunlight supplies energy, not recycled mineral nutrients."
+                    }
+                  ],
+                  "answerId": "soil"
+                },
+                {
+                  "id": "y6mc-q7",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "5.5",
+                  "prompt": "A woodland display includes a dead insect rather than a dead leaf. Which group could act as a decomposer in this case?",
+                  "hint": "A decomposer can break down dead organic material.",
+                  "workedSolution": "Many fungi and bacteria act as decomposers of dead plant and animal material.",
+                  "correctFeedback": "Correct. Many fungi and bacteria act as decomposers of dead plant and animal material.",
+                  "options": [
+                    {
+                      "id": "virus",
+                      "label": "Viruses that reproduce independently",
+                      "feedback": "Viruses require host cells and do not break down dead matter on their own."
+                    },
+                    {
+                      "id": "both",
+                      "label": "Some bacteria and fungi"
+                    },
+                    {
+                      "id": "plastic",
+                      "label": "Plastic tokens",
+                      "feedback": "A plastic model token is not a decomposer."
+                    }
+                  ],
+                  "answerId": "both"
+                },
+                {
+                  "id": "y6mc-q8",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "5.1",
+                  "prompt": "The exhibit describes a tiny infectious agent that must enter a living host cell to reproduce. Which group fits that clue?",
+                  "hint": "Which group cannot multiply on its own?",
+                  "workedSolution": "Viruses need living host cells in order to multiply.",
+                  "correctFeedback": "Correct. Viruses need living host cells in order to multiply.",
+                  "options": [
+                    {
+                      "id": "virus",
+                      "label": "Virus"
+                    },
+                    {
+                      "id": "bacteria",
+                      "label": "Bacteria",
+                      "feedback": "Bacteria are cells; many can reproduce independently in suitable surroundings."
+                    },
+                    {
+                      "id": "fungi",
+                      "label": "Microscopic fungi",
+                      "feedback": "Microscopic fungi include yeasts, which are cells."
+                    }
+                  ],
+                  "answerId": "virus"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y6mc-q1",
+            "y6mc-q2",
+            "y6mc-q3",
+            "y6mc-q4",
+            "y6mc-q5",
+            "y6mc-q6",
+            "y6mc-q7",
+            "y6mc-q8"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "changing-circuits",
+      "title": "Electricity: changing circuits",
+      "order": 3,
+      "canonicalTopicId": "changing-series-circuits",
+      "lessons": [
+        {
+          "id": "y6-aurora-switchworks",
+          "title": "Changing series circuits: symbols and fair tests",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": ["edexcel-iprimary"],
+          "frameworkVersion": "Pearson iPrimary Science (2018); JSC11 award Issue 2 (Nov 2024)",
+          "gradeLevel": 6,
+          "strand": "physics",
+          "canonicalTopicId": "changing-series-circuits",
+          "objectiveCodes": ["14.1", "14.2"],
+          "curriculumRef": {
+            "objectiveCode": "14.1, 14.2",
+            "sourceEdition": "Pearson International Award in Primary Science, JSC11, Issue 2, November 2024",
+            "sourceLocator": "Printed p. 18, topic 14; source and boundaries in docs/single-game-quality-tracker.md."
+          },
+          "objectives": [
+            {
+              "id": "symbols",
+              "text": "Recognise physical components and match their conventional circuit symbols."
+            },
+            {
+              "id": "comparisons",
+              "text": "Change one setting at a time in virtual series circuits and compare lamp, buzzer and motor outputs."
+            },
+            {
+              "id": "explain",
+              "text": "Explain why an open series loop stops all outputs and distinguish equal-output model configurations."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "blueprint",
+                "textBlockId": "read",
+                "startMs": 0,
+                "endMs": 10000,
+                "text": "Circuit diagrams use conventional symbols and connecting lines. A series circuit is a single loop."
+              },
+              {
+                "id": "compare",
+                "textBlockId": "worked",
+                "startMs": 10000,
+                "endMs": 20000,
+                "text": "Change one setting while keeping the other conditions alike. Compare the observed result with the reference."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Aurora Switchworks: Signal the City",
+              "gameId": "aurora-switchworks",
+              "summary": "Match blueprint tiles, manipulate the cells, switch and output bays, predict and test a series circuit."
+            },
+            {
+              "id": "read",
+              "kind": "text",
+              "title": "Read the workshop blueprint",
+              "paragraphs": [
+                "A series circuit has one complete path. Cells provide a voltage; wires connect parts. A closed switch completes the path and an open switch breaks it. A lamp transfers energy as light and heat, a buzzer as sound, and a motor as movement.",
+                "Recognised symbols help us interpret a diagram: a cell has a long and a short parallel line; a lamp a cross inside a circle; a motor a capital M inside a circle; a buzzer a bell outline with terminals; a switch a movable arm between two contacts; and a wire a straight line. Two or more cells in the same direction make a battery of cells.",
+                "Compare two circuits by changing only one feature. With the same kind and number of components, more identical cells connected in the same direction increase the supply voltage. At fixed supply, adding identical series outputs usually reduces each output. Opening a switch stops every output. Use the game’s ideal qualitative model: real component ratings and performance vary; never use it to choose real electrical parts or wire mains supplies."
+              ]
+            },
+            {
+              "id": "worked",
+              "kind": "worked_example",
+              "title": "A fair signal comparison",
+              "prompt": "Two virtual boards contain one identical lamp and the same cell voltage. The reference uses one cell; the test uses two cells connected in the same direction. Both switches are closed. Predict the difference.",
+              "steps": [
+                {
+                  "id": "check",
+                  "title": "Hold the other conditions fixed",
+                  "explanation": "Both boards have one lamp, the same type of cell, and a closed switch."
+                },
+                {
+                  "id": "read-result",
+                  "title": "Compare the supply",
+                  "explanation": "The two-cell board has a higher total voltage. In this model the lamp has a stronger output."
+                }
+              ]
+            },
+            {
+              "id": "notes",
+              "kind": "callout",
+              "title": "Virtual comparisons only",
+              "tone": "tip",
+              "text": "The model uses equal idealised loads. It compares direction of change, never exact brightness, loudness or motor speed in real equipment. Do not attempt wiring from this game."
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Workshop vocabulary",
+              "terms": [
+                {
+                  "id": "cell",
+                  "term": "Cell",
+                  "definition": "A source of electrical energy that provides a voltage."
+                },
+                {
+                  "id": "series",
+                  "term": "Series circuit",
+                  "definition": "A circuit with a single path through its connected components."
+                },
+                {
+                  "id": "voltage",
+                  "term": "Voltage",
+                  "definition": "Potential difference, measured in volts (V)."
+                },
+                {
+                  "id": "symbol",
+                  "term": "Circuit symbol",
+                  "definition": "A conventional drawing representing an electrical component."
+                }
+              ]
+            },
+            {
+              "id": "questions",
+              "kind": "practice",
+              "title": "Check the signal report",
+              "questions": [
+                {
+                  "id": "as-q1",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "14.1",
+                  "prompt": "The blueprint tile has a circle with a cross in it. Which part belongs in the bay?",
+                  "hint": "Read the component shape or compare one circuit change at a time.",
+                  "workedSolution": "A lamp is represented by a circle with a cross.",
+                  "correctFeedback": "A lamp is represented by a circle with a cross.",
+                  "options": [
+                    {
+                      "id": "cell",
+                      "label": "Cell",
+                      "feedback": "The cell symbol uses unequal parallel lines."
+                    },
+                    {
+                      "id": "lamp",
+                      "label": "Lamp"
+                    },
+                    {
+                      "id": "motor",
+                      "label": "Motor",
+                      "feedback": "A motor has M in its circle."
+                    }
+                  ],
+                  "answerId": "lamp"
+                },
+                {
+                  "id": "as-q2",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "14.1",
+                  "prompt": "A workshop diagram shows two contacts and a raised movable arm. Which part does this represent?",
+                  "hint": "Read the component shape or compare one circuit change at a time.",
+                  "workedSolution": "An open switch has a gap between its contacts.",
+                  "correctFeedback": "An open switch has a gap between its contacts.",
+                  "options": [
+                    {
+                      "id": "switch",
+                      "label": "Open switch"
+                    },
+                    {
+                      "id": "buzzer",
+                      "label": "Buzzer",
+                      "feedback": "The buzzer is a bell outline with two terminals."
+                    },
+                    {
+                      "id": "wire",
+                      "label": "Wire",
+                      "feedback": "An unbroken wire is drawn as a straight line."
+                    }
+                  ],
+                  "answerId": "switch"
+                },
+                {
+                  "id": "as-q3",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "14.1",
+                  "prompt": "Which description identifies the motor tile?",
+                  "hint": "Read the component shape or compare one circuit change at a time.",
+                  "workedSolution": "A motor uses a circle containing M.",
+                  "correctFeedback": "A motor uses a circle containing M.",
+                  "options": [
+                    {
+                      "id": "m",
+                      "label": "Circle containing capital M"
+                    },
+                    {
+                      "id": "cross",
+                      "label": "Circle containing a cross",
+                      "feedback": "A cross indicates a lamp."
+                    },
+                    {
+                      "id": "bell",
+                      "label": "Bell outline",
+                      "feedback": "A bell outline represents a buzzer."
+                    }
+                  ],
+                  "answerId": "m"
+                },
+                {
+                  "id": "as-q4",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "14.2",
+                  "prompt": "A single series loop powers two virtual lamps. The switch opens. What happens?",
+                  "hint": "Read the component shape or compare one circuit change at a time.",
+                  "workedSolution": "Opening the one series path stops all outputs.",
+                  "correctFeedback": "Opening the one series path stops all outputs.",
+                  "options": [
+                    {
+                      "id": "both",
+                      "label": "Both lamps stop working"
+                    },
+                    {
+                      "id": "one",
+                      "label": "Only the first lamp stops",
+                      "feedback": "Opening the only loop stops both."
+                    },
+                    {
+                      "id": "same",
+                      "label": "Nothing changes",
+                      "feedback": "There is no longer a complete path."
+                    }
+                  ],
+                  "answerId": "both"
+                },
+                {
+                  "id": "as-q5",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "14.2",
+                  "prompt": "Keep the same identical lamp and closed switch. Replace the reference cell with a higher-voltage cell. What is expected in this model?",
+                  "hint": "Read the component shape or compare one circuit change at a time.",
+                  "workedSolution": "The higher supply with the same load increases model output.",
+                  "correctFeedback": "The higher supply with the same load increases model output.",
+                  "options": [
+                    {
+                      "id": "same",
+                      "label": "The lamp has the same output",
+                      "feedback": "The model supply has changed."
+                    },
+                    {
+                      "id": "brighter",
+                      "label": "The lamp is brighter"
+                    },
+                    {
+                      "id": "dim",
+                      "label": "The lamp is dimmer",
+                      "feedback": "With the same load, higher voltage gives a stronger model output."
+                    }
+                  ],
+                  "answerId": "brighter"
+                },
+                {
+                  "id": "as-q6",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "14.2",
+                  "prompt": "The workshop adds another identical motor in series without changing the supply. What is the expected qualitative model result for each motor?",
+                  "hint": "Read the component shape or compare one circuit change at a time.",
+                  "workedSolution": "More identical series outputs at fixed supply reduce the output per component in this model.",
+                  "correctFeedback": "More identical series outputs at fixed supply reduce the output per component in this model.",
+                  "options": [
+                    {
+                      "id": "faster",
+                      "label": "Each motor speeds up",
+                      "feedback": "The same supply is shared by more identical loads."
+                    },
+                    {
+                      "id": "slower",
+                      "label": "Each motor slows down"
+                    },
+                    {
+                      "id": "off",
+                      "label": "Both always stop completely",
+                      "feedback": "The loop is still closed; the model output weakens."
+                    }
+                  ],
+                  "answerId": "slower"
+                },
+                {
+                  "id": "as-q7",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "14.2",
+                  "prompt": "To investigate the effect of cell number alone, which plan is fairest?",
+                  "hint": "Read the component shape or compare one circuit change at a time.",
+                  "workedSolution": "Change only the chosen variable to compare it fairly.",
+                  "correctFeedback": "Change only the chosen variable to compare it fairly.",
+                  "options": [
+                    {
+                      "id": "many",
+                      "label": "Change cell number and lamp number together",
+                      "feedback": "Changing two features makes the cause unclear."
+                    },
+                    {
+                      "id": "one",
+                      "label": "Change cell number and keep the other conditions alike"
+                    },
+                    {
+                      "id": "switch",
+                      "label": "Change cell count and open the switch",
+                      "feedback": "Opening the switch also affects the result."
+                    }
+                  ],
+                  "answerId": "one"
+                },
+                {
+                  "id": "as-q8",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "14.2",
+                  "prompt": "The same ideal model is used: one cell and one load versus two identical cells and two identical loads. Both switches are closed. What can we say?",
+                  "hint": "Read the component shape or compare one circuit change at a time.",
+                  "workedSolution": "The model share per identical load is equal; real devices vary.",
+                  "correctFeedback": "The model share per identical load is equal; real devices vary.",
+                  "options": [
+                    {
+                      "id": "equal",
+                      "label": "Equal model output per identical load"
+                    },
+                    {
+                      "id": "double",
+                      "label": "Exactly twice the real lamp brightness",
+                      "feedback": "The game is not a calibrated brightness measurement."
+                    },
+                    {
+                      "id": "none",
+                      "label": "The second board must be off",
+                      "feedback": "Both loops are closed."
+                    }
+                  ],
+                  "answerId": "equal"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "as-q1",
+            "as-q2",
+            "as-q3",
+            "as-q4",
+            "as-q5",
+            "as-q6",
+            "as-q7",
+            "as-q8"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forces-air-water",
+      "title": "Forces in air and water",
+      "order": 4,
+      "canonicalTopicId": "forces-in-air-and-water",
+      "lessons": [
+        {
+          "id": "y6-slipstream-station",
+          "title": "Forces in air and water: controlled rescue trials",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "edexcel-iprimary",
+          "boards": ["edexcel-iprimary"],
+          "frameworkVersion": "Pearson iPrimary Science (2018); JSC11 award Issue 2 (Nov 2024)",
+          "gradeLevel": 6,
+          "strand": "physics",
+          "canonicalTopicId": "forces-in-air-and-water",
+          "objectiveCodes": [
+            "16.1",
+            "16.2",
+            "16.3",
+            "16.4",
+            "16.5",
+            "16.6",
+            "16.7",
+            "16.8"
+          ],
+          "curriculumRef": {
+            "objectiveCode": "16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.7, 16.8",
+            "sourceEdition": "Pearson International Award in Primary Science, JSC11, Issue 2, November 2024",
+            "sourceLocator": "Printed pp. 19–20, topic 16; source and model boundaries in docs/single-game-quality-tracker.md."
+          },
+          "objectives": [
+            {
+              "id": "forces",
+              "text": "Identify weight as a force in newtons, describe gravity and compare opposite force arrows on a moving body."
+            },
+            {
+              "id": "friction",
+              "text": "Investigate friction in braking and bearings and compare grip on a specified wet tile."
+            },
+            {
+              "id": "drag",
+              "text": "Explain resistance in air and water and investigate the effect of shape at matched flow speed."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "forces",
+                "textBlockId": "read",
+                "startMs": 0,
+                "endMs": 12000,
+                "text": "A scale measures weight in newtons. Arrows show the size and direction of forces. Balanced forces do not change a moving body’s velocity."
+              },
+              {
+                "id": "compare",
+                "textBlockId": "worked",
+                "startMs": 12000,
+                "endMs": 25000,
+                "text": "Test one change at a time. Match the contact load or tunnel speed and fluid, compare the result, then explain what the observation supports."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Slipstream Station: Rescue Test Range",
+              "gameId": "slipstream-station",
+              "summary": "Choose payloads, set opposed forces, test contact and grip, then compare body shapes in the flow tunnels."
+            },
+            {
+              "id": "read",
+              "kind": "text",
+              "title": "The coastal test range",
+              "paragraphs": [
+                "When Earth attracts an unsupported object, the object initially falls towards Earth. Weight is the gravitational force on the object; a force meter reads newtons (N), not kilograms. Air resistance may also act once the object moves relative to the air.",
+                "Force arrows show direction and size. On our horizontal test track the vertical forces balance. Two equal opposing horizontal pulls give a zero resultant, so the trolley continues with the same velocity. A rightward resultant makes the right-moving trolley speed up; a leftward resultant first slows it.",
+                "Friction acts against relative sliding. It is useful at a brake or where grip is needed, but rubbing inside a bearing can waste energy. Lubrication can reduce rubbing. The model wet-tile trial compares a plain shoe sole with a grooved sole, holding the tile condition fixed. Real grip depends on many conditions.",
+                "Air and water exert resistance when an object moves relative to them. Resistance opposes the relative movement and can slow an object. A streamlined shape can reduce this resistance. In the two tunnels use the same relative speed, frontal width and fluid when comparing shapes. The visual model compares direction of change, not actual measured forces or engineering performance."
+              ]
+            },
+            {
+              "id": "worked",
+              "kind": "worked_example",
+              "title": "A matched wind-tunnel trial",
+              "prompt": "Two test bodies face the incoming air at the same chosen speed and frontal width. One is blunt and one is streamlined. Which change can we investigate?",
+              "steps": [
+                {
+                  "id": "match",
+                  "title": "Match the fluid and speed",
+                  "explanation": "Use the same chamber conditions for both bodies. Keep frontal width matched."
+                },
+                {
+                  "id": "compare",
+                  "title": "Change shape alone",
+                  "explanation": "In this model the streamlined body has less resistance. This is a qualitative comparison; real drag depends on the shape, speed, fluid and other conditions."
+                }
+              ]
+            },
+            {
+              "id": "notes",
+              "kind": "callout",
+              "title": "Virtual experiments, not real rescue instructions",
+              "tone": "tip",
+              "text": "The test range uses ideal force arrows and illustrative resistance categories. Do not infer actual stopping distances, safe speeds, shoe grip or real equipment settings."
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Test range vocabulary",
+              "terms": [
+                {
+                  "id": "weight",
+                  "term": "Weight",
+                  "definition": "Gravitational force on an object, measured in newtons."
+                },
+                {
+                  "id": "resultant",
+                  "term": "Resultant force",
+                  "definition": "The combined effect of all the forces acting on an object."
+                },
+                {
+                  "id": "friction",
+                  "term": "Friction",
+                  "definition": "Force that opposes relative sliding between surfaces."
+                },
+                {
+                  "id": "resistance",
+                  "term": "Fluid resistance",
+                  "definition": "Force opposing motion relative to a fluid such as air or water."
+                },
+                {
+                  "id": "streamlined",
+                  "term": "Streamlined",
+                  "definition": "Shaped to let fluid pass with reduced resistance."
+                }
+              ]
+            },
+            {
+              "id": "questions",
+              "kind": "practice",
+              "title": "Review the rescue trial report",
+              "questions": [
+                {
+                  "id": "ss-q1",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "16.1",
+                  "prompt": "A virtual metal ball is held above the station floor. The support is removed. What makes it initially fall towards the floor?",
+                  "hint": "Use the described apparatus conditions and the direction of the forces.",
+                  "workedSolution": "Gravity is Earth’s attraction on the ball.",
+                  "correctFeedback": "Gravity is Earth’s attraction on the ball.",
+                  "options": [
+                    {
+                      "id": "air",
+                      "label": "Air resistance pushes it down",
+                      "feedback": "Resistance opposes relative motion through air."
+                    },
+                    {
+                      "id": "gravity",
+                      "label": "Gravity pulling towards Earth"
+                    },
+                    {
+                      "id": "mass",
+                      "label": "Its mass changes",
+                      "feedback": "Removing the support does not change its mass."
+                    }
+                  ],
+                  "answerId": "gravity"
+                },
+                {
+                  "id": "ss-q2",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "16.2",
+                  "prompt": "A force meter holding a payload reads 6. What unit belongs beside the reading?",
+                  "hint": "Use the described apparatus conditions and the direction of the forces.",
+                  "workedSolution": "Weight is a force; newtons are its unit.",
+                  "correctFeedback": "Weight is a force; newtons are its unit.",
+                  "options": [
+                    {
+                      "id": "kg",
+                      "label": "Kilograms (kg)",
+                      "feedback": "Kilograms measure mass."
+                    },
+                    {
+                      "id": "newtons",
+                      "label": "Newtons (N)"
+                    },
+                    {
+                      "id": "cm",
+                      "label": "Centimetres (cm)",
+                      "feedback": "Centimetres measure length."
+                    }
+                  ],
+                  "answerId": "newtons"
+                },
+                {
+                  "id": "ss-q3",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "16.3",
+                  "prompt": "A trolley is moving right. A winch pulls left with 4 N and another pulls right with 4 N. The vertical forces balance. What happens to its velocity?",
+                  "hint": "Use the described apparatus conditions and the direction of the forces.",
+                  "workedSolution": "Equal opposing pulls give zero resultant horizontal force.",
+                  "correctFeedback": "Equal opposing pulls give zero resultant horizontal force.",
+                  "options": [
+                    {
+                      "id": "stop",
+                      "label": "It must immediately stop",
+                      "feedback": "Balanced forces do not mean zero velocity."
+                    },
+                    {
+                      "id": "steady",
+                      "label": "It stays the same"
+                    },
+                    {
+                      "id": "faster",
+                      "label": "It speeds up to the right",
+                      "feedback": "The horizontal pulls are equal."
+                    }
+                  ],
+                  "answerId": "steady"
+                },
+                {
+                  "id": "ss-q4",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "16.4",
+                  "prompt": "Which model change reduces unwanted rubbing in the station bearing?",
+                  "hint": "Use the described apparatus conditions and the direction of the forces.",
+                  "workedSolution": "Lubrication can reduce sliding friction.",
+                  "correctFeedback": "Lubrication can reduce sliding friction.",
+                  "options": [
+                    {
+                      "id": "rough",
+                      "label": "Choose a rougher rubbing surface",
+                      "feedback": "Texturing can increase resistance in this model."
+                    },
+                    {
+                      "id": "oil",
+                      "label": "Lubricate the bearing contact"
+                    },
+                    {
+                      "id": "brake",
+                      "label": "Press a brake pad harder",
+                      "feedback": "Braking uses resistance rather than reducing unwanted bearing rubbing."
+                    }
+                  ],
+                  "answerId": "oil"
+                },
+                {
+                  "id": "ss-q5",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "16.5",
+                  "prompt": "On the specified model wet tile, why might grooves on the test sole improve grip?",
+                  "hint": "Use the described apparatus conditions and the direction of the forces.",
+                  "workedSolution": "Reducing the water layer can improve contact on this model wet tile.",
+                  "correctFeedback": "Reducing the water layer can improve contact on this model wet tile.",
+                  "options": [
+                    {
+                      "id": "heavier",
+                      "label": "They make gravity disappear",
+                      "feedback": "Tread does not remove gravity."
+                    },
+                    {
+                      "id": "drain",
+                      "label": "They provide routes for water to leave the contact"
+                    },
+                    {
+                      "id": "always",
+                      "label": "They guarantee grip on every surface",
+                      "feedback": "Real grip depends on materials, conditions and other factors."
+                    }
+                  ],
+                  "answerId": "drain"
+                },
+                {
+                  "id": "ss-q6",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "16.6",
+                  "prompt": "The same virtual body moves relative to air in one chamber and water in another. Can both fluids exert resistance?",
+                  "hint": "Use the described apparatus conditions and the direction of the forces.",
+                  "workedSolution": "Both air and water can exert a resistive force on a body moving relative to them.",
+                  "correctFeedback": "Both air and water can exert a resistive force on a body moving relative to them.",
+                  "options": [
+                    {
+                      "id": "air",
+                      "label": "Only air",
+                      "feedback": "Water also exerts resistance."
+                    },
+                    {
+                      "id": "both",
+                      "label": "Yes, both air and water"
+                    },
+                    {
+                      "id": "water",
+                      "label": "Only water",
+                      "feedback": "Air also exerts resistance."
+                    }
+                  ],
+                  "answerId": "both"
+                },
+                {
+                  "id": "ss-q7",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "16.7",
+                  "prompt": "A test body moves through still water to the right. Which way does water resistance on the body act?",
+                  "hint": "Use the described apparatus conditions and the direction of the forces.",
+                  "workedSolution": "Fluid resistance opposes movement relative to the fluid.",
+                  "correctFeedback": "Fluid resistance opposes movement relative to the fluid.",
+                  "options": [
+                    {
+                      "id": "right",
+                      "label": "To the right",
+                      "feedback": "In this stated still-water case drag opposes rightward motion."
+                    },
+                    {
+                      "id": "left",
+                      "label": "To the left, opposing its motion relative to water"
+                    },
+                    {
+                      "id": "up",
+                      "label": "Always upwards",
+                      "feedback": "Upthrust and resistance are different forces."
+                    }
+                  ],
+                  "answerId": "left"
+                },
+                {
+                  "id": "ss-q8",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "16.8",
+                  "prompt": "Which is a fair test of streamlining in the wind tunnel?",
+                  "hint": "Use the described apparatus conditions and the direction of the forces.",
+                  "workedSolution": "Changing one factor at a time makes the model comparison fair.",
+                  "correctFeedback": "Changing one factor at a time makes the model comparison fair.",
+                  "options": [
+                    {
+                      "id": "speed",
+                      "label": "Change shape and air speed together",
+                      "feedback": "Changing two conditions makes the cause unclear."
+                    },
+                    {
+                      "id": "shape",
+                      "label": "Change shape while keeping air speed and frontal width matched"
+                    },
+                    {
+                      "id": "fluid",
+                      "label": "Use air for one shape and water for the other",
+                      "feedback": "The fluid itself affects resistance."
+                    }
+                  ],
+                  "answerId": "shape"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "ss-q1",
+            "ss-q2",
+            "ss-q3",
+            "ss-q4",
+            "ss-q5",
+            "ss-q6",
+            "ss-q7",
+            "ss-q8"
+          ]
+        }
+      ]
+    }
+  ]
+}

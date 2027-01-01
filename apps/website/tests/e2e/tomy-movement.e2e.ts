@@ -2,32 +2,73 @@ import { expect, test } from './portal';
 
 test.use({ hasTouch: true });
 
-test('Tomy holds a clear position through scroll bursts and opening a clue', async ({ page, portal }) => {
+test('Tomy holds a clear position through scroll bursts and opening a clue', async ({ page, portal }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await portal.open();
   const dock = page.locator('aside[data-area="website"]');
   const avatar = dock.locator(':scope > button');
   await expect(avatar).toBeVisible();
   await page.evaluate(() => document.fonts.ready.then(() => true));
-  await avatar.evaluate(el => {
+  await avatar.click({ trial: true });
+  await dock.evaluate(async el => {
+    await Promise.allSettled(el.getAnimations({ subtree: true }).filter(a => a.id === 'tg-travel').map(a => a.finished));
+  });
+  // The new shared runtime walks to the clear spot. Measure the actual
+  // presented frames rather than mistaking that journey for an opening jump.
+  const journey = await avatar.evaluate(async el => {
     const box = el.getBoundingClientRect();
     const input = document.createElement('input');
     input.id = 'tomy-obstacle';
     Object.assign(input.style, { position: 'fixed', top: box.y + 'px', left: box.x + 'px',
       width: box.width + 'px', height: box.height + 'px' });
+    const frames = [{ x: box.x, y: box.y, visible: true }];
     document.body.append(input);
+    const start = performance.now();
+    let seen = false, quiet = 0;
+    do {
+      await new Promise(requestAnimationFrame);
+      const at = el.getBoundingClientRect();
+      const dock = el.parentElement!;
+      const moving = dock.getAnimations({ subtree: true }).some(a => a.id === 'tg-travel');
+      seen ||= moving;
+      quiet = moving ? 0 : quiet + 1;
+      frames.push({ x: at.x, y: at.y, visible: el.isConnected && at.width > 0 &&
+        at.height > 0 && Number(getComputedStyle(dock).opacity) > 0.9 });
+    } while ((!seen || quiet < 3) && performance.now() - start < 6000);
+    return { frames, seen, settled: quiet >= 3 };
   });
+  expect(journey.seen && journey.settled).toBe(true);
+  const { frames } = journey;
+  expect(frames.every(frame => frame.visible)).toBe(true);
+  expect(new Set(frames.map(frame => `${Math.round(frame.x)},${Math.round(frame.y)}`)).size).toBeGreaterThan(6);
+  const first = frames[0], last = frames.at(-1)!;
+  const distance = Math.hypot(last.x - first.x, last.y - first.y);
+  expect(distance).toBeGreaterThan(10);
+  expect(Math.max(...frames.slice(1).map((frame, i) =>
+    Math.hypot(frame.x - frames[i].x, frame.y - frames[i].y)))).toBeLessThan(distance * 0.35);
   await expect.poll(() => avatar.evaluate(el => {
     const a = el.getBoundingClientRect(), b = document.querySelector('#tomy-obstacle')!.getBoundingClientRect();
     return a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
   })).toBe(true);
+  // Retain the strict zero-visible-movement invariant at the real landing.
+  // Firefox rounds a transform-to-position conversion by ~0.000061 CSS px;
+  // a hundredth of a pixel admits engine arithmetic only, not a visible jump.
+  await avatar.click({ trial: true });
   const clear = await avatar.boundingBox();
+  expect(clear).not.toBeNull();
+  const remainsAtLanding = async () => {
+    const box = await avatar.boundingBox();
+    expect(box).not.toBeNull();
+    for (const coordinate of ['x', 'y', 'width', 'height'] as const) {
+      expect(Math.abs(box![coordinate] - clear![coordinate])).toBeLessThanOrEqual(0.01);
+    }
+  };
   await avatar.click();
   await expect(dock.getByRole('region')).toBeVisible();
-  expect(await avatar.boundingBox()).toEqual(clear);
+  await remainsAtLanding();
   await page.keyboard.press('Escape');
   await expect(dock.getByRole('region')).toHaveCount(0);
-  expect(await avatar.boundingBox()).toEqual(clear);
+  await remainsAtLanding();
   const samples = await avatar.evaluate(async el => {
     const positions = new Set<string>();
     for (let k = 0; k < 32; k++) {
@@ -40,6 +81,79 @@ test('Tomy holds a clear position through scroll bursts and opening a clue', asy
     return positions.size;
   });
   expect(samples).toBe(1);
+  await page.screenshot({ path: testInfo.outputPath('tomy-website-scroll-clearance.png') });
+});
+
+test('a trusted touch on Tomy during an avoidance walk freezes the visible tap target and opens help', async ({ page, portal, browserName }, testInfo) => {
+  test.skip(browserName !== 'chromium', 'Trusted mid-flight touch input via Chromium DevTools');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await portal.open();
+  const dock = page.locator('aside[data-area="website"]');
+  const avatar = dock.locator(':scope > button');
+  await avatar.click({ trial: true });
+  await dock.evaluate(async el => {
+    await Promise.allSettled(el.getAnimations({ subtree: true }).filter(a => a.id === 'tg-travel').map(a => a.finished));
+  });
+  const session = await page.context().newCDPSession(page);
+  await avatar.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    const obstacle = document.createElement('input');
+    obstacle.id = 'tomy-moving-touch-obstacle';
+    Object.assign(obstacle.style, { position: 'fixed', top: box.y + 'px', left: box.x + 'px',
+      width: box.width + 'px', height: box.height + 'px' });
+    document.addEventListener('pointerdown', event => {
+      const at = el.getBoundingClientRect();
+      const moving = el.parentElement!.getAnimations({ subtree: true }).some(a => a.id === 'tg-travel');
+      const [tx = 0, ty = 0] = getComputedStyle(el.parentElement!).translate.split(/\s+/).map(value => parseFloat(value) || 0);
+      // Capture the browser's own trusted pointer, before React handles it.
+      el.setAttribute('data-press-proof', JSON.stringify({
+        x: at.x, y: at.y, moving, remainingMotion: Math.hypot(tx, ty), trusted: event.isTrusted,
+        hit: event.target instanceof Node && el.contains(event.target),
+      }));
+    }, { once: true, capture: true });
+    document.body.append(obstacle);
+  });
+  // Choose a real point in the intersection of the visible hitbox and
+  // its landing hitbox. It remains on Tomy during the remaining walk,
+  // even if the runner takes longer to deliver the trusted touch.
+  const point = await page.evaluate(async () => {
+    const limit = performance.now() + 6000;
+    do {
+      const avatar = document.querySelector('aside[data-area="website"] > button')!;
+      const dock = avatar.parentElement!;
+      const box = avatar.getBoundingClientRect();
+      const wall = document.querySelector('#tomy-moving-touch-obstacle')!.getBoundingClientRect();
+      const moving = dock.getAnimations({ subtree: true }).some(a => a.id === 'tg-travel');
+      const [tx = 0, ty = 0] = getComputedStyle(dock).translate.split(/\s+/).map(value => parseFloat(value) || 0);
+      const left = Math.max(box.left, box.left - tx), right = Math.min(box.right, box.right - tx);
+      const top = Math.max(box.top, box.top - ty), bottom = Math.min(box.bottom, box.bottom - ty);
+      const x = (left + right) / 2, y = (top + bottom) / 2;
+      const hit = document.elementFromPoint(x, y);
+      const clear = box.right <= wall.left || box.left >= wall.right || box.bottom <= wall.top || box.top >= wall.bottom;
+      if (moving && Math.hypot(tx, ty) > 12 && clear && right - left >= 24 && bottom - top >= 24 && hit && avatar.contains(hit))
+        return { x, y };
+      await new Promise(requestAnimationFrame);
+    } while (performance.now() < limit);
+    throw Error('No real moving avatar and landing overlap was visible for a trusted touch');
+  });
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+  const press = JSON.parse((await avatar.getAttribute('data-press-proof'))!);
+  expect(press).toMatchObject({ moving: true, trusted: true, hit: true });
+  expect(press.remainingMotion).toBeGreaterThan(2);
+  await page.evaluate(async () => {
+    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+  });
+  const held = (await avatar.boundingBox())!;
+  expect(Math.hypot(held.x - press.x, held.y - press.y)).toBeLessThanOrEqual(1);
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect(dock.getByRole('region')).toBeVisible();
+  const opened = (await avatar.boundingBox())!;
+  expect(Math.hypot(opened.x - press.x, opened.y - press.y)).toBeLessThanOrEqual(1);
+  await expect(dock).toHaveAttribute('data-pinned', 'false');
+  await page.screenshot({ path: testInfo.outputPath('tomy-website-mid-flight-touch.png') });
+  await page.keyboard.press('Escape');
+  await expect(dock.getByRole('region')).toHaveCount(0);
 });
 
 test('Tomy keeps a manual pin across cancelled touch drags, scrolling and rotation', async ({ page, portal, browserName }) => {
@@ -82,7 +196,7 @@ test('changing voice controls does not restart interrupted speech or replay a ta
   await portal.open();
   const dock = page.locator('aside[data-area="website"]');
   await dock.getByRole('button', { name: 'Ask Tomy' }).click();
-  await dock.getByRole('button', { name: 'Auto voice' }).click();
+  await dock.getByRole('button', { name: 'Unmute Tomy' }).click();
   await expect(dock).toHaveAttribute('data-speaking', 'true');
   await dock.getByRole('button', { name: 'Stop', exact: true }).click();
   await dock.getByText('Voice settings').click();
@@ -113,24 +227,116 @@ test('Tomy stays quiet while resting and wakes on scroll without speaking', asyn
 });
 
 test('a manual grab takes over from a walkthrough drag and restores pointer capture', async ({ portal, page }) => {
+  await page.clock.install();
   await portal.open();
   const dock = page.locator('aside[data-area="website"]');
   const avatar = dock.locator(':scope > button');
   await avatar.press('ArrowUp');
+  await dock.evaluate(async el => {
+    await Promise.allSettled(el.getAnimations({ subtree: true }).filter(a => a.id === 'tg-travel').map(a => a.finished));
+  });
   await page.locator('#activities').getByRole('button', { name: 'Show me' }).first().click();
   const comma = page.locator('[data-guide="comma"]');
   await expect(page.locator('[data-guide-hand="comma"]')).toBeVisible();
-  const start = (await avatar.boundingBox())!;
-  const go = page.getByRole('button', { name: 'Do this step for me', exact: true });
-  await go.click();
-  await expect.poll(() => comma.evaluate(el => Object.hasOwn(el, 'setPointerCapture'))).toBe(true);
-  await page.mouse.move(start.x + 32, start.y + 32);
-  await page.mouse.down();
+  await comma.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(comma).toBeInViewport({ ratio: 0.95 });
+  // Floating guide controls deliberately change with the actual viewport;
+  // locator.click() (even a trial) scrolls them into view and can change the
+  // operation under the pointer from Perform to Bring. A real visitor would
+  // wait until the scroll settles and click at the button they can see.
+  const stableRemote = () => page.evaluate(async () => {
+    const limit = performance.now() + 8000;
+    let previous = '', consecutive = 0;
+    do {
+      const target = document.querySelector('[data-guide="comma"]');
+      const button = document.querySelector<HTMLButtonElement>(
+        '.guide-remote button[aria-label="Do this step for me"], .guide-remote button[aria-label="Go to this step"]');
+      if (target && button) {
+        const box = button.getBoundingClientRect(), targetBox = target.getBoundingClientRect();
+        const x = box.left + box.width / 2, y = box.top + box.height / 2;
+        const label = button.getAttribute('aria-label')!;
+        const hit = document.elementFromPoint(x, y);
+        const visible = box.width > 0 && box.height > 0 &&
+          box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight &&
+          targetBox.top >= 0 && targetBox.bottom <= innerHeight &&
+          hit !== null && button.contains(hit) && !button.disabled && button.getAttribute('aria-disabled') !== 'true';
+        const geometry = [scrollX, scrollY, box.x, box.y, box.width, box.height, targetBox.x, targetBox.y]
+          .map(number => Math.round(number * 100) / 100).join(',');
+        const snapshot = `${label}:${geometry}`;
+        consecutive = visible ? (previous === snapshot ? consecutive + 1 : 1) : 0;
+        previous = snapshot;
+        if (consecutive >= 9) return { x, y, label };
+      } else consecutive = 0;
+      await new Promise(requestAnimationFrame);
+    } while (performance.now() < limit);
+    throw Error('The actual guide button and target did not become stable and hittable');
+  });
+
+  await comma.evaluate(el => {
+    const proof = { started: false, captured: false, cancelled: false, completed: false, realHit: false };
+    (window as Window & { guideDragProof?: typeof proof }).guideDragProof = proof;
+    el.addEventListener('pointerdown', event => {
+      if (event.isTrusted) return;
+      proof.started = true;
+      proof.captured = Object.hasOwn(el, 'setPointerCapture');
+    });
+    el.addEventListener('pointercancel', event => {
+      if (!event.isTrusted) proof.cancelled = true;
+    });
+    el.addEventListener('pointerup', event => {
+      if (!event.isTrusted) proof.completed = true;
+    });
+    document.addEventListener('pointerdown', event => {
+      if (!event.isTrusted) return;
+      proof.realHit = event.target instanceof Element && !!event.target.closest('aside[data-area="website"] > button');
+    }, true);
+  });
+  let aim = await stableRemote();
+  if (aim.label === 'Go to this step') {
+    await page.mouse.click(aim.x, aim.y);
+    aim = await stableRemote();
+  }
+  expect(aim.label).toBe('Do this step for me');
+  // Hold the actual browser timer/rAF at the in-flight synthetic grab,
+  // so a slow automation protocol cannot spend the entire 800ms drag
+  // window between retrieving its real hit target and sending pointerdown.
+  // No gesture is mocked: both clicks/grab use the browser's trusted pointer,
+  // and the real guide must have installed its capture and sent pointerdown.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 2000));
+  try {
+    const realAim = await page.evaluate(() => {
+      const button = document.querySelector<HTMLButtonElement>('.guide-remote button[aria-label="Do this step for me"]');
+      if (!button || button.getAttribute('aria-disabled') === 'true') return null;
+      const box = button.getBoundingClientRect(), x = box.x + box.width / 2, y = box.y + box.height / 2;
+      const hit = document.elementFromPoint(x, y);
+      return hit && button.contains(hit) ? { x, y } : null;
+    });
+    expect(realAim).not.toBeNull();
+    await page.mouse.click(realAim!.x, realAim!.y);
+    const point = await page.evaluate(() => {
+      const proof = (window as Window & { guideDragProof?: { started: boolean; captured: boolean; completed: boolean } }).guideDragProof;
+      const avatar = document.querySelector('aside[data-area="website"] > button')!;
+      if (!proof?.started || !proof.captured || proof.completed) return null;
+      const at = avatar.getBoundingClientRect(), x = at.x + 32, y = at.y + 32;
+      const hit = document.elementFromPoint(x, y);
+      return hit && avatar.contains(hit) ? { x, y } : null;
+    });
+    expect(point, 'The real guide must own a live synthetic pointer and Tomy must be hittable').not.toBeNull();
+    await page.mouse.move(point!.x, point!.y);
+    await page.mouse.down();
+    const interrupted = await page.evaluate(() => (window as Window & { guideDragProof?: unknown }).guideDragProof);
+    expect(interrupted).toMatchObject({ started: true, captured: true, realHit: true, cancelled: true, completed: false });
+  } finally {
+    await page.clock.resume();
+  }
   await page.mouse.move(220, 210, { steps: 4 });
   await expect(dock).toHaveAttribute('data-dragging', 'true');
   await page.mouse.up();
   await expect(dock).toHaveAttribute('data-dragging', 'false');
+  const proof = await page.evaluate(() => (window as Window & { guideDragProof?: unknown }).guideDragProof);
+  expect(proof).toMatchObject({ started: true, captured: true, realHit: true, cancelled: true, completed: false });
   expect(await comma.evaluate(el => Object.hasOwn(el, 'setPointerCapture'))).toBe(false);
   expect((await avatar.boundingBox())!.x).toBeCloseTo(188);
   await expect(dock.getByRole('region')).toHaveCount(0);
+  await expect(page.locator('.guide-remote[aria-busy="true"]')).toHaveCount(0);
 });

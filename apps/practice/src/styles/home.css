@@ -1,0 +1,900 @@
+/* The home page: a dark stage lit by the featured game, then light sections. */
+.play-home {
+  --deep: #00202f;
+  --navy: #01304c;
+  --flame: #ff9a3c;
+  --ember: #a33d05;
+  --line: #cbd8e0;
+  --quiet: #40556b;
+}
+/* The page runs edge to edge; each section sets its own width. */
+#main-content:has(.play-home) {
+  max-width: none;
+  padding: 0;
+}
+.play-home {
+  max-width: none;
+}
+.home-wrap {
+  /* Lines up with the logo and the menu above. */
+  width: min(1168px, 100% - 32px);
+  margin-inline: auto;
+}
+.play-home > section.home-wrap {
+  margin-block: 72px 0;
+  scroll-margin-top: 24px;
+}
+.play-home h2 {
+  margin: 0;
+  font-size: clamp(1.7rem, 3vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+/* A heading straight above its content, such as “Continue learning”. */
+.home-wrap > h2 {
+  margin-bottom: 14px;
+}
+.home-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin-bottom: 22px;
+}
+.home-title a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ember);
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.play-home .home-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 20px;
+  border-radius: 14px;
+  background: var(--navy);
+  color: #fff;
+  font-weight: 750;
+}
+
+/* Hero */
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  background: var(--deep);
+  color: #fff;
+}
+.home-glow {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(64px) saturate(1.5);
+  clip-path: inset(0);
+  animation: home-light 700ms ease-out;
+}
+.home-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    100deg,
+    rgb(0 32 47 / 92%) 25%,
+    rgb(0 32 47 / 66%) 100%
+  );
+}
+.home-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 22px 56px;
+  padding-block: 40px 44px;
+}
+.home-hero h1 {
+  margin: 0;
+  max-width: 11ch;
+  font-size: clamp(2.7rem, 5.3vw, 4.6rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+.home-hero h1 em {
+  color: var(--flame);
+  font-style: normal;
+}
+.home-copy p {
+  max-width: 40ch;
+  text-wrap: balance;
+  margin: 18px 0 0;
+  color: #d6e4ec;
+  font-size: 1.15rem;
+  line-height: 1.55;
+}
+.home-hero .play-search {
+  margin: 24px 0 0;
+}
+.home-hero .play-search > :is(svg, ul) {
+  color: var(--navy);
+}
+.play-home .play-search button {
+  background: var(--navy);
+  color: #fff;
+}
+.home-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-top: 10px;
+}
+.play-home .home-topics button {
+  color: #d6e4ec;
+  font-size: 0.95rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: rgb(214 228 236 / 45%);
+  text-underline-offset: 5px;
+}
+.play-home .home-topics button:hover {
+  color: #fff;
+  text-decoration-color: currentColor;
+}
+.play-home .home-topics button:last-child {
+  color: #fff;
+  text-decoration: none;
+}
+
+/* The stage */
+.home-stage {
+  grid-area: 1 / 2 / 3 / 3;
+}
+.home-screen {
+  display: block;
+  border-radius: 24px;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 16%),
+    0 30px 70px rgb(0 0 0 / 45%);
+  animation: home-arrive 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.home-screen .game-cover {
+  border-radius: 24px;
+}
+.home-caption {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 18px;
+}
+.home-caption p {
+  margin: 0;
+  color: #d6e4ec;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+/* Two lines are kept for the mission, so the pictures below stay still. */
+.home-stage .home-mission {
+  min-height: 3em;
+}
+.home-hero .home-caption h2 {
+  margin: 2px 0 4px;
+  font-size: 1.7rem;
+  line-height: 1.15;
+}
+.play-home .home-play {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 26px;
+  border-radius: 18px;
+  background: var(--flame);
+  color: var(--deep);
+  font-size: 1.1rem;
+  font-weight: 800;
+  transition: background-color 140ms ease-out;
+}
+.play-home .home-play:hover {
+  background: #ffb166;
+  text-decoration: none;
+}
+.home-reel {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+  margin-top: 16px;
+}
+.play-home .home-reel button {
+  display: block;
+  padding: 0;
+  min-height: 0;
+  border-radius: 12px;
+  background: none;
+}
+.home-reel .game-cover img {
+  opacity: 0.72;
+  transition: opacity 140ms ease-out;
+}
+.home-reel .game-cover {
+  border-radius: 12px;
+}
+.home-reel button > span:last-child {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  padding: 8px 2px 0;
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 650;
+  line-height: 1.3;
+  text-align: left;
+}
+.play-home
+  .home-reel
+  button:is(:hover, :focus-visible, [aria-pressed='true'])
+  .game-cover
+  img {
+  opacity: 1;
+}
+.home-reel button[aria-pressed='true'] .game-cover {
+  outline: 3px solid var(--flame);
+  outline-offset: 3px;
+}
+
+/* A game without its own picture yet shows its character on a blue backdrop. */
+.play-home :is(.home-stage, .home-tiles) .game-cover:has(> svg) {
+  background: linear-gradient(160deg, #3b93d6, #0b4f8a);
+}
+.play-home :is(.home-stage, .home-tiles) .game-cover > svg {
+  transform: scale(1.35);
+}
+
+/* The year picker ends level with the row of pictures it changes. */
+.home-years {
+  align-self: end;
+}
+.home-years-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 20px;
+  margin-bottom: 4px;
+}
+.home-years-head strong {
+  font-family: 'Outfit Variable', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 750;
+}
+.home-years-head a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: #fff;
+  font-weight: 700;
+}
+.home-years > div:last-child {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 10px;
+}
+.play-home .home-years button {
+  min-width: 0;
+  min-height: 58px;
+  border: 1px solid rgb(255 255 255 / 34%);
+  border-radius: 16px;
+  background: rgb(0 32 47 / 60%);
+  color: #fff;
+  font-family: 'Outfit Variable', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 140ms ease-out;
+}
+.play-home .home-years button:hover {
+  background: rgb(255 255 255 / 16%);
+}
+.play-home .home-years button[aria-pressed='true'] {
+  border-color: var(--flame);
+  background: var(--flame);
+  color: var(--deep);
+}
+.home-hero :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  box-shadow: none;
+}
+.home-hero .play-search input:focus-visible {
+  outline: none;
+}
+.home-hero .play-search:focus-within {
+  box-shadow: 0 0 0 4px var(--flame);
+}
+
+/* While searching, the results take the room the stage had. */
+.home-hero[data-searching='true'] .home-hero-grid {
+  grid-template-columns: minmax(0, 760px);
+  grid-template-rows: none;
+  padding-block: 32px 28px;
+}
+.home-hero[data-searching='true'] h1 {
+  max-width: none;
+  font-size: clamp(1.5rem, 3.4vw, 2.5rem);
+  line-height: 1.1;
+}
+.home-hero[data-searching='true'] .home-copy p {
+  display: none;
+}
+.home-hero[data-searching='true'] .play-search {
+  margin-top: 16px;
+}
+
+/* Syllabus and filters */
+.home-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--line);
+}
+/* One calm row: the label, its choices, then every other filter. */
+.home-tools .syllabus-bar {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 6px 16px;
+  flex: 1 1 560px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.home-tools .syllabus-head,
+.home-tools .syllabus-options {
+  margin: 0;
+}
+/* The chips say the same; screen readers still hear each change. */
+.home-tools :is(.syllabus-note, .syllabus-status) {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.home-tools summary {
+  padding: 8px 18px;
+  border: 1px solid #9db0c7;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.92rem;
+}
+.home-tools details[open] {
+  flex-basis: 100%;
+}
+.home-tools .filter-options {
+  margin-top: 12px;
+}
+.play-home > section.home-results {
+  margin-top: 32px;
+}
+.home-results h2 {
+  scroll-margin-top: 24px;
+}
+
+/* New games */
+.home-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-tiles li {
+  position: relative;
+  min-width: 0;
+}
+.home-tile {
+  display: block;
+  border-radius: 18px;
+}
+.home-tile .game-cover {
+  border-radius: 18px;
+}
+.home-tile > span:last-child {
+  display: block;
+  padding-top: 14px;
+}
+.home-tile small {
+  display: block;
+  color: var(--quiet);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.home-tile strong {
+  display: block;
+  margin: 3px 0 5px;
+  font-family: 'Outfit Variable', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 750;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.home-tile .home-mission {
+  color: var(--quiet);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.play-home a.home-tile:hover {
+  text-decoration: none;
+}
+.home-tile:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.play-home .home-tiles li > button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-width: 44px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--navy);
+}
+
+/* Challenges */
+.home-challenges {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 20px;
+}
+.home-challenges > a {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 250px;
+  padding: 26px;
+  border-radius: 24px;
+  background: var(--navy);
+  color: #fff;
+  line-height: 1.5;
+  transition: transform 180ms ease-out;
+}
+.home-challenges > a:last-child {
+  background: #8f2b33;
+}
+.home-challenges > a.home-daily {
+  background: var(--flame);
+  color: var(--deep);
+}
+.play-home .home-challenges > a:hover {
+  text-decoration: none;
+  transform: translateY(-4px);
+}
+.home-challenges b {
+  margin: -8px 0 auto;
+  padding-bottom: 16px;
+  font-family: 'Outfit Variable', sans-serif;
+  font-size: 6.2rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.home-challenges strong {
+  font-family: 'Outfit Variable', sans-serif;
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.home-daily strong {
+  font-size: clamp(2rem, 3.6vw, 2.9rem);
+  letter-spacing: -0.035em;
+}
+.home-pips {
+  display: flex;
+  gap: 10px;
+  margin-bottom: auto;
+}
+.home-pips i {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 3px solid currentColor;
+  border-radius: 50%;
+  font-family: 'Outfit Variable', sans-serif;
+  font-size: 1.3rem;
+  font-style: normal;
+  font-weight: 800;
+}
+.home-mix {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+  margin-top: 20px;
+  padding: 18px 26px;
+  border-radius: 24px;
+  background: #e5edf2;
+}
+.home-mix strong {
+  font-family: 'Outfit Variable', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 750;
+}
+.home-mix select {
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid #667c8b;
+  border-radius: 12px;
+  background: #fff;
+  text-overflow: ellipsis;
+}
+
+/* Subjects */
+.home-subjects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 20px;
+}
+.home-subjects > a {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #0b4f8a;
+  color: #fff;
+}
+.home-subjects > a[data-subject='Science'] {
+  background: #0b6146;
+}
+.home-subjects > a[data-subject='English'] {
+  background: #6a2a6c;
+}
+.home-subjects .game-cover {
+  aspect-ratio: 4 / 3;
+  border-radius: 0;
+}
+.home-subjects .game-cover img {
+  height: 100% !important;
+}
+.home-subjects a > span:last-child {
+  padding: 18px 24px 22px;
+}
+.home-subjects strong {
+  display: block;
+  font-family: 'Outfit Variable', sans-serif;
+  font-size: 2.1rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.home-subjects small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.98rem;
+  font-weight: 550;
+}
+
+/* Practice list */
+.home-practice {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+  gap: 24px 64px;
+  align-items: start;
+}
+.home-practice p {
+  max-width: 40ch;
+  margin: 14px 0 22px;
+  color: var(--quiet);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+.home-practice ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-practice li {
+  border-top: 1px solid var(--line);
+}
+.home-practice li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.home-practice li a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 16px;
+  padding: 15px 4px;
+}
+.home-practice li strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+.home-practice li span {
+  color: var(--quiet);
+  font-size: 0.92rem;
+}
+.home-practice li svg {
+  grid-area: 1 / 2 / 3 / 3;
+  color: var(--ember);
+  transition: transform 160ms ease-out;
+}
+.play-home .home-practice li a:hover {
+  text-decoration: none;
+}
+.home-practice li a:hover strong {
+  text-decoration: underline;
+}
+.home-practice li a:hover svg {
+  transform: translateX(5px);
+}
+
+/* Parents and teachers */
+.home-adults dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 40px;
+  margin: 22px 0 0;
+}
+.home-adults dt {
+  font-family: 'Outfit Variable', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 750;
+}
+.home-adults dd {
+  margin: 6px 0 0;
+  color: var(--quiet);
+  line-height: 1.6;
+}
+
+/* The directory at the foot of the page, with room for Tomy below it. */
+.home-base {
+  margin-top: 80px;
+  padding: 56px 0 140px;
+  background: var(--deep);
+  color: #fff;
+}
+.home-directory {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 0.8fr 1.1fr;
+  gap: 32px 40px;
+  margin-top: 26px;
+}
+.home-directory h3 {
+  margin: 0 0 6px;
+  color: var(--flame);
+  font-size: 1.05rem;
+}
+.home-directory a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: #e5edf2;
+}
+.home-directory nav[data-field='year'] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  column-gap: 12px;
+}
+.home-directory nav[data-field='year'] h3 {
+  grid-column: 1 / -1;
+}
+.home-base :focus-visible {
+  outline: 3px solid var(--flame);
+  box-shadow: none;
+}
+
+@keyframes home-light {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes home-arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.home-tile, .home-screen, .home-subjects > a) .game-cover img {
+    transition: transform 400ms ease-out;
+  }
+  :is(.home-tile, .home-screen, .home-subjects > a):hover .game-cover img {
+    transform: scale(1.045);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-challenges > a {
+    transform: none !important;
+  }
+}
+
+@media (max-width: 960px) {
+  .home-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 22px;
+    padding-block: 34px 30px;
+  }
+  .home-hero h1 {
+    max-width: 14ch;
+    font-size: clamp(2.35rem, 8.4vw, 4.6rem);
+  }
+  .home-copy p {
+    max-width: 48ch;
+  }
+  .home-stage {
+    grid-area: auto;
+  }
+  .home-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .home-challenges {
+    grid-template-columns: 1fr 1fr;
+  }
+  .home-daily {
+    grid-column: 1 / -1;
+  }
+  .home-practice {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-directory {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 680px) {
+  .play-home > section.home-wrap {
+    margin-top: 52px;
+  }
+  .home-hero h1 {
+    font-size: clamp(2.35rem, 12vw, 3.6rem);
+  }
+  .home-copy p {
+    margin-top: 14px;
+    font-size: 1.05rem;
+  }
+  .home-hero .play-search {
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    margin: 18px 0 0;
+    padding: 5px 5px 5px 14px;
+  }
+  .home-hero .play-search button {
+    grid-column: auto;
+  }
+  .home-hero .play-search ul {
+    top: 100%;
+  }
+  /* Three examples and “Surprise me” fit on one line. */
+  .home-topics button:nth-child(n + 4):not(:last-child) {
+    display: none;
+  }
+  .home-years > div:last-child {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .play-home .home-years button {
+    min-height: 54px;
+    border-radius: 14px;
+    font-size: 1.35rem;
+  }
+  .home-screen,
+  .home-screen .game-cover {
+    border-radius: 18px;
+  }
+  .home-caption {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .play-home .home-play {
+    width: 100%;
+    justify-content: center;
+  }
+  .home-reel {
+    gap: 8px;
+  }
+  /* The caption above names the chosen game; there is no room for five. */
+  .home-reel button > span:last-child {
+    display: none;
+  }
+  .home-reel .game-cover {
+    aspect-ratio: auto;
+    height: 48px;
+  }
+  .home-reel .game-cover img {
+    height: 100% !important;
+  }
+  .home-reel .game-cover,
+  .play-home .home-reel button {
+    border-radius: 9px;
+  }
+  .home-challenges > a {
+    min-height: 190px;
+    padding: 20px;
+  }
+  .home-challenges b {
+    font-size: 4.4rem;
+  }
+  .home-pips {
+    margin-bottom: 40px;
+  }
+  .home-pips i {
+    width: 42px;
+    height: 42px;
+  }
+  .home-mix {
+    padding: 18px;
+  }
+  .home-mix > * {
+    flex: 1 1 100%;
+  }
+  .home-mix > span {
+    line-height: 1;
+  }
+  .home-adults dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Each subject is a short, wide card, so all three fit on one screen. */
+  .home-subjects {
+    gap: 12px;
+  }
+  .home-subjects > a {
+    flex-direction: row;
+    align-items: center;
+    border-radius: 18px;
+  }
+  .home-subjects .game-cover {
+    flex: 0 0 42%;
+    aspect-ratio: 4 / 3;
+  }
+  .home-subjects a > span:last-child {
+    padding: 12px 16px;
+  }
+  .home-subjects strong {
+    font-size: 1.7rem;
+  }
+}
+@media (max-width: 480px) {
+  /* Keeps a space for Tomy to the right, clear of every control. */
+  .home-copy p {
+    max-width: min(248px, 100vw - 128px);
+    font-size: 1rem;
+  }
+  .home-tiles {
+    gap: 24px 14px;
+  }
+  .home-tile .home-mission {
+    display: none;
+  }
+  .home-tile strong {
+    font-size: 1.12rem;
+  }
+  .home-tile .game-cover {
+    border-radius: 14px;
+  }
+  .home-directory [data-field='year'] {
+    grid-column: 1 / -1;
+  }
+}

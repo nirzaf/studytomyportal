@@ -2,10 +2,10 @@
 
 import { useEffect, useId, useRef } from 'react'
 import { ArrowRight, Check, RotateCcw, X } from 'lucide-react'
-import AnswerDrawing from './visual-practice/AnswerDrawing'
-import QuestionText from './visual-practice/QuestionText'
-import { QUESTIONS, type QuestionBank } from './visual-practice/questions'
-import { SUBJECTS, useVisualPractice } from './visual-practice/useVisualPractice'
+import AnswerDrawing from '@studytomy/ui/visual-practice/AnswerDrawing'
+import QuestionText from '@studytomy/ui/visual-practice/QuestionText'
+import { QUESTIONS, type QuestionBank } from '@studytomy/ui/visual-practice/questions'
+import { SUBJECTS, useVisualPractice } from '@studytomy/ui/visual-practice/useVisualPractice'
 
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600'
 

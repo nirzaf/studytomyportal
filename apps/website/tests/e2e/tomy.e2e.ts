@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from './portal';
+import { freezeMessageEntry, messageEntryOpacity, compositedMessageOpacity } from '../../../../packages/tomy/message-contrast.test-support';
 
 function companion(page: Page) {
   const dock = page.getByRole('complementary', { name: 'Tomy, study companion' });
@@ -106,7 +107,7 @@ test('voice is opt-in, uses grouped files on this site and stops on dismissal', 
   expect(new URL(response.url()).origin).toBe(new URL(page.url()).origin);
   await button('Stop').click();
   await expect(dock).toHaveAttribute('data-speaking', 'false');
-  await button('Auto voice').click();
+  await button('Unmute Tomy').click();
   await expect(dock).toHaveAttribute('data-speaking', 'true');
   await button('Close help').click();
   await expect(dock).toHaveAttribute('data-speaking', 'false');
@@ -152,12 +153,35 @@ test('Tomy respects cookie choices and follows the sample sailing lesson', async
   await expect(page.locator('[data-guide-hand="lesson-next"]')).toBeAttached();
 });
 
-test('losing the character’s graphics context leaves the controls usable', async ({ page, portal }) => {
+test('losing the character’s graphics context leaves the controls usable', async ({ page, portal }, testInfo) => {
   await portal.open();
   const { dock, avatar, button } = companion(page);
+  // Use the renderer's actual WebGL1 capability, not a browser-name skip.
+  const supported = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl', {
+      alpha: true, premultipliedAlpha: true, antialias: false,
+      depth: false, stencil: false, powerPreference: 'low-power',
+    });
+    if (!gl) return false;
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return true;
+  });
   await avatar.click();
-  await dock.locator('canvas').evaluate(el => el.dispatchEvent(new Event('webglcontextlost', { cancelable: true })));
+  if (supported) {
+    await expect(dock.locator('.tg-figure')).toHaveAttribute('data-ready', 'true');
+    await dock.locator('canvas').evaluate(element => {
+      const canvas = element as HTMLCanvasElement;
+      const lose = canvas.getContext('webgl')?.getExtension('WEBGL_lose_context');
+      if (lose) lose.loseContext();
+      else canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
+    });
+    testInfo.annotations.push({ type: 'graphics', description: 'Actual supported WebGL renderer exercised context-loss recovery.' });
+  } else {
+    testInfo.annotations.push({ type: 'graphics', description: 'Actual WebGL1 unavailable; exercised the genuine SVG fallback.' });
+  }
   await expect(dock.locator('.tg-svg')).toBeVisible();
+  await expect(dock.locator('canvas')).toHaveCount(0);
   await button('Quick challenge').click();
   await button('Science').click();
   await button('Give me a clue').click();
@@ -271,3 +295,74 @@ test('closing the fraction clue keeps the formula, bars and slider labels visibl
   await expect(portal.stage.getByText(/The shaded length has not moved/)).toBeVisible();
   await expect.poll(unobstructed).toBe(true);
 });
+
+test('shared grey mute tape survives reload and can be removed without reduced-motion animation', async ({ page, portal }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'connection', { value: { saveData: true } });
+  });
+  await portal.open();
+  const { avatar, dock, button } = companion(page);
+  const figure = dock.locator('.tg-figure');
+  const tape = figure.locator('.tg-svg-tape');
+  await expect(figure).toHaveAttribute('data-muted', 'true');
+  await expect(tape).toHaveCSS('opacity', '1');
+  await page.screenshot({ path: testInfo.outputPath('shared-tomy-muted.png') });
+  await expect(figure.locator('linearGradient[id$=tape] stop').nth(1)).toHaveAttribute('stop-color', '#d4d6d9');
+  await avatar.click();
+  await button('Unmute Tomy').click();
+  await expect(figure).toHaveAttribute('data-muted', 'false');
+  await expect(tape).toHaveCSS('opacity', '0');
+  await expect(tape).toHaveCSS('transition-duration', '0s');
+  await page.screenshot({ path: testInfo.outputPath('shared-tomy-unmuted.png') });
+  await page.reload();
+  await expect(figure).toHaveAttribute('data-muted', 'false');
+  await avatar.click();
+  await button('Mute Tomy').click();
+  await expect(figure).toHaveAttribute('data-muted', 'true');
+  await expect(tape).toHaveCSS('opacity', '1');
+  await expect(dock).toHaveAttribute('data-speaking', 'false');
+  await page.keyboard.press('Escape');
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(avatar).toBeInViewport();
+    await expect(tape).toHaveCSS('opacity', '1');
+    await page.screenshot({ path: testInfo.outputPath(`tomy-website-${width}.png`) });
+  }
+});
+
+
+for (const width of [320, 1440]) {
+  test(`Tomy's actual animated help retains text contrast and viewport bounds at ${width}px`, async ({ page, portal }) => {
+    await page.setViewportSize({ width, height: width < 640 ? 650 : 900 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const selector = 'aside[data-area="website"] [role="region"]';
+    await page.addInitScript(freezeMessageEntry, selector);
+    await portal.open();
+    const { dock, avatar, panel } = companion(page);
+    await avatar.click();
+    await expect(panel).toHaveAttribute('data-entry-frame-proof', 'paused');
+    await expect(panel).toHaveAttribute('data-entry-geometry-proof', /.+/, { timeout: 12_000 });
+    const frames = JSON.parse((await panel.getAttribute('data-entry-geometry-proof'))!) as
+      Array<{ visible: boolean; fits: boolean; opacity: number; moving: boolean }>;
+    expect(frames.length).toBeGreaterThanOrEqual(6);
+    expect(frames.every(frame => frame.visible && frame.fits && frame.opacity === 1)).toBe(true);
+    expect(await panel.evaluate(messageEntryOpacity)).toEqual([1, 1, 1]);
+    const audit = await new AxeBuilder({ page }).include(selector).withRules(['color-contrast']).analyze();
+    expect(audit.violations).toEqual([]);
+
+    const handle = dock.locator(':scope > button');
+    const box = (await handle.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    try {
+      await page.mouse.move(Math.min(width - 60, box.x + 85), Math.max(76, box.y - 100), { steps: 6 });
+      await expect(dock).toHaveAttribute('data-dragging', 'true');
+      expect(await panel.evaluate(compositedMessageOpacity)).toBe(1);
+      await expect(panel).toBeInViewport({ ratio: 1 });
+    } finally {
+      await page.mouse.up();
+    }
+    await expect(panel).toBeVisible();
+  });
+}

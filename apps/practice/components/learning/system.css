@@ -1,0 +1,202 @@
+/* Learning components share the site-wide official brand and semantic tokens. */
+.learning-surface {
+  --ls-background: var(--studytomy-background, #f5f8fa);
+  --ls-ink: var(--studytomy-primary, #01304c);
+  --ls-ink-hover: #002338;
+  --ls-text: var(--studytomy-text, #172b3a);
+  --ls-muted: var(--studytomy-muted, #526778);
+  --ls-surface: #fff;
+  --ls-border: var(--studytomy-border, #cbd8e0);
+  --ls-control-border: var(--studytomy-control, #667c8b);
+  --ls-highlight: var(--studytomy-orange, #e85e23);
+  --ls-space-1: 0.25rem;
+  --ls-space-2: 0.5rem;
+  --ls-space-3: 0.75rem;
+  --ls-space-4: 1rem;
+  --ls-space-5: 1.5rem;
+  --ls-space-6: 2rem;
+  --ls-radius-control: 0.75rem;
+  --ls-radius-card: 1.25rem;
+  --ls-touch: max(48px, 3rem);
+  --ls-type-body: max(18px, 1.125rem);
+  --ls-type-title: clamp(1.75rem, 1.5rem + 2vw, 2.5rem);
+  --ls-motion-fast: 140ms;
+  --ls-motion-ease: ease-out;
+  --ls-shadow: 0 4px 12px rgb(0 48 73 / 6%);
+  color: var(--ls-text);
+  background: var(--ls-background);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: var(--ls-type-body);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.learning-surface :focus-visible {
+  outline: 3px solid var(--ls-ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--ls-surface);
+}
+
+.ls-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ls-space-2);
+  min-block-size: var(--ls-touch);
+  min-inline-size: var(--ls-touch);
+  max-inline-size: 100%;
+  padding: var(--ls-space-2) var(--ls-space-4);
+  border: 1px solid var(--ls-ink);
+  border-radius: var(--ls-radius-control);
+  color: white;
+  background: var(--ls-ink);
+  cursor: pointer;
+  font-weight: 700;
+  text-align: center;
+  /* Change foreground and surface together to keep contrast when state changes. */
+  transition: box-shadow var(--ls-motion-fast) var(--ls-motion-ease);
+}
+
+.ls-button:not(:disabled):hover {
+  background: var(--ls-ink-hover);
+}
+.ls-button[data-variant='secondary'] {
+  color: var(--ls-ink);
+  background: var(--ls-surface);
+}
+.ls-button[data-variant='secondary']:not(:disabled):hover {
+  background: var(--studytomy-accent-soft, #fff0e8);
+}
+.ls-button:disabled {
+  color: var(--ls-muted);
+  background: var(--studytomy-secondary, #e5edf2);
+  border-color: var(--ls-control-border);
+  cursor: not-allowed;
+}
+
+.ls-card {
+  min-inline-size: 0;
+  padding: clamp(var(--ls-space-4), 3vw, var(--ls-space-5));
+  border: 1px solid var(--ls-border);
+  border-radius: var(--ls-radius-card);
+  background: var(--ls-surface);
+  box-shadow: var(--ls-shadow);
+}
+
+.ls-subject {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ls-space-2);
+  max-inline-size: 100%;
+  padding: var(--ls-space-1) var(--ls-space-3);
+  border-radius: 999px;
+  background: var(--ls-subject-bg, #e4eff5);
+  color: var(--ls-subject-ink, #003049);
+  font-weight: 700;
+}
+
+.ls-subject[data-accent='cinnabar'] {
+  --ls-subject-bg: #ffe8e5;
+  --ls-subject-ink: #861d1d;
+}
+.ls-subject[data-accent='orange'] {
+  --ls-subject-bg: #ffedd9;
+  --ls-subject-ink: #803500;
+}
+.ls-subject[data-accent='maize'] {
+  --ls-subject-bg: var(--studytomy-accent-soft, #fff0e8);
+  --ls-subject-ink: var(--studytomy-accent, #b54708);
+}
+.ls-subject[data-accent='bone'] {
+  --ls-subject-bg: var(--studytomy-secondary, #e5edf2);
+  --ls-subject-ink: var(--studytomy-primary, #01304c);
+}
+.ls-subject[data-accent='slate'] {
+  --ls-subject-bg: #ebebf4;
+  --ls-subject-ink: #2b2e44;
+}
+
+.ls-subject svg,
+.ls-callout > svg,
+.ls-state-icon {
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  flex: none;
+}
+
+.ls-callout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--ls-space-3);
+  padding: var(--ls-space-4);
+  border-radius: var(--ls-radius-control);
+  border-inline-start: 4px solid currentColor;
+  background: #edf5fa;
+  color: #003049;
+}
+
+.ls-callout > svg {
+  margin-block-start: 0.17em;
+}
+.ls-callout[data-tone='success'] {
+  background: #e8f5ed;
+  color: #174b33;
+}
+.ls-callout[data-tone='attention'] {
+  background: var(--studytomy-accent-soft, #fff0e8);
+  color: var(--studytomy-primary, #01304c);
+}
+.ls-callout-detail {
+  margin-block-start: var(--ls-space-1);
+}
+
+.ls-state {
+  display: grid;
+  gap: var(--ls-space-4);
+  justify-items: start;
+}
+.ls-state-icon {
+  margin-block-end: var(--ls-space-2);
+}
+.ls-state[data-state='error'] .ls-state-icon {
+  color: #861d1d;
+}
+
+.ls-progress {
+  display: grid;
+  gap: var(--ls-space-2);
+}
+.ls-progress progress {
+  appearance: none;
+  display: block;
+  inline-size: 100%;
+  block-size: 0.875rem;
+  border: 1px solid var(--ls-control-border);
+  border-radius: 999px;
+  overflow: hidden;
+  color: var(--ls-ink);
+  background: var(--studytomy-secondary, #e5edf2);
+}
+.ls-progress progress::-webkit-progress-bar {
+  background: var(--studytomy-secondary, #e5edf2);
+}
+.ls-progress progress::-webkit-progress-value {
+  background: var(--ls-ink);
+}
+.ls-progress progress::-moz-progress-bar {
+  background: var(--ls-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .learning-surface {
+    --ls-motion-fast: 0ms;
+  }
+}
+@media (forced-colors: active) {
+  .learning-surface :focus-visible {
+    outline-color: Highlight;
+  }
+  .ls-progress progress {
+    appearance: auto;
+  }
+}

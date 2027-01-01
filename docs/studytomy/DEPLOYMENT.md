@@ -9,32 +9,35 @@ Each site has an independent enable switch. Only the owner should enable a site 
 | Studytomy Portal (`lms.studytomy.com`) | [Deploy Portal](../../.github/workflows/deploy-portal.yml) | After **CI Build** and **Repository security checks** pass for the commit that is still the head of `main`, or on **Run workflow** from `main` |
 | Studytomy Portal rollback | [Roll back Portal](../../.github/workflows/rollback-portal.yml) | Manually, from `main`, with the input `rollback` |
 | Public website (`studytomy.com`, Hostinger VPS) | [Deploy website](../../.github/workflows/deploy-website.yml) | After **Studytomy website**, **CI Build** and **Repository security checks** pass for the commit that is still the head of `main`, or on **Run workflow** from `main` |
+| Practice site and narration Worker | [Practice CI/CD](../../.github/workflows/practice.yml) | Independent verified live-revision gates after exact main CI/security and explicitly confirmed exclusive cutover |
 
 ### Automatic selection
 
-Each push to `main` starts two read-only decision jobs. They compare the trees before and after the entire push using [the deployment selector](../../scripts/deploy-changed.sh). The jobs can appear green while the actual build and publish jobs are skipped. CI and security checks still run.
+Each push to `main` runs the authoritative [affected-project detector](CI-AFFECTED-PROJECTS.md). The [deployment selector](../../scripts/deploy-changed.sh) compares each actual verified live Git revision with the candidate, including earlier unreleased changes, rather than assuming the last push was deployed. The jobs can appear green while unaffected build/publish jobs are intentionally skipped. Mandatory security checks still run.
 
 | Changed inputs | Automatic release |
 | --- | --- |
-| Website app or root Bun workspace manifest, lockfile or configuration | Website |
+| Website app | Website |
+| Practice app | Practice and any affected narration Worker |
+| Root Bun workspace manifest, lockfile or shared Tomy | All actual affected consumers |
 | Portal web or API, collaboration runtime, lab manifest, combined Docker image inputs or migration approvals | Portal |
-| Inputs for both sites, including shared visual practice components and moves between sites | Both independently |
+| Inputs for multiple sites, including shared visual practice components and moves between sites | Each affected site independently |
 | Documentation, workflow definitions or test suites alone | Neither |
 
-The Portal image uses its own dependency locks. Update the selector and its tests when adding a build input. Missing comparison history fails the decision. **Run workflow** on `main` deliberately bypasses file selection for a redeploy, subject to the same enable switch, checks and approvals. If a newer push supersedes a release before it publishes, check the live revision and use this manual option for any outstanding changes from an earlier push.
+The Portal image uses its own dependency lock. Missing comparison or live release evidence fails closed and runs full validation; **Run workflow** still compares to the actual verified deployment base. A newer push or failed deployment cannot erase outstanding changes.
 
 ### Portal deploy, step by step
 
 1. **Gate** — skips with a warning unless the repository variable `STUDYTOMY_PORTAL_DEPLOY_ENABLED` is `true`. Skips if a newer commit has reached `main`. Fails if either check workflow did not pass for the exact commit.
 2. **Build** — builds the combined image from the root [`Dockerfile`](../../Dockerfile) with `LEARNHOUSE_PUBLIC=true`, smoke-tests it, and pushes `ghcr.io/nirzaf/studytomyportal:sha-<commit>`. The deploy uses the image digest, not the tag.
 3. **Approval** — the deploy job uses the `production` environment, so a required reviewer approves the run in GitHub before any secret is released or the server is contacted.
-4. **Server** — the job copies [`deploy/portal`](../../deploy/portal) to a temporary directory on the server over SSH (host key pinned) and runs [`deploy.sh`](../../deploy/portal/deploy.sh):
-   1. **Preflight**: Docker Compose v2, the install directory, `.env`, the application service, and no hand-written Compose override file.
+4. **Server** — the pinned SSH key invokes only root-owned [`receive.py`](../../deploy/portal/receive.py), which accepts the exact designated repository image digest, candidate SHA, current verified source/image identity and installed tooling digest. No arbitrary SSH command or script upload is permitted. It calls the installed reviewed [`deploy.sh`](../../deploy/portal/deploy.sh):
+   1. **Preflight**: verify actual `studytomy` Compose project, `/opt/studytomy`, service `portal`, ordered original `compose.yaml` and `compose.override.yaml`, current OCI source/image identity, health and two distinct retained rollback image receipts under the server lock.
    2. **Pull** the new image with a throwaway registry login (the job's own short-lived token; nothing is stored on the server).
    3. **Migration guard**: [`migration_guard.py`](../../deploy/portal/migration_guard.py) runs inside the new image against the production database with a read-only connection. It lists every Alembic revision the API would apply on startup and **stops the deploy unless each one is in [`approved-migrations.txt`](../../deploy/portal/approved-migrations.txt)**. It also stops if the database is unstamped, empty, or at a revision the new code does not know.
    4. **Backup**: `pg_dump -Fc` to `backups/pre-deploy-<UTC time>-<commit>.dump` in the install directory, then `pg_restore --list` to prove it reads back. A Compose `db` service is dumped from inside its container; an external database is dumped with the pinned PostgreSQL 19 client on the app container's network.
-   5. **Switch**: writes the image digest to `docker-compose.override.yml` (marked as managed) and recreates only the application service. The previous override, or its absence, is saved under `.studytomy-deploy/`.
-   6. **Health**: waits up to 10 minutes for the image's health check (`/api/v1/health` and `/api/health`). If it fails, the previous image is restored automatically and the job fails.
+   5. **Switch**: writes the image digest to a separate managed image-only `compose.studytomy-release.yaml` third overlay. Original administrator Compose files remain byte-identical. Recreate only `portal`, without building/pulling unrelated services; verify the exact new image ID/source label. The previous verified image is tagged and archived without deleting older recovery points.
+   6. **Health**: waits up to 10 minutes for the image's health check (`/api/v1/health` and `/api/health`). If recreation, health or immutable identity fails, the exact verified prior image is restored, prior rollback slots are retained, and the job fails. Public source identity is checked independently after origin health.
 
 Nothing changes on the server before the guard and the backup succeed. A missing secret fails the job before the server is contacted.
 
@@ -46,30 +49,54 @@ Nothing changes on the server before the guard and the backup succeed. A missing
 
 ## One-time setup (repository owner)
 
-The server must run the Studytomy Portal as a Docker Compose install (the layout the LearnHouse CLI generates: `docker-compose.yml` or `compose.yaml`, an `.env`, and an application service named `learnhouse-app` that runs the combined image). If the live server uses a different layout, move it onto this one first; the script refuses to guess.
+The verified existing production layout is project `studytomy`, working directory
+`/opt/studytomy`, service `portal`, with administrator-managed ordered `compose.yaml`
+and `compose.override.yaml`. Do not move, merge, overwrite or normalize those files.
+The deploy script writes only its third managed image-only overlay.
 
-1. **Server user**: create a dedicated SSH user on the server that can run `docker` and write to the install directory. Generate a new key pair for it (for example `ssh-keygen -t ed25519 -C studytomy-deploy`) and add the public key to that user's `authorized_keys`. Do not reuse a personal key.
-2. **Environment**: in GitHub, **Settings → Environments → New environment** named `production`. Add yourself under **Required reviewers**, and under **Deployment branches and tags** allow only `main`. Create the environment and its reviewer before adding secrets; a job that names an environment creates it without protection if it does not exist.
-3. **Environment secrets** (in `production`, not repository secrets):
+1. **Restricted receiver and recovery:** install the four reviewed root-owned files
+   `receive.py`, `deploy.sh`, `migration_guard.py`, `approved-migrations.txt`
+   together in `/opt/studytomy-deploy`, with root ownership and no group/other write
+   access. Verify `python3 -I /opt/studytomy-deploy/receive.py --digest` against
+   the exact reviewed commit. Install a dedicated key with
+   `restrict,command="/usr/bin/python3 -I /opt/studytomy-deploy/receive.py"`.
+   Never install an unrestricted operator/root login key. The receiver permits
+   only this repository's exact `publish` or one of two recorded `rollback` slots;
+   it refuses an unexpected tooling digest. Production tooling updates need
+   separate reviewed operator installation, not automatic remote shell uploads.
+2. **Environment:** `production`, only `main`, with the owner as required reviewer.
+   Keep the deploy switch off until the verified candidate and both prior exact
+   recovery images are staged. The initial reconstructed recovery evidence is
+   documented in [Monorepo migration](MONOREPO-MIGRATION.md).
+3. **Recovery receipts:** stage each independently verified prior local image with
+   tag `studytomy-portal-recovery:sha-<revision>-<first16-image-id>`. Verify its exact
+   Docker image ID and `org.opencontainers.image.revision` label. As the authorised
+   operator create a root-only receipt directory under `.studytomy-deploy/rollback-points/`
+   named `<revision>-<first16-image-id>.initial` (distinct from active). Store `revision`,
+   `image-id` (`sha256:…`), `recovery-tag`, and `verified-at`. Point root-only
+   `rollback.previous` and `rollback.previous2` at the respective receipt basenames.
+   The script verifies both independent slots before any switch, and refuses
+   missing, mismatched or current-image slots. It archives the healthy live image
+   before switching and advances slots only after exact successful health. No old
+   image/backup removal is authorised by this receiver.
+4. **Environment secrets** (in protected `production`, not repository secrets):
 
    | Secret | Holds |
    | --- | --- |
-   | `STUDYTOMY_SSH_HOST` | Server hostname or IP address |
-   | `STUDYTOMY_SSH_USER` | The deploy user from step 1 |
-   | `STUDYTOMY_SSH_PRIVATE_KEY` | That user's private key (whole file) |
-   | `STUDYTOMY_SSH_KNOWN_HOSTS` | The server's host key line(s), from `ssh-keyscan -t ed25519 <host>` checked against the key shown on the server itself |
-   | `STUDYTOMY_DEPLOY_DIR` | Absolute path of the Compose install directory |
+   | `STUDYTOMY_SSH_HOST` | Verified server address |
+   | `STUDYTOMY_SSH_USER` | Account with the exact forced command, not interactive login |
+   | `STUDYTOMY_SSH_PRIVATE_KEY` | Dedicated restricted automation key, stored directly |
+   | `STUDYTOMY_SSH_KNOWN_HOSTS` | Verified pinned server host key line(s) |
 
-4. **Variables** (repository or environment variables):
-
-   | Variable | Holds |
-   | --- | --- |
-   | `STUDYTOMY_PORTAL_DEPLOY_ENABLED` | `true` to switch deploys on; anything else skips them |
-   | `STUDYTOMY_SSH_PORT` | Optional; SSH port, default `22` |
-   | `STUDYTOMY_APP_SERVICE` | Optional; Compose service name, default `learnhouse-app` |
-
-5. **Image access**: the first build creates the `studytomyportal` package in GitHub Container Registry. The deploy job pulls it with its own token, so no registry credential is needed on the server.
-6. **First run**: open **Actions → Deploy Portal → Run workflow** on `main`. Expect the migration guard to list the pending revisions between the live database and `main`, and to stop there until they are approved.
+   The fixed directory and service are not CI-controlled parameters.
+   `STUDYTOMY_SSH_PORT` defaults to 22. Repository variable
+   `STUDYTOMY_PORTAL_DEPLOY_ENABLED=true` is permitted only after the complete
+   checks, owner review and recovery staging. It does not approve migrations.
+5. **Image access:** the first verified build publishes the project's exact GHCR
+   digest. The deploy job's short-lived registry token is passed to the restricted
+   receiver only on stdin and used for the throwaway registry login. No long-lived
+   registry private credential lives on the server. Any pending unapproved Alembic
+   revision stops before image switch.
 
 ### Website (Hostinger VPS)
 
@@ -91,12 +118,12 @@ Production migrations stay blocked until their business decisions are approved; 
 
 ## Rolling back
 
-- **Image only** (no migration applied by the failed deploy): run **Actions → Roll back Portal** from `main` with `rollback`. It restores the image that ran before the last deploy and checks health. A failed health check after a deploy already does this automatically.
+- **Image only** (no migration applied by the failed deploy): run **Actions → Roll back Portal** from `main` with `rollback` and choose `previous` or `previous2`. It verifies the selected local exact image and source receipt, recreates only Portal, checks health and verifies the actual public Git revision. A failed rollback restores the exact previously healthy image. An unsuccessful new deployment similarly restores its prior image automatically.
 - **After migrations applied**: an older build refuses a newer Alembic head and stays down. Either keep the new build and fix forward, or follow [Older-application rollback](MIGRATION-AND-ROLLBACK.md#older-application-rollback) (the `LEARNHOUSE_ALLOW_UNKNOWN_ALEMBIC_HEAD` option, only for verified additive migrations), or restore the pre-deploy dump. Restoring is destructive and is done by hand: stop the application service, restore `backups/pre-deploy-<…>.dump` with `pg_restore --clean --if-exists --single-transaction` into the production database, then run the rollback workflow. Writes made after the deploy are lost.
 
 - For the website, consult `/opt/studytomy-public/releases/<active-build>/ROLLBACK.txt` on the VPS. Run that release’s `promote.py rollback` with the administrator account. Revert the change on main to publish a replacement.
 
-Deploy history is in `.studytomy-deploy/history.log` in the install directory. Backups are not deleted automatically; prune old dumps and website archives by hand when disk space needs it.
+Deploy history is in `.studytomy-deploy/history.log` in the install directory. Retain the live release plus the two most recent independently verified rollback images/archives, all required recovery copies and audit receipts. No unattended deletion. Reclaim older artifacts only after verifying the retained recovery points and separately applying the approved retention policy.
 
 ---
 

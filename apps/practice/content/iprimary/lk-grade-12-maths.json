@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "maths",
+  "yearId": "lk-grade-12",
+  "title": "Maths",
+  "order": 0,
+  "board": "sri-lanka-national",
+  "boards": ["sri-lanka-national"],
+  "frameworkVersion": "Sri Lanka National Curriculum, Grade 12 (English medium)",
+  "gradeLevel": 12,
+  "accent": "prussian",
+  "icon": "calculator",
+  "status": "available",
+  "units": [
+    {
+      "id": "vectors",
+      "title": "Vectors",
+      "order": 1,
+      "canonicalTopicId": "lk12-vectors",
+      "lessons": [
+        {
+          "id": "lk12-sideways-city",
+          "title": "Combined Mathematics · Vectors",
+          "order": 1,
+          "contentVersion": 2,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 12 (English medium)",
+          "gradeLevel": 12,
+          "canonicalTopicId": "lk12-vectors",
+          "objectives": [
+            {
+              "id": "offset",
+              "text": "Find the displacement vector from one point to another."
+            },
+            {
+              "id": "steady",
+              "text": "Add vectors after multiplying them by positive or negative numbers."
+            },
+            {
+              "id": "via",
+              "text": "Explain why different paths can have the same displacement."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 48125,
+                "text": "A displacement is a change of position, with a size and a direction. To find it, subtract the start from the destination, one component at a time. From (−1, 3) to (2, 1) the displacement is (3, −2). Multiplying a vector by a number scales both components. A negative number also reverses the direction, so −2 times (1, 3) is (−2, −6). Add vectors one component at a time: (3, −2) + (−2, −6) = (1, −8). Changing the order in which you add two vectors moves the stop in the middle but not the finish. Displacement depends only on the start and the finish, so a long route and a short one can have the same displacement."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "callout-key",
+                "startMs": 48125,
+                "endMs": 58650,
+                "text": "Subtract the start from the destination. A negative multiplier reverses an arrow. Swapping the legs changes the stop but keeps the sum."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Sideways City",
+              "gameId": "sideways-city",
+              "summary": "Slide streets beneath a parade bell. Change its route to reveal the relief on its other face."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "How it works",
+              "paragraphs": [
+                "A displacement is a change of position, with a size and a direction. To find it, subtract the start from the destination, one component at a time. From (−1, 3) to (2, 1) the displacement is (3, −2).",
+                "Multiplying a vector by a number scales both components. A negative number also reverses the direction, so −2 times (1, 3) is (−2, −6). Add vectors one component at a time: (3, −2) + (−2, −6) = (1, −8).",
+                "Changing the order in which you add two vectors moves the stop in the middle but not the finish. Displacement depends only on the start and the finish, so a long route and a short one can have the same displacement."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Remember",
+              "tone": "remember",
+              "text": "Subtract the start from the destination. A negative multiplier reverses an arrow. Swapping the legs changes the stop but keeps the sum."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Work it through",
+              "prompt": "Find the displacement from (−1, 3) to (2, 1) and its magnitude.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Subtract the start",
+                  "explanation": "The components are 2 − (−1) = 3 and 1 − 3 = −2."
+                },
+                {
+                  "id": "st2",
+                  "title": "Find the length",
+                  "explanation": "√(3² + (−2)²) = √13 tiles."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "term",
+                  "term": "displacement",
+                  "definition": "A displacement records change of position."
+                },
+                {
+                  "id": "magnitude",
+                  "term": "Magnitude",
+                  "definition": "The size of a vector. For (3, −2) it is √(3² + 2²) = √13."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "lk12-sideways-city-check",
+                  "kind": "multiple_choice",
+                  "prompt": "Which movement cancels (−3, 4)?",
+                  "hint": "Add the horizontal components together, then the vertical ones. Both sums must be zero.",
+                  "workedSolution": "The opposite of −3 is 3 and the opposite of 4 is −4. Adding (3, −4) gives (−3 + 3, 4 − 4) = (0, 0).",
+                  "correctFeedback": "Both components cancel, so the second move takes you back to the start.",
+                  "answerId": "a",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "(3, −4)"
+                    },
+                    {
+                      "id": "b",
+                      "label": "(−3, −4)",
+                      "feedback": "The vertical steps cancel, but two steps of −3 give a horizontal change of −6."
+                    },
+                    {
+                      "id": "c",
+                      "label": "(4, −3)",
+                      "feedback": "Swapping the components gives a total of (1, 1). Reverse the sign of each component in its original place."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk12-sideways-city-check"]
+        }
+      ]
+    }
+  ]
+}

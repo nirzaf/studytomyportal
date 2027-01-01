@@ -84,21 +84,28 @@ for ws in "${BUN_WORKSPACES[@]}"; do
   fi
 done
 
-# Docker installs the Portal independently of the root workspace.
-check_portal_lock() (
+# Keep standalone application locks independently verifiable.
+check_app_lock() (
+  app="$1"
   set -eu
   isolated="$(mktemp -d)" || return 1
-  trap 'rm -f "$isolated/package.json" "$isolated/bun.lock"; rmdir "$isolated"' EXIT
-  cp apps/web/{package.json,bun.lock} "$isolated/" || return 1
+  trap 'rm -f "$isolated/package.json" "$isolated/bun.lock" "$isolated/.studytomy-shared/tomy/package.json" "$isolated/.studytomy-shared/ui/package.json"; rmdir "$isolated/.studytomy-shared/tomy" "$isolated/.studytomy-shared/ui" "$isolated/.studytomy-shared" "$isolated"' EXIT
+  cp "$app/"{package.json,bun.lock} "$isolated/" || return 1
+  mkdir -p "$isolated/.studytomy-shared/"{tomy,ui} || return 1
+  cp packages/tomy/package.json "$isolated/.studytomy-shared/tomy/" || return 1
+  cp packages/ui/package.json "$isolated/.studytomy-shared/ui/" || return 1
+  bun scripts/portal-standalone.mjs "$isolated/package.json" || return 1
   cd "$isolated" || return 1
   if (( CHECK )); then
     bun install --lockfile-only --frozen-lockfile || return 1
   else
     bun install --lockfile-only || return 1
-    cp bun.lock "$ROOT/apps/web/bun.lock"
+    cp bun.lock "$ROOT/$app/bun.lock"
   fi
 )
-check_portal_lock || FAILED+=("apps/web/bun.lock")
+for app in apps/web apps/practice; do
+  check_app_lock "$app" || FAILED+=("$app/bun.lock")
+done
 
 # ── uv (apps/api) ──────────────────────────────────────────────────────────
 if [[ -f apps/api/pyproject.toml ]]; then

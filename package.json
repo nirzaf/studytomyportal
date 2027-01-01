@@ -24,16 +24,25 @@
     "docs:inventory": "python3 scripts/docs.py inventory",
     "docs:verify": "python3 scripts/docs.py verify && python3 scripts/test_docs.py",
     "docs:generate": "python3 scripts/docs.py check --write",
-    "repo:hygiene": "python3 scripts/docs.py hygiene"
+    "repo:hygiene": "python3 scripts/docs.py hygiene",
+    "dev:practice": "bun run --cwd apps/practice dev --host 127.0.0.1 --port 3003",
+    "dev:all": "bun run --no-orphans --parallel dev:web dev:website dev:practice",
+    "build:web": "bun run --cwd apps/web build",
+    "build:practice": "bun run --cwd apps/practice build",
+    "test:practice": "bun run --cwd apps/practice test",
+    "test:tomy": "bun test packages/tomy"
   },
   "packageManager": "bun@1.5.0",
   "workspaces": [
     "apps/web",
-    "apps/website"
+    "apps/website",
+    "apps/practice",
+    "packages/tomy",
+    "packages/ui"
   ],
   "overrides": {
     "cross-spawn": "7.1.1",
-    "minimatch@11": "^11.0.10",
+    "minimatch@11": "11.0.28",
     "@typescript-eslint/eslint-plugin": "8.73.0",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
@@ -46,13 +55,17 @@
     "prosemirror-model": "1.25.12",
     "dompurify": ">=3.4.17",
     "postcss": ">=8.5.32",
-    "ws": ">=8.22.1",
+    "ws": "8.23.4",
     "fast-uri": "^4.2.3",
     "brace-expansion@5": ">=5.0.12",
     "brace-expansion@1": ">=1.1.21 <2",
     "source-map-js": ">=1.2.2",
     "katex": "^0.19.0",
     "domutils": "^4.1.2",
-    "prosemirror-transform": "1.12.7"
+    "prosemirror-transform": "1.12.7",
+    "glob@14": "15.0.14",
+    "@isaacs/nonrecursive-glob-match": "1.1.13",
+    "postcss-selector-parser@6": "6.1.6",
+    "tar@7": "8.2.2"
   }
 }

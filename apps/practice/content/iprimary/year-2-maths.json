@@ -1,0 +1,2579 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "maths",
+  "yearId": "year-2",
+  "title": "Maths",
+  "order": 0,
+  "accent": "prussian",
+  "icon": "calculator",
+  "status": "available",
+  "units": [
+    {
+      "id": "place-value",
+      "title": "Place value",
+      "order": 1,
+      "lessons": [
+        {
+          "id": "y2-place-value",
+          "title": "Tens and ones to 100",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "objectives": [
+            {
+              "id": "partition-tens-ones",
+              "text": "I can split a two-digit number into tens and ones."
+            },
+            {
+              "id": "compare-two-digit",
+              "text": "I can compare two-digit numbers by looking at the tens first."
+            },
+            {
+              "id": "number-line-100",
+              "text": "I can place numbers to 100 on a line and find the nearest ten."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "A two-digit number is made of tens and ones. In 47, there are 4 tens and 7 ones."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Numbers like 47 and 74 look alike, but 74 has more tens, so it is bigger."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Always compare the tens first. A big ones digit cannot beat a bigger tens digit."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Tens Harbour",
+              "gameId": "tens-harbour",
+              "summary": "Stack ten-crates and one-crates with Noor the seal, compare cargoes and park buoys on a number line."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Tens and ones",
+              "paragraphs": [
+                "Every two-digit number is made of tens and ones. In 47, the 4 means 4 tens, which is 40, and the 7 means 7 ones. So 47 = 40 + 7.",
+                "You can split a number in other ways too. 47 is also 3 tens and 17 ones, because one ten can be swapped for 10 ones.",
+                "On a number line, numbers grow as you move right. Jumping 10 more changes the tens digit only: 47, then 57, then 67."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Watch out for swapped digits",
+              "paragraphs": [
+                "47 and 74 use the same digits, but they are not the same number. 74 has 7 tens, so it is much bigger than 47, which has only 4 tens.",
+                "When you compare numbers, always look at the tens first. Only if the tens are the same do you need to look at the ones."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Tens first!",
+              "tone": "watch_out",
+              "text": "A big ones digit cannot beat a bigger tens digit. 82 is bigger than 79, even though 9 is bigger than 2, because 8 tens beat 7 tens."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Which is bigger, 58 or 85?",
+              "prompt": "Which number is bigger: 58 or 85?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Look at the tens",
+                  "explanation": "58 has 5 tens. 85 has 8 tens."
+                },
+                {
+                  "id": "st2",
+                  "title": "Compare the tens",
+                  "explanation": "8 tens is more than 5 tens, so we do not need the ones."
+                },
+                {
+                  "id": "st3",
+                  "title": "Write the answer",
+                  "explanation": "85 is bigger than 58. We write 85 > 58."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "tens",
+                  "term": "Tens",
+                  "definition": "Groups of ten. The first digit of a two-digit number counts the tens."
+                },
+                {
+                  "id": "ones",
+                  "term": "Ones",
+                  "definition": "Single units. The second digit of a two-digit number counts the ones."
+                },
+                {
+                  "id": "partition",
+                  "term": "Partition",
+                  "definition": "Split a number into parts, like 47 = 40 + 7."
+                },
+                {
+                  "id": "nearest-ten",
+                  "term": "Nearest ten",
+                  "definition": "The multiple of ten closest to a number. The nearest ten to 67 is 70."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y2pv-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "How many tens are in the number 63?",
+                  "hint": "The first digit counts the tens.",
+                  "workedSolution": "63 = 60 + 3, so there are 6 tens and 3 ones.",
+                  "correctFeedback": "Yes, 63 has 6 tens.",
+                  "options": [
+                    {
+                      "id": "three",
+                      "label": "3 tens",
+                      "feedback": "3 is the ones digit. Look at the first digit for the tens."
+                    },
+                    {
+                      "id": "six",
+                      "label": "6 tens"
+                    },
+                    {
+                      "id": "sixty",
+                      "label": "60 tens",
+                      "feedback": "60 is the value of the tens, but there are only 6 groups of ten."
+                    },
+                    {
+                      "id": "nine",
+                      "label": "9 tens",
+                      "feedback": "Adding the digits does not tell you the tens."
+                    }
+                  ],
+                  "answerId": "six"
+                },
+                {
+                  "id": "y2pv-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "Which number is bigger: 47 or 74?",
+                  "hint": "Compare the tens first.",
+                  "workedSolution": "47 has 4 tens and 74 has 7 tens. 7 tens is more, so 74 is bigger.",
+                  "correctFeedback": "Correct. 74 has more tens.",
+                  "options": [
+                    {
+                      "id": "forty-seven",
+                      "label": "47",
+                      "feedback": "47 has a big ones digit, but only 4 tens. Tens come first."
+                    },
+                    {
+                      "id": "seventy-four",
+                      "label": "74"
+                    },
+                    {
+                      "id": "same",
+                      "label": "They are the same",
+                      "feedback": "They use the same digits, but in different places, so the values differ."
+                    },
+                    {
+                      "id": "cannot-tell",
+                      "label": "You cannot tell",
+                      "feedback": "You can tell by comparing the tens digits."
+                    }
+                  ],
+                  "answerId": "seventy-four"
+                },
+                {
+                  "id": "y2pv-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "What is 10 more than 56?",
+                  "hint": "10 more changes the tens digit only.",
+                  "workedSolution": "56 has 5 tens. One more ten makes 6 tens, and the 6 ones stay. 10 more than 56 is 66.",
+                  "correctFeedback": "Yes, 56 + 10 = 66.",
+                  "options": [
+                    {
+                      "id": "fifty-seven",
+                      "label": "57",
+                      "feedback": "That is 1 more, not 10 more."
+                    },
+                    {
+                      "id": "sixty-six",
+                      "label": "66"
+                    },
+                    {
+                      "id": "sixty-five",
+                      "label": "65",
+                      "feedback": "The digits have swapped places. The ones digit stays 6."
+                    },
+                    {
+                      "id": "seventy-six",
+                      "label": "76",
+                      "feedback": "That is 20 more. Add only one ten."
+                    }
+                  ],
+                  "answerId": "sixty-six"
+                },
+                {
+                  "id": "y2pv-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: 82 is bigger than 79.",
+                  "hint": "Look at the tens first, not the ones.",
+                  "workedSolution": "True. 82 has 8 tens and 79 has 7 tens, so 82 is bigger even though 9 is bigger than 2.",
+                  "correctFeedback": "True. Tens first!",
+                  "answer": true
+                },
+                {
+                  "id": "y2pv-q5",
+                  "kind": "fill_blank",
+                  "prompt": "58 can be split as 4 tens and how many ones? Type just the number.",
+                  "hint": "4 tens make 40. Count on from 40 to 58.",
+                  "workedSolution": "4 tens make 40. 58 − 40 = 18, so 58 is 4 tens and 18 ones.",
+                  "correctFeedback": "Yes, 18 ones.",
+                  "acceptedAnswers": ["18", "eighteen"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y2pv-q6",
+                  "kind": "ordering",
+                  "prompt": "Put these numbers in order from smallest to biggest: 65, 56, 69, 60.",
+                  "hint": "Compare the tens first. Three numbers have 6 tens.",
+                  "workedSolution": "56 has 5 tens, so it is smallest. Then 60, 65 and 69 in ones order. The order is 56, 60, 65, 69.",
+                  "correctFeedback": "Well done. Tens first, then ones.",
+                  "items": [
+                    {
+                      "id": "n65",
+                      "label": "65"
+                    },
+                    {
+                      "id": "n56",
+                      "label": "56"
+                    },
+                    {
+                      "id": "n69",
+                      "label": "69"
+                    },
+                    {
+                      "id": "n60",
+                      "label": "60"
+                    }
+                  ],
+                  "answerIds": ["n56", "n60", "n65", "n69"]
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Split numbers into tens and ones, compare tens first, and jump in tens on a number line."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y2pv-q1",
+            "y2pv-q2",
+            "y2pv-q3",
+            "y2pv-q4",
+            "y2pv-q5",
+            "y2pv-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "addition-and-subtraction",
+      "title": "Addition and subtraction",
+      "order": 2,
+      "lessons": [
+        {
+          "id": "y2-addition-subtraction-money",
+          "title": "Adding, subtracting and QAR change",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "objectives": [
+            {
+              "id": "add-bridge-ten",
+              "text": "I can add two-digit numbers by bridging through ten."
+            },
+            {
+              "id": "change-qar",
+              "text": "I can find change from QAR 20 and QAR 50 by counting up."
+            },
+            {
+              "id": "missing-number",
+              "text": "I can find a missing number using the inverse operation."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Prices are in Qatari riyals. To add, bridge through ten: hop to the next ten, then add the rest."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Change is the gap between the price and the money paid. Count up across the gap."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Remember to count up for change. Never add the price and the money paid together."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Sami’s Market Stall",
+              "gameId": "market-change",
+              "summary": "Add prices, bridge through ten and give exact QAR change with Sami the market cat."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Adding and taking away with money",
+              "paragraphs": [
+                "At the market, prices are in Qatari riyals, written QAR. A 10 QAR note is worth ten 1 QAR coins.",
+                "To add, bridge through ten. For 28 + 15, add 2 to reach 30, then add the other 13. The total is 43 QAR.",
+                "To find change, count up from the price to the money paid. From 34 QAR up to 50 QAR is 16 QAR of change."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Change is not adding",
+              "paragraphs": [
+                "If a rug costs 34 QAR and you pay with 50 QAR, the change is not 34 + 50. Change is the gap between the price and the money paid.",
+                "Count up across the gap: 34 to 40 is 6, then 40 to 50 is 10 more. The change is 16 QAR."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Count up for change",
+              "tone": "remember",
+              "text": "Change means counting up from the price to the money paid. Never add the price and the money paid together."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Change from 50 QAR",
+              "prompt": "A toy costs 27 QAR. You pay with 50 QAR. How much change do you get?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Count up to the next ten",
+                  "explanation": "From 27 to 30 is 3."
+                },
+                {
+                  "id": "st2",
+                  "title": "Count up in tens",
+                  "explanation": "From 30 to 50 is 20 more."
+                },
+                {
+                  "id": "st3",
+                  "title": "Add the jumps",
+                  "explanation": "3 + 20 = 23. The change is 23 QAR."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "bridge",
+                  "term": "Bridge through ten",
+                  "definition": "Hop to the next ten first when adding, then add the rest."
+                },
+                {
+                  "id": "change",
+                  "term": "Change",
+                  "definition": "The money you get back. It is the gap between the price and the money paid."
+                },
+                {
+                  "id": "inverse",
+                  "term": "Inverse",
+                  "definition": "The opposite operation. Subtraction undoes addition."
+                },
+                {
+                  "id": "total",
+                  "term": "Total",
+                  "definition": "The whole amount when parts are added together."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y2as-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "What is 28 + 15?",
+                  "hint": "Bridge: 28 needs 2 more to reach 30.",
+                  "workedSolution": "28 + 2 = 30, then add the other 13. 30 + 13 = 43.",
+                  "correctFeedback": "Yes, 28 + 15 = 43.",
+                  "options": [
+                    {
+                      "id": "thirty-three",
+                      "label": "33",
+                      "feedback": "You bridged to 30 but forgot to count that ten in the total."
+                    },
+                    {
+                      "id": "forty-three",
+                      "label": "43"
+                    },
+                    {
+                      "id": "forty-two",
+                      "label": "42",
+                      "feedback": "Count the bridge again: 28 + 2 = 30, then 30 + 13 = 43."
+                    },
+                    {
+                      "id": "fifty-three",
+                      "label": "53",
+                      "feedback": "That adds an extra ten. Only one ten is bridged."
+                    }
+                  ],
+                  "answerId": "forty-three"
+                },
+                {
+                  "id": "y2as-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "A scarf costs 13 QAR. You pay with 20 QAR. How much change do you get?",
+                  "hint": "Count up from 13 to 20.",
+                  "workedSolution": "From 13 to 20 is 7, so the change is 7 QAR.",
+                  "correctFeedback": "Correct, 7 QAR change.",
+                  "options": [
+                    {
+                      "id": "seven",
+                      "label": "7 QAR"
+                    },
+                    {
+                      "id": "thirty-three",
+                      "label": "33 QAR",
+                      "feedback": "That adds the price and the money paid. Change is the gap between them."
+                    },
+                    {
+                      "id": "seventeen",
+                      "label": "17 QAR",
+                      "feedback": "Count up from 13: 14, 15, 16, 17, 18, 19, 20 is 7 steps."
+                    },
+                    {
+                      "id": "three",
+                      "label": "3 QAR",
+                      "feedback": "Check the gap: 13 + 3 = 16, not 20."
+                    }
+                  ],
+                  "answerId": "seven"
+                },
+                {
+                  "id": "y2as-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "A rug costs 34 QAR. You pay with 50 QAR. How much change do you get?",
+                  "hint": "Count up from 34 to 40, then to 50.",
+                  "workedSolution": "34 to 40 is 6, then 40 to 50 is 10. 6 + 10 = 16 QAR change.",
+                  "correctFeedback": "Yes, 16 QAR.",
+                  "options": [
+                    {
+                      "id": "twenty-four",
+                      "label": "24 QAR",
+                      "feedback": "Swapping digits to subtract gives the wrong answer. Count up instead."
+                    },
+                    {
+                      "id": "sixteen",
+                      "label": "16 QAR"
+                    },
+                    {
+                      "id": "eighty-four",
+                      "label": "84 QAR",
+                      "feedback": "That adds the price and the money paid together."
+                    },
+                    {
+                      "id": "six",
+                      "label": "6 QAR",
+                      "feedback": "You counted up to 40 but stopped. Keep going to 50."
+                    }
+                  ],
+                  "answerId": "sixteen"
+                },
+                {
+                  "id": "y2as-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: to find change, you add the price and the money paid.",
+                  "hint": "Think about what change means.",
+                  "workedSolution": "False. Change is the gap between the price and the money paid, so you count up or subtract.",
+                  "correctFeedback": "False. Count up from the price.",
+                  "answer": false
+                },
+                {
+                  "id": "y2as-q5",
+                  "kind": "fill_blank",
+                  "prompt": "Fill in the missing number: □ + 26 = 58. Type just the number.",
+                  "hint": "Use the inverse: 58 take away 26.",
+                  "workedSolution": "58 − 26 = 32, so the missing number is 32. Check: 32 + 26 = 58.",
+                  "correctFeedback": "Yes, 32.",
+                  "acceptedAnswers": ["32", "thirty-two"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y2as-q6",
+                  "kind": "matching",
+                  "prompt": "Match each sum to its answer.",
+                  "hint": "Bridge through ten for each sum.",
+                  "workedSolution": "35 + 26 = 61, 46 + 37 = 83 and 57 + 28 = 85.",
+                  "correctFeedback": "All matched. Bridging makes adding easier.",
+                  "left": [
+                    {
+                      "id": "s1",
+                      "label": "35 + 26"
+                    },
+                    {
+                      "id": "s2",
+                      "label": "46 + 37"
+                    },
+                    {
+                      "id": "s3",
+                      "label": "57 + 28"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "a85",
+                      "label": "85"
+                    },
+                    {
+                      "id": "a61",
+                      "label": "61"
+                    },
+                    {
+                      "id": "a83",
+                      "label": "83"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "s1",
+                      "rightId": "a61"
+                    },
+                    {
+                      "leftId": "s2",
+                      "rightId": "a83"
+                    },
+                    {
+                      "leftId": "s3",
+                      "rightId": "a85"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Bridge through ten to add, count up for change, and use the inverse for missing numbers."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y2as-q1",
+            "y2as-q2",
+            "y2as-q3",
+            "y2as-q4",
+            "y2as-q5",
+            "y2as-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "multiplication",
+      "title": "Multiplication",
+      "order": 3,
+      "lessons": [
+        {
+          "id": "y2-multiplication-arrays",
+          "title": "Doubles, halves and the 2, 5 and 10 tables",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "objectives": [
+            {
+              "id": "doubles-halves",
+              "text": "I can find doubles and halves of numbers within 20."
+            },
+            {
+              "id": "arrays-tables",
+              "text": "I can use arrays for the 2, 5 and 10 times tables."
+            },
+            {
+              "id": "turn-array",
+              "text": "I can show that 3 × 5 and 5 × 3 give the same total."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "An array is objects in neat rows. Three rows of five is three lots of five, which makes fifteen."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Turning an array swaps rows and columns, but the total stays the same."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Multiplication means lots of, not plus. Three lots of five is fifteen, not eight."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Array Orchard",
+              "gameId": "array-orchard",
+              "summary": "Plant rows of apple trees with Wren the robin, mirror doubles and turn arrays around."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Rows, doubles and arrays",
+              "paragraphs": [
+                "An array is objects in neat rows. 3 rows of 5 trees is 3 lots of 5, written 3 × 5. Counting in fives gives 5, 10, 15.",
+                "A double is two equal lots. Double 7 is 7 + 7 = 14. A half is one of two equal parts, so half of 18 is 9.",
+                "Near doubles help too. 8 + 9 is one more than double 8, so it is 17."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Turning an array",
+              "paragraphs": [
+                "If you turn an array around, rows become columns. 3 rows of 5 becomes 5 rows of 3.",
+                "No trees are added or taken away, so the total stays the same: 3 × 5 = 5 × 3 = 15. Multiplication can be done in any order."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Lots of, not plus",
+              "tone": "watch_out",
+              "text": "3 × 5 does not mean 3 + 5. It means 3 lots of 5, which is 5 + 5 + 5 = 15."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Counting an array",
+              "prompt": "An orchard has 4 rows with 5 trees in each row. How many trees are there?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "See the lots",
+                  "explanation": "4 rows of 5 is 4 lots of 5, written 4 × 5."
+                },
+                {
+                  "id": "st2",
+                  "title": "Count in fives",
+                  "explanation": "5, 10, 15, 20."
+                },
+                {
+                  "id": "st3",
+                  "title": "Write the answer",
+                  "explanation": "There are 20 trees. 4 × 5 = 20."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "array",
+                  "term": "Array",
+                  "definition": "Objects arranged in neat rows and columns."
+                },
+                {
+                  "id": "double",
+                  "term": "Double",
+                  "definition": "Two equal lots of a number. Double 7 is 14."
+                },
+                {
+                  "id": "half",
+                  "term": "Half",
+                  "definition": "One of two equal parts. Half of 18 is 9."
+                },
+                {
+                  "id": "lots-of",
+                  "term": "Lots of",
+                  "definition": "Equal groups. 3 lots of 5 means 5 + 5 + 5."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y2mu-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "What is double 8?",
+                  "hint": "Double means two lots of 8.",
+                  "workedSolution": "8 + 8 = 16, so double 8 is 16.",
+                  "correctFeedback": "Yes, double 8 is 16.",
+                  "options": [
+                    {
+                      "id": "ten",
+                      "label": "10",
+                      "feedback": "That adds 2. Double means two lots of the same number."
+                    },
+                    {
+                      "id": "sixteen",
+                      "label": "16"
+                    },
+                    {
+                      "id": "eighteen",
+                      "label": "18",
+                      "feedback": "That is double 9. Count 8 + 8 again."
+                    },
+                    {
+                      "id": "sixty-four",
+                      "label": "64",
+                      "feedback": "That is 8 × 8. Double is 8 + 8."
+                    }
+                  ],
+                  "answerId": "sixteen"
+                },
+                {
+                  "id": "y2mu-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "What is 3 × 5?",
+                  "hint": "3 × 5 means 3 lots of 5.",
+                  "workedSolution": "3 lots of 5 is 5 + 5 + 5 = 15.",
+                  "correctFeedback": "Correct, 3 × 5 = 15.",
+                  "options": [
+                    {
+                      "id": "eight",
+                      "label": "8",
+                      "feedback": "That is 3 + 5. Multiplication means lots of."
+                    },
+                    {
+                      "id": "fifteen",
+                      "label": "15"
+                    },
+                    {
+                      "id": "thirty-five",
+                      "label": "35",
+                      "feedback": "That joins the digits. Count 3 lots of 5 instead."
+                    },
+                    {
+                      "id": "twenty",
+                      "label": "20",
+                      "feedback": "That is 4 lots of 5. Count only 3 lots."
+                    }
+                  ],
+                  "answerId": "fifteen"
+                },
+                {
+                  "id": "y2mu-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "What is half of 18?",
+                  "hint": "Ask: what number doubled makes 18?",
+                  "workedSolution": "Double 9 is 18, so half of 18 is 9.",
+                  "correctFeedback": "Yes, half of 18 is 9.",
+                  "options": [
+                    {
+                      "id": "sixteen",
+                      "label": "16",
+                      "feedback": "That takes away 2. Half means two equal parts."
+                    },
+                    {
+                      "id": "nine",
+                      "label": "9"
+                    },
+                    {
+                      "id": "eight",
+                      "label": "8",
+                      "feedback": "Double 8 is 16, not 18. Try 9."
+                    },
+                    {
+                      "id": "thirty-six",
+                      "label": "36",
+                      "feedback": "That is double 18, not half of it."
+                    }
+                  ],
+                  "answerId": "nine"
+                },
+                {
+                  "id": "y2mu-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: 3 × 5 and 5 × 3 give the same answer.",
+                  "hint": "Imagine turning the array around.",
+                  "workedSolution": "True. Turning 3 rows of 5 gives 5 rows of 3, and the total stays 15.",
+                  "correctFeedback": "True. Turning changes nothing.",
+                  "answer": true
+                },
+                {
+                  "id": "y2mu-q5",
+                  "kind": "fill_blank",
+                  "prompt": "Fill in the missing number: 8 + 9 = □. Type just the number.",
+                  "hint": "Use a near double: double 8 is 16.",
+                  "workedSolution": "8 + 9 is one more than double 8, so 16 + 1 = 17.",
+                  "correctFeedback": "Yes, 17.",
+                  "acceptedAnswers": ["17", "seventeen"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y2mu-q6",
+                  "kind": "matching",
+                  "prompt": "Match each multiplication to its answer.",
+                  "hint": "Count in twos, fives and tens.",
+                  "workedSolution": "4 × 5 = 20, 8 × 2 = 16 and 3 × 10 = 30.",
+                  "correctFeedback": "All matched. Counting in equal groups works.",
+                  "left": [
+                    {
+                      "id": "m1",
+                      "label": "4 × 5"
+                    },
+                    {
+                      "id": "m2",
+                      "label": "8 × 2"
+                    },
+                    {
+                      "id": "m3",
+                      "label": "3 × 10"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "a16",
+                      "label": "16"
+                    },
+                    {
+                      "id": "a30",
+                      "label": "30"
+                    },
+                    {
+                      "id": "a20",
+                      "label": "20"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "m1",
+                      "rightId": "a20"
+                    },
+                    {
+                      "leftId": "m2",
+                      "rightId": "a16"
+                    },
+                    {
+                      "leftId": "m3",
+                      "rightId": "a30"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Doubles are two equal lots, arrays show lots of, and turning an array keeps the same total."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y2mu-q1",
+            "y2mu-q2",
+            "y2mu-q3",
+            "y2mu-q4",
+            "y2mu-q5",
+            "y2mu-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "division",
+      "title": "Division",
+      "order": 4,
+      "lessons": [
+        {
+          "id": "y2-division-sharing",
+          "title": "Sharing and grouping equally",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "objectives": [
+            {
+              "id": "share-equally",
+              "text": "I can share amounts equally between 2, 5 and 10."
+            },
+            {
+              "id": "group-equally",
+              "text": "I can make groups of 2, 5 and 10 and count the groups."
+            },
+            {
+              "id": "division-statement",
+              "text": "I can write a division statement and check it with multiplication."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Sharing splits an amount equally. Grouping asks how many groups of a set size you can make."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Sharing knows the number of plates. Grouping knows the size of each bag. More plates means smaller shares."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Fair sharing means every share is equal and all the berries are used."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Picnic Sharing Blanket",
+              "gameId": "picnic-sharing",
+              "summary": "Share berries fairly and pack rolls into bags with Mabel the field mouse."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Sharing and grouping",
+              "paragraphs": [
+                "Sharing means splitting an amount equally. 12 berries shared between 2 plates gives 6 berries on each plate.",
+                "Grouping asks a different question: how many groups can you make? 20 rolls in bags of 5 makes 4 bags.",
+                "Both are division. We write 20 ÷ 5 = 4, and multiplication checks it: 4 × 5 = 20."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Sharing or grouping?",
+              "paragraphs": [
+                "Sharing and grouping sound alike, but they start from different facts. Sharing knows the number of plates and asks how many each. Grouping knows the size of each bag and asks how many bags.",
+                "More plates means fewer berries each. Sharing 20 berries between 10 plates gives only 2 each, but between 2 plates gives 10 each."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Fair means equal",
+              "tone": "remember",
+              "text": "Every share must be equal and all the berries must be used. If one plate has more, it is not fair sharing."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Sharing berries",
+              "prompt": "15 berries are shared equally between 5 plates. How many berries are on each plate?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Deal in rounds",
+                  "explanation": "Each round uses 5 berries, one for each plate."
+                },
+                {
+                  "id": "st2",
+                  "title": "Count the rounds",
+                  "explanation": "5, 10, 15 is three rounds."
+                },
+                {
+                  "id": "st3",
+                  "title": "Write the answer",
+                  "explanation": "Each plate gets 3 berries. 15 ÷ 5 = 3."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "share",
+                  "term": "Share",
+                  "definition": "Split an amount equally between a known number of groups."
+                },
+                {
+                  "id": "group",
+                  "term": "Group",
+                  "definition": "Make sets of a known size and count how many sets there are."
+                },
+                {
+                  "id": "divide",
+                  "term": "Divide",
+                  "definition": "Split into equal groups. The sign is ÷."
+                },
+                {
+                  "id": "equal",
+                  "term": "Equal",
+                  "definition": "The same amount. Fair shares are equal."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y2di-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "12 berries are shared equally between 2 plates. How many berries are on each plate?",
+                  "hint": "Sharing between 2 is halving.",
+                  "workedSolution": "Half of 12 is 6, so each plate gets 6 berries.",
+                  "correctFeedback": "Yes, 6 each.",
+                  "options": [
+                    {
+                      "id": "ten",
+                      "label": "10",
+                      "feedback": "That takes away 2. Sharing between 2 means halving."
+                    },
+                    {
+                      "id": "six",
+                      "label": "6"
+                    },
+                    {
+                      "id": "fourteen",
+                      "label": "14",
+                      "feedback": "That adds. Sharing splits the amount into equal parts."
+                    },
+                    {
+                      "id": "twenty-four",
+                      "label": "24",
+                      "feedback": "That doubles 12. Sharing makes smaller shares."
+                    }
+                  ],
+                  "answerId": "six"
+                },
+                {
+                  "id": "y2di-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "20 rolls are packed in bags of 5. How many bags are there?",
+                  "hint": "Count in fives to 20.",
+                  "workedSolution": "5, 10, 15, 20 is 4 groups of 5, so there are 4 bags.",
+                  "correctFeedback": "Correct, 4 bags.",
+                  "options": [
+                    {
+                      "id": "fifteen",
+                      "label": "15",
+                      "feedback": "That takes away 5 once. Keep making groups of 5."
+                    },
+                    {
+                      "id": "four",
+                      "label": "4"
+                    },
+                    {
+                      "id": "twenty-five",
+                      "label": "25",
+                      "feedback": "That adds 5. Grouping splits 20 into sets of 5."
+                    },
+                    {
+                      "id": "five",
+                      "label": "5",
+                      "feedback": "5 is the size of each bag, not the number of bags."
+                    }
+                  ],
+                  "answerId": "four"
+                },
+                {
+                  "id": "y2di-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "Which statement means 15 shared between 5 gives 3 each?",
+                  "hint": "Division starts with the whole amount.",
+                  "workedSolution": "15 ÷ 5 = 3 starts with 15, shares between 5 and gives 3 each.",
+                  "correctFeedback": "Yes, 15 ÷ 5 = 3.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "15 ÷ 5 = 3"
+                    },
+                    {
+                      "id": "b",
+                      "label": "5 ÷ 15 = 3",
+                      "feedback": "The numbers are in the wrong order. Start with the whole amount, 15."
+                    },
+                    {
+                      "id": "c",
+                      "label": "15 + 5 = 20",
+                      "feedback": "That adds. Sharing is division."
+                    },
+                    {
+                      "id": "d",
+                      "label": "15 ÷ 3 = 5",
+                      "feedback": "That shares 15 between 3, not between 5."
+                    }
+                  ],
+                  "answerId": "a"
+                },
+                {
+                  "id": "y2di-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: sharing 20 berries between 10 plates gives more on each plate than sharing between 2 plates.",
+                  "hint": "More plates means each share is smaller.",
+                  "workedSolution": "False. Between 10 plates each gets 2, but between 2 plates each gets 10.",
+                  "correctFeedback": "False. More plates, smaller shares.",
+                  "answer": false
+                },
+                {
+                  "id": "y2di-q5",
+                  "kind": "fill_blank",
+                  "prompt": "Fill in the missing number: 30 ÷ 10 = □. Type just the number.",
+                  "hint": "How many tens are in 30?",
+                  "workedSolution": "30 is 3 tens, so 30 ÷ 10 = 3.",
+                  "correctFeedback": "Yes, 3.",
+                  "acceptedAnswers": ["3", "three"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y2di-q6",
+                  "kind": "matching",
+                  "prompt": "Match each division to its answer.",
+                  "hint": "Use the 2, 5 and 10 tables to help.",
+                  "workedSolution": "18 ÷ 2 = 9, 35 ÷ 5 = 7 and 40 ÷ 10 = 4.",
+                  "correctFeedback": "All matched. Multiplication checks division.",
+                  "left": [
+                    {
+                      "id": "d1",
+                      "label": "18 ÷ 2"
+                    },
+                    {
+                      "id": "d2",
+                      "label": "35 ÷ 5"
+                    },
+                    {
+                      "id": "d3",
+                      "label": "40 ÷ 10"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "a7",
+                      "label": "7"
+                    },
+                    {
+                      "id": "a4",
+                      "label": "4"
+                    },
+                    {
+                      "id": "a9",
+                      "label": "9"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "d1",
+                      "rightId": "a9"
+                    },
+                    {
+                      "leftId": "d2",
+                      "rightId": "a7"
+                    },
+                    {
+                      "leftId": "d3",
+                      "rightId": "a4"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Share equally, group in equal sets, and check division with multiplication."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y2di-q1",
+            "y2di-q2",
+            "y2di-q3",
+            "y2di-q4",
+            "y2di-q5",
+            "y2di-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fractions",
+      "title": "Fractions",
+      "order": 5,
+      "lessons": [
+        {
+          "id": "y2-fractions",
+          "title": "Halves, quarters and thirds",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "objectives": [
+            {
+              "id": "equal-parts",
+              "text": "I can tell equal parts from unequal parts and name a half, a quarter and a third."
+            },
+            {
+              "id": "fraction-of-shape",
+              "text": "I can find and write 1/2, 1/4, 1/3, 2/4 and 3/4 of a shape."
+            },
+            {
+              "id": "fraction-of-amount",
+              "text": "I can find a half and a quarter of a small amount by sharing fairly."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "A fraction is a fair share. Halves, thirds and quarters must all be equal parts of the whole."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "A bigger bottom number means more pieces, so each piece is smaller. One quarter is smaller than one third."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Watch out: four pieces are only quarters when they are all the same size."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Quilt Quarters",
+              "gameId": "quilt-quarters",
+              "summary": "Cut quilts into equal patches and share buttons fairly with Rosa the tailor bird."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Fair shares are equal shares",
+              "paragraphs": [
+                "A fraction is a fair share of a whole. If you cut a quilt into two pieces, the pieces are only halves when they are exactly the same size.",
+                "Two equal parts make halves. Three equal parts make thirds. Four equal parts make quarters. One part is written 1/2, 1/3 or 1/4.",
+                "The bottom number counts all the equal parts. The top number counts the parts we are talking about, so two quarters is written 2/4."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Bigger bottom, smaller piece",
+              "paragraphs": [
+                "Here is a trick to watch for. A quarter sounds bigger than a third because 4 is bigger than 3. But cutting a whole into more pieces makes each piece smaller, so 1/4 is smaller than 1/3.",
+                "Fractions of amounts work by sharing. Half of 12 buttons is sharing them between 2 piles, so each pile has 6. A quarter of 12 is sharing into 4 piles, so each pile has 3."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Equal pieces every time",
+              "tone": "watch_out",
+              "text": "Four pieces are not always quarters. If one piece is bigger than the others, the sharing is not fair and the pieces have no fraction name. Always check the pieces are equal."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "One quarter of 20 buttons",
+              "prompt": "Rosa has 20 buttons. One quarter of them go on a coat. How many buttons is that?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Share into four piles",
+                  "explanation": "A quarter means sharing into 4 equal piles. Deal the buttons round and round the four piles."
+                },
+                {
+                  "id": "st2",
+                  "title": "Count one pile",
+                  "explanation": "Four piles of 5 make 20, so each pile has 5 buttons."
+                },
+                {
+                  "id": "st3",
+                  "title": "Say the answer",
+                  "explanation": "One quarter of 20 is 5 buttons."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "half",
+                  "term": "Half",
+                  "definition": "One of two equal parts of a whole."
+                },
+                {
+                  "id": "quarter",
+                  "term": "Quarter",
+                  "definition": "One of four equal parts of a whole."
+                },
+                {
+                  "id": "third",
+                  "term": "Third",
+                  "definition": "One of three equal parts of a whole."
+                },
+                {
+                  "id": "equal",
+                  "term": "Equal",
+                  "definition": "Exactly the same size or amount."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y2fr-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "A square quilt is cut into 4 equal patches. One patch is red. What fraction of the quilt is red?",
+                  "hint": "Count all the equal patches, then count the red ones.",
+                  "workedSolution": "There are 4 equal patches and 1 is red, so the fraction is 1/4.",
+                  "correctFeedback": "Yes. One patch out of four equal patches is one quarter, 1/4.",
+                  "options": [
+                    {
+                      "id": "half",
+                      "label": "1/2",
+                      "feedback": "That would be one of only two equal patches."
+                    },
+                    {
+                      "id": "quarter",
+                      "label": "1/4"
+                    },
+                    {
+                      "id": "third",
+                      "label": "1/3",
+                      "feedback": "That would be one of three equal patches."
+                    },
+                    {
+                      "id": "three-quarters",
+                      "label": "3/4",
+                      "feedback": "That would be three red patches, not one."
+                    }
+                  ],
+                  "answerId": "quarter"
+                },
+                {
+                  "id": "y2fr-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "What is one quarter of 8 buttons?",
+                  "hint": "Share the buttons into 4 equal piles. Do not take 4 away.",
+                  "workedSolution": "Sharing 8 buttons into 4 equal piles gives 2 buttons in each pile, so one quarter of 8 is 2.",
+                  "correctFeedback": "Correct. Four piles of 2 make 8.",
+                  "options": [
+                    {
+                      "id": "four",
+                      "label": "4 buttons",
+                      "feedback": "That is 8 take away 4. A quarter means sharing into four piles."
+                    },
+                    {
+                      "id": "two",
+                      "label": "2 buttons"
+                    },
+                    {
+                      "id": "six",
+                      "label": "6 buttons",
+                      "feedback": "That is too many. Four piles of 6 would be 24 buttons."
+                    },
+                    {
+                      "id": "eight",
+                      "label": "8 buttons",
+                      "feedback": "That is all of the buttons, not one quarter."
+                    }
+                  ],
+                  "answerId": "two"
+                },
+                {
+                  "id": "y2fr-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "A cake is cut into 2 pieces. One piece is much bigger than the other. What are the pieces called?",
+                  "hint": "Halves must be exactly the same size.",
+                  "workedSolution": "The pieces are not equal, so they are not halves. They have no fraction name.",
+                  "correctFeedback": "Right. Unequal pieces are not halves.",
+                  "options": [
+                    {
+                      "id": "halves",
+                      "label": "Halves",
+                      "feedback": "Halves must be the same size. These pieces are not equal."
+                    },
+                    {
+                      "id": "quarters",
+                      "label": "Quarters",
+                      "feedback": "Quarters need four equal pieces."
+                    },
+                    {
+                      "id": "not-halves",
+                      "label": "Not halves, because they are not equal"
+                    },
+                    {
+                      "id": "thirds",
+                      "label": "Thirds",
+                      "feedback": "Thirds need three equal pieces."
+                    }
+                  ],
+                  "answerId": "not-halves"
+                },
+                {
+                  "id": "y2fr-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: one quarter of a cake is bigger than one third of the same cake.",
+                  "hint": "Cutting into more pieces makes each piece smaller.",
+                  "workedSolution": "False. Cutting into 4 pieces makes smaller pieces than cutting into 3, so 1/4 is smaller than 1/3.",
+                  "correctFeedback": "Correct. A bigger bottom number means smaller pieces.",
+                  "answer": false
+                },
+                {
+                  "id": "y2fr-q5",
+                  "kind": "fill_blank",
+                  "prompt": "A quilt has 4 equal patches and 3 of them are blue. What is the bottom number of the fraction that is blue?",
+                  "hint": "The bottom number counts all the equal patches.",
+                  "workedSolution": "The bottom number is 4 because the quilt is split into 4 equal patches.",
+                  "correctFeedback": "Yes. The bottom number is 4.",
+                  "acceptedAnswers": ["4", "four"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y2fr-q6",
+                  "kind": "matching",
+                  "prompt": "Match each fraction to how it is made.",
+                  "hint": "The bottom number tells you how many equal parts to make.",
+                  "workedSolution": "1/2 is one of two equal parts, 1/3 is one of three equal parts and 1/4 is one of four equal parts.",
+                  "correctFeedback": "Well done. Each fraction matches its equal parts.",
+                  "left": [
+                    {
+                      "id": "half",
+                      "label": "1/2"
+                    },
+                    {
+                      "id": "third",
+                      "label": "1/3"
+                    },
+                    {
+                      "id": "quarter",
+                      "label": "1/4"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "three-parts",
+                      "label": "One of 3 equal parts"
+                    },
+                    {
+                      "id": "four-parts",
+                      "label": "One of 4 equal parts"
+                    },
+                    {
+                      "id": "two-parts",
+                      "label": "One of 2 equal parts"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "half",
+                      "rightId": "two-parts"
+                    },
+                    {
+                      "leftId": "third",
+                      "rightId": "three-parts"
+                    },
+                    {
+                      "leftId": "quarter",
+                      "rightId": "four-parts"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Fraction pieces must be equal: halves are 2 equal parts, thirds are 3 and quarters are 4. Half of an amount is sharing by 2, and a quarter is sharing by 4."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y2fr-q1",
+            "y2fr-q2",
+            "y2fr-q3",
+            "y2fr-q4",
+            "y2fr-q5",
+            "y2fr-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "measure",
+      "title": "Measure",
+      "order": 6,
+      "lessons": [
+        {
+          "id": "y2-measuring",
+          "title": "Measuring length, mass and time",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "objectives": [
+            {
+              "id": "measure-length",
+              "text": "I can measure length in centimetres and metres, starting the ruler at zero."
+            },
+            {
+              "id": "measure-mass",
+              "text": "I can compare mass in kilograms and grams and measure capacity in litres."
+            },
+            {
+              "id": "tell-time",
+              "text": "I can read o'clock, half past, quarter past and quarter to, and order events."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Measure from zero on the ruler, and read the mark at the far end. One metre is one hundred centimetres."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Big is not always heavy. Use a balance, and watch the short and long hands on the clock."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Watch out: starting at one instead of zero makes every measure one centimetre too big."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Measure Workshop",
+              "gameId": "workshop-measures",
+              "summary": "Measure planks, weigh parcels and set the workshop clock with Bruno the beaver."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Start at zero",
+              "paragraphs": [
+                "To measure a plank, line the ruler up so that 0 is at the very edge. Then read the number at the far end. That number is the length in centimetres.",
+                "Long things are measured in metres. One metre is the same as 100 centimetres, so 2 metres is 200 centimetres.",
+                "Mass is how heavy something is. Grams are for light things and kilograms are for heavy things. Litres measure how much liquid a jug holds."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Big is not always heavy",
+              "paragraphs": [
+                "A huge empty box can be lighter than a small solid brick. Big does not always mean heavy, so use a balance to check. Level pans weigh the same.",
+                "On a clock, the short hand shows the hour and the long hand shows the minutes. Long hand on 12 is o'clock, on 3 is quarter past, on 6 is half past and on 9 is quarter to."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Zero at the edge",
+              "tone": "watch_out",
+              "text": "If you start measuring at 1 instead of 0, every answer comes out one centimetre too big. Always put zero at the edge of the thing you measure."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Which is longer?",
+              "prompt": "Bruno has a 2 m ribbon and a 90 cm rope. Which one is longer?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Use the same unit",
+                  "explanation": "Metres and centimetres are different units, so change them to match."
+                },
+                {
+                  "id": "st2",
+                  "title": "Change metres to centimetres",
+                  "explanation": "One metre is 100 centimetres, so 2 metres is 200 centimetres."
+                },
+                {
+                  "id": "st3",
+                  "title": "Compare",
+                  "explanation": "200 centimetres is longer than 90 centimetres, so the ribbon is longer."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "centimetre",
+                  "term": "Centimetre (cm)",
+                  "definition": "A small unit for measuring length. 100 cm make 1 metre."
+                },
+                {
+                  "id": "metre",
+                  "term": "Metre (m)",
+                  "definition": "A unit for measuring longer lengths."
+                },
+                {
+                  "id": "kilogram",
+                  "term": "Kilogram (kg)",
+                  "definition": "A unit for measuring the mass of heavy things."
+                },
+                {
+                  "id": "litre",
+                  "term": "Litre",
+                  "definition": "A unit for measuring how much liquid a container holds."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y2me-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "A pencil starts at the 0 mark on a ruler and ends at the 9 mark. How long is the pencil?",
+                  "hint": "Read the mark at the far end of the pencil.",
+                  "workedSolution": "The pencil starts at 0 and ends at 9, so it is 9 cm long.",
+                  "correctFeedback": "Yes. The pencil is 9 centimetres long.",
+                  "options": [
+                    {
+                      "id": "eight",
+                      "label": "8 cm",
+                      "feedback": "Count again from zero to the tip of the pencil."
+                    },
+                    {
+                      "id": "nine",
+                      "label": "9 cm"
+                    },
+                    {
+                      "id": "ten",
+                      "label": "10 cm",
+                      "feedback": "That is one too many, as if you started at 1."
+                    },
+                    {
+                      "id": "ninety",
+                      "label": "90 cm",
+                      "feedback": "That would be nearly a metre long."
+                    }
+                  ],
+                  "answerId": "nine"
+                },
+                {
+                  "id": "y2me-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "Which is longer: a 2 m ribbon or a 90 cm rope?",
+                  "hint": "Change metres into centimetres first. One metre is 100 cm.",
+                  "workedSolution": "2 m is 200 cm, and 200 cm is longer than 90 cm, so the ribbon is longer.",
+                  "correctFeedback": "Correct. 2 metres beats 90 centimetres.",
+                  "options": [
+                    {
+                      "id": "rope",
+                      "label": "The 90 cm rope",
+                      "feedback": "90 is a bigger number, but centimetres are tiny units."
+                    },
+                    {
+                      "id": "ribbon",
+                      "label": "The 2 m ribbon"
+                    },
+                    {
+                      "id": "same",
+                      "label": "They are the same length",
+                      "feedback": "2 m is 200 cm, which is not the same as 90 cm."
+                    },
+                    {
+                      "id": "cannot-tell",
+                      "label": "You cannot tell",
+                      "feedback": "You can tell by changing both lengths into centimetres."
+                    }
+                  ],
+                  "answerId": "ribbon"
+                },
+                {
+                  "id": "y2me-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "A clock shows the short hand just past 3 and the long hand pointing down at 6. What time is it?",
+                  "hint": "The short hand shows the hour. The long hand on 6 means half past.",
+                  "workedSolution": "The short hand is past 3 and the long hand is on 6, so it is half past three.",
+                  "correctFeedback": "Yes. It is half past three.",
+                  "options": [
+                    {
+                      "id": "three-oclock",
+                      "label": "Three o'clock",
+                      "feedback": "O'clock needs the long hand on 12."
+                    },
+                    {
+                      "id": "half-past-three",
+                      "label": "Half past three"
+                    },
+                    {
+                      "id": "half-past-six",
+                      "label": "Half past six",
+                      "feedback": "The hands are swapped. The short hand shows the hour."
+                    },
+                    {
+                      "id": "quarter-past-three",
+                      "label": "Quarter past three",
+                      "feedback": "Quarter past needs the long hand on 3."
+                    }
+                  ],
+                  "answerId": "half-past-three"
+                },
+                {
+                  "id": "y2me-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: a big empty box must be heavier than a small brick.",
+                  "hint": "Think about what is inside the box.",
+                  "workedSolution": "False. The empty box is mostly air, and the solid brick is heavier. Big is not always heavy.",
+                  "correctFeedback": "Correct. Size does not tell you the mass.",
+                  "answer": false
+                },
+                {
+                  "id": "y2me-q5",
+                  "kind": "fill_blank",
+                  "prompt": "A jug is filled up to the 3 mark. The marks show litres. Type how many litres of water are in the jug. Type just the number.",
+                  "hint": "Read the mark at the top of the water.",
+                  "workedSolution": "The water reaches the 3 mark, so the jug holds 3 litres.",
+                  "correctFeedback": "Yes. There are 3 litres of water.",
+                  "acceptedAnswers": ["3", "three"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y2me-q6",
+                  "kind": "ordering",
+                  "prompt": "Put these parts of the day in order, starting with the first.",
+                  "hint": "Think about when you eat each meal.",
+                  "workedSolution": "Breakfast comes first in the morning, lunch is in the middle of the day and bedtime is last at night.",
+                  "correctFeedback": "Exactly. Breakfast, lunch, then bedtime.",
+                  "items": [
+                    {
+                      "id": "bedtime",
+                      "label": "Bedtime"
+                    },
+                    {
+                      "id": "breakfast",
+                      "label": "Breakfast"
+                    },
+                    {
+                      "id": "lunch",
+                      "label": "Lunch"
+                    }
+                  ],
+                  "answerIds": ["breakfast", "lunch", "bedtime"]
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Start the ruler at zero and read the far end. Grams are for light things, kilograms for heavy things and litres for liquids. The short clock hand shows the hour."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y2me-q1",
+            "y2me-q2",
+            "y2me-q3",
+            "y2me-q4",
+            "y2me-q5",
+            "y2me-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shape-and-position",
+      "title": "Shape and position",
+      "order": 7,
+      "lessons": [
+        {
+          "id": "y2-shapes-and-turns",
+          "title": "Shapes, sides and turns",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "objectives": [
+            {
+              "id": "name-shapes",
+              "text": "I can count sides and corners and name flat shapes and solids."
+            },
+            {
+              "id": "sort-shapes",
+              "text": "I can sort shapes by their sides and find a fold line where halves match."
+            },
+            {
+              "id": "make-turns",
+              "text": "I can make quarter, half and full turns and use position words."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Flat shapes have sides and corners. A triangle has three, a square has four, a pentagon five and a hexagon six."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "A quarter turn faces the next side. A half turn faces the opposite way. Clockwise follows the clock hands."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Watch out: when someone faces you, their left is on your right."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Turning Tile Yard",
+              "gameId": "turning-tile-yard",
+              "summary": "Build shape tiles, sort them into hoops and turn Tilly the tortoise to her lettuce."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Sides and corners",
+              "paragraphs": [
+                "Flat shapes have sides and corners. A corner is where two sides meet. A triangle has 3 sides and 3 corners, a square has 4, a pentagon has 5 and a hexagon has 6.",
+                "Solid shapes are not flat. A cube and a cuboid each have 6 flat faces. A sphere is round all over, like a ball, and has no flat faces. A cylinder and a cone can roll.",
+                "Shapes can be sorted by their sides: straight sides in one hoop and curved sides in another."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Turning and position",
+              "paragraphs": [
+                "A quarter turn faces the next side, like turning from north to east. A half turn faces the opposite way. A full turn brings you back to where you started.",
+                "Clockwise is the way clock hands move. Anticlockwise is the other way. Position words like left, right, above, below and between tell us where things are, but left and right swap when someone faces you."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Left and right swap",
+              "tone": "watch_out",
+              "text": "When Tilly faces you, her left is on your right. Always think about which way the other person or animal is facing before you use left and right."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Turning to the lettuce",
+              "prompt": "Tilly faces north. Her lettuce is to the east. How should she turn?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Look at the compass",
+                  "explanation": "North is up and east is on the right. The lettuce is on Tilly's right side."
+                },
+                {
+                  "id": "st2",
+                  "title": "Choose the way",
+                  "explanation": "Turning from north to east follows the clock hands, so it is clockwise."
+                },
+                {
+                  "id": "st3",
+                  "title": "Choose how far",
+                  "explanation": "North to east is one quarter of a whole turn, so Tilly makes a clockwise quarter turn."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "side",
+                  "term": "Side",
+                  "definition": "A straight or curved edge of a flat shape."
+                },
+                {
+                  "id": "corner",
+                  "term": "Corner",
+                  "definition": "The point where two sides of a shape meet."
+                },
+                {
+                  "id": "face",
+                  "term": "Face",
+                  "definition": "A flat surface of a solid shape."
+                },
+                {
+                  "id": "clockwise",
+                  "term": "Clockwise",
+                  "definition": "Turning the way the hands of a clock move."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y2sh-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "A flat tile has 5 sides and 5 corners. What is the tile called?",
+                  "hint": "Count the sides: triangle 3, square 4, then one more.",
+                  "workedSolution": "A shape with 5 sides and 5 corners is a pentagon.",
+                  "correctFeedback": "Yes. Five sides make a pentagon.",
+                  "options": [
+                    {
+                      "id": "triangle",
+                      "label": "Triangle",
+                      "feedback": "A triangle has 3 sides."
+                    },
+                    {
+                      "id": "square",
+                      "label": "Square",
+                      "feedback": "A square has 4 sides."
+                    },
+                    {
+                      "id": "pentagon",
+                      "label": "Pentagon"
+                    },
+                    {
+                      "id": "hexagon",
+                      "label": "Hexagon",
+                      "feedback": "A hexagon has 6 sides."
+                    }
+                  ],
+                  "answerId": "pentagon"
+                },
+                {
+                  "id": "y2sh-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "Which solid is round all over, rolls in every direction and has no flat faces?",
+                  "hint": "Think of a ball.",
+                  "workedSolution": "A sphere is round all over with no flat faces, so it rolls in every direction.",
+                  "correctFeedback": "Correct. A sphere has no flat faces.",
+                  "options": [
+                    {
+                      "id": "cube",
+                      "label": "Cube",
+                      "feedback": "A cube has 6 flat square faces and does not roll."
+                    },
+                    {
+                      "id": "sphere",
+                      "label": "Sphere"
+                    },
+                    {
+                      "id": "cuboid",
+                      "label": "Cuboid",
+                      "feedback": "A cuboid has flat faces, like a cereal box."
+                    },
+                    {
+                      "id": "cone",
+                      "label": "Cone",
+                      "feedback": "A cone has a flat round face at the bottom."
+                    }
+                  ],
+                  "answerId": "sphere"
+                },
+                {
+                  "id": "y2sh-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "Tilly faces north. She makes a clockwise quarter turn. Which way does she face now?",
+                  "hint": "Clockwise from north goes towards the right-hand side.",
+                  "workedSolution": "A clockwise quarter turn from north faces east.",
+                  "correctFeedback": "Yes. Tilly faces east.",
+                  "options": [
+                    {
+                      "id": "west",
+                      "label": "West",
+                      "feedback": "West is anticlockwise from north."
+                    },
+                    {
+                      "id": "south",
+                      "label": "South",
+                      "feedback": "South needs a half turn."
+                    },
+                    {
+                      "id": "east",
+                      "label": "East"
+                    },
+                    {
+                      "id": "north",
+                      "label": "North",
+                      "feedback": "North again needs a full turn."
+                    }
+                  ],
+                  "answerId": "east"
+                },
+                {
+                  "id": "y2sh-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: a quarter turn and a half turn land facing the same way.",
+                  "hint": "A half turn faces the opposite way.",
+                  "workedSolution": "False. A quarter turn faces the next side and a half turn faces the opposite way.",
+                  "correctFeedback": "Correct. They land facing different ways.",
+                  "answer": false
+                },
+                {
+                  "id": "y2sh-q5",
+                  "kind": "fill_blank",
+                  "prompt": "A cube is like a dice. Type how many flat faces a cube has. Type just the number.",
+                  "hint": "Count top, bottom, front, back, left and right.",
+                  "workedSolution": "A cube has 6 flat faces: top, bottom, front, back, left and right.",
+                  "correctFeedback": "Yes. A cube has 6 faces.",
+                  "acceptedAnswers": ["6", "six"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y2sh-q6",
+                  "kind": "matching",
+                  "prompt": "Match each shape to its number of sides.",
+                  "hint": "Count the sides of each shape in your mind.",
+                  "workedSolution": "A triangle has 3 sides, a square has 4 sides and a hexagon has 6 sides.",
+                  "correctFeedback": "Well done. Each shape matches its sides.",
+                  "left": [
+                    {
+                      "id": "triangle",
+                      "label": "Triangle"
+                    },
+                    {
+                      "id": "square",
+                      "label": "Square"
+                    },
+                    {
+                      "id": "hexagon",
+                      "label": "Hexagon"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "six-sides",
+                      "label": "6 sides"
+                    },
+                    {
+                      "id": "three-sides",
+                      "label": "3 sides"
+                    },
+                    {
+                      "id": "four-sides",
+                      "label": "4 sides"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "triangle",
+                      "rightId": "three-sides"
+                    },
+                    {
+                      "leftId": "square",
+                      "rightId": "four-sides"
+                    },
+                    {
+                      "leftId": "hexagon",
+                      "rightId": "six-sides"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Count sides and corners to name shapes. A quarter turn faces the next side, a half turn faces the opposite way, and clockwise follows the clock hands."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y2sh-q1",
+            "y2sh-q2",
+            "y2sh-q3",
+            "y2sh-q4",
+            "y2sh-q5",
+            "y2sh-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "statistics",
+      "title": "Statistics",
+      "order": 8,
+      "lessons": [
+        {
+          "id": "y2-pictograms",
+          "title": "Tallies, pictograms and block charts",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "objectives": [
+            {
+              "id": "use-tallies",
+              "text": "I can count with tally marks in bundles of five and read the total."
+            },
+            {
+              "id": "build-charts",
+              "text": "I can build a pictogram or block chart where one picture stands for 1 or 2."
+            },
+            {
+              "id": "compare-charts",
+              "text": "I can say which is most and least, how many more, and find the total."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Tally marks go in bundles of five: four straight marks and one across the gate."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Read the key first. One picture might stand for two birds, not one."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Watch out: a whole tally bundle is worth five, not four."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Birdwatch Chart",
+              "gameId": "birdwatch-chart",
+              "summary": "Tally the birds and build pictograms with Fern the fox in the birdwatch hide."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Counting in fives",
+              "paragraphs": [
+                "Tally marks help us count without losing our place. Four straight marks and one slanted mark across make a bundle of five, like a little gate.",
+                "To read a tally, count the bundles in fives first: 5, 10, 15. Then count on the single marks.",
+                "A pictogram is a picture chart. Each row shows one kind of bird, and the key tells us what one picture stands for."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Read the key first",
+              "paragraphs": [
+                "Sometimes one picture stands for 2 birds, not 1. Then five pictures mean 10 birds. If you forget the key, every answer will be half what it should be.",
+                "To compare rows, look for the longest row for most and the shortest for least. To find how many more, count on from the smaller number to the bigger one."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "A bundle is worth five",
+              "tone": "watch_out",
+              "text": "The slanted gate mark counts too. A whole tally bundle is worth five, not four. Count bundles in fives, then count on the singles."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "How many robins?",
+              "prompt": "A pictogram key says 1 picture = 2 birds. The robin row has 5 pictures. How many robins were counted?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Read the key",
+                  "explanation": "Each picture stands for 2 birds, not 1."
+                },
+                {
+                  "id": "st2",
+                  "title": "Count in twos",
+                  "explanation": "Count the pictures in twos: 2, 4, 6, 8, 10."
+                },
+                {
+                  "id": "st3",
+                  "title": "Say the answer",
+                  "explanation": "Five pictures stand for 10 robins."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "tally",
+                  "term": "Tally marks",
+                  "definition": "Marks used for counting, grouped in bundles of five."
+                },
+                {
+                  "id": "pictogram",
+                  "term": "Pictogram",
+                  "definition": "A chart that uses pictures to show amounts."
+                },
+                {
+                  "id": "key",
+                  "term": "Key",
+                  "definition": "The part of a chart that tells you what one picture stands for."
+                },
+                {
+                  "id": "total",
+                  "term": "Total",
+                  "definition": "The amount you get when you add everything together."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y2st-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "A tally shows 2 bundles of five and 3 single marks. What is the total?",
+                  "hint": "Count the bundles in fives, then count on the singles.",
+                  "workedSolution": "Two bundles make 10, and 3 more makes 13.",
+                  "correctFeedback": "Yes. The total is 13.",
+                  "options": [
+                    {
+                      "id": "eleven",
+                      "label": "11",
+                      "feedback": "That counts each bundle as four. A bundle is worth five."
+                    },
+                    {
+                      "id": "thirteen",
+                      "label": "13"
+                    },
+                    {
+                      "id": "five",
+                      "label": "5",
+                      "feedback": "That only adds the bundles and singles as marks: 2 + 3."
+                    },
+                    {
+                      "id": "twenty-three",
+                      "label": "23",
+                      "feedback": "That is far too many. Two bundles are worth 10, not 20."
+                    }
+                  ],
+                  "answerId": "thirteen"
+                },
+                {
+                  "id": "y2st-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "A pictogram key says 1 picture = 2 birds. The sparrow row has 4 pictures. How many sparrows were counted?",
+                  "hint": "Count the pictures in twos.",
+                  "workedSolution": "Counting 4 pictures in twos gives 2, 4, 6, 8, so there were 8 sparrows.",
+                  "correctFeedback": "Correct. Four pictures stand for 8 sparrows.",
+                  "options": [
+                    {
+                      "id": "four",
+                      "label": "4 sparrows",
+                      "feedback": "That counts each picture as one bird. Read the key."
+                    },
+                    {
+                      "id": "eight",
+                      "label": "8 sparrows"
+                    },
+                    {
+                      "id": "six",
+                      "label": "6 sparrows",
+                      "feedback": "Count in twos again: 2, 4, 6, 8."
+                    },
+                    {
+                      "id": "two",
+                      "label": "2 sparrows",
+                      "feedback": "That is just one picture's worth of birds."
+                    }
+                  ],
+                  "answerId": "eight"
+                },
+                {
+                  "id": "y2st-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "A chart shows 9 robins, 5 sparrows and 3 blackbirds. How many more robins than sparrows were there?",
+                  "hint": "Count on from 5 to 9.",
+                  "workedSolution": "Counting on from 5 to 9 is 4 steps, so there were 4 more robins than sparrows.",
+                  "correctFeedback": "Yes. There were 4 more robins.",
+                  "options": [
+                    {
+                      "id": "nine",
+                      "label": "9 more",
+                      "feedback": "That is the number of robins, not how many more."
+                    },
+                    {
+                      "id": "fourteen",
+                      "label": "14 more",
+                      "feedback": "That adds 9 and 5. How many more means take away."
+                    },
+                    {
+                      "id": "four",
+                      "label": "4 more"
+                    },
+                    {
+                      "id": "three",
+                      "label": "3 more",
+                      "feedback": "Count on from 5 to 9 again: 6, 7, 8, 9 is four steps."
+                    }
+                  ],
+                  "answerId": "four"
+                },
+                {
+                  "id": "y2st-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: on a chart, the bird listed last is always the one that visited most.",
+                  "hint": "Most means the biggest number.",
+                  "workedSolution": "False. Most means the longest row or biggest number, wherever it is listed.",
+                  "correctFeedback": "Correct. Look for the longest row.",
+                  "answer": false
+                },
+                {
+                  "id": "y2st-q5",
+                  "kind": "fill_blank",
+                  "prompt": "Fern tallies 17 blackbirds. She makes bundles of five first. Type how many whole bundles of five she makes. Type just the number.",
+                  "hint": "Count in fives: 5, 10, 15, then stop before 17.",
+                  "workedSolution": "Three bundles make 15, and 2 singles make 17, so she makes 3 bundles.",
+                  "correctFeedback": "Yes. Three bundles of five and two singles.",
+                  "acceptedAnswers": ["3", "three"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y2st-q6",
+                  "kind": "matching",
+                  "prompt": "Match each tally description to its total.",
+                  "hint": "Count each bundle as five, then add the singles.",
+                  "workedSolution": "One bundle and one single is 6, two bundles is 10, and three bundles and two singles is 17.",
+                  "correctFeedback": "Well done. Each tally matches its total.",
+                  "left": [
+                    {
+                      "id": "one-bundle-one",
+                      "label": "1 bundle and 1 single"
+                    },
+                    {
+                      "id": "two-bundles",
+                      "label": "2 bundles and 0 singles"
+                    },
+                    {
+                      "id": "three-bundles-two",
+                      "label": "3 bundles and 2 singles"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "ten",
+                      "label": "10"
+                    },
+                    {
+                      "id": "seventeen",
+                      "label": "17"
+                    },
+                    {
+                      "id": "six",
+                      "label": "6"
+                    }
+                  ],
+                  "answer": [
+                    {
+                      "leftId": "one-bundle-one",
+                      "rightId": "six"
+                    },
+                    {
+                      "leftId": "two-bundles",
+                      "rightId": "ten"
+                    },
+                    {
+                      "leftId": "three-bundles-two",
+                      "rightId": "seventeen"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Tally in bundles of five, read the key on every pictogram, and count on from the smaller number to find how many more."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y2st-q1",
+            "y2st-q2",
+            "y2st-q3",
+            "y2st-q4",
+            "y2st-q5",
+            "y2st-q6"
+          ]
+        }
+      ]
+    }
+  ]
+}

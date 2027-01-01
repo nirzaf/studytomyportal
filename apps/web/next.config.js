@@ -1,5 +1,7 @@
 const fs = require('fs')
 const path = require('path')
+const { stageRecordings } = require('@studytomy/tomy/stage-recordings')
+stageRecordings(path.join(__dirname, 'public'))
 const { withSentryConfig } = require("@sentry/nextjs/config");
 
 // Enterprise Edition modules are imported as `@ee/*`. They resolve to
@@ -66,6 +68,7 @@ try {
 
 /** @type {import('common.next').NextConfig} */
 const nextConfig = {
+  transpilePackages: ['@studytomy/tomy', '@studytomy/ui'],
   // Instrument the Node runtime once, outside the server route bundles.
   serverExternalPackages: [
     '@opentelemetry/api', '@opentelemetry/sdk-node', '@opentelemetry/resources',
@@ -103,6 +106,7 @@ const nextConfig = {
       {
         source: '/:path*',
         headers: [
+          ...(/^[a-f0-9]{40}$/.test(process.env.BUILD_ID || '') ? [{ key: 'X-Studytomy-Revision', value: process.env.BUILD_ID }] : []),
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'X-Frame-Options', value: 'DENY' },

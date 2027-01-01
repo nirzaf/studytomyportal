@@ -1,0 +1,36 @@
+name: Affected project detection
+on:
+  workflow_call:
+    outputs:
+      plan:
+        value: ${{ jobs.detect.outputs.plan }}
+permissions:
+  contents: read
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      plan: ${{ steps.plan.outputs.plan }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version-file: .bun-version
+      - name: Enforce shared Tomy source and asset boundaries
+        run: bun scripts/ci/check-tomy-boundaries.mjs
+      - name: Verify the change detector
+        run: bun test scripts/ci/detect-changes.test.ts scripts/ci/release-base.test.ts scripts/ci/build-artifact.test.ts
+      - name: Detect exact affected projects
+        id: plan
+        run: bun scripts/ci/detect-changes.ts
+      - name: Retain detailed change-plan evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: affected-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/studytomy-affected-plan.json
+          retention-days: 14
+          if-no-files-found: error

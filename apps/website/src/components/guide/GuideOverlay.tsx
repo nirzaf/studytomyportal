@@ -78,14 +78,16 @@ function seenPart(thing: Element, root: Element, screen: Box): Box {
 /** What the remote should leave in view: first the thing pointed at, then controls and words, then pictures. */
 function keepClear(demo: Element, thing: Element, path: HandPath | null, flag: boolean): Avoid[] {
   const hand = ({ x, y }: Point): Box => ({ x: x - 24, y: y - 24, width: 64, height: 80 });
-  const list: Avoid[] = [{ box: thing.getBoundingClientRect(), weight: path ? 12 : 0.4 }];
+  const list: Avoid[] = [{ box: thing.getBoundingClientRect(), weight: path ? 12 : 0.4, interactive: !!path }];
   if (path) list.push({ box: hand(path.tip), weight: 3 });
   if (path?.end) list.push({ box: hand(path.end), weight: 3 });
   if (path?.end && flag) list.push({ box: { x: path.end.x - 30, y: path.end.y - 54, width: 60, height: 32 }, weight: 6 });
-  for (const element of demo.querySelectorAll('button, input, label, a, p, h2, h3, h4, legend, output, dl, canvas, svg[role="img"]')) {
+  const interactive = 'button, input, select, textarea, summary, a[href], [role="button"], [role="link"], [contenteditable="true"]';
+  for (const element of demo.querySelectorAll(interactive + ', label, p, h2, h3, h4, legend, output, dl, canvas, svg[role="img"]')) {
     if (element.closest('[data-guide-layer]') || element.contains(thing)) continue;
-    const weight = element.matches('canvas, svg') ? 0.3 : element.matches('button, input') ? 1.5 : 1;
-    list.push({ box: element.getBoundingClientRect(), weight });
+    const actionable = element.matches(interactive);
+    const weight = element.matches('canvas, svg') ? 0.3 : actionable ? 1.5 : 1;
+    list.push({ box: element.getBoundingClientRect(), weight, interactive: actionable });
   }
   return list;
 }
@@ -146,6 +148,12 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
   const [holding, setHolding] = useState(false);
   /** What the hand is really doing, while it does a step for the visitor. */
   const [doing, setDoing] = useState<'press' | 'move' | null>(null);
+  // Advances only after the handler accepts a real Perform/Bring action.
+  const [actionSequence, setActionSequence] = useState(0);
+  // The existing post-action guard is a real settling period, not a
+  // second enabled action. Expose it until a step changes or it expires.
+  const [settling, setSettling] = useState(false);
+  const settleTimer = useRef<number | undefined>(undefined);
   const remote = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLButtonElement>(null);
   const tour = useRef<Driver | null>(null);
@@ -248,6 +256,9 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
         const from = thing && isRange(thing) ? thing.valueAsNumber : 0;
         Object.assign(state, { index: at, pending: false, since: performance.now(), from, down: null, typed: 0, resultSince: 0, lostSince: 0, helped: -Infinity });
         saved.set(id, at);
+        if (settleTimer.current !== undefined) window.clearTimeout(settleTimer.current);
+        settleTimer.current = undefined;
+        setSettling(false);
         setIndex(at);
         setAside(false);
         measure();
@@ -265,6 +276,8 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
     guide.drive(start);
     return () => {
       state.gone = true;
+      if (settleTimer.current !== undefined) window.clearTimeout(settleTimer.current);
+      settleTimer.current = undefined;
       cancelDrag.current?.();
       guide.destroy();
     };
@@ -485,33 +498,44 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
     const thing = find(demo, step.at);
     // A second press while the page is still answering the first could undo it.
     if (state.busy || state.pending || !thing || justHelped()) return;
+    setActionSequence(sequence => sequence + 1);
     follow(id);
     if (view?.away) return bring(thing);
     state.busy = true;
     setDoing(step.gesture === 'tap' ? 'press' : 'move');
-    const path = handPath(demo, step, thing);
-    if (step.gesture === 'tap') {
-      await wait(calm ? 0 : 360);
-      if (!state.gone) click(tapped(demo, step, thing));
-    } else if (step.gesture === 'slide' && isRange(thing)) {
-      const from = thing.valueAsNumber;
-      await over(750, (share) => {
-        write(thing, String(from + (step.to! - from) * share), share === 1);
-        measure();
-      });
-    } else if (step.gesture === 'drag' && path?.end) {
-      if (!await drag(thing, path)) {
-        state.busy = false;
-        if (!state.gone) setDoing(null);
-        return;
+    let completed = false;
+    try {
+      const path = handPath(demo, step, thing);
+      if (step.gesture === 'tap') {
+        await wait(calm ? 0 : 360);
+        if (!state.gone) click(tapped(demo, step, thing));
+      } else if (step.gesture === 'slide' && isRange(thing)) {
+        const from = thing.valueAsNumber;
+        await over(750, (share) => {
+          write(thing, String(from + (step.to! - from) * share), share === 1);
+          measure();
+        });
+      } else if (step.gesture === 'drag' && path?.end) {
+        if (!await drag(thing, path)) return;
+      } else if (step.types && thing instanceof HTMLInputElement) {
+        write(thing, step.types, true);
       }
-    } else if (step.types && thing instanceof HTMLInputElement) {
-      write(thing, step.types, true);
+      if (!state.gone && step.gesture !== 'tap' && !step.until) tour.current?.advance();
+      if (!state.gone && step.gesture === 'watch') tour.current?.advance();
+      completed = !state.gone;
+    } finally {
+      state.busy = false;
+      if (completed) {
+        state.helped = performance.now();
+        if (settleTimer.current !== undefined) window.clearTimeout(settleTimer.current);
+        setSettling(true);
+        settleTimer.current = window.setTimeout(() => {
+          settleTimer.current = undefined;
+          if (!state.gone) setSettling(false);
+        }, 3 * SETTLE_MS);
+      }
+      if (!state.gone) setDoing(null);
     }
-    if (!state.gone && step.gesture !== 'tap' && !step.until) tour.current?.advance();
-    if (!state.gone && step.gesture === 'watch') tour.current?.advance();
-    Object.assign(state, { busy: false, helped: performance.now() });
-    setDoing(null);
   };
 
   const close = () => {
@@ -521,6 +545,11 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
 
   if (phase === 'closed' || !view) return null;
   const done = phase === 'done';
+  // The real pointer/keyboard action must not be performed again while a
+  // synthetic drag/press owns it or a new step is still being resolved.
+  // Keep focus on the remote; aria-disabled and the existing handler
+  // guards supply honest state without losing a keyboard visitor's focus.
+  const actionBusy = doing !== null || settling || (!done && index === null);
   const at = index ?? view.step;
   const step = steps[at];
   // A hint waits out of sight until its control is on screen. Once it has been used, it says which way to go.
@@ -564,7 +593,9 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
         ref={remote}
         role="group"
         aria-label={done ? 'Guide finished' : `Guide, step ${at + 1} of ${steps.length}`}
-        className={`guide-remote absolute left-0 top-0 flex items-center gap-1 rounded-full bg-navy py-1 pl-3 pr-1 text-white ${shown ? 'pointer-events-auto' : 'is-away'}`}
+        aria-busy={actionBusy}
+        data-guide-action-sequence={actionSequence}
+        className={`guide-remote absolute left-0 top-0 flex items-center gap-1 rounded-full bg-navy py-1 pl-3 pr-1 text-white ${shown ? '' : 'is-away'}`}
         style={{ transform: `translate(${view.remote.x}px, ${view.remote.y}px)` }}
       >
         <span aria-hidden="true" className={`grid size-8 shrink-0 place-items-center rounded-full ${done ? 'demo-arrive bg-white text-navy' : ''}`}><Icon size={20} strokeWidth={done ? 3 : 2} /></span>
@@ -580,6 +611,7 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
           type="button"
           title={label}
           aria-label={label}
+          aria-disabled={actionBusy}
           className="demo-press on-dark grid size-11 shrink-0 place-items-center rounded-full bg-brand text-navy hover:bg-[#ff8d35]"
           onClick={(event) => {
             if (!done) return void perform();

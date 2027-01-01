@@ -63,7 +63,7 @@ export function comfortablySeen(thing: Box, seen: Box, window: Box): boolean {
 const clamp = (low: number, value: number, high: number) => Math.max(low, Math.min(high, value));
 
 /** Something the remote should not cover, and how much it matters. */
-export interface Avoid { box: Box; weight: number }
+export interface Avoid { box: Box; weight: number; interactive?: boolean }
 export interface Place extends Point { spot: number }
 
 /**
@@ -87,12 +87,19 @@ export function placeRemote(thing: Box, remote: { width: number; height: number 
     x: clamp(room.x + 8, x, Math.max(room.x + 8, room.x + room.width - width - 8)),
     y: clamp(room.y + 8, y, Math.max(room.y + 8, room.y + room.height - height - 8)),
   }));
-  const costs = spots.map((at) => avoid.reduce((sum, { box, weight }) => {
+  const costs = spots.map((at) => avoid.reduce((cost, { box, weight, interactive }) => {
     const covered = overlap({ ...at, width, height }, box);
-    return sum + covered.width * covered.height * weight;
-  }, 0));
-  const best = costs.indexOf(Math.min(...costs));
-  const chosen = spot !== undefined && spot in spots && costs[spot] <= costs[best] + width * height * 0.2 ? spot : best;
+    const area = covered.width * covered.height;
+    return { total: cost.total + area * weight, blocked: cost.blocked + (interactive ? area * weight : 0) };
+  }, { total: 0, blocked: 0 }));
+  // Never retain a prettier/stickier spot by covering a real control when
+  // another candidate leaves that control available. Text and scenery only
+  // arbitrate candidates with equally clear interactive controls.
+  const leastBlocked = Math.min(...costs.map(cost => cost.blocked));
+  const available = costs.map((cost, index) => ({ cost, index })).filter(({ cost }) => cost.blocked === leastBlocked);
+  const best = available.reduce((first, next) => next.cost.total < first.cost.total ? next : first).index;
+  const chosen = spot !== undefined && spot in spots && costs[spot].blocked === leastBlocked &&
+    costs[spot].total <= costs[best].total + width * height * 0.2 ? spot : best;
   return { ...spots[chosen], spot: chosen };
 }
 

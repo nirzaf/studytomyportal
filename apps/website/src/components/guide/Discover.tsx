@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { plans, subjects } from '@/content/marketing';
 import { destination } from '@/config/portal';
-import { practiceLink } from '../../../../web/components/Studytomy/Tomy/runtime/core';
+import { practiceLink } from '@studytomy/tomy/core';
 
 const roles = {
   Student: 'Start with a subject. Try a sample here, then practise one skill without signing in.',

@@ -29,14 +29,19 @@ jobs:
     outputs:
       deploy: ${{ steps.decide.outputs.deploy }}
       sha: ${{ steps.decide.outputs.sha }}
+      previous: ${{ steps.decide.outputs.previous }}
+      previous_identity: ${{ steps.decide.outputs.previous_identity }}
+      validation_run: ${{ steps.decide.outputs.validation_run }}
+      validation_attempt: ${{ steps.decide.outputs.validation_attempt }}
     steps:
-      - name: Check out push history for change detection
-        if: github.event_name == 'push'
+      - name: Check out complete history for the verified release comparison
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
           fetch-depth: 0
-          sparse-checkout: scripts
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version-file: .bun-version
       - name: Decide whether to deploy
         id: decide
         env:
@@ -45,7 +50,6 @@ jobs:
           EVENT: ${{ github.event_name }}
           REF: ${{ github.ref }}
           RUN_SHA: ${{ github.sha }}
-          BEFORE: ${{ github.event.before }}
           ENABLED: ${{ vars.STUDYTOMY_WEBSITE_DEPLOY_ENABLED }}
         shell: bash
         run: |
@@ -57,16 +61,6 @@ jobs:
             echo "deploy=false" >> "$GITHUB_OUTPUT"
             exit 0
           }
-
-          if [ "$EVENT" = push ]; then
-            changed=$(bash scripts/deploy-changed.sh website "$BEFORE" "$RUN_SHA")
-            if [ "$changed" = false ]; then
-              echo "No website release inputs changed." >> "$GITHUB_STEP_SUMMARY"
-              echo "deploy=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            test "$changed" = true
-          fi
 
           if [ "$ENABLED" != "true" ]; then
             skip "Website deploys are switched off. Set the repository variable STUDYTOMY_WEBSITE_DEPLOY_ENABLED to true after following docs/studytomy/DEPLOYMENT.md."
@@ -81,13 +75,37 @@ jobs:
             skip "Commit $RUN_SHA is no longer the head of main ($main_sha). The run for the newer commit deploys instead."
           fi
 
+          # Compare to the independently verified currently deployed revision,
+          # not the previous push. Failed/cancelled releases remain pending.
+          evidence=$(bun scripts/ci/release-base.ts website --json)
+          previous=$(printf '%s' "$evidence" | jq -er .revision)
+          identity=$(printf '%s' "$evidence" | jq -er .identity)
+          changed=$(bash scripts/deploy-changed.sh website "$previous" "$RUN_SHA")
+          if [ "$changed" = false ]; then
+            skip "No website release inputs changed since the verified live revision $previous."
+          fi
+          test "$changed" = true
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+          echo "previous_identity=$identity" >> "$GITHUB_OUTPUT"
+
           for workflow in "Studytomy website" "Repository security checks" "CI Build"; do
             deadline=$((SECONDS + 1500))
             while :; do
-              result=$(gh api "repos/$REPO/actions/runs?head_sha=$RUN_SHA&event=push&branch=main&per_page=100" \
-                --jq "[.workflow_runs[] | select(.name == \"$workflow\")] | sort_by(.run_number, .run_attempt) | last | if . == null then \"missing\" else \"\(.status)/\(.conclusion)\" end")
+              info=$(gh api "repos/$REPO/actions/runs?head_sha=$RUN_SHA&event=push&branch=main&per_page=100" |
+                jq -c --arg name "$workflow" '[.workflow_runs[] | select(.name == $name)] | sort_by(.run_number, .run_attempt) | last // {}')
+              result=$(jq -r 'if .id == null then "missing" else "\(.status)/\(.conclusion)" end' <<< "$info")
               case "$result" in
-                completed/success) echo "$workflow passed for $RUN_SHA"; break ;;
+                completed/success)
+                  echo "$workflow passed for $RUN_SHA"
+                  if [ "$workflow" = "Studytomy website" ]; then
+                    jq -e --arg sha "$RUN_SHA" '.head_sha == $sha and .head_branch == "main" and .event == "push" and .path == ".github/workflows/website.yml"' <<< "$info" >/dev/null
+                    validation_run=$(jq -er '.id | tostring' <<< "$info")
+                    validation_attempt=$(jq -er '.run_attempt | tostring' <<< "$info")
+                    [[ "$validation_run" =~ ^[0-9]+$ && "$validation_attempt" =~ ^[0-9]+$ ]]
+                    echo "validation_run=$validation_run" >> "$GITHUB_OUTPUT"
+                    echo "validation_attempt=$validation_attempt" >> "$GITHUB_OUTPUT"
+                  fi
+                  break ;;
                 completed/*) echo "::error::$workflow did not pass for $RUN_SHA ($result). Nothing was deployed."; exit 1 ;;
               esac
               if [ "$SECONDS" -ge "$deadline" ]; then
@@ -115,6 +133,7 @@ jobs:
       url: https://studytomy.com
     permissions:
       contents: read
+      actions: read
     env:
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
@@ -149,8 +168,18 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
           bun-version-file: .bun-version
-      - run: bun install --frozen-lockfile
-      - run: bun run build:website
+      - name: Download the exact static export passed by all three browser engines
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: website-${{ needs.gate.outputs.sha }}-${{ needs.gate.outputs.validation_run }}-${{ needs.gate.outputs.validation_attempt }}
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.gate.outputs.validation_run }}
+          path: apps/website
+      - name: Verify the completed validation run, exact source, toolchain and static output
+        env:
+          VERIFY_WEBSITE_RUN_ID: ${{ needs.gate.outputs.validation_run }}
+          VERIFY_WEBSITE_RUN_ATTEMPT: ${{ needs.gate.outputs.validation_attempt }}
+        run: bun scripts/ci/build-artifact.ts verify website apps/website/out apps/website/website-build-receipt.json
       - name: Check website output boundaries
         working-directory: apps/website
         run: |
@@ -162,6 +191,8 @@ jobs:
           test ! -e out/staff
           test ! -e out/tutor
           test ! -e out/supabase
+          cd ../..
+          bun scripts/ci/check-tomy-boundaries.mjs apps/website/out
 
       - name: Publish the static export on the website VPS
         env:
@@ -173,6 +204,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SHA: ${{ needs.gate.outputs.sha }}
+          EXPECTED_PREVIOUS: ${{ needs.gate.outputs.previous }}
+          VALIDATION_RUN: ${{ needs.gate.outputs.validation_run }}
+          VALIDATION_ATTEMPT: ${{ needs.gate.outputs.validation_attempt }}
         shell: bash
         run: |
           set -euo pipefail
@@ -188,8 +222,24 @@ jobs:
             echo "::notice::A newer main commit superseded this release."
             exit 0
           fi
-          build=$(cat apps/website/.next/BUILD_ID)
-          [[ "$build" =~ ^[a-zA-Z0-9_-]{10,64}$ ]]
+          actual=$(bun scripts/ci/release-base.ts website)
+          test "$actual" = "$EXPECTED_PREVIOUS"
+          # A newer CI attempt for this SHA must not silently replace an
+          # already selected successful artifact with an unverified one.
+          latest=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&event=push&branch=main&per_page=100" |
+            jq -c '[.workflow_runs[] | select(.name == "Studytomy website" and .path == ".github/workflows/website.yml")] | sort_by(.run_number, .run_attempt) | last // {}')
+          jq -e --arg sha "$SHA" --arg run "$VALIDATION_RUN" --arg attempt "$VALIDATION_ATTEMPT" \
+            '.head_sha == $sha and .head_branch == "main" and .event == "push" and (.id | tostring) == $run and (.run_attempt | tostring) == $attempt and .status == "completed" and .conclusion == "success"' <<< "$latest" >/dev/null
+          # CI explicitly built the static export with BUILD_ID=$SHA and
+          # authenticated this exact output via the verified build receipt.
+          build="$SHA"
+          [[ "$build" =~ ^[0-9a-f]{40}$ ]]
           (cd apps/website/out && find . -type f -print0 | tar -czf - --null -T -) |
             ssh "${ssh_opts[@]}" "$SSH_USER@$SSH_HOST" "publish $SHA $build"
-          echo "Published $SHA as $build" >> "$GITHUB_STEP_SUMMARY"
+          for attempt in $(seq 12); do
+            served=$(bun scripts/ci/release-base.ts website || true)
+            [ "$served" = "$SHA" ] && break
+            sleep 5
+          done
+          test "$served" = "$SHA"
+          echo "Published and verified $SHA as $build" >> "$GITHUB_STEP_SUMMARY"

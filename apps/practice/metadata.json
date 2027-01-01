@@ -1,0 +1,6 @@
+{
+  "name": "Studytomy Practice",
+  "description": "Free Year 4 and Year 5 Maths and Science lessons with 18 learning games, interactive models, practice questions and assessments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_OPENAI_TTS"]
+}

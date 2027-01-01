@@ -1,6 +1,6 @@
 [Home](../../README.md) › [Documentation](README.md) › Architecture
 
-# How the two applications fit together
+# How the independently operated applications fit together
 
 Source reviewed on 2026-12-27 at [d336f3ef0](https://github.com/nirzaf/studytomyportal/tree/d336f3ef0a79d89827a06a0d8587ababe804d9a8).
 
@@ -52,3 +52,37 @@ The [website workflow](../../.github/workflows/website.yml) checks the static ex
 [← Developer workflow](DEVELOPER-WORKFLOW.md) · [Documentation](README.md) · [Status →](12-project-status/README.md)
 
 Related reading includes the [dated architecture inventory](AGENT-ARCHITECTURE-GUIDE.md), [operations guide](OPERATIONS.md) and [telemetry policy](TELEMETRY.md).
+
+## Monorepo migration target
+
+The history-preserving import and workspace migration are tracked in
+[the migration checkpoint](MONOREPO-MIGRATION.md). The following diagram
+shows the intended independently deployed structure; it is not a claim
+of completed acceptance or authorised cutover.
+
+```mermaid
+flowchart TD
+    R["studytomyportal"]
+    R --> A["apps"]
+    R --> P["packages"]
+    R --> D["Infrastructure & CI/CD"]
+    A --> W["website · Next.js"]
+    A --> L["web · LMS"]
+    A --> G["practice · TanStack Start"]
+    A --> B["api · FastAPI"]
+    P --> T["Shared Tomy"]
+    P --> U["Shared UI"]
+    P --> S["API SDK"]
+    T --> W
+    T --> L
+    T --> G
+    U --> T
+    U --> W
+    U --> L
+    W --> X["studytomy.com"]
+    L --> Y["lms.studytomy.com"]
+    G --> Z["practice.studytomy.com"]
+```
+
+Existing collaboration, labs, E2E, CLI, packages and documentation tooling
+remain intact. No new data-sharing service or identity store is introduced.

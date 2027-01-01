@@ -27,6 +27,186 @@ Generated from tracked Markdown and MDX. Each link points to its canonical file.
 | [apps/e2e/features/rtl/README.md](../../apps/e2e/features/rtl/README.md) | RTL | Current | — | Maintain |
 | [apps/e2e/features/scorm/README.md](../../apps/e2e/features/scorm/README.md) | SCORM e2e | Current | — | Maintain |
 | [apps/e2e/features/studytomy/ACCEPTANCE.md](../../apps/e2e/features/studytomy/ACCEPTANCE.md) | Studytomy live acceptance map | Current | — | Maintain |
+| [apps/practice/.agents/skills/VITRINE-UPSTREAM.md](../../apps/practice/.agents/skills/VITRINE-UPSTREAM.md) | Vitrine skills | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-blender/SKILL.md](../../apps/practice/.agents/skills/vitrine-blender/SKILL.md) | vitrine-blender | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-blender/references/blender-5-profile.md](../../apps/practice/.agents/skills/vitrine-blender/references/blender-5-profile.md) | Blender 5.x and Vitrine export profile | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-blender/references/characters-fauna-and-animation.md](../../apps/practice/.agents/skills/vitrine-blender/references/characters-fauna-and-animation.md) | Characters, Fauna, Baking, LODs and Animation | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-blender/references/organic-and-botanicals.md](../../apps/practice/.agents/skills/vitrine-blender/references/organic-and-botanicals.md) | Organic Assets and Botanicals | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-blender/references/pipeline-and-export.md](../../apps/practice/.agents/skills/vitrine-blender/references/pipeline-and-export.md) | Blender 5.x Pipeline & Export Boilerplate | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-blender/references/scanned-materials-and-hdris.md](../../apps/practice/.agents/skills/vitrine-blender/references/scanned-materials-and-hdris.md) | Scanned surfaces and HDRIs | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-blender/references/terrain-cutaways-and-hard-surface.md](../../apps/practice/.agents/skills/vitrine-blender/references/terrain-cutaways-and-hard-surface.md) | Hard-Surface Detailing & Opt-In Terrain Cutaways | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-director/SKILL.md](../../apps/practice/.agents/skills/vitrine-director/SKILL.md) | vitrine-director | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-director/references/creative-iteration.md](../../apps/practice/.agents/skills/vitrine-director/references/creative-iteration.md) | Art direction through revision | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-director/references/interaction-and-game-feel.md](../../apps/practice/.agents/skills/vitrine-director/references/interaction-and-game-feel.md) | Interaction, Simulation UX & Game Feel | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-director/references/photographic-direction.md](../../apps/practice/.agents/skills/vitrine-director/references/photographic-direction.md) | Photographic art direction and reference comparison | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-soundscape/SKILL.md](../../apps/practice/.agents/skills/vitrine-soundscape/SKILL.md) | vitrine-soundscape | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-soundscape/references/acoustic-synthesis.md](../../apps/practice/.agents/skills/vitrine-soundscape/references/acoustic-synthesis.md) | Acoustic Synthesis & Hybrid Routing Recipes | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-soundscape/references/web-audio-profile.md](../../apps/practice/.agents/skills/vitrine-soundscape/references/web-audio-profile.md) | Example Web Audio mix and mastering profile | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-threejs-webgpu/SKILL.md](../../apps/practice/.agents/skills/vitrine-threejs-webgpu/SKILL.md) | vitrine-threejs-webgpu | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-threejs-webgpu/references/character-animation-retargeting.md](../../apps/practice/.agents/skills/vitrine-threejs-webgpu/references/character-animation-retargeting.md) | Runtime Character Animation, Skeleton Retargeting & IK | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-threejs-webgpu/references/clouds-atmosphere-and-particles.md](../../apps/practice/.agents/skills/vitrine-threejs-webgpu/references/clouds-atmosphere-and-particles.md) | Clouds, Atmosphere, and Particles | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-threejs-webgpu/references/deformation-and-contact.md](../../apps/practice/.agents/skills/vitrine-threejs-webgpu/references/deformation-and-contact.md) | Deformed surfaces, contact queries and persistent marks | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-threejs-webgpu/references/detail-and-continuity.md](../../apps/practice/.agents/skills/vitrine-threejs-webgpu/references/detail-and-continuity.md) | Detail across scales and views | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-threejs-webgpu/references/hybrid-light-transport.md](../../apps/practice/.agents/skills/vitrine-threejs-webgpu/references/hybrid-light-transport.md) | Hybrid lighting for static and moving receivers | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-threejs-webgpu/references/lookdev-calibration.md](../../apps/practice/.agents/skills/vitrine-threejs-webgpu/references/lookdev-calibration.md) | LookDev Calibration & Visual Diagnostics | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-threejs-webgpu/references/multipass-and-offscreen.md](../../apps/practice/.agents/skills/vitrine-threejs-webgpu/references/multipass-and-offscreen.md) | Multipass and Offscreen Rendering | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-threejs-webgpu/references/npr-and-stylized.md](../../apps/practice/.agents/skills/vitrine-threejs-webgpu/references/npr-and-stylized.md) | NPR & Stylized Rendering in TSL | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-threejs-webgpu/references/optical-water-and-caustics.md](../../apps/practice/.agents/skills/vitrine-threejs-webgpu/references/optical-water-and-caustics.md) | Optical Water and Refractive Media | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-threejs-webgpu/references/participating-media.md](../../apps/practice/.agents/skills/vitrine-threejs-webgpu/references/participating-media.md) | Participating media, cached visibility and temporal stability | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-threejs-webgpu/references/physics-rapier.md](../../apps/practice/.agents/skills/vitrine-threejs-webgpu/references/physics-rapier.md) | Rigid-Body Physics & Collisions (Rapier3D WASM) | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-threejs-webgpu/references/post-and-shadows.md](../../apps/practice/.agents/skills/vitrine-threejs-webgpu/references/post-and-shadows.md) | Post-Processing, Shadows, Asset Loading & Perf Triage | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-threejs-webgpu/references/renderer-bootstrap.md](../../apps/practice/.agents/skills/vitrine-threejs-webgpu/references/renderer-bootstrap.md) | Renderer Bootstrap, Shared Clock & NodeMaterial Starter | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-threejs-webgpu/references/specialized-worlds-and-products.md](../../apps/practice/.agents/skills/vitrine-threejs-webgpu/references/specialized-worlds-and-products.md) | Specialized Worlds & Products in WebGPU + TSL | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-threejs-webgpu/references/three-r187.md](../../apps/practice/.agents/skills/vitrine-threejs-webgpu/references/three-r187.md) | Three.js r187 integration notes | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-threejs-webgpu/references/tsl-surface-and-bump.md](../../apps/practice/.agents/skills/vitrine-threejs-webgpu/references/tsl-surface-and-bump.md) | Procedural relief, surface detail and marks | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-visual-qa/SKILL.md](../../apps/practice/.agents/skills/vitrine-visual-qa/SKILL.md) | vitrine-visual-qa | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-visual-qa/references/capture-profile.md](../../apps/practice/.agents/skills/vitrine-visual-qa/references/capture-profile.md) | Vitrine capture and delivery profile | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-visual-qa/references/controlled-comparisons.md](../../apps/practice/.agents/skills/vitrine-visual-qa/references/controlled-comparisons.md) | Controlled comparisons on a live stage | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-visual-qa/references/ffmpeg-mastering.md](../../apps/practice/.agents/skills/vitrine-visual-qa/references/ffmpeg-mastering.md) | FFmpeg Mastering | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-visual-qa/references/perceptual-qa-and-lenses.md](../../apps/practice/.agents/skills/vitrine-visual-qa/references/perceptual-qa-and-lenses.md) | Perceptual QA, Lens Optics & Camera Motion | Current | — | Maintain |
+| [apps/practice/.agents/skills/vitrine-visual-qa/references/stage-protocol.md](../../apps/practice/.agents/skills/vitrine-visual-qa/references/stage-protocol.md) | Stage Protocol | Current | — | Maintain |
+| [apps/practice/AGENTS.md](../../apps/practice/AGENTS.md) | AGENTS | Current | — | Maintain |
+| [apps/practice/GRADE5_EDEXCEL_SPEC.md](../../apps/practice/GRADE5_EDEXCEL_SPEC.md) | GRADE5_EDEXCEL_SPEC.md | Current | — | Maintain |
+| [apps/practice/README.md](../../apps/practice/README.md) | Studytomy Practice | Current | — | Maintain |
+| [apps/practice/SEO_AUDIT.md](../../apps/practice/SEO_AUDIT.md) | Technical SEO & AI-Engine Optimization (GEO) Baseline Audit | Current | — | Maintain |
+| [apps/practice/SEO_DECISIONS.md](../../apps/practice/SEO_DECISIONS.md) | SEO & GEO Architecture Decisions | Current | — | Maintain |
+| [apps/practice/SEO_REPORT.md](../../apps/practice/SEO_REPORT.md) | Technical SEO & GEO Implementation Report | Current | — | Maintain |
+| [apps/practice/docs/README.md](../../apps/practice/docs/README.md) | Practice Ground documentation | Current | — | Maintain |
+| [apps/practice/docs/SCIENCE_CURRICULUM_SPEC.md](../../apps/practice/docs/SCIENCE_CURRICULUM_SPEC.md) | Primary Science Curriculum Specification (Grades 1, 4 and 5) | Current | — | Maintain |
+| [apps/practice/docs/aurora-switchworks-release.md](../../apps/practice/docs/aurora-switchworks-release.md) | Aurora Switchworks — incremental release candidate | Current | — | Maintain |
+| [apps/practice/docs/board-scope.md](../../apps/practice/docs/board-scope.md) | Public-source board scope — 31 December 2026 | Current | — | Maintain |
+| [apps/practice/docs/ci-browser-scheduling.md](../../apps/practice/docs/ci-browser-scheduling.md) | CI browser scheduling improvement | Current | — | Maintain |
+| [apps/practice/docs/curriculum-gap-audit.md](../../apps/practice/docs/curriculum-gap-audit.md) | Curriculum gap register | Current | — | Maintain |
+| [apps/practice/docs/game-quality.md](../../apps/practice/docs/game-quality.md) | Learning game quality review | Current | — | Maintain |
+| [apps/practice/docs/games/README.md](../../apps/practice/docs/games/README.md) | Learning games | Current | — | Maintain |
+| [apps/practice/docs/games/afterimage-harbour.md](../../apps/practice/docs/games/afterimage-harbour.md) | Afterimage Harbour | Current | — | Maintain |
+| [apps/practice/docs/games/angle-architects.md](../../apps/practice/docs/games/angle-architects.md) | Angle Architects | Current | — | Maintain |
+| [apps/practice/docs/games/array-orchard.md](../../apps/practice/docs/games/array-orchard.md) | The Array Orchard | Current | — | Maintain |
+| [apps/practice/docs/games/aurora-switchworks.md](../../apps/practice/docs/games/aurora-switchworks.md) | Aurora Switchworks: Signal the City | Current | — | Maintain |
+| [apps/practice/docs/games/beam-keeper.md](../../apps/practice/docs/games/beam-keeper.md) | The Beam Keeper | Current | — | Maintain |
+| [apps/practice/docs/games/birdwatch-chart.md](../../apps/practice/docs/games/birdwatch-chart.md) | The Birdwatch Chart | Current | — | Maintain |
+| [apps/practice/docs/games/bitwing-cinema.md](../../apps/practice/docs/games/bitwing-cinema.md) | Bitwing Cinema | Current | — | Maintain |
+| [apps/practice/docs/games/bloom-valley.md](../../apps/practice/docs/games/bloom-valley.md) | Bloom Valley | Current | — | Maintain |
+| [apps/practice/docs/games/bone-workshop.md](../../apps/practice/docs/games/bone-workshop.md) | Clank’s Bone Workshop | Current | — | Maintain |
+| [apps/practice/docs/games/borrowed-minute.md](../../apps/practice/docs/games/borrowed-minute.md) | The Borrowed Minute | Current | — | Maintain |
+| [apps/practice/docs/games/brass-menagerie.md](../../apps/practice/docs/games/brass-menagerie.md) | The Brass Menagerie | Current | — | Maintain |
+| [apps/practice/docs/games/carbon-tailor.md](../../apps/practice/docs/games/carbon-tailor.md) | Carbon Tailor | Current | — | Maintain |
+| [apps/practice/docs/games/circuit-town.md](../../apps/practice/docs/games/circuit-town.md) | Lights On in Circuit Town | Current | — | Maintain |
+| [apps/practice/docs/games/city-in-a-drop.md](../../apps/practice/docs/games/city-in-a-drop.md) | The City in a Drop | Current | — | Maintain |
+| [apps/practice/docs/games/clayback-parade.md](../../apps/practice/docs/games/clayback-parade.md) | The Clayback Parade | Current | — | Maintain |
+| [apps/practice/docs/games/clue-lanterns.md](../../apps/practice/docs/games/clue-lanterns.md) | The Clue Lanterns | Current | — | Maintain |
+| [apps/practice/docs/games/colour-of-ash.md](../../apps/practice/docs/games/colour-of-ash.md) | The Colour of Ash | Current | — | Maintain |
+| [apps/practice/docs/games/coupling-yard.md](../../apps/practice/docs/games/coupling-yard.md) | The Coupling Yard | Current | — | Maintain |
+| [apps/practice/docs/games/courtyard-press.md](../../apps/practice/docs/games/courtyard-press.md) | The Courtyard Press | Current | — | Maintain |
+| [apps/practice/docs/games/digit-lift-depot.md](../../apps/practice/docs/games/digit-lift-depot.md) | Digit Lift Depot | Current | — | Maintain |
+| [apps/practice/docs/games/droplet-journey.md](../../apps/practice/docs/games/droplet-journey.md) | Dew’s Great Journey | Current | — | Maintain |
+| [apps/practice/docs/games/echo-shells.md](../../apps/practice/docs/games/echo-shells.md) | The Echo Shells | Current | — | Maintain |
+| [apps/practice/docs/games/enthalpy-hotel.md](../../apps/practice/docs/games/enthalpy-hotel.md) | The Enthalpy Hotel | Current | — | Maintain |
+| [apps/practice/docs/games/expedition-supplies.md](../../apps/practice/docs/games/expedition-supplies.md) | Expedition Supplies | Current | — | Maintain |
+| [apps/practice/docs/games/festival-grounds.md](../../apps/practice/docs/games/festival-grounds.md) | Festival Grounds | Current | — | Maintain |
+| [apps/practice/docs/games/firefly-freight.md](../../apps/practice/docs/games/firefly-freight.md) | Firefly Freight Yard | Current | — | Maintain |
+| [apps/practice/docs/games/floating-gallery.md](../../apps/practice/docs/games/floating-gallery.md) | The Floating Gallery | Current | — | Maintain |
+| [apps/practice/docs/games/foldaway-sky.md](../../apps/practice/docs/games/foldaway-sky.md) | The Foldaway Sky | Current | — | Maintain |
+| [apps/practice/docs/games/garden-of-discovery.md](../../apps/practice/docs/games/garden-of-discovery.md) | The Garden of Discovery | Current | — | Maintain |
+| [apps/practice/docs/games/glass-detective.md](../../apps/practice/docs/games/glass-detective.md) | The Glass Detective | Current | — | Maintain |
+| [apps/practice/docs/games/glass-reef.md](../../apps/practice/docs/games/glass-reef.md) | The Glass Reef | Current | — | Maintain |
+| [apps/practice/docs/games/glowstep-crew.md](../../apps/practice/docs/games/glowstep-crew.md) | The Glowstep Crew | Current | — | Maintain |
+| [apps/practice/docs/games/greenhouse-rescue.md](../../apps/practice/docs/games/greenhouse-rescue.md) | Greenhouse Rescue | Current | — | Maintain |
+| [apps/practice/docs/games/growing-up-hollow.md](../../apps/practice/docs/games/growing-up-hollow.md) | The Growing-Up Hollow | Current | — | Maintain |
+| [apps/practice/docs/games/healthy-habits.md](../../apps/practice/docs/games/healthy-habits.md) | Hana’s Healthy Habits | Current | — | Maintain |
+| [apps/practice/docs/games/hedgerow-homes.md](../../apps/practice/docs/games/hedgerow-homes.md) | Hedgerow Homes | Current | — | Maintain |
+| [apps/practice/docs/games/hollow-sea.md](../../apps/practice/docs/games/hollow-sea.md) | The Hollow Sea | Current | — | Maintain |
+| [apps/practice/docs/games/honeycomb-works.md](../../apps/practice/docs/games/honeycomb-works.md) | The Honeycomb Works | Current | — | Maintain |
+| [apps/practice/docs/games/hundreds-observatory.md](../../apps/practice/docs/games/hundreds-observatory.md) | The Hundreds Observatory | Current | — | Maintain |
+| [apps/practice/docs/games/hush-line.md](../../apps/practice/docs/games/hush-line.md) | The Hush Line | Current | — | Maintain |
+| [apps/practice/docs/games/invisible-seats.md](../../apps/practice/docs/games/invisible-seats.md) | The Invisible Seats | Current | — | Maintain |
+| [apps/practice/docs/games/key-keepers.md](../../apps/practice/docs/games/key-keepers.md) | The Key Keepers | Current | — | Maintain |
+| [apps/practice/docs/games/kites-of-wind-point.md](../../apps/practice/docs/games/kites-of-wind-point.md) | Kites of Wind Point | Current | — | Maintain |
+| [apps/practice/docs/games/lantern-arcade.md](../../apps/practice/docs/games/lantern-arcade.md) | The Lantern Arcade | Current | — | Maintain |
+| [apps/practice/docs/games/last-green-roof.md](../../apps/practice/docs/games/last-green-roof.md) | The Last Green Roof | Current | — | Maintain |
+| [apps/practice/docs/games/library-data-desk.md](../../apps/practice/docs/games/library-data-desk.md) | The Library Data Desk | Current | — | Maintain |
+| [apps/practice/docs/games/life-nursery.md](../../apps/practice/docs/games/life-nursery.md) | The Life Cycle Nursery | Current | — | Maintain |
+| [apps/practice/docs/games/lighthouse-letter.md](../../apps/practice/docs/games/lighthouse-letter.md) | The Lighthouse Letter | Current | — | Maintain |
+| [apps/practice/docs/games/lightkeepers.md](../../apps/practice/docs/games/lightkeepers.md) | Lightkeepers: The Reflection Rescue | Current | — | Maintain |
+| [apps/practice/docs/games/lotus-bend.md](../../apps/practice/docs/games/lotus-bend.md) | The Field Guide at Lotus Bend | Current | — | Maintain |
+| [apps/practice/docs/games/market-change.md](../../apps/practice/docs/games/market-change.md) | Sami’s Market Stall | Current | — | Maintain |
+| [apps/practice/docs/games/meadow-web.md](../../apps/practice/docs/games/meadow-web.md) | Meadow Web Keepers | Current | — | Maintain |
+| [apps/practice/docs/games/meridian-relay.md](../../apps/practice/docs/games/meridian-relay.md) | Meridian Relay | Current | — | Maintain |
+| [apps/practice/docs/games/microbe-commons.md](../../apps/practice/docs/games/microbe-commons.md) | Microbe Commons: The Invisible City | Current | — | Maintain |
+| [apps/practice/docs/games/midnight-leaf.md](../../apps/practice/docs/games/midnight-leaf.md) | The Midnight Leaf | Current | — | Maintain |
+| [apps/practice/docs/games/mixture-mission.md](../../apps/practice/docs/games/mixture-mission.md) | Mixture Mission: The Coastal Science Lab | Current | — | Maintain |
+| [apps/practice/docs/games/moon-dial.md](../../apps/practice/docs/games/moon-dial.md) | The Moon Dial | Current | — | Maintain |
+| [apps/practice/docs/games/moonlit-puppet-post.md](../../apps/practice/docs/games/moonlit-puppet-post.md) | The Moonlit Puppet Post | Current | — | Maintain |
+| [apps/practice/docs/games/mosaic-ferry.md](../../apps/practice/docs/games/mosaic-ferry.md) | The Mosaic Ferry | Current | — | Maintain |
+| [apps/practice/docs/games/neon-ravine.md](../../apps/practice/docs/games/neon-ravine.md) | Neon Ravine | Current | — | Maintain |
+| [apps/practice/docs/games/noon-gate.md](../../apps/practice/docs/games/noon-gate.md) | The Noon Gate | Current | — | Maintain |
+| [apps/practice/docs/games/noticeboard-studio.md](../../apps/practice/docs/games/noticeboard-studio.md) | The Noticeboard Studio | Current | — | Maintain |
+| [apps/practice/docs/games/orbit-station.md](../../apps/practice/docs/games/orbit-station.md) | Orbit Station | Current | — | Maintain |
+| [apps/practice/docs/games/paper-rainmakers.md](../../apps/practice/docs/games/paper-rainmakers.md) | The Paper Rainmakers | Current | — | Maintain |
+| [apps/practice/docs/games/parcel-post-office.md](../../apps/practice/docs/games/parcel-post-office.md) | The Parcel Post Office | Current | — | Maintain |
+| [apps/practice/docs/games/parcel-zero.md](../../apps/practice/docs/games/parcel-zero.md) | Parcel Zero | Current | — | Maintain |
+| [apps/practice/docs/games/picnic-sharing.md](../../apps/practice/docs/games/picnic-sharing.md) | The Picnic Sharing Blanket | Current | — | Maintain |
+| [apps/practice/docs/games/plank-bridge.md](../../apps/practice/docs/games/plank-bridge.md) | Plank Bridge Builders | Current | — | Maintain |
+| [apps/practice/docs/games/potion-measures.md](../../apps/practice/docs/games/potion-measures.md) | Potion Measures | Current | — | Maintain |
+| [apps/practice/docs/games/pulse-courier.md](../../apps/practice/docs/games/pulse-courier.md) | Pulse Courier: The Living Loop | Current | — | Maintain |
+| [apps/practice/docs/games/punctuation-post.md](../../apps/practice/docs/games/punctuation-post.md) | The Punctuation Post | Current | — | Maintain |
+| [apps/practice/docs/games/quilt-quarters.md](../../apps/practice/docs/games/quilt-quarters.md) | The Quilt Quarters | Current | — | Maintain |
+| [apps/practice/docs/games/rain-graffiti-club.md](../../apps/practice/docs/games/rain-graffiti-club.md) | The Rain Graffiti Club | Current | — | Maintain |
+| [apps/practice/docs/games/rainbow-lunchbox.md](../../apps/practice/docs/games/rainbow-lunchbox.md) | The Rainbow Lunchbox | Current | — | Maintain |
+| [apps/practice/docs/games/raincoat-workshop.md](../../apps/practice/docs/games/raincoat-workshop.md) | The Raincoat Workshop | Current | — | Maintain |
+| [apps/practice/docs/games/rainline-radio.md](../../apps/practice/docs/games/rainline-radio.md) | The Rainline Radio Club | Current | — | Maintain |
+| [apps/practice/docs/games/rainwhale-atlas.md](../../apps/practice/docs/games/rainwhale-atlas.md) | The Rainwhale Atlas | Current | — | Maintain |
+| [apps/practice/docs/games/ribbon-loom.md](../../apps/practice/docs/games/ribbon-loom.md) | The Ribbon Loom | Current | — | Maintain |
+| [apps/practice/docs/games/robot-games.md](../../apps/practice/docs/games/robot-games.md) | The Robot Games | Current | — | Maintain |
+| [apps/practice/docs/games/room-in-words.md](../../apps/practice/docs/games/room-in-words.md) | A Room in Words | Current | — | Maintain |
+| [apps/practice/docs/games/salvage-lab.md](../../apps/practice/docs/games/salvage-lab.md) | Marlow’s Salvage Lab | Current | — | Maintain |
+| [apps/practice/docs/games/season-wheel.md](../../apps/practice/docs/games/season-wheel.md) | The Season Wheel | Current | — | Maintain |
+| [apps/practice/docs/games/sentence-forge.md](../../apps/practice/docs/games/sentence-forge.md) | The Sentence Forge | Current | — | Maintain |
+| [apps/practice/docs/games/shadow-archive.md](../../apps/practice/docs/games/shadow-archive.md) | The Shadow Archive | Current | — | Maintain |
+| [apps/practice/docs/games/sideways-city.md](../../apps/practice/docs/games/sideways-city.md) | The Sideways City | Current | — | Maintain |
+| [apps/practice/docs/games/simile-studio.md](../../apps/practice/docs/games/simile-studio.md) | The Simile Studio | Current | — | Maintain |
+| [apps/practice/docs/games/sky-sea-rescue.md](../../apps/practice/docs/games/sky-sea-rescue.md) | Sky and Sea Rescue | Current | — | Maintain |
+| [apps/practice/docs/games/skykeepers.md](../../apps/practice/docs/games/skykeepers.md) | Skykeepers: Restore the Solar Observatory | Current | — | Maintain |
+| [apps/practice/docs/games/sliding-lab.md](../../apps/practice/docs/games/sliding-lab.md) | The Sliding Lab | Current | — | Maintain |
+| [apps/practice/docs/games/slipstream-station.md](../../apps/practice/docs/games/slipstream-station.md) | Slipstream Station: Rescue Test Range | Current | — | Maintain |
+| [apps/practice/docs/games/sound-studio.md](../../apps/practice/docs/games/sound-studio.md) | Echo’s Sound Studio | Current | — | Maintain |
+| [apps/practice/docs/games/spelling-harbour.md](../../apps/practice/docs/games/spelling-harbour.md) | The Spelling Harbour | Current | — | Maintain |
+| [apps/practice/docs/games/sprout-station.md](../../apps/practice/docs/games/sprout-station.md) | The Sprout Station | Current | — | Maintain |
+| [apps/practice/docs/games/story-bridge.md](../../apps/practice/docs/games/story-bridge.md) | The Story Bridge | Current | — | Maintain |
+| [apps/practice/docs/games/sugarwing-studio.md](../../apps/practice/docs/games/sugarwing-studio.md) | Sugarwing Studio | Current | — | Maintain |
+| [apps/practice/docs/games/sunny-patch.md](../../apps/practice/docs/games/sunny-patch.md) | Digby’s Sunny Patch | Current | — | Maintain |
+| [apps/practice/docs/games/tandem-drift.md](../../apps/practice/docs/games/tandem-drift.md) | Tandem Drift | Current | — | Maintain |
+| [apps/practice/docs/games/ten-shirt-derby.md](../../apps/practice/docs/games/ten-shirt-derby.md) | The Ten-Shirt Derby | Current | — | Maintain |
+| [apps/practice/docs/games/tens-harbour.md](../../apps/practice/docs/games/tens-harbour.md) | The Tens Harbour | Current | — | Maintain |
+| [apps/practice/docs/games/texture-trail.md](../../apps/practice/docs/games/texture-trail.md) | The Texture Trail | Current | — | Maintain |
+| [apps/practice/docs/games/tomorrow-has-two-doors.md](../../apps/practice/docs/games/tomorrow-has-two-doors.md) | Tomorrow Has Two Doors | Current | — | Maintain |
+| [apps/practice/docs/games/toy-parade.md](../../apps/practice/docs/games/toy-parade.md) | Pip’s Moving Toy Parade | Current | — | Maintain |
+| [apps/practice/docs/games/travelling-workshop.md](../../apps/practice/docs/games/travelling-workshop.md) | The Travelling Workshop | Current | — | Maintain |
+| [apps/practice/docs/games/turning-tile-yard.md](../../apps/practice/docs/games/turning-tile-yard.md) | The Turning Tile Yard | Current | — | Maintain |
+| [apps/practice/docs/games/twin-sample-studio.md](../../apps/practice/docs/games/twin-sample-studio.md) | Twin Sample Studio | Current | — | Maintain |
+| [apps/practice/docs/games/undo-machine.md](../../apps/practice/docs/games/undo-machine.md) | The Undo Machine | Current | — | Maintain |
+| [apps/practice/docs/games/vanishing-carriage.md](../../apps/practice/docs/games/vanishing-carriage.md) | The Vanishing Carriage | Current | — | Maintain |
+| [apps/practice/docs/games/verb-foundry.md](../../apps/practice/docs/games/verb-foundry.md) | The Verb Foundry | Current | — | Maintain |
+| [apps/practice/docs/games/walking-grove.md](../../apps/practice/docs/games/walking-grove.md) | The Walking Grove | Current | — | Maintain |
+| [apps/practice/docs/games/weather-workshop.md](../../apps/practice/docs/games/weather-workshop.md) | The Weather Workshop | Current | — | Maintain |
+| [apps/practice/docs/games/windseed-park.md](../../apps/practice/docs/games/windseed-park.md) | Windseed Park | Current | — | Maintain |
+| [apps/practice/docs/games/word-garden.md](../../apps/practice/docs/games/word-garden.md) | The Word Garden | Current | — | Maintain |
+| [apps/practice/docs/games/workshop-measures.md](../../apps/practice/docs/games/workshop-measures.md) | The Measure Workshop | Current | — | Maintain |
+| [apps/practice/docs/grade-11-release.md](../../apps/practice/docs/grade-11-release.md) | Sri Lanka Grade 11 games — release notes | Current | — | Maintain |
+| [apps/practice/docs/implementation-log.md](../../apps/practice/docs/implementation-log.md) | Grade 5 Edexcel implementation log | Current | — | Maintain |
+| [apps/practice/docs/learning-design-system.md](../../apps/practice/docs/learning-design-system.md) | Studytomy learning design system | Current | — | Maintain |
+| [apps/practice/docs/learning-navigation.md](../../apps/practice/docs/learning-navigation.md) | Studytomy games pages | Current | — | Maintain |
+| [apps/practice/docs/learning-ui-audit.md](../../apps/practice/docs/learning-ui-audit.md) | Studytomy UI redesign audit | Current | — | Maintain |
+| [apps/practice/docs/lesson-viewer.md](../../apps/practice/docs/lesson-viewer.md) | Studytomy lesson viewer | Current | — | Maintain |
+| [apps/practice/docs/practice-interaction-coverage.md](../../apps/practice/docs/practice-interaction-coverage.md) | Practice Lab interaction coverage | Current | — | Maintain |
+| [apps/practice/docs/practice-release.md](../../apps/practice/docs/practice-release.md) | Practice release review | Current | — | Maintain |
+| [apps/practice/docs/sample-lessons.md](../../apps/practice/docs/sample-lessons.md) | Studytomy sample lessons | Current | — | Maintain |
+| [apps/practice/docs/science-curriculum-coverage.md](../../apps/practice/docs/science-curriculum-coverage.md) | Science Curriculum Coverage Matrix (Grades 4 & 5) | Current | — | Maintain |
+| [apps/practice/docs/single-game-quality-tracker.md](../../apps/practice/docs/single-game-quality-tracker.md) | Single-game mastery register — 31 December 2026 | Current | — | Maintain |
+| [apps/practice/docs/slipstream-station-release.md](../../apps/practice/docs/slipstream-station-release.md) | Slipstream Station — sequential mastery release candidate | Current | — | Maintain |
+| [apps/practice/docs/tomy-mute-tape.md](../../apps/practice/docs/tomy-mute-tape.md) | TOMY's mute tape | Current | — | Maintain |
+| [apps/practice/docs/visual-quality.md](../../apps/practice/docs/visual-quality.md) | Visual quality of the games | Current | — | Maintain |
+| [apps/practice/docs/visual-release-2027-01-01.md](../../apps/practice/docs/visual-release-2027-01-01.md) | Optional 3D views for 25 existing games | Current | — | Maintain |
 | [apps/web/AGENTS.md](../../apps/web/AGENTS.md) | AGENTS | Current | — | Maintain |
 | [apps/web/README.md](../../apps/web/README.md) | Studytomy web application | Current | — | Maintain |
 | [apps/web/ee-stub/README.md](../../apps/web/ee-stub/README.md) | ee-stub | Current | — | Maintain |
@@ -45,8 +225,9 @@ Generated from tracked Markdown and MDX. Each link points to its canonical file.
 | [docs/studytomy/ALE-LOCAL-PILOT.md](ALE-LOCAL-PILOT.md) | Adaptive Learning Engine local pilot runbook | Current | — | Maintain |
 | [docs/studytomy/API-PRODUCTIVITY.md](API-PRODUCTIVITY.md) | Studytomy Portal API development | Current | — | Maintain |
 | [docs/studytomy/ARCHITECTURE-IMPLEMENTATION-INVENTORY.md](ARCHITECTURE-IMPLEMENTATION-INVENTORY.md) | Architecture improvement implementation inventory | Historical | — | Preserve evidence |
-| [docs/studytomy/ARCHITECTURE.md](ARCHITECTURE.md) | How the two applications fit together | Current | — | Maintain |
+| [docs/studytomy/ARCHITECTURE.md](ARCHITECTURE.md) | How the independently operated applications fit together | Current | — | Maintain |
 | [docs/studytomy/BASELINE.md](BASELINE.md) | Studytomy Portal — Implementation Baseline (TASK-001) | Historical | — | Preserve evidence |
+| [docs/studytomy/CI-AFFECTED-PROJECTS.md](CI-AFFECTED-PROJECTS.md) | Affected-project CI/CD | Current | — | Maintain |
 | [docs/studytomy/CONTENT-PUBLICATION-PATHS.md](CONTENT-PUBLICATION-PATHS.md) | Studytomy content publication paths | Current | — | Maintain |
 | [docs/studytomy/COURSE-IMPORT-MCP.md](COURSE-IMPORT-MCP.md) | Operate Studytomy Portal through MCP | Current | — | Maintain |
 | [docs/studytomy/DEPLOYMENT.md](DEPLOYMENT.md) | Studytomy deployment | Current | — | Maintain |
@@ -66,6 +247,7 @@ Generated from tracked Markdown and MDX. Each link points to its canonical file.
 | [docs/studytomy/MCP-DRAFT-AUTHORING.md](MCP-DRAFT-AUTHORING.md) | Studytomy MCP draft authoring | Current | — | Maintain |
 | [docs/studytomy/MCP-TOOLS.md](MCP-TOOLS.md) | Studytomy Portal MCP tools | Current | — | Maintain |
 | [docs/studytomy/MIGRATION-AND-ROLLBACK.md](MIGRATION-AND-ROLLBACK.md) | Studytomy migration and rollback notes | Current | — | Maintain |
+| [docs/studytomy/MONOREPO-MIGRATION.md](MONOREPO-MIGRATION.md) | Studytomy monorepo migration | Current | — | Maintain |
 | [docs/studytomy/OPERATIONS.md](OPERATIONS.md) | Studytomy operations | Current | — | Maintain |
 | [docs/studytomy/PORTAL-SDK-MIGRATION.md](PORTAL-SDK-MIGRATION.md) | Studytomy Portal API migration | Historical | — | Preserve evidence |
 | [docs/studytomy/POSTGRESQL-19-UPGRADE.md](POSTGRESQL-19-UPGRADE.md) | PostgreSQL 19 local upgrade and recovery | Current | — | Maintain |
@@ -87,6 +269,12 @@ Generated from tracked Markdown and MDX. Each link points to its canonical file.
 | [packages/api-sdk/README.md](../../packages/api-sdk/README.md) | Studytomy Portal API client | Current | — | Maintain |
 | [packages/react/README.md](../../packages/react/README.md) | @learnhouse/react | Current | — | Maintain |
 | [packages/sdk/README.md](../../packages/sdk/README.md) | @learnhouse/sdk | Current | — | Maintain |
+| [packages/tomy/ANIMATION.md](../../packages/tomy/ANIMATION.md) | Shared animation | Current | — | Maintain |
+| [packages/tomy/CHARACTER-GUIDELINES.md](../../packages/tomy/CHARACTER-GUIDELINES.md) | Character guidelines | Current | — | Maintain |
+| [packages/tomy/INTEGRATION.md](../../packages/tomy/INTEGRATION.md) | Host integration | Current | — | Maintain |
+| [packages/tomy/PERSONALITY.md](../../packages/tomy/PERSONALITY.md) | Personality | Current | — | Maintain |
+| [packages/tomy/README.md](../../packages/tomy/README.md) | Tomy 1.2.0 | Current | — | Maintain |
+| [packages/ui/README.md](../../packages/ui/README.md) | Shared Studytomy UI | Current | — | Maintain |
 | [packages/vue/README.md](../../packages/vue/README.md) | @learnhouse/vue | Current | — | Maintain |
 
 ## Documentation site

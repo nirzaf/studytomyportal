@@ -1,0 +1,33 @@
+{
+  "skills": {
+    "migrate-from-nextjs": {
+      "commit": "b8fbe03407df72f2c951a40b66255a47ff70635a",
+      "computedHash": "61d0ef33bb209295c66de12762f6cc0d69505f5bf107ffd9dee99eee71b39a09",
+      "skillPath": "packages/react-start/skills/lifecycle/migrate-from-nextjs/SKILL.md",
+      "source": "TanStack/router",
+      "sourceType": "github"
+    },
+    "react-start": {
+      "commit": "b8fbe03407df72f2c951a40b66255a47ff70635a",
+      "computedHash": "757c0b3d44f3ab6d5f7c7e3143d4ed9ad2b478efbb587d2d9225518f530af8d5",
+      "skillPath": "packages/react-start/skills/react-start/SKILL.md",
+      "source": "TanStack/router",
+      "sourceType": "github"
+    },
+    "router-core": {
+      "commit": "b8fbe03407df72f2c951a40b66255a47ff70635a",
+      "computedHash": "a9a78c45ef9496170e11141897cf06fa3932d68a49ce1da9abf750a22066758c",
+      "skillPath": "packages/router-core/skills/router-core/SKILL.md",
+      "source": "TanStack/router",
+      "sourceType": "github"
+    },
+    "start-core": {
+      "commit": "b8fbe03407df72f2c951a40b66255a47ff70635a",
+      "computedHash": "07a97186cd2e03dfea5a10b64d284b18fc4322c3b6b61174d4a5cb95cb3a13d6",
+      "skillPath": "packages/start-client-core/skills/start-core/SKILL.md",
+      "source": "TanStack/router",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

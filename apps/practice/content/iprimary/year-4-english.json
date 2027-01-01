@@ -1,0 +1,2507 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "english",
+  "yearId": "year-4",
+  "title": "English",
+  "order": 2,
+  "accent": "cinnabar",
+  "icon": "book",
+  "status": "available",
+  "units": [
+    {
+      "id": "reading-inference",
+      "title": "Reading: inference",
+      "order": 1,
+      "lessons": [
+        {
+          "id": "y4-inference",
+          "title": "Inferring feelings and predicting",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "objectives": [
+            {
+              "id": "infer-feelings",
+              "text": "I can infer how a character feels and why, even when the writer does not say it directly."
+            },
+            {
+              "id": "use-evidence",
+              "text": "I can choose the clue in the text that proves my inference."
+            },
+            {
+              "id": "predict",
+              "text": "I can predict what is likely to happen next, using clues from the text."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Writers do not always tell us how a character feels. Instead, they show us actions, words and body language, and we work the feeling out. This is called inferring."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "A true detail is not always proving evidence. If a character is nervous, the clue that her hands are shaking proves it. The colour of her bag, even if true, proves nothing about her feelings."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "If the answer is written in the text, that is literal reading. Inference means working out something the writer has shown but not said."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Clue Lanterns",
+              "gameId": "clue-lanterns",
+              "summary": "Light three lanterns: infer a feeling, find the proving clue, and predict what happens next."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Reading between the lines",
+              "paragraphs": [
+                "Writers do not always tell us how a character feels. Instead, they show us actions, words and body language, and we work the feeling out. This is called inferring.",
+                "To infer well, ask three questions. What is the character doing or saying? What feeling or reason fits those clues? Which exact words prove it?",
+                "A prediction is a sensible guess about what happens next. It must follow from clues, so it is likely — not just possible."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Evidence must prove it",
+              "paragraphs": [
+                "A true detail is not always proving evidence. If a character is nervous, the clue that her hands are shaking proves it. The colour of her bag, even if true, proves nothing about her feelings.",
+                "Beware clues about the wrong person, and clues that show the opposite feeling. Check every clue against your inference."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Infer, do not just remember",
+              "tone": "watch_out",
+              "text": "If the answer is written in the text, that is literal reading. Inference means working out something the writer has shown but not said."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Work it through",
+              "prompt": "Mina stared at the stage door. Her knees knocked together and she kept wiping her palms on her dress. How does Mina feel, and what proves it?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Find the actions",
+                  "explanation": "Her knees knock together and she wipes her palms. The writer shows her body, not her feeling."
+                },
+                {
+                  "id": "st2",
+                  "title": "Infer the feeling",
+                  "explanation": "Knocking knees and sweaty palms fit feeling nervous about performing."
+                },
+                {
+                  "id": "st3",
+                  "title": "Prove and predict",
+                  "explanation": "The proving clue is her knocking knees. She will probably take a deep breath and go on stage, because she is waiting at the stage door."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "v1",
+                  "term": "infer",
+                  "definition": "To work out something the writer has shown but not said directly.",
+                  "pronunciation": "in-FER"
+                },
+                {
+                  "id": "v2",
+                  "term": "evidence",
+                  "definition": "Words or details in the text that prove an idea.",
+                  "pronunciation": "EV-i-dence"
+                },
+                {
+                  "id": "v3",
+                  "term": "motive",
+                  "definition": "The reason why a character does something.",
+                  "pronunciation": "MOH-tiv"
+                },
+                {
+                  "id": "v4",
+                  "term": "predict",
+                  "definition": "To say what is likely to happen next, using clues.",
+                  "pronunciation": "pri-DIKT"
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y4inference-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "Tariq grinned and punched the air when the scores were read out. How does Tariq feel?",
+                  "hint": "Look at what his body is doing.",
+                  "workedSolution": "Grinning and punching the air show delight, so Tariq feels pleased and proud.",
+                  "correctFeedback": "Correct. His actions show he is delighted.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "Worried",
+                      "feedback": "A worried person does not grin and punch the air."
+                    },
+                    {
+                      "id": "b",
+                      "label": "Delighted"
+                    },
+                    {
+                      "id": "c",
+                      "label": "Bored",
+                      "feedback": "Bored people do not celebrate."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Angry",
+                      "feedback": "Anger would not come with a grin."
+                    }
+                  ],
+                  "answerId": "b"
+                },
+                {
+                  "id": "y4inference-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "Which clue proves that Sara is being kind? Sara saw that Ben had dropped his pencils. She knelt down and helped him pick up every one, even though her friends were calling her to play.",
+                  "hint": "The proving clue is the kind action itself.",
+                  "workedSolution": "Helping Ben pick up every pencil, even when her friends called, proves kindness.",
+                  "correctFeedback": "Correct. That action proves her kindness.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "Ben dropped his pencils",
+                      "feedback": "That is true, but it does not prove Sara is kind."
+                    },
+                    {
+                      "id": "b",
+                      "label": "Her friends were calling her",
+                      "feedback": "That shows she had a choice, not that she was kind."
+                    },
+                    {
+                      "id": "c",
+                      "label": "She helped him pick up every pencil"
+                    },
+                    {
+                      "id": "d",
+                      "label": "Sara saw the pencils",
+                      "feedback": "Seeing is not the kind action."
+                    }
+                  ],
+                  "answerId": "c"
+                },
+                {
+                  "id": "y4inference-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "Dark clouds rolled over the hill and the wind bent the trees. What is most likely to happen next?",
+                  "hint": "Use both clues: clouds and wind.",
+                  "workedSolution": "Dark clouds and a strong wind make a storm likely.",
+                  "correctFeedback": "Correct. The clues point to a storm.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "A storm will arrive"
+                    },
+                    {
+                      "id": "b",
+                      "label": "It will snow all summer",
+                      "feedback": "Nothing suggests snow or summer."
+                    },
+                    {
+                      "id": "c",
+                      "label": "The sun will shine all day",
+                      "feedback": "Dark clouds suggest the opposite."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Nothing will change",
+                      "feedback": "The clues show weather changing."
+                    }
+                  ],
+                  "answerId": "a"
+                },
+                {
+                  "id": "y4inference-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: an inference is something the writer states directly in the text.",
+                  "hint": "Remember: writers show, readers work out.",
+                  "workedSolution": "False. An inference is worked out from clues; it is not stated directly.",
+                  "correctFeedback": "Correct. Inference means working it out.",
+                  "answer": false
+                },
+                {
+                  "id": "y4inference-q5",
+                  "kind": "fill_blank",
+                  "prompt": "A clue that proves your idea is called ____. Type one word.",
+                  "hint": "It begins with e.",
+                  "workedSolution": "Evidence is the clue that proves an idea.",
+                  "correctFeedback": "Correct. Evidence proves your inference.",
+                  "acceptedAnswers": ["evidence"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y4inference-q6",
+                  "kind": "multiple_choice",
+                  "prompt": "Noah hid the broken vase behind the curtain and would not look at his mother. Why did Noah hide the vase?",
+                  "hint": "Ask what motive fits hiding and avoiding eyes.",
+                  "workedSolution": "Hiding the vase and avoiding his mother's eyes suggest he felt guilty and did not want her to find out.",
+                  "correctFeedback": "Correct. Guilt is the motive that fits the clues.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "He was tidying the room",
+                      "feedback": "Tidying would not need hiding behind a curtain."
+                    },
+                    {
+                      "id": "b",
+                      "label": "He felt guilty and hoped she would not notice"
+                    },
+                    {
+                      "id": "c",
+                      "label": "He wanted to surprise her",
+                      "feedback": "A broken vase is not a surprise gift."
+                    },
+                    {
+                      "id": "d",
+                      "label": "He was playing hide-and-seek",
+                      "feedback": "The vase, not Noah, is hidden."
+                    }
+                  ],
+                  "answerId": "b"
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Infer feelings from actions and words, prove them with the exact clue, and predict only what the clues make likely."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y4inference-q1",
+            "y4inference-q2",
+            "y4inference-q3",
+            "y4inference-q4",
+            "y4inference-q5",
+            "y4inference-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "story-structure",
+      "title": "Writing: story structure",
+      "order": 2,
+      "lessons": [
+        {
+          "id": "y4-story-structure",
+          "title": "Building a story in order",
+          "order": 2,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "objectives": [
+            {
+              "id": "story-order",
+              "text": "I can order the parts of a story: opening, problem, build-up, climax and resolution."
+            },
+            {
+              "id": "signposts",
+              "text": "I can use time signposts such as first, meanwhile and in the end."
+            },
+            {
+              "id": "endings",
+              "text": "I can write an ending that solves the problem and matches the opening."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Most stories follow the same bridge. The opening introduces the character and place. Then a problem appears. The build-up makes the problem bigger, the climax is the most exciting moment, and the resolution solves the problem."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Signposts are words that show time passing or changing: first, next, after that, meanwhile, suddenly, in the end. Meanwhile shows two things happening at the same time."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "A story cannot just stop. Check: does my ending fix the problem I set up at the beginning?"
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Story Bridge",
+              "gameId": "story-bridge",
+              "summary": "Build a story bridge: order the parts, add signposts, and land a satisfying ending."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Five planks of a story",
+              "paragraphs": [
+                "Most stories follow the same bridge. The opening introduces the character and place. Then a problem appears. The build-up makes the problem bigger, the climax is the most exciting moment, and the resolution solves the problem.",
+                "If a plank is missing or out of order, the reader falls into the river. A resolution before the problem makes no sense, because there is nothing to solve yet.",
+                "Some stories use a flashback: they start in the present, jump back to the past, then return. Signposts make the jump clear."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Signposts guide the reader",
+              "paragraphs": [
+                "Signposts are words that show time passing or changing: first, next, after that, meanwhile, suddenly, in the end. Meanwhile shows two things happening at the same time.",
+                "A satisfying ending solves the problem from the start and often echoes the opening — the same place or object, but changed by the adventure."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "The ending must solve the problem",
+              "tone": "watch_out",
+              "text": "A story cannot just stop. Check: does my ending fix the problem I set up at the beginning?"
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Work it through",
+              "prompt": "A fox wants to cross the river but the bridge is broken. Put the story parts in order.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Opening and problem",
+                  "explanation": "Opening: Fern the fox lives by the river. Problem: the bridge is broken and her cubs are hungry."
+                },
+                {
+                  "id": "st2",
+                  "title": "Build-up and climax",
+                  "explanation": "Build-up: Fern tries stepping stones and slips. Climax: the water rises and she must leap the widest gap."
+                },
+                {
+                  "id": "st3",
+                  "title": "Resolution",
+                  "explanation": "Resolution: Fern reaches the other side, finds food, and the beavers mend the bridge. The problem is solved."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "v1",
+                  "term": "climax",
+                  "definition": "The most exciting or important moment in a story.",
+                  "pronunciation": "KLY-max"
+                },
+                {
+                  "id": "v2",
+                  "term": "resolution",
+                  "definition": "The part where the problem is solved.",
+                  "pronunciation": "rez-o-LOO-shun"
+                },
+                {
+                  "id": "v3",
+                  "term": "signpost",
+                  "definition": "A word or phrase that shows the reader where they are in time.",
+                  "pronunciation": "SIGN-post"
+                },
+                {
+                  "id": "v4",
+                  "term": "flashback",
+                  "definition": "A jump back to something that happened earlier.",
+                  "pronunciation": "FLASH-back"
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y4story-structure-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "Which part of a story is the most exciting moment?",
+                  "hint": "It comes just before the resolution.",
+                  "workedSolution": "The climax is the most exciting moment, before the problem is solved.",
+                  "correctFeedback": "Correct. The climax is the peak of the story.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "Opening",
+                      "feedback": "The opening only introduces character and place."
+                    },
+                    {
+                      "id": "b",
+                      "label": "Climax"
+                    },
+                    {
+                      "id": "c",
+                      "label": "Resolution",
+                      "feedback": "The resolution solves the problem after the climax."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Problem",
+                      "feedback": "The problem starts the trouble, it is not the peak."
+                    }
+                  ],
+                  "answerId": "b"
+                },
+                {
+                  "id": "y4story-structure-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "Which signpost shows two things happening at the same time?",
+                  "hint": "Imagine two friends in different places, both busy at once. Which word takes you from one to the other?",
+                  "workedSolution": "Meanwhile shows two events at the same time.",
+                  "correctFeedback": "Correct. Meanwhile links simultaneous events.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "In the end",
+                      "feedback": "That shows the final event."
+                    },
+                    {
+                      "id": "b",
+                      "label": "Suddenly",
+                      "feedback": "That shows a surprise, not the same time."
+                    },
+                    {
+                      "id": "c",
+                      "label": "Meanwhile"
+                    },
+                    {
+                      "id": "d",
+                      "label": "First",
+                      "feedback": "That shows the earliest event."
+                    }
+                  ],
+                  "answerId": "c"
+                },
+                {
+                  "id": "y4story-structure-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "A story begins: 'Lena's kite was stuck in the tallest tree.' Which ending is most satisfying?",
+                  "hint": "The ending must solve the problem.",
+                  "workedSolution": "Lena rescuing the kite solves the problem set up in the opening.",
+                  "correctFeedback": "Correct. The problem is solved.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "Then Lena had lunch.",
+                      "feedback": "Lunch does not solve the stuck kite."
+                    },
+                    {
+                      "id": "b",
+                      "label": "With a long ladder and her brother's help, Lena freed the kite."
+                    },
+                    {
+                      "id": "c",
+                      "label": "The tree was very tall.",
+                      "feedback": "That repeats the problem."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Kites are colourful.",
+                      "feedback": "That is a fact, not an ending."
+                    }
+                  ],
+                  "answerId": "b"
+                },
+                {
+                  "id": "y4story-structure-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: a flashback jumps back to something that happened earlier.",
+                  "hint": "Flash means a quick jump in time.",
+                  "workedSolution": "True. A flashback shows an earlier event, then returns to the present.",
+                  "correctFeedback": "Correct. That is a flashback.",
+                  "answer": true
+                },
+                {
+                  "id": "y4story-structure-q5",
+                  "kind": "fill_blank",
+                  "prompt": "The part of a story where the problem is solved is the ____. Type one word.",
+                  "hint": "It begins with r.",
+                  "workedSolution": "The resolution solves the problem.",
+                  "correctFeedback": "Correct. Resolution solves the problem.",
+                  "acceptedAnswers": ["resolution"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y4story-structure-q6",
+                  "kind": "multiple_choice",
+                  "prompt": "Which order is correct for a story?",
+                  "hint": "Problem before climax, resolution last.",
+                  "workedSolution": "Opening, problem, build-up, climax, resolution is the story bridge order.",
+                  "correctFeedback": "Correct. That is the story order.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "Problem, opening, resolution, climax, build-up",
+                      "feedback": "The opening must come first."
+                    },
+                    {
+                      "id": "b",
+                      "label": "Opening, problem, build-up, climax, resolution"
+                    },
+                    {
+                      "id": "c",
+                      "label": "Climax, opening, problem, resolution, build-up",
+                      "feedback": "The climax cannot come first."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Opening, resolution, problem, climax, build-up",
+                      "feedback": "There is nothing to resolve yet."
+                    }
+                  ],
+                  "answerId": "b"
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Order opening, problem, build-up, climax and resolution, guide the reader with signposts, and end by solving the problem."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y4story-structure-q1",
+            "y4story-structure-q2",
+            "y4story-structure-q3",
+            "y4story-structure-q4",
+            "y4story-structure-q5",
+            "y4story-structure-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vocabulary",
+      "title": "Writing: vocabulary",
+      "order": 3,
+      "lessons": [
+        {
+          "id": "y4-vocabulary",
+          "title": "Word meanings, families and building words",
+          "order": 3,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "objectives": [
+            {
+              "id": "context-clues",
+              "text": "I can work out a new word's meaning from clue words around it."
+            },
+            {
+              "id": "word-families",
+              "text": "I can use synonyms, antonyms and shades of meaning."
+            },
+            {
+              "id": "build-words",
+              "text": "I can build words with prefixes and suffixes and say how the meaning changes."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "When you meet a new word, look at the words around it. In 'The fragile cup cracked when it fell', cracked tells us fragile means easily broken. These are context clues."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "A meaning must fit the whole sentence, not just look similar. 'Exhausted' looks a bit like 'excited', but 'After the long race, he was exhausted' needs very tired."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Antonyms are useful words, but they are the opposite meaning. Check whether the question asks for the same or the opposite."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Word Garden",
+              "gameId": "word-garden",
+              "summary": "Grow word-seeds: use context clues, synonyms and antonyms, and build words with prefixes and suffixes."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Clue words tell the meaning",
+              "paragraphs": [
+                "When you meet a new word, look at the words around it. In 'The fragile cup cracked when it fell', cracked tells us fragile means easily broken. These are context clues.",
+                "Synonyms mean nearly the same, like big and large. Antonyms mean the opposite, like big and small. Shades of meaning go from weak to strong: warm, hot, boiling.",
+                "Prefixes grow at the front of a word: un- and dis- mean not, re- means again, pre- means before. Suffixes grow at the end: -ful means full of, -less means without, -ness names a quality, -ly tells how."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Check the whole sentence",
+              "paragraphs": [
+                "A meaning must fit the whole sentence, not just look similar. 'Exhausted' looks a bit like 'excited', but 'After the long race, he was exhausted' needs very tired.",
+                "Prefixes can reverse a word: happy becomes unhappy, agree becomes disagree. Suffixes can change its job: care becomes careful, carefully, careless."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Opposites are a common trap",
+              "tone": "watch_out",
+              "text": "Antonyms are useful words, but they are the opposite meaning. Check whether the question asks for the same or the opposite."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Work it through",
+              "prompt": "Work out 'ancient' in: The ancient castle had stood on the hill for eight hundred years.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Find the clues",
+                  "explanation": "Eight hundred years is a very long time."
+                },
+                {
+                  "id": "st2",
+                  "title": "Choose a meaning",
+                  "explanation": "Ancient means very old."
+                },
+                {
+                  "id": "st3",
+                  "title": "Check it fits",
+                  "explanation": "'The very old castle had stood for eight hundred years' makes sense."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "v1",
+                  "term": "synonym",
+                  "definition": "A word that means nearly the same as another word.",
+                  "pronunciation": "SIN-o-nim"
+                },
+                {
+                  "id": "v2",
+                  "term": "antonym",
+                  "definition": "A word that means the opposite of another word.",
+                  "pronunciation": "AN-to-nim"
+                },
+                {
+                  "id": "v3",
+                  "term": "prefix",
+                  "definition": "Letters added to the front of a word to change its meaning.",
+                  "pronunciation": "PREE-fix"
+                },
+                {
+                  "id": "v4",
+                  "term": "suffix",
+                  "definition": "Letters added to the end of a word to change its meaning.",
+                  "pronunciation": "SUF-fix"
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y4vocabulary-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "'The treacherous path was icy and steep, and two walkers had slipped.' What does treacherous mean?",
+                  "hint": "Icy, steep and slipped are the clues.",
+                  "workedSolution": "Icy and steep, with walkers slipping, shows treacherous means dangerous.",
+                  "correctFeedback": "Correct. Treacherous means dangerous.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "Safe",
+                      "feedback": "Safe is the opposite of the clues."
+                    },
+                    {
+                      "id": "b",
+                      "label": "Dangerous"
+                    },
+                    {
+                      "id": "c",
+                      "label": "Beautiful",
+                      "feedback": "Nothing describes beauty here."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Short",
+                      "feedback": "The clues are about danger, not length."
+                    }
+                  ],
+                  "answerId": "b"
+                },
+                {
+                  "id": "y4vocabulary-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "Which word is an antonym of 'ancient'?",
+                  "hint": "Antonym means opposite.",
+                  "workedSolution": "Ancient means very old, so modern is its antonym.",
+                  "correctFeedback": "Correct. Modern is the opposite of ancient.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "Old",
+                      "feedback": "Old is a synonym, not an antonym."
+                    },
+                    {
+                      "id": "b",
+                      "label": "Modern"
+                    },
+                    {
+                      "id": "c",
+                      "label": "Antique",
+                      "feedback": "Antique also means old."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Historic",
+                      "feedback": "Historic is close in meaning to ancient."
+                    }
+                  ],
+                  "answerId": "b"
+                },
+                {
+                  "id": "y4vocabulary-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "Which word means 'without hope'?",
+                  "hint": "-less means without.",
+                  "workedSolution": "Hopeless is hope + -less, meaning without hope.",
+                  "correctFeedback": "Correct. Hopeless means without hope.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "Hopeful",
+                      "feedback": "Hopeful means full of hope, the opposite."
+                    },
+                    {
+                      "id": "b",
+                      "label": "Hopeless"
+                    },
+                    {
+                      "id": "c",
+                      "label": "Unhope",
+                      "feedback": "Unhope is not a word."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Hopely",
+                      "feedback": "Hopely is not a word."
+                    }
+                  ],
+                  "answerId": "b"
+                },
+                {
+                  "id": "y4vocabulary-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: the prefix re- means again, as in rewrite.",
+                  "hint": "Rewrite means write again.",
+                  "workedSolution": "True. Re- means again: rewrite, replay, redo.",
+                  "correctFeedback": "Correct. Re- means again.",
+                  "answer": true
+                },
+                {
+                  "id": "y4vocabulary-q5",
+                  "kind": "fill_blank",
+                  "prompt": "Add a prefix to 'happy' to mean 'not happy': ____happy. Type just the prefix.",
+                  "hint": "Try un-, dis- and re- in front of happy. Which one makes a real word?",
+                  "workedSolution": "Unhappy means not happy.",
+                  "correctFeedback": "Correct. Un- means not.",
+                  "acceptedAnswers": ["un"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y4vocabulary-q6",
+                  "kind": "multiple_choice",
+                  "prompt": "Which list goes from weakest to strongest meaning?",
+                  "hint": "Think of a bath. Which word is the gentlest?",
+                  "workedSolution": "Warm is weaker than hot, and boiling is the strongest of the three.",
+                  "correctFeedback": "Correct. Those shades grow stronger.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "Boiling, hot, warm",
+                      "feedback": "That goes strongest to weakest."
+                    },
+                    {
+                      "id": "b",
+                      "label": "Warm, hot, boiling"
+                    },
+                    {
+                      "id": "c",
+                      "label": "Hot, warm, boiling",
+                      "feedback": "Warm is weaker than hot, so it comes first."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Warm, boiling, hot",
+                      "feedback": "Boiling is stronger than hot, so it comes last."
+                    }
+                  ],
+                  "answerId": "b"
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Use clue words for new meanings, choose synonyms and antonyms carefully, and build words with prefixes and suffixes."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y4vocabulary-q1",
+            "y4vocabulary-q2",
+            "y4vocabulary-q3",
+            "y4vocabulary-q4",
+            "y4vocabulary-q5",
+            "y4vocabulary-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grammar",
+      "title": "Writing: grammar",
+      "order": 4,
+      "lessons": [
+        {
+          "id": "y4-grammar",
+          "title": "Word classes, tense and joining sentences",
+          "order": 4,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "objectives": [
+            {
+              "id": "word-classes",
+              "text": "I can name nouns, verbs, adjectives and adverbs in a sentence."
+            },
+            {
+              "id": "tense-agreement",
+              "text": "I can keep tense and subject-verb agreement together."
+            },
+            {
+              "id": "join-sentences",
+              "text": "I can join sentences with conjunctions and open with fronted adverbials."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Nouns name people, places and things: mole, garden, spade. Verbs do the action: digs, runs, sleeps. Adjectives describe nouns: a deep hole. Adverbs tell how a verb is done: she dug quickly."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Mixing tenses breaks a sentence. 'Yesterday, Mabel digs a hole because she needs a home' mixes past and present. Choose one tense and keep every verb in it."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Quick is an adjective (a quick mole). Quickly is an adverb (she dug quickly). Ask: what does the word describe?"
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Sentence Forge",
+              "gameId": "sentence-forge",
+              "summary": "Forge sentences from word blocks that name, agree and join correctly."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Four kinds of word block",
+              "paragraphs": [
+                "Nouns name people, places and things: mole, garden, spade. Verbs do the action: digs, runs, sleeps. Adjectives describe nouns: a deep hole. Adverbs tell how a verb is done: she dug quickly.",
+                "Verbs must agree with their subject and tense. She digs, but they dig. Yesterday she dug; today she digs; tomorrow she will dig. Pronouns must match too: she/her, they/them.",
+                "Conjunctions join sentences: because gives a reason, but shows a contrast, so shows a result, when tells the time. A fronted adverbial opens a sentence and tells when, where or how: 'In the garden, Mabel dug.'"
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Keep the whole sentence in one tense",
+              "paragraphs": [
+                "Mixing tenses breaks a sentence. 'Yesterday, Mabel digs a hole because she needs a home' mixes past and present. Choose one tense and keep every verb in it.",
+                "Check agreement last: singular subjects take digs, plural subjects take dig."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Adjectives describe nouns, adverbs describe verbs",
+              "tone": "watch_out",
+              "text": "Quick is an adjective (a quick mole). Quickly is an adverb (she dug quickly). Ask: what does the word describe?"
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Work it through",
+              "prompt": "Forge this sentence in the past tense, starting with Yesterday: Now, Mabel digs a deep hole because she needs a home.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Change the time word",
+                  "explanation": "Now becomes yesterday."
+                },
+                {
+                  "id": "st2",
+                  "title": "Change the verbs",
+                  "explanation": "Digs becomes dug, and needs becomes needed."
+                },
+                {
+                  "id": "st3",
+                  "title": "Check agreement",
+                  "explanation": "Mabel is singular, so dug and needed agree. 'Yesterday, Mabel dug a deep hole because she needed a home.'"
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "v1",
+                  "term": "noun",
+                  "definition": "A word that names a person, place or thing.",
+                  "pronunciation": "nown"
+                },
+                {
+                  "id": "v2",
+                  "term": "verb",
+                  "definition": "A word that shows an action or state.",
+                  "pronunciation": "verb"
+                },
+                {
+                  "id": "v3",
+                  "term": "adjective",
+                  "definition": "A word that describes a noun.",
+                  "pronunciation": "AJ-ek-tiv"
+                },
+                {
+                  "id": "v4",
+                  "term": "adverb",
+                  "definition": "A word that tells how, when or where a verb happens.",
+                  "pronunciation": "AD-verb"
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y4grammar-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "In 'The busy mole dug quickly', which word is the adverb?",
+                  "hint": "Adverbs tell how the verb is done.",
+                  "workedSolution": "Quickly tells how she dug, so quickly is the adverb.",
+                  "correctFeedback": "Correct. Quickly is the adverb.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "Busy",
+                      "feedback": "Busy describes the mole, so it is an adjective."
+                    },
+                    {
+                      "id": "b",
+                      "label": "Mole",
+                      "feedback": "Mole names an animal, so it is a noun."
+                    },
+                    {
+                      "id": "c",
+                      "label": "Quickly"
+                    },
+                    {
+                      "id": "d",
+                      "label": "Dug",
+                      "feedback": "Dug is the verb."
+                    }
+                  ],
+                  "answerId": "c"
+                },
+                {
+                  "id": "y4grammar-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "Which sentence is correct?",
+                  "hint": "Check subject and verb agreement.",
+                  "workedSolution": "They dig is correct: plural subject, plural verb.",
+                  "correctFeedback": "Correct. They dig agrees.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "They digs a hole.",
+                      "feedback": "Digs is for a singular subject."
+                    },
+                    {
+                      "id": "b",
+                      "label": "She dig a hole.",
+                      "feedback": "She needs digs."
+                    },
+                    {
+                      "id": "c",
+                      "label": "They dig a hole."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Yesterday she digs a hole.",
+                      "feedback": "Yesterday needs the past tense, dug."
+                    }
+                  ],
+                  "answerId": "c"
+                },
+                {
+                  "id": "y4grammar-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "Which conjunction shows a contrast? 'I wanted to play, ____ it was raining.'",
+                  "hint": "The rain spoils the plan. Which word shows that the second idea goes against the first?",
+                  "workedSolution": "But shows contrast between wanting to play and the rain.",
+                  "correctFeedback": "Correct. But shows contrast.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "Because",
+                      "feedback": "Because gives a reason."
+                    },
+                    {
+                      "id": "b",
+                      "label": "But"
+                    },
+                    {
+                      "id": "c",
+                      "label": "So",
+                      "feedback": "So shows a result."
+                    },
+                    {
+                      "id": "d",
+                      "label": "When",
+                      "feedback": "When tells the time."
+                    }
+                  ],
+                  "answerId": "b"
+                },
+                {
+                  "id": "y4grammar-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: in 'a deep hole', deep is an adjective.",
+                  "hint": "Deep describes the hole.",
+                  "workedSolution": "True. Deep describes the noun hole, so it is an adjective.",
+                  "correctFeedback": "Correct. Deep is an adjective.",
+                  "answer": true
+                },
+                {
+                  "id": "y4grammar-q5",
+                  "kind": "fill_blank",
+                  "prompt": "Complete with the past tense: Yesterday, we ____ (play) in the garden. Type one word.",
+                  "hint": "Regular verbs add -ed in the past.",
+                  "workedSolution": "Played is the past tense of play.",
+                  "correctFeedback": "Correct. Yesterday, we played.",
+                  "acceptedAnswers": ["played"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y4grammar-q6",
+                  "kind": "multiple_choice",
+                  "prompt": "Which opening is a fronted adverbial telling where?",
+                  "hint": "Fronted adverbials open the sentence.",
+                  "workedSolution": "'In the garden,' opens the sentence and tells where.",
+                  "correctFeedback": "Correct. It tells where, at the front.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "In the garden,"
+                    },
+                    {
+                      "id": "b",
+                      "label": "Mabel dug",
+                      "feedback": "That is the subject and verb."
+                    },
+                    {
+                      "id": "c",
+                      "label": "A deep hole",
+                      "feedback": "That is what she dug."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Because she needed a home",
+                      "feedback": "That gives a reason, not where."
+                    }
+                  ],
+                  "answerId": "a"
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Name nouns, verbs, adjectives and adverbs, keep tense and agreement together, and join ideas with conjunctions."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y4grammar-q1",
+            "y4grammar-q2",
+            "y4grammar-q3",
+            "y4grammar-q4",
+            "y4grammar-q5",
+            "y4grammar-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "punctuation",
+      "title": "Writing: punctuation",
+      "order": 5,
+      "lessons": [
+        {
+          "id": "y4-punctuation",
+          "title": "End marks, commas, apostrophes and speech marks",
+          "order": 5,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "objectives": [
+            {
+              "id": "end-marks",
+              "text": "I can choose full stops, question marks and exclamation marks."
+            },
+            {
+              "id": "commas-apostrophes",
+              "text": "I can use commas in lists and apostrophes for contractions and possession."
+            },
+            {
+              "id": "speech-marks",
+              "text": "I can punctuate direct speech with speech marks and capitals."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "A full stop ends a telling sentence. A question mark ends an asking sentence. An exclamation mark shows strong feeling. Names and days need capital letters: Pippa, Monday."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "The cat's bowls belong to one cat. The cats' bowls belong to more than one cat. Moving one apostrophe changes the meaning, so place it carefully."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "It's is short for it is or it has. If you cannot say 'it is' or 'it has', you need its, with no apostrophe."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Punctuation Post",
+              "gameId": "punctuation-post",
+              "summary": "Stamp the right punctuation onto letters so every message is clear."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Marks that make meaning clear",
+              "paragraphs": [
+                "A full stop ends a telling sentence. A question mark ends an asking sentence. An exclamation mark shows strong feeling. Names and days need capital letters: Pippa, Monday.",
+                "Commas separate things in a list: apples, pears and plums. Apostrophes do two jobs: they show missing letters in contractions (it is becomes it's) and belonging (the pigeon's nest).",
+                "Speech marks wrap the exact words someone says: Pippa cooed, “Time to fly!” The spoken words start with a capital, and the end mark goes inside the speech marks."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Apostrophes change who owns what",
+              "paragraphs": [
+                "The cat's bowls belong to one cat. The cats' bowls belong to more than one cat. Moving one apostrophe changes the meaning, so place it carefully.",
+                "Do not use apostrophes for plurals: two cats, not two cat's."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Its or it's?",
+              "tone": "watch_out",
+              "text": "It's is short for it is or it has. If you cannot say 'it is' or 'it has', you need its, with no apostrophe."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Work it through",
+              "prompt": "Punctuate: pippa packed seeds maps and string for the journey",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Capital letter",
+                  "explanation": "Pippa is a name, so it starts with a capital P."
+                },
+                {
+                  "id": "st2",
+                  "title": "List commas",
+                  "explanation": "Seeds, maps and string are a list, so commas separate them."
+                },
+                {
+                  "id": "st3",
+                  "title": "End mark",
+                  "explanation": "It is a telling sentence, so it ends with a full stop: Pippa packed seeds, maps and string for the journey."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "v1",
+                  "term": "apostrophe",
+                  "definition": "A mark showing missing letters or belonging.",
+                  "pronunciation": "a-POS-tro-fee"
+                },
+                {
+                  "id": "v2",
+                  "term": "contraction",
+                  "definition": "A shortened form with missing letters, like it's for it is.",
+                  "pronunciation": "kon-TRAK-shun"
+                },
+                {
+                  "id": "v3",
+                  "term": "possession",
+                  "definition": "Belonging: the pigeon's nest is the nest of the pigeon.",
+                  "pronunciation": "po-ZESH-un"
+                },
+                {
+                  "id": "v4",
+                  "term": "direct speech",
+                  "definition": "The exact words someone says, inside speech marks.",
+                  "pronunciation": "dy-REKT speech"
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y4punctuation-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "Which mark ends this sentence? 'Where is my nest'",
+                  "hint": "It asks a question.",
+                  "workedSolution": "Where is my nest? asks a question, so it needs a question mark.",
+                  "correctFeedback": "Correct. Questions end with a question mark.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "Full stop",
+                      "feedback": "A full stop ends a telling sentence."
+                    },
+                    {
+                      "id": "b",
+                      "label": "Question mark"
+                    },
+                    {
+                      "id": "c",
+                      "label": "Exclamation mark",
+                      "feedback": "There is no strong feeling here."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Comma",
+                      "feedback": "A comma cannot end a sentence."
+                    }
+                  ],
+                  "answerId": "b"
+                },
+                {
+                  "id": "y4punctuation-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "Which sentence uses list commas correctly?",
+                  "hint": "Commas separate each item in the list.",
+                  "workedSolution": "Seeds, maps and string separates the three items correctly.",
+                  "correctFeedback": "Correct. The list commas are right.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "She packed seeds maps, and string.",
+                      "feedback": "A comma is missing after seeds."
+                    },
+                    {
+                      "id": "b",
+                      "label": "She packed seeds, maps and string."
+                    },
+                    {
+                      "id": "c",
+                      "label": "She packed, seeds, maps, and string.",
+                      "feedback": "There should be no comma after packed."
+                    },
+                    {
+                      "id": "d",
+                      "label": "She packed seeds, maps, and, string.",
+                      "feedback": "There should be no comma after and."
+                    }
+                  ],
+                  "answerId": "b"
+                },
+                {
+                  "id": "y4punctuation-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "Which word means 'it is'?",
+                  "hint": "The apostrophe shows missing letters.",
+                  "workedSolution": "It's is short for it is. The apostrophe stands for the missing i.",
+                  "correctFeedback": "Correct. It's means it is.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "Its",
+                      "feedback": "Its shows belonging, like its nest."
+                    },
+                    {
+                      "id": "b",
+                      "label": "It's"
+                    },
+                    {
+                      "id": "c",
+                      "label": "Its'",
+                      "feedback": "Its' is not a word."
+                    },
+                    {
+                      "id": "d",
+                      "label": "It",
+                      "feedback": "It alone does not mean it is."
+                    }
+                  ],
+                  "answerId": "b"
+                },
+                {
+                  "id": "y4punctuation-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: 'the dogs' bowls' means the bowls belong to more than one dog.",
+                  "hint": "The apostrophe after s shows plural possession.",
+                  "workedSolution": "True. Dogs' means belonging to more than one dog.",
+                  "correctFeedback": "Correct. The apostrophe position matters.",
+                  "answer": true
+                },
+                {
+                  "id": "y4punctuation-q5",
+                  "kind": "fill_blank",
+                  "prompt": "Which marks go around the exact words someone says, as in “I can swim,” said Sam? Type their name.",
+                  "hint": "They come in pairs: one pair opens the spoken words and one pair closes them.",
+                  "workedSolution": "Speech marks wrap Sam's exact words. They are also called quotation marks or inverted commas.",
+                  "correctFeedback": "Correct. Speech marks wrap exact words.",
+                  "acceptedAnswers": [
+                    "speech marks",
+                    "speech mark",
+                    "quotation marks",
+                    "quote marks",
+                    "inverted commas"
+                  ],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y4punctuation-q6",
+                  "kind": "multiple_choice",
+                  "prompt": "Which speech sentence is punctuated correctly?",
+                  "hint": "Capital first, mark inside the speech marks.",
+                  "workedSolution": "“Time to fly!” cooed Pippa has a capital and the mark inside.",
+                  "correctFeedback": "Correct. That speech is punctuated correctly.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "“time to fly” cooed Pippa.",
+                      "feedback": "Spoken words need a capital and an end mark."
+                    },
+                    {
+                      "id": "b",
+                      "label": "“Time to fly!” cooed Pippa."
+                    },
+                    {
+                      "id": "c",
+                      "label": "“Time to fly”! cooed Pippa.",
+                      "feedback": "The exclamation mark belongs inside the speech marks."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Time to fly! cooed Pippa.",
+                      "feedback": "Speech marks are missing."
+                    }
+                  ],
+                  "answerId": "b"
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Choose the right end mark, separate lists with commas, place apostrophes carefully, and wrap speech in speech marks."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y4punctuation-q1",
+            "y4punctuation-q2",
+            "y4punctuation-q3",
+            "y4punctuation-q4",
+            "y4punctuation-q5",
+            "y4punctuation-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "purpose-audience",
+      "title": "Reading and writing: purpose and audience",
+      "order": 6,
+      "lessons": [
+        {
+          "id": "y4-purpose-audience",
+          "title": "Purpose, audience, facts and presenting clearly",
+          "order": 6,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "objectives": [
+            {
+              "id": "purpose-audience",
+              "text": "I can match a text's purpose and register to its audience."
+            },
+            {
+              "id": "fact-opinion",
+              "text": "I can tell facts from opinions and use headings, captions and bullet points."
+            },
+            {
+              "id": "present-clearly",
+              "text": "I can present a spoken message with an opening, ordered points and a closing."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "Texts have purposes: to inform, persuade, entertain or instruct. A timetable informs, an advert persuades, a story entertains, and a recipe instructs. The lines you choose must fit the job."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "A clear announcement has a polite opening, a brief summary, points in order (first, then, finally) and a polite closing."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Words like best, wonderful and everyone loves show opinion. A fact can be checked by looking, counting or measuring."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Noticeboard Studio",
+              "gameId": "noticeboard-studio",
+              "summary": "Design notices and announcements that fit their purpose and audience."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Every text has a job",
+              "paragraphs": [
+                "Texts have purposes: to inform, persuade, entertain or instruct. A timetable informs, an advert persuades, a story entertains, and a recipe instructs. The lines you choose must fit the job.",
+                "Audience matters too. Young children need short, friendly lines and big clear headings. Parents need polite, formal lines with exact times and places. This choice of language is called register.",
+                "Facts can be checked: the fair starts at two o'clock. Opinions say what someone thinks: the fair is the best day of the year. Headings, captions and bullet points organise facts so readers can scan them."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Presenting a spoken message",
+              "paragraphs": [
+                "A clear announcement has a polite opening, a brief summary, points in order (first, then, finally) and a polite closing.",
+                "Summarising means saying the main point briefly. Leave out small details, keep what the listener must remember."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Opinions are not facts",
+              "tone": "watch_out",
+              "text": "Words like best, wonderful and everyone loves show opinion. A fact can be checked by looking, counting or measuring."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Work it through",
+              "prompt": "Design a notice about a school fair for parents.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Choose the purpose",
+                  "explanation": "The notice must inform parents, so lines must give facts: date, time and place."
+                },
+                {
+                  "id": "st2",
+                  "title": "Match the register",
+                  "explanation": "Parents need polite, formal language: 'You are warmly invited.'"
+                },
+                {
+                  "id": "st3",
+                  "title": "Organise the facts",
+                  "explanation": "A clear heading and bullet points for time, place and tickets help parents scan quickly."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "v1",
+                  "term": "purpose",
+                  "definition": "The job a text is meant to do.",
+                  "pronunciation": "PUR-pus"
+                },
+                {
+                  "id": "v2",
+                  "term": "audience",
+                  "definition": "The people a text is written for.",
+                  "pronunciation": "AW-dee-ence"
+                },
+                {
+                  "id": "v3",
+                  "term": "register",
+                  "definition": "How formal or informal the language is.",
+                  "pronunciation": "REJ-is-ter"
+                },
+                {
+                  "id": "v4",
+                  "term": "opinion",
+                  "definition": "What someone thinks or feels; it cannot be checked as a fact.",
+                  "pronunciation": "o-PIN-yun"
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y4purpose-audience-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "A recipe's main purpose is to…",
+                  "hint": "Recipes tell you how to make something.",
+                  "workedSolution": "A recipe instructs the reader step by step.",
+                  "correctFeedback": "Correct. Recipes instruct.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "Persuade",
+                      "feedback": "A recipe does not try to sell anything."
+                    },
+                    {
+                      "id": "b",
+                      "label": "Instruct"
+                    },
+                    {
+                      "id": "c",
+                      "label": "Entertain",
+                      "feedback": "A recipe is not mainly a story."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Inform about history",
+                      "feedback": "A recipe gives steps, not history."
+                    }
+                  ],
+                  "answerId": "b"
+                },
+                {
+                  "id": "y4purpose-audience-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "Which line is a fact?",
+                  "hint": "Facts can be checked.",
+                  "workedSolution": "The fair starts at two o'clock can be checked, so it is a fact.",
+                  "correctFeedback": "Correct. That can be checked.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "The fair is the best day of the year.",
+                      "feedback": "Best is an opinion."
+                    },
+                    {
+                      "id": "b",
+                      "label": "Everyone loves the fair.",
+                      "feedback": "Nobody has checked what everyone feels, so this is an opinion."
+                    },
+                    {
+                      "id": "c",
+                      "label": "The fair starts at two o'clock."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Our cakes are the tastiest.",
+                      "feedback": "Tastiest is an opinion."
+                    }
+                  ],
+                  "answerId": "c"
+                },
+                {
+                  "id": "y4purpose-audience-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "Which headline best suits a notice for young children?",
+                  "hint": "Young children need short, friendly lines.",
+                  "workedSolution": "'Come and Play at the Fair!' is short, friendly and clear for young children.",
+                  "correctFeedback": "Correct. That suits young children.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "Annual Fundraising Event: Information for Guardians",
+                      "feedback": "That is formal language for adults."
+                    },
+                    {
+                      "id": "b",
+                      "label": "Come and Play at the Fair!"
+                    },
+                    {
+                      "id": "c",
+                      "label": "Please Note Revised Arrangements",
+                      "feedback": "That is formal and unclear for children."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Correspondence Regarding Saturday",
+                      "feedback": "That is formal adult language."
+                    }
+                  ],
+                  "answerId": "b"
+                },
+                {
+                  "id": "y4purpose-audience-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: bullet points help readers scan facts quickly.",
+                  "hint": "Bullets separate each fact.",
+                  "workedSolution": "True. Bullet points organise facts so readers can scan them.",
+                  "correctFeedback": "Correct. Bullets help scanning.",
+                  "answer": true
+                },
+                {
+                  "id": "y4purpose-audience-q5",
+                  "kind": "fill_blank",
+                  "prompt": "The people a text is written for are its ____. Type one word.",
+                  "hint": "It begins with a.",
+                  "workedSolution": "The audience is who the text is for.",
+                  "correctFeedback": "Correct. Audience means the readers.",
+                  "acceptedAnswers": ["audience"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y4purpose-audience-q6",
+                  "kind": "multiple_choice",
+                  "prompt": "Which order presents a spoken message clearly?",
+                  "hint": "Opening, summary, points, closing.",
+                  "workedSolution": "A polite opening, brief summary, ordered points and polite closing is clear.",
+                  "correctFeedback": "Correct. That order is clear.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "Closing, points, opening, summary",
+                      "feedback": "The closing must come last."
+                    },
+                    {
+                      "id": "b",
+                      "label": "Opening, summary, points in order, closing"
+                    },
+                    {
+                      "id": "c",
+                      "label": "Points, closing, summary, opening",
+                      "feedback": "The opening must come first."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Summary, closing, opening, points",
+                      "feedback": "That order is muddled."
+                    }
+                  ],
+                  "answerId": "b"
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Match purpose and register to audience, separate facts from opinions, and present messages in a clear order."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y4purpose-audience-q1",
+            "y4purpose-audience-q2",
+            "y4purpose-audience-q3",
+            "y4purpose-audience-q4",
+            "y4purpose-audience-q5",
+            "y4purpose-audience-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "writers-language",
+      "title": "Writing: writer's language",
+      "order": 7,
+      "lessons": [
+        {
+          "id": "y4-writers-language",
+          "title": "Similes, powerful words and mood",
+          "order": 7,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "objectives": [
+            {
+              "id": "similes",
+              "text": "I can choose similes that fit the picture I am painting."
+            },
+            {
+              "id": "powerful-words",
+              "text": "I can use powerful verbs, precise adjectives and alliteration."
+            },
+            {
+              "id": "mood",
+              "text": "I can create a mood with words, including personification."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "A simile compares two things using as…as or like: as smooth as glass, like angry horses. The comparison must fit the picture — a calm sea is not like angry horses."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Mixing moods spoils a painting. 'The calm sea howled under a grey, flashing sky' fights itself. Choose calm or stormy, then make the simile, verb and light all agree."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "As fast as a snail is a simile, but it does not fit a racing cheetah. Always check the comparison against the picture."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Simile Studio",
+              "gameId": "simile-studio",
+              "summary": "Paint descriptions where every word pulls the same way."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Painting with words",
+              "paragraphs": [
+                "A simile compares two things using as…as or like: as smooth as glass, like angry horses. The comparison must fit the picture — a calm sea is not like angry horses.",
+                "Powerful verbs show exactly what happens: whispered, howled, crept, charged. Precise adjectives do the same for nouns. Alliteration repeats a starting sound: soft silver sand.",
+                "Mood is the feeling a description creates. Every word should pull the same way. Personification lets things act like people: the wind whispered, the waves danced."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "One mood, every word",
+              "paragraphs": [
+                "Mixing moods spoils a painting. 'The calm sea howled under a grey, flashing sky' fights itself. Choose calm or stormy, then make the simile, verb and light all agree.",
+                "Weak words like went, nice and big tell the reader little. Swap them for precise words that show the scene."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "A simile must fit",
+              "tone": "watch_out",
+              "text": "As fast as a snail is a simile, but it does not fit a racing cheetah. Always check the comparison against the picture."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Work it through",
+              "prompt": "Paint a calm sea at sunset.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Choose the simile",
+                  "explanation": "Calm water is as smooth as glass."
+                },
+                {
+                  "id": "st2",
+                  "title": "Choose the verb",
+                  "explanation": "Gentle waves whispered against the shore."
+                },
+                {
+                  "id": "st3",
+                  "title": "Choose the light",
+                  "explanation": "Soft and golden light matches the calm mood. Every word pulls the same way."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "v1",
+                  "term": "simile",
+                  "definition": "A comparison using as…as or like.",
+                  "pronunciation": "SIM-i-lee"
+                },
+                {
+                  "id": "v2",
+                  "term": "alliteration",
+                  "definition": "Repeating the same starting sound in nearby words.",
+                  "pronunciation": "a-lit-er-AY-shun"
+                },
+                {
+                  "id": "v3",
+                  "term": "mood",
+                  "definition": "The feeling a piece of writing creates.",
+                  "pronunciation": "mood"
+                },
+                {
+                  "id": "v4",
+                  "term": "personification",
+                  "definition": "Giving human actions or feelings to things.",
+                  "pronunciation": "per-son-i-fi-KAY-shun"
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y4writers-language-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "Which is a simile?",
+                  "hint": "Similes use as…as or like.",
+                  "workedSolution": "As smooth as glass compares using as…as, so it is a simile.",
+                  "correctFeedback": "Correct. That is a simile.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "The sea was calm.",
+                      "feedback": "That is a plain statement."
+                    },
+                    {
+                      "id": "b",
+                      "label": "As smooth as glass"
+                    },
+                    {
+                      "id": "c",
+                      "label": "Waves on the shore",
+                      "feedback": "That has no comparison."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Soft golden light",
+                      "feedback": "That is description, not comparison."
+                    }
+                  ],
+                  "answerId": "b"
+                },
+                {
+                  "id": "y4writers-language-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "Which verb best fits a stormy sea?",
+                  "hint": "Stormy words must pull together.",
+                  "workedSolution": "Howled fits a stormy, noisy sea.",
+                  "correctFeedback": "Correct. Howled fits the storm.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "Whispered",
+                      "feedback": "Whispered is gentle and calm."
+                    },
+                    {
+                      "id": "b",
+                      "label": "Howled"
+                    },
+                    {
+                      "id": "c",
+                      "label": "Slept",
+                      "feedback": "Slept suggests calm."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Smiled",
+                      "feedback": "Smiled suggests a happy, calm mood."
+                    }
+                  ],
+                  "answerId": "b"
+                },
+                {
+                  "id": "y4writers-language-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "Which phrase uses alliteration?",
+                  "hint": "Listen for repeated starting sounds.",
+                  "workedSolution": "Soft silver sand repeats the s sound.",
+                  "correctFeedback": "Correct. Soft silver sand alliterates.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "Soft silver sand"
+                    },
+                    {
+                      "id": "b",
+                      "label": "Warm golden light",
+                      "feedback": "The starting sounds differ."
+                    },
+                    {
+                      "id": "c",
+                      "label": "Deep blue sea",
+                      "feedback": "The starting sounds differ."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Bright green trees",
+                      "feedback": "The starting sounds differ."
+                    }
+                  ],
+                  "answerId": "a"
+                },
+                {
+                  "id": "y4writers-language-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: 'the wind whispered' is personification.",
+                  "hint": "Whispering is a human action.",
+                  "workedSolution": "True. The wind is given a human action, whispering.",
+                  "correctFeedback": "Correct. That is personification.",
+                  "answer": true
+                },
+                {
+                  "id": "y4writers-language-q5",
+                  "kind": "fill_blank",
+                  "prompt": "Complete the simile for something very quiet: as quiet as a ____. Type one word.",
+                  "hint": "A small animal known for quietness.",
+                  "workedSolution": "As quiet as a mouse is the fitting simile.",
+                  "correctFeedback": "Correct. As quiet as a mouse.",
+                  "acceptedAnswers": ["mouse"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y4writers-language-q6",
+                  "kind": "multiple_choice",
+                  "prompt": "Which description keeps one calm mood?",
+                  "hint": "Every word must pull the same way.",
+                  "workedSolution": "Smooth glass, whispered and soft golden light are all calm.",
+                  "correctFeedback": "Correct. Every word is calm.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "Smooth as glass, whispered, soft golden light"
+                    },
+                    {
+                      "id": "b",
+                      "label": "Smooth as glass, howled, grey flashing sky",
+                      "feedback": "Howled and flashing are stormy."
+                    },
+                    {
+                      "id": "c",
+                      "label": "Like angry horses, whispered, soft light",
+                      "feedback": "Angry horses are stormy."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Calm sea, crashing waves, dark storm",
+                      "feedback": "Crashing and storm break the calm."
+                    }
+                  ],
+                  "answerId": "a"
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Choose similes that fit, use powerful verbs and precise adjectives, and keep every word in the same mood."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y4writers-language-q1",
+            "y4writers-language-q2",
+            "y4writers-language-q3",
+            "y4writers-language-q4",
+            "y4writers-language-q5",
+            "y4writers-language-q6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spelling",
+      "title": "Writing: spelling",
+      "order": 8,
+      "lessons": [
+        {
+          "id": "y4-spelling",
+          "title": "Suffix rules, homophones, prefixes and plurals",
+          "order": 8,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "boards": [
+            "edexcel-iprimary",
+            "cambridge-primary",
+            "sri-lanka-national"
+          ],
+          "objectives": [
+            {
+              "id": "suffix-rules",
+              "text": "I can add suffixes: double the consonant, drop the e, change y to i."
+            },
+            {
+              "id": "homophones",
+              "text": "I can choose homophones by meaning: their/there/they're, to/too/two, here/hear."
+            },
+            {
+              "id": "word-building-spelling",
+              "text": "I can spell words with prefixes, plurals and silent letters."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 5000,
+                "text": "When a short-vowel word ends in one consonant, double it before -ing or -ed: swim becomes swimming, hop becomes hopped. When a word ends in e, drop the e: smile becomes smiling, make becomes making."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 5000,
+                "endMs": 10000,
+                "text": "Prefixes join whole root words without changing them: un + happy, re + play, dis + agree. Plurals add -s, -es after s, x, ch and sh (boxes, watches), or -ies after consonant + y (babies)."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 10000,
+                "endMs": 15000,
+                "text": "Their coats, over there, they're coming. If you can say 'they are', write they're. If it shows belonging, write their. Otherwise, there."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Spelling Harbour",
+              "gameId": "spelling-harbour",
+              "summary": "Load word-crates spelled by the harbour rules."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Three suffix rules",
+              "paragraphs": [
+                "When a short-vowel word ends in one consonant, double it before -ing or -ed: swim becomes swimming, hop becomes hopped. When a word ends in e, drop the e: smile becomes smiling, make becomes making.",
+                "When a word ends in consonant + y, change y to i before -es or -ed: baby becomes babies, cry becomes cried. But keep the y before -ing: crying.",
+                "Homophones sound the same but mean different things: their (belonging), there (place), they're (they are). Choose by meaning, not by sound."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Prefixes, plurals and silent letters",
+              "paragraphs": [
+                "Prefixes join whole root words without changing them: un + happy, re + play, dis + agree. Plurals add -s, -es after s, x, ch and sh (boxes, watches), or -ies after consonant + y (babies).",
+                "Some letters are silent: the k in knight, the s in island. The -ough pattern has several sounds, as in thought. Learn these words by sight."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Choose homophones by meaning",
+              "tone": "watch_out",
+              "text": "Their coats, over there, they're coming. If you can say 'they are', write they're. If it shows belonging, write their. Otherwise, there."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Work it through",
+              "prompt": "Spell the -ing form of 'hop' and the plural of 'baby'.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Double the consonant",
+                  "explanation": "Hop has a short vowel and one consonant, so double the p: hopping."
+                },
+                {
+                  "id": "st2",
+                  "title": "Change y to i",
+                  "explanation": "Baby ends in consonant + y, so change y to i and add -es: babies."
+                },
+                {
+                  "id": "st3",
+                  "title": "Check",
+                  "explanation": "Hopping and babies follow the harbour rules."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "v1",
+                  "term": "suffix",
+                  "definition": "Letters added to the end of a word.",
+                  "pronunciation": "SUF-fix"
+                },
+                {
+                  "id": "v2",
+                  "term": "homophone",
+                  "definition": "A word that sounds like another but has a different meaning and spelling.",
+                  "pronunciation": "HOM-o-fohn"
+                },
+                {
+                  "id": "v3",
+                  "term": "plural",
+                  "definition": "The form of a word meaning more than one.",
+                  "pronunciation": "PLOOR-al"
+                },
+                {
+                  "id": "v4",
+                  "term": "silent letter",
+                  "definition": "A letter in a word that is not pronounced.",
+                  "pronunciation": "SY-lent LET-er"
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Check what you know",
+              "questions": [
+                {
+                  "id": "y4spelling-q1",
+                  "kind": "multiple_choice",
+                  "prompt": "What is the -ing form of 'swim'?",
+                  "hint": "Short vowel, one consonant: double it.",
+                  "workedSolution": "Swim doubles the m: swimming.",
+                  "correctFeedback": "Correct. Swimming doubles the m.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "Swiming",
+                      "feedback": "The m must double after the short vowel."
+                    },
+                    {
+                      "id": "b",
+                      "label": "Swimming"
+                    },
+                    {
+                      "id": "c",
+                      "label": "Swimminng",
+                      "feedback": "Only the final consonant doubles."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Swammed",
+                      "feedback": "That is not the -ing form."
+                    }
+                  ],
+                  "answerId": "b"
+                },
+                {
+                  "id": "y4spelling-q2",
+                  "kind": "multiple_choice",
+                  "prompt": "Which sentence uses the correct homophone?",
+                  "hint": "Their shows belonging.",
+                  "workedSolution": "Their coats shows the coats belong to them.",
+                  "correctFeedback": "Correct. Their shows belonging.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "There coats are wet.",
+                      "feedback": "There is a place word."
+                    },
+                    {
+                      "id": "b",
+                      "label": "They're coats are wet.",
+                      "feedback": "They're means they are."
+                    },
+                    {
+                      "id": "c",
+                      "label": "Their coats are wet."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Their going home.",
+                      "feedback": "Going needs they're, they are."
+                    }
+                  ],
+                  "answerId": "c"
+                },
+                {
+                  "id": "y4spelling-q3",
+                  "kind": "multiple_choice",
+                  "prompt": "What is the plural of 'box'?",
+                  "hint": "Words ending in x add -es.",
+                  "workedSolution": "Box becomes boxes.",
+                  "correctFeedback": "Correct. Boxes adds -es.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "Boxs",
+                      "feedback": "Box needs -es, not just -s."
+                    },
+                    {
+                      "id": "b",
+                      "label": "Boxes"
+                    },
+                    {
+                      "id": "c",
+                      "label": "Boxies",
+                      "feedback": "-ies is for consonant + y words."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Boxen",
+                      "feedback": "Boxen is not a word."
+                    }
+                  ],
+                  "answerId": "b"
+                },
+                {
+                  "id": "y4spelling-q4",
+                  "kind": "true_false",
+                  "prompt": "True or false: the k in 'knight' is a silent letter.",
+                  "hint": "Say knight: you hear night.",
+                  "workedSolution": "True. The k in knight is silent.",
+                  "correctFeedback": "Correct. The k is silent.",
+                  "answer": true
+                },
+                {
+                  "id": "y4spelling-q5",
+                  "kind": "fill_blank",
+                  "prompt": "Add -ing to 'smile': ____. Type the whole word.",
+                  "hint": "Drop the final e first.",
+                  "workedSolution": "Smile drops the e: smiling.",
+                  "correctFeedback": "Correct. Smiling drops the e.",
+                  "acceptedAnswers": ["smiling"],
+                  "comparison": "case_insensitive_text"
+                },
+                {
+                  "id": "y4spelling-q6",
+                  "kind": "multiple_choice",
+                  "prompt": "Which word is spelled correctly?",
+                  "hint": "Cry changes y to i before -ed.",
+                  "workedSolution": "Cried changes y to i and adds -ed.",
+                  "correctFeedback": "Correct. Cried follows the rule.",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "Cryed",
+                      "feedback": "Y must change to i before -ed."
+                    },
+                    {
+                      "id": "b",
+                      "label": "Cried"
+                    },
+                    {
+                      "id": "c",
+                      "label": "Crid",
+                      "feedback": "The e is missing."
+                    },
+                    {
+                      "id": "d",
+                      "label": "Cryied",
+                      "feedback": "Y and i cannot both stay."
+                    }
+                  ],
+                  "answerId": "b"
+                }
+              ]
+            },
+            {
+              "id": "recap",
+              "kind": "text",
+              "title": "Remember",
+              "paragraphs": [
+                "Double, drop or change before suffixes, choose homophones by meaning, and spell prefixes, plurals and silent letters carefully."
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "y4spelling-q1",
+            "y4spelling-q2",
+            "y4spelling-q3",
+            "y4spelling-q4",
+            "y4spelling-q5",
+            "y4spelling-q6"
+          ]
+        }
+      ]
+    }
+  ]
+}

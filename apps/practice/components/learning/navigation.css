@@ -1,0 +1,278 @@
+.ls-library {
+  display: grid;
+  gap: var(--ls-space-5);
+}
+.ls-library a {
+  scroll-margin-block: 9rem;
+}
+.ls-library h1 {
+  font-size: var(--ls-type-title);
+  font-weight: 750;
+  line-height: 1.15;
+}
+.ls-library h2 {
+  color: var(--ls-ink);
+  font-weight: 700;
+  font-size: 1.45rem;
+}
+.ls-library-hero {
+  display: grid;
+  gap: var(--ls-space-2);
+  color: var(--ls-ink);
+  background: var(--ls-surface);
+  border: 1px solid var(--ls-border);
+  border-radius: var(--ls-radius-card);
+  border-inline-start: 4px solid var(--ls-highlight);
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.ls-library-intro {
+  display: grid;
+  gap: var(--ls-space-2);
+  min-width: 0;
+}
+.ls-library-hero .game-cover {
+  width: 100%;
+  align-self: center;
+}
+@media (min-width: 681px) {
+  .ls-library-hero {
+    grid-template-columns: minmax(0, 1fr) min(34%, 360px);
+    gap: var(--ls-space-5);
+    align-items: center;
+  }
+}
+.ls-library-hero p:first-child {
+  color: var(--studytomy-accent, #b54708);
+  font-weight: 700;
+}
+.ls-play-link {
+  justify-self: start;
+  margin-block-start: var(--ls-space-2);
+  padding-inline: var(--ls-space-5);
+  font-size: 1.1rem;
+}
+/* While the game is open it is the page, so its title shrinks to one line. */
+.ls-library:has([data-mode='watch']) {
+  gap: var(--ls-space-4);
+}
+.ls-library:has([data-mode='watch']) .ls-library-hero {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.ls-library:has([data-mode='watch'])
+  .ls-library-hero
+  :is(p, .ls-play-link, .game-cover) {
+  display: none;
+}
+.ls-library:has([data-mode='watch']) .ls-library-hero h1 {
+  font-size: clamp(1.4rem, 1.2rem + 1vw, 2rem);
+  text-wrap: balance;
+}
+@media (max-width: 47.99rem) {
+  .ls-library:has([data-mode='watch']) .ls-breadcrumbs [data-current='true'] {
+    display: none;
+  }
+}
+.ls-library-hero h1:focus-visible {
+  outline-color: var(--ls-ink);
+  box-shadow: none;
+}
+.ls-breadcrumbs,
+.ls-library-neighbours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ls-space-2) var(--ls-space-3);
+}
+.ls-breadcrumbs li {
+  display: flex;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  align-items: center;
+  gap: var(--ls-space-2);
+}
+@media (max-width: 33rem) {
+  .ls-breadcrumbs {
+    column-gap: var(--ls-space-2);
+    row-gap: 0;
+    font-size: 0.875rem;
+  }
+  .ls-breadcrumbs li[data-current='true'] {
+    flex-basis: 100%;
+    color: var(--ls-muted);
+  }
+}
+.ls-breadcrumbs svg,
+.ls-library-card > svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  flex: none;
+}
+.ls-route-link,
+.ls-library-card {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--ls-touch);
+  min-inline-size: var(--ls-touch);
+  max-inline-size: 100%;
+  color: var(--ls-ink);
+  font-weight: 700;
+}
+.ls-route-link {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.ls-route-link:hover {
+  text-decoration-thickness: 0.14em;
+}
+.ls-library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--ls-space-4);
+}
+.ls-library-grid li {
+  min-inline-size: 0;
+}
+.ls-library-card {
+  justify-content: space-between;
+  inline-size: 100%;
+  block-size: 100%;
+  gap: var(--ls-space-3);
+  border: 1px solid var(--ls-control-border);
+  border-radius: var(--ls-radius-card);
+  background: var(--ls-surface);
+  padding: var(--ls-space-4);
+  box-shadow: var(--ls-shadow);
+}
+.ls-library-card:hover {
+  background: var(--studytomy-accent-soft, #fff0e8);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.ls-library-note {
+  display: block;
+  color: var(--ls-muted);
+  font-weight: 500;
+  margin-block-start: var(--ls-space-1);
+}
+.ls-library-objectives ul {
+  list-style: disc;
+  padding-inline-start: var(--ls-space-5);
+}
+.ls-maths-return {
+  justify-self: start;
+}
+
+.ls-continue-card {
+  display: grid;
+  justify-items: start;
+  gap: var(--ls-space-2);
+  border-inline-start: 4px solid var(--ls-highlight);
+}
+.ls-continue-card .ls-route-link {
+  padding-inline: var(--ls-space-4);
+  border-radius: var(--ls-radius-control);
+  background: var(--ls-ink);
+  color: var(--ls-surface);
+  text-decoration: none;
+}
+.ls-library-intro > p:last-child,
+.ls-library-objectives {
+  max-inline-size: 75ch;
+}
+.ls-filter-bar {
+  display: grid;
+  gap: var(--ls-space-3);
+  padding: var(--ls-space-4);
+  border: 1px solid var(--ls-border);
+  border-radius: var(--ls-radius-card);
+  background: var(--ls-surface);
+}
+.ls-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ls-space-2);
+}
+.ls-filter-label {
+  font-weight: 700;
+  color: var(--ls-ink);
+  min-inline-size: 3.5rem;
+}
+.ls-filter-pill {
+  min-block-size: var(--ls-touch);
+  padding-inline: var(--ls-space-3);
+  border-radius: var(--ls-radius-control);
+  border: 1px solid var(--ls-control-border);
+  background: var(--ls-surface);
+  color: var(--ls-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.ls-filter-pill[aria-pressed='true'] {
+  background: var(--ls-ink);
+  color: var(--ls-surface);
+  border-color: var(--ls-ink);
+}
+.ls-meta-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ls-space-2);
+  margin-block-start: var(--ls-space-2);
+}
+.ls-meta-badge,
+.ls-meta-code {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid var(--ls-border);
+  background: var(--studytomy-accent-soft, #fff0e8);
+  color: var(--ls-ink);
+}
+.ls-meta-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: var(--ls-surface);
+}
+
+/* A search box on the library's front page that opens the full search. */
+.ls-library-search {
+  margin-top: 16px;
+  display: grid;
+  gap: 6px;
+  max-width: 560px;
+}
+.ls-library-search label {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.ls-library-search div {
+  display: flex;
+  gap: 8px;
+}
+.ls-library-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #8a9bb0;
+  border-radius: 12px;
+  font: inherit;
+}
+.ls-library-search button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 12px;
+  background: #013654;
+  color: #fff;
+  font-weight: 700;
+}
+.ls-library-search input:focus-visible,
+.ls-library-search button:focus-visible {
+  outline: 3px solid #f27b1f;
+  outline-offset: 2px;
+}

@@ -1,7 +1,7 @@
 import { expect, mock, test } from 'bun:test'
 import { Window } from 'happy-dom'
 import React, { act } from 'react'
-import { useNarrator } from '../components/Studytomy/Tomy/runtime/narration'
+import { AUDIO_START_LIMIT_MS, useNarrator } from '@studytomy/tomy/narration'
 
 const clip = [{ path: '/tomy-welcome-v1.mp3' }]
 
@@ -16,8 +16,14 @@ async function withNarrator(run) {
     frequency: { setValueAtTime() {}, exponentialRampToValueAtTime() {} },
     gain: { setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {} },
   })
+  const stateListeners = new Set()
   const output = {
-    currentTime: 0, resume: async () => {}, suspend: () => suspension.promise, close: mock(async () => {}),
+    currentTime: 0, state: 'running',
+    addEventListener(_type, listener) { stateListeners.add(listener) },
+    removeEventListener(_type, listener) { stateListeners.delete(listener) },
+    async resume() { this.state = 'running'; for (const listener of stateListeners) listener() },
+    suspend() { this.state = 'suspended'; for (const listener of stateListeners) listener(); return suspension.promise },
+    close: mock(async () => {}),
     decodeAudioData: mock(async () => ({ duration: 3 })),
     createAnalyser: makeNode, createGain: makeNode,
     createBufferSource() { const node = makeNode(); sources.push(node); return node },
@@ -129,4 +135,21 @@ test('a completed reaction releases its nodes and ignores later stop requests', 
     await act(async () => voice().stop())
     expect(sources.every(s => s.disconnect.mock.calls.length === 1)).toBe(true)
     expect(sources.every(s => s.stop.mock.calls.length === 1)).toBe(true)
+  }))
+
+test('a suspended audio device gives up honestly rather than displaying endless Stop controls', () =>
+  withNarrator(async ({ read, deliver, voice, output, sources }) => {
+    output.state = 'suspended'
+    output.resume = () => new Promise(() => {})
+    await deliver()
+    await read()
+    expect(voice().speaking).toBe(true)
+    expect(voice().talking).toBe(false)
+    await act(async () => new Promise(resolve => setTimeout(resolve, AUDIO_START_LIMIT_MS + 50)))
+    expect(voice().speaking).toBe(false)
+    expect(voice().talking).toBe(false)
+    expect(voice().failed).toBe(true)
+    expect(voice().word).toBe(-1)
+    expect(sources[0].stop).toHaveBeenCalledTimes(1)
+    expect(sources[0].disconnect).toHaveBeenCalledTimes(1)
   }))

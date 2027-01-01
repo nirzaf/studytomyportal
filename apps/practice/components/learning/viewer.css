@@ -1,0 +1,132 @@
+.ls-viewer-stack {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--ls-space-4);
+}
+.ls-viewer-stack[hidden],
+.ls-media[hidden] {
+  display: none;
+}
+.ls-viewer-stack h3,
+.ls-reading-block h3 {
+  color: var(--ls-ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.ls-media {
+  inline-size: 100%;
+  max-inline-size: 100%;
+}
+video.ls-media {
+  aspect-ratio: 16 / 9;
+  max-block-size: 55vh;
+  background: var(--ls-ink);
+  border-radius: var(--ls-radius-control);
+}
+.ls-viewer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ls-space-2);
+}
+.ls-viewer-controls .ls-button[aria-pressed='true'][data-variant='secondary'],
+.ls-transcript .ls-button[aria-pressed='true'] {
+  background: var(--studytomy-accent-soft, #fff0e8);
+  box-shadow: inset 0 -3px 0 var(--ls-ink);
+}
+/* Four equal tabs on a phone, so they stay on one row. */
+@media (max-width: 33rem) {
+  .ls-viewer-modes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ls-viewer-modes .ls-button {
+    flex-direction: column;
+    gap: 0.15rem;
+    padding-inline: 0;
+    font-size: clamp(0.85rem, 3.9vw, 0.95rem);
+    line-height: 1.2;
+  }
+}
+.ls-speed {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ls-space-2);
+}
+.ls-speed select {
+  min-block-size: var(--ls-touch);
+  min-inline-size: var(--ls-touch);
+  padding-inline: var(--ls-space-2);
+  border: 1px solid var(--ls-control-border);
+  border-radius: var(--ls-radius-control);
+  background: var(--ls-surface);
+}
+.ls-viewer-stack summary {
+  min-block-size: var(--ls-touch);
+  align-content: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ls-viewer-status:empty {
+  display: none;
+}
+.ls-transcript {
+  display: grid;
+  gap: var(--ls-space-2);
+}
+.ls-transcript li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ls-space-2);
+  padding: var(--ls-space-2);
+  border-inline-start: 3px solid transparent;
+}
+.ls-transcript li[aria-current='true'] {
+  border-inline-color: var(--ls-ink);
+  background: var(--studytomy-accent-soft, #fff0e8);
+}
+.ls-reading-block {
+  display: grid;
+  gap: var(--ls-space-3);
+}
+.ls-worked-steps {
+  list-style: decimal;
+  padding-inline-start: var(--ls-space-5);
+}
+.ls-worked-steps > li + li,
+.ls-vocabulary > div + div {
+  margin-block-start: var(--ls-space-3);
+}
+.ls-vocabulary dd .ls-button {
+  margin-block-start: var(--ls-space-2);
+}
+
+.ls-reading-block > :is(p, ol, dl) {
+  max-inline-size: 70ch;
+}
+.ls-reading-block h3 {
+  text-wrap: balance;
+}
+.ls-storyboard-svg {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--ls-radius-control);
+}
+.ls-storyboard-caption {
+  padding: var(--ls-space-3);
+  border-radius: var(--ls-radius-control);
+  background: var(--ls-surface);
+  border: 1px solid var(--ls-border);
+  font-weight: 500;
+}
+.ls-storyboard-checkpoint {
+  display: grid;
+  gap: var(--ls-space-3);
+  padding: var(--ls-space-4);
+  border-radius: var(--ls-radius-control);
+  border: 2px solid var(--ls-highlight);
+  background: var(--studytomy-accent-soft, #fff0e8);
+}

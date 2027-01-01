@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "english",
+  "yearId": "lk-grade-8",
+  "title": "English",
+  "order": 1,
+  "board": "sri-lanka-national",
+  "boards": ["sri-lanka-national"],
+  "frameworkVersion": "Sri Lanka National Curriculum, Grade 8 (English medium)",
+  "gradeLevel": 8,
+  "accent": "cinnabar",
+  "icon": "book",
+  "status": "available",
+  "units": [
+    {
+      "id": "plans-and-invitations",
+      "title": "Plans and invitations",
+      "order": 1,
+      "canonicalTopicId": "lk8-plans-and-invitations",
+      "lessons": [
+        {
+          "id": "lk8-courtyard-press",
+          "title": "Plans and invitations",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 8 (English medium)",
+          "gradeLevel": 8,
+          "canonicalTopicId": "lk8-plans-and-invitations",
+          "objectives": [
+            {
+              "id": "diary",
+              "text": "Interpret time expressions such as the following morning and place activities correctly."
+            },
+            {
+              "id": "reply",
+              "text": "Agree to a meeting, or decline politely with a reason and a shared alternative."
+            },
+            {
+              "id": "sequence",
+              "text": "Order dependent jobs by reading before, after, until and only once."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "Plans are pinned to days and parts of days: Monday morning, Tuesday afternoon, and so on. Expressions such as the following morning mean the morning of the next day, so read each note against the day it was written."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "Production jobs often depend on earlier jobs: the page cannot be printed until it is proofread, and proofreading happens only once. Words such as before, after and until fix the order even when a later job is mentioned first."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 12000,
+                "endMs": 18000,
+                "text": "A polite refusal gives a reason and offers another time: “I have choir on Thursday afternoon. Could we meet on Friday morning?”"
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Courtyard Press",
+              "gameId": "courtyard-press",
+              "summary": "Run a school newspaper newsroom with Tara: pin appointments to a diary, negotiate meetings politely, and order the printing jobs so every input is ready in time."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Reading a diary",
+              "paragraphs": [
+                "Plans are pinned to days and parts of days: Monday morning, Tuesday afternoon, and so on. Expressions such as the following morning mean the morning of the next day, so read each note against the day it was written.",
+                "An invitation can be accepted when both diaries are free. When they clash, decline politely, give the reason, and propose an alternative — another time that suits you both."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Jobs that depend on each other",
+              "paragraphs": [
+                "Production jobs often depend on earlier jobs: the page cannot be printed until it is proofread, and proofreading happens only once. Words such as before, after and until fix the order even when a later job is mentioned first.",
+                "Sometimes two different orders both satisfy every note. Both are correct, because the rules, not one fixed list, decide."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Reason plus alternative",
+              "tone": "tip",
+              "text": "A polite refusal gives a reason and offers another time: “I have choir on Thursday afternoon. Could we meet on Friday morning?”"
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Move a meeting",
+              "prompt": "You have choir on Thursday afternoon. A friend invites you to meet then, and Friday morning is free for both of you.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Spot the clash",
+                  "explanation": "Thursday afternoon is already filled with choir."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Give the reason",
+                  "explanation": "Say sorry and name the clash: choir on Thursday afternoon."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Offer an alternative",
+                  "explanation": "Propose Friday morning, the shared opening."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "alternative",
+                  "term": "Alternative",
+                  "definition": "Another time or way offered when the first plan cannot work."
+                },
+                {
+                  "id": "invitation",
+                  "term": "Invitation",
+                  "definition": "A polite request to meet or join an activity."
+                },
+                {
+                  "id": "deadline",
+                  "term": "Deadline",
+                  "definition": "The latest time by which something must be finished."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "A rehearsal fills Monday, when Mina wants to meet. You are both free on Tuesday morning and Wednesday afternoon. Choose the first available meeting and reply.",
+                  "hint": "Find the first shared time after rehearsal.",
+                  "workedSolution": "Tuesday is the earliest opening. Wednesday is polite and possible, but later.",
+                  "correctFeedback": "Yes — the first shared opening, with a reason.",
+                  "options": [
+                    {
+                      "id": "tuesday",
+                      "label": "Sorry, I have rehearsal on Monday. Could we meet on Tuesday morning?"
+                    },
+                    {
+                      "id": "monday",
+                      "label": "Monday is fine, thank you.",
+                      "feedback": "Monday is filled with rehearsal, so it cannot work."
+                    },
+                    {
+                      "id": "wednesday",
+                      "label": "Sorry, I have rehearsal. How about Wednesday afternoon?",
+                      "feedback": "Polite and possible, but Wednesday is later than the first opening on Tuesday morning."
+                    }
+                  ],
+                  "answerId": "tuesday",
+                  "id": "lk8-courtyard-press-check"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk8-courtyard-press-check"]
+        }
+      ]
+    },
+    {
+      "id": "passive-voice",
+      "title": "Passive voice",
+      "order": 7,
+      "canonicalTopicId": "lk8-passive-voice",
+      "lessons": [
+        {
+          "id": "lk8-robot-games",
+          "title": "Passive voice",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 8 (English medium)",
+          "gradeLevel": 8,
+          "canonicalTopicId": "lk8-passive-voice",
+          "objectives": [
+            {
+              "id": "roles",
+              "text": "Keep the doer and receiver correct when a sentence becomes passive."
+            },
+            {
+              "id": "forms",
+              "text": "Build was/were and will be passives with the past participle."
+            },
+            {
+              "id": "relay",
+              "text": "Report one step of a linked event, preserving action, time, receiver and doer."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "In a passive report the subject receives the action. “The team drew the flags” becomes “The flags were drawn by the team.” The receiver, the flags, moves to the front, and the phrase beginning with by names the doer."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "A passive verb is a helper plus the past participle: was drawn, were sent, will be lifted. The participle never changes; only the helper carries number and time."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 12000,
+                "endMs": 18000,
+                "text": "Read the subject first, then the helper, then the participle. Receiver, agreement and time must all survive the change."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Robot Games",
+              "gameId": "robot-games",
+              "summary": "Direct the robot-sports replay captions: put the receiver first, build past and future passive verbs, and report one step of a linked event without borrowing from its neighbour."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "The receiver goes first",
+              "paragraphs": [
+                "In a passive report the subject receives the action. “The team drew the flags” becomes “The flags were drawn by the team.” The receiver, the flags, moves to the front, and the phrase beginning with by names the doer.",
+                "For a simple past report, match the helper to the new subject. Use was with a singular noun and were with a plural noun. A report with will uses will be."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Helpers and participles",
+              "paragraphs": [
+                "A passive verb is a helper plus the past participle: was drawn, were sent, will be lifted. The participle never changes; only the helper carries number and time.",
+                "Keep the by-phrase when the doer matters. Changing focus must not change who did what, or when."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Check three things",
+              "tone": "tip",
+              "text": "Read the subject first, then the helper, then the participle. Receiver, agreement and time must all survive the change."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Make it passive",
+              "prompt": "“The team drew the flags.” Start with the flags.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Move the receiver",
+                  "explanation": "The flags become the subject."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Choose the helper",
+                  "explanation": "“The flags” is plural and “drew” is in the past, so use “were”."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Add participle and doer",
+                  "explanation": "Were drawn by the team: “The flags were drawn by the team.”"
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "passive",
+                  "term": "Passive",
+                  "definition": "A report where the subject receives the action: “The flags were drawn by the team.”"
+                },
+                {
+                  "id": "past-participle",
+                  "term": "Past participle",
+                  "definition": "The verb form used after was, were or will be, such as drawn, sent or lifted."
+                },
+                {
+                  "id": "doer",
+                  "term": "Doer",
+                  "definition": "The person or thing that performs the action, named after by."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "“The club will send the invitations.” Start with the invitations and keep both the time and the sender.",
+                  "hint": "Use the future helper and the past participle.",
+                  "workedSolution": "Will be keeps the plan in the future. Sent gives the participle. By the club names the sender.",
+                  "correctFeedback": "Yes — future passive, sender kept.",
+                  "options": [
+                    {
+                      "id": "past",
+                      "label": "The invitations were sent by the club.",
+                      "feedback": "Were sent moves the plan into the past. Keep will be for the future."
+                    },
+                    {
+                      "id": "future",
+                      "label": "The invitations will be sent by the club."
+                    },
+                    {
+                      "id": "send",
+                      "label": "The invitations will be send by the club.",
+                      "feedback": "After will be, use the past participle sent, not send."
+                    }
+                  ],
+                  "answerId": "future",
+                  "id": "lk8-robot-games-check"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk8-robot-games-check"]
+        }
+      ]
+    }
+  ]
+}

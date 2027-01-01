@@ -1,0 +1,21 @@
+{
+  "name": "@studytomy/ui",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./visual-practice/AnswerDrawing": "./visual-practice/AnswerDrawing.tsx",
+    "./visual-practice/ForceArrow": "./visual-practice/ForceArrow.tsx",
+    "./visual-practice/QuestionText": "./visual-practice/QuestionText.tsx",
+    "./visual-practice/questions": "./visual-practice/questions.ts",
+    "./visual-practice/useVisualPractice": "./visual-practice/useVisualPractice.ts"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}

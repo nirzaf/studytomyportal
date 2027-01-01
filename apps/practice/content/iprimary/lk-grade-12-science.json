@@ -1,0 +1,1222 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "science",
+  "yearId": "lk-grade-12",
+  "title": "Science",
+  "order": 2,
+  "board": "sri-lanka-national",
+  "boards": ["sri-lanka-national"],
+  "frameworkVersion": "Sri Lanka National Curriculum, Grade 12 (English medium)",
+  "gradeLevel": 12,
+  "accent": "orange",
+  "icon": "flask",
+  "status": "available",
+  "units": [
+    {
+      "id": "momentum",
+      "title": "Momentum and impulse",
+      "order": 1,
+      "canonicalTopicId": "lk12-momentum",
+      "strand": "physics",
+      "lessons": [
+        {
+          "id": "lk12-coupling-yard",
+          "title": "Physics · Momentum and impulse",
+          "order": 1,
+          "contentVersion": 2,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 12 (English medium)",
+          "gradeLevel": 12,
+          "canonicalTopicId": "lk12-momentum",
+          "objectives": [
+            {
+              "id": "momentum",
+              "text": "Calculate momentum from mass and signed velocity."
+            },
+            {
+              "id": "impulse",
+              "text": "Use impulse to find a change in momentum and a new velocity."
+            },
+            {
+              "id": "couple",
+              "text": "Predict the shared velocity when two modules latch together."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 53900,
+                "text": "Momentum is mass multiplied by velocity, so it has a direction as well as a size. If right is positive, a 2 kg module moving left at 3 m/s has a momentum of −6 kg m/s. A steady force acting for a time gives an impulse of force × time. On a force–time graph the impulse is the signed area. It equals the change in momentum, so final momentum = initial momentum + impulse. Divide the final momentum by the mass to find the new velocity. When two modules collide and latch together with no resultant external force, their total momentum stays the same. Add the signed momenta, then divide by the combined mass. A 2 kg module at +3 m/s that latches to a 1 kg module at rest gives 6 ÷ 3 = +2 m/s."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "callout-key",
+                "startMs": 53900,
+                "endMs": 64050,
+                "text": "Mass multiplies signed velocity. A force pulse changes momentum by its signed area. The latch shares the total across both masses."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Coupling Yard",
+              "gameId": "coupling-yard",
+              "summary": "Shape a force pulse and couple cargo modules to open the river map or the ridge map."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "How it works",
+              "paragraphs": [
+                "Momentum is mass multiplied by velocity, so it has a direction as well as a size. If right is positive, a 2 kg module moving left at 3 m/s has a momentum of −6 kg m/s.",
+                "A steady force acting for a time gives an impulse of force × time. On a force–time graph the impulse is the signed area. It equals the change in momentum, so final momentum = initial momentum + impulse. Divide the final momentum by the mass to find the new velocity.",
+                "When two modules collide and latch together with no resultant external force, their total momentum stays the same. Add the signed momenta, then divide by the combined mass. A 2 kg module at +3 m/s that latches to a 1 kg module at rest gives 6 ÷ 3 = +2 m/s."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Remember",
+              "tone": "remember",
+              "text": "Mass multiplies signed velocity. A force pulse changes momentum by its signed area. The latch shares the total across both masses."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Work it through",
+              "prompt": "A 3 N force acts to the right for 2 s on an object with initial momentum −4 kg m/s.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Take right as positive",
+                  "explanation": "Impulse = 3 × 2 = +6 N s."
+                },
+                {
+                  "id": "st2",
+                  "title": "Add the impulse",
+                  "explanation": "Final momentum = −4 + 6 = +2 kg m/s."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "term",
+                  "term": "Impulse",
+                  "definition": "Impulse is the change in momentum."
+                },
+                {
+                  "id": "momentum",
+                  "term": "Momentum",
+                  "definition": "Mass multiplied by velocity, measured in kg m/s. Its sign shows the direction."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "lk12-coupling-yard-check",
+                  "kind": "multiple_choice",
+                  "prompt": "A 2 kg module moving at +3 m/s receives an impulse of −4 N s. What is its final velocity?",
+                  "hint": "Find the initial momentum, add the signed impulse and then divide by the mass.",
+                  "workedSolution": "Initial momentum = 2 × 3 = +6 kg m/s. Adding the impulse gives +6 − 4 = +2 kg m/s. Final velocity = +2 ÷ 2 = +1 m/s.",
+                  "correctFeedback": "The impulse reduces the momentum to +2 kg m/s. The 2 kg module still moves forwards at +1 m/s.",
+                  "answerId": "b",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "+2 m/s",
+                      "feedback": "The final momentum is +2 kg m/s. Divide by the mass in kilograms to get velocity in m/s."
+                    },
+                    {
+                      "id": "b",
+                      "label": "+1 m/s"
+                    },
+                    {
+                      "id": "c",
+                      "label": "−1 m/s",
+                      "feedback": "The impulse removes 4 kg m/s from an initial +6 kg m/s. The remaining momentum is still positive."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk12-coupling-yard-check"],
+          "strand": "physics"
+        }
+      ]
+    },
+    {
+      "id": "convex-lenses",
+      "title": "Convex lenses",
+      "order": 2,
+      "canonicalTopicId": "lk12-convex-lenses",
+      "strand": "physics",
+      "lessons": [
+        {
+          "id": "lk12-glass-detective",
+          "title": "Physics · Convex lenses",
+          "order": 1,
+          "contentVersion": 2,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 12 (English medium)",
+          "gradeLevel": 12,
+          "canonicalTopicId": "lk12-convex-lenses",
+          "objectives": [
+            {
+              "id": "focus",
+              "text": "Find where a convex lens forms a sharp real image."
+            },
+            {
+              "id": "scale",
+              "text": "Use image distance ÷ object distance to predict image height."
+            },
+            {
+              "id": "reverse",
+              "text": "Find the second sharp position by swapping the two distances."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 59350,
+                "text": "A convex lens can bring the light from each point of an object back together on its other side. A screen placed exactly there shows a sharp real image, which is upside down. Move the screen away from that position and the image blurs. The image distance v depends on the object distance u and the focal length f. Using distances without signs, 1/u + 1/v = 1/f for a real image. With f = 10 cm and u = 15 cm, 1/v = 1/10 − 1/15 = 1/30, so the image is 30 cm from the lens. The size of the magnification is v ÷ u. Here it is 30 ÷ 15 = 2, so the image is twice as tall as the object. Swap the two distances and the image is sharp again, but half as tall as the object. This is why a lens can have two sharp positions between an object and a screen that do not move."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "callout-key",
+                "startMs": 59350,
+                "endMs": 70350,
+                "text": "A sharp real image inverts the plate. Its height follows the distance ratio. Exchanging the distances keeps the focus and reverses the ratio."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Glass Detective",
+              "gameId": "glass-detective",
+              "summary": "Find two sharp prints of a fossil without moving the object or the screen."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "How it works",
+              "paragraphs": [
+                "A convex lens can bring the light from each point of an object back together on its other side. A screen placed exactly there shows a sharp real image, which is upside down. Move the screen away from that position and the image blurs.",
+                "The image distance v depends on the object distance u and the focal length f. Using distances without signs, 1/u + 1/v = 1/f for a real image. With f = 10 cm and u = 15 cm, 1/v = 1/10 − 1/15 = 1/30, so the image is 30 cm from the lens.",
+                "The size of the magnification is v ÷ u. Here it is 30 ÷ 15 = 2, so the image is twice as tall as the object. Swap the two distances and the image is sharp again, but half as tall as the object. This is why a lens can have two sharp positions between an object and a screen that do not move."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Remember",
+              "tone": "remember",
+              "text": "A sharp real image inverts the plate. Its height follows the distance ratio. Exchanging the distances keeps the focus and reverses the ratio."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Work it through",
+              "prompt": "A 3 mm object forms a sharp image. The image distance is 30 cm and the object distance is 15 cm.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Compare distances",
+                  "explanation": "The magnitude of magnification is 30 ÷ 15 = 2."
+                },
+                {
+                  "id": "st2",
+                  "title": "Scale the object",
+                  "explanation": "The image is inverted. Its height has magnitude 2 × 3 = 6 mm."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "term",
+                  "term": "magnitude of magnification",
+                  "definition": "The magnitude of magnification is image distance divided by object distance for a sharp real image."
+                },
+                {
+                  "id": "real-image",
+                  "term": "Real image",
+                  "definition": "An image formed where rays actually meet, so it can be caught on a screen."
+                },
+                {
+                  "id": "focal-length",
+                  "term": "Focal length",
+                  "definition": "The distance from the lens to the point where rays parallel to its axis meet."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "lk12-glass-detective-check",
+                  "kind": "multiple_choice",
+                  "prompt": "A 5 mm object forms a sharp image with object distance 30 cm and image distance 12 cm. What is the image height in magnitude?",
+                  "hint": "The image is nearer the lens than the object. Should the image be larger or smaller?",
+                  "workedSolution": "The magnitude of the magnification is image distance ÷ object distance = 12 ÷ 30 = 0.4. The image height has magnitude 0.4 × 5 mm = 2 mm.",
+                  "correctFeedback": "The image is 0.4 times as tall as the object, so its height has magnitude 2 mm.",
+                  "answerId": "c",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "12.5 mm",
+                      "feedback": "Using 30 ÷ 12 inverts the ratio. Divide the image distance by the object distance."
+                    },
+                    {
+                      "id": "b",
+                      "label": "5 mm",
+                      "feedback": "An image the same size as the object would require equal distances. Here the image is closer to the lens."
+                    },
+                    {
+                      "id": "c",
+                      "label": "2 mm"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk12-glass-detective-check"],
+          "strand": "physics"
+        }
+      ]
+    },
+    {
+      "id": "expansion",
+      "title": "Thermal expansion",
+      "order": 3,
+      "canonicalTopicId": "lk12-expansion",
+      "strand": "physics",
+      "lessons": [
+        {
+          "id": "lk12-noon-gate",
+          "title": "Physics · Thermal expansion",
+          "order": 1,
+          "contentVersion": 2,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 12 (English medium)",
+          "gradeLevel": 12,
+          "canonicalTopicId": "lk12-expansion",
+          "objectives": [
+            {
+              "id": "span",
+              "text": "Calculate how much a strip changes length when its temperature changes."
+            },
+            {
+              "id": "aperture",
+              "text": "Predict the clearance between a warmed hole and the pin inside it."
+            },
+            {
+              "id": "seam",
+              "text": "Find the temperature change at which two expanding ends first touch."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 55150,
+                "text": "Most metals get longer when they warm and shorter when they cool. The change in length is the linear expansion coefficient × the original length × the change in temperature. A longer strip, or a bigger temperature change, gives a bigger change in length. A free hole in a metal plate gets larger when the plate warms, just as if it were filled with the same metal. The clearance between a hole and the pin inside it depends on how much each one expands. When the pin is centred, the gap on each side is half the difference between the two diameters. When two free ends face each other across a gap, both move into it. Add the two expansions. The ends first touch when that total equals the width of the gap."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "callout-key",
+                "startMs": 55150,
+                "endMs": 65600,
+                "text": "Measure the temperature change. A free hole scales with the metal. Both tips close the gap, but the left tip tells us where they meet."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Noon Gate",
+              "gameId": "noon-gate",
+              "summary": "Use the day’s warming to close a gate precisely over a hidden bird or shoal."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "How it works",
+              "paragraphs": [
+                "Most metals get longer when they warm and shorter when they cool. The change in length is the linear expansion coefficient × the original length × the change in temperature. A longer strip, or a bigger temperature change, gives a bigger change in length.",
+                "A free hole in a metal plate gets larger when the plate warms, just as if it were filled with the same metal. The clearance between a hole and the pin inside it depends on how much each one expands. When the pin is centred, the gap on each side is half the difference between the two diameters.",
+                "When two free ends face each other across a gap, both move into it. Add the two expansions. The ends first touch when that total equals the width of the gap."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Remember",
+              "tone": "remember",
+              "text": "Measure the temperature change. A free hole scales with the metal. Both tips close the gap, but the left tip tells us where they meet."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Work it through",
+              "prompt": "A 2 m strip with linear expansion coefficient 15 × 10⁻⁶ per kelvin warms by 40 K.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Calculate the change",
+                  "explanation": "2 × 15 × 10⁻⁶ × 40 = 0.0012 m."
+                },
+                {
+                  "id": "st2",
+                  "title": "Read the scale",
+                  "explanation": "The free tip advances 1.2 mm."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "term",
+                  "term": "linear expansion coefficient",
+                  "definition": "A linear expansion coefficient gives fractional length change per kelvin."
+                },
+                {
+                  "id": "clearance",
+                  "term": "Clearance",
+                  "definition": "The gap left between two parts, such as a pin and the edge of its hole."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "lk12-noon-gate-check",
+                  "kind": "multiple_choice",
+                  "prompt": "Two free ends advance 1.2 mm and 0.6 mm into a 2 mm gap. What remains?",
+                  "hint": "Both ends move into the gap. How much of the original width do they close together?",
+                  "workedSolution": "The ends close 1.2 mm + 0.6 mm = 1.8 mm of the gap. The width left is 2.0 mm − 1.8 mm = 0.2 mm.",
+                  "correctFeedback": "Together the ends close 1.8 mm, leaving a 0.2 mm gap.",
+                  "answerId": "a",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "0.2 mm"
+                    },
+                    {
+                      "id": "b",
+                      "label": "1.4 mm",
+                      "feedback": "Subtracting 0.6 mm accounts for just one end. The other end also advances by 1.2 mm."
+                    },
+                    {
+                      "id": "c",
+                      "label": "1.8 mm",
+                      "feedback": "The ends have closed 1.8 mm of the gap. Subtract that distance from the original 2 mm."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk12-noon-gate-check"],
+          "strand": "physics"
+        }
+      ]
+    },
+    {
+      "id": "molecular-shape",
+      "title": "Molecular shape",
+      "order": 4,
+      "canonicalTopicId": "lk12-molecular-shape",
+      "strand": "chemistry",
+      "lessons": [
+        {
+          "id": "lk12-invisible-seats",
+          "title": "Chemistry · Molecular shape",
+          "order": 1,
+          "contentVersion": 2,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 12 (English medium)",
+          "gradeLevel": 12,
+          "canonicalTopicId": "lk12-molecular-shape",
+          "objectives": [
+            {
+              "id": "count",
+              "text": "Count the electron domains around a central atom from its Lewis drawing."
+            },
+            {
+              "id": "seat",
+              "text": "Place lone pairs where they repel other domains least."
+            },
+            {
+              "id": "silhouette",
+              "text": "Name the shape traced by the nuclei."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 59900,
+                "text": "Regions of electrons around a central atom repel one another, so they spread out as far as they can. A single, double or triple bond to one neighbouring atom counts as one electron domain. Each lone pair on the central atom also counts as one. Two domains lie in a straight line and three point to the corners of a flat triangle. Four point to the corners of a tetrahedron, five form a trigonal bipyramid and six form an octahedron. With five domains, lone pairs take positions around the middle. With six, two lone pairs sit opposite each other. The shape of a molecule is named from the positions of its nuclei only. Water has four domains, but two are lone pairs, so its shape is bent. Ammonia has four domains and one lone pair, so its shape is trigonal pyramidal."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "callout-key",
+                "startMs": 59900,
+                "endMs": 65450,
+                "text": "Count directions. Place the lone pairs. Read the shape from the nuclei."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Invisible Seats",
+              "gameId": "invisible-seats",
+              "summary": "Fit a kinetic brooch whose unseen electron pairs determine where four visible stones can sit."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "How it works",
+              "paragraphs": [
+                "Regions of electrons around a central atom repel one another, so they spread out as far as they can. A single, double or triple bond to one neighbouring atom counts as one electron domain. Each lone pair on the central atom also counts as one.",
+                "Two domains lie in a straight line and three point to the corners of a flat triangle. Four point to the corners of a tetrahedron, five form a trigonal bipyramid and six form an octahedron. With five domains, lone pairs take positions around the middle. With six, two lone pairs sit opposite each other.",
+                "The shape of a molecule is named from the positions of its nuclei only. Water has four domains, but two are lone pairs, so its shape is bent. Ammonia has four domains and one lone pair, so its shape is trigonal pyramidal."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Remember",
+              "tone": "remember",
+              "text": "Count directions. Place the lone pairs. Read the shape from the nuclei."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Work it through",
+              "prompt": "What shape does H₂O have with two bonds and two lone pairs?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Count all directions",
+                  "explanation": "Two bonding domains and two lone pairs give four directions around oxygen."
+                },
+                {
+                  "id": "st2",
+                  "title": "Follow the nuclei",
+                  "explanation": "The electron arrangement is tetrahedral. The three nuclei trace a bent shape."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "term",
+                  "term": "electron domain",
+                  "definition": "An electron domain is one region of electron density around the central atom."
+                },
+                {
+                  "id": "lone-pair",
+                  "term": "Lone pair",
+                  "definition": "Two electrons in the outer shell of an atom that are not shared in a bond."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "lk12-invisible-seats-check",
+                  "kind": "multiple_choice",
+                  "prompt": "Three single bonds and one lone pair surround a centre. What shape do the nuclei trace?",
+                  "hint": "Count the electron domains first. Then picture only the positions of the nuclei.",
+                  "workedSolution": "Three bonds and one lone pair give four electron domains in a tetrahedral arrangement. The three neighbouring nuclei form a triangular base with the central nucleus above it, giving a trigonal pyramid.",
+                  "correctFeedback": "The lone pair occupies one of four domains. The nuclei form a trigonal pyramid.",
+                  "answerId": "c",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "tetrahedral",
+                      "feedback": "Tetrahedral describes the arrangement of all four electron domains. The lone pair has no nucleus at its position."
+                    },
+                    {
+                      "id": "b",
+                      "label": "trigonal planar",
+                      "feedback": "A trigonal planar arrangement would put the centre and its three neighbours in one plane. The lone pair occupies a fourth domain."
+                    },
+                    {
+                      "id": "c",
+                      "label": "trigonal pyramidal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk12-invisible-seats-check"],
+          "strand": "chemistry"
+        }
+      ]
+    },
+    {
+      "id": "energetics",
+      "title": "Energetics",
+      "order": 5,
+      "canonicalTopicId": "lk12-energetics",
+      "strand": "chemistry",
+      "lessons": [
+        {
+          "id": "lk12-enthalpy-hotel",
+          "title": "Chemistry · Energetics",
+          "order": 1,
+          "contentVersion": 2,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 12 (English medium)",
+          "gradeLevel": 12,
+          "canonicalTopicId": "lk12-energetics",
+          "objectives": [
+            {
+              "id": "reverse",
+              "text": "Change the sign or size of ΔH when an equation is reversed or scaled."
+            },
+            {
+              "id": "combine",
+              "text": "Combine equations so that a substance in the middle cancels."
+            },
+            {
+              "id": "recover",
+              "text": "Use Hess’s law to find a missing enthalpy change."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 44075,
+                "text": "An enthalpy change, ΔH, is the heat transferred at constant pressure for the amounts shown in an equation. It is positive when energy is taken in and negative when energy is given out. Reverse an equation and the sign of ΔH changes. Multiply every amount in the equation by a number and ΔH is multiplied by the same number. Hess’s law says that the total enthalpy change depends only on the start and the finish, not on the route. To find a missing change, arrange the equations you know so that the substance in the middle cancels, then add their enthalpy changes."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "callout-key",
+                "startMs": 44075,
+                "endMs": 50950,
+                "text": "Reverse the sign. Scale the whole ticket. Keep the endpoints fixed when comparing paths."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Enthalpy Hotel",
+              "gameId": "enthalpy-hotel",
+              "summary": "Recover a missing enthalpy change by sending a lift above or below the destination."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "How it works",
+              "paragraphs": [
+                "An enthalpy change, ΔH, is the heat transferred at constant pressure for the amounts shown in an equation. It is positive when energy is taken in and negative when energy is given out.",
+                "Reverse an equation and the sign of ΔH changes. Multiply every amount in the equation by a number and ΔH is multiplied by the same number.",
+                "Hess’s law says that the total enthalpy change depends only on the start and the finish, not on the route. To find a missing change, arrange the equations you know so that the substance in the middle cancels, then add their enthalpy changes."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Remember",
+              "tone": "remember",
+              "text": "Reverse the sign. Scale the whole ticket. Keep the endpoints fixed when comparing paths."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Work it through",
+              "prompt": "A → B costs +5 kJ and C → B costs +2 kJ. Find the change for A → C for the stated amounts.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Reverse the second ticket",
+                  "explanation": "Going from B to C changes the sign to −2 kJ."
+                },
+                {
+                  "id": "st2",
+                  "title": "Cancel the shared state",
+                  "explanation": "A → B → C gives +5 − 2 = +3 kJ."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "term",
+                  "term": "enthalpy change",
+                  "definition": "An enthalpy change reverses sign when the equation is reversed."
+                },
+                {
+                  "id": "hess-law",
+                  "term": "Hess’s law",
+                  "definition": "The total enthalpy change is the same for every route between the same start and finish."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "lk12-enthalpy-hotel-check",
+                  "kind": "multiple_choice",
+                  "prompt": "The enthalpy change for P → R is −6 kJ and for P → Q is +3 kJ. Find the enthalpy change for Q → R.",
+                  "hint": "What happens to the sign of the enthalpy change when you reverse P → Q?",
+                  "workedSolution": "Reversing P → Q gives −3 kJ for Q → P. Add −6 kJ for P → R to get −9 kJ for Q → R.",
+                  "correctFeedback": "Going from Q through P to R gives −3 kJ + (−6 kJ) = −9 kJ.",
+                  "answerId": "b",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "−3 kJ",
+                      "feedback": "Adding +3 kJ to −6 kJ uses P → Q in its original direction. Start at Q by reversing that step."
+                    },
+                    {
+                      "id": "b",
+                      "label": "−9 kJ"
+                    },
+                    {
+                      "id": "c",
+                      "label": "+9 kJ",
+                      "feedback": "The reverse journey R → Q has a change of +9 kJ. Change its sign to travel from Q to R."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk12-enthalpy-hotel-check"],
+          "strand": "chemistry"
+        }
+      ]
+    },
+    {
+      "id": "chain-isomers",
+      "title": "Chain isomers",
+      "order": 6,
+      "canonicalTopicId": "lk12-chain-isomers",
+      "strand": "chemistry",
+      "lessons": [
+        {
+          "id": "lk12-carbon-tailor",
+          "title": "Chemistry · Chain isomers",
+          "order": 1,
+          "contentVersion": 2,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 12 (English medium)",
+          "gradeLevel": 12,
+          "canonicalTopicId": "lk12-chain-isomers",
+          "objectives": [
+            {
+              "id": "trace",
+              "text": "Find the longest continuous carbon chain, even when the drawing bends."
+            },
+            {
+              "id": "number",
+              "text": "Name an alkane with one methyl branch, using the lowest possible number."
+            },
+            {
+              "id": "reshape",
+              "text": "Tell a new isomer from the same molecule drawn another way."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 54300,
+                "text": "The name of an alkane comes from its longest continuous chain of carbon atoms, called the parent chain. The chain may bend on the page, so follow the bonds. Five carbons give pentane, six give hexane and seven give heptane. A branch with one carbon is a methyl group. Number the parent chain from the end that gives the branch the lower number. A methyl group on the fourth carbon of a five-carbon chain is on the second carbon from the other end, so the name is 2-methylpentane. Chain isomers have the same molecular formula but different carbon chains. Hexane and 2-methylpentane are both C₆H₁₄. Turning or bending a drawing keeps every connection the same, so it still shows the same molecule."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "callout-key",
+                "startMs": 54300,
+                "endMs": 62400,
+                "text": "Trace the longest chain. Use the lower branch number. Compare connections before declaring a new isomer."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Carbon Tailor",
+              "gameId": "carbon-tailor",
+              "summary": "Unpick a seven-carbon banner and turn its final square into a genuinely different branch."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "How it works",
+              "paragraphs": [
+                "The name of an alkane comes from its longest continuous chain of carbon atoms, called the parent chain. The chain may bend on the page, so follow the bonds. Five carbons give pentane, six give hexane and seven give heptane.",
+                "A branch with one carbon is a methyl group. Number the parent chain from the end that gives the branch the lower number. A methyl group on the fourth carbon of a five-carbon chain is on the second carbon from the other end, so the name is 2-methylpentane.",
+                "Chain isomers have the same molecular formula but different carbon chains. Hexane and 2-methylpentane are both C₆H₁₄. Turning or bending a drawing keeps every connection the same, so it still shows the same molecule."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Remember",
+              "tone": "remember",
+              "text": "Trace the longest chain. Use the lower branch number. Compare connections before declaring a new isomer."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Work it through",
+              "prompt": "A five-carbon parent carries a methyl group at position four from the left.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Count from both ends",
+                  "explanation": "The same group sits at position two from the right."
+                },
+                {
+                  "id": "st2",
+                  "title": "Choose the lower locant",
+                  "explanation": "The name is 2-methylpentane. Reversing the drawing does not make a different isomer."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "term",
+                  "term": "locant",
+                  "definition": "A locant gives a substituent’s position."
+                },
+                {
+                  "id": "chain-isomers",
+                  "term": "Chain isomers",
+                  "definition": "Molecules with the same molecular formula but different arrangements of the carbon chain."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "lk12-carbon-tailor-check",
+                  "kind": "multiple_choice",
+                  "prompt": "An alkane has one methyl branch on carbon 5 of a six-carbon parent chain when counted from the left. Which name fits?",
+                  "hint": "Count along the same parent chain from each end. Which number is lower at the branch?",
+                  "workedSolution": "The longest chain contains six carbons, so the parent is hexane. Carbon 5 from the left is carbon 2 from the right. The lower number gives 2-methylhexane.",
+                  "correctFeedback": "Counting from the nearer end places the methyl group on carbon 2 of hexane.",
+                  "answerId": "a",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "2-methylhexane"
+                    },
+                    {
+                      "id": "b",
+                      "label": "5-methylhexane",
+                      "feedback": "Starting from the other end puts the same branch on carbon 2. Use the lower number."
+                    },
+                    {
+                      "id": "c",
+                      "label": "heptane",
+                      "feedback": "There are seven carbons in total, but the longest continuous chain contains six. The seventh carbon forms a methyl branch."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk12-carbon-tailor-check"],
+          "strand": "chemistry"
+        }
+      ]
+    },
+    {
+      "id": "natural-selection",
+      "title": "Natural selection",
+      "order": 7,
+      "canonicalTopicId": "lk12-natural-selection",
+      "strand": "biology",
+      "lessons": [
+        {
+          "id": "lk12-colour-of-ash",
+          "title": "Biology · Natural selection",
+          "order": 1,
+          "contentVersion": 2,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 12 (English medium)",
+          "gradeLevel": 12,
+          "canonicalTopicId": "lk12-natural-selection",
+          "objectives": [
+            {
+              "id": "census",
+              "text": "Calculate the share of a population that has an inherited form."
+            },
+            {
+              "id": "contribution",
+              "text": "Predict how unequal numbers of offspring change the next generation."
+            },
+            {
+              "id": "history",
+              "text": "Compare histories that begin and end with the same evidence."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 59525,
+                "text": "Individuals in a population vary, and some of this variation is inherited. The frequency of a form is its share of the population: the number of individuals with that form divided by the total. Count each individual once, even if it appears in two photographs. Natural selection happens when individuals with some inherited forms leave more offspring than others in the same environment. Those forms then make up a larger share of the next generation. The number with a form can rise while its share falls, if the rest of the population grows faster. Two populations can start and finish with the same shares and still have different histories. Compare every generation before you accept an explanation. A change in share does not, on its own, tell you the cause."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "callout-key",
+                "startMs": 59525,
+                "endMs": 67950,
+                "text": "Count individuals once. Compare shares across generations. A last photograph can hide more than one history."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Colour of Ash",
+              "gameId": "colour-of-ash",
+              "summary": "Splice two different generations into a wildlife film with identical opening and closing frames."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "How it works",
+              "paragraphs": [
+                "Individuals in a population vary, and some of this variation is inherited. The frequency of a form is its share of the population: the number of individuals with that form divided by the total. Count each individual once, even if it appears in two photographs.",
+                "Natural selection happens when individuals with some inherited forms leave more offspring than others in the same environment. Those forms then make up a larger share of the next generation. The number with a form can rise while its share falls, if the rest of the population grows faster.",
+                "Two populations can start and finish with the same shares and still have different histories. Compare every generation before you accept an explanation. A change in share does not, on its own, tell you the cause."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Remember",
+              "tone": "remember",
+              "text": "Count individuals once. Compare shares across generations. A last photograph can hide more than one history."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Work it through",
+              "prompt": "Four dark and six pale founders contribute eight dark and six pale offspring in the model.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Count the founders",
+                  "explanation": "The first dark share is 4/10, or 40%."
+                },
+                {
+                  "id": "st2",
+                  "title": "Compare proportions",
+                  "explanation": "The next share is 8/14, about 57%. The denominator has changed too."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "term",
+                  "term": "relative frequency",
+                  "definition": "A relative frequency describes a form’s share of a population."
+                },
+                {
+                  "id": "natural-selection",
+                  "term": "Natural selection",
+                  "definition": "Inherited forms become more common when the individuals that have them leave more offspring."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "lk12-colour-of-ash-check",
+                  "kind": "multiple_choice",
+                  "prompt": "Dark individuals increase from 3 of 6 to 4 of 10. What happens to their share?",
+                  "hint": "Divide the number of dark individuals by the total at each observation.",
+                  "workedSolution": "The first share is 3 ÷ 6 = 50%. The second is 4 ÷ 10 = 40%. The share falls by 10 percentage points even though the count rises.",
+                  "correctFeedback": "The dark count rises from 3 to 4 while its share falls from 50% to 40%.",
+                  "answerId": "c",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "rises",
+                      "feedback": "The count rises by one. The whole population also grows, so compare the two fractions."
+                    },
+                    {
+                      "id": "b",
+                      "label": "stays equal",
+                      "feedback": "The first group is half dark. Half of 10 would be 5 dark individuals, but there are only 4."
+                    },
+                    {
+                      "id": "c",
+                      "label": "falls"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk12-colour-of-ash-check"],
+          "strand": "biology"
+        }
+      ]
+    },
+    {
+      "id": "water-potential",
+      "title": "Water potential",
+      "order": 8,
+      "canonicalTopicId": "lk12-water-potential",
+      "strand": "biology",
+      "lessons": [
+        {
+          "id": "lk12-midnight-leaf",
+          "title": "Biology · Water potential",
+          "order": 1,
+          "contentVersion": 2,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 12 (English medium)",
+          "gradeLevel": 12,
+          "canonicalTopicId": "lk12-water-potential",
+          "objectives": [
+            {
+              "id": "total",
+              "text": "Add solute potential and pressure potential to find water potential."
+            },
+            {
+              "id": "flow",
+              "text": "Predict the direction of net water movement across a membrane."
+            },
+            {
+              "id": "balance",
+              "text": "Describe two different cells that are in equilibrium."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 54750,
+                "text": "Water potential tells us which way water tends to move. It is measured in megapascals (MPa), and pure water at atmospheric pressure has a water potential of zero. For a plant cell, add the solute potential and the pressure potential. Dissolved substances lower the water potential, so solute potential is zero or negative. In a firm plant cell the wall presses on the contents. This raises the water potential, so the pressure potential is positive. Overall, water moves across a membrane from higher to lower water potential, for example from −0.2 MPa to −0.4 MPa. When both sides have the same water potential there is no net movement. Water molecules still cross, at the same rate in each direction."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "callout-key",
+                "startMs": 54750,
+                "endMs": 63800,
+                "text": "Add both components. Compare the totals to predict the net movement. Equal totals can hide very different pressures."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Midnight Leaf",
+              "gameId": "midnight-leaf",
+              "summary": "Project two living cell portraits that look different while water moves equally in both directions."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "How it works",
+              "paragraphs": [
+                "Water potential tells us which way water tends to move. It is measured in megapascals (MPa), and pure water at atmospheric pressure has a water potential of zero. For a plant cell, add the solute potential and the pressure potential.",
+                "Dissolved substances lower the water potential, so solute potential is zero or negative. In a firm plant cell the wall presses on the contents. This raises the water potential, so the pressure potential is positive.",
+                "Overall, water moves across a membrane from higher to lower water potential, for example from −0.2 MPa to −0.4 MPa. When both sides have the same water potential there is no net movement. Water molecules still cross, at the same rate in each direction."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Remember",
+              "tone": "remember",
+              "text": "Add both components. Compare the totals to predict the net movement. Equal totals can hide very different pressures."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Work it through",
+              "prompt": "A cell has solute potential −0.7 MPa and pressure potential +0.3 MPa.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "Add with signs",
+                  "explanation": "The total is −0.7 + 0.3 = −0.4 MPa."
+                },
+                {
+                  "id": "st2",
+                  "title": "Compare the totals",
+                  "explanation": "Net water movement tends from higher to lower water potential. Equal totals allow crossings in both directions."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "term",
+                  "term": "Water potential",
+                  "definition": "Water potential in this model is solute potential plus pressure potential."
+                },
+                {
+                  "id": "equilibrium",
+                  "term": "Equilibrium",
+                  "definition": "Water crosses at the same rate in both directions, so there is no net movement."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "lk12-midnight-leaf-check",
+                  "kind": "multiple_choice",
+                  "prompt": "Water can cross a cell membrane. Water potential is −0.2 MPa outside and −0.4 MPa inside. What is the initial direction of net water movement?",
+                  "hint": "Which water potential is closer to zero? Water moves overall from higher to lower water potential.",
+                  "workedSolution": "Outside, −0.2 MPa is higher than the −0.4 MPa inside. Water moves down this water potential gradient, so the initial net movement is into the cell.",
+                  "correctFeedback": "Water initially moves into the cell overall because the water potential is higher outside.",
+                  "answerId": "b",
+                  "options": [
+                    {
+                      "id": "a",
+                      "label": "out",
+                      "feedback": "For net movement out, water potential would have to be higher inside. Here −0.4 MPa is lower than −0.2 MPa."
+                    },
+                    {
+                      "id": "b",
+                      "label": "in"
+                    },
+                    {
+                      "id": "c",
+                      "label": "neither",
+                      "feedback": "Equal water potentials would give no net movement. Here the two sides differ by 0.2 MPa."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk12-midnight-leaf-check"],
+          "strand": "biology"
+        }
+      ]
+    }
+  ]
+}

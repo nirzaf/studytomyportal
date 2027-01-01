@@ -1,0 +1,311 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "english",
+  "yearId": "lk-grade-10",
+  "title": "English",
+  "order": 1,
+  "board": "sri-lanka-national",
+  "boards": ["sri-lanka-national"],
+  "frameworkVersion": "Sri Lanka National Curriculum, Grade 10 (English medium)",
+  "gradeLevel": 10,
+  "accent": "cinnabar",
+  "icon": "book",
+  "status": "available",
+  "units": [
+    {
+      "id": "affixes",
+      "title": "Travel and affixes",
+      "order": 3,
+      "canonicalTopicId": "lk10-affixes",
+      "lessons": [
+        {
+          "id": "lk10-verb-foundry",
+          "title": "Travel and affixes",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 10 (English medium)",
+          "gradeLevel": 10,
+          "canonicalTopicId": "lk10-affixes",
+          "objectives": [
+            {
+              "id": "reverse",
+              "text": "Reverse or repeat a verb’s action with un- or re-."
+            },
+            {
+              "id": "shape",
+              "text": "Derive an agent noun (-er) or adjective (-able) from a verb."
+            },
+            {
+              "id": "combine",
+              "text": "Combine two independently formed words into one clear instruction."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "A prefix goes before the base word and a suffix follows it. In “The player will replay the point”, the suffix in player names the person and the prefix in replay tells us the action happens again."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "callout-key",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "A prefix can reverse or repeat an action. A suffix can change the job a word does. The sentence shows which job is needed."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Verb Foundry",
+              "gameId": "verb-foundry",
+              "summary": "Cast prefixes and suffixes in Kavi’s brass moulds to unveil the exhibition invitation."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Prefixes and suffixes",
+              "paragraphs": [
+                "A prefix precedes the base verb. In these workshop verbs, un- reverses an action, re- repeats it, and the bare verb names a first action.",
+                "A suffix follows the base and can change word class: -er identifies a worker and -able describes a quality of the material."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Foundry reminder",
+              "tone": "remember",
+              "text": "A prefix can reverse or repeat an action. A suffix can change the job a word does. The sentence shows which job is needed."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Spotting both affixes",
+              "prompt": "Examine: “The player will replay the point.”",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Suffix -er",
+                  "explanation": "play + -er → player (names the person doing the action)."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Prefix re-",
+                  "explanation": "re- + play → replay (shows the action is repeated)."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "prefix",
+                  "term": "Prefix",
+                  "definition": "A word part attached before a base word to adjust its meaning."
+                },
+                {
+                  "id": "suffix",
+                  "term": "Suffix",
+                  "definition": "A word part attached after a base word, often changing its word class."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "lk10-verb-foundry-check",
+                  "kind": "multiple_choice",
+                  "prompt": "Which instruction clearly asks for the parcel to be covered again?",
+                  "hint": "Look for the part that marks repetition.",
+                  "workedSolution": "Re- marks a repeated action, so “Rewrap it” asks for it to be wrapped again.",
+                  "correctFeedback": "Yes, “Rewrap it”.",
+                  "answerId": "rewrap-it",
+                  "options": [
+                    {
+                      "id": "wrap-it",
+                      "label": "Wrap it",
+                      "feedback": "The bare verb leaves repetition unstated."
+                    },
+                    {
+                      "id": "rewrap-it",
+                      "label": "Rewrap it"
+                    },
+                    {
+                      "id": "unwrap-it",
+                      "label": "Unwrap it",
+                      "feedback": "Un- reverses the action instead of repeating it."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk10-verb-foundry-check"]
+        }
+      ]
+    },
+    {
+      "id": "conditionals",
+      "title": "Future and conditionals",
+      "order": 13,
+      "canonicalTopicId": "lk10-conditionals",
+      "lessons": [
+        {
+          "id": "lk10-tomorrow-has-two-doors",
+          "title": "Future and conditionals",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "boards": ["sri-lanka-national"],
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 10 (English medium)",
+          "gradeLevel": 10,
+          "canonicalTopicId": "lk10-conditionals",
+          "objectives": [
+            {
+              "id": "plan",
+              "text": "Build a first conditional (present simple + will) for an open possibility."
+            },
+            {
+              "id": "imagine",
+              "text": "Build a second conditional (past simple + would) for an imagined situation."
+            },
+            {
+              "id": "bridge",
+              "text": "Keep direct observations separate from imagined predictions."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "A conditional links a condition and its consequence. 'If I find a torch, I will enter' describes an open possibility. 'If I had a torch, I would enter' imagines having one now."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "callout-key",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "Use the present and will for today’s plan. Use the past and would for our imagined route."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Tomorrow Has Two Doors",
+              "gameId": "tomorrow-has-two-doors",
+              "summary": "Explore solid and chalk doors in Mina’s guesthouse using first and second conditionals."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "First and second conditionals",
+              "paragraphs": [
+                "Use the first conditional for an open, realistic plan: If + present simple, will + base verb.",
+                "Use the second conditional to imagine an unlikely or unreal situation right now: If + past simple, would + base verb. When the result clause comes first, omit the comma before if."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Guesthouse reminder",
+              "tone": "remember",
+              "text": "Use the present and will for today’s plan. Use the past and would for our imagined route. A prediction still needs checking."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Comparing stance",
+              "prompt": "Compare two sentences about a torch.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Open plan",
+                  "explanation": "“If I find a torch, I will enter.” (Real possibility today.)"
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Imagined now",
+                  "explanation": "“If I had a torch, I would enter.” (Imagining one I lack now.)"
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "conditional",
+                  "term": "Conditional",
+                  "definition": "A sentence linking an if-condition clause to its result clause."
+                },
+                {
+                  "id": "hypothetical",
+                  "term": "Hypothetical",
+                  "definition": "Describing something imagined rather than actually present or observed."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "id": "lk10-tomorrow-has-two-doors-check",
+                  "kind": "multiple_choice",
+                  "prompt": "The speaker has no wings. Complete: “If I had wings, I …”.",
+                  "hint": "The speaker is imagining something untrue now. Which modal expresses that imagined result? Follow it with the base verb.",
+                  "workedSolution": "The imagined second conditional pattern pairs past (had) with would + base verb: “would glide”.",
+                  "correctFeedback": "Yes, “would glide”.",
+                  "answerId": "would-glide",
+                  "options": [
+                    {
+                      "id": "will-glide",
+                      "label": "will glide",
+                      "feedback": "Will does not express the target hypothetical pattern here."
+                    },
+                    {
+                      "id": "would-glided",
+                      "label": "would glided",
+                      "feedback": "Glided is a past form; would takes the base verb."
+                    },
+                    {
+                      "id": "would-glide",
+                      "label": "would glide"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk10-tomorrow-has-two-doors-check"]
+        }
+      ]
+    }
+  ]
+}

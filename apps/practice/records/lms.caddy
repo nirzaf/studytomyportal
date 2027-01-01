@@ -1,0 +1,10 @@
+    redir /practice-return https://practice.studytomy.com/progress 303
+    handle /api/practice/records {
+        request_body {
+            max_size 4194304
+        }
+        reverse_proxy practice-records-api:8080 {
+            header_up Cookie "LH_access={http.request.cookie.LH_access}"
+            header_up -Authorization
+        }
+    }

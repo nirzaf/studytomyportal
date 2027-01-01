@@ -1,0 +1,19 @@
+{
+  "independent": 10,
+  "guided": 5,
+  "retry": 5,
+  "complete": 20,
+  "perfect": 25,
+  "daily": 15,
+  "levels": [
+    "Curious Explorer",
+    "Knowledge Seeker",
+    "Problem Solver",
+    "Skill Builder",
+    "Challenge Champion",
+    "Learning Adventurer",
+    "Knowledge Master",
+    "Super Scholar"
+  ],
+  "step": 100
+}

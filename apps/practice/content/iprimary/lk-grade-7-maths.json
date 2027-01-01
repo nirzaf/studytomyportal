@@ -1,0 +1,464 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "maths",
+  "yearId": "lk-grade-7",
+  "title": "Maths",
+  "order": 0,
+  "board": "sri-lanka-national",
+  "frameworkVersion": "Sri Lanka National Curriculum, Grade 7 (English medium)",
+  "gradeLevel": 7,
+  "accent": "prussian",
+  "icon": "calculator",
+  "status": "available",
+  "units": [
+    {
+      "id": "symmetry",
+      "title": "Symmetry",
+      "order": 1,
+      "canonicalTopicId": "lk7-symmetry",
+      "lessons": [
+        {
+          "id": "lk7-kites",
+          "title": "Symmetry",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 7 (English medium)",
+          "gradeLevel": 7,
+          "canonicalTopicId": "lk7-symmetry",
+          "objectives": [
+            {
+              "id": "axes",
+              "text": "Find every axis of symmetry of a shape, including shapes with none or several."
+            },
+            {
+              "id": "points",
+              "text": "Place the point that matches a given point across an axis."
+            },
+            {
+              "id": "construct",
+              "text": "Complete a shape so that one axis works for its whole outline."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "An axis of symmetry divides an outline into two halves that match exactly when the shape is folded along it. Every edge must land on another edge."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "A point and its partner lie on a line at right angles to the axis, at equal distances on opposite sides."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 12000,
+                "endMs": 18000,
+                "text": "A fold that matches the centre or one corner is not enough. Every edge of the outline has to meet its partner."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Kites of Wind Point",
+              "gameId": "kites-of-wind-point",
+              "summary": "Fold, pin and stitch eight kite samples: find every working fold, place matching points across a crease and rebuild a sail whose fold is missing."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Folding a shape onto itself",
+              "paragraphs": [
+                "An axis of symmetry divides an outline into two halves that match exactly when the shape is folded along it. Every edge must land on another edge.",
+                "A shape can have no axis of symmetry, one axis or several. A shape that looks the same after a half-turn does not always have an axis."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Matching points",
+              "paragraphs": [
+                "A point and its partner lie on a line at right angles to the axis, at equal distances on opposite sides.",
+                "With a vertical crease at column 4, a point at column 1 is three spaces to the left. Its partner is three spaces to the right, at column 7, in the same row. A point on the axis stays where it is."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Test the whole outline",
+              "tone": "watch_out",
+              "text": "A fold that matches the centre or one corner is not enough. Every edge of the outline has to meet its partner."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Where does the pin land?",
+              "prompt": "A pin sits at column 1, row 2. The vertical crease is on column 4.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Count to the fold",
+                  "explanation": "From column 1 to column 4 is three spaces."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Count the same distance beyond",
+                  "explanation": "Three more spaces to the right reaches column 7."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Keep the line",
+                  "explanation": "The row stays the same, so the partner is at column 7, row 2."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "axis",
+                  "term": "Axis of symmetry",
+                  "definition": "A line that divides a shape into matching reflected halves."
+                },
+                {
+                  "id": "bilateral",
+                  "term": "Bilateral symmetry",
+                  "definition": "Symmetry with two matching halves on either side of one axis."
+                },
+                {
+                  "id": "corresponding",
+                  "term": "Corresponding points",
+                  "definition": "A point and its partner across the axis."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "A pin sits at column 3, row 2. Fold at column 5. Where will it land?",
+                  "hint": "Count to the fold and the same distance beyond.",
+                  "workedSolution": "Two gaps to the fold and two more give column seven. The row stays at two.",
+                  "correctFeedback": "Yes, column 7, row 2.",
+                  "options": [
+                    {
+                      "id": "c7r2",
+                      "label": "Column 7, row 2"
+                    },
+                    {
+                      "id": "c5r2",
+                      "label": "Column 5, row 2",
+                      "feedback": "That is the crease itself. The pin moves past the fold."
+                    },
+                    {
+                      "id": "c7r4",
+                      "label": "Column 7, row 4",
+                      "feedback": "Folding across an upright crease keeps the row the same."
+                    }
+                  ],
+                  "answerId": "c7r2",
+                  "id": "lk7-kites-check"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "How many axes of symmetry does a square have?",
+                  "hint": "Try each fold that would make both halves match exactly. Remember the corners as well as the sides.",
+                  "workedSolution": "A square has four axes: the upright and sideways midlines and both diagonals.",
+                  "correctFeedback": "Yes, four.",
+                  "options": [
+                    {
+                      "id": "two",
+                      "label": "2",
+                      "feedback": "The diagonals of a square also work."
+                    },
+                    {
+                      "id": "one",
+                      "label": "1",
+                      "feedback": "Try folding it along a diagonal as well."
+                    },
+                    {
+                      "id": "four",
+                      "label": "4"
+                    }
+                  ],
+                  "answerId": "four",
+                  "id": "lk7-kites-q2"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "A pin lies exactly on the crease. Where is its partner after the fold?",
+                  "hint": "How far is it from the crease?",
+                  "workedSolution": "The distance from the pin to the crease is zero. Reflecting it leaves it exactly where it started.",
+                  "correctFeedback": "A point on the crease stays in place when reflected.",
+                  "options": [
+                    {
+                      "id": "one",
+                      "label": "One space past the crease",
+                      "feedback": "The pin starts zero spaces from the fold."
+                    },
+                    {
+                      "id": "edge",
+                      "label": "At the edge of the frame",
+                      "feedback": "Count the distance from the crease: it is zero."
+                    },
+                    {
+                      "id": "same",
+                      "label": "On the same point"
+                    }
+                  ],
+                  "answerId": "same",
+                  "id": "lk7-kites-q3"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk7-kites-check", "lk7-kites-q2", "lk7-kites-q3"]
+        }
+      ]
+    },
+    {
+      "id": "ratios",
+      "title": "Ratios",
+      "order": 21,
+      "canonicalTopicId": "lk7-ratios",
+      "lessons": [
+        {
+          "id": "lk7-ribbon-loom",
+          "title": "Ratios",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 7 (English medium)",
+          "gradeLevel": 7,
+          "canonicalTopicId": "lk7-ratios",
+          "objectives": [
+            {
+              "id": "simplest",
+              "text": "Write a ratio in its simplest whole-number form."
+            },
+            {
+              "id": "share",
+              "text": "Divide an amount in a given ratio."
+            },
+            {
+              "id": "backwards",
+              "text": "Find another share or the whole from one known share."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "Equivalent ratios keep the same proportions. Multiplying or dividing every term by the same positive number gives an equivalent ratio."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "To divide an amount in a ratio, add the terms to find the number of equal parts, find the size of one part, then multiply."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 12000,
+                "endMs": 18000,
+                "text": "Read a ratio from left to right. Using the right total in the wrong order still puts the shares in the wrong places."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Ribbon Loom",
+              "gameId": "ribbon-loom",
+              "summary": "Rebuild woven landscapes from their ratios: find the simplest pattern card, cut one roll into shares and restore a scene from a single surviving band."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Equivalent ratios",
+              "paragraphs": [
+                "Equivalent ratios keep the same proportions. Multiplying or dividing every term by the same positive number gives an equivalent ratio.",
+                "A ratio is in its simplest form when its terms share no factor greater than one. The order of the terms matters: 2 ∶ 5 is not the same as 5 ∶ 2."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Sharing and working backwards",
+              "paragraphs": [
+                "To divide an amount in a ratio, add the terms to find the number of equal parts, find the size of one part, then multiply.",
+                "For a strip of 32 cm in the ratio 3 ∶ 5, eight parts give 4 cm each. The bands are 12 cm and 20 cm. If only one share is known, divide it by its own term to find one part."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Keep the order",
+              "tone": "watch_out",
+              "text": "Read a ratio from left to right. Using the right total in the wrong order still puts the shares in the wrong places."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Share 32 cm in the ratio 3 ∶ 5",
+              "prompt": "A strip of 32 cm is woven in two bands in the ratio 3 ∶ 5.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Count the parts",
+                  "explanation": "3 + 5 = 8 equal parts."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Find one part",
+                  "explanation": "32 ÷ 8 = 4 cm."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Build each band",
+                  "explanation": "3 × 4 = 12 cm and 5 × 4 = 20 cm."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "ratio",
+                  "term": "Ratio",
+                  "definition": "A comparison of two or more amounts in a fixed order."
+                },
+                {
+                  "id": "equivalent",
+                  "term": "Equivalent ratios",
+                  "definition": "Ratios that keep the same proportions."
+                },
+                {
+                  "id": "simplest",
+                  "term": "Simplest form",
+                  "definition": "A ratio whose terms share no factor greater than one."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "Two bands are in the ratio 5 ∶ 2. The short one is 6 cm. How long is the whole strip?",
+                  "hint": "Six belongs to two parts.",
+                  "workedSolution": "Each part is 3 cm. Seven parts give 21 cm. Fifteen is the first band alone.",
+                  "correctFeedback": "Yes, 21 cm.",
+                  "options": [
+                    {
+                      "id": "cm15",
+                      "label": "15 cm",
+                      "feedback": "That is the longer band alone. Add the short band too."
+                    },
+                    {
+                      "id": "cm42",
+                      "label": "42 cm",
+                      "feedback": "Six covers two parts, so one part is 3 cm, not 6 cm."
+                    },
+                    {
+                      "id": "cm21",
+                      "label": "21 cm"
+                    }
+                  ],
+                  "answerId": "cm21",
+                  "id": "lk7-ribbon-loom-check"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "What is 12 ∶ 18 in its simplest form?",
+                  "hint": "Find the highest common factor of 12 and 18.",
+                  "workedSolution": "The highest common factor is 6, so 12 ∶ 18 = 2 ∶ 3.",
+                  "correctFeedback": "Yes, 2 ∶ 3.",
+                  "options": [
+                    {
+                      "id": "r23",
+                      "label": "2 ∶ 3"
+                    },
+                    {
+                      "id": "r46",
+                      "label": "4 ∶ 6",
+                      "feedback": "Both terms can still be halved."
+                    },
+                    {
+                      "id": "r32",
+                      "label": "3 ∶ 2",
+                      "feedback": "Keep the order: 12 comes first."
+                    }
+                  ],
+                  "answerId": "r23",
+                  "id": "lk7-ribbon-loom-q2"
+                },
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "Share 28 cm in the ratio 2 ∶ 5. How long is the larger share?",
+                  "hint": "Add the terms first.",
+                  "workedSolution": "There are 7 parts of 4 cm. The larger share is 5 × 4 = 20 cm.",
+                  "correctFeedback": "Yes, 20 cm.",
+                  "options": [
+                    {
+                      "id": "cm8",
+                      "label": "8 cm",
+                      "feedback": "That is the smaller share."
+                    },
+                    {
+                      "id": "cm20",
+                      "label": "20 cm"
+                    },
+                    {
+                      "id": "cm14",
+                      "label": "14 cm",
+                      "feedback": "That splits 28 in half, not in the ratio 2 ∶ 5."
+                    }
+                  ],
+                  "answerId": "cm20",
+                  "id": "lk7-ribbon-loom-q3"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": [
+            "lk7-ribbon-loom-check",
+            "lk7-ribbon-loom-q2",
+            "lk7-ribbon-loom-q3"
+          ]
+        }
+      ]
+    }
+  ]
+}

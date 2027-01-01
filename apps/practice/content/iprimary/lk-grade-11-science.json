@@ -1,0 +1,532 @@
+{
+  "schemaVersion": 1,
+  "kind": "subject",
+  "id": "science",
+  "yearId": "lk-grade-11",
+  "title": "Science",
+  "order": 2,
+  "board": "sri-lanka-national",
+  "frameworkVersion": "Sri Lanka National Curriculum, Grade 11 (English medium)",
+  "gradeLevel": 11,
+  "accent": "orange",
+  "icon": "flask",
+  "status": "available",
+  "units": [
+    {
+      "id": "waves",
+      "title": "Waves",
+      "order": 4,
+      "canonicalTopicId": "lk11-waves",
+      "lessons": [
+        {
+          "id": "lk11-neon-ravine",
+          "title": "Waves",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 11 (English medium)",
+          "gradeLevel": 11,
+          "canonicalTopicId": "lk11-waves",
+          "objectives": [
+            {
+              "id": "span",
+              "text": "Measure wavelength as the shortest distance between two points in the same phase."
+            },
+            {
+              "id": "cycle",
+              "text": "Count frequency in cycles per second and link it to period."
+            },
+            {
+              "id": "synchronise",
+              "text": "Synchronise two waves of different wavelength and frequency at the same speed."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "A wavelength is the shortest distance along the wave between two points in the same phase, crest to crest. Frequency counts cycles per second, measured in hertz."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "A crest travels horizontally along the cord, but a tag tied to the cord only moves up and down. Pin the tag beside a crest and watch them part company."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 12000,
+                "endMs": 18000,
+                "text": "Wavelength in metres times frequency in hertz gives speed in metres per second."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "Neon Ravine",
+              "gameId": "neon-ravine",
+              "summary": "Freeze a glowing cord in a mountain pass, then follow a single tag in time: design two different waves that travel together."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Wavelength and frequency",
+              "paragraphs": [
+                "A wavelength is the shortest distance along the wave between two points in the same phase, crest to crest. Frequency counts cycles per second, measured in hertz.",
+                "Speed ties them together: a 2 m wavelength at 3 Hz gives a speed of 6 m/s. Double the frequency and halve the wavelength, and the speed is unchanged."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "A tag rides the cord",
+              "paragraphs": [
+                "A crest travels horizontally along the cord, but a tag tied to the cord only moves up and down. Pin the tag beside a crest and watch them part company.",
+                "Two waves can reach the far end together even when one tag completes twice as many cycles: what matters for arrival is speed, wavelength times frequency."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Speed is the product",
+              "tone": "tip",
+              "text": "Wavelength in metres times frequency in hertz gives speed in metres per second."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Speed of a wave",
+              "prompt": "A wave has wavelength 2 m and frequency 3 Hz. Find its speed.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Recall the link",
+                  "explanation": "Speed = wavelength × frequency."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Substitute",
+                  "explanation": "2 m × 3 Hz."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Multiply",
+                  "explanation": "6 m/s."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "wavelength",
+                  "term": "Wavelength",
+                  "definition": "The shortest distance between two points in the same phase, such as crest to crest."
+                },
+                {
+                  "id": "frequency",
+                  "term": "Frequency",
+                  "definition": "The number of complete cycles per second, measured in hertz (Hz)."
+                },
+                {
+                  "id": "phase",
+                  "term": "Phase",
+                  "definition": "The stage of the cycle a point has reached; crests share the same phase."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "A wave travels at 12 m/s with wavelength 4 m. What is its frequency?",
+                  "hint": "Ask how many four-metre spacings pass in one second.",
+                  "workedSolution": "Divide speed by wavelength: 12 ÷ 4 = 3 Hz.",
+                  "correctFeedback": "Yes. Three 4 m waves pass in each second: 3 × 4 = 12 m/s.",
+                  "options": [
+                    {
+                      "id": "3hz",
+                      "label": "3 Hz"
+                    },
+                    {
+                      "id": "8hz",
+                      "label": "8 Hz",
+                      "feedback": "Subtraction does not give cycles per second here."
+                    },
+                    {
+                      "id": "48hz",
+                      "label": "48 Hz",
+                      "feedback": "Multiplication does not give cycles per second here."
+                    }
+                  ],
+                  "answerId": "3hz",
+                  "id": "lk11-neon-ravine-check"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk11-neon-ravine-check"]
+        }
+      ]
+    },
+    {
+      "id": "electromagnetic-induction",
+      "title": "Electromagnetic induction",
+      "order": 13,
+      "canonicalTopicId": "lk11-electromagnetic-induction",
+      "lessons": [
+        {
+          "id": "lk11-hush-line",
+          "title": "Electromagnetic induction",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 11 (English medium)",
+          "gradeLevel": 11,
+          "canonicalTopicId": "lk11-electromagnetic-induction",
+          "objectives": [
+            {
+              "id": "gap",
+              "text": "Relate the induced signal to the changing gap between magnet and coil."
+            },
+            {
+              "id": "gain",
+              "text": "Predict how speed, turns and pole strength change the size of the induced e.m.f."
+            },
+            {
+              "id": "signal",
+              "text": "Read and reproduce up, flat and down marks from relative motion and pole."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "An induced electromotive force appears when magnetic flux linkage changes. With the desk's fixed leads, a north pole approaching gives an upward mark."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "Swap the pole and reverse the motion, and the strip is the same: each reversal flips the sign, so two flips restore it."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 12000,
+                "endMs": 18000,
+                "text": "Before predicting, compare the gap before and after the movement, and name the pole first."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Hush Line",
+              "gameId": "hush-line",
+              "summary": "Move a magnet and coil to emboss a silent message: reverse two things at once to send the same signal from the opposite side."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Change makes the signal",
+              "paragraphs": [
+                "An induced electromotive force appears when magnetic flux linkage changes. With the desk's fixed leads, a north pole approaching gives an upward mark.",
+                "Reversing the motion alone makes a downward mark. If magnet and coil travel together with unchanged separation, the linked field has not changed and the mark stays flat."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "Two reversals cancel",
+              "paragraphs": [
+                "Swap the pole and reverse the motion, and the strip is the same: each reversal flips the sign, so two flips restore it.",
+                "Faster motion, more turns or a stronger magnet make a bigger mark, but they do not change its sign. Direction of travel alone cannot decide the sign."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Compare the gap",
+              "tone": "tip",
+              "text": "Before predicting, compare the gap before and after the movement, and name the pole first."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Approaching north pole",
+              "prompt": "A north pole moves towards the coil on the desk's fixed leads. Predict the mark.",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. Name the pole",
+                  "explanation": "North pole, approaching: the flux linkage is increasing."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Check the leads",
+                  "explanation": "The desk's fixed leads give up for this change."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Predict",
+                  "explanation": "An upward mark."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "induced-emf",
+                  "term": "Induced e.m.f.",
+                  "definition": "The electromotive force produced when magnetic flux linkage changes."
+                },
+                {
+                  "id": "flux-linkage",
+                  "term": "Flux linkage",
+                  "definition": "The magnetic flux through a coil multiplied by its number of turns."
+                },
+                {
+                  "id": "pole",
+                  "term": "Pole",
+                  "definition": "The north or south end of a magnet; name it before the motion."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "Both carriages travel together at equal speed and unchanged separation along this track. Choose the mark.",
+                  "hint": "Compare the gap before and after the movement.",
+                  "workedSolution": "With the alignment unchanged, the linked field has not changed, so the mark is flat.",
+                  "correctFeedback": "Yes. The gap never changes, so no signal is induced.",
+                  "options": [
+                    {
+                      "id": "up",
+                      "label": "Up",
+                      "feedback": "Travel alone does not decide the sign; the gap is unchanged."
+                    },
+                    {
+                      "id": "flat",
+                      "label": "Flat"
+                    },
+                    {
+                      "id": "down",
+                      "label": "Down",
+                      "feedback": "Nothing is receding; the separation never changes."
+                    }
+                  ],
+                  "answerId": "flat",
+                  "id": "lk11-hush-line-check"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk11-hush-line-check"]
+        }
+      ]
+    },
+    {
+      "id": "biosphere",
+      "title": "Food webs and energy",
+      "order": 15,
+      "canonicalTopicId": "lk11-biosphere",
+      "lessons": [
+        {
+          "id": "lk11-last-green-roof",
+          "title": "Food webs and energy",
+          "order": 1,
+          "contentVersion": 1,
+          "assessmentVersion": 1,
+          "mapping": "needs_review",
+          "board": "sri-lanka-national",
+          "frameworkVersion": "Sri Lanka National Curriculum, Grade 11 (English medium)",
+          "gradeLevel": 11,
+          "canonicalTopicId": "lk11-biosphere",
+          "objectives": [
+            {
+              "id": "link",
+              "text": "Link producers, consumers and predators into a food web with arrows from food to feeder."
+            },
+            {
+              "id": "transfer",
+              "text": "Track energy through trophic levels, with about a tenth passing on at each transfer."
+            },
+            {
+              "id": "restore",
+              "text": "Restore a web so it survives the loss of one species and still feeds the hunter."
+            }
+          ],
+          "narration": {
+            "language": "en-GB",
+            "sections": [
+              {
+                "id": "sec-1",
+                "textBlockId": "read-main",
+                "startMs": 0,
+                "endMs": 6000,
+                "text": "A trophic level describes a feeding position: producer, herbivore, then hunter. In this game's simplified model each transfer passes on 10% of the available energy."
+              },
+              {
+                "id": "sec-2",
+                "textBlockId": "read-deep",
+                "startMs": 6000,
+                "endMs": 12000,
+                "text": "Arrows point from food to feeder. If two routes to the hunter use different plants and different insects, one route survives the loss of any one plant or insect."
+              },
+              {
+                "id": "sec-3",
+                "textBlockId": "callout-key",
+                "startMs": 12000,
+                "endMs": 18000,
+                "text": "Each arrow is one transfer and one tenth. Count arrows from producer to hunter before predicting energy."
+              }
+            ]
+          },
+          "blocks": [
+            {
+              "id": "watch",
+              "kind": "game",
+              "title": "The Last Green Roof",
+              "gameId": "last-green-roof",
+              "summary": "Build a rooftop food web that still feeds a hunter if one plant or insect disappears, trading growing area for reading seats."
+            },
+            {
+              "id": "read-main",
+              "kind": "text",
+              "title": "Levels and the tenth",
+              "paragraphs": [
+                "A trophic level describes a feeding position: producer, herbivore, then hunter. In this game's simplified model each transfer passes on 10% of the available energy.",
+                "Starting with 9,000 kJ per year at producer level leaves 900 for the next level and 90 for the level after it. Actual transfer efficiencies vary."
+              ]
+            },
+            {
+              "id": "read-deep",
+              "kind": "text",
+              "title": "A web that survives loss",
+              "paragraphs": [
+                "Arrows point from food to feeder. If two routes to the hunter use different plants and different insects, one route survives the loss of any one plant or insect.",
+                "A smaller planted area can supply the same energy to the hunter if a wasteful dependency is removed, freeing roof space for reading seats."
+              ]
+            },
+            {
+              "id": "callout-key",
+              "kind": "callout",
+              "title": "Count the transfers",
+              "tone": "tip",
+              "text": "Each arrow is one transfer and one tenth. Count arrows from producer to hunter before predicting energy."
+            },
+            {
+              "id": "worked-example",
+              "kind": "worked_example",
+              "title": "Two transfers",
+              "prompt": "Producers supply 9,000 kJ per year. How much reaches the secondary consumer in this model?",
+              "steps": [
+                {
+                  "id": "st1",
+                  "title": "1. First transfer",
+                  "explanation": "A tenth of 9,000 is 900 kJ per year for herbivores."
+                },
+                {
+                  "id": "st2",
+                  "title": "2. Second transfer",
+                  "explanation": "A tenth of 900 is 90."
+                },
+                {
+                  "id": "st3",
+                  "title": "3. Answer",
+                  "explanation": "90 kJ per year reaches the secondary consumer."
+                }
+              ]
+            },
+            {
+              "id": "vocabulary",
+              "kind": "vocabulary",
+              "title": "Words to know",
+              "terms": [
+                {
+                  "id": "trophic-level",
+                  "term": "Trophic level",
+                  "definition": "A feeding position in a food web, such as producer or secondary consumer."
+                },
+                {
+                  "id": "producer",
+                  "term": "Producer",
+                  "definition": "An organism that makes its own food. The green plants on this roof are producers."
+                },
+                {
+                  "id": "food-web",
+                  "term": "Food web",
+                  "definition": "Linked food chains showing who eats whom, arrows pointing from food to feeder."
+                }
+              ]
+            },
+            {
+              "id": "practice",
+              "kind": "practice",
+              "title": "Practise and apply",
+              "questions": [
+                {
+                  "kind": "multiple_choice",
+                  "prompt": "With 15,000 kJ per year at producer level, what reaches the secondary consumer in this model?",
+                  "hint": "Count two transfers.",
+                  "workedSolution": "One transfer gives 1,500 and the second gives 150 kJ per year.",
+                  "correctFeedback": "Yes. Two transfers of one tenth turn 15,000 into 150.",
+                  "options": [
+                    {
+                      "id": "15",
+                      "label": "15 kJ per year",
+                      "feedback": "That counts a third transfer."
+                    },
+                    {
+                      "id": "150",
+                      "label": "150 kJ per year"
+                    },
+                    {
+                      "id": "1500",
+                      "label": "1,500 kJ per year",
+                      "feedback": "That counts only one transfer."
+                    }
+                  ],
+                  "answerId": "150",
+                  "id": "lk11-last-green-roof-check"
+                }
+              ]
+            }
+          ],
+          "requiredChecks": ["lk11-last-green-roof-check"]
+        }
+      ]
+    }
+  ]
+}

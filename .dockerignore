@@ -1,4 +1,5 @@
 apps/website
+apps/practice
 
 # Dependencies
 node_modules

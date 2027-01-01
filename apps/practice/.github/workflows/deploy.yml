@@ -1,0 +1,271 @@
+name: Practice CI/CD
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  CF_SEND_TELEMETRY: 'false'
+  # Main deploys: pushes publish the site and the Worker, and Run workflow on
+  # main republishes the site. Each check job cancels the same job of an older
+  # run on the same branch, so a superseded commit stops early. The deploy
+  # jobs never cancel each other and skip a commit that is no longer the tip
+  # of main, without failing the run.
+  DEPLOYS: ${{ github.ref == 'refs/heads/main' }}
+
+jobs:
+  records:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: records-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v6
+      - name: Test PostgreSQL isolation and DuckDB summaries
+        working-directory: records
+        run: |
+          mkdir -m 700 ../credentials
+          openssl rand -hex 32 > ../credentials/admin
+          openssl rand -hex 32 > ../credentials/writer
+          chmod 644 ../credentials/{admin,writer}
+          docker network create studytomy_default
+          docker compose up -d --build --wait
+          docker compose exec -T api python -m unittest test_records
+
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: checks-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Generate and validate curriculum
+        run: |
+          bun run curriculum:generate
+          bun run curriculum:check
+      - name: Run unit tests
+        run: bun test
+      - name: Generate Cloudflare Worker types
+        run: bun run cf-typegen
+      - name: Typecheck
+        run: bun run typecheck
+      - name: Lint
+        run: bun run lint
+      - name: Check formatting
+        run: bun run format:check
+      - name: Check workflow formatting
+        run: bunx --no-install prettier --check .github/workflows/deploy.yml compose.hostinger.yaml
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: build-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Verify Hostinger site build
+        run: bun run build:hostinger
+      - name: Package the VPS release
+        if: env.DEPLOYS == 'true'
+        run: tar -czf practice-release.tgz dist hostinger.mjs
+      - uses: actions/upload-artifact@v7
+        if: env.DEPLOYS == 'true'
+        with:
+          name: practice-${{ github.sha }}
+          path: practice-release.tgz
+          retention-days: 7
+          compression-level: 0
+      - name: Build Cloudflare output
+        run: ./node_modules/.bin/cf build
+      - name: Validate Cloudflare deployment output
+        run: ./node_modules/.bin/cf deploy --prebuilt --dry-run
+      - uses: actions/upload-artifact@v7
+        if: env.DEPLOYS == 'true'
+        with:
+          name: worker-${{ github.sha }}
+          path: .cloudflare/output
+          include-hidden-files: true
+          retention-days: 7
+
+  e2e:
+    name: browser tests (${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: e2e-${{ matrix.shard }}-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Install Playwright Chromium
+        run: bunx --no-install playwright install --with-deps chromium
+      - name: Build the site under test
+        run: bun run build
+      - name: Run browser tests against the built site
+        run: bun run scripts/ci-browser-shards.ts ${{ matrix.shard }}
+        env:
+          OPENAI_API_KEY: ci-test-placeholder
+          TTS_PREWARM_KEY: ci-test-placeholder
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-traces-${{ matrix.shard }}-${{ github.run_attempt }}
+          path: test-results/**/trace.zip
+          if-no-files-found: ignore
+          retention-days: 7
+
+  deploy-worker:
+    needs: [records, checks, build, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: deploy-cloudflare
+      cancel-in-progress: false
+    steps:
+      - name: Skip a commit that is no longer the tip of main
+        id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then
+            echo "::notice::A newer commit is on main, so its run deploys the Worker instead."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v6
+        if: steps.tip.outputs.current == 'true'
+      - uses: actions/setup-node@v6
+        if: steps.tip.outputs.current == 'true'
+        with:
+          node-version: 26
+      - uses: oven-sh/setup-bun@v2
+        if: steps.tip.outputs.current == 'true'
+        with:
+          bun-version: 1.5.0
+      - name: Install dependencies
+        if: steps.tip.outputs.current == 'true'
+        run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        if: steps.tip.outputs.current == 'true'
+        with:
+          name: worker-${{ github.sha }}
+          path: .cloudflare/output
+      - name: Check Cloudflare deployment secrets
+        if: steps.tip.outputs.current == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [[ -z "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo "::error::Add the CLOUDFLARE_API_TOKEN repository secret before deploying."
+            exit 1
+          fi
+          if [[ -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            echo "::error::Add the CLOUDFLARE_ACCOUNT_ID repository secret before deploying."
+            exit 1
+          fi
+      - name: Deploy narration Worker to workers.dev
+        if: steps.tip.outputs.current == 'true'
+        run: ./node_modules/.bin/cf deploy --prebuilt
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  deploy:
+    needs: [records, checks, build, e2e]
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: hostinger
+      url: https://practice.studytomy.com
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: deploy-hostinger
+      cancel-in-progress: false
+    steps:
+      - name: Skip a commit that is no longer the tip of main
+        id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then
+            echo "::notice::A newer commit is on main, so its run publishes the release instead."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v8
+        if: steps.tip.outputs.current == 'true'
+        with:
+          name: practice-${{ github.sha }}
+      - name: Publish the verified build to Hostinger
+        if: steps.tip.outputs.current == 'true'
+        env:
+          DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          keys=$(mktemp -d)
+          trap 'rm -rf "$keys"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$keys/id"
+          printf '%s\n' "$KNOWN_HOSTS" > "$keys/hosts"
+          digest=$(sha256sum practice-release.tgz | cut -d' ' -f1)
+          ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=20 \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$keys/hosts" \
+            -i "$keys/id" root@187.53.140.112 "publish $GITHUB_SHA $digest" < practice-release.tgz
+      - name: Verify the public release
+        if: steps.tip.outputs.current == 'true'
+        run: |
+          url=https://practice.studytomy.com
+          # The server can answer with the old revision for a moment while it
+          # restarts, so wait up to a minute for the new one.
+          for _ in $(seq 12); do
+            served=$(curl -fsS --max-time 20 "$url/healthz?sha=$GITHUB_SHA" || true)
+            [[ "$served" == "$GITHUB_SHA" ]] && break
+            sleep 5
+          done
+          test "$served" = "$GITHUB_SHA"
+          curl -fsS --retry 3 --retry-all-errors --max-time 20 "$url/" -o homepage.html
+          grep -q 'Studytomy' homepage.html

@@ -146,6 +146,8 @@ jobs:
               "apps/collab/bun.lock",
               "apps/e2e/bun.lock",
               "apps/web/bun.lock",
+              "apps/practice/bun.lock",
+              "apps/practice/records/requirements.txt",
               "bun.lock",
               "docs/bun.lock",
               "packages/bun.lock",
@@ -189,6 +191,8 @@ jobs:
           --lockfile /src/apps/collab/bun.lock
           --lockfile /src/apps/e2e/bun.lock
           --lockfile /src/apps/web/bun.lock
+          --lockfile /src/apps/practice/bun.lock
+          --lockfile 'requirements.txt:/src/apps/practice/records/requirements.txt'
           --lockfile /src/bun.lock
           --lockfile /src/packages/bun.lock
           --lockfile /src/docs/bun.lock
