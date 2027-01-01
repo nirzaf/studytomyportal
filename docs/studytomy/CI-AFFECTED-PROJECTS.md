@@ -190,3 +190,48 @@ revealed suspended AudioContext, no advancing audio clock (0→0) and
 unavailable WebGL1. The private local null-sink setup could not run because
 this cloud sandbox refused the Unix socket; no restriction was bypassed.
 The hosted ephemeral runner setup must prove its actual output clock.
+
+
+#### Actual Chromium audio endpoint follow-up
+
+The exact 7f13 hosted private PulseAudio endpoint initialized
+successfully. Both Chromium shards nevertheless fail-closed at the new
+preflight: the trusted click resumed the real context to running, but
+the engine clock stayed at 0.011609977324263039 seconds in both samples.
+The pinned Playwright 1.66 launch source adds `--mute-audio` to headless
+Chromium by default. The exact same launch-option helper is now used
+by acceptance and preflight, removing only that default in the
+explicit ephemeral CI session whose named `studytomy_ci` PulseAudio
+sink has been verified by `pactl` and whose actual local Unix server
+matches `PULSE_RUNTIME_PATH/native`. Ordinary local test launches
+remain silent. The trusted gesture must really start the audio source,
+the running WebAudio clock must advance by >0.02s within a bounded
+five-second observation, and any error or stalled clock remains a hard
+failure. This avoids a single premature 150ms snapshot during device
+initialization without simulating audio or waiving the acceptance gate.
+Three focused environment-identity unit regressions, TypeScript, lint
+and actionlint pass locally. Actual hosted Chromium output under these
+options still requires verification. Independent normal Firefox Mac
+output already demonstrated a trusted real advancing clock and the
+separate deliberately nonresuming-device regression proved honest
+unavailable/retry behavior, rather than false playing.
+
+
+The exact 7f13 six-shard experiment ended in 708s wall time.
+Firefox completed 108 runnable cases with seven explicit capability
+skips; WebKit completed 109, with four explicit skips and two failures
+(the floating manual takeover and the Plant cell guide). The 115
+Chromium cases did **not run**, because both actual audio preflights
+failed closed. Of the 230 actually executed project cases, 217 passed,
+two failed and eleven explicitly skipped. Job elapsed seconds: detector
+14, validated static build 68, Chromium preflight 57/57, Firefox
+382/249, WebKit 608/313, aggregate four. This is not a comparable
+successful run or a measured runner-cost saving. The remaining
+Plant cell trace demonstrates the correct fully visible stable final
+control but fourteen subsequent locator `scrolling into view`
+timeouts and no actual pointer input. The real guide acceptance now
+presses a native hit-tested viewport button with a trusted pointer,
+without implicit scrolling, keeps the exact same 50s guide/70s case
+budgets and still requires completion, next and replay. Every actual
+performed pointer must hit the real control. The full final successful
+three-engine matrix is still required.

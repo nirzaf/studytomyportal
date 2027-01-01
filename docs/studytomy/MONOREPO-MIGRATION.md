@@ -320,3 +320,84 @@ the actual audio endpoint, WebGL capability, browser sharding, and
 timing evidence. No final release is asserted until the new exact
 full browser matrix, all existing gates and actual production
 rollback/deployment prerequisites pass.
+
+
+### Exact 7f13 additional browser evidence
+
+The exact `7f13f40a71b5b17bbb80b790b9ebd049a2067153` candidate
+has a green complete Portal CI run (19/19) and both security scans.
+Practice's previously retried all-manipulative check passed on the first
+attempt. Its genuine optional Slipstream 3D run failed the old 5-second
+visibility poll, but the retained retry trace proves the actual loading
+indicator appeared about 0.01s after selection and the rendered 390px
+canvas appeared 7.39s after selection, 2.36s after the original timeout.
+Thirty requested resources returned HTTP 200; no application error or
+missing chunk was observed, and Chromium recorded a GPU stall. The
+specific real 3D initialization gate now requires actual renderer
+`data-ready=true` within 15s, a visible canvas, removed loader, actual
+rotation and every original subsequent physics/educational-state
+assertion. The scientific model and its outcomes are unchanged.
+
+A separate Practice test first reported x=802.665 CSS px after restoring
+a saved x=12 pin; its successful retry proved the actual drag, persistent
+pin and rotation all worked, but its initial failure trace was not kept.
+A source review found an independently plausible startup race: the
+relative saved pin becomes a pixel position only after the first layout
+measurement. The first provisional position must never be used as a
+travel origin. Both host adapters now wait for that viewport measurement
+before starting travel. The new real-browser observer captures the
+first visible restored pin and requires x/y=12 with no flight, followed
+by the full existing reload, real drag, viewport and keyboard regression.
+The initial failure cause is not asserted without its trace. Practice
+now retains both original failures and retry traces/screenshots.
+
+The floating Website guide's previous test used Playwright trial/click,
+which can scroll its partly visible control and change its literal
+operation from Perform to Bring. Revised acceptance clicks the current
+hit-tested actual button after nine stable layout frames, performs a
+real Bring only if needed, and requires actual synthetic capture,
+trusted real avatar hit, cancellation without completion, and the
+original precise drop. The independent Mac diagnostic succeeded in all
+three engines. The updated exact test also passed (11.2s, 15.4s total)
+in actual pinned Linux Firefox against the unchanged 7f13 hosted
+97-file static artifact (synthetic checkout
+`2ac1e621001eb50f998dd78e9690d7a5616453af`, workflow run 53134551065
+attempt 1, SHA-256 `867a152323edcdbdfbb4465223d20e6374e80786485b282212a4c9ce7b44b5d3`).
+All 97 individual file hashes/sizes and original ZIP CRC were verified
+before serving those exact bytes on localhost. The original real page
+error, pointer capture, cancellation and geometry assertions passed.
+This is candidate verification, not a public release.
+
+
+Exact 7f13 Practice browser suite: 308 cases across four shards,
+306 first-attempt passes, one successful retry and one failed actual
+3D initialization deadline. The new saved-session readiness
+regression passed first try (7.6s), as did the previous all-manipulative
+test. The final two specific corrections above strengthen evidence,
+not cut scope. Practice isolated frozen install, full TypeScript,
+27 targeted case discoveries and all changed source formatting pass
+locally. A local pinned Chromium download was refused HTTP 403;
+no substitute browser or claim of a local Practice E2E pass is made.
+Website exact7f13 Firefox full hosted matrix passed (108 runnable,
+seven explicit skips) on advancing real Linux audio output; WebKit
+had two actual input-delivery test failures, not false green, and
+Chromium 115 cases were prevented by the actual audio preflight.
+The final Plant cell trace shows four successful real presses,
+the intact fully visible final guide/Start quiz state at 3D step
+5/5 and fourteen scrolling-into-view timeouts without a fifth
+actual pointer input. The full guide's automated visitor now uses
+stable, hit-tested, trusted physical pointing with no implicit test
+scroll and checks every actual pointer hit, while retaining the
+original completion and replay assertions/deadlines (50s/70s).
+See the [affected CI record](CI-AFFECTED-PROJECTS.md) for measured
+run totals and the outstanding successful verification.
+
+The revised full-guide trusted pointer test on the same unchanged and
+receipt-verified 7f13 static bytes in the actual pinned Linux Firefox
+passed three representative journeys with every physical press proven:
+Plant cell 17.1s, Mass and velocity 25.6s and the mobile activities
+guide 11.6s (3/3 in 58.9s including setup). All original guide-finished,
+next/replay, mobile geometry and page-error gates passed. This supports
+the specific delivery correction; it is not a replacement for a full
+hosted three-engine run or proof that Chromium's new private audio
+preflight has passed.
