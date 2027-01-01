@@ -169,7 +169,54 @@ async function replay(page: Page) {
   await page.waitForTimeout(1200);
   await remote(page).getByRole('button', { name: 'Show me again' }).click();
   await expect(remote(page)).toHaveAccessibleName(/^Guide, step 1 of/, { timeout: 1200 });
-  await expect(page.locator('[data-guide-hand]')).toBeAttached();
+  let wrongAction = false;
+  await expect(async () => {
+    if (await page.locator('[data-guide-hand]').count() === 0) {
+      // The reset first target may legitimately be above/below the viewport
+      // (e.g. the lifted teak in the phone tank). The actual guide displays
+      // Go to this step rather than pointing outside the viewport. Follow
+      // that real visible control, without locator auto-scrolling it into
+      // a different Do action or forcing the learning target into view.
+      const aim = await page.evaluate(async () => {
+        const group = document.querySelector<HTMLElement>('.guide-remote:not(.is-away)[role="group"]');
+        const button = group?.querySelector<HTMLButtonElement>('button[aria-label="Go to this step"]');
+        const step = group?.getAttribute('aria-label');
+        if (!button || !step?.startsWith('Guide, step 1 of') || group?.getAttribute('aria-busy') === 'true') return null;
+        const sample = () => {
+          if (!button.isConnected || button.getAttribute('aria-label') !== 'Go to this step' ||
+              group?.getAttribute('aria-label') !== step || button.getAttribute('aria-disabled') === 'true') return null;
+          const box = button.getBoundingClientRect(), x = box.left + box.width / 2, y = box.top + box.height / 2;
+          const hit = document.elementFromPoint(x, y);
+          return hit && button.contains(hit) ? { x, y, scrollX, scrollY } : null;
+        };
+        let previous = sample();
+        if (!previous) return null;
+        for (let i = 0; i < 3; i++) {
+          await new Promise(requestAnimationFrame);
+          const next = sample();
+          if (!next || Math.hypot(next.x - previous.x, next.y - previous.y) > 0.1 ||
+              next.scrollX !== previous.scrollX || next.scrollY !== previous.scrollY) return null;
+          previous = next;
+        }
+        document.documentElement.dataset.guideReplayClick = 'waiting';
+        document.addEventListener('click', event => {
+          if (!event.isTrusted || !(event.target instanceof Element)) return;
+          const control = event.target.closest('button,a[href],input,select,textarea,summary,[role="button"]');
+          document.documentElement.dataset.guideReplayClick =
+            control === button && button.getAttribute('aria-label') === 'Go to this step'
+              && group?.getAttribute('aria-label') === step ? 'bring' : control ? 'wrong' : 'miss';
+        }, { once: true, capture: true });
+        return previous;
+      });
+      if (aim) {
+        await page.mouse.click(aim.x, aim.y);
+        wrongAction ||= await page.evaluate(() => document.documentElement.dataset.guideReplayClick === 'wrong');
+      }
+    }
+    await expect(page.locator('[data-guide-hand]')).toBeAttached({ timeout: 500 });
+  }).toPass({ timeout: 5000, intervals: [100] });
+  expect(wrongAction, 'Replay may bring the first target into view, never perform its first step').toBe(false);
+  await expect(remote(page)).toHaveAccessibleName(/^Guide, step 1 of/);
 }
 
 test.describe('every guide can be played to the end, and again', () => {
@@ -369,6 +416,11 @@ test('the guide catches up with someone who goes ahead of it', async ({ page, po
 });
 
 test('pressing anything while the guide turns the 3D picture does no harm', async ({ page, portal }) => {
+  // Four independently bounded guide steps plus real software-rendered
+  // 3D rotation, pointer protection and readiness release. The retained
+  // c7 Chromium trace proved all safety assertions just 584ms beyond
+  // the old 30s overall deadline. Keep the per-step/assertion limits.
+  test.setTimeout(60_000);
   await portal.open();
   test.skip(!(await portal.canDraw()), 'This browser can’t draw in 3D here');
   await portal.go('Playground', 'Plant cell');
