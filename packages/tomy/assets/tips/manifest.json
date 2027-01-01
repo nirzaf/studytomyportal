@@ -1,0 +1,1841 @@
+{
+  "profile": "39eebc6349c9284809ddb88b4b8547e7c4f75a8084828712b4b9efbb5964f28a",
+  "entries": [
+    {
+      "id": "tip-0-how-many-corners-can-you-find-on-a-b",
+      "audience": "1–3",
+      "emotion": "curious",
+      "text": "How many corners can you find on a book?",
+      "spoken": "How many corners can you find on a book?",
+      "path": "/tomy-tip-8b5f7b09e94a2430-e86b0170cdae60ce.mp3",
+      "sha256": "e86b0170cdae60ce57fe14e05fc6caa84f37081d0f74ebc14229497303a17439"
+    },
+    {
+      "id": "tip-0-try-counting-your-steps-in-twos-",
+      "audience": "1–3",
+      "emotion": "happy",
+      "text": "Try counting your steps in twos!",
+      "spoken": "Try counting your steps in twos!",
+      "path": "/tomy-tip-03b6b613d5ed65a4-828d6db8512b7071.mp3",
+      "sha256": "828d6db8512b7071c134dfa6c7637a57ee6ec2cc07a9e5cd1c388fd1e78f48df"
+    },
+    {
+      "id": "tip-0-say-a-word-like-a-robot-can-you-hear",
+      "audience": "1–3",
+      "emotion": "playful",
+      "text": "Say a word like a robot. Can you hear each sound?",
+      "spoken": "Say a word like a robot. Can you hear each sound?",
+      "path": "/tomy-tip-9172b7bcc8535044-9e53f9ca40bcc043.mp3",
+      "sha256": "9e53f9ca40bcc0435530fa0cc00a20f34fd83de7e376e1968bda40b4d5180f01"
+    },
+    {
+      "id": "tip-0-which-thing-in-the-room-is-longer-th",
+      "audience": "1–3",
+      "emotion": "thinking",
+      "text": "Which thing in the room is longer than your hand?",
+      "spoken": "Which thing in the room is longer than your hand?",
+      "path": "/tomy-tip-7c2877ed1694968a-14179ebd8f6d2bef.mp3",
+      "sha256": "14179ebd8f6d2befcab3174c8159eeafa7f85dadf809ea0269a98f05bc253d4b"
+    },
+    {
+      "id": "tip-0-a-pair-means-two-socks-make-a-handy-",
+      "audience": "1–3",
+      "emotion": "explaining",
+      "text": "A pair means two. Socks make a handy pair.",
+      "spoken": "A pair means two. Socks make a handy pair.",
+      "path": "/tomy-tip-cbef3e30ee0931c6-1bc02cd954b9cab6.mp3",
+      "sha256": "1bc02cd954b9cab645e03e7d1dfe6ddf5c0333f87e975dca43fa829780ec332d"
+    },
+    {
+      "id": "tip-0-read-one-word-pause-now-try-the-next",
+      "audience": "1–3",
+      "emotion": "patient",
+      "text": "Read one word. Pause. Now try the next one.",
+      "spoken": "Read one word. Pause. Now try the next one.",
+      "path": "/tomy-tip-807ac9968354f510-6049e78e346c07c7.mp3",
+      "sha256": "6049e78e346c07c7884d538240f53441b81aa90135358b52492edb8b258d4b83"
+    },
+    {
+      "id": "tip-0-it-is-fine-to-count-on-your-fingers-",
+      "audience": "1–3",
+      "emotion": "reassuring",
+      "text": "It is fine to count on your fingers.",
+      "spoken": "It is fine to count on your fingers.",
+      "path": "/tomy-tip-512b51c18c381586-a8d66382358a038c.mp3",
+      "sha256": "a8d66382358a038c5cc00ea561cd51fe9e55a0d5e9c89b757c67baadc863321e"
+    },
+    {
+      "id": "tip-0-draw-a-dot-for-each-thing-you-count-",
+      "audience": "1–3",
+      "emotion": "supportive",
+      "text": "Draw a dot for each thing you count.",
+      "spoken": "Draw a dot for each thing you count.",
+      "path": "/tomy-tip-14be1f0d3d61938b-6a0343ef93fcdb4a.mp3",
+      "sha256": "6a0343ef93fcdb4a6c16bb8be8e4fb2dbda2009a635732ce604c477477ca764a"
+    },
+    {
+      "id": "tip-0-let-s-hunt-for-circles-try-the-kitch",
+      "audience": "1–3",
+      "emotion": "excited",
+      "text": "Let's hunt for circles! Try the kitchen first.",
+      "spoken": "Let's hunt for circles! Try the kitchen first.",
+      "path": "/tomy-tip-f33a46141e437b6c-4b40dd736bb8e113.mp3",
+      "sha256": "4b40dd736bb8e1137d23ef8e7b4edd0bf479e2c2db29369d178a53d323e71b2e"
+    },
+    {
+      "id": "tip-0-put-three-small-things-in-a-row-coun",
+      "audience": "1–3",
+      "emotion": "neutral",
+      "text": "Put three small things in a row. Count them backwards.",
+      "spoken": "Put three small things in a row. Count them backwards.",
+      "path": "/tomy-tip-26d34b4b4fc95161-86568d1e4974487c.mp3",
+      "sha256": "86568d1e4974487caa57d09ce03bebdcb3915cfba44707334cbbbd9c5edf90d9"
+    },
+    {
+      "id": "tip-0-try-drawing-the-story-before-you-tel",
+      "audience": "1–3",
+      "emotion": "encouraging",
+      "text": "Try drawing the story before you tell it.",
+      "spoken": "Try drawing the story before you tell it.",
+      "path": "/tomy-tip-5d66fe5e75b48dbf-6cb530ef4d3f63dc.mp3",
+      "sha256": "6cb530ef4d3f63dcc12a10b61688e558374074ff967c1de541ee5a0dcd544f35"
+    },
+    {
+      "id": "tip-0-a-square-can-stand-on-a-corner-and-s",
+      "audience": "1–3",
+      "emotion": "surprised",
+      "text": "A square can stand on a corner and still be a square!",
+      "spoken": "A square can stand on a corner and still be a square!",
+      "path": "/tomy-tip-8c6c8b7ee5bde012-4da31db4543587f2.mp3",
+      "sha256": "4da31db4543587f2c4c7b3b441aecb5af93db12caa5ae206f3a5835c5cea29db"
+    },
+    {
+      "id": "tip-0-keep-a-picture-of-something-you-can-",
+      "audience": "1–3",
+      "emotion": "proud",
+      "text": "Keep a picture of something you can explain.",
+      "spoken": "Keep a picture of something you can explain.",
+      "path": "/tomy-tip-a10c66625ee3d1bd-109356855511a250.mp3",
+      "sha256": "109356855511a250871afa6b08c89c7308500368582771158a52365f8588b1fa"
+    },
+    {
+      "id": "tip-0-clap-once-for-each-beat-in-your-name",
+      "audience": "1–3",
+      "emotion": "celebrating",
+      "text": "Clap once for each beat in your name!",
+      "spoken": "Clap once for each beat in your name!",
+      "path": "/tomy-tip-9bacd3c54923c5b6-357475ab15329930.mp3",
+      "sha256": "357475ab153299309dc4be4c2aaf2d31c0d08d4a0e7bf82a32756cdf8ddabc41"
+    },
+    {
+      "id": "tip-0-teach-your-favourite-toy-how-to-coun",
+      "audience": "1–3",
+      "emotion": "playful",
+      "text": "Teach your favourite toy how to count to ten.",
+      "spoken": "Teach your favourite toy how to count to ten.",
+      "path": "/tomy-tip-789ddbd8f9eefa1c-b4e10248d70d0a36.mp3",
+      "sha256": "b4e10248d70d0a3615c1766e2b43a4086a9c63e05dfdf809c535e5601f86e4d9"
+    },
+    {
+      "id": "tip-0-can-you-make-five-with-two-little-gr",
+      "audience": "1–3",
+      "emotion": "thinking",
+      "text": "Can you make five with two little groups?",
+      "spoken": "Can you make five with two little groups?",
+      "path": "/tomy-tip-8abfd3193cdcab6d-321382a498214944.mp3",
+      "sha256": "321382a4982149441cc29ce8406ffce1caafb30dcaa62836bccc43ac5debec69"
+    },
+    {
+      "id": "tip-0-what-might-grow-from-a-tiny-seed-",
+      "audience": "1–3",
+      "emotion": "curious",
+      "text": "What might grow from a tiny seed?",
+      "spoken": "What might grow from a tiny seed?",
+      "path": "/tomy-tip-322b34ace8e0a931-07d6eee531ca321b.mp3",
+      "sha256": "07d6eee531ca321b8772154ff2116afc0f37f651948f019a5ccc3adb55805e55"
+    },
+    {
+      "id": "tip-0-pick-a-colour-name-three-things-that",
+      "audience": "1–3",
+      "emotion": "happy",
+      "text": "Pick a colour. Name three things that match it.",
+      "spoken": "Pick a colour. Name three things that match it.",
+      "path": "/tomy-tip-a0950910f1f7d5e9-7dbffde7956fedfb.mp3",
+      "sha256": "7dbffde7956fedfbffaedf4a10766f551150c51aa407d95de3da6f4cbeee2e73"
+    },
+    {
+      "id": "tip-0-a-tricky-word-is-a-good-place-to-pau",
+      "audience": "1–3",
+      "emotion": "reassuring",
+      "text": "A tricky word is a good place to pause.",
+      "spoken": "A tricky word is a good place to pause.",
+      "path": "/tomy-tip-4d9bcd83919331fd-e1c65f15c9a5e697.mp3",
+      "sha256": "e1c65f15c9a5e697112b61701635d1d9759dfcd9bc9e23ca8b2de0d1b4f53140"
+    },
+    {
+      "id": "tip-0-find-the-first-letter-of-your-name-i",
+      "audience": "1–3",
+      "emotion": "neutral",
+      "text": "Find the first letter of your name in a book.",
+      "spoken": "Find the first letter of your name in a book.",
+      "path": "/tomy-tip-8739ceea8a9f3740-3ede2beb9a620691.mp3",
+      "sha256": "3ede2beb9a620691ccc546f9b2fc267658d03afd2a66c02f9f62cc25797228d0"
+    },
+    {
+      "id": "tip-0-trace-a-shape-in-the-air-before-draw",
+      "audience": "1–3",
+      "emotion": "supportive",
+      "text": "Trace a shape in the air before drawing it.",
+      "spoken": "Trace a shape in the air before drawing it.",
+      "path": "/tomy-tip-05c532c0004047ec-e2a52628c9d10755.mp3",
+      "sha256": "e2a52628c9d107556ab15bf28908d1ec322be1df0ffaa61ac92514c700fecbea"
+    },
+    {
+      "id": "tip-0-a-full-stop-tells-us-where-a-sentenc",
+      "audience": "1–3",
+      "emotion": "explaining",
+      "text": "A full stop tells us where a sentence ends.",
+      "spoken": "A full stop tells us where a sentence ends.",
+      "path": "/tomy-tip-e1a1129389fcabc0-3efb0bd8da28a1fc.mp3",
+      "sha256": "3efb0bd8da28a1fc4541c05ca262e1f6f2fa793f1e279422094ae344572504b8"
+    },
+    {
+      "id": "tip-0-point-to-each-word-as-you-read-it-",
+      "audience": "1–3",
+      "emotion": "patient",
+      "text": "Point to each word as you read it.",
+      "spoken": "Point to each word as you read it.",
+      "path": "/tomy-tip-af64c83c299a2cb4-b1cee46070d0a151.mp3",
+      "sha256": "b1cee46070d0a151774d49dc570e76a66f9eb3f481c76cca4f9fa60a106682ff"
+    },
+    {
+      "id": "tip-0-try-building-a-tall-tower-what-keeps",
+      "audience": "1–3",
+      "emotion": "encouraging",
+      "text": "Try building a tall tower. What keeps it steady?",
+      "spoken": "Try building a tall tower. What keeps it steady?",
+      "path": "/tomy-tip-ab31e636054b6458-0004e2aaee50e3c1.mp3",
+      "sha256": "0004e2aaee50e3c113f3f5722a2c44fd71934d2222a75d57aad9d653e51252af"
+    },
+    {
+      "id": "tip-0-even-a-tiny-pebble-can-cast-a-shadow",
+      "audience": "1–3",
+      "emotion": "surprised",
+      "text": "Even a tiny pebble can cast a shadow!",
+      "spoken": "Even a tiny pebble can cast a shadow!",
+      "path": "/tomy-tip-cdb803739572a14e-f967fd82f3e23694.mp3",
+      "sha256": "f967fd82f3e23694b74db0385614d5da0f9eaf76bea83e745f5b4b5b1207880a"
+    },
+    {
+      "id": "tip-0-can-you-make-a-pattern-with-claps-an",
+      "audience": "1–3",
+      "emotion": "excited",
+      "text": "Can you make a pattern with claps and taps?",
+      "spoken": "Can you make a pattern with claps and taps?",
+      "path": "/tomy-tip-62e5b468c0f195af-b2642e3774c57198.mp3",
+      "sha256": "b2642e3774c57198fe8fb3b5f8ec4b61d067ae536ca3599ecd23ebbb33337e22"
+    },
+    {
+      "id": "tip-0-choose-a-word-you-know-and-show-some",
+      "audience": "1–3",
+      "emotion": "proud",
+      "text": "Choose a word you know and show someone how to spell it.",
+      "spoken": "Choose a word you know and show someone how to spell it.",
+      "path": "/tomy-tip-03fc3c48b4161e32-322e94b4ad4dc87d.mp3",
+      "sha256": "322e94b4ad4dc87df25f54e0bfb3b647c256117eb39cb11b6155c75de4567261"
+    },
+    {
+      "id": "tip-0-give-a-little-cheer-when-you-finish-",
+      "audience": "1–3",
+      "emotion": "celebrating",
+      "text": "Give a little cheer when you finish your drawing!",
+      "spoken": "Give a little cheer when you finish your drawing!",
+      "path": "/tomy-tip-6138e7fb2f71b953-d6d4215ea9e54b3d.mp3",
+      "sha256": "d6d4215ea9e54b3d866cf4ede8fdf45c2cf699cf4b2413ad81da211c83be12ee"
+    },
+    {
+      "id": "tip-0-what-changes-when-a-puddle-dries-",
+      "audience": "1–3",
+      "emotion": "curious",
+      "text": "What changes when a puddle dries?",
+      "spoken": "What changes when a puddle dries?",
+      "path": "/tomy-tip-5987ce85296aee27-fb7cf70088add8e1.mp3",
+      "sha256": "fb7cf70088add8e1e04bceb9a12b8d14426fb155a53eb9c7ac63fd673cf9f59b"
+    },
+    {
+      "id": "tip-0-if-you-share-six-buttons-fairly-how-",
+      "audience": "1–3",
+      "emotion": "thinking",
+      "text": "If you share six buttons fairly, how many go in each hand?",
+      "spoken": "If you share six buttons fairly, how many go in each hand?",
+      "path": "/tomy-tip-2eb619df554862aa-9df85de1003eefa2.mp3",
+      "sha256": "9df85de1003eefa2c06a5b1401967df4c0df7c88aa5cec15f14e45d5d6286663"
+    },
+    {
+      "id": "tip-0-make-up-a-silly-sentence-about-a-sle",
+      "audience": "1–3",
+      "emotion": "playful",
+      "text": "Make up a silly sentence about a sleepy snail.",
+      "spoken": "Make up a silly sentence about a sleepy snail.",
+      "path": "/tomy-tip-d3e139de31e46f54-39f8b46032384c16.mp3",
+      "sha256": "39f8b46032384c1649c96eabcdb7bb29f4328303d9a90095f705a900934542da"
+    },
+    {
+      "id": "tip-0-use-your-finger-to-keep-your-place-o",
+      "audience": "1–3",
+      "emotion": "supportive",
+      "text": "Use your finger to keep your place on the page.",
+      "spoken": "Use your finger to keep your place on the page.",
+      "path": "/tomy-tip-a2e3b12ec1d414f7-52bd5c4259bfb1fe.mp3",
+      "sha256": "52bd5c4259bfb1feefc118a8d5cb8d049b1a01c32f0c31a2277a76b8398fdd36"
+    },
+    {
+      "id": "tip-0-when-we-double-a-number-we-add-it-to",
+      "audience": "1–3",
+      "emotion": "explaining",
+      "text": "When we double a number, we add it to itself.",
+      "spoken": "When we double a number, we add it to itself.",
+      "path": "/tomy-tip-fa7ae663887ba748-92b3ded98bd96259.mp3",
+      "sha256": "92b3ded98bd96259a2b3a3442b867afab242a4fc7acb9bdfd166fae91ab869ba"
+    },
+    {
+      "id": "tip-0-say-the-question-slowly-what-is-it-a",
+      "audience": "1–3",
+      "emotion": "patient",
+      "text": "Say the question slowly. What is it asking?",
+      "spoken": "Say the question slowly. What is it asking?",
+      "path": "/tomy-tip-fe4a9f56e7aab1c2-bbd1bbe814f4963d.mp3",
+      "sha256": "bbd1bbe814f4963d41a48d051ec3a03c4b916ef835963b06b47ef539af504307"
+    },
+    {
+      "id": "tip-1-how-could-you-measure-a-curved-line-",
+      "audience": "4–6",
+      "emotion": "curious",
+      "text": "How could you measure a curved line with a piece of string?",
+      "spoken": "How could you measure a curved line with a piece of string?",
+      "path": "/tomy-tip-347e948df837a03a-c785aeb23ec009a9.mp3",
+      "sha256": "c785aeb23ec009a99d7d99efcbe6d9310f3435235deb4ffa232f859127c979f1"
+    },
+    {
+      "id": "tip-1-try-making-a-times-table-into-a-clap",
+      "audience": "4–6",
+      "emotion": "happy",
+      "text": "Try making a times table into a clapping pattern.",
+      "spoken": "Try making a times table into a clapping pattern.",
+      "path": "/tomy-tip-b0c5038a6568e0d9-1d70862d8277cc6e.mp3",
+      "sha256": "1d70862d8277cc6e554561da873bbc7e022d14ed25a69df71baee4c254937ee1"
+    },
+    {
+      "id": "tip-1-invent-a-headline-for-a-newspaper-ru",
+      "audience": "4–6",
+      "emotion": "playful",
+      "text": "Invent a headline for a newspaper run by penguins.",
+      "spoken": "Invent a headline for a newspaper run by penguins.",
+      "path": "/tomy-tip-f2f5d420aab7ee06-8049d94a616349ad.mp3",
+      "sha256": "8049d94a616349add42e4f45532a10982f64b4df9b5d54478a3d44b67ee079cc"
+    },
+    {
+      "id": "tip-1-before-you-divide-should-your-answer",
+      "audience": "4–6",
+      "emotion": "thinking",
+      "text": "Before you divide, should your answer be bigger or smaller?",
+      "spoken": "Before you divide, should your answer be bigger or smaller?",
+      "path": "/tomy-tip-e95af285a1cd3cd6-d99b549c1a91902e.mp3",
+      "sha256": "d99b549c1a91902e4ef120693efb1c7a15dd19e951eb8b0c643db161114c3060"
+    },
+    {
+      "id": "tip-1-equal-fractions-cover-the-same-amoun",
+      "audience": "4–6",
+      "emotion": "explaining",
+      "text": "Equal fractions cover the same amount of the same whole.",
+      "spoken": "Equal fractions cover the same amount of the same whole.",
+      "path": "/tomy-tip-a02564dd9ff90d4d-9d86d9c3823426f8.mp3",
+      "sha256": "9d86d9c3823426f89375ea0f7ed581567772cc9f3ba710f95d5c4c3f98acad23"
+    },
+    {
+      "id": "tip-1-start-with-the-first-sentence-which-",
+      "audience": "4–6",
+      "emotion": "patient",
+      "text": "Start with the first sentence. Which detail matters most?",
+      "spoken": "Start with the first sentence. Which detail matters most?",
+      "path": "/tomy-tip-8d75857b3e8c4222-f6206b8a802102e3.mp3",
+      "sha256": "f6206b8a802102e3d65d460ec68ee6f57d7db53e2202a585114c880d7737d511"
+    },
+    {
+      "id": "tip-1-if-a-diagram-looks-busy-cover-one-pa",
+      "audience": "4–6",
+      "emotion": "reassuring",
+      "text": "If a diagram looks busy, cover one part at a time.",
+      "spoken": "If a diagram looks busy, cover one part at a time.",
+      "path": "/tomy-tip-91f6369db3ddd38c-7070d10ebc724d74.mp3",
+      "sha256": "7070d10ebc724d74018364ace4b51a7de6a81220aca105ff5188eff2fba77f4e"
+    },
+    {
+      "id": "tip-1-draw-a-bar-and-split-it-into-equal-p",
+      "audience": "4–6",
+      "emotion": "supportive",
+      "text": "Draw a bar and split it into equal pieces.",
+      "spoken": "Draw a bar and split it into equal pieces.",
+      "path": "/tomy-tip-b1c5bf06ae482f74-c7f1b2a9c9ffd3d1.mp3",
+      "sha256": "c7f1b2a9c9ffd3d1f693f7845f858c6fcb8b453ed97e4ac06fd218465acaa1e4"
+    },
+    {
+      "id": "tip-1-try-spotting-three-different-triangl",
+      "audience": "4–6",
+      "emotion": "excited",
+      "text": "Try spotting three different triangles in one picture!",
+      "spoken": "Try spotting three different triangles in one picture!",
+      "path": "/tomy-tip-d7679837ce9b9fb7-dadc5cb63ae7e016.mp3",
+      "sha256": "dadc5cb63ae7e016437080eabec67c3329fc77e2aa87a549cb884abacc4d3f05"
+    },
+    {
+      "id": "tip-1-underline-the-words-that-tell-you-wh",
+      "audience": "4–6",
+      "emotion": "neutral",
+      "text": "Underline the words that tell you what to find.",
+      "spoken": "Underline the words that tell you what to find.",
+      "path": "/tomy-tip-57774f1b5fd7b88c-4e8b0e0b864f7aa8.mp3",
+      "sha256": "4e8b0e0b864f7aa8a5afe7d0603b658d10ea4e1a7bc7f9702100c59fa5019e42"
+    },
+    {
+      "id": "tip-1-choose-a-small-number-and-test-your-",
+      "audience": "4–6",
+      "emotion": "encouraging",
+      "text": "Choose a small number and test your idea with it.",
+      "spoken": "Choose a small number and test your idea with it.",
+      "path": "/tomy-tip-8587d38b749da8e2-10277295be7c9077.mp3",
+      "sha256": "10277295be7c90777548e863a1bba5ae0c031432e5eb3e90f3a328fefd3499af"
+    },
+    {
+      "id": "tip-1-a-huge-ship-can-float-while-a-little",
+      "audience": "4–6",
+      "emotion": "surprised",
+      "text": "A huge ship can float while a little coin sinks!",
+      "spoken": "A huge ship can float while a little coin sinks!",
+      "path": "/tomy-tip-df3c4d4cde3aecb0-3f0ed40b3285841c.mp3",
+      "sha256": "3f0ed40b3285841c7d8f583980ace8463ddca18eefc7c992c3f7325b96ed8864"
+    },
+    {
+      "id": "tip-1-save-a-first-draft-so-you-can-see-ho",
+      "audience": "4–6",
+      "emotion": "proud",
+      "text": "Save a first draft so you can see how your writing changes.",
+      "spoken": "Save a first draft so you can see how your writing changes.",
+      "path": "/tomy-tip-90e973bde30dc0e2-e1acc823be7fd095.mp3",
+      "sha256": "e1acc823be7fd095378e97b94836a7d41f861355732f911b142d25c904039bf9"
+    },
+    {
+      "id": "tip-1-when-you-crack-a-puzzle-show-someone",
+      "audience": "4–6",
+      "emotion": "celebrating",
+      "text": "When you crack a puzzle, show someone your favourite step!",
+      "spoken": "When you crack a puzzle, show someone your favourite step!",
+      "path": "/tomy-tip-4c9ff2aadabc9eaf-b5c96045844c64da.mp3",
+      "sha256": "b5c96045844c64daa32f25adffd765012176d6cc736a3b6cc403502b553356ea"
+    },
+    {
+      "id": "tip-1-what-would-a-dictionary-say-about-a-",
+      "audience": "4–6",
+      "emotion": "playful",
+      "text": "What would a dictionary say about a made-up word?",
+      "spoken": "What would a dictionary say about a made-up word?",
+      "path": "/tomy-tip-538926e590569879-ea85a4a5f6fdbd4a.mp3",
+      "sha256": "ea85a4a5f6fdbd4ac8bb48c25cd52e9e0f03602b9a5c8c3b6e4cabdc23fa1e31"
+    },
+    {
+      "id": "tip-1-which-unit-would-you-use-to-measure-",
+      "audience": "4–6",
+      "emotion": "thinking",
+      "text": "Which unit would you use to measure a classroom?",
+      "spoken": "Which unit would you use to measure a classroom?",
+      "path": "/tomy-tip-ff2498d09a83a429-376a70da9e94512d.mp3",
+      "sha256": "376a70da9e94512de7d6988ae5d264deb63016fd2f4f7ba73be9938dd47551dc"
+    },
+    {
+      "id": "tip-1-why-might-your-shadow-look-different",
+      "audience": "4–6",
+      "emotion": "curious",
+      "text": "Why might your shadow look different at midday?",
+      "spoken": "Why might your shadow look different at midday?",
+      "path": "/tomy-tip-6a99930c3260e041-b4e895507ea873a2.mp3",
+      "sha256": "b4e895507ea873a2ced95946a2fa42803c5913fbc142880a7c55e1790918e4f2"
+    },
+    {
+      "id": "tip-1-try-giving-your-story-two-different-",
+      "audience": "4–6",
+      "emotion": "happy",
+      "text": "Try giving your story two different endings.",
+      "spoken": "Try giving your story two different endings.",
+      "path": "/tomy-tip-7ee8674cc51c2957-cbe87cd6769a3534.mp3",
+      "sha256": "cbe87cd6769a3534ca271a72acf3eddcd9ef0927d6b69bca70448d7a07b5479c"
+    },
+    {
+      "id": "tip-1-you-can-change-your-prediction-when-",
+      "audience": "4–6",
+      "emotion": "reassuring",
+      "text": "You can change your prediction when you find new evidence.",
+      "spoken": "You can change your prediction when you find new evidence.",
+      "path": "/tomy-tip-d08940b4819269af-14c4cc0825fc00a0.mp3",
+      "sha256": "14c4cc0825fc00a0f9177c13936d6ca47c454ffaf4d4047f7a63ad03f8d65a04"
+    },
+    {
+      "id": "tip-1-check-the-labels-before-reading-the-",
+      "audience": "4–6",
+      "emotion": "neutral",
+      "text": "Check the labels before reading the bars on a chart.",
+      "spoken": "Check the labels before reading the bars on a chart.",
+      "path": "/tomy-tip-bdbc1729b58f4ac9-eada8224d17d0aef.mp3",
+      "sha256": "eada8224d17d0aef37e2c332b3ed7df43d994884023671da7b718594159ee6d5"
+    },
+    {
+      "id": "tip-1-sketch-the-problem-and-label-the-num",
+      "audience": "4–6",
+      "emotion": "supportive",
+      "text": "Sketch the problem and label the numbers you know.",
+      "spoken": "Sketch the problem and label the numbers you know.",
+      "path": "/tomy-tip-f0cca925276eca62-4c8bbfe290f21ff1.mp3",
+      "sha256": "4c8bbfe290f21ff168eef5dee2775849c51d61a9d0242b9d451923aa08ba2afd"
+    },
+    {
+      "id": "tip-1-a-verb-can-tell-us-what-happens-or-h",
+      "audience": "4–6",
+      "emotion": "explaining",
+      "text": "A verb can tell us what happens or how something is.",
+      "spoken": "A verb can tell us what happens or how something is.",
+      "path": "/tomy-tip-2236847b64c9cf18-b769395e65d2af7e.mp3",
+      "sha256": "b769395e65d2af7eb0d3514c01de690f1a98805a941b0d0adc1f8cf1c0f53a40"
+    },
+    {
+      "id": "tip-1-read-your-paragraph-aloud-listen-for",
+      "audience": "4–6",
+      "emotion": "patient",
+      "text": "Read your paragraph aloud. Listen for a natural pause.",
+      "spoken": "Read your paragraph aloud. Listen for a natural pause.",
+      "path": "/tomy-tip-53ea205e276aaa86-f29b52d982efaf31.mp3",
+      "sha256": "f29b52d982efaf31ab442569a89582e4be2c1e27930e058afe6040cbe94b1c06"
+    },
+    {
+      "id": "tip-1-try-finding-a-second-way-to-make-the",
+      "audience": "4–6",
+      "emotion": "encouraging",
+      "text": "Try finding a second way to make the same total.",
+      "spoken": "Try finding a second way to make the same total.",
+      "path": "/tomy-tip-09087a7bfb92f05e-613da0d4ebe9b33d.mp3",
+      "sha256": "613da0d4ebe9b33d6a050555e18c484195aaa8ead8ec99f5b24e6c289005b160"
+    },
+    {
+      "id": "tip-1-two-shapes-can-have-equal-areas-and-",
+      "audience": "4–6",
+      "emotion": "surprised",
+      "text": "Two shapes can have equal areas and different perimeters!",
+      "spoken": "Two shapes can have equal areas and different perimeters!",
+      "path": "/tomy-tip-aba66e934ee3d485-b27a719cf0c3e026.mp3",
+      "sha256": "b27a719cf0c3e026e85d039310a22018385fcd098bbc4653cde290916c6bf276"
+    },
+    {
+      "id": "tip-1-can-you-find-a-line-of-symmetry-in-a",
+      "audience": "4–6",
+      "emotion": "excited",
+      "text": "Can you find a line of symmetry in a leaf?",
+      "spoken": "Can you find a line of symmetry in a leaf?",
+      "path": "/tomy-tip-d022a7be4aca5912-6267b5037ae9c6f4.mp3",
+      "sha256": "6267b5037ae9c6f4264f17a1a6e0b0d3894de51a3544507581920194faebe4cb"
+    },
+    {
+      "id": "tip-1-explain-a-new-word-without-using-the",
+      "audience": "4–6",
+      "emotion": "proud",
+      "text": "Explain a new word without using the word itself.",
+      "spoken": "Explain a new word without using the word itself.",
+      "path": "/tomy-tip-27d58bbe8d8a0aae-1d573b0d6a01e35c.mp3",
+      "sha256": "1d573b0d6a01e35c643cfc759fb1801cf05c424ccf23de37c6c269e5087781e3"
+    },
+    {
+      "id": "tip-1-mark-a-finished-chapter-with-a-one-s",
+      "audience": "4–6",
+      "emotion": "celebrating",
+      "text": "Mark a finished chapter with a one-sentence review!",
+      "spoken": "Mark a finished chapter with a one-sentence review!",
+      "path": "/tomy-tip-06a815d3432bbf72-71d56900db0fec6e.mp3",
+      "sha256": "71d56900db0fec6ec9f8dc8c423f55421459f383ccde9accfcc5417a7658c191"
+    },
+    {
+      "id": "tip-1-how-could-you-tell-whether-a-materia",
+      "audience": "4–6",
+      "emotion": "curious",
+      "text": "How could you tell whether a material is waterproof?",
+      "spoken": "How could you tell whether a material is waterproof?",
+      "path": "/tomy-tip-59c8056d5faa781f-c422c0623f1b1659.mp3",
+      "sha256": "c422c0623f1b16594c4871492aaa183dbbda518c8b5d9d9a35736b1a4ab526f3"
+    },
+    {
+      "id": "tip-1-which-part-of-the-question-gives-a-c",
+      "audience": "4–6",
+      "emotion": "thinking",
+      "text": "Which part of the question gives a clue about the operation?",
+      "spoken": "Which part of the question gives a clue about the operation?",
+      "path": "/tomy-tip-e16b0c9da3ff6b44-1471b994bbac3293.mp3",
+      "sha256": "1471b994bbac3293cf77721ddf7f38b64695615cbacadcc6fed6935d4eab6ff9"
+    },
+    {
+      "id": "tip-1-describe-a-banana-without-saying-yel",
+      "audience": "4–6",
+      "emotion": "playful",
+      "text": "Describe a banana without saying yellow or fruit.",
+      "spoken": "Describe a banana without saying yellow or fruit.",
+      "path": "/tomy-tip-821a8437248d90c0-096ea97387ab5a23.mp3",
+      "sha256": "096ea97387ab5a234525b3e9ea173ac45b2bc29e6359b52c25dec9f2794e4faa"
+    },
+    {
+      "id": "tip-1-try-counting-equal-jumps-on-a-number",
+      "audience": "4–6",
+      "emotion": "supportive",
+      "text": "Try counting equal jumps on a number line.",
+      "spoken": "Try counting equal jumps on a number line.",
+      "path": "/tomy-tip-4ff9938c7109aefe-2885e4cd5055eb24.mp3",
+      "sha256": "2885e4cd5055eb24627ca970699c4db4fa48733ec8dac1d77634d463d7473766"
+    },
+    {
+      "id": "tip-1-an-estimate-tells-you-roughly-what-a",
+      "audience": "4–6",
+      "emotion": "explaining",
+      "text": "An estimate tells you roughly what answer to expect.",
+      "spoken": "An estimate tells you roughly what answer to expect.",
+      "path": "/tomy-tip-557a256127e973b7-ffc79832462bad0e.mp3",
+      "sha256": "ffc79832462bad0e8f566f97d097fdc49ba8fe8542858510895fbfafdf93813a"
+    },
+    {
+      "id": "tip-1-give-yourself-a-moment-to-picture-th",
+      "audience": "4–6",
+      "emotion": "patient",
+      "text": "Give yourself a moment to picture the question.",
+      "spoken": "Give yourself a moment to picture the question.",
+      "path": "/tomy-tip-5559b9a5394d77af-3f5f1fccedebb759.mp3",
+      "sha256": "3f5f1fccedebb75915c49cd5b19863f3c7a4278f243366ebb59553fa55d046cc"
+    },
+    {
+      "id": "tip-2-what-would-change-if-you-doubled-jus",
+      "audience": "7–9",
+      "emotion": "curious",
+      "text": "What would change if you doubled just one side of a rectangle?",
+      "spoken": "What would change if you doubled just one side of a rectangle?",
+      "path": "/tomy-tip-7b5d5b188cb35a96-fd87c044a4d4e345.mp3",
+      "sha256": "fd87c044a4d4e345bc5cf55c40c039ea3523cade409781ba54349ddf59565297"
+    },
+    {
+      "id": "tip-2-try-turning-a-page-of-notes-into-a-q",
+      "audience": "7–9",
+      "emotion": "happy",
+      "text": "Try turning a page of notes into a quick sketch.",
+      "spoken": "Try turning a page of notes into a quick sketch.",
+      "path": "/tomy-tip-303f7626cb1fb9b9-e877861235d3e772.mp3",
+      "sha256": "e877861235d3e7729e0ea45e76ed9cf9558621120c7265240e2f9593fd5596c0"
+    },
+    {
+      "id": "tip-2-imagine-gravity-taking-a-day-off-wha",
+      "audience": "7–9",
+      "emotion": "playful",
+      "text": "Imagine gravity taking a day off. What would you notice first?",
+      "spoken": "Imagine gravity taking a day off. What would you notice first?",
+      "path": "/tomy-tip-9d26488f0fe5c1f1-fb07c767978a1796.mp3",
+      "sha256": "fb07c767978a1796076bdcb5ca396db3a9ba326ec365a36e9aea13ea5ea3b5c9"
+    },
+    {
+      "id": "tip-2-which-quantity-stays-constant-while-",
+      "audience": "7–9",
+      "emotion": "thinking",
+      "text": "Which quantity stays constant while the others change?",
+      "spoken": "Which quantity stays constant while the others change?",
+      "path": "/tomy-tip-c9ffafca077dc065-09394511baed81cb.mp3",
+      "sha256": "09394511baed81cb09cf0cdaeb3d677445887ecc18ccdfd04b8e35ec9bcf8b8b"
+    },
+    {
+      "id": "tip-2-a-ratio-compares-quantities-in-a-par",
+      "audience": "7–9",
+      "emotion": "explaining",
+      "text": "A ratio compares quantities in a particular order.",
+      "spoken": "A ratio compares quantities in a particular order.",
+      "path": "/tomy-tip-acc36b5557abb80b-9ad62037b9f5f7e6.mp3",
+      "sha256": "9ad62037b9f5f7e6511942ff9023049c1486334f45bf76ecbec1f09c3e5369b0"
+    },
+    {
+      "id": "tip-2-work-through-the-brackets-before-tac",
+      "audience": "7–9",
+      "emotion": "patient",
+      "text": "Work through the brackets before tackling the rest.",
+      "spoken": "Work through the brackets before tackling the rest.",
+      "path": "/tomy-tip-fe643bb008ed2eaf-f7dece89562e4c0d.mp3",
+      "sha256": "f7dece89562e4c0df1da72cf5ad20c3651916b875f36ba46e08ff727b9a8cb27"
+    },
+    {
+      "id": "tip-2-if-two-methods-disagree-compare-the-",
+      "audience": "7–9",
+      "emotion": "reassuring",
+      "text": "If two methods disagree, compare the first different step.",
+      "spoken": "If two methods disagree, compare the first different step.",
+      "path": "/tomy-tip-1e8819e715f68036-360e4e98a879a5c2.mp3",
+      "sha256": "360e4e98a879a5c20fc11fab23d52eb4e6068eb003f5c254107fd7821cb81fcd"
+    },
+    {
+      "id": "tip-2-build-a-table-with-one-column-for-ea",
+      "audience": "7–9",
+      "emotion": "supportive",
+      "text": "Build a table with one column for each variable.",
+      "spoken": "Build a table with one column for each variable.",
+      "path": "/tomy-tip-08592eb0b9198af8-621f3c93ab50a469.mp3",
+      "sha256": "621f3c93ab50a4699611299081eb8c85ea4fb7fc7ef46cbf4588cfdf628bbbcc"
+    },
+    {
+      "id": "tip-2-see-if-you-can-break-your-own-rule-w",
+      "audience": "7–9",
+      "emotion": "excited",
+      "text": "See if you can break your own rule with a counterexample!",
+      "spoken": "See if you can break your own rule with a counterexample!",
+      "path": "/tomy-tip-9c2c6f56d1665a95-dee9421b48a6c1ee.mp3",
+      "sha256": "dee9421b48a6c1ee5025de3afc7cc525eb6c7256e7829d9159184474ffe4ae3c"
+    },
+    {
+      "id": "tip-2-check-the-units-on-both-axes-of-the-",
+      "audience": "7–9",
+      "emotion": "neutral",
+      "text": "Check the units on both axes of the graph.",
+      "spoken": "Check the units on both axes of the graph.",
+      "path": "/tomy-tip-93f601463021d98e-3d243377ee0dc242.mp3",
+      "sha256": "3d243377ee0dc24205801b3b6b3f0ccb0094ecc3f9c15e8ef2dc64397da852b3"
+    },
+    {
+      "id": "tip-2-try-explaining-the-pattern-before-wr",
+      "audience": "7–9",
+      "emotion": "encouraging",
+      "text": "Try explaining the pattern before writing a formula.",
+      "spoken": "Try explaining the pattern before writing a formula.",
+      "path": "/tomy-tip-808822870b2e1728-6dbc77e120cefcf6.mp3",
+      "sha256": "6dbc77e120cefcf6745dfe90567dfc6a14cbc747558014256606fa3c80f35250"
+    },
+    {
+      "id": "tip-2-a-negative-number-squared-can-give-a",
+      "audience": "7–9",
+      "emotion": "surprised",
+      "text": "A negative number squared can give a positive result!",
+      "spoken": "A negative number squared can give a positive result!",
+      "path": "/tomy-tip-f57f78eafb43f714-4bc701dfc8fac930.mp3",
+      "sha256": "4bc701dfc8fac930e1fed01b33812480565cf882a8d8d97e88e8f18016b763d6"
+    },
+    {
+      "id": "tip-2-keep-a-note-of-an-idea-you-can-now-t",
+      "audience": "7–9",
+      "emotion": "proud",
+      "text": "Keep a note of an idea you can now teach.",
+      "spoken": "Keep a note of an idea you can now teach.",
+      "path": "/tomy-tip-99d30e7e32818b7a-af381dd6331d8925.mp3",
+      "sha256": "af381dd6331d892594c60396734d46f46d7d373f7a2f52becd9f6fdd9503f40b"
+    },
+    {
+      "id": "tip-2-when-the-solution-clicks-circle-the-",
+      "audience": "7–9",
+      "emotion": "celebrating",
+      "text": "When the solution clicks, circle the step that made it clear!",
+      "spoken": "When the solution clicks, circle the step that made it clear!",
+      "path": "/tomy-tip-5196dd52459759c5-559cac9a62490e36.mp3",
+      "sha256": "559cac9a62490e36606acadc8d496f121c013ce8e12b2f7b29f7927c5f08a1a4"
+    },
+    {
+      "id": "tip-2-write-a-weather-report-from-the-poin",
+      "audience": "7–9",
+      "emotion": "playful",
+      "text": "Write a weather report from the point of view of a cloud.",
+      "spoken": "Write a weather report from the point of view of a cloud.",
+      "path": "/tomy-tip-69cdb6436c7b2e89-e029fd4cafdb487e.mp3",
+      "sha256": "e029fd4cafdb487e9f93b5b3ba9c51aa23a25c4724164725e976b1c117bec438"
+    },
+    {
+      "id": "tip-2-which-statement-is-a-fact-and-which-",
+      "audience": "7–9",
+      "emotion": "thinking",
+      "text": "Which statement is a fact, and which is an opinion?",
+      "spoken": "Which statement is a fact, and which is an opinion?",
+      "path": "/tomy-tip-68dd09e6b74d221f-b294a7cbc2c4e390.mp3",
+      "sha256": "b294a7cbc2c4e390ba6eb7d12effbacfa4a9d4be2209f34c56370c189c234ee2"
+    },
+    {
+      "id": "tip-2-what-evidence-would-make-you-change-",
+      "audience": "7–9",
+      "emotion": "curious",
+      "text": "What evidence would make you change your prediction?",
+      "spoken": "What evidence would make you change your prediction?",
+      "path": "/tomy-tip-6cf67083e50e89cd-115bce1cdd25c66e.mp3",
+      "sha256": "115bce1cdd25c66e40ee9991c25c50781ba4cd2eb31d684556512ed99b48e802"
+    },
+    {
+      "id": "tip-2-turn-three-key-terms-into-a-short-qu",
+      "audience": "7–9",
+      "emotion": "happy",
+      "text": "Turn three key terms into a short quiz for a friend.",
+      "spoken": "Turn three key terms into a short quiz for a friend.",
+      "path": "/tomy-tip-f94354d3524dcf9e-911a564a4d1bc354.mp3",
+      "sha256": "911a564a4d1bc35460cc50f591947fd4d2a914ebf27cc6613fe8c9d43d0eb782"
+    },
+    {
+      "id": "tip-2-a-wrong-prediction-can-still-lead-to",
+      "audience": "7–9",
+      "emotion": "reassuring",
+      "text": "A wrong prediction can still lead to a useful experiment.",
+      "spoken": "A wrong prediction can still lead to a useful experiment.",
+      "path": "/tomy-tip-f4edfba067e5b968-a9ddfb9fc409245f.mp3",
+      "sha256": "a9ddfb9fc409245fef8164e821fc01f53df35cc40c9befe950caa68aa0027641"
+    },
+    {
+      "id": "tip-2-label-the-forces-before-drawing-thei",
+      "audience": "7–9",
+      "emotion": "neutral",
+      "text": "Label the forces before drawing their arrows.",
+      "spoken": "Label the forces before drawing their arrows.",
+      "path": "/tomy-tip-eb845238c984dc85-945ddcd468b93965.mp3",
+      "sha256": "945ddcd468b9396570bd742141720faa584373158f6cb2bf37327441d021dda9"
+    },
+    {
+      "id": "tip-2-draw-a-quick-diagram-and-mark-the-un",
+      "audience": "7–9",
+      "emotion": "supportive",
+      "text": "Draw a quick diagram and mark the unknown with a letter.",
+      "spoken": "Draw a quick diagram and mark the unknown with a letter.",
+      "path": "/tomy-tip-6dc24cd5afd03e86-1f6af7d8f7f2ae3e.mp3",
+      "sha256": "1f6af7d8f7f2ae3ef2a10e96427943e19a2402eed75032c1f9508043df1f7735"
+    },
+    {
+      "id": "tip-2-a-fair-test-changes-one-factor-and-c",
+      "audience": "7–9",
+      "emotion": "explaining",
+      "text": "A fair test changes one factor and controls the others.",
+      "spoken": "A fair test changes one factor and controls the others.",
+      "path": "/tomy-tip-a4cab1a8ddb292ff-08749f0569faeb34.mp3",
+      "sha256": "08749f0569faeb341821617820355b91b1d66c9f211b6d629493a7190e4c7271"
+    },
+    {
+      "id": "tip-2-reread-the-final-sentence-before-cho",
+      "audience": "7–9",
+      "emotion": "patient",
+      "text": "Reread the final sentence before choosing a method.",
+      "spoken": "Reread the final sentence before choosing a method.",
+      "path": "/tomy-tip-eb81bdced6505923-9e3af3a097d63254.mp3",
+      "sha256": "9e3af3a097d63254b54c4d0e9ee042f8831fce44af4fc8bc74c670e8abf88eeb"
+    },
+    {
+      "id": "tip-2-try-substituting-your-answer-into-th",
+      "audience": "7–9",
+      "emotion": "encouraging",
+      "text": "Try substituting your answer into the original equation.",
+      "spoken": "Try substituting your answer into the original equation.",
+      "path": "/tomy-tip-86a9623377892712-9245b06f43341ba2.mp3",
+      "sha256": "9245b06f43341ba2c80eb3a716448c45225b66a314f541e46c151c256e38fbe4"
+    },
+    {
+      "id": "tip-2-light-can-change-direction-when-it-e",
+      "audience": "7–9",
+      "emotion": "surprised",
+      "text": "Light can change direction when it enters water!",
+      "spoken": "Light can change direction when it enters water!",
+      "path": "/tomy-tip-6fa25ef585c37a7d-c9480df065fda830.mp3",
+      "sha256": "c9480df065fda830032e1e64f1a7dbe4d090717391da6444066565801aabdbe3"
+    },
+    {
+      "id": "tip-2-find-a-real-object-that-would-make-a",
+      "audience": "7–9",
+      "emotion": "excited",
+      "text": "Find a real object that would make a useful scale model.",
+      "spoken": "Find a real object that would make a useful scale model.",
+      "path": "/tomy-tip-cfb3032ae00c3e69-b3ac64fe0c3c1d54.mp3",
+      "sha256": "b3ac64fe0c3c1d5445fd261ce4b540e46bff71fd97dc393247d263674bd56a48"
+    },
+    {
+      "id": "tip-2-set-aside-one-explanation-worth-shar",
+      "audience": "7–9",
+      "emotion": "proud",
+      "text": "Set aside one explanation worth sharing with a classmate.",
+      "spoken": "Set aside one explanation worth sharing with a classmate.",
+      "path": "/tomy-tip-02bc79d00263433d-cbbe07e6590442c7.mp3",
+      "sha256": "cbbe07e6590442c799afcfa0a71f81c7b7cae96011550f0dc85fb35fc2f6fbc4"
+    },
+    {
+      "id": "tip-2-after-a-tough-problem-take-a-moment-",
+      "audience": "7–9",
+      "emotion": "celebrating",
+      "text": "After a tough problem, take a moment to enjoy the solution.",
+      "spoken": "After a tough problem, take a moment to enjoy the solution.",
+      "path": "/tomy-tip-2aac18634488eee3-c4d87f48ad93f79b.mp3",
+      "sha256": "c4d87f48ad93f79ba7082508f82fe4ad768ee0d3d429593edddb853f17ace098"
+    },
+    {
+      "id": "tip-2-how-does-the-author-change-the-mood-",
+      "audience": "7–9",
+      "emotion": "curious",
+      "text": "How does the author change the mood in the final paragraph?",
+      "spoken": "How does the author change the mood in the final paragraph?",
+      "path": "/tomy-tip-74f5e3db9b2275ba-3c099dd70a4d917a.mp3",
+      "sha256": "3c099dd70a4d917ab885d17f0eb5aca3bece36ef38294337a7b335500788b254"
+    },
+    {
+      "id": "tip-2-would-the-relationship-still-hold-at",
+      "audience": "7–9",
+      "emotion": "thinking",
+      "text": "Would the relationship still hold at zero?",
+      "spoken": "Would the relationship still hold at zero?",
+      "path": "/tomy-tip-ea29edd0c1771ebb-360e08152d6e160c.mp3",
+      "sha256": "360e08152d6e160c963360b2ffd811f3027b757a28a8867a54a3927c503ebbc2"
+    },
+    {
+      "id": "tip-2-describe-a-cell-as-a-tiny-city-where",
+      "audience": "7–9",
+      "emotion": "playful",
+      "text": "Describe a cell as a tiny city. Where does the comparison fail?",
+      "spoken": "Describe a cell as a tiny city. Where does the comparison fail?",
+      "path": "/tomy-tip-ccd5bfc332d0a8ae-ec41005ae78225a9.mp3",
+      "sha256": "ec41005ae78225a985ccac3144d087c8440177446ab527cc213d735157254e9a"
+    },
+    {
+      "id": "tip-2-use-a-second-colour-to-mark-what-cha",
+      "audience": "7–9",
+      "emotion": "supportive",
+      "text": "Use a second colour to mark what changed.",
+      "spoken": "Use a second colour to mark what changed.",
+      "path": "/tomy-tip-5f3e25f382be0947-8fda6e74950bdbda.mp3",
+      "sha256": "8fda6e74950bdbdaf503956c7e057a96b491c4edd3865a4b4f2dd25deac6ddb7"
+    },
+    {
+      "id": "tip-2-a-conclusion-connects-your-results-t",
+      "audience": "7–9",
+      "emotion": "explaining",
+      "text": "A conclusion connects your results to the original question.",
+      "spoken": "A conclusion connects your results to the original question.",
+      "path": "/tomy-tip-f9a77958c1d01780-517bc6a853c6cb58.mp3",
+      "sha256": "517bc6a853c6cb58122be778ec5c0acd883e894e26e5916573ad7ab79649bdcc"
+    },
+    {
+      "id": "tip-2-break-a-long-instruction-into-one-ac",
+      "audience": "7–9",
+      "emotion": "patient",
+      "text": "Break a long instruction into one action per line.",
+      "spoken": "Break a long instruction into one action per line.",
+      "path": "/tomy-tip-a15a2bd91dc3774e-8eddfb574fc54bf1.mp3",
+      "sha256": "8eddfb574fc54bf1979e01f8eb9eed0c8625aad5441c767b654022da1c06a9a4"
+    },
+    {
+      "id": "tip-3-how-would-changing-the-scale-affect-",
+      "audience": "10–11",
+      "emotion": "curious",
+      "text": "How would changing the scale affect your interpretation of the graph?",
+      "spoken": "How would changing the scale affect your interpretation of the graph?",
+      "path": "/tomy-tip-ce3bea6513b97bc0-147bc3a8252140ac.mp3",
+      "sha256": "147bc3a8252140acf76bacf4aa280791006d9974de1f638db831db63c0286e8f"
+    },
+    {
+      "id": "tip-3-try-turning-your-revision-notes-into",
+      "audience": "10–11",
+      "emotion": "happy",
+      "text": "Try turning your revision notes into three questions.",
+      "spoken": "Try turning your revision notes into three questions.",
+      "path": "/tomy-tip-10f46d55fd4bbaa2-1fdb68a311eb8c9a.mp3",
+      "sha256": "1fdb68a311eb8c9a37800021d12aafb25acff47e90cd93698f9a0749702d9c39"
+    },
+    {
+      "id": "tip-3-play-detective-which-assumption-is-h",
+      "audience": "10–11",
+      "emotion": "playful",
+      "text": "Play detective. Which assumption is hiding in the question?",
+      "spoken": "Play detective. Which assumption is hiding in the question?",
+      "path": "/tomy-tip-7bb7861c0eb6b942-635fc527d0ae67a2.mp3",
+      "sha256": "635fc527d0ae67a2487a24999829537d626c7aa4f5862869f6acf7b033e924ff"
+    },
+    {
+      "id": "tip-3-which-result-would-contradict-your-h",
+      "audience": "10–11",
+      "emotion": "thinking",
+      "text": "Which result would contradict your hypothesis?",
+      "spoken": "Which result would contradict your hypothesis?",
+      "path": "/tomy-tip-25215bbe55c7e975-34016ec78163f519.mp3",
+      "sha256": "34016ec78163f519f9b5b41309ba57b23d6d45a92269d30b7fe122045dc8a36c"
+    },
+    {
+      "id": "tip-3-the-gradient-compares-vertical-chang",
+      "audience": "10–11",
+      "emotion": "explaining",
+      "text": "The gradient compares vertical change with horizontal change.",
+      "spoken": "The gradient compares vertical change with horizontal change.",
+      "path": "/tomy-tip-7eac129fced04b90-61313bd7117c80f3.mp3",
+      "sha256": "61313bd7117c80f3e9f1163e37192b8a09a3360620261cf9e4aa5106f8e4135d"
+    },
+    {
+      "id": "tip-3-separate-the-data-you-need-from-the-",
+      "audience": "10–11",
+      "emotion": "patient",
+      "text": "Separate the data you need from the background information.",
+      "spoken": "Separate the data you need from the background information.",
+      "path": "/tomy-tip-d0481fe4d250dd4e-3b1baba753ff8995.mp3",
+      "sha256": "3b1baba753ff8995b0b434fe606c86d040fa6ccc777c015ef9432bacff4c2603"
+    },
+    {
+      "id": "tip-3-if-your-calculation-stalls-return-to",
+      "audience": "10–11",
+      "emotion": "reassuring",
+      "text": "If your calculation stalls, return to the definition.",
+      "spoken": "If your calculation stalls, return to the definition.",
+      "path": "/tomy-tip-fd294d6741cf07db-775d4da05a1d25b7.mp3",
+      "sha256": "775d4da05a1d25b7f862403ba9be69ca165549df986568d8b9cf6e31f6b12a18"
+    },
+    {
+      "id": "tip-3-write-the-equation-in-symbols-before",
+      "audience": "10–11",
+      "emotion": "supportive",
+      "text": "Write the equation in symbols before inserting values.",
+      "spoken": "Write the equation in symbols before inserting values.",
+      "path": "/tomy-tip-ce723150f9436879-84de5b75679c0541.mp3",
+      "sha256": "84de5b75679c0541d9e0d97fc2b41e42966eb109a3b65dafb7f21cffff922e65"
+    },
+    {
+      "id": "tip-3-can-you-derive-the-same-result-using",
+      "audience": "10–11",
+      "emotion": "excited",
+      "text": "Can you derive the same result using geometry?",
+      "spoken": "Can you derive the same result using geometry?",
+      "path": "/tomy-tip-aa8d7aa7468e1f5e-6d7c11b4b04b116e.mp3",
+      "sha256": "6d7c11b4b04b116ef642a5f3ecae89d44a7606571419a0c980f6e865223a789b"
+    },
+    {
+      "id": "tip-3-match-the-precision-of-your-answer-t",
+      "audience": "10–11",
+      "emotion": "neutral",
+      "text": "Match the precision of your answer to the question.",
+      "spoken": "Match the precision of your answer to the question.",
+      "path": "/tomy-tip-4e58d8588046e100-f73a5a5240a9e3cb.mp3",
+      "sha256": "f73a5a5240a9e3cb1a73f268c8f96895d2ede22d77c5b747bb2c980c5d5c2c5e"
+    },
+    {
+      "id": "tip-3-try-reconstructing-the-argument-with",
+      "audience": "10–11",
+      "emotion": "encouraging",
+      "text": "Try reconstructing the argument without looking at your notes.",
+      "spoken": "Try reconstructing the argument without looking at your notes.",
+      "path": "/tomy-tip-e4dd7173ded6e652-ce292ac4bf8d2668.mp3",
+      "sha256": "ce292ac4bf8d2668b1d35936dc879c25721c611df2867c990fc7c94dbbde8267"
+    },
+    {
+      "id": "tip-3-a-constant-speed-can-still-involve-a",
+      "audience": "10–11",
+      "emotion": "surprised",
+      "text": "A constant speed can still involve acceleration on a curve.",
+      "spoken": "A constant speed can still involve acceleration on a curve.",
+      "path": "/tomy-tip-d20742d581aca247-426b0d41aa3b3e6d.mp3",
+      "sha256": "426b0d41aa3b3e6d1a8ea5e2e4f99ee08c0330f0916e81690b0218ea525ea9da"
+    },
+    {
+      "id": "tip-3-keep-a-record-of-the-strategies-that",
+      "audience": "10–11",
+      "emotion": "proud",
+      "text": "Keep a record of the strategies that help you check your work.",
+      "spoken": "Keep a record of the strategies that help you check your work.",
+      "path": "/tomy-tip-c89bfd9aecdb0564-4a825167062b0d27.mp3",
+      "sha256": "4a825167062b0d270c446e099a4ae29c5ff483c613afbed56bbb47d6871d62a0"
+    },
+    {
+      "id": "tip-3-when-you-solve-a-difficult-example-s",
+      "audience": "10–11",
+      "emotion": "celebrating",
+      "text": "When you solve a difficult example, save it for revision.",
+      "spoken": "When you solve a difficult example, save it for revision.",
+      "path": "/tomy-tip-dc92be5e6bbcb78a-41ebecd7a2d259e8.mp3",
+      "sha256": "41ebecd7a2d259e8a7280d5d36e15d0fdfa446e9332b7c8f6703b75d35b12b3f"
+    },
+    {
+      "id": "tip-3-give-your-most-common-mistake-a-name",
+      "audience": "10–11",
+      "emotion": "playful",
+      "text": "Give your most common mistake a name so you can spot it.",
+      "spoken": "Give your most common mistake a name so you can spot it.",
+      "path": "/tomy-tip-900737b0e696e92d-13c0700e07d6a3cf.mp3",
+      "sha256": "13c0700e07d6a3cfff365efb1f46a789fc23e6a11e3546fb8bfb5ff324f416bb"
+    },
+    {
+      "id": "tip-3-would-a-larger-sample-remove-this-pa",
+      "audience": "10–11",
+      "emotion": "thinking",
+      "text": "Would a larger sample remove this particular source of error?",
+      "spoken": "Would a larger sample remove this particular source of error?",
+      "path": "/tomy-tip-6f8df71dd262977d-3861713f2b3e3bd1.mp3",
+      "sha256": "3861713f2b3e3bd128bc5833a3291a3fac95447f686201b170fd73ba0221790d"
+    },
+    {
+      "id": "tip-3-how-might-a-different-narrator-descr",
+      "audience": "10–11",
+      "emotion": "curious",
+      "text": "How might a different narrator describe the same event?",
+      "spoken": "How might a different narrator describe the same event?",
+      "path": "/tomy-tip-acb89e84791f66c8-17f3d58969b9ba26.mp3",
+      "sha256": "17f3d58969b9ba26b770d611a5a530dfb00fb71e3bd71560e7c772c757148a74"
+    },
+    {
+      "id": "tip-3-choose-one-definition-to-explain-in-",
+      "audience": "10–11",
+      "emotion": "happy",
+      "text": "Choose one definition to explain in everyday language.",
+      "spoken": "Choose one definition to explain in everyday language.",
+      "path": "/tomy-tip-0f1402b8e38af9e7-e80c1a857efa03dd.mp3",
+      "sha256": "e80c1a857efa03ddb56211a1dffa0b2cb9e5c0a341824fdd2195bd4b19df1f3f"
+    },
+    {
+      "id": "tip-3-conflicting-evidence-is-a-reason-to-",
+      "audience": "10–11",
+      "emotion": "reassuring",
+      "text": "Conflicting evidence is a reason to check the method.",
+      "spoken": "Conflicting evidence is a reason to check the method.",
+      "path": "/tomy-tip-298f841b8df9e10e-026d2cf339d45a70.mp3",
+      "sha256": "026d2cf339d45a701993986d9529f5cf6337354f5dea1a8a7fd33b037b8277d4"
+    },
+    {
+      "id": "tip-3-mark-the-independent-and-dependent-v",
+      "audience": "10–11",
+      "emotion": "neutral",
+      "text": "Mark the independent and dependent variables.",
+      "spoken": "Mark the independent and dependent variables.",
+      "path": "/tomy-tip-39183f18510a8514-75d77bc4c9ab4079.mp3",
+      "sha256": "75d77bc4c9ab407961e644ed9815c9fc9941929499d1d1ec17556230e8d31585"
+    },
+    {
+      "id": "tip-3-use-a-timeline-to-organise-the-cause",
+      "audience": "10–11",
+      "emotion": "supportive",
+      "text": "Use a timeline to organise the causes and effects.",
+      "spoken": "Use a timeline to organise the causes and effects.",
+      "path": "/tomy-tip-adf4a8aeef940133-5a22b59ea09251bb.mp3",
+      "sha256": "5a22b59ea09251bb3df6f5af0c3c922412cacb7b5415334c61fa664a3b8b262a"
+    },
+    {
+      "id": "tip-3-a-balanced-equation-conserves-the-nu",
+      "audience": "10–11",
+      "emotion": "explaining",
+      "text": "A balanced equation conserves the number of atoms of each element.",
+      "spoken": "A balanced equation conserves the number of atoms of each element.",
+      "path": "/tomy-tip-871b3d6a151fb578-0c61914c25ce9462.mp3",
+      "sha256": "0c61914c25ce9462d5c235c38d0fa6232ae2efc0728fe0dcdf4038d79c9cce4a"
+    },
+    {
+      "id": "tip-3-keep-extra-digits-until-the-final-ro",
+      "audience": "10–11",
+      "emotion": "patient",
+      "text": "Keep extra digits until the final rounding step.",
+      "spoken": "Keep extra digits until the final rounding step.",
+      "path": "/tomy-tip-25982ae92d886f33-145d95268f019f10.mp3",
+      "sha256": "145d95268f019f1083760c71ae8522509f13cc2ef088e5afd136873cc9772706"
+    },
+    {
+      "id": "tip-3-try-checking-a-numerical-answer-by-w",
+      "audience": "10–11",
+      "emotion": "encouraging",
+      "text": "Try checking a numerical answer by working backwards.",
+      "spoken": "Try checking a numerical answer by working backwards.",
+      "path": "/tomy-tip-1150968146694124-1032388ca6a20079.mp3",
+      "sha256": "1032388ca6a20079eea2730b97495791a3b59723802d5c641f390c6c2a5688d5"
+    },
+    {
+      "id": "tip-3-an-average-can-hide-two-very-differe",
+      "audience": "10–11",
+      "emotion": "surprised",
+      "text": "An average can hide two very different groups of results.",
+      "spoken": "An average can hide two very different groups of results.",
+      "path": "/tomy-tip-9f4fe6dff7246a42-a62e46fcd9a6ca65.mp3",
+      "sha256": "a62e46fcd9a6ca65097198bb7e52cd794815cff81f1bcc175b13017bafc6da20"
+    },
+    {
+      "id": "tip-3-can-you-connect-this-idea-to-another",
+      "audience": "10–11",
+      "emotion": "excited",
+      "text": "Can you connect this idea to another subject?",
+      "spoken": "Can you connect this idea to another subject?",
+      "path": "/tomy-tip-3ee08813d00d0378-ebb708326bcae64b.mp3",
+      "sha256": "ebb708326bcae64b9606aca783e85335f07a46f60e9c15ba3c66324989ffa727"
+    },
+    {
+      "id": "tip-3-choose-a-worked-example-that-shows-h",
+      "audience": "10–11",
+      "emotion": "proud",
+      "text": "Choose a worked example that shows how your reasoning developed.",
+      "spoken": "Choose a worked example that shows how your reasoning developed.",
+      "path": "/tomy-tip-084679a18d026e71-dd867a874b5418d5.mp3",
+      "sha256": "dd867a874b5418d5314f5270a657a11a53fe6cd69efc265470fd6d3c3f0d5043"
+    },
+    {
+      "id": "tip-3-finish-a-revision-session-by-recalli",
+      "audience": "10–11",
+      "emotion": "celebrating",
+      "text": "Finish a revision session by recalling one important idea.",
+      "spoken": "Finish a revision session by recalling one important idea.",
+      "path": "/tomy-tip-107a57472f34221d-f2fcce36ac446ae5.mp3",
+      "sha256": "f2fcce36ac446ae5acef4182c0f523e50f4d1da24651d56bc767e51c7cac2274"
+    },
+    {
+      "id": "tip-3-what-would-the-graph-look-like-if-th",
+      "audience": "10–11",
+      "emotion": "curious",
+      "text": "What would the graph look like if the rate were constant?",
+      "spoken": "What would the graph look like if the rate were constant?",
+      "path": "/tomy-tip-a7940892ad36939c-be70772a81eedf69.mp3",
+      "sha256": "be70772a81eedf6941f7d18e24e4c666bd6b873320a79a600365666a2da694de"
+    },
+    {
+      "id": "tip-3-which-detail-in-the-text-supports-yo",
+      "audience": "10–11",
+      "emotion": "thinking",
+      "text": "Which detail in the text supports your strongest claim?",
+      "spoken": "Which detail in the text supports your strongest claim?",
+      "path": "/tomy-tip-0ca2abd9c197bf10-251e5d4f1a205980.mp3",
+      "sha256": "251e5d4f1a20598097aacb824f2f4b2f55204ed7d590e16534f4b3113fa55b86"
+    },
+    {
+      "id": "tip-3-try-writing-a-deliberately-bad-defin",
+      "audience": "10–11",
+      "emotion": "playful",
+      "text": "Try writing a deliberately bad definition. What did you leave out?",
+      "spoken": "Try writing a deliberately bad definition. What did you leave out?",
+      "path": "/tomy-tip-6ae1c8d6fdba011f-f5201a09190950d9.mp3",
+      "sha256": "f5201a09190950d91f616039812f25cab61bca77caf5749989bbf78c63b1f319"
+    },
+    {
+      "id": "tip-3-make-a-short-checklist-for-the-next-",
+      "audience": "10–11",
+      "emotion": "supportive",
+      "text": "Make a short checklist for the next similar problem.",
+      "spoken": "Make a short checklist for the next similar problem.",
+      "path": "/tomy-tip-3d24db4d31f1c838-54bd6d212b14ea28.mp3",
+      "sha256": "54bd6d212b14ea284a087d3fdb0bd8dc873199ef2492ee02efbeb729ce342672"
+    },
+    {
+      "id": "tip-3-a-percentage-change-is-measured-agai",
+      "audience": "10–11",
+      "emotion": "explaining",
+      "text": "A percentage change is measured against the original value.",
+      "spoken": "A percentage change is measured against the original value.",
+      "path": "/tomy-tip-16d0d40dfb94b3f4-8ca0a40dd0e548d5.mp3",
+      "sha256": "8ca0a40dd0e548d5eb50deef4eb690465c961a345f43647c9d2efd7badf0a60d"
+    },
+    {
+      "id": "tip-3-compare-the-signs-of-the-terms-befor",
+      "audience": "10–11",
+      "emotion": "patient",
+      "text": "Compare the signs of the terms before simplifying.",
+      "spoken": "Compare the signs of the terms before simplifying.",
+      "path": "/tomy-tip-0e1569cef2a71cfc-31d6a57395ddd253.mp3",
+      "sha256": "31d6a57395ddd25372ff644b6f68a516edbaf0496f53109e7c4aa08573dc531e"
+    },
+    {
+      "id": "tip-4-under-what-conditions-would-this-app",
+      "audience": "12–13",
+      "emotion": "curious",
+      "text": "Under what conditions would this approximation become unreliable?",
+      "spoken": "Under what conditions would this approximation become unreliable?",
+      "path": "/tomy-tip-21b69d60b86ae9d6-37b21d7a114712e1.mp3",
+      "sha256": "37b21d7a114712e1a5980eeb3bcf26e4d5ba8db6256c0c688fbdec176211d5d3"
+    },
+    {
+      "id": "tip-4-try-summarising-the-argument-in-a-si",
+      "audience": "12–13",
+      "emotion": "happy",
+      "text": "Try summarising the argument in a single precise sentence.",
+      "spoken": "Try summarising the argument in a single precise sentence.",
+      "path": "/tomy-tip-8f401195e787c503-024856956c94c158.mp3",
+      "sha256": "024856956c94c1582b43866e8c07c9e7864d7f6f5cc653f55ee3627dcd96a366"
+    },
+    {
+      "id": "tip-4-be-a-sceptical-examiner-which-step-n",
+      "audience": "12–13",
+      "emotion": "playful",
+      "text": "Be a sceptical examiner. Which step needs more justification?",
+      "spoken": "Be a sceptical examiner. Which step needs more justification?",
+      "path": "/tomy-tip-4e684236f559df9d-46e4377c773aed13.mp3",
+      "sha256": "46e4377c773aed1382674753133f83f9f4b4a82de8d56e7d49e4924056a11d95"
+    },
+    {
+      "id": "tip-4-what-does-the-limiting-case-tell-you",
+      "audience": "12–13",
+      "emotion": "thinking",
+      "text": "What does the limiting case tell you about the model?",
+      "spoken": "What does the limiting case tell you about the model?",
+      "path": "/tomy-tip-2d984b756e5594c2-d3df47a3ae4f5bed.mp3",
+      "sha256": "d3df47a3ae4f5bed785eea4d12f215609863644270457f89cc843478d4bf732e"
+    },
+    {
+      "id": "tip-4-a-correlation-alone-cannot-establish",
+      "audience": "12–13",
+      "emotion": "explaining",
+      "text": "A correlation alone cannot establish a causal relationship.",
+      "spoken": "A correlation alone cannot establish a causal relationship.",
+      "path": "/tomy-tip-85c5282cd920730c-093dfbb6e81a1121.mp3",
+      "sha256": "093dfbb6e81a1121f79b69a83259a7b8742e3bea594d21a2372c7ba6ef1af5cd"
+    },
+    {
+      "id": "tip-4-state-the-assumptions-before-startin",
+      "audience": "12–13",
+      "emotion": "patient",
+      "text": "State the assumptions before starting the derivation.",
+      "spoken": "State the assumptions before starting the derivation.",
+      "path": "/tomy-tip-4582c98580a3a021-7492d343a4eaec2a.mp3",
+      "sha256": "7492d343a4eaec2a42f663621840bebeb946721a5d3fe4e9db885668eb43a454"
+    },
+    {
+      "id": "tip-4-if-the-algebra-becomes-unwieldy-chec",
+      "audience": "12–13",
+      "emotion": "reassuring",
+      "text": "If the algebra becomes unwieldy, check for a simpler substitution.",
+      "spoken": "If the algebra becomes unwieldy, check for a simpler substitution.",
+      "path": "/tomy-tip-7cdbbe40ef4bd798-12278225f75823fc.mp3",
+      "sha256": "12278225f75823fcdc364fd75d6c9ff509a18dbd1b4d0d0c8118ab5dd959de9f"
+    },
+    {
+      "id": "tip-4-separate-the-observed-trend-from-you",
+      "audience": "12–13",
+      "emotion": "supportive",
+      "text": "Separate the observed trend from your proposed explanation.",
+      "spoken": "Separate the observed trend from your proposed explanation.",
+      "path": "/tomy-tip-850601eb6a7cf15f-c1b8d6c6a64b2879.mp3",
+      "sha256": "c1b8d6c6a64b2879b4f5d7674137ac80ed6a9802681215bddc7b9be3bcf4e5ee"
+    },
+    {
+      "id": "tip-4-can-you-predict-the-result-from-symm",
+      "audience": "12–13",
+      "emotion": "excited",
+      "text": "Can you predict the result from symmetry alone?",
+      "spoken": "Can you predict the result from symmetry alone?",
+      "path": "/tomy-tip-34e867f0324ed76c-c6f6bbef45988d38.mp3",
+      "sha256": "c6f6bbef45988d3897a9271645bdc28e901e53435e775166b34d8f6a3ff1b6dd"
+    },
+    {
+      "id": "tip-4-check-the-domain-before-accepting-ea",
+      "audience": "12–13",
+      "emotion": "neutral",
+      "text": "Check the domain before accepting each solution.",
+      "spoken": "Check the domain before accepting each solution.",
+      "path": "/tomy-tip-330359982183d955-e80b761fc092602f.mp3",
+      "sha256": "e80b761fc092602fa935269a4cbf55bedbd891167655a88de0ec9080894a123d"
+    },
+    {
+      "id": "tip-4-try-building-the-proof-from-the-defi",
+      "audience": "12–13",
+      "emotion": "encouraging",
+      "text": "Try building the proof from the definitions.",
+      "spoken": "Try building the proof from the definitions.",
+      "path": "/tomy-tip-b80b0d194dafb16e-5054c16f2ea79333.mp3",
+      "sha256": "5054c16f2ea7933343f2c3924df5a6aca305997f6a40c89ccfc801d34caf73d9"
+    },
+    {
+      "id": "tip-4-a-statistically-significant-effect-c",
+      "audience": "12–13",
+      "emotion": "surprised",
+      "text": "A statistically significant effect can be practically small.",
+      "spoken": "A statistically significant effect can be practically small.",
+      "path": "/tomy-tip-fee0acf439c68e88-49ad21699d0bdf57.mp3",
+      "sha256": "49ad21699d0bdf57b45bd775d192c42c3ca8d0320d3723ed0cd79ab0fcd83e06"
+    },
+    {
+      "id": "tip-4-select-a-derivation-you-could-defend",
+      "audience": "12–13",
+      "emotion": "proud",
+      "text": "Select a derivation you could defend line by line.",
+      "spoken": "Select a derivation you could defend line by line.",
+      "path": "/tomy-tip-0a898f6b41a85002-bde183f94d44daa4.mp3",
+      "sha256": "bde183f94d44daa44a956731cb7bc010dce5d47adfb14d816520e657effcac75"
+    },
+    {
+      "id": "tip-4-after-a-breakthrough-record-the-key-",
+      "audience": "12–13",
+      "emotion": "celebrating",
+      "text": "After a breakthrough, record the key insight in your own words.",
+      "spoken": "After a breakthrough, record the key insight in your own words.",
+      "path": "/tomy-tip-12b0951f6557ef37-69c187908bd1f103.mp3",
+      "sha256": "69c187908bd1f103e33bd132ab108e128f5532e518ced93e842fded4cd27f20d"
+    },
+    {
+      "id": "tip-4-argue-the-opposite-position-for-a-mi",
+      "audience": "12–13",
+      "emotion": "playful",
+      "text": "Argue the opposite position for a minute. Which evidence survives?",
+      "spoken": "Argue the opposite position for a minute. Which evidence survives?",
+      "path": "/tomy-tip-16198d4a05dae7e8-ae5c2c3690856cae.mp3",
+      "sha256": "ae5c2c3690856caec68c309ece00b912e7788091d175c92e0ce8ed709762045a"
+    },
+    {
+      "id": "tip-4-which-uncertainty-contributes-most-t",
+      "audience": "12–13",
+      "emotion": "thinking",
+      "text": "Which uncertainty contributes most to the final result?",
+      "spoken": "Which uncertainty contributes most to the final result?",
+      "path": "/tomy-tip-d20b44d19c0cfe85-c1462589302d53b0.mp3",
+      "sha256": "c1462589302d53b0986456e39c9c1636d9e0014fc13d5373b5ad02b44bcd19c8"
+    },
+    {
+      "id": "tip-4-how-sensitive-is-your-conclusion-to-",
+      "audience": "12–13",
+      "emotion": "curious",
+      "text": "How sensitive is your conclusion to the initial conditions?",
+      "spoken": "How sensitive is your conclusion to the initial conditions?",
+      "path": "/tomy-tip-60c2b2b7d5a38341-f2150ea966df7a90.mp3",
+      "sha256": "f2150ea966df7a90c15f8e0637708e1b8151810b55ea2590f2f2b662b6b78c82"
+    },
+    {
+      "id": "tip-4-try-sketching-the-relationship-befor",
+      "audience": "12–13",
+      "emotion": "happy",
+      "text": "Try sketching the relationship before calculating it.",
+      "spoken": "Try sketching the relationship before calculating it.",
+      "path": "/tomy-tip-f0b9189865166b76-3fb5f152c8c97b4f.mp3",
+      "sha256": "3fb5f152c8c97b4f801916708e0ae9df19e3bcf5871fbfe41aadec068d6b686e"
+    },
+    {
+      "id": "tip-4-a-failed-approach-can-help-identify-",
+      "audience": "12–13",
+      "emotion": "reassuring",
+      "text": "A failed approach can help identify a missing constraint.",
+      "spoken": "A failed approach can help identify a missing constraint.",
+      "path": "/tomy-tip-108f775cf3c30587-73f870ef2e7dcc83.mp3",
+      "sha256": "73f870ef2e7dcc83efe1efafc64fa013090a89843d6cee92082842b2b30ba401"
+    },
+    {
+      "id": "tip-4-distinguish-the-necessary-conditions",
+      "audience": "12–13",
+      "emotion": "neutral",
+      "text": "Distinguish the necessary conditions from the sufficient ones.",
+      "spoken": "Distinguish the necessary conditions from the sufficient ones.",
+      "path": "/tomy-tip-5901d8e2fd88b8bb-5692c9e438c96bcd.mp3",
+      "sha256": "5692c9e438c96bcd19bf0c859a95b8dc0eba138cb3bba016e80918f4adf2b42d"
+    },
+    {
+      "id": "tip-4-organise-the-evidence-by-claim-sourc",
+      "audience": "12–13",
+      "emotion": "supportive",
+      "text": "Organise the evidence by claim, source and limitation.",
+      "spoken": "Organise the evidence by claim, source and limitation.",
+      "path": "/tomy-tip-7f4b95db25e9a8d8-826e0f1b9e659061.mp3",
+      "sha256": "826e0f1b9e65906182c30417199856fc00914488aab23f5ecd5ff3c603e08f87"
+    },
+    {
+      "id": "tip-4-dimensional-consistency-is-a-useful-",
+      "audience": "12–13",
+      "emotion": "explaining",
+      "text": "Dimensional consistency is a useful check on a physical equation.",
+      "spoken": "Dimensional consistency is a useful check on a physical equation.",
+      "path": "/tomy-tip-e087665c3505b5db-b461a03ddb0267f7.mp3",
+      "sha256": "b461a03ddb0267f7c6e4c868d0b62b70c91294d791dd3f76f22e2084f86010e7"
+    },
+    {
+      "id": "tip-4-work-through-one-boundary-condition-",
+      "audience": "12–13",
+      "emotion": "patient",
+      "text": "Work through one boundary condition at a time.",
+      "spoken": "Work through one boundary condition at a time.",
+      "path": "/tomy-tip-2ba609670d9b3dcc-bd728f922b9ce9c1.mp3",
+      "sha256": "bd728f922b9ce9c1f07a11e0e2e2415e09d8c0368b9fa2e3898fc7721aaf7ec5"
+    },
+    {
+      "id": "tip-4-try-evaluating-a-special-case-indepe",
+      "audience": "12–13",
+      "emotion": "encouraging",
+      "text": "Try evaluating a special case independently.",
+      "spoken": "Try evaluating a special case independently.",
+      "path": "/tomy-tip-13e5f5eddf0609c5-6760191ec5579ea1.mp3",
+      "sha256": "6760191ec5579ea1539ec94acae063d7bcf948d7ff6aef73a5939ea05e7bc133"
+    },
+    {
+      "id": "tip-4-a-function-can-be-continuous-without",
+      "audience": "12–13",
+      "emotion": "surprised",
+      "text": "A function can be continuous without being differentiable.",
+      "spoken": "A function can be continuous without being differentiable.",
+      "path": "/tomy-tip-fafdd9093ac34b87-04941b33fe539e13.mp3",
+      "sha256": "04941b33fe539e13f8aaf69c5975fe3886141f39561d5b34077715f320b6a209"
+    },
+    {
+      "id": "tip-4-can-you-connect-a-microscopic-mechan",
+      "audience": "12–13",
+      "emotion": "excited",
+      "text": "Can you connect a microscopic mechanism to the observed pattern?",
+      "spoken": "Can you connect a microscopic mechanism to the observed pattern?",
+      "path": "/tomy-tip-c9d2122b3e9e5ead-a48431eff9a27004.mp3",
+      "sha256": "a48431eff9a27004520aa9e2dff329e8969d9605cb9a9decd197202958a4f95a"
+    },
+    {
+      "id": "tip-4-keep-a-short-list-of-questions-you-c",
+      "audience": "12–13",
+      "emotion": "proud",
+      "text": "Keep a short list of questions you can now explain independently.",
+      "spoken": "Keep a short list of questions you can now explain independently.",
+      "path": "/tomy-tip-f742a79e072d9fb4-2c5f03be3599b5fd.mp3",
+      "sha256": "2c5f03be3599b5fd4e1696b8fde95ee74b0fe5321cb25c4c752478786056c872"
+    },
+    {
+      "id": "tip-4-close-the-topic-by-writing-a-questio",
+      "audience": "12–13",
+      "emotion": "celebrating",
+      "text": "Close the topic by writing a question for your future self.",
+      "spoken": "Close the topic by writing a question for your future self.",
+      "path": "/tomy-tip-01a50bd460971af6-66c07fc1a5d237ef.mp3",
+      "sha256": "66c07fc1a5d237ef179d1762b2b754bf2f8e7ea75243be843b68a8f15f03a266"
+    },
+    {
+      "id": "tip-4-which-competing-explanation-would-be",
+      "audience": "12–13",
+      "emotion": "curious",
+      "text": "Which competing explanation would be hardest to rule out?",
+      "spoken": "Which competing explanation would be hardest to rule out?",
+      "path": "/tomy-tip-449eaeb29cf06e68-eb7bc8ddc2a86613.mp3",
+      "sha256": "eb7bc8ddc2a86613e9f140866aa5c5c6b29434b5e427d0bad860836afed97237"
+    },
+    {
+      "id": "tip-4-does-the-conclusion-follow-from-the-",
+      "audience": "12–13",
+      "emotion": "thinking",
+      "text": "Does the conclusion follow from the evidence or an assumption?",
+      "spoken": "Does the conclusion follow from the evidence or an assumption?",
+      "path": "/tomy-tip-4be5a8f48452705e-d742793461b1c958.mp3",
+      "sha256": "d742793461b1c9587b7895e4b842c497172dfd15958755c77c19184650be3571"
+    },
+    {
+      "id": "tip-4-try-finding-an-elegant-shortcut-then",
+      "audience": "12–13",
+      "emotion": "playful",
+      "text": "Try finding an elegant shortcut, then prove that it works.",
+      "spoken": "Try finding an elegant shortcut, then prove that it works.",
+      "path": "/tomy-tip-07294684ab02fbb3-31195ece5d75de66.mp3",
+      "sha256": "31195ece5d75de66908f640d65299252ad0b1e4070e2930090e03169727a9a13"
+    },
+    {
+      "id": "tip-4-use-a-diagram-to-distinguish-directi",
+      "audience": "12–13",
+      "emotion": "supportive",
+      "text": "Use a diagram to distinguish direction from magnitude.",
+      "spoken": "Use a diagram to distinguish direction from magnitude.",
+      "path": "/tomy-tip-98ccdd791d53c2c8-f56c43d95419a42b.mp3",
+      "sha256": "f56c43d95419a42bec4f1e42263e30fda157910afd486e7aceff5be354a8643a"
+    },
+    {
+      "id": "tip-4-a-model-is-useful-only-within-the-li",
+      "audience": "12–13",
+      "emotion": "explaining",
+      "text": "A model is useful only within the limits of its assumptions.",
+      "spoken": "A model is useful only within the limits of its assumptions.",
+      "path": "/tomy-tip-6feea1870192bda0-80b360b645fb6a1d.mp3",
+      "sha256": "80b360b645fb6a1d96d8d5152826c2d1641e71ebf39ae594de4132f6ffddcba7"
+    },
+    {
+      "id": "tip-4-read-the-command-word-carefully-befo",
+      "audience": "12–13",
+      "emotion": "patient",
+      "text": "Read the command word carefully before structuring your response.",
+      "spoken": "Read the command word carefully before structuring your response.",
+      "path": "/tomy-tip-53648a64174892c0-f3d6d2c0fdff5e93.mp3",
+      "sha256": "f3d6d2c0fdff5e933477680f49ae39a76903f03c1c31b9053876f67ea37061d0"
+    },
+    {
+      "id": "tip-5-ask-which-part-of-the-problem-first-",
+      "audience": "Adults",
+      "emotion": "curious",
+      "text": "Ask which part of the problem first caught the learner's attention.",
+      "spoken": "Ask which part of the problem first caught the learner's attention.",
+      "path": "/tomy-tip-6086a90886982ae2-a37031696c58728e.mp3",
+      "sha256": "a37031696c58728ef5d41f6b3d1d89eb57da708194222dceca8d5d319d0d4e3e"
+    },
+    {
+      "id": "tip-5-invite-the-learner-to-choose-a-favou",
+      "audience": "Adults",
+      "emotion": "happy",
+      "text": "Invite the learner to choose a favourite example.",
+      "spoken": "Invite the learner to choose a favourite example.",
+      "path": "/tomy-tip-b4b5f54080dd2887-844d17eac991032c.mp3",
+      "sha256": "844d17eac991032c4189ab947bd8dba689d7d3089023baebd2cbcedf6d43c3bc"
+    },
+    {
+      "id": "tip-5-take-turns-describing-a-shape-withou",
+      "audience": "Adults",
+      "emotion": "playful",
+      "text": "Take turns describing a shape without naming it.",
+      "spoken": "Take turns describing a shape without naming it.",
+      "path": "/tomy-tip-b5fcd020d589a0b4-b7e4f1d001c2ce14.mp3",
+      "sha256": "b7e4f1d001c2ce143c917c20ccacf6608a73eec129b61e303d34374e9ed8bcf1"
+    },
+    {
+      "id": "tip-5-what-would-count-as-evidence-of-inde",
+      "audience": "Adults",
+      "emotion": "thinking",
+      "text": "What would count as evidence of independent understanding?",
+      "spoken": "What would count as evidence of independent understanding?",
+      "path": "/tomy-tip-03d04ff987559caf-a971115044465fdf.mp3",
+      "sha256": "a971115044465fdf317be394e5c331fbaf8a63bf6268d9c039d698c2108210fe"
+    },
+    {
+      "id": "tip-5-a-useful-hint-points-to-a-method-and",
+      "audience": "Adults",
+      "emotion": "explaining",
+      "text": "A useful hint points to a method and leaves the decision open.",
+      "spoken": "A useful hint points to a method and leaves the decision open.",
+      "path": "/tomy-tip-cdda295bd7be143e-79f006f45802df04.mp3",
+      "sha256": "79f006f45802df04fc7603d5c866a67d2b50b849fadb8de04d6d451a1c50dbaa"
+    },
+    {
+      "id": "tip-5-allow-a-quiet-pause-after-asking-a-q",
+      "audience": "Adults",
+      "emotion": "patient",
+      "text": "Allow a quiet pause after asking a question.",
+      "spoken": "Allow a quiet pause after asking a question.",
+      "path": "/tomy-tip-6c789f7136d1dbba-d1c2c5a496dd1141.mp3",
+      "sha256": "d1c2c5a496dd1141d2dd9c87c28c077335265989fa5da1e52835275c0762350d"
+    },
+    {
+      "id": "tip-5-if-frustration-rises-return-to-a-fam",
+      "audience": "Adults",
+      "emotion": "reassuring",
+      "text": "If frustration rises, return to a familiar example.",
+      "spoken": "If frustration rises, return to a familiar example.",
+      "path": "/tomy-tip-6203ed07d20a3be1-26ad98b299096872.mp3",
+      "sha256": "26ad98b2990968722eadf3fe32f576f7b8e8200e83ecdc79b561ddb1c57a5a9f"
+    },
+    {
+      "id": "tip-5-ask-what-kind-of-help-would-feel-use",
+      "audience": "Adults",
+      "emotion": "supportive",
+      "text": "Ask what kind of help would feel useful right now.",
+      "spoken": "Ask what kind of help would feel useful right now.",
+      "path": "/tomy-tip-2b2aa3a4ba17c21c-45d22264163da080.mp3",
+      "sha256": "45d22264163da080e50a5370ee65bbe931723d9e7c516252a816ce3e99c8c6fe"
+    },
+    {
+      "id": "tip-5-invite-the-learner-to-design-a-quest",
+      "audience": "Adults",
+      "emotion": "excited",
+      "text": "Invite the learner to design a question of their own.",
+      "spoken": "Invite the learner to design a question of their own.",
+      "path": "/tomy-tip-dd87322f93b5cec7-97188d3ed72386c5.mp3",
+      "sha256": "97188d3ed72386c5f87a433261ab65f9b91864e121aa2cde14f47bdd0b99a4c8"
+    },
+    {
+      "id": "tip-5-check-whether-the-goal-is-practice-r",
+      "audience": "Adults",
+      "emotion": "neutral",
+      "text": "Check whether the goal is practice, revision or assessment.",
+      "spoken": "Check whether the goal is practice, revision or assessment.",
+      "path": "/tomy-tip-1c95c3de90b73e6c-d77481edefc0c4a5.mp3",
+      "sha256": "d77481edefc0c4a5ee3ceaa2577b121d377c7ce82f7c09266282af14e5034368"
+    },
+    {
+      "id": "tip-5-recognise-a-specific-strategy-the-le",
+      "audience": "Adults",
+      "emotion": "encouraging",
+      "text": "Recognise a specific strategy the learner used.",
+      "spoken": "Recognise a specific strategy the learner used.",
+      "path": "/tomy-tip-b335f78f8e734a4d-1f5d08683bc91fb1.mp3",
+      "sha256": "1f5d08683bc91fb184564bad4cec19dadc80b39eea145b6b796e5dae5ce7eb89"
+    },
+    {
+      "id": "tip-5-a-correct-answer-can-sometimes-hide-",
+      "audience": "Adults",
+      "emotion": "surprised",
+      "text": "A correct answer can sometimes hide a misunderstanding.",
+      "spoken": "A correct answer can sometimes hide a misunderstanding.",
+      "path": "/tomy-tip-d7988ea03c99445b-d59ecf8b32a848a4.mp3",
+      "sha256": "d59ecf8b32a848a42713af925ccf9af5721012a7c22df5eb877c987a983a9ff4"
+    },
+    {
+      "id": "tip-5-invite-the-learner-to-select-work-th",
+      "audience": "Adults",
+      "emotion": "proud",
+      "text": "Invite the learner to select work that shows their progress.",
+      "spoken": "Invite the learner to select work that shows their progress.",
+      "path": "/tomy-tip-06dbaca1ecd12aa7-750ce779ca85954b.mp3",
+      "sha256": "750ce779ca85954b2579768f4544a79ec91ef5f863ed6d5fe4aba92a6126e36f"
+    },
+    {
+      "id": "tip-5-mark-a-milestone-by-revisiting-an-ea",
+      "audience": "Adults",
+      "emotion": "celebrating",
+      "text": "Mark a milestone by revisiting an earlier challenge together.",
+      "spoken": "Mark a milestone by revisiting an earlier challenge together.",
+      "path": "/tomy-tip-7861027bd97a6cc8-4b3044941047230d.mp3",
+      "sha256": "4b3044941047230d474df6b9982efbd2aaa79157852ca138352f9b08e4046776"
+    },
+    {
+      "id": "tip-5-swap-roles-and-let-the-learner-expla",
+      "audience": "Adults",
+      "emotion": "playful",
+      "text": "Swap roles and let the learner explain the next step.",
+      "spoken": "Swap roles and let the learner explain the next step.",
+      "path": "/tomy-tip-53c7ff41950233ba-47cdcaccbd0cf76e.mp3",
+      "sha256": "47cdcaccbd0cf76efcbde7c2d6565f651c7686e432dd7a47d694d3980e726f94"
+    },
+    {
+      "id": "tip-5-which-part-of-the-task-places-the-gr",
+      "audience": "Adults",
+      "emotion": "thinking",
+      "text": "Which part of the task places the greatest demand on memory?",
+      "spoken": "Which part of the task places the greatest demand on memory?",
+      "path": "/tomy-tip-c735c4337ba39901-79232da0a674fb0a.mp3",
+      "sha256": "79232da0a674fb0af8b9171f97b0c557f6de5af9cf6000dffc95a20248ceb0b2"
+    },
+    {
+      "id": "tip-5-ask-how-the-learner-would-test-a-pre",
+      "audience": "Adults",
+      "emotion": "curious",
+      "text": "Ask how the learner would test a prediction.",
+      "spoken": "Ask how the learner would test a prediction.",
+      "path": "/tomy-tip-bf11fe5c01f7e384-17a324034fafbcec.mp3",
+      "sha256": "17a324034fafbcecd5af0894e17d556032bc844bf0d15a31b69adabe4cb9e293"
+    },
+    {
+      "id": "tip-5-connect-the-next-example-to-a-famili",
+      "audience": "Adults",
+      "emotion": "happy",
+      "text": "Connect the next example to a familiar interest.",
+      "spoken": "Connect the next example to a familiar interest.",
+      "path": "/tomy-tip-06da0eff809fe925-9e4ea9149149bb9c.mp3",
+      "sha256": "9e4ea9149149bb9c44b3d046d8288bc2881f5ad67c289a692acb267b5519aa9e"
+    },
+    {
+      "id": "tip-5-normalise-revising-an-idea-when-new-",
+      "audience": "Adults",
+      "emotion": "reassuring",
+      "text": "Normalise revising an idea when new evidence appears.",
+      "spoken": "Normalise revising an idea when new evidence appears.",
+      "path": "/tomy-tip-55b99aa725ee5284-c062dbd266264743.mp3",
+      "sha256": "c062dbd26626474305df24ac839806d2cb54b3315b394c2fb0fdfab97fa0db85"
+    },
+    {
+      "id": "tip-5-compare-work-against-the-stated-lear",
+      "audience": "Adults",
+      "emotion": "neutral",
+      "text": "Compare work against the stated learning goal.",
+      "spoken": "Compare work against the stated learning goal.",
+      "path": "/tomy-tip-e517c7901f554cb4-a7047e62b5a12e02.mp3",
+      "sha256": "a7047e62b5a12e02d75590542b17391faf2151ab802d3d08b1a54ee3b6baa406"
+    },
+    {
+      "id": "tip-5-offer-a-choice-between-a-diagram-and",
+      "audience": "Adults",
+      "emotion": "supportive",
+      "text": "Offer a choice between a diagram and a verbal explanation.",
+      "spoken": "Offer a choice between a diagram and a verbal explanation.",
+      "path": "/tomy-tip-55207cefdd4b0cb1-bfd147b8ba75ccbe.mp3",
+      "sha256": "bfd147b8ba75ccbed1459016a6d4ee1cf7f9dc6ab89f7e4e4edec7101ea56b75"
+    },
+    {
+      "id": "tip-5-retrieval-practice-starts-with-recal",
+      "audience": "Adults",
+      "emotion": "explaining",
+      "text": "Retrieval practice starts with recalling an idea before checking it.",
+      "spoken": "Retrieval practice starts with recalling an idea before checking it.",
+      "path": "/tomy-tip-7e167e54411e7132-2525c3fa027d2623.mp3",
+      "sha256": "2525c3fa027d2623bbe2c34c5ad60b64ee10a2237ce2b8e7dd8e5642222407ce"
+    },
+    {
+      "id": "tip-5-give-the-learner-time-to-finish-thei",
+      "audience": "Adults",
+      "emotion": "patient",
+      "text": "Give the learner time to finish their explanation.",
+      "spoken": "Give the learner time to finish their explanation.",
+      "path": "/tomy-tip-6cec0a0851749e0f-b032fe38c689a003.mp3",
+      "sha256": "b032fe38c689a003bec9a34f40b1d883c533c5fd36b2ed10504d7142823dc90d"
+    },
+    {
+      "id": "tip-5-ask-for-a-second-method-once-the-fir",
+      "audience": "Adults",
+      "emotion": "encouraging",
+      "text": "Ask for a second method once the first is secure.",
+      "spoken": "Ask for a second method once the first is secure.",
+      "path": "/tomy-tip-15670d87134530ee-35fe103101326140.mp3",
+      "sha256": "35fe103101326140f36fe405b7e2340a932237f3cc2f08557bf76c2b526d38a4"
+    },
+    {
+      "id": "tip-5-a-short-pause-can-reveal-what-a-lear",
+      "audience": "Adults",
+      "emotion": "surprised",
+      "text": "A short pause can reveal what a learner already knows.",
+      "spoken": "A short pause can reveal what a learner already knows.",
+      "path": "/tomy-tip-c4669123062d21fd-8356388df24f2a30.mp3",
+      "sha256": "8356388df24f2a30b1fabbf055649a890babb8aa901b2e86ce333fb44c86f392"
+    },
+    {
+      "id": "tip-5-invite-a-practical-example-from-ever",
+      "audience": "Adults",
+      "emotion": "excited",
+      "text": "Invite a practical example from everyday life.",
+      "spoken": "Invite a practical example from everyday life.",
+      "path": "/tomy-tip-6a61edfdd421f662-f3295ca6d43d3066.mp3",
+      "sha256": "f3295ca6d43d30666c97a5aadf2846011680359585e7e40bca7dc7d2c94c8002"
+    },
+    {
+      "id": "tip-5-ask-which-part-of-the-work-the-learn",
+      "audience": "Adults",
+      "emotion": "proud",
+      "text": "Ask which part of the work the learner would like to share.",
+      "spoken": "Ask which part of the work the learner would like to share.",
+      "path": "/tomy-tip-badd9d1f203f0635-c44948a380b06016.mp3",
+      "sha256": "c44948a380b060165631fb3adb39e78f3ec45999a0f6975eff3df92b6403e441"
+    },
+    {
+      "id": "tip-5-end-the-session-by-naming-one-concre",
+      "audience": "Adults",
+      "emotion": "celebrating",
+      "text": "End the session by naming one concrete improvement.",
+      "spoken": "End the session by naming one concrete improvement.",
+      "path": "/tomy-tip-9bbbed49d8fdcb06-f2c8ff9325b30119.mp3",
+      "sha256": "f2c8ff9325b30119f164e229edaa661ebbc4e66ab3581628db239d42bbdc803b"
+    },
+    {
+      "id": "tip-5-how-could-the-same-skill-be-practise",
+      "audience": "Adults",
+      "emotion": "curious",
+      "text": "How could the same skill be practised in a different setting?",
+      "spoken": "How could the same skill be practised in a different setting?",
+      "path": "/tomy-tip-382831bf9efc13a2-e0a62de679727e6a.mp3",
+      "sha256": "e0a62de679727e6a24e6d57ad703a6da2348e127abf46d04598e7d3fe74d1844"
+    },
+    {
+      "id": "tip-5-would-simpler-wording-help-separate-",
+      "audience": "Adults",
+      "emotion": "thinking",
+      "text": "Would simpler wording help separate reading from reasoning?",
+      "spoken": "Would simpler wording help separate reading from reasoning?",
+      "path": "/tomy-tip-f824bfc8fe4469c9-f52bdcb203649823.mp3",
+      "sha256": "f52bdcb20364982316bc5b7f8d23770d28edf4bb7b3c2672e8b786a0a68aaa45"
+    },
+    {
+      "id": "tip-5-try-a-spot-the-mistake-example-and-i",
+      "audience": "Adults",
+      "emotion": "playful",
+      "text": "Try a spot-the-mistake example and invite a correction.",
+      "spoken": "Try a spot-the-mistake example and invite a correction.",
+      "path": "/tomy-tip-7d503df1c5e774e6-1a9533c21f4410fe.mp3",
+      "sha256": "1a9533c21f4410fef5998f42a209127f8ad76a86f951a406d81a1cb2d98f1a3a"
+    },
+    {
+      "id": "tip-5-break-a-complex-task-into-visible-ma",
+      "audience": "Adults",
+      "emotion": "supportive",
+      "text": "Break a complex task into visible, manageable stages.",
+      "spoken": "Break a complex task into visible, manageable stages.",
+      "path": "/tomy-tip-93df509970fd2d34-dbc75ce57773a86b.mp3",
+      "sha256": "dbc75ce57773a86be69752e209ff4ed2c2992cee7e25c5fcc94580479b6c6d7b"
+    },
+    {
+      "id": "tip-5-feedback-is-easier-to-use-when-it-su",
+      "audience": "Adults",
+      "emotion": "explaining",
+      "text": "Feedback is easier to use when it suggests one clear next step.",
+      "spoken": "Feedback is easier to use when it suggests one clear next step.",
+      "path": "/tomy-tip-c0150798cccc7291-b2b8c3f987f87d26.mp3",
+      "sha256": "b2b8c3f987f87d26bc2521fba93869aa8953211b60f7453a9780977facf56431"
+    },
+    {
+      "id": "tip-5-agree-on-a-small-next-goal-before-in",
+      "audience": "Adults",
+      "emotion": "patient",
+      "text": "Agree on a small next goal before introducing another topic.",
+      "spoken": "Agree on a small next goal before introducing another topic.",
+      "path": "/tomy-tip-e0a00be59016c97e-544f5acbf8cd9f2f.mp3",
+      "sha256": "544f5acbf8cd9f2ff5883a25d91055389addd95d726ac3a1a48842a4d33e01ee"
+    }
+  ]
+}
