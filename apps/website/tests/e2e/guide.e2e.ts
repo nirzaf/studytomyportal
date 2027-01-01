@@ -364,6 +364,15 @@ test('the guide follows what the visitor does, without written steps', async ({ 
   test.setTimeout(60_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await portal.open();
+  // The #96 WebKit trace reached the correct 3.17s result and Guide finished
+  // 16ms after the final 15s deadline at the default 0.5× playback. Use the
+  // real visitor-accessible speed control, as in the full guided experiment;
+  // default speed and the advancing physical clock are verified separately.
+  const speed = portal.stage.getByRole('slider', { name: /^Playback speed(?:\s|$)/ });
+  await expect(speed).toHaveValue('0.5');
+  await speed.press('End');
+  await expect(speed).toHaveValue('2');
+  await expect(speed).toHaveAttribute('aria-valuetext', '2 times normal speed');
   await expect(page.getByText('Guided walkthrough')).toHaveCount(0);
   await portal.button('Show me').click();
   await step(page, 1);
@@ -378,6 +387,7 @@ test('the guide follows what the visitor does, without written steps', async ({ 
   await step(page, 3);
   await portal.button('Test my prediction').click();
   await step(page, 5);
+  await expect(portal.stage).toContainText('Cart A ends at −1 m/s and Cart B at 2 m/s.');
   await portal.button('Change the values myself').click();
   await step(page, 6);
   const bounce = portal.stage.getByRole('slider', { name: 'Bounciness (restitution)' });
@@ -388,6 +398,8 @@ test('the guide follows what the visitor does, without written steps', async ({ 
   await step(page, 7);
   await portal.button('Start').click();
   await expect(remote(page)).toHaveAccessibleName('Guide finished', { timeout: 15_000 });
+  await expect(portal.stage).toContainText('The carts stuck and moved together at 1 m/s. Total momentum stayed at 6 kg m/s, but 6 J');
+  await expect(portal.stage).toContainText('Time 3.17 s');
 
   // The next activity is one press away, and its guide carries straight on.
   await remote(page).getByRole('button', { name: 'Next: Electric circuit' }).click();
