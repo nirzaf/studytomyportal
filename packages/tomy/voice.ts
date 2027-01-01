@@ -1,5 +1,7 @@
 /** Tomy's recorded voice: which recording says a line, and how to say it. */
 
+import { decimals, educationalSpeech } from './education';
+
 export const VOICE_FOLDER = '/audio/tomy';
 
 /** Names a recording after the exact line on screen (32-bit FNV-1a). */
@@ -45,8 +47,8 @@ const PARTS: Readonly<Record<string, readonly [string, string]>> = {
 
 /** Turns symbols and units into the words a teacher would say. */
 export function spokenForm(line: string): string {
-  return (
-    line
+  return decimals(
+    educationalSpeech(line)
       .replace(/\bTomy\b/g, 'Tommy')
       .replace(/√(\d+)/g, 'the square root of $1')
       .replace(/\bkg m\/s\b/g, 'kilogram metres per second')
@@ -60,9 +62,7 @@ export function spokenForm(line: string): string {
         'f times u divided by the difference between u and f',
       )
       .replace(/(\d)-(?=methyl|ethyl|dimethyl)/g, '$1, ')
-      .replace(/H₂O/g, 'two hydrogen atoms and one oxygen atom')
       .replace(/NH₃/g, 'one nitrogen atom and three hydrogen atoms')
-      .replace(/CO₂/g, 'one carbon atom and two oxygen atoms')
       .replace(/CH₄/g, 'one carbon atom and four hydrogen atoms')
       .replace(/C₇H₁₆/g, 'seven carbon atoms and sixteen hydrogen atoms')
       .replace(/[“”"]/g, '')
@@ -87,7 +87,7 @@ export function spokenForm(line: string): string {
         /∠([A-Z]+)/g,
         (_, name: string) => `angle ${[...name].join(' ')}`,
       )
-      .replace(/(\d+)\/(\d+)/g, (all, top: string, bottom: string) => {
+      .replace(/(?<![\d/])(\d+)\/(\d+)(?![\d/])/g, (all, top: string, bottom: string) => {
         const part = PARTS[bottom];
         if (!part) return all;
         return top === '1' ? `a ${part[0]}` : `${top} ${part[1]}`;
@@ -99,7 +99,7 @@ export function spokenForm(line: string): string {
         n === '1' ? '1 degree' : `${n} degrees`,
       )
       .replace(
-        /(\d+) ?(cm2|cm3|mm|cm|km|ml|kg|m|g|l|N)\b/g,
+        /(\d+(?:\.\d+)?) ?(cm2|cm3|mm|cm|km|ml|kg|m|g|l|N)\b/g,
         (_, n: string, unit: string) =>
           `${n} ${UNITS[unit][n === '1' ? 0 : 1]}`,
       )

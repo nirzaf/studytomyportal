@@ -411,7 +411,12 @@ function GuideDock({
                 skip={message.title?.split(/\s+/).length ?? 0}
               />
             </p>
-            {(message.asked || speaking) && <NarrationTools voice={voice} />}
+            {(message.asked || speaking) && (
+              <NarrationTools
+                voice={voice}
+                tipsFor={message.audience === 'young' ? '1–3' : '4–6'}
+              />
+            )}
             {message.asked && (
               <NextIdeas key={message.id} support={task?.support} />
             )}

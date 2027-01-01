@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   busyReading,
   localVoice,
@@ -10,6 +10,16 @@ import {
 } from './speech';
 import { playEffect } from './tomy-sound';
 import type { Trick } from './reaction';
+
+import type { Audience, Tip } from './tips';
+
+const StudyTips = lazy(() => import('./StudyTips')
+  .then(module => ({ default: module.StudyTips }))
+  .catch(() => ({ default: () => <span role="status">Study tips are unavailable offline.</span> })));
+const preferenceKey = 'studytomy:voice-settings:v1';
+const captureEvent = 'studytomy:microphone';
+const counters = { failures: 0, fallbacks: 0, cacheHits: 0 };
+export const voiceMetrics = () => ({ ...counters });
 
 interface Reading {
   cancel: AbortController;
@@ -34,6 +44,18 @@ export function useNarrator(enableWorker: boolean) {
   const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [rate, setRate] = useState(1);
+  const [volume, setVolume] = useState(1);
+  const recording = useRef(false);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(preferenceKey) ?? '{}');
+      if (speeds.includes(saved.rate)) setRate(saved.rate);
+      if (typeof saved.volume === 'number' && saved.volume >= 0.1 && saved.volume <= 1) setVolume(saved.volume);
+    } catch { /* Session defaults when storage is unavailable. */ }
+  }, []);
+  const save = (rate: number, volume: number) => {
+    try { localStorage.setItem(preferenceKey, JSON.stringify({ rate, volume })); } catch { /* memory only */ }
+  };
   const [neural, setNeural] = useState(false);
   const [highlight, setHighlight] = useState(false);
   const [word, setWord] = useState(-1);
@@ -84,7 +106,7 @@ export function useNarrator(enableWorker: boolean) {
   }, []);
   const react = useCallback(
     (trick: Trick) => {
-      if (document.hidden || reader.current?.paused || busyReading()) return;
+      if (document.hidden || recording.current || reader.current?.paused || busyReading()) return;
       const output = unlock();
       if (!output) return;
       stopEffect();
@@ -102,11 +124,17 @@ export function useNarrator(enableWorker: boolean) {
     const other = (event: Event) => {
       if ((event as CustomEvent).detail !== reader) silence();
     };
+    const capture = (event: Event) => {
+      recording.current = (event as CustomEvent).detail === true;
+      if (recording.current) silence();
+    };
+    window.addEventListener(captureEvent, capture);
     window.addEventListener(speakingEvent, other);
     window.addEventListener('pagehide', silence);
     document.addEventListener('visibilitychange', hide);
     document.addEventListener('play', silence, true);
     return () => {
+      window.removeEventListener(captureEvent, capture);
       window.removeEventListener(speakingEvent, other);
       window.removeEventListener('pagehide', silence);
       document.removeEventListener('visibilitychange', hide);
@@ -153,7 +181,7 @@ export function useNarrator(enableWorker: boolean) {
   const say = useCallback(
     async (text: string, clips: readonly Clip[] = []) => {
       stop();
-      if (document.hidden || !text.trim()) return;
+      if (document.hidden || recording.current || !text.trim() || busyReading()) return;
       window.dispatchEvent(new CustomEvent(speakingEvent, { detail: reader }));
       const current: Reading = {
         cancel: new AbortController(),
@@ -167,7 +195,7 @@ export function useNarrator(enableWorker: boolean) {
         if (reader.current !== current) return;
         current.native = false;
         stop();
-        if (error) setFailed(true);
+        if (error) { counters.failures++; setFailed(true); }
       };
       function native() {
         const synth = window.speechSynthesis;
@@ -194,6 +222,7 @@ export function useNarrator(enableWorker: boolean) {
         utterance.voice = voice;
         utterance.lang = voice.lang;
         utterance.rate = 0.9 * rate;
+        utterance.volume = volume;
         let started = false;
         let startTimer: ReturnType<typeof setTimeout> | undefined;
         const clearStart = () => {
@@ -251,20 +280,33 @@ export function useNarrator(enableWorker: boolean) {
         source.playbackRate.value = rate;
         analyser.fftSize = 512;
         const samples = new Uint8Array(analyser.fftSize);
-        source.connect(analyser).connect(output.destination);
+        const gain = output.createGain();
+        gain.gain.value = volume;
+        source.connect(analyser).connect(gain).connect(output.destination);
         const from = output.currentTime;
         try {
           source.start(0, start, duration);
         } catch (error) {
           source.disconnect();
           analyser.disconnect();
+          gain.disconnect();
           throw error;
         }
         setLoading(false);
+        // WebKit can report a flat analyser while a running output buffers.
+        // Sample the decoded clip at its own clock, never a neighbouring line.
+        const pcm = audio.getChannelData?.(0);
+        const endSample = Math.floor((start + duration) * audio.sampleRate);
         meter.current = () => {
           analyser.getByteTimeDomainData(samples);
           let peak = 0;
           for (const n of samples) peak = Math.max(peak, Math.abs(n - 128));
+          if (!peak && pcm && output.state === 'running') {
+            const position = start + (output.currentTime - from) * rate;
+            const first = Math.floor(position * audio.sampleRate);
+            const end = Math.min(pcm.length, endSample, first + Math.ceil(audio.sampleRate * 0.02));
+            for (let i = first; i < end; i++) peak = Math.max(peak, Math.abs(pcm[i]) * 128);
+          }
           return Math.min(1, peak / 54);
         };
         const count = (line.match(/\S+/g) ?? []).length;
@@ -311,6 +353,7 @@ export function useNarrator(enableWorker: boolean) {
             }
             source.disconnect();
             analyser.disconnect();
+            gain.disconnect();
             // Only fall back to local speech if no recording audio was heard.
             if (!error || started) offset += count;
             if (error) reject(error);
@@ -340,6 +383,23 @@ export function useNarrator(enableWorker: boolean) {
           syncPlayback();
         });
       }
+      async function localNeural() {
+        if (!output) return;
+        setLoading(true);
+        const generate = synthesiser(signal);
+        let previous: Promise<void> = Promise.resolve();
+        for (const line of sentences(text)) {
+          const pcm = await generate(line);
+          if (signal.aborted) return;
+          const audio = output.createBuffer(1, pcm.length, 24000);
+          audio.getChannelData(0).set(pcm);
+          await previous;
+          if (signal.aborted) return;
+          previous = play(audio, line);
+          void previous.catch(() => {});
+        }
+        await previous;
+      }
       try {
         if (clips.length) {
           for (const clip of clips) {
@@ -349,7 +409,8 @@ export function useNarrator(enableWorker: boolean) {
               )
             )
               throw Error('Invalid clip');
-            if (last.current?.path !== clip.path) {
+            if (last.current?.path === clip.path) counters.cacheHits++;
+            else {
               const response = await fetch(clip.path, {
                 signal,
                 credentials: 'omit',
@@ -371,29 +432,20 @@ export function useNarrator(enableWorker: boolean) {
             );
             if (signal.aborted) return;
           }
-        } else {
-          setLoading(true);
-          const generate = synthesiser(signal);
-          let previous: Promise<void> = Promise.resolve();
-          for (const line of sentences(text)) {
-            const pcm = await generate(line);
-            if (signal.aborted) return;
-            const audio = output.createBuffer(1, pcm.length, 24000);
-            audio.getChannelData(0).set(pcm);
-            await previous;
-            if (signal.aborted) return;
-            previous = play(audio, line);
-          }
-          await previous;
-        }
+        } else await localNeural();
         end();
       } catch {
         if (signal.aborted) return;
-        if (!offset && !meter.current) native();
+        if (!offset && !meter.current && clips.length && neural) {
+          counters.fallbacks++;
+          try { await localNeural(); end(); return; }
+          catch { if (signal.aborted) return; }
+        }
+        if (!offset && !meter.current) { counters.fallbacks++; native(); }
         else end(true);
       }
     },
-    [stop, unlock, neural, rate, highlight],
+    [stop, unlock, neural, rate, volume, highlight],
   );
 
   return {
@@ -410,6 +462,15 @@ export function useNarrator(enableWorker: boolean) {
     react,
     unlock,
     rate,
+    volume,
+    tip: (item: Tip) => void say(item.text, [{ path: item.path }]),
+    adjustVolume: (value: number) => {
+      if (value >= 0.1 && value <= 1) {
+        stop();
+        setVolume(value);
+        save(rate, value);
+      }
+    },
     neural,
     highlight,
     word,
@@ -418,6 +479,7 @@ export function useNarrator(enableWorker: boolean) {
       if (speeds.includes(value)) {
         stop();
         setRate(value);
+        save(value, volume);
       }
     },
     follow: (value: boolean) => {
@@ -432,7 +494,12 @@ export function useNarrator(enableWorker: boolean) {
 }
 
 type Narrator = Omit<ReturnType<typeof useNarrator>, 'say'>;
-export function NarrationTools({ voice }: { voice: Narrator }) {
+export function NarrationTools({ voice, tipsFor }: { voice: Narrator; tipsFor?: Audience }) {
+  const [showTips, setShowTips] = useState(false);
+  const [tipsEnabled] = useState(() => {
+    try { return localStorage.getItem('studytomy:disable-study-tips') !== '1'; }
+    catch { return true; }
+  });
   return (
     <>
       {voice.speaking && (
@@ -464,6 +531,17 @@ export function NarrationTools({ voice }: { voice: Narrator }) {
           />{' '}
           Follow words (approximate)
         </label>
+        <label>Volume{' '}
+          <select aria-label="Narration volume" value={voice.volume}
+            onChange={event => voice.adjustVolume(Number(event.currentTarget.value))}>
+            {[0.25, 0.5, 0.75, 1].map(level => <option key={level} value={level}>{level * 100}%</option>)}
+          </select>
+        </label>
+        {tipsEnabled && tipsFor && (showTips
+          ? <Suspense fallback={<span role="status">Loading tips…</span>}>
+              <StudyTips initial={tipsFor} read={voice.tip} stop={voice.stop} />
+            </Suspense>
+          : <button type="button" onClick={() => setShowTips(true)}>Study tips</button>)}
         {voice.canUseWorker && (
           <label>
             <input

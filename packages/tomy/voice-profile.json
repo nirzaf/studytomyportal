@@ -1,0 +1,18 @@
+{
+  "version": "1.0.0",
+  "name": "Tomy",
+  "locale": "en-GB",
+  "character": "Warm, curious, patient and playful. Ask before helping. Never invent a result or reveal an assessment answer.",
+  "engine": "kokoro-onnx==0.7.0",
+  "runtime": "onnxruntime==1.32.0",
+  "model": "kokoro-v1.0.int8.onnx",
+  "revision": "6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb",
+  "voices": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
+  "speaker": "bf_emma",
+  "speed": 0.9,
+  "pitch": "native",
+  "delivery": "Use punctuation and phrasing for expression. Keep one speaker, no pitch effects or speaker cloning.",
+  "pronunciation": "en-GB-2",
+  "processing": {"lufs": -19, "peak": -2, "sampleRate": 24000, "kbps": 48, "version": 1},
+  "fallback": ["same-origin recording", "opt-in local neural", "local English device voice", "readable text"]
+}

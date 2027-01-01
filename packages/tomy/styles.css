@@ -184,7 +184,6 @@
 }
 .tg-dock[data-speaking='true'] .tg-svg-mouth {
   transform-origin: 50px 50px;
-  animation: tg-speak 0.28s ease-in-out infinite alternate;
 }
 /* A short peel away on unmute, with no extra DOM or floating overlay.
    Applying the tape (including a quick re-mute) is immediate. */
@@ -273,11 +272,6 @@
 @keyframes tg-hop {
   to {
     transform: translateY(-8px) scaleY(1.03);
-  }
-}
-@keyframes tg-speak {
-  from {
-    transform: scaleY(0.35);
   }
 }
 @keyframes tg-wave {

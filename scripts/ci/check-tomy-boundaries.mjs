@@ -35,3 +35,12 @@ for(const [file,expected] of Object.entries(manifest)){
   }
 }
 console.log('Shared Tomy: one renderer source, compatible React peer, verified grouped audio source.');
+
+const tips = (await import('../../packages/tomy/stage-tips.cjs')).default;
+tips.stageTips();
+for (const dir of process.argv.slice(2)) tips.stageTips(dir, true);
+const approved = JSON.parse(execFileSync('bun',['scripts/tomy-voice/catalogue.ts'],{encoding:'utf8'}));
+assert.deepEqual(tips.manifest.entries.map(({path,sha256,...line})=>line),approved,'Stale voice catalogue');
+assert.ok(approved.length>=200);
+assert.ok(existsSync('scripts/tomy-voice/NOTICE.md'));
+console.log('Verified '+approved.length+' study tips and voice profile '+tips.manifest.profile.slice(0,12));

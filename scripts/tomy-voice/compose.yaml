@@ -1,0 +1,35 @@
+services:
+  voice:
+    image: tomy-voice:1
+    pull_policy: never
+    command: ["nice","-n","15","python","/job/service.py"]
+    network_mode: none
+    user: "10001:10001"
+    read_only: true
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 60s
+    cpus: 3
+    mem_limit: 6g
+    memswap_limit: 6g
+    pids_limit: 128
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      TMPDIR: /speech-tmp
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=256m
+      - /speech-tmp:rw,exec,nosuid,nodev,size=32m,mode=1777
+    volumes:
+      - ./job:/job:ro
+      - ./models:/models:ro
+      - ./state:/state
+    healthcheck:
+      test: ["CMD","python","/job/service.py","--health"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+    logging:
+      options:
+        max-size: 2m
+        max-file: "2"

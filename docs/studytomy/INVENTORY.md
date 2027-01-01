@@ -276,6 +276,8 @@ Generated from tracked Markdown and MDX. Each link points to its canonical file.
 | [packages/tomy/README.md](../../packages/tomy/README.md) | Tomy 1.2.0 | Current | — | Maintain |
 | [packages/ui/README.md](../../packages/ui/README.md) | Shared Studytomy UI | Current | — | Maintain |
 | [packages/vue/README.md](../../packages/vue/README.md) | @learnhouse/vue | Current | — | Maintain |
+| [scripts/tomy-voice/NOTICE.md](../../scripts/tomy-voice/NOTICE.md) | Server-only synthesis dependencies | Current | — | Maintain |
+| [scripts/tomy-voice/README.md](../../scripts/tomy-voice/README.md) | Tomy speech production | Current | — | Maintain |
 
 ## Documentation site
 

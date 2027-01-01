@@ -6,6 +6,10 @@ import react from '@vitejs/plugin-react';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import { defineConfig } from 'vite';
 
+import { stageTips } from '../../packages/tomy/stage-tips.cjs';
+
+stageTips(fileURLToPath(new URL('./public', import.meta.url)));
+
 const hostinger = process.env.DEPLOY_TARGET === 'hostinger';
 
 // Public files keep their names across releases. Version each size by its bytes

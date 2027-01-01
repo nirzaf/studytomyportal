@@ -7,6 +7,7 @@ const source = path.join(__dirname, 'assets', 'recordings')
 const manifest = require('./assets/recordings/manifest.json')
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 function stageRecordings(publicDirectory) {
+  require('./stage-tips.cjs').stageTips(publicDirectory)
   fs.mkdirSync(publicDirectory, { recursive: true })
   for (const [name, expected] of Object.entries(manifest)) {
     if (!/^tomy-[a-z]+-v1\.mp3$/.test(name)) throw Error('Unsupported Tomy recording path')

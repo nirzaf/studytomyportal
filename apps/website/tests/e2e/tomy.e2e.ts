@@ -366,3 +366,60 @@ for (const width of [320, 1440]) {
     await expect(panel).toBeVisible();
   });
 }
+
+test('study tips wait for a request, play local audio and stop on a new tip',async({page,portal})=>{
+  await portal.open();
+  const {avatar,button,panel,dock}=companion(page);
+  await avatar.click();
+  await panel.getByText('Voice settings').click();
+  await panel.getByLabel('Narration volume').selectOption('0.5');
+  await button('Study tips').click();
+  await panel.getByLabel('Study tips for').selectOption('10–11');
+  await button('Show a tip').click();
+  const text=panel.locator('details.tg-reading [role=status]');
+  const first=await text.innerText();
+  await expect(dock).toHaveAttribute('data-speaking','false');
+  const audio=page.waitForResponse(r=>r.url().includes('/tomy-tip-') && r.ok());
+  await button('Read this tip').click();
+  expect(new URL((await audio).url()).origin).toBe(new URL(page.url()).origin);
+  await expect(dock).toHaveAttribute('data-speaking','true');
+  await button('Another tip').click();
+  await expect(text).not.toHaveText(first);
+  await expect(dock).toHaveAttribute('data-speaking','false');
+});
+
+test('the SVG mouth follows decoded speech and restores the tape on stop',async({page,portal})=>{
+  await page.addInitScript(()=>{
+    const gl=HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype,'getContext',{
+      value:function(kind:string,...args:unknown[]){
+        return kind.includes('webgl') ? null : Reflect.apply(gl,this,[kind,...args]);
+      }
+    });
+  });
+  await page.setViewportSize({width:390,height:844});
+  await portal.open();
+  const {avatar,button,dock}=companion(page);
+  await avatar.click();
+  await button('Read to me').click();
+  const figure=dock.locator('.tg-figure');
+  await expect(figure).toHaveAttribute('data-muted','false');
+  const lips=figure.locator('.tg-svg-mouth');
+  const changes=await lips.evaluate(async element=>{
+    const values=new Set<string>();
+    // Observe the actual speaking interval. The first frames can all be
+    // silent while the output starts. A stopped or motionless mouth fails.
+    const start=performance.now();
+    while(performance.now()-start<2000 && element.closest('[data-speaking="true"]')){
+      await new Promise(requestAnimationFrame);
+      const transform=(element as SVGElement).style.transform;
+      if(transform && element.closest('[data-speaking="true"]')) values.add(transform);
+      if(values.size>1) break;
+    }
+    return values.size;
+  });
+  expect(changes).toBeGreaterThan(1);
+  await button('Stop').click();
+  await expect(figure).toHaveAttribute('data-muted','true');
+  await expect(lips).toHaveCSS('transform','none');
+});
