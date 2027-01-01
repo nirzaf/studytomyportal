@@ -204,3 +204,38 @@ per-test assertion diagnostics while retaining the complete browser report.
 
 All gates must pass on the exact final combined revision before merge or
 deployment. Previous intermediate successes cannot stand in for that proof.
+
+
+### Independently reproduced and corrected Website mascot regressions
+
+An isolated Mac operator built exact original Portal/Website `4749b66b`
+and migrated candidate `83ec3dea` without live authentication. The original
+passed four representative Chromium cases; the migrated run passed the
+same lesson demonstrations but exposed a reduced-motion tape duration of
+0.00001 s due to the host's global override, and a real mid-flight tap
+teleport: trusted touch missed the panel twice after the avatar jumped
+roughly 94–104 pixels in about one millisecond. The settled open/close
+position had been stable; sampling a deliberate walk as if stationary was
+also an incorrect test precondition.
+
+On exact `64ca1c31370aa10732e66438cec4ddafa72d0525`, 10/10 representative
+one-worker Chromium tests passed in 31.2 seconds, including six previously
+failing Website lesson/preview scenarios, continuous visible avoidance
+walk and exact settled-position equality, pin/cancel/rotation, zero-duration
+mute tape persistence and the new trusted touch-during-walk regression.
+Independent additional real touch/tap and mouse replays all opened the
+panel with measured drift 0.01–0.02 px, no page errors; actual mid-flight
+touch/mouse drags retained the chosen endpoint and manual pin, cancelled
+touch restored automatic clearance without pinning. The settled touch
+panel was visually inspected in a 390 × 844 viewport, fully opaque and
+contained at x12/y12/width352/height641.34. This is genuine local candidate
+evidence, not proof of the final hosted cross-browser release.
+
+The source correction scopes true zero-duration tape transitions to
+reduced-motion/still mode, preserves the currently presented position
+under the pointer, and captures the open panel without falsely creating
+or rewriting a user pin. Normal visible walk animation remains intact.
+All 33 focused Portal/shared Tomy unit tests (793 assertions) and shared
+TypeScript passed. The subsequent Website matrix and receipt pipeline
+reduce contention and reuse the tested static export without bypassing
+any of the three browser engines or the required release gate.

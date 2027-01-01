@@ -105,3 +105,46 @@ central CI detector change validates all three independent applications and all
 required gates, but alone does not make any application eligible for deployment.
 The final detector/artifact/release-base suite includes these additional three
 regression cases (29 tests, 111 assertions with pinned Bun 1.5.0).
+
+
+### Website static export acceptance and release identity
+
+The independently isolated original and migrated Website builds exposed two
+actual mascot regressions rather than six broken lesson implementations:
+a global reduced-motion transition override, and an active-walk touch
+teleport that moved the tap target out from under the finger. The previous
+single-runner Website acceptance also had many timed-out cases that passed
+using one isolated browser worker. Keep every original assertion, browser
+and timeout, and split the browser workload by engine (Chromium, Firefox,
+WebKit, two workers each, no fail-fast). The single validated static export
+is built with the exact Git revision as its build ID. It is retained with a
+SHA/run/attempt/toolchain/platform/root-lock/file-inventory receipt. Each
+engine downloads, verifies and tests those same bytes. The always-present
+Website aggregate rejects an unexpected skip, failed or cancelled engine.
+The inventory is 345 listed project/test cases (342 existing, plus the new
+trusted touch regression listed for each engine; its DevTools-only test
+explicitly skips unsupported engines).
+
+The Website production workflow consumes that exact static artifact from
+the successfully completed main-push validation run, not a fresh build.
+It rechecks the current main SHA, previous live revision, exact workflow
+path/run/attempt, completed-success status, receipt identity and every
+static file. An expired/missing artifact, a newer attempt or an altered
+file prevents publication; rerun the full exact validation workflow rather
+than reuse a prior attempt. Cross-workflow artifact download uses only the
+repository's read-only Actions permission
+([official download-artifact inputs](https://github.com/actions/download-artifact/blob/main/action.yml)).
+Bun package downloads and per-engine Playwright binaries are cached with
+platform, architecture, runtime and root-lock identifiers; installation and
+receipt verification still run on a cache hit. No output is trusted from
+a cache as a deployable release.
+
+Local validation of this CI change: all 30 detector/receipt/release-base
+tests (120 assertions), eight actual aggregate status-shell cases, exact
+same-run and cross-workflow receipt CLI checks with rejection of a stale
+attempt, actionlint and all workflow shell syntax checks, plus all 345
+Playwright cases discovered. Hosted execution on a new exact revision is
+still required. Browser engines now run independently to reduce resource
+contention and eliminate redundant static compilation, but runner minutes
+and wall-clock time may differ. Measure both separately; no measured
+speed or pricing claim is made before the exact matrix runs.

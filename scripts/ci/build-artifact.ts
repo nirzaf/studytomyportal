@@ -1,10 +1,10 @@
 /** Immutable candidate receipts allow staging with all deploy switches off.
- * Both publication jobs verify exact same run/attempt/source and every byte. */
+ * Browser and publication jobs verify the exact run/attempt/source and every byte. */
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
-export type ArtifactTarget='practice'|'practice-worker'
+export type ArtifactTarget='practice'|'practice-worker'|'website'
 export type BuildIdentity={ revision:string; runId:string; attempt:string; lockSha256:string; bun:string; node:string; platform:string; architecture:string }
 export type FileReceipt={name:string;bytes:number;sha256:string}
 export type ArtifactReceipt={version:1;target:ArtifactTarget;build:BuildIdentity;files:FileReceipt[]}
@@ -27,7 +27,7 @@ function collect(path:string,target:ArtifactTarget):FileReceipt[] {
   files.push({name,bytes:bytes.byteLength,sha256:digest(bytes)})
  }
  if(target==='practice'&&!lstatSync(source).isFile())throw Error('Practice candidate must be one archive')
- if(target==='practice-worker'&&!lstatSync(source).isDirectory())throw Error('Worker candidate must be an output directory')
+ if(target!=='practice'&&!lstatSync(source).isDirectory())throw Error(target+' candidate must be an output directory')
  descend(source)
  if(!files.length||target==='practice'&&files[0].bytes>96*1024**2)throw Error('Candidate output missing or exceeds receiver archive limit')
  return files.sort((a,b)=>a.name.localeCompare(b.name))
@@ -35,10 +35,10 @@ function collect(path:string,target:ArtifactTarget):FileReceipt[] {
 export function createReceipt(target:ArtifactTarget,build:BuildIdentity,path:string):ArtifactReceipt{
  requireIdentity(build);return {version:1,target,build,files:collect(path,target)}
 }
-export function verifyReceipt(receipt:ArtifactReceipt,target:ArtifactTarget,expected:Pick<BuildIdentity,'revision'|'runId'|'attempt'|'lockSha256'>,path:string){
+export function verifyReceipt(receipt:ArtifactReceipt,target:ArtifactTarget,expected:BuildIdentity,path:string){
  if(receipt.version!==1||receipt.target!==target)throw Error('Incorrect candidate target or receipt format')
  requireIdentity(receipt.build)
- for(const key of ['revision','runId','attempt','lockSha256'] as const)if(receipt.build[key]!==expected[key])throw Error('Candidate identity mismatch: '+key)
+ for(const key of ['revision','runId','attempt','lockSha256','bun','node','platform','architecture'] as const)if(receipt.build[key]!==expected[key])throw Error('Candidate identity mismatch: '+key)
  const actual=collect(path,target)
  if(JSON.stringify(receipt.files)!==JSON.stringify(actual))throw Error('Candidate bytes or file inventory changed')
  return receipt.files.length
@@ -51,8 +51,16 @@ function identity():BuildIdentity {
 }
 if(import.meta.main){
  const [mode,target,path,receiptPath]=process.argv.slice(2) as [string,ArtifactTarget,string,string]
- if(!['practice','practice-worker'].includes(target)||!['create','verify'].includes(mode)||!path||!receiptPath)throw Error('Usage: build-artifact.ts create|verify practice|practice-worker path receipt.json')
+ if(!['practice','practice-worker','website'].includes(target)||!['create','verify'].includes(mode)||!path||!receiptPath)throw Error('Usage: build-artifact.ts create|verify practice|practice-worker|website path receipt.json')
  const build=identity()
+ // Only the cross-workflow Website publication may specify an independently
+ // selected, completed validation run. All same-workflow verification keeps
+ // the current run/attempt. The checked-out source and toolchain never change.
+ const run=process.env.VERIFY_WEBSITE_RUN_ID,attempt=process.env.VERIFY_WEBSITE_RUN_ATTEMPT
+ if(run!==undefined||attempt!==undefined){
+  if(mode!=='verify'||target!=='website'||!run||!attempt||!/^\d+$/.test(run)||!/^\d+$/.test(attempt))throw Error('Invalid cross-workflow Website validation identity')
+  build.runId=run;build.attempt=attempt
+ }
  if(mode==='create'){const receipt=createReceipt(target,build,path);writeFileSync(receiptPath,JSON.stringify(receipt,null,2)+'\n');console.log('Prepared verified candidate receipt:',receipt.files.length,'files')}
  else console.log('Verified exact candidate:',verifyReceipt(JSON.parse(readFileSync(receiptPath,'utf8')),target,build,path),'files')
 }
