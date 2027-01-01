@@ -181,13 +181,80 @@ function withoutRefreshToken(data: unknown): unknown {
   return stripped
 }
 
+// Studytomy Practice uses the LMS as its sole identity authority. Only this
+// exact, tokenless operation may renew its host-only session from Practice.
+// Do not add CORS to the existing token-bearing /api/auth/refresh route.
+const PRACTICE_RENEW_PATH = '/api/auth/practice-renew'
+const PRACTICE_ORIGIN = 'https://practice.studytomy.com'
+const PRACTICE_LMS_HOST = 'lms.studytomy.com'
+const PRACTICE_RENEW_HEADER = 'x-practice-session'
+
+function isPracticeRenewalAuthority(request: NextRequest): boolean {
+  const forwardedHost = request.headers.get('x-forwarded-host')
+  const forwardedProto = request.headers.get('x-forwarded-proto')
+  const fetchSite = request.headers.get('sec-fetch-site')
+  return request.nextUrl.pathname === PRACTICE_RENEW_PATH
+    && !request.nextUrl.search
+    && request.nextUrl.protocol === 'https:'
+    && request.headers.get('host')?.toLowerCase() === PRACTICE_LMS_HOST
+    && (forwardedHost === null || forwardedHost.toLowerCase() === PRACTICE_LMS_HOST)
+    && (forwardedProto === null || forwardedProto === 'https')
+    && request.headers.get('origin') === PRACTICE_ORIGIN
+    && (fetchSite === null || fetchSite === 'same-site')
+}
+
+function practiceRenewalHeaders(response: NextResponse, allowed: boolean): NextResponse {
+  response.headers.set('Cache-Control', 'private, no-store')
+  response.headers.set('Vary', 'Origin, Access-Control-Request-Method, Access-Control-Request-Headers')
+  if (allowed) {
+    response.headers.set('Access-Control-Allow-Origin', PRACTICE_ORIGIN)
+    response.headers.set('Access-Control-Allow-Credentials', 'true')
+  }
+  return response
+}
+
+function practiceRenewalStatus(status: number, allowed = false): NextResponse {
+  return practiceRenewalHeaders(new NextResponse(null, { status }), allowed)
+}
+
+async function practiceRenewalRequest(request: NextRequest, method: string): Promise<NextResponse> {
+  if (method !== 'POST') {
+    const response = practiceRenewalStatus(405)
+    response.headers.set('Allow', 'POST, OPTIONS')
+    return response
+  }
+  const contentLength = request.headers.get('content-length')
+  if (!isPracticeRenewalAuthority(request)
+    || request.headers.get(PRACTICE_RENEW_HEADER) !== 'renew'
+    || request.headers.has('authorization')
+    || request.headers.has('content-type')
+    || request.headers.has('transfer-encoding')
+    || (contentLength !== null && contentLength !== '0')) {
+    return practiceRenewalStatus(403)
+  }
+  try {
+    // The external POST has been strictly authorised. Reuse the real LMS
+    // refresh proxy and backend rotation; the internal GET never relays the
+    // caller's body. Only this private mode suppresses ALL response data.
+    return practiceRenewalHeaders(await proxyRequest(request, 'GET', 'practice-renewal'), true)
+  } catch {
+    // Transport/JSON failure is transient, never evidence of a revoked session.
+    return practiceRenewalStatus(503, true)
+  }
+}
+
 async function proxyRequest(
   request: NextRequest,
-  method: string
+  method: string,
+  mode?: 'practice-renewal'
 ): Promise<NextResponse> {
-  // Extract the path after /api/auth/
-  const pathSegments = request.nextUrl.pathname.replace('/api/auth/', '')
-  const search = request.nextUrl.search
+  const practiceRenewal = mode === 'practice-renewal'
+  if (!practiceRenewal && request.nextUrl.pathname === PRACTICE_RENEW_PATH) {
+    return practiceRenewalRequest(request, method)
+  }
+  // No user-selected route or query reaches the special renewal operation.
+  const pathSegments = practiceRenewal ? 'refresh' : request.nextUrl.pathname.replace('/api/auth/', '')
+  const search = practiceRenewal ? '' : request.nextUrl.search
 
   // Map to backend URL: /api/auth/login -> /api/v1/auth/login
   const backendUrl = `${BACKEND_URL}/api/v1/auth/${pathSegments}${search}`
@@ -210,13 +277,13 @@ async function proxyRequest(
 
   // Forward content-type
   const contentType = request.headers.get('content-type')
-  if (contentType) {
+  if (!practiceRenewal && contentType) {
     headers['Content-Type'] = contentType
   }
 
   // Forward authorization header if present
   const authHeader = request.headers.get('authorization')
-  if (authHeader) {
+  if (!practiceRenewal && authHeader) {
     headers['Authorization'] = authHeader
   }
 
@@ -250,7 +317,9 @@ async function proxyRequest(
   // stale LH_session marker (and any orphaned cookies) too; otherwise the
   // client keeps seeing "a session exists" and loops on failed refreshes.
   if (pathSegments === 'refresh' && !refreshToken?.value) {
-    const response = NextResponse.json({ error: 'No refresh token' }, { status: 401 })
+    const response = practiceRenewal
+      ? new NextResponse(null, { status: 401 })
+      : NextResponse.json({ error: 'No refresh token' }, { status: 401 })
     appendClearAuthCookies(response, request)
     return response
   }
@@ -259,7 +328,8 @@ async function proxyRequest(
   // expire, return it without round-tripping to the backend. Saves ~500ms+
   // on every cold page load where the cookie is still valid.
   if (
-    pathSegments === 'refresh'
+    !practiceRenewal
+    && pathSegments === 'refresh'
     && method === 'GET'
     && accessToken?.value
   ) {
@@ -364,6 +434,7 @@ async function proxyRequest(
     method,
     headers,
     body,
+    ...(practiceRenewal ? { cache: 'no-store' as const, redirect: 'error' as const, signal: AbortSignal.timeout(7000) } : {}),
   })
 
   // Get response data
@@ -371,7 +442,17 @@ async function proxyRequest(
   let responseData: any
   let responseBody: BodyInit
 
-  if (responseContentType?.includes('application/json')) {
+  if (practiceRenewal) {
+    // Only successful token pairs are needed to update the LMS cookies. Do not
+    // serialise response data, or parse an error body (its HTTP status alone
+    // determines terminal vs transient failure, even if the body is malformed).
+    if (backendResponse.ok && responseContentType?.includes('application/json')) {
+      responseData = await backendResponse.json()
+    } else {
+      void backendResponse.body?.cancel().catch(() => {})
+    }
+    responseBody = ''
+  } else if (responseContentType?.includes('application/json')) {
     responseData = await backendResponse.json()
     // The refresh token lives only in its httpOnly cookie (set below). Relaying
     // it in the body would hand any script on the page a 30-day credential.
@@ -381,19 +462,35 @@ async function proxyRequest(
   }
 
   // Create response
-  const response = new NextResponse(responseBody, {
-    status: backendResponse.status,
-    statusText: backendResponse.statusText,
-  })
+  // Practice has already observed a Records 401. Require a genuine backend
+  // rotation, not the same-origin optimistic JWT-expiry fast-path, and never
+  // return a success without the pair needed to set both host-only cookies.
+  if (practiceRenewal && backendResponse.ok) {
+    const tokens = responseData?.tokens || responseData
+    if (typeof tokens?.access_token !== 'string' || !tokens.access_token
+      || typeof tokens?.refresh_token !== 'string' || !tokens.refresh_token) {
+      return new NextResponse(null, { status: 502 })
+    }
+  }
+  const response = practiceRenewal
+    ? new NextResponse(null, { status: backendResponse.ok ? 204 : backendResponse.status })
+    : new NextResponse(responseBody, {
+        status: backendResponse.status,
+        statusText: backendResponse.statusText,
+      })
 
-  // Copy relevant headers
-  if (responseContentType) {
+  // Copy relevant headers only for the existing same-origin response.
+  if (!practiceRenewal && responseContentType) {
     response.headers.set('content-type', responseContentType)
   }
 
   // Extract and set auth cookies if this is a token-returning endpoint
   if (backendResponse.ok && shouldExtractTokens(pathSegments) && responseData) {
-    const cookieOptions = getCookieOptions(request)
+    // The cross-site renewal operation can never mint parent-domain cookies,
+    // even if a stale or attacker-influenced tenancy marker is present.
+    const cookieOptions = practiceRenewal
+      ? { path: '/', secure: true, httpOnly: true, sameSite: 'lax' as const }
+      : getCookieOptions(request)
 
     // Handle different response structures
     const tokens = responseData.tokens || responseData
@@ -460,4 +557,23 @@ export async function PATCH(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   return proxyRequest(request, 'DELETE')
+}
+
+export async function OPTIONS(request: NextRequest) {
+  // Preserve Next.js's automatic OPTIONS response for all other auth paths.
+  if (request.nextUrl.pathname !== PRACTICE_RENEW_PATH) {
+    return new NextResponse(null, { status: 204, headers: { Allow: 'DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT' } })
+  }
+  const requestedHeaders = (request.headers.get('access-control-request-headers') || '')
+    .split(',').map((header) => header.trim().toLowerCase())
+  if (!isPracticeRenewalAuthority(request)
+    || request.headers.get('access-control-request-method') !== 'POST'
+    || requestedHeaders.length !== 1
+    || requestedHeaders[0] !== PRACTICE_RENEW_HEADER) {
+    return practiceRenewalStatus(403)
+  }
+  const response = practiceRenewalStatus(204, true)
+  response.headers.set('Access-Control-Allow-Methods', 'POST, OPTIONS')
+  response.headers.set('Access-Control-Allow-Headers', PRACTICE_RENEW_HEADER)
+  return response
 }
