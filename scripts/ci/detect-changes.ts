@@ -99,7 +99,8 @@ const docOnly=(f:string)=>/^(?:README|CHANGELOG|CONTRIBUTING|AGENTS|DESIGN|SECUR
   || (/\.(?:md|rst)$/i.test(f) && !/(?:\/content\/|\/public\/|\/curriculum\/)/.test(f))
   || /^(?:docs\/|apps\/(?:practice|api|web|website)\/docs\/)/.test(f)
 const testOnly=(f:string)=>/(?:^|\/)(?:tests?|__tests__|test-results|fixtures)(?:\/|$)|\.(?:test|spec|pw|e2e)\.[^.]+$/.test(f)
-const development=(f:string)=>/(?:^|\/)(?:eslint|prettier|playwright|vitest)\.config\.|(?:^|\/)\.?(?:eslint|prettier)ignore$/.test(f)
+const development=(f:string)=>/(?:^|\/)(?:eslint|prettier|playwright|vitest)(?:\.[a-z0-9_-]+)?\.config\.|(?:^|\/)\.?(?:eslint|prettier)ignore$|(?:^|\/)\.(?:eslint|prettier)rc(?:\.|$)/.test(f)
+const websiteBrowserInput=(file:string)=>file.startsWith('apps/website/tests/e2e/')||/^apps\/website\/playwright(?:\.[a-z0-9_-]+)?\.config\./.test(file)
 function closure(direct:Set<Project>,graph:Graph) {
   const affected=new Set(direct); const todo=[...direct]
   while(todo.length) for(const next of graph.get(todo.pop()!)??[]) if(!affected.has(next)){affected.add(next);todo.push(next)}
@@ -125,7 +126,10 @@ export function classify(changes:Changes,graph:Graph,reliable=true, reason='Comp
   }
   const changed=closure(source,graph)
   const affected=closure(new Set([...source,...tests]),graph)
-  if (!reliable) projects.forEach(p=>affected.add(p))
+  // Shared CI definitions and the detector itself can invalidate any gate.
+  // They request full validation but aren't an application release input.
+  const fullValidation=!reliable||files.some(f=>/^(\.github\/workflows\/|scripts\/ci\/)/.test(f))
+  if (fullValidation) projects.forEach(p=>affected.add(p))
   const has=(...p:Project[])=>p.some(q=>affected.has(q))
   const builds=(...p:Project[])=>!reliable||p.some(q=>changed.has(q))
   const required: Record<string,boolean>={
@@ -147,11 +151,11 @@ export function classify(changes:Changes,graph:Graph,reliable=true, reason='Comp
   }
   // A change to CI/tooling must validate all existing gates, without
   // treating the workflow definition itself as an application release.
-  if(!reliable || files.some(f=>/^(\.github\/workflows\/|scripts\/ci\/)/.test(f)))
+  if(fullValidation)
     for (const key of portalJobs) required[key]=true
   const deploys=reliable?['website','web','practice'].filter(p=>changed.has(p as Project)):[]
   return { reliable,reason,changes,files,affected:[...affected].sort(),production:[...changed].sort(),
-    tests:[...tests].sort(),required,website:has('website'),websiteBuild:builds('website'),websiteBrowser:builds('website')||files.some(f=>f.startsWith('apps/website/tests/e2e/')),
+    tests:[...tests].sort(),required,website:has('website'),websiteBuild:builds('website')||fullValidation,websiteBrowser:builds('website')||fullValidation||files.some(websiteBrowserInput),
     practice:has('practice'),practiceBuild:builds('practice'),tomy:has('tomy'),deploys }
 }
 

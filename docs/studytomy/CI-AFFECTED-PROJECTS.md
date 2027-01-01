@@ -96,3 +96,12 @@ records actual Bun and Node versions, platform, architecture, root lock digest,
 file inventory, byte lengths and SHA-256. Production publication re-verifies the
 same run/attempt/source and every exact file before using credentials. Candidate
 artifacts are not a release, and unverified or altered files cannot be deployed.
+
+A change to Website Playwright configuration selects the Website static build
+and its actual browser suite without selecting deployment. Website unit-runner
+configuration still selects the unit/validation gate only. Practice design-test
+and formatting configuration never count as production input. A workflow or
+central CI detector change validates all three independent applications and all
+required gates, but alone does not make any application eligible for deployment.
+The final detector/artifact/release-base suite includes these additional three
+regression cases (29 tests, 111 assertions with pinned Bun 1.5.0).

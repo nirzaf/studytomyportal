@@ -71,3 +71,38 @@ test('last verified target revision catches unreleased source changes on later d
     expect(unknown.releases?.practice.verified).toBe(false)
   } finally {rmSync(cwd,{recursive:true,force:true})}
 })
+
+
+test('Website Playwright config selects the entire browser gate without deploying',()=>{
+  const browser=plan('apps/website/playwright.config.ts')
+  expect(browser.website).toBe(true)
+  expect(browser.websiteBrowser).toBe(true)
+  expect(browser.practice).toBe(false)
+  expect(browser.deploys).toEqual([])
+  const unit=plan('apps/website/vitest.config.ts')
+  expect(unit.website).toBe(true)
+  expect(unit.websiteBrowser).toBe(false)
+  expect(unit.deploys).toEqual([])
+})
+
+test('CI workflow or detector test changes retain every independent validation gate without deployment',()=>{
+  for(const path of ['.github/workflows/website.yml','scripts/ci/detect-changes.test.ts']){
+    const p=plan(path)
+    expect(p.website).toBe(true)
+    expect(p.websiteBuild).toBe(true)
+    expect(p.websiteBrowser).toBe(true)
+    expect(p.practice).toBe(true)
+    expect(Object.values(p.required).every(Boolean)).toBe(true)
+    expect(p.deploys).toEqual([])
+  }
+})
+
+test('Practice design-test and formatting configuration changes never trigger a release',()=>{
+  for(const path of ['apps/practice/playwright.design.config.ts','apps/practice/.prettierrc.json']){
+    const p=plan(path)
+    expect(p.practice).toBe(true)
+    expect(p.practiceBuild).toBe(false)
+    expect(p.website).toBe(false)
+    expect(p.deploys).toEqual([])
+  }
+})
