@@ -95,6 +95,7 @@ test('a trusted touch on Tomy during an avoidance walk freezes the visible tap t
   await dock.evaluate(async el => {
     await Promise.allSettled(el.getAnimations({ subtree: true }).filter(a => a.id === 'tg-travel').map(a => a.finished));
   });
+  const session = await page.context().newCDPSession(page);
   await avatar.evaluate(el => {
     const box = el.getBoundingClientRect();
     const obstacle = document.createElement('input');
@@ -104,29 +105,42 @@ test('a trusted touch on Tomy during an avoidance walk freezes the visible tap t
     document.addEventListener('pointerdown', event => {
       const at = el.getBoundingClientRect();
       const moving = el.parentElement!.getAnimations({ subtree: true }).some(a => a.id === 'tg-travel');
+      const [tx = 0, ty = 0] = getComputedStyle(el.parentElement!).translate.split(/\s+/).map(value => parseFloat(value) || 0);
       // Capture the browser's own trusted pointer, before React handles it.
       el.setAttribute('data-press-proof', JSON.stringify({
-        x: at.x, y: at.y, moving, trusted: event.isTrusted,
+        x: at.x, y: at.y, moving, remainingMotion: Math.hypot(tx, ty), trusted: event.isTrusted,
         hit: event.target instanceof Node && el.contains(event.target),
       }));
     }, { once: true, capture: true });
     document.body.append(obstacle);
   });
-  const aim = await page.waitForFunction(() => {
-    const avatar = document.querySelector('aside[data-area="website"] > button')!;
-    const box = avatar.getBoundingClientRect();
-    const wall = document.querySelector('#tomy-moving-touch-obstacle')!.getBoundingClientRect();
-    const moving = avatar.parentElement!.getAnimations({ subtree: true }).some(a => a.id === 'tg-travel');
-    const x = box.x + box.width / 2, y = box.y + box.height / 2;
-    const hit = document.elementFromPoint(x, y);
-    const clear = box.right <= wall.left || box.left >= wall.right || box.bottom <= wall.top || box.top >= wall.bottom;
-    return moving && clear && hit && avatar.contains(hit) ? { x, y } : null;
+  // Choose a real point in the intersection of the visible hitbox and
+  // its landing hitbox. It remains on Tomy during the remaining walk,
+  // even if the runner takes longer to deliver the trusted touch.
+  const point = await page.evaluate(async () => {
+    const limit = performance.now() + 6000;
+    do {
+      const avatar = document.querySelector('aside[data-area="website"] > button')!;
+      const dock = avatar.parentElement!;
+      const box = avatar.getBoundingClientRect();
+      const wall = document.querySelector('#tomy-moving-touch-obstacle')!.getBoundingClientRect();
+      const moving = dock.getAnimations({ subtree: true }).some(a => a.id === 'tg-travel');
+      const [tx = 0, ty = 0] = getComputedStyle(dock).translate.split(/\s+/).map(value => parseFloat(value) || 0);
+      const left = Math.max(box.left, box.left - tx), right = Math.min(box.right, box.right - tx);
+      const top = Math.max(box.top, box.top - ty), bottom = Math.min(box.bottom, box.bottom - ty);
+      const x = (left + right) / 2, y = (top + bottom) / 2;
+      const hit = document.elementFromPoint(x, y);
+      const clear = box.right <= wall.left || box.left >= wall.right || box.bottom <= wall.top || box.top >= wall.bottom;
+      if (moving && Math.hypot(tx, ty) > 12 && clear && right - left >= 24 && bottom - top >= 24 && hit && avatar.contains(hit))
+        return { x, y };
+      await new Promise(requestAnimationFrame);
+    } while (performance.now() < limit);
+    throw Error('No real moving avatar and landing overlap was visible for a trusted touch');
   });
-  const point = await aim.jsonValue() as { x: number; y: number };
-  const session = await page.context().newCDPSession(page);
   await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
   const press = JSON.parse((await avatar.getAttribute('data-press-proof'))!);
   expect(press).toMatchObject({ moving: true, trusted: true, hit: true });
+  expect(press.remainingMotion).toBeGreaterThan(2);
   await page.evaluate(async () => {
     for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
   });
@@ -217,19 +231,60 @@ test('a manual grab takes over from a walkthrough drag and restores pointer capt
   const dock = page.locator('aside[data-area="website"]');
   const avatar = dock.locator(':scope > button');
   await avatar.press('ArrowUp');
+  await dock.evaluate(async el => {
+    await Promise.allSettled(el.getAnimations({ subtree: true }).filter(a => a.id === 'tg-travel').map(a => a.finished));
+  });
   await page.locator('#activities').getByRole('button', { name: 'Show me' }).first().click();
   const comma = page.locator('[data-guide="comma"]');
   await expect(page.locator('[data-guide-hand="comma"]')).toBeVisible();
-  const start = (await avatar.boundingBox())!;
+  await comma.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(comma).toBeInViewport({ ratio: 0.95 });
   const go = page.getByRole('button', { name: 'Do this step for me', exact: true });
+  const bring = page.getByRole('button', { name: 'Go to this step', exact: true });
+  if (await bring.isVisible()) await bring.click();
+  await expect(go).toBeVisible();
+  await go.click({ trial: true });
+
+  await comma.evaluate(el => {
+    const proof = { started: false, captured: false, cancelled: false, completed: false, realHit: false };
+    (window as Window & { guideDragProof?: typeof proof }).guideDragProof = proof;
+    el.addEventListener('pointerdown', event => {
+      if (event.isTrusted) return;
+      proof.started = true;
+      proof.captured = Object.hasOwn(el, 'setPointerCapture');
+    });
+    el.addEventListener('pointercancel', event => {
+      if (!event.isTrusted) proof.cancelled = true;
+    });
+    el.addEventListener('pointerup', event => {
+      if (!event.isTrusted) proof.completed = true;
+    });
+    document.addEventListener('pointerdown', event => {
+      if (!event.isTrusted) return;
+      proof.realHit = event.target instanceof Element && !!event.target.closest('aside[data-area="website"] > button');
+    }, true);
+  });
   await go.click();
-  await expect.poll(() => comma.evaluate(el => Object.hasOwn(el, 'setPointerCapture'))).toBe(true);
-  await page.mouse.move(start.x + 32, start.y + 32);
+  // Capture the current pinned avatar only *after* the guide's real
+  // synthetic drag has started; a previous scroll position is not an aim.
+  const start = await page.waitForFunction(() => {
+    const proof = (window as Window & { guideDragProof?: { started: boolean; captured: boolean; completed: boolean } }).guideDragProof;
+    const avatar = document.querySelector('aside[data-area="website"] > button')!;
+    if (!proof?.started || !proof.captured || proof.completed) return null;
+    const at = avatar.getBoundingClientRect();
+    const x = at.x + 32, y = at.y + 32;
+    const hit = document.elementFromPoint(x, y);
+    return hit && avatar.contains(hit) ? { x, y } : null;
+  });
+  const point = await start.jsonValue() as { x: number; y: number };
+  await page.mouse.move(point.x, point.y);
   await page.mouse.down();
   await page.mouse.move(220, 210, { steps: 4 });
   await expect(dock).toHaveAttribute('data-dragging', 'true');
   await page.mouse.up();
   await expect(dock).toHaveAttribute('data-dragging', 'false');
+  const proof = await page.evaluate(() => (window as Window & { guideDragProof?: unknown }).guideDragProof);
+  expect(proof).toMatchObject({ started: true, captured: true, realHit: true, cancelled: true, completed: false });
   expect(await comma.evaluate(el => Object.hasOwn(el, 'setPointerCapture'))).toBe(false);
   expect((await avatar.boundingBox())!.x).toBeCloseTo(188);
   await expect(dock.getByRole('region')).toHaveCount(0);

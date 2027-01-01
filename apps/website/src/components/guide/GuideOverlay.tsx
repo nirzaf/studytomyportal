@@ -78,14 +78,16 @@ function seenPart(thing: Element, root: Element, screen: Box): Box {
 /** What the remote should leave in view: first the thing pointed at, then controls and words, then pictures. */
 function keepClear(demo: Element, thing: Element, path: HandPath | null, flag: boolean): Avoid[] {
   const hand = ({ x, y }: Point): Box => ({ x: x - 24, y: y - 24, width: 64, height: 80 });
-  const list: Avoid[] = [{ box: thing.getBoundingClientRect(), weight: path ? 12 : 0.4 }];
+  const list: Avoid[] = [{ box: thing.getBoundingClientRect(), weight: path ? 12 : 0.4, interactive: !!path }];
   if (path) list.push({ box: hand(path.tip), weight: 3 });
   if (path?.end) list.push({ box: hand(path.end), weight: 3 });
   if (path?.end && flag) list.push({ box: { x: path.end.x - 30, y: path.end.y - 54, width: 60, height: 32 }, weight: 6 });
-  for (const element of demo.querySelectorAll('button, input, label, a, p, h2, h3, h4, legend, output, dl, canvas, svg[role="img"]')) {
+  const interactive = 'button, input, select, textarea, summary, a[href], [role="button"], [role="link"], [contenteditable="true"]';
+  for (const element of demo.querySelectorAll(interactive + ', label, p, h2, h3, h4, legend, output, dl, canvas, svg[role="img"]')) {
     if (element.closest('[data-guide-layer]') || element.contains(thing)) continue;
-    const weight = element.matches('canvas, svg') ? 0.3 : element.matches('button, input') ? 1.5 : 1;
-    list.push({ box: element.getBoundingClientRect(), weight });
+    const actionable = element.matches(interactive);
+    const weight = element.matches('canvas, svg') ? 0.3 : actionable ? 1.5 : 1;
+    list.push({ box: element.getBoundingClientRect(), weight, interactive: actionable });
   }
   return list;
 }
@@ -564,7 +566,7 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
         ref={remote}
         role="group"
         aria-label={done ? 'Guide finished' : `Guide, step ${at + 1} of ${steps.length}`}
-        className={`guide-remote absolute left-0 top-0 flex items-center gap-1 rounded-full bg-navy py-1 pl-3 pr-1 text-white ${shown ? 'pointer-events-auto' : 'is-away'}`}
+        className={`guide-remote absolute left-0 top-0 flex items-center gap-1 rounded-full bg-navy py-1 pl-3 pr-1 text-white ${shown ? '' : 'is-away'}`}
         style={{ transform: `translate(${view.remote.x}px, ${view.remote.y}px)` }}
       >
         <span aria-hidden="true" className={`grid size-8 shrink-0 place-items-center rounded-full ${done ? 'demo-arrive bg-white text-navy' : ''}`}><Icon size={20} strokeWidth={done ? 3 : 2} /></span>

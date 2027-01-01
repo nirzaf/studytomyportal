@@ -176,7 +176,7 @@ export default function CommaMoves() {
             </button>
           ))}
         </div>
-        <p role="status" className="mt-4 text-base leading-snug text-navy">
+        <p role="status" aria-label="Comma feedback" className="mt-4 text-base leading-snug text-navy">
           {attempted && <strong className={right ? 'text-[#14633c]' : partial ? 'text-navy' : 'text-[#a32b28]'}>
             {right ? 'Correct! ' : partial ? 'One more comma. ' : 'Incorrect. '}
           </strong>}

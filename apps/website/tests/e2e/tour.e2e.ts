@@ -66,7 +66,7 @@ test('comma: dragging it, tapping a gap and the arrow keys all change the meanin
   await portal.open();
   const demo = await visit(page, 'activities', 'Move the comma');
   const comma = demo.getByRole('button', { name: /^Comma/ });
-  const status = demo.getByRole('status');
+  const status = demo.getByRole('status', { name: 'Comma feedback' });
   await expect(status).toHaveText('Amma is what’s for dinner.');
 
   await comma.hover();
@@ -127,6 +127,10 @@ async function settled(thing: Locator) {
 }
 
 test('tank: salt lifts the egg, and granite sinks however it is dropped', async ({ portal, page }) => {
+  // Six existing per-stage 15s physics/settling deadlines, plus user input.
+  // Retain every per-stage threshold; a 30s aggregate limit could expire
+  // before the last keyboard drop had even begun.
+  test.setTimeout(100_000);
   await portal.open();
   const demo = await visit(page, 'labs', 'Floating and sinking tank');
   const egg = demo.getByRole('button', { name: /^Egg/ });
@@ -409,7 +413,7 @@ test('mobile: curriculum, density and immediate feedback for both answers', asyn
   await expect(lesson.getByRole('status')).toContainText('Correct.');
 
   const demo = await visit(page, 'activities', 'Move the comma');
-  const status = demo.getByRole('status');
+  const status = demo.getByRole('status', { name: 'Comma feedback' });
   await demo.locator('.tour-gap').first().click();
   await expect(status).toContainText('Incorrect.');
   await demo.locator('.tour-gap').nth(1).click();

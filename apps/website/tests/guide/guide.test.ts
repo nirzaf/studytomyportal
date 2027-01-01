@@ -66,6 +66,18 @@ describe('the remote', () => {
     }
   });
 
+  it('never sacrifices a native disclosure to decorative text or sticky placement', () => {
+    const first = placeRemote(thing, size, room);
+    const disclosure = box(first.x, first.y, 200, 28);
+    const decorative = box(0, thing.y + thing.height, room.width, 90);
+    const at = placeRemote(thing, size, room, [
+      { box: disclosure, weight: 1.5, interactive: true },
+      { box: decorative, weight: 20 },
+    ], first.spot);
+    const covered = overlap(box(at.x, at.y, size.width, size.height), disclosure);
+    expect(covered.width * covered.height).toBe(0);
+  });
+
   it('keeps its spot unless another is clearly better', () => {
     const slight = [{ box: box(400, 238, 200, 8), weight: 1 }];
     const first = placeRemote(thing, size, room);

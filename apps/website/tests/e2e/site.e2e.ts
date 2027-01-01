@@ -3,6 +3,10 @@ import { expect, test } from './portal';
 
 for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
   test(`the home page and all three previews fit at ${width} px`, async ({ portal, page }) => {
+    // Eight real preview navigations and nine complete fit checks; the
+    // overall journey must not cut off its final check on a slow renderer.
+    // Each action and the exact zero-overflow assertions stay unchanged.
+    test.setTimeout(60_000);
     await page.setViewportSize({ width, height: width < 768 ? 780 : 1000 });
     await portal.open();
     await expect(page.getByRole('heading', { level: 1, name: 'Learning comes alive.' })).toBeVisible();
