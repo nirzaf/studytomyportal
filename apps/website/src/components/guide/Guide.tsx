@@ -21,9 +21,13 @@ interface Props {
 /** Points at the real controls of the demo it is placed in. That demo needs `position: relative`. */
 export default function Guide({ place, id, steps, restart, next, top }: Props) {
   const [layer, setLayer] = useState<HTMLDivElement | null>(null);
-  const { on, turn, asked, join, steps: saved } = useGuides();
+  const { on, turn, completed, asked, join, steps: saved } = useGuides();
   const [Overlay, setOverlay] = useState<ComponentType<OverlayProps> | null>(null);
   const showing = on && turn === place;
+  // Responsive reflow (or ordinary scrolling) may give another demo its
+  // turn. Keep only the most recently completed remote parked, not visible
+  // or focusable, so returning to this demo doesn't lose its final actions.
+  const parked = on && !showing && completed?.place === place && completed.id === id;
 
   const demo = layer?.parentElement;
 
@@ -45,8 +49,8 @@ export default function Guide({ place, id, steps, restart, next, top }: Props) {
   }, [showing, Overlay]);
 
   return (
-    <div ref={setLayer} data-guide-layer className="pointer-events-none absolute inset-0 z-30 rounded-[inherit]">
-      {showing && demo && Overlay && <Overlay key={`${id} ${asked}`} demo={demo} place={place} id={id} steps={steps} next={next} top={top} />}
+    <div ref={setLayer} data-guide-layer hidden={parked} inert={parked} className="pointer-events-none absolute inset-0 z-30 rounded-[inherit]">
+      {(showing || parked) && demo && Overlay && <Overlay key={`${id} ${asked}`} active={showing} demo={demo} place={place} id={id} steps={steps} next={next} top={top} />}
     </div>
   );
 }
