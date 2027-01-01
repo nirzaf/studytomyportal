@@ -564,3 +564,14 @@ journeys including all six alternating balance operations and replay.
 The c7 second WebKit shard never reached browser execution after a sustained
 browser installation stall: no success is attributed to it; the next exact
 candidate must run and pass the entire six-shard matrix.
+
+The exact eba Linux replay retained a transient real target-motion race:
+its newly reset teak changed the remote from Bring to Do between sampled
+aim and dispatched native click, and the strict unintended-action
+assertion caught the actual accepted first operation. The replay now
+requires the *highlighted target ring itself*, remote hit area and scroll
+position to remain stationary throughout a bounded 500ms sample, longer
+than the existing ring transition and scheduled automatic bring. It
+observes an unchanged action identity/generation and still-away target
+before attempting the trusted Bring. The no-unintended-action proof and
+original first-step/hand assertion remain unchanged.

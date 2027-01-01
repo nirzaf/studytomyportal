@@ -209,23 +209,41 @@ async function replay(page: Page) {
         const group = document.querySelector<HTMLElement>('.guide-remote:not(.is-away)[role="group"]');
         const button = group?.querySelector<HTMLButtonElement>('button[aria-label="Go to this step"]');
         const step = group?.getAttribute('aria-label');
-        if (!button || !step?.startsWith('Guide, step 1 of') || group?.getAttribute('aria-busy') === 'true') return null;
+        if (!group || !button || !step?.startsWith('Guide, step 1 of') || group?.getAttribute('aria-busy') === 'true') return null;
+        const layer = group.closest('[data-guide-layer]');
+        const ring = layer?.querySelector<HTMLElement>('.guide-ring');
+        const sequence = group.dataset.guideActionSequence;
+        if (!ring) return null;
         const sample = () => {
           if (!button.isConnected || button.getAttribute('aria-label') !== 'Go to this step' ||
-              group?.getAttribute('aria-label') !== step || button.getAttribute('aria-disabled') === 'true') return null;
+              group.getAttribute('aria-label') !== step || button.getAttribute('aria-disabled') === 'true' ||
+              group.dataset.guideActionSequence !== sequence || layer?.querySelector('[data-guide-hand]')) return null;
           const box = button.getBoundingClientRect(), x = box.left + box.width / 2, y = box.top + box.height / 2;
+          const bounds = ring.getBoundingClientRect();
           const hit = document.elementFromPoint(x, y);
-          return hit && button.contains(hit) ? { x, y, scrollX, scrollY } : null;
+          return hit && button.contains(hit) ? { x, y, scrollX, scrollY,
+            ringX: bounds.x, ringY: bounds.y, ringWidth: bounds.width, ringHeight: bounds.height } : null;
         };
-        let previous = sample();
-        if (!previous) return null;
-        for (let i = 0; i < 3; i++) {
+        const initial = sample();
+        if (!initial) return null;
+        // A newly reset floating tank target can keep moving even when
+        // the remote and scroll have temporarily stopped. Wait longer
+        // than the existing 260ms ring transition and 380ms auto-bring
+        // schedule, proving the actual away target and hit-tested control
+        // stayed stationary throughout, before sending a real input.
+        const start = performance.now();
+        let frames = 0, last = initial;
+        do {
           await new Promise(requestAnimationFrame);
           const next = sample();
-          if (!next || Math.hypot(next.x - previous.x, next.y - previous.y) > 0.1 ||
-              next.scrollX !== previous.scrollX || next.scrollY !== previous.scrollY) return null;
-          previous = next;
-        }
+          if (!next || Math.hypot(next.x - initial.x, next.y - initial.y) > 0.1 ||
+              Math.abs(next.ringX - initial.ringX) > 0.1 || Math.abs(next.ringY - initial.ringY) > 0.1 ||
+              Math.abs(next.ringWidth - initial.ringWidth) > 0.1 || Math.abs(next.ringHeight - initial.ringHeight) > 0.1 ||
+              next.scrollX !== initial.scrollX || next.scrollY !== initial.scrollY) return null;
+          last = next;
+          frames++;
+          if (performance.now() - start > 1000) return null;
+        } while (frames < 6 || performance.now() - start < 500);
         document.documentElement.dataset.guideReplayClick = 'waiting';
         document.addEventListener('click', event => {
           if (!event.isTrusted || !(event.target instanceof Element)) return;
@@ -234,7 +252,7 @@ async function replay(page: Page) {
             control === button && button.getAttribute('aria-label') === 'Go to this step'
               && group?.getAttribute('aria-label') === step ? 'bring' : control ? 'wrong' : 'miss';
         }, { once: true, capture: true });
-        return previous;
+        return last;
       });
       if (aim) {
         await page.mouse.click(aim.x, aim.y);
