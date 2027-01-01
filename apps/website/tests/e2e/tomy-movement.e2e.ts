@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from './portal';
 
 test.use({ hasTouch: true });
@@ -84,34 +85,37 @@ test('Tomy holds a clear position through scroll bursts and opening a clue', asy
   await page.screenshot({ path: testInfo.outputPath('tomy-website-scroll-clearance.png') });
 });
 
-test('a trusted touch on Tomy during an avoidance walk freezes the visible tap target and opens help', async ({ page, portal, browserName }, testInfo) => {
-  test.skip(browserName !== 'chromium', 'Trusted mid-flight touch input via Chromium DevTools');
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await portal.open();
+/** A trusted input point stays on the presented avatar and its landing. */
+async function prepareAvoidanceTap(page: Page) {
   const dock = page.locator('aside[data-area="website"]');
   const avatar = dock.locator(':scope > button');
   await avatar.click({ trial: true });
   await dock.evaluate(async el => {
     await Promise.allSettled(el.getAnimations({ subtree: true }).filter(a => a.id === 'tg-travel').map(a => a.finished));
   });
-  const session = await page.context().newCDPSession(page);
   await avatar.evaluate(el => {
     const box = el.getBoundingClientRect();
     const obstacle = document.createElement('input');
     obstacle.id = 'tomy-moving-touch-obstacle';
     Object.assign(obstacle.style, { position: 'fixed', top: box.y + 'px', left: box.x + 'px',
       width: box.width + 'px', height: box.height + 'px' });
-    document.addEventListener('pointerdown', event => {
+    const record = (event: Event) => {
       const at = el.getBoundingClientRect();
-      const moving = el.parentElement!.getAnimations({ subtree: true }).some(a => a.id === 'tg-travel');
+      const flight = el.parentElement!.getAnimations().find(a => a.id === 'tg-travel');
+      const moving = !!flight;
       const [tx = 0, ty = 0] = getComputedStyle(el.parentElement!).translate.split(/\s+/).map(value => parseFloat(value) || 0);
-      // Capture the browser's own trusted pointer, before React handles it.
-      el.setAttribute('data-press-proof', JSON.stringify({
-        x: at.x, y: at.y, moving, remainingMotion: Math.hypot(tx, ty), trusted: event.isTrusted,
-        hit: event.target instanceof Node && el.contains(event.target),
+      // Capture native input before React handles it. A paused flight at
+      // click time proves the handoff even on runners with no intervening paint.
+      el.setAttribute('data-' + event.type + '-proof', JSON.stringify({
+        x: at.x, y: at.y, moving, remainingMotion: Math.hypot(tx, ty), paused: flight?.playState === 'paused',
+        trusted: event.isTrusted, hit: event.target instanceof Node && el.contains(event.target),
+        pointer: event instanceof PointerEvent ? event.pointerId : null,
+        device: event instanceof PointerEvent ? event.pointerType : null,
       }));
-    }, { once: true, capture: true });
+    };
+    for (const type of ['pointerdown', 'pointerup', 'click']) {
+      document.addEventListener(type, record, { once: true, capture: true });
+    }
     document.body.append(obstacle);
   });
   // Choose a real point in the intersection of the visible hitbox and
@@ -137,23 +141,166 @@ test('a trusted touch on Tomy during an avoidance walk freezes the visible tap t
     } while (performance.now() < limit);
     throw Error('No real moving avatar and landing overlap was visible for a trusted touch');
   });
-  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
-  const press = JSON.parse((await avatar.getAttribute('data-press-proof'))!);
-  expect(press).toMatchObject({ moving: true, trusted: true, hit: true });
-  expect(press.remainingMotion).toBeGreaterThan(2);
-  await page.evaluate(async () => {
-    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+  return { dock, avatar, point };
+}
+
+for (const input of ['touch', 'mouse'] as const) {
+  test(`a trusted ${input} on Tomy during an avoidance walk freezes the visible tap target and opens help`, async ({ page, portal, browserName }, testInfo) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await portal.open();
+    const session = input === 'touch' && browserName === 'chromium' ? await page.context().newCDPSession(page) : null;
+    const atomicTouch = input === 'touch' && !session;
+    const { dock, avatar, point } = await prepareAvoidanceTap(page);
+    // Chromium exposes separate trusted contact start/end through CDP.
+    // Other engines expose a real atomic touchscreen tap; verify their
+    // native pointerdown/click receipt and open geometry as well.
+    if (atomicTouch) await page.touchscreen.tap(point.x, point.y);
+    else if (session) await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+    else {
+      await page.mouse.move(point.x, point.y);
+      await page.mouse.down();
+    }
+    const press = JSON.parse((await avatar.getAttribute('data-pointerdown-proof'))!);
+    expect(press).toMatchObject({ moving: true, trusted: true, hit: true });
+    expect(press.remainingMotion).toBeGreaterThan(2);
+    if (!atomicTouch) {
+      await page.evaluate(async () => {
+        for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+      });
+      const held = (await avatar.boundingBox())!;
+      expect(Math.hypot(held.x - press.x, held.y - press.y)).toBeLessThanOrEqual(1);
+      if (session) await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      else await page.mouse.up();
+    }
+    await expect(dock.getByRole('region')).toBeVisible();
+    const opened = (await avatar.boundingBox())!;
+    expect(Math.hypot(opened.x - press.x, opened.y - press.y)).toBeLessThanOrEqual(1);
+    const click = JSON.parse((await avatar.getAttribute('data-click-proof'))!);
+    expect(click).toMatchObject({ moving: true, paused: true, trusted: true, hit: true });
+    expect(Math.hypot(click.x - press.x, click.y - press.y)).toBeLessThanOrEqual(1);
+    await expect(dock).toHaveAttribute('data-pinned', 'false');
+    await page.screenshot({ path: testInfo.outputPath(`tomy-website-mid-flight-${input}.png`) });
+    await page.keyboard.press('Escape');
+    await expect(dock.getByRole('region')).toHaveCount(0);
   });
-  const held = (await avatar.boundingBox())!;
-  expect(Math.hypot(held.x - press.x, held.y - press.y)).toBeLessThanOrEqual(1);
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await expect(dock.getByRole('region')).toBeVisible();
-  const opened = (await avatar.boundingBox())!;
-  expect(Math.hypot(opened.x - press.x, opened.y - press.y)).toBeLessThanOrEqual(1);
-  await expect(dock).toHaveAttribute('data-pinned', 'false');
-  await page.screenshot({ path: testInfo.outputPath('tomy-website-mid-flight-touch.png') });
-  await page.keyboard.press('Escape');
+}
+
+test('a second native pointing device cannot activate a held Tomy', async ({ page, portal, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Separate trusted touch and mouse hardware streams via Chromium DevTools');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await portal.open();
+  const dock = page.locator('aside[data-area="website"]');
+  const avatar = dock.locator(':scope > button');
+  await avatar.click({ trial: true });
+  await dock.evaluate(async el => {
+    await Promise.allSettled(el.getAnimations({ subtree: true }).filter(a => a.id === 'tg-travel').map(a => a.finished));
+  });
+  const box = (await avatar.boundingBox())!;
+  const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await avatar.evaluate(el => {
+    const rows: { type: string; pointer: number; device: string; trusted: boolean; hit: boolean }[] = [];
+    for (const type of ['pointerdown', 'pointerup', 'click']) {
+      document.addEventListener(type, event => {
+        if (!(event instanceof PointerEvent)) return;
+        rows.push({ type, pointer: event.pointerId, device: event.pointerType, trusted: event.isTrusted,
+          hit: event.target instanceof Node && el.contains(event.target) });
+        el.setAttribute('data-mixed-pointer-proof', JSON.stringify(rows));
+      }, { capture: true });
+    }
+  });
+  const session = await page.context().newCDPSession(page);
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+  // Both are real primary pointers of different types. The second press
+  // cannot take ownership while the original finger is still holding Tomy.
+  await page.mouse.click(point.x, point.y);
+  const rows = JSON.parse((await avatar.getAttribute('data-mixed-pointer-proof'))!);
+  const touchDown = rows.find((row: { type: string; device: string }) => row.type === 'pointerdown' && row.device === 'touch');
+  const mouseClick = rows.find((row: { type: string; device: string }) => row.type === 'click' && row.device === 'mouse');
+  expect(touchDown).toMatchObject({ trusted: true, hit: true });
+  expect(mouseClick).toMatchObject({ trusted: true, hit: true });
+  expect(mouseClick.pointer).not.toBe(touchDown.pointer);
   await expect(dock.getByRole('region')).toHaveCount(0);
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  const completed = JSON.parse((await avatar.getAttribute('data-mixed-pointer-proof'))!);
+  expect(completed).toContainEqual({ type: 'click', pointer: touchDown.pointer, device: 'touch', trusted: true, hit: true });
+  await expect(dock.getByRole('region')).toBeVisible();
+  await expect(dock).toHaveAttribute('data-pinned', 'false');
+});
+
+test('a cancelled native compatibility click releases the avoidance walk without opening help', async ({ page, portal, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Trusted touch input via Chromium DevTools');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const session = await page.context().newCDPSession(page);
+  await session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await portal.open();
+  const { dock, avatar, point } = await prepareAvoidanceTap(page);
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+  const press = JSON.parse((await avatar.getAttribute('data-pointerdown-proof'))!);
+  expect(press).toMatchObject({ moving: true, trusted: true, hit: true });
+  await page.evaluate(() => {
+    // A native touch can end without a compatibility click, for example
+    // when another handler cancels that browser default action.
+    document.addEventListener('touchend', event => {
+      const button = document.querySelector('aside[data-area="website"] > button')!;
+      const flight = button.parentElement!.getAnimations().find(a => a.id === 'tg-travel');
+      button.setAttribute('data-cancelled-touch-proof', JSON.stringify({
+        trusted: event.isTrusted, paused: flight?.playState === 'paused',
+      }));
+      event.preventDefault();
+    }, { once: true, capture: true, passive: false });
+  });
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  const up = JSON.parse((await avatar.getAttribute('data-pointerup-proof'))!);
+  expect(up).toMatchObject({ moving: true, paused: true, trusted: true, hit: true });
+  const cancelled = JSON.parse((await avatar.getAttribute('data-cancelled-touch-proof'))!);
+  expect(cancelled).toEqual({ trusted: true, paused: true });
+  expect(await avatar.getAttribute('data-click-proof')).toBeNull();
+  await expect(dock.getByRole('region')).toHaveCount(0);
+  // No click arrived: the paused journey must resume and finish, without a
+  // new press, false help opening, or accidental user pin.
+  await expect.poll(() => dock.evaluate(el => el.getAnimations().some(a => a.id === 'tg-travel' && a.playState === 'paused'))).toBe(false);
+  await expect.poll(() => dock.evaluate(el => el.getAnimations().some(a => a.id === 'tg-travel'))).toBe(false);
+  const landed = (await avatar.boundingBox())!;
+  expect(Math.hypot(landed.x - press.x, landed.y - press.y)).toBeGreaterThan(2);
+  await expect(dock.getByRole('region')).toHaveCount(0);
+  await expect(dock).toHaveAttribute('data-pinned', 'false');
+  await avatar.tap();
+  await expect(dock.getByRole('region')).toBeVisible();
+});
+
+test('a release just outside the held avatar is neither a tap nor a drag', async ({ page, portal }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await portal.open();
+  const dock = page.locator('aside[data-area="website"]');
+  const avatar = dock.locator(':scope > button');
+  await avatar.click({ trial: true });
+  await dock.evaluate(async el => {
+    await Promise.allSettled(el.getAnimations({ subtree: true }).filter(a => a.id === 'tg-travel').map(a => a.finished));
+  });
+  // Move less than the 6px drag threshold, but release just outside the
+  // actual avatar. Pointer capture must not turn that into a help action.
+  const point = await avatar.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    const x = box.left + 1, outside = box.left - 2, y = box.top + box.height / 2;
+    return {
+      x, outside, y, start: el.contains(document.elementFromPoint(x, y)),
+      end: el.contains(document.elementFromPoint(outside, y)),
+    };
+  });
+  expect(point).toMatchObject({ start: true, end: false });
+  await page.mouse.move(point.x, point.y);
+  await page.mouse.down();
+  await page.mouse.move(point.outside, point.y);
+  await page.mouse.up();
+  await expect(dock.getByRole('region')).toHaveCount(0);
+  await expect(dock).toHaveAttribute('data-pinned', 'false');
+  await expect(dock).toHaveAttribute('data-dragging', 'false');
+  await avatar.press('Enter');
+  await expect(dock.getByRole('region')).toBeVisible();
 });
 
 test('Tomy keeps a manual pin across cancelled touch drags, scrolling and rotation', async ({ page, portal, browserName }) => {

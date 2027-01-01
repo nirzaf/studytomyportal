@@ -221,6 +221,63 @@ test('the pinned companion stays mounted across navigation during speech', async
 
 test.describe('touch input', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  test('a second native pointer cannot open Practice help during a held touch', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/progress');
+    await settle(page);
+    const dock = page.locator('.tg-dock');
+    const avatar = dock.locator('.tg-avatar');
+    const box = (await avatar.boundingBox())!;
+    const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    await avatar.evaluate((el) => {
+      const clicks: { device: string; pointer: number; trusted: boolean }[] =
+        [];
+      document.addEventListener(
+        'click',
+        (event) => {
+          if (
+            !(event instanceof PointerEvent) ||
+            !el.contains(event.target as Node)
+          )
+            return;
+          clicks.push({
+            device: event.pointerType,
+            pointer: event.pointerId,
+            trusted: event.isTrusted,
+          });
+          el.setAttribute('data-native-clicks', JSON.stringify(clicks));
+        },
+        { capture: true },
+      );
+    });
+    const session = await page.context().newCDPSession(page);
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [point],
+    });
+    await page.mouse.click(point.x, point.y);
+    const premature = JSON.parse(
+      (await avatar.getAttribute('data-native-clicks'))!,
+    );
+    expect(premature).toHaveLength(1);
+    expect(premature[0]).toMatchObject({ device: 'mouse', trusted: true });
+    await expect(dock.locator('.tg-bubble')).toBeHidden();
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    });
+    const clicks = JSON.parse(
+      (await avatar.getAttribute('data-native-clicks'))!,
+    );
+    expect(clicks).toHaveLength(2);
+    expect(clicks[1]).toMatchObject({ device: 'touch', trusted: true });
+    expect(clicks[1].pointer).not.toBe(clicks[0].pointer);
+    await expect(dock.locator('.tg-bubble')).toBeInViewport({ ratio: 1 });
+    await expect(dock).toHaveAttribute('data-pinned', 'false');
+  });
+
   test('touch cancellation restores the last pin, including after rotation', async ({
     page,
   }) => {
@@ -466,6 +523,103 @@ const blockRight = (page: Page) =>
     el.style.cssText =
       'position:fixed;top:0;bottom:0;right:0;width:150px;pointer-events:none';
   });
+
+test('a real tap keeps the Practice mascot paused through the native click', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1120, height: 720 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/progress');
+  await settle(page);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const dock = page.locator('.tg-dock');
+  const avatar = dock.locator('.tg-avatar');
+  await avatar.evaluate((el) => {
+    const record = (event: Event) => {
+      const box = el.getBoundingClientRect();
+      const flight = el
+        .parentElement!.getAnimations()
+        .find((animation) => animation.id === 'tg-travel');
+      el.setAttribute(
+        'data-' + event.type + '-proof',
+        JSON.stringify({
+          x: box.x,
+          y: box.y,
+          moving: !!flight,
+          paused: flight?.playState === 'paused',
+          trusted: event.isTrusted,
+          hit: event.target instanceof Node && el.contains(event.target),
+        }),
+      );
+    };
+    for (const type of ['pointerdown', 'click']) {
+      document.addEventListener(type, record, { once: true, capture: true });
+    }
+  });
+  await blockRight(page);
+  // Hit-test a point on both the moving avatar and its landing box.
+  const point = await page.evaluate(async () => {
+    const limit = performance.now() + 6000;
+    do {
+      const el = document.querySelector('.tg-avatar')!;
+      const dock = el.parentElement!;
+      const box = el.getBoundingClientRect();
+      const [tx = 0, ty = 0] = getComputedStyle(dock)
+        .translate.split(/\s+/)
+        .map((value) => parseFloat(value) || 0);
+      const left = Math.max(box.left, box.left - tx);
+      const right = Math.min(box.right, box.right - tx);
+      const top = Math.max(box.top, box.top - ty);
+      const bottom = Math.min(box.bottom, box.bottom - ty);
+      const x = (left + right) / 2;
+      const y = (top + bottom) / 2;
+      if (
+        dock
+          .getAnimations()
+          .some((animation) => animation.id === 'tg-travel') &&
+        Math.hypot(tx, ty) > 12 &&
+        right - left >= 24 &&
+        bottom - top >= 24 &&
+        el.contains(document.elementFromPoint(x, y))
+      )
+        return { x, y };
+      await new Promise(requestAnimationFrame);
+    } while (performance.now() < limit);
+    throw Error('No real moving avatar and landing overlap was visible');
+  });
+  await page.mouse.move(point.x, point.y);
+  await page.mouse.down();
+  const press = JSON.parse(
+    (await avatar.getAttribute('data-pointerdown-proof'))!,
+  );
+  expect(press).toMatchObject({ moving: true, trusted: true, hit: true });
+  await page.evaluate(async () => {
+    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+  });
+  const held = (await avatar.boundingBox())!;
+  expect(Math.hypot(held.x - press.x, held.y - press.y)).toBeLessThanOrEqual(1);
+  await page.mouse.up();
+  const click = JSON.parse((await avatar.getAttribute('data-click-proof'))!);
+  expect(click).toMatchObject({
+    moving: true,
+    paused: true,
+    trusted: true,
+    hit: true,
+  });
+  expect(Math.hypot(click.x - press.x, click.y - press.y)).toBeLessThanOrEqual(
+    1,
+  );
+  await expect(dock.locator('.tg-bubble')).toBeInViewport({ ratio: 1 });
+  await expect(dock).toHaveAttribute('data-pinned', 'false');
+  await page.screenshot({
+    path: testInfo.outputPath('tomy-practice-native-tap.png'),
+  });
+  await page.keyboard.press('Escape');
+  await expect(dock.locator('.tg-bubble')).toBeHidden();
+  await avatar.press('Enter');
+  await expect(dock.locator('.tg-bubble')).toBeInViewport({ ratio: 1 });
+});
 
 test('Tomy runs and leaps to a new spot, then lands at rest', async ({
   page,
