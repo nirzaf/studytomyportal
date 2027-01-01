@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { audiences, nextTip, type Audience, type Tip } from './tips'
 import manifest from './assets/tips/manifest.json'
 
@@ -12,6 +12,7 @@ export function StudyTips({ read, stop, initial }: {
   const [band, setBand] = useState(initial)
   const [recent, setRecent] = useState<string[]>([])
   const [tip, setTip] = useState<Tip>()
+  useEffect(() => () => { if (tip) stop() }, [tip, stop])
   function choose() {
     stop()
     const next = nextTip(manifest.entries, band, recent)
@@ -33,8 +34,8 @@ export function StudyTips({ read, stop, initial }: {
         </select>
       </label>
       <button type="button" onClick={choose}>{tip ? 'Another tip' : 'Show a tip'}</button>
+      <p role="status" aria-atomic="true">{tip?.text}</p>
       {tip && <>
-        <p role="status">{tip.text}</p>
         <button type="button" onClick={() => read(tip)}>Read this tip</button>
       </>}
     </div>

@@ -9,6 +9,7 @@ import { useTomyPosition } from '../tomy-position'
 import { pickTrick, TRICK_MS, type Reaction, type Trick } from '../reaction'
 import { clues, welcome } from './lines'
 import { current, startRound, SUBJECTS, type Round } from './challenge'
+import { finishLine, reactionLine } from './dialogue'
 import { QuickCheck } from './QuickCheck'
 import { NarrationTools, SpokenText } from '../narration'
 import { useVoice } from './useVoice'
@@ -123,6 +124,8 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
     : screen === 'subjects' ? null : !item ? welcome.finish
     : round.hint ? item.hint : item.option?.says ?? item.question.ask
   const narration = screen === 'home' && hint && localHint ? null : message
+  const reply = screen !== 'round' ? undefined : !item ? finishLine(round)
+    : item.option && !round.hint ? reactionLine(round, item.right) : undefined
   const successful = screen === 'round' && (!item || item.right)
 
   useEffect(() => {
@@ -185,13 +188,19 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
 
   // Voice settings affect the next utterance. Changing speed or highlighting
   // must not replay a stopped prompt or a previous tap sound.
+  const lastFeedback = useRef(-Infinity)
   const readPrompt = useEffectEvent((text: string) => {
-    if (!Array.from(document.querySelectorAll<HTMLMediaElement>('video, audio')).some(media => !media.paused)) void say(text)
+    // Keep rapid guesses silent. An explicit replay always reads the current feedback.
+    if (reply && item) {
+      if (performance.now() - lastFeedback.current < 8000) return
+      lastFeedback.current = performance.now()
+    }
+    void say(text, reply)
   })
   useEffect(() => {
     if (open && auto && narration) readPrompt(narration)
     return stop
-  }, [auto, narration, open, stop])
+  }, [auto, narration, reply, open, stop])
 
   const respond = useCallback(() => {
     if (calm) return
@@ -330,10 +339,10 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
             </> : <QuickCheck round={round} change={move} />}
           </div>
           <div className={styles.tools}>
-            {narration && <button type="button" onClick={() => speaking ? stop() : void say(narration)}>
+            {(speaking || narration) && <button type="button" onClick={() => speaking ? stop() : narration && void say(narration, reply)}>
               {speaking ? <><Square /> Stop</> : <><Volume2 /> Read to me</>}
             </button>}
-            <button type="button" aria-pressed={!auto} aria-label={auto ? 'Mute Tomy' : 'Unmute Tomy'} title="Toggle automatic speech" onClick={() => {
+            <button type="button" aria-label={auto ? 'Mute Tomy' : 'Unmute Tomy'} title="Toggle automatic speech" onClick={() => {
               const next = !auto
               if (!next) voice.silence()
               else voice.unlock() // start the browser output in the actual user gesture
@@ -343,7 +352,7 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
               {auto ? <Volume2 /> : <VolumeX />} {auto ? 'Mute' : 'Unmute'}
             </button>
             <button type="button" onClick={() => disable(true)}>Hide for this tab</button>
-            <NarrationTools voice={voice} tipsFor={!restricted && screen === 'home' && !busy ? '7–9' : undefined} />
+            <NarrationTools voice={voice} tipsFor={!restricted && screen === 'home' && passage === null && !hint && !busy ? '7–9' : undefined} />
             {pinned && <button type="button" title="Reset position" aria-label="Reset position" onClick={position.reset}><RotateCcw /></button>}
           </div>
           {failed && <p role="status" className={styles.error}>Audio unavailable. You can still read the text or try again.</p>}

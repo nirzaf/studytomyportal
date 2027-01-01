@@ -12,6 +12,7 @@ import { playEffect } from './tomy-sound';
 import type { Trick } from './reaction';
 
 import type { Audience, Tip } from './tips';
+export { lessonBand } from './tips';
 
 const StudyTips = lazy(() => import('./StudyTips')
   .then(module => ({ default: module.StudyTips }))
@@ -61,7 +62,8 @@ export function useNarrator(enableWorker: boolean) {
   const [word, setWord] = useState(-1);
   const reader = useRef<Reading | null>(null);
   const context = useRef<AudioContext | null>(null);
-  const last = useRef<{ path: string; audio: AudioBuffer } | null>(null);
+  // Keep the challenge and response banks warm together. Never cache device speech.
+  const buffers = useRef(new Map<string, AudioBuffer>());
   const meter = useRef<(() => number) | null>(null);
   const effect = useRef<(() => void) | null>(null);
   const mouth = useCallback(() => {
@@ -142,7 +144,7 @@ export function useNarrator(enableWorker: boolean) {
       silence();
       void context.current?.close().catch(() => {});
       context.current = null;
-      last.current = null;
+      buffers.current.clear();
     };
   }, [silence]);
 
@@ -409,23 +411,37 @@ export function useNarrator(enableWorker: boolean) {
               )
             )
               throw Error('Invalid clip');
-            if (last.current?.path === clip.path) counters.cacheHits++;
-            else {
-              const response = await fetch(clip.path, {
-                signal,
-                credentials: 'omit',
-                redirect: 'error',
-              });
-              if (signal.aborted) return;
-              if (!response.ok) throw Error('Recording missing');
-              const bytes = await response.arrayBuffer();
-              if (signal.aborted) return;
-              const audio = await output.decodeAudioData(bytes);
-              if (signal.aborted) return;
-              last.current = { path: clip.path, audio };
+            let audio = buffers.current.get(clip.path);
+            if (audio) {
+              counters.cacheHits++;
+              buffers.current.delete(clip.path);
+            } else {
+              try {
+                const response = await fetch(clip.path, {
+                  signal,
+                  credentials: 'omit',
+                  redirect: 'error',
+                });
+                if (signal.aborted) return;
+                if (!response.ok) throw Error('Recording missing');
+                const bytes = await response.arrayBuffer();
+                if (signal.aborted) return;
+                audio = await output.decodeAudioData(bytes);
+                if (signal.aborted) return;
+              } catch (error) {
+                if (signal.aborted) return;
+                if (!clip.optional) throw error;
+                counters.fallbacks++;
+                continue;
+              }
             }
+            if (buffers.current.size >= 3) {
+              const oldest = buffers.current.keys().next().value;
+              if (oldest) buffers.current.delete(oldest);
+            }
+            buffers.current.set(clip.path, audio);
             await play(
-              last.current.audio,
+              audio,
               clip.line ?? text,
               clip.start,
               clip.seconds,
@@ -507,7 +523,9 @@ export function NarrationTools({ voice, tipsFor }: { voice: Narrator; tipsFor?: 
           {voice.paused ? 'Resume' : 'Pause'}
         </button>
       )}
-      <details className="tg-reading">
+      <details className="tg-reading" onToggle={event => {
+        if (!event.currentTarget.open && showTips) voice.stop();
+      }}>
         <summary>Voice settings</summary>
         <label>
           Speed{' '}
@@ -537,11 +555,12 @@ export function NarrationTools({ voice, tipsFor }: { voice: Narrator; tipsFor?: 
             {[0.25, 0.5, 0.75, 1].map(level => <option key={level} value={level}>{level * 100}%</option>)}
           </select>
         </label>
-        {tipsEnabled && tipsFor && (showTips
-          ? <Suspense fallback={<span role="status">Loading tips…</span>}>
-              <StudyTips initial={tipsFor} read={voice.tip} stop={voice.stop} />
-            </Suspense>
-          : <button type="button" onClick={() => setShowTips(true)}>Study tips</button>)}
+        {tipsEnabled && tipsFor && <>
+          <button type="button" aria-expanded={showTips} onClick={() => setShowTips(!showTips)}>Study tips</button>
+          {showTips && <Suspense fallback={<span role="status">Loading tips…</span>}>
+            <StudyTips key={tipsFor} initial={tipsFor} read={voice.tip} stop={voice.stop} />
+          </Suspense>}
+        </>}
         {voice.canUseWorker && (
           <label>
             <input

@@ -1,3 +1,4 @@
+import { tryTogether } from './dialogue'
 import { QUESTIONS, SUBJECTS, type Subject } from '@studytomy/ui/visual-practice/questions'
 import { challengeHints } from './lines'
 
@@ -23,23 +24,6 @@ export type Round = ReturnType<typeof startRound>
 
 export function replayRound(round: Round): Round {
   return { ...startRound(round.subject), replay: round.replay + 1 }
-}
-
-// A second request gives a concrete way to try the idea. Keep these
-// prompts local to the public exercises, never an assessed lesson.
-const tryTogether: Record<Subject, readonly [string, string]> = {
-  Maths: [
-    'Let’s share a chocolate bar with six squares. How many squares would you break off for half the bar?',
-    'Fold a square in half, then in half again. How many little squares cover the first half?',
-  ],
-  English: [
-    'Draw a line from 2019 to today. Does Nimal’s story stop before it reaches today?',
-    'Imagine you’re at the stop with me. We got here at seven and the bus is late. Are we still waiting?',
-  ],
-  Science: [
-    'Picture a camera taking one photo each second. With no net push, what happens to the gaps between photos of the puck?',
-    'Imagine standing on scales in the lift. Once the speed is steady, would you feel heavier, lighter or just the same?',
-  ],
 }
 
 export function toggleClue(round: Round): Round {

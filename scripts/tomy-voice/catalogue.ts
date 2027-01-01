@@ -1,3 +1,4 @@
+import { challengeDialogue } from '../../packages/tomy/panel/dialogue'
 import { readFileSync } from 'node:fs'
 import { spokenForm } from '../../packages/tomy/voice'
 
@@ -21,5 +22,17 @@ for (const row of source.trim().split(/\r?\n/)) {
 for (const group of groups) {
   const entries = approved.filter(line => line.audience === group)
   if (new Set(entries.map(line => line.emotion)).size !== 14) throw Error('Missing emotional range')
+}
+if (process.argv.includes('--include-replies')) {
+  for (const [emotion, replies] of Object.entries(challengeDialogue)) {
+    for (const text of replies) {
+      if (!text.trim() || lines.has(text)) throw Error('Invalid or repeated challenge line')
+      lines.add(text)
+      const id = 'reply-' + text.toLowerCase().replace(/[^a-z]+/g, '-').slice(0, 48)
+      if (ids.has(id)) throw Error('Duplicate challenge ID')
+      ids.add(id)
+      approved.push({id, audience: 'challenge', emotion, text, spoken: spokenForm(text)})
+    }
+  }
 }
 console.log(JSON.stringify(approved))
