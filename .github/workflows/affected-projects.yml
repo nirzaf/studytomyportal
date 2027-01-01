@@ -25,3 +25,10 @@ jobs:
       - name: Detect exact affected projects
         id: plan
         run: bun scripts/ci/detect-changes.ts
+      - name: Retain detailed change-plan evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: affected-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/studytomy-affected-plan.json
+          retention-days: 14
+          if-no-files-found: error

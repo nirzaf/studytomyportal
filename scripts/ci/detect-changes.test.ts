@@ -1,5 +1,5 @@
 import { describe,expect,test } from 'bun:test'
-import { classify,declaredGraph,parseDiff,compare,lastDeployed,requiredJobsPassed } from './detect-changes'
+import { classify,declaredGraph,parseDiff,compare,lastDeployed,requiredJobsPassed,compactPlan } from './detect-changes'
 const graph=declaredGraph()
 graph.get('tomy')!.add('website').add('web').add('practice')
 graph.get('ui')!.add('tomy')
@@ -25,4 +25,19 @@ describe('affected projects and fail-closed release evidence',()=>{
   test('16 verified rollback records actual restored revision',()=>expect(lastDeployed([receipt(b,'success',2),receipt(a,'success',3)],'website','production')).toBe(a))
   test('17 no production changes, expected skipped statuses',()=>{expect(plan().deploys).toEqual([]);expect(requiredJobsPassed({a:true,b:false},{a:'success',b:'skipped'})).toBe(true);expect(requiredJobsPassed({a:true},{a:'skipped'})).toBe(false);expect(requiredJobsPassed({a:false},{a:'failure'})).toBe(false)})
   test('18 transitive shared UI -> Tomy -> all hosts',()=>expect(plan('packages/ui/visual-practice/QuestionText.tsx').deploys).toEqual(['website','web','practice']))
+})
+
+test('large import remains below the Actions output limit without losing full evidence',()=>{
+  const changes=Array.from({length:5000},(_,i)=>({ status:'A', paths:[`apps/practice/content/lessons/${i}/`+'lesson-'.repeat(30)+'.ts'] }))
+  changes.push({status:'R100',paths:['apps/website/src/old.tsx','apps/web/src/new.tsx']},{status:'D',paths:['packages/tomy/tomy-art.ts']})
+  const full=classify(changes,graph)
+  expect(full.files.length).toBe(5003)
+  expect(full.deploys).toEqual(['website','web','practice'])
+  expect(Buffer.byteLength(JSON.stringify(full),'utf16le')).toBeGreaterThan(1048576)
+  const summary=compactPlan(full)
+  expect(summary.changedPaths).toBe(5003)
+  expect(summary.changedEntries).toBe(5002)
+  expect(summary.required).toEqual(full.required)
+  expect(summary.deploys).toEqual(full.deploys)
+  expect(Buffer.byteLength(JSON.stringify(summary),'utf16le')).toBeLessThan(16384)
 })

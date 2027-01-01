@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, appendFileSync } from 'node:fs'
+import { existsSync, readFileSync, appendFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, posix } from 'node:path'
 
 export const projects = ['website', 'web', 'practice', 'api', 'collab', 'tomy', 'ui', 'sdk', 'packages', 'cli', 'e2e', 'lab', 'docs', 'automation'] as const
@@ -174,6 +174,13 @@ export function lastDeployed(receipts:DeploymentReceipt[],target:string,environm
   return latest.revision
 }
 
+/** A large import can exceed Actions' one-megabyte job-output limit. Keep
+ * names and raw diffs in the downloadable evidence, not in job outputs. */
+export function compactPlan(plan: ReturnType<typeof classify>) {
+  const { changes, files, ...aggregate } = plan
+  return { ...aggregate, reason: aggregate.reason.slice(0, 400), changedPaths: files.length, changedEntries: changes.length }
+}
+
 function main() {
   const cwd=process.cwd()
   const event=process.env.GITHUB_EVENT_NAME??'local'
@@ -188,9 +195,11 @@ function main() {
   } catch {
     plan=classify([],declaredGraph(),false,'Dependency analysis failed; run all validation')
   }
-  console.log(JSON.stringify(plan,null,2))
+  const aggregate=compactPlan(plan)
+  console.log(JSON.stringify(aggregate,null,2))
+  if (process.env.RUNNER_TEMP) writeFileSync(join(process.env.RUNNER_TEMP,'studytomy-affected-plan.json'),JSON.stringify(plan,null,2)+'\n')
   if(process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT,
-    `plan=${JSON.stringify(plan)}\nwebsite=${plan.website}\nwebsite_build=${plan.websiteBuild}\npractice=${plan.practice}\npractice_build=${plan.practiceBuild}\ntomy=${plan.tomy}\n`)
+    `plan=${JSON.stringify(aggregate)}\nwebsite=${plan.website}\nwebsite_build=${plan.websiteBuild}\npractice=${plan.practice}\npractice_build=${plan.practiceBuild}\ntomy=${plan.tomy}\n`)
   if(process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,
     `## Affected projects\n\n${plan.reason}\n\nValidation: ${plan.affected.join(', ') || 'none'}\n\nProduction inputs: ${plan.production.join(', ') || 'none'}\n\nEligible inputs: ${plan.deploys.join(', ') || 'none'} (release verification still required).\n\nChanged paths: ${plan.files.length}\n`)
 }
