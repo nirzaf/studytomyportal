@@ -64,9 +64,13 @@ ${level.hints.map((hint, i) => `${i + 1}. ${hint}`).join('\n')}
 }
 
 function gameSpec(game: GameDefinition): string {
+  const source =
+    game.id === 'plank-bridge'
+      ? '../../packages/game-engine/plank-bridge.ts'
+      : `lib/games/${game.id}.ts`;
   return `# ${game.title}
 
-Generated from \`lib/games/${game.id}.ts\` by \`bun run games:specs\`. Edit the game definition, not this file.
+Generated from \`${source}\` by \`bun run games:specs\`. Edit the game definition, not this file.
 
 ## Concept
 

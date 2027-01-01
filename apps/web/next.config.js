@@ -68,7 +68,7 @@ try {
 
 /** @type {import('common.next').NextConfig} */
 const nextConfig = {
-  transpilePackages: ['@studytomy/tomy', '@studytomy/ui'],
+  transpilePackages: ['@studytomy/tomy', '@studytomy/ui', '@studytomy/game-engine', '@studytomy/learning-types'],
   // Instrument the Node runtime once, outside the server route bundles.
   serverExternalPackages: [
     '@opentelemetry/api', '@opentelemetry/sdk-node', '@opentelemetry/resources',

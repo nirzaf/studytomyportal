@@ -221,6 +221,12 @@ describe('what the page says', async () => {
     expect(html).not.toContain(copy.maths.hint)
   })
 
+  test('the public landing invites visitors to play Plank Bridge Builders in the Portal', () => {
+    const html = render(orgWith())
+    expect(html).toContain('/games/plank-bridge"')
+    expect(html).toContain(copy.bridge.play)
+  })
+
   test('missing settings promise nothing extra', () => {
     expect(getLandingFacts(null)).toEqual({ aiEnabled: false, reportsEnabled: false, inviteOnly: false, footerNote: '' })
   })

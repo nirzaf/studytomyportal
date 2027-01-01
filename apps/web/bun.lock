@@ -63,6 +63,8 @@
         "@radix-ui/react-tooltip": "^1.4.1",
         "@react-email/components": "1.0.12",
         "@sentry/nextjs": "^11.16.0",
+        "@studytomy/game-engine": "workspace:*",
+        "@studytomy/learning-types": "workspace:*",
         "@studytomy/tomy": "workspace:*",
         "@studytomy/ui": "workspace:*",
         "@tanstack/react-query": "^5.108.4",
@@ -173,6 +175,17 @@
         "tailwindcss": "^4.3.5",
         "typescript": "6.0.3",
       },
+    },
+    ".studytomy-shared/game-engine": {
+      "name": "@studytomy/game-engine",
+      "version": "1.0.0",
+      "dependencies": {
+        "@studytomy/learning-types": "workspace:*",
+      },
+    },
+    ".studytomy-shared/learning-types": {
+      "name": "@studytomy/learning-types",
+      "version": "1.0.0",
     },
     ".studytomy-shared/tomy": {
       "name": "@studytomy/tomy",
@@ -941,6 +954,10 @@
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
     "@standard-schema/utils": ["@standard-schema/utils@0.3.0", "", {}, "sha512-e7Mew686owMaPJVNNLs55PUvgz371nKgwsc4vxE49zsODpJEnxgxRo2y/OKrqueavXgZNMDVj3DdHFlaSAeU8g=="],
+
+    "@studytomy/game-engine": ["@studytomy/game-engine@workspace:.studytomy-shared/game-engine"],
+
+    "@studytomy/learning-types": ["@studytomy/learning-types@workspace:.studytomy-shared/learning-types"],
 
     "@studytomy/tomy": ["@studytomy/tomy@workspace:.studytomy-shared/tomy"],
 
