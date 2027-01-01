@@ -364,15 +364,6 @@ test('the guide follows what the visitor does, without written steps', async ({ 
   test.setTimeout(60_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await portal.open();
-  // The #96 WebKit trace reached the correct 3.17s result and Guide finished
-  // 16ms after the final 15s deadline at the default 0.5× playback. Use the
-  // real visitor-accessible speed control, as in the full guided experiment;
-  // default speed and the advancing physical clock are verified separately.
-  const speed = portal.stage.getByRole('slider', { name: /^Playback speed(?:\s|$)/ });
-  await expect(speed).toHaveValue('0.5');
-  await speed.press('End');
-  await expect(speed).toHaveValue('2');
-  await expect(speed).toHaveAttribute('aria-valuetext', '2 times normal speed');
   await expect(page.getByText('Guided walkthrough')).toHaveCount(0);
   // Exercise the same public speed control as the automatic journey.
   // The conservation test separately verifies the default playback clock.
@@ -406,9 +397,6 @@ test('the guide follows what the visitor does, without written steps', async ({ 
   await portal.button('Start').click();
   await expect(remote(page)).toHaveAccessibleName('Guide finished', { timeout: 15_000 });
   await expect(portal.stage).toContainText('The carts stuck and moved together at 1 m/s. Total momentum stayed at 6 kg m/s, but 6 J');
-  await expect(portal.stage).toContainText('Time 3.17 s');
-
-  await expect(portal.stage).toContainText('The carts stuck and moved together at 1 m/s.');
   await expect(portal.stage).toContainText('Time 3.17 s');
 
   // The next activity is one press away, and its guide carries straight on.
