@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowDown, ArrowRight, ArrowUp, Check, Eye, Grab, Keyboard, MoveHorizontal, Pointer, RotateCcw, X } from 'lucide-react';
 import { driver, type AdvanceOn, type Driver } from 'driver.js/headless';
 import { useReducedMotion } from '@/hooks/useRenderQuality';
@@ -9,6 +9,8 @@ import { find } from './find';
 import { FINISHED, useGuides } from './GuideProvider';
 
 export interface OverlayProps {
+  /** Only the current turn may show or listen for learner interactions. */
+  active: boolean;
   /** The demo to point inside. */
   demo: HTMLElement;
   place: string;
@@ -85,15 +87,15 @@ function seenPart(thing: Element, root: Element, screen: Box): Box {
 }
 
 /** What the remote should leave in view: first the thing pointed at, then controls and words, then pictures. */
-function keepClear(demo: Element, thing: Element, path: HandPath | null, flag: boolean): Avoid[] {
+function keepClear(demo: Element, thing: Element | null, path: HandPath | null, flag: boolean): Avoid[] {
   const hand = ({ x, y }: Point): Box => ({ x: x - 24, y: y - 24, width: 64, height: 80 });
-  const list: Avoid[] = [{ box: thing.getBoundingClientRect(), weight: path ? 12 : 0.4, interactive: !!path }];
+  const list: Avoid[] = thing ? [{ box: thing.getBoundingClientRect(), weight: path ? 12 : 0.4, interactive: !!path }] : [];
   if (path) list.push({ box: hand(path.tip), weight: 3 });
   if (path?.end) list.push({ box: hand(path.end), weight: 3 });
   if (path?.end && flag) list.push({ box: { x: path.end.x - 30, y: path.end.y - 54, width: 60, height: 32 }, weight: 6 });
   const interactive = 'button, input, select, textarea, summary, a[href], [role="button"], [role="link"], [contenteditable="true"]';
   for (const element of demo.querySelectorAll(interactive + ', label, p, h2, h3, h4, legend, output, dl, canvas, svg[role="img"]')) {
-    if (element.closest('[data-guide-layer]') || element.contains(thing)) continue;
+    if (element.closest('[data-guide-layer]') || (thing && element.contains(thing))) continue;
     const actionable = element.matches(interactive);
     const weight = element.matches('canvas, svg') ? 0.3 : actionable ? 1.5 : 1;
     list.push({ box: element.getBoundingClientRect(), weight, interactive: actionable });
@@ -146,8 +148,8 @@ const remoteButton = 'demo-press on-dark grid size-11 shrink-0 place-items-cente
  * A guide without written steps. A hand shows the gesture on the real control, and the
  * guide moves on when the visitor makes it. Driver.js keeps track of the steps.
  */
-export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: OverlayProps) {
-  const { following, ask, follow, stop, takeFocus, steps: saved } = useGuides();
+export default function GuideOverlay({ active, demo, place, id, steps, next, top = 0 }: OverlayProps) {
+  const { following, ask, follow, complete, dismissCompleted, stop, takeFocus, steps: saved } = useGuides();
   const calm = useReducedMotion();
   const engaged = following === id;
   const [index, setIndex] = useState<number | null>(null);
@@ -180,26 +182,35 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
   }, []);
 
   /** Finds where everything is now. */
-  const measure = useCallback(() => {
+  const measure = useCallback((finished = false) => {
     if (now.current.dragging) return;
     const at = Math.min(now.current.index, steps.length - 1);
     const step = steps[at];
-    const thing = find(demo, step.at);
-    if (!thing) return;
+    const thing = finished ? null : find(demo, step.at);
+    if (!thing && !finished) return;
     const origin = demo.getBoundingClientRect();
     const screen = clearWindow(demo);
-    const whole = thing.getBoundingClientRect();
-    const seen = seenPart(thing, demo, screen);
+    const room = overlap(origin, screen);
+    // A completed guide no longer points to a step. Place its controls
+    // around the current visible demo, even if the last target disappeared.
+    const whole = thing ? thing.getBoundingClientRect() : room;
+    const seen = thing ? seenPart(thing, demo, screen) : room;
     const visible = comfortablySeen(whole, seen, screen);
     const local = <T extends Point>(point: T): T => ({ ...point, x: Math.round(point.x - origin.x), y: Math.round(point.y - origin.y) });
-    const room = overlap(origin, screen);
     const bar = Math.max(0, origin.y + top - room.y);
     const cut = visible && seen.width > 0 ? { ...seen } : { x: whole.x, y: whole.y, width: whole.width, height: whole.height };
     const ring = { x: cut.x - 6, y: cut.y - 6, width: Math.round(cut.width + 12), height: Math.round(cut.height + 12) };
-    const path = handPath(demo, step, thing);
+    const path = thing ? handPath(demo, step, thing) : null;
     const size = { width: remote.current?.offsetWidth ?? 170 + steps.length * 12, height: remote.current?.offsetHeight ?? 52 };
     const spot = now.current.spotFor === at ? now.current.spot : undefined;
-    const place = placeRemote(ring, size, { ...room, y: room.y + bar, height: Math.max(0, room.height - bar) }, keepClear(demo, thing, path, step.shows !== undefined), spot);
+    const avoid = keepClear(demo, thing, path, step.shows !== undefined);
+    // The completed controls are free to occupy any clear part of the demo;
+    // don't choose a spot over the separate study-companion button either.
+    if (finished) {
+      const tomy = document.querySelector('aside[data-area="website"]');
+      if (tomy?.getClientRects().length) avoid.push({ box: tomy.getBoundingClientRect(), weight: 12, interactive: true });
+    }
+    const place = placeRemote(ring, size, { ...room, y: room.y + bar, height: Math.max(0, room.height - bar) }, avoid, spot);
     Object.assign(now.current, { spotFor: at, spot: place.spot });
     const next: View = {
       step: at,
@@ -214,14 +225,14 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
 
   // The last step of a guide can open another activity. Whoever followed it there keeps being guided.
   useEffect(() => {
-    if (following !== null && following !== id && saved.get(following) === FINISHED) follow(id);
-  }, [follow, following, id, saved]);
+    if (active && following !== null && following !== id && saved.get(following) === FINISHED) follow(id);
+  }, [active, follow, following, id, saved]);
 
   // Someone who asked with the keyboard can carry on from the remote.
   const ready = view !== null;
   useEffect(() => {
-    if (ready && takeFocus()) main.current?.focus({ preventScroll: true });
-  }, [ready, takeFocus]);
+    if (active && ready && takeFocus()) main.current?.focus({ preventScroll: true });
+  }, [active, ready, takeFocus]);
 
   // Driver.js decides which step is showing. It waits for controls, and hears the visitor use them.
   useEffect(() => {
@@ -279,8 +290,7 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
       },
       onDestroyed: (_, __, { reason }) => {
         if (reason !== 'done') return;
-        saved.set(id, FINISHED);
-        follow(null);
+        complete(place, id);
         setIndex(null);
         setPhase('done');
       },
@@ -294,7 +304,7 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
       cancelDrag.current?.();
       guide.destroy();
     };
-  }, [demo, follow, id, measure, saved, steps]);
+  }, [complete, demo, id, measure, place, saved, steps]);
 
   // Follows the thing pointed at, and notices results that no single click can announce.
   useEffect(() => {
@@ -358,8 +368,50 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
     };
   }, [phase, bring, demo, measure, steps]);
 
+  // A finished remote still offers Next, Replay and Close, but it must
+  // remain clear of live controls as feedback, layout and the viewport move.
+  // Observe only actual changes; don't restart the guide's polling or react
+  // to its own transform/status mutations.
+  useLayoutEffect(() => {
+    if (!active || phase !== 'done') return;
+    let frame = 0;
+    const soon = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        measure(true);
+      });
+    };
+    // The completed remote has a different width and no active hand.
+    measure(true);
+    const resize = new ResizeObserver(soon);
+    resize.observe(demo);
+    resize.observe(document.body);
+    if (remote.current) resize.observe(remote.current);
+    const content = new MutationObserver(records => {
+      if (records.some(({ target }) => {
+        const element = target instanceof Element ? target : target.parentElement;
+        return element && !element.closest('[data-guide-layer]');
+      })) soon();
+    });
+    content.observe(demo, {
+      childList: true, characterData: true, subtree: true,
+      attributes: true, attributeFilter: ['hidden', 'open', 'aria-hidden'],
+    });
+    window.addEventListener('scroll', soon, { passive: true, capture: true });
+    window.addEventListener('resize', soon);
+    return () => {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      content.disconnect();
+      window.removeEventListener('scroll', soon, { capture: true });
+      window.removeEventListener('resize', soon);
+    };
+  }, [active, phase, demo, measure]);
+
   // Steps aside for a visitor who is doing something else, and catches up with one who is ahead.
   useEffect(() => {
+    if (!active) return;
     const state = now.current;
     let timer = 0;
     let catchUp = 0;
@@ -377,7 +429,10 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
       }, SETTLE_MS);
     };
     const elsewhere = () => {
-      if (phase === 'done') return setPhase('closed');
+      if (phase === 'done') {
+        dismissCompleted(id);
+        return setPhase('closed');
+      }
       setAside(true);
       window.clearTimeout(timer);
       timer = window.setTimeout(() => setAside(false), latest.current.engaged ? ASIDE_MS.following : ASIDE_MS.hinting);
@@ -429,7 +484,7 @@ export default function GuideOverlay({ demo, place, id, steps, next, top = 0 }: 
       window.removeEventListener('pointerup', up, { capture: true });
       window.removeEventListener('pointercancel', up, { capture: true });
     };
-  }, [demo, phase, steps]);
+  }, [active, demo, dismissCompleted, id, phase, steps]);
 
   /** Drags on the page itself, with the hand on top. The demo hears the same events a finger makes. */
   const drag = async (thing: Element, { tip, end }: HandPath) => {
