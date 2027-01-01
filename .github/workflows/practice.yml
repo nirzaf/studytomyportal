@@ -275,12 +275,43 @@ jobs:
             done
           done
 
+  # Neither Practice target may activate until the existing Worker routing
+  # and exact selected revision have passed the protected read-only preflight.
+  worker-preflight:
+    name: Verify active Practice Worker before either publication
+    needs: [release-gate, detect]
+    environment: practice-cloudflare
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      active-version: ${{ steps.provider.outputs.active-version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/ci
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.5.0
+      - name: Verify current tip and exact active Worker
+        id: provider
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_PREVIOUS: ${{ fromJSON(needs.detect.outputs.plan).releases['practice-worker'].revision }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          [ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA" ]
+          active=$(bun scripts/ci/worker-preflight.ts "$EXPECTED_PREVIOUS")
+          echo "active-version=$active" >> "$GITHUB_OUTPUT"
+
   deploy-worker:
     defaults:
       run:
         working-directory: apps/practice
     environment: practice-cloudflare
-    needs: [release-gate, detect]
+    needs: [release-gate, detect, worker-preflight]
     if: fromJSON(needs.detect.outputs.plan).releases['practice-worker'].verified && fromJSON(needs.detect.outputs.plan).releases['practice-worker'].changed
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -343,16 +374,12 @@ jobs:
         if: steps.tip.outputs.current == 'true'
         env:
           EXPECTED_PREVIOUS: ${{ fromJSON(needs.detect.outputs.plan).releases['practice-worker'].revision }}
+          EXPECTED_ACTIVE_VERSION: ${{ needs.worker-preflight.outputs.active-version }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          evidence=$(bun scripts/ci/release-base.ts practice-worker --json)
-          [ "$(jq -er .revision <<< "$evidence")" = "$EXPECTED_PREVIOUS" ]
-          if [ "$(jq -er .method <<< "$evidence")" = attested-bootstrap ]; then
-            active=$(curl -fsS --max-time 20 --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/ai-studio-applet/deployments" | jq -er '.result[0].versions | select(length == 1 and .[0].percentage == 100) | .[0].version_id')
-            [ "$active" = "$(jq -er .identity <<< "$evidence")" ]
-          fi
+          bun scripts/ci/worker-preflight.ts "$EXPECTED_PREVIOUS" "$EXPECTED_ACTIVE_VERSION"
       - name: Deploy narration Worker to workers.dev
         if: steps.tip.outputs.current == 'true'
         run: ./node_modules/.bin/cf deploy --prebuilt
@@ -373,7 +400,7 @@ jobs:
           echo "Narration Worker: verified $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
-    needs: [release-gate, detect]
+    needs: [release-gate, detect, worker-preflight]
     if: fromJSON(needs.detect.outputs.plan).releases.practice.verified && fromJSON(needs.detect.outputs.plan).releases.practice.changed
     environment:
       name: practice-hostinger

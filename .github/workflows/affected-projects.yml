@@ -23,7 +23,7 @@ jobs:
       - name: Enforce shared Tomy source and asset boundaries
         run: bun scripts/ci/check-tomy-boundaries.mjs
       - name: Verify the change detector
-        run: bun test scripts/ci/detect-changes.test.ts scripts/ci/release-base.test.ts scripts/ci/build-artifact.test.ts
+        run: bun test scripts/ci/detect-changes.test.ts scripts/ci/release-base.test.ts scripts/ci/build-artifact.test.ts scripts/ci/worker-preflight.test.ts
       - name: Detect exact affected projects
         id: plan
         run: bun scripts/ci/detect-changes.ts
