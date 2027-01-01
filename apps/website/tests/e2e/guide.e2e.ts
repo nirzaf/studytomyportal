@@ -8,11 +8,47 @@ const step = (page: Page, index: number) => expect(remote(page)).toHaveAccessibl
 /** Lets the guide do every step, and waits for the ones that are only to be watched. */
 async function play(page: Page) {
   const guide = remote(page);
+  let missed = false;
   await expect(async () => {
     const act = guide.getByRole('button', { name: /^(Do this step for me|Go to this step)$/ });
-    if (await guide.locator('.lucide-eye').count() === 0 && await act.isVisible()) await act.click({ timeout: 1000 });
+    if (await guide.locator('.lucide-eye').count() === 0 && await act.isVisible()) {
+      // The guide is an absolutely positioned floating control. Playwright's
+      // scroll-into-view action can scroll the demo itself, changing Perform
+      // into Bring or withholding the click. A real visitor only clicks the
+      // currently visible, hit-tested control; do not scroll it implicitly.
+      const point = await act.evaluate(async el => {
+        const sample = () => {
+          const box = el.getBoundingClientRect();
+          const x = box.left + box.width / 2, y = box.top + box.height / 2;
+          const hit = document.elementFromPoint(x, y);
+          return hit && el.contains(hit) && box.width > 0 && box.height > 0
+            ? { x, y, scrollX, scrollY, label: el.getAttribute('aria-label') }
+            : null;
+        };
+        let previous = sample();
+        if (!previous) return null;
+        for (let i = 0; i < 2; i++) {
+          await new Promise(requestAnimationFrame);
+          const next = sample();
+          if (!next || Math.hypot(next.x - previous.x, next.y - previous.y) > 0.25 ||
+              next.scrollX !== previous.scrollX || next.scrollY !== previous.scrollY || next.label !== previous.label) return null;
+          previous = next;
+        }
+        document.documentElement.dataset.guidePressProof = 'waiting';
+        document.addEventListener('pointerdown', event => {
+          document.documentElement.dataset.guidePressProof =
+            event.isTrusted && event.target instanceof Node && el.contains(event.target) ? 'hit' : 'miss';
+        }, { once: true, capture: true });
+        return previous;
+      });
+      if (point) {
+        await page.mouse.click(point.x, point.y);
+        missed ||= await page.evaluate(() => document.documentElement.dataset.guidePressProof !== 'hit');
+      }
+    }
     await expect(guide).toHaveAccessibleName('Guide finished', { timeout: 600 });
   }).toPass({ timeout: 50_000, intervals: [100] });
+  expect(missed, 'Every performed action must hit the actual guide control with a trusted pointer').toBe(false);
 }
 
 /** After the end, "Show me again" starts from the first step, with its control on the page. */
