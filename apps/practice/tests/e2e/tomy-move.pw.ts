@@ -1,7 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { tricks } from '@studytomy/tomy/reaction';
+import { compositedMessageOpacity } from '../../../../packages/tomy/message-contrast.test-support';
 
-async function drag(page: Page, x: number, y: number) {
+async function drag(
+  page: Page,
+  x: number,
+  y: number,
+  during?: () => Promise<void>,
+) {
   const avatar = page.locator('.tg-avatar');
   await expect(avatar).toBeVisible();
   // Tomy first glides clear of the page. Wait until he rests, or the press misses him.
@@ -10,8 +16,12 @@ async function drag(page: Page, x: number, y: number) {
   if (!rect) throw new Error('No avatar');
   await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
   await page.mouse.down();
-  await page.mouse.move(x, y, { steps: 6 });
-  await page.mouse.up();
+  try {
+    await page.mouse.move(x, y, { steps: 6 });
+    await during?.();
+  } finally {
+    await page.mouse.up();
+  }
 }
 
 test('dragging does not tap, and the bubble stays reachable after moving and rotating', async ({
@@ -63,7 +73,11 @@ test('dragging does not tap, and the bubble stays reachable after moving and rot
   expect(origin?.x).toBeCloseTo(12, 0);
   expect(origin?.y).toBeCloseTo(12, 0);
   await page.setViewportSize({ width: 375, height: 667 });
-  await drag(page, 190, 335);
+  await drag(page, 190, 335, async () => {
+    await expect(dock).toHaveAttribute('data-dragging', 'true');
+    expect(await bubble.evaluate(compositedMessageOpacity)).toBe(1);
+    await expect(bubble).toBeInViewport({ ratio: 1 });
+  });
   await expect(bubble).toBeVisible();
   await expect(bubble).toBeInViewport({ ratio: 1 });
   await page.setViewportSize({ width: 720, height: 360 });

@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from './portal';
+import { freezeMessageEntry, messageEntryOpacity, compositedMessageOpacity } from '../../../../packages/tomy/message-contrast.test-support';
 
 function companion(page: Page) {
   const dock = page.getByRole('complementary', { name: 'Tomy, study companion' });
@@ -329,3 +330,39 @@ test('shared grey mute tape survives reload and can be removed without reduced-m
     await page.screenshot({ path: testInfo.outputPath(`tomy-website-${width}.png`) });
   }
 });
+
+
+for (const width of [320, 1440]) {
+  test(`Tomy's actual animated help retains text contrast and viewport bounds at ${width}px`, async ({ page, portal }) => {
+    await page.setViewportSize({ width, height: width < 640 ? 650 : 900 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const selector = 'aside[data-area="website"] [role="region"]';
+    await page.addInitScript(freezeMessageEntry, selector);
+    await portal.open();
+    const { dock, avatar, panel } = companion(page);
+    await avatar.click();
+    await expect(panel).toHaveAttribute('data-entry-frame-proof', 'paused');
+    await expect(panel).toHaveAttribute('data-entry-geometry-proof', /.+/, { timeout: 12_000 });
+    const frames = JSON.parse((await panel.getAttribute('data-entry-geometry-proof'))!) as
+      Array<{ visible: boolean; fits: boolean; opacity: number; moving: boolean }>;
+    expect(frames.length).toBeGreaterThanOrEqual(6);
+    expect(frames.every(frame => frame.visible && frame.fits && frame.opacity === 1)).toBe(true);
+    expect(await panel.evaluate(messageEntryOpacity)).toEqual([1, 1, 1]);
+    const audit = await new AxeBuilder({ page }).include(selector).withRules(['color-contrast']).analyze();
+    expect(audit.violations).toEqual([]);
+
+    const handle = dock.locator(':scope > button');
+    const box = (await handle.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    try {
+      await page.mouse.move(Math.min(width - 60, box.x + 85), Math.max(76, box.y - 100), { steps: 6 });
+      await expect(dock).toHaveAttribute('data-dragging', 'true');
+      expect(await panel.evaluate(compositedMessageOpacity)).toBe(1);
+      await expect(panel).toBeInViewport({ ratio: 1 });
+    } finally {
+      await page.mouse.up();
+    }
+    await expect(panel).toBeVisible();
+  });
+}

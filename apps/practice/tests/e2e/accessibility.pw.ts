@@ -1,5 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import {
+  freezeMessageEntry,
+  messageEntryOpacity,
+} from '../../../../packages/tomy/message-contrast.test-support';
 
 const ROUTES_TO_AUDIT = [
   '/',
@@ -50,3 +54,42 @@ test.describe('Accessibility audit across Grade 5 routes', () => {
       expect(results.violations).toEqual([]);
     });
 });
+
+for (const width of [390, 1280]) {
+  test(`Tomy's actual first visible greeting remains contrasted and within the viewport at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: width < 640 ? 844 : 720 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.addInitScript(freezeMessageEntry, '.tg-bubble:not([hidden])');
+    await page.goto('/practice/L01');
+    const bubble = page.locator('.tg-bubble:not([hidden])');
+    // This is the real first-learner message that exposed the transient
+    // faded contrast and right-side clipping in the original axe run.
+    await expect(bubble).toBeVisible();
+    await expect(bubble).toHaveAttribute('data-entry-frame-proof', 'paused');
+    await expect(bubble).toHaveAttribute('data-entry-geometry-proof', /.+/, {
+      timeout: 12_000,
+    });
+    const frames = JSON.parse(
+      (await bubble.getAttribute('data-entry-geometry-proof'))!,
+    ) as Array<{
+      visible: boolean;
+      fits: boolean;
+      opacity: number;
+      moving: boolean;
+    }>;
+    expect(frames.length).toBeGreaterThanOrEqual(6);
+    expect(
+      frames.every(
+        (frame) => frame.visible && frame.fits && frame.opacity === 1,
+      ),
+    ).toBe(true);
+    expect(await bubble.evaluate(messageEntryOpacity)).toEqual([1, 1, 1]);
+    const audit = await new AxeBuilder({ page })
+      .include('.tg-bubble')
+      .withRules(['color-contrast'])
+      .analyze();
+    expect(audit.violations).toEqual([]);
+  });
+}
