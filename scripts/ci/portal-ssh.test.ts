@@ -118,3 +118,35 @@ test('other VPS jobs also bound TCP retries and keep key pinning', () => {
     expect(step?.run).toContain('BatchMode=yes')
   }
 })
+
+test('only a manual SSH check can proceed during an HTTPS outage and still requires both checks', () => {
+  const script = workflow('deploy-portal').jobs.gate.steps.find(step => step.id === 'decide')!.run!
+  const dir = mkdtempSync(join(tmpdir(), 'portal-gate-'))
+  try {
+    const output = join(dir, 'output')
+    const gate = (event: string, check: string, conclusion = 'success') => {
+      writeFileSync(output, '')
+      const fixture = `
+        gh() {
+          if [[ "$2" == */commits/main ]]; then echo "$RUN_SHA"; else echo "completed/$RESULT"; fi
+        }
+        bun() { echo 'public probe unavailable' >&2; return 2; }
+      `
+      const result = Bun.spawnSync(['bash', '-c', fixture + script], { cwd: root, env: {
+        ENABLED: 'true', REF: 'refs/heads/main', REPO: 'nirzaf/studytomyportal', RUN_SHA: sha,
+        EVENT: event, CHECK_SSH: check, GITHUB_OUTPUT: output, RESULT: conclusion,
+      } })
+      return { status: result.exitCode, output: readFileSync(output, 'utf8'), log: result.stdout.toString() }
+    }
+    const probe = gate('workflow_dispatch', 'true')
+    expect(probe.status).toBe(0)
+    expect(probe.output).toBe('mode=check\nsha=' + sha + '\n')
+    expect(probe.log).toContain('CI Build passed')
+    expect(probe.log).toContain('Repository security checks passed')
+    expect(gate('workflow_dispatch', 'true', 'failure').status).not.toBe(0)
+    expect(gate('workflow_dispatch', 'false')).toMatchObject({ status: 2, output: '' })
+    expect(gate('push', 'true')).toMatchObject({ status: 2, output: '' })
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})

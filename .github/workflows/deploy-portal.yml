@@ -26,7 +26,7 @@ jobs:
   gate:
     name: Check that main passed its checks
     if: github.repository == 'nirzaf/studytomyportal' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 60
     permissions:
       actions: read
@@ -80,22 +80,24 @@ jobs:
             skip "Commit $RUN_SHA is no longer the head of main ($main_sha). The run for the newer commit deploys instead."
           fi
 
-          # Compare to the independently verified currently deployed revision,
-          # not the previous push. Failed/cancelled releases remain pending.
-          evidence=$(bun scripts/ci/release-base.ts web --json)
-          previous=$(printf '%s' "$evidence" | jq -er .revision)
-          identity=$(printf '%s' "$evidence" | jq -er .identity)
-          changed=$(bash scripts/deploy-changed.sh portal "$previous" "$RUN_SHA")
           if [ "$EVENT" = workflow_dispatch ] && [ "$CHECK_SSH" = true ]; then
+            # SSH diagnostics must still work when the public site is down.
             mode=check
-          elif [ "$changed" = false ]; then
-            skip "No portal release inputs changed since the verified live revision $previous."
           else
+            # Compare every release with the verified live revision. Failed
+            # or cancelled releases remain pending across subsequent pushes.
+            evidence=$(bun scripts/ci/release-base.ts web --json)
+            previous=$(printf '%s' "$evidence" | jq -er .revision)
+            identity=$(printf '%s' "$evidence" | jq -er .identity)
+            changed=$(bash scripts/deploy-changed.sh portal "$previous" "$RUN_SHA")
+            if [ "$changed" = false ]; then
+              skip "No portal release inputs changed since the verified live revision $previous."
+            fi
             test "$changed" = true
+            echo "previous=$previous" >> "$GITHUB_OUTPUT"
+            echo "previous_identity=$identity" >> "$GITHUB_OUTPUT"
             mode=publish
           fi
-          echo "previous=$previous" >> "$GITHUB_OUTPUT"
-          echo "previous_identity=$identity" >> "$GITHUB_OUTPUT"
 
           # Both check workflows must have passed for this exact commit.
           for workflow in "CI Build" "Repository security checks"; do
