@@ -227,6 +227,7 @@ test('Tomy stays quiet while resting and wakes on scroll without speaking', asyn
 });
 
 test('a manual grab takes over from a walkthrough drag and restores pointer capture', async ({ portal, page }) => {
+  await page.clock.install();
   await portal.open();
   const dock = page.locator('aside[data-area="website"]');
   const avatar = dock.locator(':scope > button');
@@ -258,7 +259,7 @@ test('a manual grab takes over from a walkthrough drag and restores pointer capt
         const visible = box.width > 0 && box.height > 0 &&
           box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight &&
           targetBox.top >= 0 && targetBox.bottom <= innerHeight &&
-          hit !== null && button.contains(hit) && !button.disabled;
+          hit !== null && button.contains(hit) && !button.disabled && button.getAttribute('aria-disabled') !== 'true';
         const geometry = [scrollX, scrollY, box.x, box.y, box.width, box.height, targetBox.x, targetBox.y]
           .map(number => Math.round(number * 100) / 100).join(',');
         const snapshot = `${label}:${geometry}`;
@@ -296,21 +297,38 @@ test('a manual grab takes over from a walkthrough drag and restores pointer capt
     aim = await stableRemote();
   }
   expect(aim.label).toBe('Do this step for me');
-  await page.mouse.click(aim.x, aim.y);
-  // Capture the current pinned avatar only *after* the guide's real
-  // synthetic drag has started; a previous scroll position is not an aim.
-  const start = await page.waitForFunction(() => {
-    const proof = (window as Window & { guideDragProof?: { started: boolean; captured: boolean; completed: boolean } }).guideDragProof;
-    const avatar = document.querySelector('aside[data-area="website"] > button')!;
-    if (!proof?.started || !proof.captured || proof.completed) return null;
-    const at = avatar.getBoundingClientRect();
-    const x = at.x + 32, y = at.y + 32;
-    const hit = document.elementFromPoint(x, y);
-    return hit && avatar.contains(hit) ? { x, y } : null;
-  });
-  const point = await start.jsonValue() as { x: number; y: number };
-  await page.mouse.move(point.x, point.y);
-  await page.mouse.down();
+  // Hold the actual browser timer/rAF at the in-flight synthetic grab,
+  // so a slow automation protocol cannot spend the entire 800ms drag
+  // window between retrieving its real hit target and sending pointerdown.
+  // No gesture is mocked: both clicks/grab use the browser's trusted pointer,
+  // and the real guide must have installed its capture and sent pointerdown.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 2000));
+  try {
+    const realAim = await page.evaluate(() => {
+      const button = document.querySelector<HTMLButtonElement>('.guide-remote button[aria-label="Do this step for me"]');
+      if (!button || button.getAttribute('aria-disabled') === 'true') return null;
+      const box = button.getBoundingClientRect(), x = box.x + box.width / 2, y = box.y + box.height / 2;
+      const hit = document.elementFromPoint(x, y);
+      return hit && button.contains(hit) ? { x, y } : null;
+    });
+    expect(realAim).not.toBeNull();
+    await page.mouse.click(realAim!.x, realAim!.y);
+    const point = await page.evaluate(() => {
+      const proof = (window as Window & { guideDragProof?: { started: boolean; captured: boolean; completed: boolean } }).guideDragProof;
+      const avatar = document.querySelector('aside[data-area="website"] > button')!;
+      if (!proof?.started || !proof.captured || proof.completed) return null;
+      const at = avatar.getBoundingClientRect(), x = at.x + 32, y = at.y + 32;
+      const hit = document.elementFromPoint(x, y);
+      return hit && avatar.contains(hit) ? { x, y } : null;
+    });
+    expect(point, 'The real guide must own a live synthetic pointer and Tomy must be hittable').not.toBeNull();
+    await page.mouse.move(point!.x, point!.y);
+    await page.mouse.down();
+    const interrupted = await page.evaluate(() => (window as Window & { guideDragProof?: unknown }).guideDragProof);
+    expect(interrupted).toMatchObject({ started: true, captured: true, realHit: true, cancelled: true, completed: false });
+  } finally {
+    await page.clock.resume();
+  }
   await page.mouse.move(220, 210, { steps: 4 });
   await expect(dock).toHaveAttribute('data-dragging', 'true');
   await page.mouse.up();
