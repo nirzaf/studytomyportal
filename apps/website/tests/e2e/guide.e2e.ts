@@ -13,7 +13,9 @@ type GuideActionProof = {
 type GuideProofWindow = Window & { guideActionProof?: GuideActionProof };
 
 /** Lets the guide do every step, and waits for the ones that are only to be watched. */
-async function play(page: Page, beforeAction?: (action: ActualGuideAction) => Promise<void>) {
+async function play(
+  page: Page, beforeAction?: (action: ActualGuideAction) => Promise<void>, totalBudget = 50_000,
+) {
   const guide = remote(page);
   let misdirected = false;
   let lastDelivered: ActualGuideAction | null = null;
@@ -35,19 +37,32 @@ async function play(page: Page, beforeAction?: (action: ActualGuideAction) => Pr
       return !!group && Number(group.dataset.guideActionSequence) > actual.sequence;
     }, actual, { polling: 50, timeout: 1500 }).then(() => true, () => false);
   };
-  await expect(async () => {
+  const deadline = Date.now() + totalBudget;
+  let lastProgressAt = Date.now(), progressKey = '';
+  // Never let a nested toPass timeout abandon a real in-flight click.
+  // Each operation is awaited and bounded; the whole guide and the time
+  // between real progress receipts must also stay bounded.
+  for (;;) {
     // Read the current action synchronously in the browser. A final
     // action can become Show me again between an isVisible check and a
     // locator.resolve; never wait for a locator that no longer exists.
-    const before = await page.evaluate(() => {
+    const observed = await page.evaluate(() => {
       const groups = [...document.querySelectorAll<HTMLElement>('.guide-remote:not(.is-away)[role="group"]')]
         .filter(group => group.getClientRects().length && getComputedStyle(group).visibility === 'visible');
       const group = groups.length === 1 ? groups[0] : null;
       const el = group?.querySelector<HTMLButtonElement>('button[aria-label="Do this step for me"],button[aria-label="Go to this step"]');
       const step = group?.getAttribute('aria-label'), label = el?.getAttribute('aria-label');
-      if (!group || !el || !step || !label || group.querySelector('.lucide-eye') ||
-          group?.getAttribute('aria-busy') === 'true' || el.getAttribute('aria-disabled') === 'true' ||
-          !el.getClientRects().length) return null;
+      const watching = Boolean(group?.querySelector('.lucide-eye'));
+      // The Momentum lab's real on-screen RunTimer is within this guide's
+      // own demo, not another preview or a synthetic animation clock. A
+      // slow but advancing experiment is progress; a stuck watch is not.
+      const watchTime = watching ? Array.from(group?.closest('[data-guide-layer]')?.parentElement?.querySelectorAll('p') ?? [])
+        .find(p => p.getClientRects().length && /^Time \d+\.\d+ s$/.test(p.textContent?.trim() ?? ''))
+        ?.textContent?.trim() : undefined;
+      const state = { step, label, sequence: Number(group?.dataset.guideActionSequence ?? -1), watching, watchTime };
+      if (!group || !el || !step || !label || state.watching ||
+          group.getAttribute('aria-busy') === 'true' || el.getAttribute('aria-disabled') === 'true' ||
+          !el.getClientRects().length) return { state, action: null };
       const host = window as GuideProofWindow;
       host.guideActionProof?.abort.abort();
       const proof: GuideActionProof = host.guideActionProof = {
@@ -66,8 +81,20 @@ async function play(page: Page, beforeAction?: (action: ActualGuideAction) => Pr
             balanceTarget: current.closest('#balance')?.querySelector('[data-guide="take-next"]')?.textContent?.trim(),
           };
       }, { signal: proof.abort.signal, capture: true, once: true });
-      return { step, label, sequence: Number(group.dataset.guideActionSequence) };
+      return { state, action: { step, label, sequence: state.sequence } };
     });
+    const { state, action: before } = observed;
+    const now = Date.now();
+    const key = JSON.stringify([state.step, state.label, state.sequence, state.watchTime]);
+    if (key !== progressKey) {
+      progressKey = key;
+      lastProgressAt = now;
+    }
+    if (now > deadline) throw Error(`Guide exceeded its ${totalBudget}ms journey budget at ${state.step ?? 'no visible guide'}`);
+    if (state.step === 'Guide finished') break;
+    const progressBudget = state.watching ? 25_000 : 20_000;
+    if (now - lastProgressAt > progressBudget)
+      throw Error(`No actual guide progress for ${progressBudget}ms at ${state.step ?? 'no visible guide'}`);
     // Some real educational steps intentionally repeat a native action:
     // e.g. take one off BOTH equation sides until the box is alone. A
     // previous accepted action may therefore repeat only after a NEW
@@ -157,8 +184,9 @@ async function play(page: Page, beforeAction?: (action: ActualGuideAction) => Pr
         }
       }
     } else if (before) await takeProof();
-    await expect(guide).toHaveAccessibleName('Guide finished', { timeout: 600 });
-  }).toPass({ timeout: 50_000, intervals: [100] });
+    await page.waitForTimeout(100);
+  }
+  await expect(guide).toHaveAccessibleName('Guide finished', { timeout: 600 });
   expect(misdirected, 'An automatic click must not activate any unrelated control').toBe(false);
   return acceptedActions;
 }
@@ -228,10 +256,22 @@ test.describe('every guide can be played to the end, and again', () => {
     ['Playground', 'Plant cell'], ['Playground', 'Mass and velocity'], ['AI Assistant', ''],
   ] as const) {
     test(name || menu, async ({ page, portal }) => {
+      // The c7 Chromium Electric trace completed the actual final
+      // challenge/Guide finished 2.282s after the old cumulative50s.
+      // Give this evidenced six-stage renderer/protocol journey more
+      // overall room, with the same real accepted actions and replay.
+      const electric = name === 'Electric circuit';
+      // The exact c7 Momentum run has two real result-gated watches.
+      // Watch one took 21.45s; watch two was still advancing at 2.20s
+      // simulated (terminal 19/6s) when the old 50s total expired.
+      // Allow that actual rendered experiment to finish, without changing
+      // its physics, capped step size, controls, or result requirement.
+      const momentum = name === 'Momentum';
+      if (electric || momentum) test.setTimeout(momentum ? 90_000 : 85_000);
       await portal.open();
       await portal.go(menu, ...(name ? [name] : []));
       await portal.button('Show me').click();
-      await play(page);
+      await play(page, undefined, momentum ? 70_000 : electric ? 65_000 : 50_000);
       await expect(remote(page).getByRole('button', { name: /^Next: / })).toBeVisible();
       await replay(page);
     });

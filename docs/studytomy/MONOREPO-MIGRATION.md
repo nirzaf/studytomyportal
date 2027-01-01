@@ -531,3 +531,36 @@ the real next equation, then requires the original guide finish,
 replay and responsive geometry. Neither model truth nor original
 guide deadline is changed. No completion claim until final exact
 hosted validation and controlled cutover.
+
+### c7 browser acceptance evidence and bounded completion
+
+The exact c7 desktop Electric circuit trace finished its real sixth trusted
+action and displayed Guide finished 2.282s after the previous cumulative
+50s timer. The nested retry deadline had already abandoned an in-flight
+action. Await each bounded action to completion, observe accepted generation
+receipts synchronously, require progress, and bound the whole Electric
+journey to 65s (85s full case). For Momentum, the retained c7 Chromium
+trace shows the first genuine watch-only experiment took 21.45s. Its
+second watch advanced to 2.20 simulated seconds at the previous 50s whole
+journey deadline, with the independently calculated actual model terminal
+19/6s; approximately eight real seconds remained at the measured cadence.
+The 70s Momentum journey (90s full case) watchdog reads the real displayed
+experiment time to distinguish ongoing progress from a stalled result; all
+result, native input, completion and replay assertions remain mandatory.
+Other guide journeys retain 50s/70s. The established scientific simulation
+step cap and physics remain unchanged. The exact 3D interruption trace
+completed all actual safety checks, including genuine interruption and
+readiness release, with the final step assertion just 584ms beyond the old
+30s whole-case timer. The scoped 60s overall case retains each original
+assertion and its individual bound.
+
+The WebKit phone tank replay trace already showed a fresh first step and
+real reset tank, but the moving target was now above the viewport; its
+legitimate visible Go to this step action is followed using trusted
+viewport input before the original hand/step-one assertion (not a forced
+scroll or synthetic target click). The exact intermediate c1a Linux Firefox
+local production build passed the three phone balance, tank and practice
+journeys including all six alternating balance operations and replay.
+The c7 second WebKit shard never reached browser execution after a sustained
+browser installation stall: no success is attributed to it; the next exact
+candidate must run and pass the entire six-shard matrix.
