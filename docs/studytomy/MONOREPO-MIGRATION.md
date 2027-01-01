@@ -463,3 +463,38 @@ existing 50s/70s deadlines, full completion and replay stay. The
 original 3D synthetic-pointer safety and manual takeover regressions
 also prove readiness releases rather than remaining falsely busy.
 Full exact revised browser and deployment gates are still required.
+
+The next local-only exact `5612a8d772351e7fcdefefa94b1d203baaadc6d1`
+production Website builds succeeded independently (cloud Linux
+and Mac). Actual new entry/contrast/viewport/axe tests passed at
+320px and 1440px in Chromium and Linux/Mac Firefox; WebKit passed
+the same initial entry/contrast/viewport assertions, but real
+dragging exposed another reproducible native-focus difference.
+The actual WebKit trusted pointerdown/mousedown reached the
+avatar inside the dock, then WebKit moved focus from the open
+panel to MAIN before native capture notification. The document
+outside-focus handler closed the panel during the valid grab.
+The adapters now preserve it when the synchronous actual grab ref
+is active; ordinary outside keyboard focus and real outside
+pointerdown still dismiss. Actual Chromium candidate screenshots
+of the 40% entry frame and actual pressed desktop drag retained
+solid text, all measured viewport bounds and no page errors.
+
+Two local assisted guides also proved that a normal native
+Playwright click may cause the floating action's label to change
+from Do to Go during implicit auto-scroll, before the actual
+trusted event arrives. A pre-click sampled Do therefore cannot
+be treated as a performed Do when the real event only accepted
+Bring. The guide publishes an accepted-action sequence only
+after the handler's real guard passes; the test records the
+actual event-time step/label and only suppresses genuinely
+accepted actions. Its existing same-state physical fallback,
+full guide completion, replay and deadlines stay intact. The
+local pinned Linux manual takeover trace also showed a legitimate
+synthetic drag already completed after a 1.2s slow automation
+round trip; the test now freezes the browser's own timer/frame
+clock only while the real synthetic pointer is active, delivers
+a real trusted pointerdown and explicitly proves cancellation
+before resuming the clock, without changing the production drag
+duration or synthesizing the visitor's pointer. The existing
+precise drop and capture-restoration assertions remain.
