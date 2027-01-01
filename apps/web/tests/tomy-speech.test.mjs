@@ -175,3 +175,21 @@ test('voice stays silent until requested and yields immediately to a microphone'
     expect(voice().speaking).toBe(true)
   })
 })
+
+test('a silent analyser uses the correct decoded line and speed, including pauses', async () => {
+  await withNarrator(async ({ voice, deliver, output }) => {
+    const pcm = new Float32Array(3000)
+    pcm.fill(0.25, 1500, 1550)
+    output.decodeAudioData = async () => ({ duration: 3, sampleRate: 1000, getChannelData: () => pcm })
+    await act(async () => voice().speed(0.75))
+    await act(async () => { void voice().say('An excerpt', [{ ...clip[0], start: 0.75, seconds: 1.5 }]) })
+    await deliver()
+    expect(voice().mouth()).toBe(0)
+    output.currentTime = 1
+    expect(voice().mouth()).toBeGreaterThan(0.5)
+    output.currentTime = 1.25
+    expect(voice().mouth()).toBe(0)
+    await act(async () => voice().stop())
+    expect(voice().mouth()).toBe(0)
+  })
+})

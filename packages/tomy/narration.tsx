@@ -293,10 +293,20 @@ export function useNarrator(enableWorker: boolean) {
           throw error;
         }
         setLoading(false);
+        // WebKit can report a flat analyser while a running output buffers.
+        // Sample the decoded clip at its own clock, never a neighbouring line.
+        const pcm = audio.getChannelData?.(0);
+        const endSample = Math.floor((start + duration) * audio.sampleRate);
         meter.current = () => {
           analyser.getByteTimeDomainData(samples);
           let peak = 0;
           for (const n of samples) peak = Math.max(peak, Math.abs(n - 128));
+          if (!peak && pcm && output.state === 'running') {
+            const position = start + (output.currentTime - from) * rate;
+            const first = Math.floor(position * audio.sampleRate);
+            const end = Math.min(pcm.length, endSample, first + Math.ceil(audio.sampleRate * 0.02));
+            for (let i = first; i < end; i++) peak = Math.max(peak, Math.abs(pcm[i]) * 128);
+          }
           return Math.min(1, peak / 54);
         };
         const count = (line.match(/\S+/g) ?? []).length;

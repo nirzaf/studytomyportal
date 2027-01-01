@@ -389,7 +389,14 @@ test('study tips wait for a request, play local audio and stop on a new tip',asy
 });
 
 test('the SVG mouth follows decoded speech and restores the tape on stop',async({page,portal})=>{
-  await page.addInitScript(()=>{ const gl=HTMLCanvasElement.prototype.getContext; Object.defineProperty(HTMLCanvasElement.prototype,'getContext',{value:function(kind:string,...args:unknown[]){return kind.includes('webgl') ? null : Reflect.apply(gl,this,[kind,...args]);}}); });
+  await page.addInitScript(()=>{
+    const gl=HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype,'getContext',{
+      value:function(kind:string,...args:unknown[]){
+        return kind.includes('webgl') ? null : Reflect.apply(gl,this,[kind,...args]);
+      }
+    });
+  });
   await page.setViewportSize({width:390,height:844});
   await portal.open();
   const {avatar,button,dock}=companion(page);
@@ -400,9 +407,14 @@ test('the SVG mouth follows decoded speech and restores the tape on stop',async(
   const lips=figure.locator('.tg-svg-mouth');
   const changes=await lips.evaluate(async element=>{
     const values=new Set<string>();
-    for(let i=0;i<18;i++){
+    // Observe the actual speaking interval. The first frames can all be
+    // silent while the output starts. A stopped or motionless mouth fails.
+    const start=performance.now();
+    while(performance.now()-start<2000 && element.closest('[data-speaking="true"]')){
       await new Promise(requestAnimationFrame);
-      values.add((element as SVGElement).style.transform);
+      const transform=(element as SVGElement).style.transform;
+      if(transform && element.closest('[data-speaking="true"]')) values.add(transform);
+      if(values.size>1) break;
     }
     return values.size;
   });
