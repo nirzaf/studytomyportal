@@ -365,6 +365,13 @@ test('the guide follows what the visitor does, without written steps', async ({ 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await portal.open();
   await expect(page.getByText('Guided walkthrough')).toHaveCount(0);
+  // Exercise the same public speed control as the automatic journey.
+  // The conservation test separately verifies the default playback clock.
+  const speed = portal.stage.getByRole('slider', { name: /^Playback speed(?:\s|$)/ });
+  await expect(speed).toHaveValue('0.5');
+  await speed.press('End');
+  await expect(speed).toHaveValue('2');
+  await expect(speed).toHaveAttribute('aria-valuetext', '2 times normal speed');
   await portal.button('Show me').click();
   await step(page, 1);
   await expect(page.locator('[data-guide-hand]')).toHaveAttribute('data-guide-hand', 'predict');
@@ -388,6 +395,9 @@ test('the guide follows what the visitor does, without written steps', async ({ 
   await step(page, 7);
   await portal.button('Start').click();
   await expect(remote(page)).toHaveAccessibleName('Guide finished', { timeout: 15_000 });
+
+  await expect(portal.stage).toContainText('The carts stuck and moved together at 1 m/s.');
+  await expect(portal.stage).toContainText('Time 3.17 s');
 
   // The next activity is one press away, and its guide carries straight on.
   await remote(page).getByRole('button', { name: 'Next: Electric circuit' }).click();
