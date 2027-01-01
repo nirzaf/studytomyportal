@@ -7,12 +7,13 @@ import subprocess
 REPO = "nirzaf/studytomyportal"
 URL = "https://github.com/" + REPO
 COMMON = ["packages/tomy", "packages/ui", "bun.lock"]
+GAMES = ["packages/game-engine", "packages/learning-types"]
 TARGETS = {
     "website": ("Studytomy website", "https://studytomy.com/", ["apps/website", *COMMON],
                 "The published website returned the expected release header after static export validation."),
-    "portal": ("Studytomy Portal", "https://lms.studytomy.com/", ["apps/web", "apps/api", "apps/collab", "packages/api-sdk", "Dockerfile", *COMMON],
+    "portal": ("Studytomy Portal", "https://lms.studytomy.com/", ["apps/web", "apps/api", "apps/collab", "packages/api-sdk", "Dockerfile", *GAMES, *COMMON],
                "The guarded image deployment completed and the public Portal revision matched."),
-    "practice": ("Practice Ground", "https://practice.studytomy.com/", ["apps/practice", *COMMON],
+    "practice": ("Practice Ground", "https://practice.studytomy.com/", ["apps/practice", *GAMES, *COMMON],
                  "The public health endpoint returned the deployed revision and the homepage returned Studytomy content."),
     "practice-worker": ("Practice narration Worker", "https://ai-studio-applet.quadrate-lk.workers.dev/healthz", ["apps/practice"],
                         "The narration Worker returned the expected public revision after publication."),
@@ -55,6 +56,7 @@ def prepare(env):
             "Student and teacher interfaces": ("apps/web/",),
             "Application services": ("apps/api/", "apps/collab/"),
             "Practice activities and supporting services": ("apps/practice/",),
+            "Shared game engine and learning types": ("packages/game-engine/", "packages/learning-types/"),
             "Shared learning interfaces": ("packages/ui/",),
         }
         summary = [f"- {area}" for area, prefixes in areas.items() if any(file.startswith(prefixes) for file in changed)]

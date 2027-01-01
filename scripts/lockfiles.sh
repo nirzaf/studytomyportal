@@ -89,11 +89,12 @@ check_app_lock() (
   app="$1"
   set -eu
   isolated="$(mktemp -d)" || return 1
-  trap 'rm -f "$isolated/package.json" "$isolated/bun.lock" "$isolated/.studytomy-shared/tomy/package.json" "$isolated/.studytomy-shared/ui/package.json"; rmdir "$isolated/.studytomy-shared/tomy" "$isolated/.studytomy-shared/ui" "$isolated/.studytomy-shared" "$isolated"' EXIT
+  trap 'rm -f "$isolated/package.json" "$isolated/bun.lock" "$isolated"/.studytomy-shared/*/package.json; rmdir "$isolated"/.studytomy-shared/* "$isolated/.studytomy-shared" "$isolated"' EXIT
   cp "$app/"{package.json,bun.lock} "$isolated/" || return 1
-  mkdir -p "$isolated/.studytomy-shared/"{tomy,ui} || return 1
-  cp packages/tomy/package.json "$isolated/.studytomy-shared/tomy/" || return 1
-  cp packages/ui/package.json "$isolated/.studytomy-shared/ui/" || return 1
+  for shared in tomy ui game-engine learning-types; do
+    mkdir -p "$isolated/.studytomy-shared/$shared" || return 1
+    cp "packages/$shared/package.json" "$isolated/.studytomy-shared/$shared/" || return 1
+  done
   bun scripts/portal-standalone.mjs "$isolated/package.json" || return 1
   cd "$isolated" || return 1
   if (( CHECK )); then

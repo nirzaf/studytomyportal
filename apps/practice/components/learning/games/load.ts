@@ -107,7 +107,7 @@ const loaders: Readonly<Record<GameId, () => Promise<LoadedGame>>> = {
     ),
   'plank-bridge': () =>
     withModel(
-      import('@/lib/games/plank-bridge').then((m) => m.plankBridge),
+      import('@studytomy/game-engine/plank-bridge').then((m) => m.plankBridge),
       firstScenes('plank-bridge'),
       import('./scenes/models/plank-bridge'),
     ),

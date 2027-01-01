@@ -9,6 +9,8 @@
         "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
         "@fontsource/ibm-plex-mono": "^5.3.0",
         "@react-three/fiber": "9.8.2",
+        "@studytomy/game-engine": "workspace:*",
+        "@studytomy/learning-types": "workspace:*",
         "@studytomy/tomy": "workspace:*",
         "@tanstack/react-router": "^1.171.0",
         "@tanstack/react-start": "^1.170.1",
@@ -49,6 +51,17 @@
         "typescript-eslint": "^8.74.0",
         "vite": "^8.4.1",
       },
+    },
+    ".studytomy-shared/game-engine": {
+      "name": "@studytomy/game-engine",
+      "version": "1.0.0",
+      "dependencies": {
+        "@studytomy/learning-types": "workspace:*",
+      },
+    },
+    ".studytomy-shared/learning-types": {
+      "name": "@studytomy/learning-types",
+      "version": "1.0.0",
     },
     ".studytomy-shared/tomy": {
       "name": "@studytomy/tomy",
@@ -324,6 +337,10 @@
     "@sindresorhus/is": ["@sindresorhus/is@7.2.0", "", {}, "sha512-P1Cz1dWaFfR4IR+U13mqqiGsLFf1KbayybWwdd2vfctdV6hDpUkgCY0nKOLLTMSoRd/jJNjtbqzf13K8DCCXQw=="],
 
     "@speed-highlight/core": ["@speed-highlight/core@1.2.24", "", {}, "sha512-qeW2e1l78afw8VhRPfPQ1Gjj+KU5XFQ/OFV5ti6eTa9bruO7mJyZtA4vw0ofqmA3tKCkROE9xLk3VZoeRc98nw=="],
+
+    "@studytomy/game-engine": ["@studytomy/game-engine@workspace:.studytomy-shared/game-engine"],
+
+    "@studytomy/learning-types": ["@studytomy/learning-types@workspace:.studytomy-shared/learning-types"],
 
     "@studytomy/tomy": ["@studytomy/tomy@workspace:.studytomy-shared/tomy"],
 

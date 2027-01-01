@@ -1,6 +1,6 @@
 # Plank Bridge Builders
 
-Generated from `lib/games/plank-bridge.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/plank-bridge.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

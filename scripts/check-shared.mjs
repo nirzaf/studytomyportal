@@ -32,3 +32,8 @@ const tomy=realpathSync('packages/tomy/core.ts');
 for (const host of [web,website,practice]) assert.equal(resolve(host,'@studytomy/tomy'),tomy,'Shared Tomy must resolve once');
 const ui=realpathSync('packages/ui/visual-practice/questions.ts');
 for (const host of [web,website,'packages/tomy']) assert.equal(resolve(host,'@studytomy/ui/visual-practice/questions'),ui,'Shared UI must resolve once');
+for (const host of [web, practice]) {
+  assert.equal(resolve(host, '@studytomy/learning-types'), realpathSync('packages/learning-types/index.ts'));
+  assert.equal(resolve(host, '@studytomy/game-engine'), realpathSync('packages/game-engine/index.ts'));
+  assert.equal(resolve(host, '@studytomy/game-engine/plank-bridge'), realpathSync('packages/game-engine/plank-bridge.ts'));
+}

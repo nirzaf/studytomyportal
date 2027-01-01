@@ -38,6 +38,8 @@ In the website and Portal **Quick challenge**, choose **Read to me** after an an
 
 The [implementation dashboard](docs/studytomy/12-project-status/README.md) separates code, verification, deployment and business approval.
 
+[Plank Bridge Builders in Studytomy Portal](https://lms.studytomy.com/games/plank-bridge) and [the Practice Ground game](https://practice.studytomy.com/games/plank-bridge) use the same fraction puzzles and feedback. The Portal version is ungraded and resets on reload. Practice Ground keeps its own progress and rewards.
+
 ## Monorepo architecture
 
 ```mermaid
@@ -49,6 +51,9 @@ flowchart TD
   Tomy --> Site["Website · Next.js static export"]
   Tomy --> LMS["Studytomy Portal · Next.js"]
   Tomy --> Games["Practice Ground · TanStack Start"]
+  Contracts["packages/learning-types"] --> Engine["packages/game-engine"]
+  Engine --> LMS
+  Engine --> Games
   LMS --> API["FastAPI"]
   LMS --> Collab["Yjs and Hocuspocus"]
   API --> DB[("PostgreSQL and pgvector")]
@@ -66,6 +71,7 @@ The top arrows show code and assets included at build time. The lower arrows sho
 | --- | --- |
 | [apps/website](apps/website/README.md) | Public pages and static export |
 | [apps/practice](apps/practice/README.md) | Games, learning activities, Practice records and narration |
+| [packages/game-engine](packages/game-engine/index.ts) and [packages/learning-types](packages/learning-types/index.ts) | Framework-independent sessions, game rules and learning contracts for the Portal and Practice Ground |
 | [packages/tomy](packages/tomy/README.md) and [packages/ui](packages/ui/README.md) | Shared companion, narration and visual practice components |
 | [scripts/tomy-voice](scripts/tomy-voice/README.md) | Private batch generation, validation and publication tooling |
 | [apps/web](apps/web/README.md) | Learner and staff interface |
