@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test'
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { createHash } from 'node:crypto'
+import stage from '@studytomy/tomy/stage-recordings'
 import { join } from 'node:path'
 import { QUESTIONS } from '@studytomy/ui/visual-practice/questions'
 import { advance, current, startRound, toggleClue, SUBJECTS } from '@studytomy/tomy/panel/challenge'
@@ -39,19 +42,28 @@ test('both independent builds have identical audio for every fixed prompt and re
     check: [...Object.values(challengeHints).flat(), ...Object.values(QUESTIONS).flat().flatMap(q => [q.ask, ...q.options.map(o => o.says)])],
   }
   expect(recordings.size).toBe(new Set(Object.values(groups).flat()).size)
-  for (const [group, lines] of Object.entries(groups)) {
-    let end = 0
-    for (const line of lines) {
-      const [key, start, seconds] = recordings.get(line)
-      expect(key).toBe(group)
-      expect(start).toBeGreaterThanOrEqual(end)
-      expect(seconds).toBeGreaterThan(0)
-      end = start + seconds
+  const root = mkdtempSync(join(tmpdir(), 'studytomy-recording-hosts-'))
+  try {
+    for (const app of ['web', 'website']) stage.stageRecordings(join(root, app, 'public'))
+    for (const [group, lines] of Object.entries(groups)) {
+      let end = 0
+      for (const line of lines) {
+        const [key, start, seconds] = recordings.get(line)
+        expect(key).toBe(group)
+        expect(start).toBeGreaterThanOrEqual(end)
+        expect(seconds).toBeGreaterThan(0)
+        end = start + seconds
+      }
+      const name = 'tomy-' + group + '-v1.mp3'
+      const clip = app => readFileSync(join(root, app, 'public', name))
+      const audio = clip('web')
+      expect(audio.equals(clip('website'))).toBeTrue()
+      expect(audio.length).toBe(stage.manifest[name].bytes)
+      expect(createHash('sha256').update(audio).digest('hex')).toBe(stage.manifest[name].sha256)
+      expect(audio.length).toBeGreaterThan(end * 5000) // 40 kbit/s
     }
-    const clip = app => readFileSync(join(import.meta.dir, '../../', app, 'public', 'tomy-' + group + '-v1.mp3'))
-    const audio = clip('web')
-    expect(audio.equals(clip('website'))).toBeTrue()
-    expect(audio.length).toBeGreaterThan(end * 5000) // 40 kbit/s
+  } finally {
+    rmSync(root, { recursive: true, force: true })
   }
 })
 
