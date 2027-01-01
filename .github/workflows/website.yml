@@ -143,11 +143,15 @@ jobs:
           pactl info
           pactl load-module module-null-sink sink_name=studytomy_ci format=s16le rate=48000 channels=2
           pactl set-default-sink studytomy_ci
+          test "$(pactl get-default-sink)" = studytomy_ci
           pactl list sinks short
+          export PULSE_SINK=studytomy_ci
           {
             echo "PULSE_RUNTIME_PATH=$PULSE_RUNTIME_PATH"
             echo "PULSE_STATE_PATH=$PULSE_STATE_PATH"
             echo "PULSE_SERVER=$PULSE_SERVER"
+            echo "PULSE_SINK=$PULSE_SINK"
+            echo "STUDYTOMY_CI_AUDIO=1"
           } >> "$GITHUB_ENV"
       - name: Prove actual Web Audio runs in this browser
         working-directory: apps/website
