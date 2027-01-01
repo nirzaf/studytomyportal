@@ -373,6 +373,8 @@ async def test_startup_and_shutdown_app(monkeypatch):
         coro.close()
         return _FakeTask()
 
+    # Only fake the lifecycle timers. Queue shutdown needs real asyncio tasks.
+    monkeypatch.setattr(events, "asyncio", SimpleNamespace(**vars(asyncio)))
     monkeypatch.setattr(events.asyncio, "create_task", create_task)
 
     start_app = events.startup_app(app)
@@ -439,6 +441,8 @@ async def test_startup_runs_and_shutdown_closes_the_mcp_session_manager(monkeypa
         coro.close()
         return _Task()
 
+    # Only fake the lifecycle timers. Queue shutdown needs real asyncio tasks.
+    monkeypatch.setattr(events, "asyncio", SimpleNamespace(**vars(asyncio)))
     monkeypatch.setattr(events.asyncio, "create_task", create_task)
 
     await events.startup_app(app)()
