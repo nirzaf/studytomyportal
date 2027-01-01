@@ -187,9 +187,7 @@ jobs:
       SSH_USER: ${{ secrets.STUDYTOMY_SSH_USER }}
       SSH_PRIVATE_KEY: ${{ secrets.STUDYTOMY_SSH_PRIVATE_KEY }}
       SSH_KNOWN_HOSTS: ${{ secrets.STUDYTOMY_SSH_KNOWN_HOSTS }}
-      DEPLOY_DIR: ${{ secrets.STUDYTOMY_DEPLOY_DIR }}
       SSH_PORT: ${{ vars.STUDYTOMY_SSH_PORT || '22' }}
-      APP_SERVICE: ${{ vars.STUDYTOMY_APP_SERVICE || 'learnhouse-app' }}
     steps:
       - name: Check deploy settings
         shell: bash
@@ -199,7 +197,6 @@ jobs:
           [ -n "$SSH_USER" ] || missing+=(STUDYTOMY_SSH_USER)
           [ -n "$SSH_PRIVATE_KEY" ] || missing+=(STUDYTOMY_SSH_PRIVATE_KEY)
           [ -n "$SSH_KNOWN_HOSTS" ] || missing+=(STUDYTOMY_SSH_KNOWN_HOSTS)
-          [ -n "$DEPLOY_DIR" ] || missing+=(STUDYTOMY_DEPLOY_DIR)
           if [ "${#missing[@]}" -gt 0 ]; then
             echo "::error::Missing secrets in the production environment: ${missing[*]}. Nothing was deployed. See docs/studytomy/DEPLOYMENT.md."
             exit 1
@@ -238,15 +235,14 @@ jobs:
             -o UserKnownHostsFile="$SSH_DIR/known_hosts" -o StrictHostKeyChecking=yes
             -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30
             "$SSH_USER@$SSH_HOST")
-          remote_dir="/tmp/studytomy-deploy-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-
-          tar -C deploy/portal -cf - deploy.sh migration_guard.py approved-migrations.txt \
-            | "${ssh_cmd[@]}" "umask 077 && rm -rf '$remote_dir' && mkdir -p '$remote_dir' && tar -C '$remote_dir' -xf -"
-
-          remote=$(printf 'bash %q deploy --dir %q --image %q --revision %q --service %q --expected-revision %q --expected-identity %q' \
-            "$remote_dir/deploy.sh" "$DEPLOY_DIR" "$IMAGE" "$SHA" "$APP_SERVICE" "$EXPECTED_PREVIOUS" "$PREVIOUS_IDENTITY")
+          tooling=$(python3 deploy/portal/receive.py --digest)
+          [[ "$IMAGE" =~ ^ghcr\.io/nirzaf/studytomyportal@sha256:[a-f0-9]{64}$ ]]
+          [[ "$SHA" =~ ^[a-f0-9]{40}$ && "$EXPECTED_PREVIOUS" =~ ^[a-f0-9]{40}$ && "$PREVIOUS_IDENTITY" =~ ^([a-f0-9]{40}|sha256:[a-f0-9]{64})$ && "$tooling" =~ ^[a-f0-9]{64}$ ]]
+          remote="publish $IMAGE $SHA $EXPECTED_PREVIOUS $PREVIOUS_IDENTITY $tooling"
           status=0
-          printf '%s' "$GHCR_TOKEN" | "${ssh_cmd[@]}" "$remote; s=\$?; rm -rf '$remote_dir'; exit \$s" || status=$?
+          # The forced receiver accepts only this exact structured command,
+          # fixed repository/service/location and installed reviewed tooling.
+          printf '%s' "$GHCR_TOKEN" | "${ssh_cmd[@]}" "$remote" || status=$?
           if [ "$status" -ne 0 ]; then
             echo "::error::The server-side deploy stopped (exit $status). Read the log above; the server keeps or restores the previous build."
             exit "$status"

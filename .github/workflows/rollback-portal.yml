@@ -6,6 +6,11 @@ name: Roll back Portal
 on:
   workflow_dispatch:
     inputs:
+      recovery_point:
+        description: Verified prior recovery point
+        type: choice
+        options: [previous, previous2]
+        default: previous
       confirm:
         description: Type "rollback" to restore the previous Portal image
         required: true
@@ -31,9 +36,7 @@ jobs:
       SSH_USER: ${{ secrets.STUDYTOMY_SSH_USER }}
       SSH_PRIVATE_KEY: ${{ secrets.STUDYTOMY_SSH_PRIVATE_KEY }}
       SSH_KNOWN_HOSTS: ${{ secrets.STUDYTOMY_SSH_KNOWN_HOSTS }}
-      DEPLOY_DIR: ${{ secrets.STUDYTOMY_DEPLOY_DIR }}
       SSH_PORT: ${{ vars.STUDYTOMY_SSH_PORT || '22' }}
-      APP_SERVICE: ${{ vars.STUDYTOMY_APP_SERVICE || 'learnhouse-app' }}
     steps:
       - name: Check deploy settings
         shell: bash
@@ -43,7 +46,6 @@ jobs:
           [ -n "$SSH_USER" ] || missing+=(STUDYTOMY_SSH_USER)
           [ -n "$SSH_PRIVATE_KEY" ] || missing+=(STUDYTOMY_SSH_PRIVATE_KEY)
           [ -n "$SSH_KNOWN_HOSTS" ] || missing+=(STUDYTOMY_SSH_KNOWN_HOSTS)
-          [ -n "$DEPLOY_DIR" ] || missing+=(STUDYTOMY_DEPLOY_DIR)
           if [ "${#missing[@]}" -gt 0 ]; then
             echo "::error::Missing secrets in the production environment: ${missing[*]}. Nothing was changed."
             exit 1
@@ -54,9 +56,16 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          sparse-checkout: deploy/portal
+          sparse-checkout: |
+            deploy/portal
+            scripts/ci
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.5.0
 
-      - name: Restore the previous image on the server
+      - name: Restore the selected verified previous image on the server
+        env:
+          RECOVERY_POINT: ${{ inputs.recovery_point }}
         shell: bash
         run: |
           set -euo pipefail
@@ -70,8 +79,16 @@ jobs:
             -o UserKnownHostsFile="$ssh_dir/known_hosts" -o StrictHostKeyChecking=yes
             -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30
             "$SSH_USER@$SSH_HOST")
-          remote_dir="/tmp/studytomy-rollback-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          tar -C deploy/portal -cf - deploy.sh \
-            | "${ssh_cmd[@]}" "umask 077 && rm -rf '$remote_dir' && mkdir -p '$remote_dir' && tar -C '$remote_dir' -xf -"
-          remote=$(printf 'bash %q rollback --dir %q --service %q' "$remote_dir/deploy.sh" "$DEPLOY_DIR" "$APP_SERVICE")
-          "${ssh_cmd[@]}" "$remote; s=\$?; rm -rf '$remote_dir'; exit \$s" </dev/null
+          tooling=$(python3 deploy/portal/receive.py --digest)
+          [[ "$RECOVERY_POINT" = previous || "$RECOVERY_POINT" = previous2 ]]
+          output=$("${ssh_cmd[@]}" "rollback $RECOVERY_POINT $tooling" </dev/null)
+          printf '%s\n' "$output"
+          restored=$(printf '%s\n' "$output" | sed -n 's/^ROLLBACK_REVISION=\([a-f0-9]\{40\}\)$/\1/p')
+          [[ "$restored" =~ ^[a-f0-9]{40}$ ]]
+          for attempt in $(seq 12); do
+            live=$(bun scripts/ci/release-base.ts web || true)
+            [ "$live" = "$restored" ] && break
+            sleep 5
+          done
+          test "$live" = "$restored"
+          echo "Portal publicly verified rollback: $restored" >> "$GITHUB_STEP_SUMMARY"

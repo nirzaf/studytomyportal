@@ -77,6 +77,9 @@ jobs:
       - name: Test developer command selection
         run: bun test scripts/developer.test.mjs
 
+      - name: Test restricted Portal release receiver
+        run: python3 -m unittest discover -s deploy/portal -p 'test_*.py'
+
       - name: Validate offline generation, committed files and SDK types
         run: bun run sdk:check
 

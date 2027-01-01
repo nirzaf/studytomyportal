@@ -127,3 +127,23 @@ bytes removed), preserving their same-origin public URLs and SHA-256 checksums.
 Nineteen pure re-export compatibility files were removed and their users import
 `@studytomy/tomy` directly. Host-specific coaching, auth and page adapters and all
 game/lesson recordings remain. Source/asset drift checks enforce the shared boundary.
+
+
+### Isolated reconstructed Portal recovery candidates
+
+The two prior exact source revisions have now been rebuilt as new private
+linux/amd64 artifacts (not the original historical binary bytes) with pinned
+available base image digests and frozen source locks. Reconstructed image IDs:
+
+- `b930e957762d31194c6bb43b451796bb9eb8a681`: `sha256:84e93f66d74b3b8263f4fcf7e08445c8f177f39729306e52590dd487ca6a1f1e`.
+- `da1c0a7c35b15e1f20a48d2a0c5f1fd1e07f697b`: `sha256:ed249ecbd36b1e3b4721403bd42ca56885cc950b9c3366b19b51511d953e0201`.
+
+Both pass the original combined-image smoke, exact current-source isolated
+PostgreSQL head `e91a6f4c2b7d`, migration guard `pending_count=0`, unchanged
+schema fingerprint `ef4d4248bf51bdf6926cb50a809d26197e1e4c2210a6613afdc2adf555c99691`,
+and actual Portal app/API health. The `b930 → da1c → b930` isolated rollback
+cycle preserved that fingerprint. The exact original live Portal OCI image is
+privately preserved; each reconstructed archive's complete OCI blob/layer
+inventory is independently verified. No live database mutation or release
+activation was part of the test. On-host recovery-only staging and readback,
+and the explicit exclusive cutover, remain required.
