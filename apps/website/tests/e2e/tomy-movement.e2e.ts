@@ -50,16 +50,25 @@ test('Tomy holds a clear position through scroll bursts and opening a clue', asy
     const a = el.getBoundingClientRect(), b = document.querySelector('#tomy-obstacle')!.getBoundingClientRect();
     return a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
   })).toBe(true);
-  // Retain exact original open/close box equality at the real landed
-  // position, independently of the smooth journey verified above.
+  // Retain the strict zero-visible-movement invariant at the real landing.
+  // Firefox rounds a transform-to-position conversion by ~0.000061 CSS px;
+  // a hundredth of a pixel admits engine arithmetic only, not a visible jump.
   await avatar.click({ trial: true });
   const clear = await avatar.boundingBox();
+  expect(clear).not.toBeNull();
+  const remainsAtLanding = async () => {
+    const box = await avatar.boundingBox();
+    expect(box).not.toBeNull();
+    for (const coordinate of ['x', 'y', 'width', 'height'] as const) {
+      expect(Math.abs(box![coordinate] - clear![coordinate])).toBeLessThanOrEqual(0.01);
+    }
+  };
   await avatar.click();
   await expect(dock.getByRole('region')).toBeVisible();
-  expect(await avatar.boundingBox()).toEqual(clear);
+  await remainsAtLanding();
   await page.keyboard.press('Escape');
   await expect(dock.getByRole('region')).toHaveCount(0);
-  expect(await avatar.boundingBox()).toEqual(clear);
+  await remainsAtLanding();
   const samples = await avatar.evaluate(async el => {
     const positions = new Set<string>();
     for (let k = 0; k < 32; k++) {

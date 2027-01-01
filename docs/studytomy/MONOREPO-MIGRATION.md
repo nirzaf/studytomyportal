@@ -239,3 +239,26 @@ All 33 focused Portal/shared Tomy unit tests (793 assertions) and shared
 TypeScript passed. The subsequent Website matrix and receipt pipeline
 reduce contention and reuse the tested static export without bypassing
 any of the three browser engines or the required release gate.
+
+Additional independent one-worker WebKit/Firefox verification on exact
+`64ca1c31370aa10732e66438cec4ddafa72d0525`: WebKit 10/10 passed; Firefox
+9/10 passed with a sole numerical geometry mismatch. Two independent
+Firefox browser traces measured settled/closed y=568.13330078125 and
+open y=568.1333618164062 (0.000061035 CSS px difference), with x and
+size unchanged, 54 distinct visible movement frames, exact zero x/y
+range across 32 rapid scroll samples, connected avatar and zero page
+errors. The open/close comparison therefore permits only 0.01 CSS px
+per coordinate to account for browser floating-point layout conversion;
+the continuous journey, exact scroll-position set, true touch freeze,
+visibility, clearance and all other invariants remain enforced. This
+does not change the production animation or permit a visible jump.
+
+The exact `1cce940d417ed9d25460fc28a2e0a10ca0aa06e5` local Practice
+unit stage passed 1,457 tests in 143 files (717,501 assertions). The
+original 1,459 Practice unit count included two presented-travel
+tests; their source moved byte-for-byte into the shared package
+(SHA-256 `a0eac7285b566bedf745fae7392673ac5f8d12361577111997398b9636532a9d`).
+The separate mandatory shared package unit gate passed three tests
+(18 assertions), including those two and the new recorded-audio
+identity test. Combined coverage is therefore 1,460 tests, not a
+removal of the two existing motion regressions.
