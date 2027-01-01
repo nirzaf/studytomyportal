@@ -263,3 +263,31 @@ passed, wall139s. The final complete green runs and future legitimate
 affected-only changes will provide the remaining comparable timings;
 do not treat a failing run or a modeled single-app selection as
 an observed performance improvement.
+
+### Real first-cutover legacy-layout correction
+
+The normal #93 merge `dca063f9b1d666f7b725fef84ee82c840a7c8bc4`
+preserved the complete reviewed tree and both repository histories. Its
+actual main detector run 53145379819 (job 164572271115) independently
+verified the old live Practice/Worker revision `65b20b32...`, but incorrectly
+reported both `changed: false`. Direct whole-root comparison reported 9,516
+entries across the two historical layouts; Git resolved the objects but the
+classifier properly rejected unknown old root paths, such as
+`tests/e2e/accessibility.pw.ts`. The aggregate had incorrectly checked only
+Git comparison reliability. Keep both new deployment switches off until the
+corrected exact main gates and controlled cutover are proven.
+
+The authoritative release selector now requires **both** Git comparison
+and actual classification reliability. An unverified classification forces
+all gates and blocks that deployment target, keeping the detailed path
+evidence. The explicitly verified historic Practice layout is normalised
+only when its previous revision belongs to the imported source ancestry,
+the exact two-parent import and byte-identical old Practice tree agree,
+and both actual Practice manifests identify the same application. The
+old real root tree is compared to the candidate's `apps/practice` subtree;
+both paths of every rename and deletion are retained. Actual newly
+introduced root workspace/shared build inputs and all changes since the
+verified full-history import are included. Subsequent monorepo releases
+return to normal exact Git comparisons; a verified rollback to a former
+standalone revision selects the affected target again. Unknown/unproven
+legacy layouts never receive guessed path mappings or release approval.
