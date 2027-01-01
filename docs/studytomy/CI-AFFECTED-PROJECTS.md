@@ -235,3 +235,31 @@ without implicit scrolling, keeps the exact same 50s guide/70s case
 budgets and still requires completion, next and replay. Every actual
 performed pointer must hit the real control. The full final successful
 three-engine matrix is still required.
+
+#### Exact ba68 hosted measurement and verified audio
+
+The exact ba68 candidate proved all six actual browser audio
+preflights and ran all 345 Website project cases (322 passes,
+12 guide acceptance failures, 11 legitimate pre-existing capability
+skips). Wall 1,017s (16m57s); detector 13, static 47, Chromium
+600/285, WebKit 716/381, Firefox 930/215, aggregate 3 runner-seconds.
+One Firefox dependency install was prolonged; elapsed is not
+equivalent to just browser execution. All 12 remaining cases were
+in the generalized guide-input helper. Retained traces showed
+actual synthetic drag ownership and completed final step replacement,
+not a reason to omit input/learning assertions. The corrected
+bounded current-state native click/fallback and actual accessible
+busy-state handling above retain the same existing case/deadline and
+real input/educational end-state checks.
+
+Exact ba68 Practice all ten gates succeeded, wall510s: detector19,
+design38, checks95, records36, build48, browser shards439/285/409/277,
+aggregate2 seconds. Its 307 first-pass and one retried axe finding
+were investigated using the actual retained first-failure trace;
+the corrected visible contrast and travelling-panel bounds require
+fresh tests. Exact Portal19/19 succeeded, wall270s (original and
+revised job durations recorded independently). Security both checks
+passed, wall139s. The final complete green runs and future legitimate
+affected-only changes will provide the remaining comparable timings;
+do not treat a failing run or a modeled single-app selection as
+an observed performance improvement.

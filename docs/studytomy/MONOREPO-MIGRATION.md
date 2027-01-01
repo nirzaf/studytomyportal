@@ -401,3 +401,65 @@ next/replay, mobile geometry and page-error gates passed. This supports
 the specific delivery correction; it is not a replacement for a full
 hosted three-engine run or proof that Chromium's new private audio
 preflight has passed.
+
+### Exact ba68 retained first-failure evidence and corrections
+
+Exact `ba68eecb535b72d9ce6918b9855f5ea5b1c4f063` validated all
+19 Portal checks (1,168 Web units, 1,478,970 assertions and 12
+synthetic browser journeys), both security scans and all ten Practice
+gates. Practice's 308 browser cases included 307 first-attempt passes
+and one serious transient accessibility finding that passed only on
+retry. The previously failing actual Slipstream 3D at 390px
+(20.0s) and saved-position reload/drag (15.4s) passed first attempt.
+The original axe trace was retained: real greeting controls initially
+had contrast 2.08:1 and 3.3:1 rather than required 4.5:1, and the
+panel extended beyond the actual right viewport edge as the mascot
+travelled to its left-side landing. At the end the same panel was
+opaque and fully visible. This was a real visible accessibility
+defect, not simply a wait to hide from axe.
+
+Both adapters replace the entry fade with the existing small
+transform-only pop and stop dimming interactive text while dragging.
+Reduced-motion open Practice help relocates without fading text;
+the existing closed-avatar reduced-motion fade remains. The shared
+presented-panel hook bounds the actual visual rectangle (including
+the current WAAPI travel offset), keeping the host's anchor,
+focus, pin, content, movement and layout while independently applying
+a clamped panel translation before paint and on active travel/entry
+frames. It removes its own prior correction when recalculating,
+caps dimensions to the actual visual viewport, keeps the existing
+host height reserve and tears down frame/resize observers. It does
+not sample the whole page on scroll or leave a stationary RAF loop.
+Three pure exact-geometry tests and focused real-browser entry
+tests for the two host adapters exercise first rendered geometry,
+the real CSS animation at 0/40/90%, actual effective opacity,
+native control fit and axe contrast while the panel is visible.
+The existing all-route axe and movement tests are retained.
+
+Website all six real audio preflights passed and every 345 listed
+browser case ran: 322 passed, 12 failed, 11 explicit capability
+skips. Chromium2's actual advancing audio clock was
+0.011609977324263039 to 0.046439909297052155s (trusted real source,
+no error); its 57 browser tests all passed, including previous
+manual takeover (2.8s); WebKit2 and Firefox2 also green. The remaining
+suite failures were traced to the generalized guide acceptance
+helper, not missing educational outcomes in all those cases. In
+three exact Chromium final-step traces the visitor's real trusted
+final input succeeded and the DOM actually reached Guide finished,
+then a stale locator waited 39–44 seconds for an action already
+replaced by the replay control. Other traces revealed repeated
+input while the synthetic guide drag owned the pointer; the proof
+listener saw no event (still “waiting”), not a proved missed click.
+Real busy state now appears in the guide's accessible busy and
+disabled state without losing keyboard focus, with cleanup on
+completion/cancellation and the existing genuine pointer protection.
+The acceptance helper reads current control synchronously, clicks
+the exact actual ready step with ordinary native delivery, never
+repeats an already delivered action on that step, and uses a
+stable hit-tested physical fallback only if no native input was
+delivered and that same state remains. No force-click or fabricated
+event. Real unrelated control activation is still an error; the
+existing 50s/70s deadlines, full completion and replay stay. The
+original 3D synthetic-pointer safety and manual takeover regressions
+also prove readiness releases rather than remaining falsely busy.
+Full exact revised browser and deployment gates are still required.
