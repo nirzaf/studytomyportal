@@ -19,6 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { GUIDE_NAME, buttonLabels } from '@/lib/guide/copy';
+import { GUIDE_TIMING } from '@studytomy/tomy/coach';
 import type { GuideMood } from '@studytomy/tomy/pose';
 import {
   pickTrick,
@@ -30,7 +31,11 @@ import { useTomyPosition } from '@studytomy/tomy/tomy-position';
 import { useTomyVoice } from './tomy-voice';
 import type { GuideDockProps } from './guide-provider';
 import { TomyFigure } from '@studytomy/tomy/tomy-figure';
-import { NarrationTools, SpokenText } from '@studytomy/tomy/narration';
+import {
+  lessonBand,
+  NarrationTools,
+  SpokenText,
+} from '@studytomy/tomy/narration';
 import { NextIdeas } from './guide-next';
 import { useClearance } from '@studytomy/tomy/clearance';
 import { useTomyTravel } from '@studytomy/tomy/tomy-travel';
@@ -125,10 +130,19 @@ function GuideDock({
     return () => window.clearTimeout(timer);
   }, [cheers]);
 
-  // Auto-read each new message once, even if the device voice list changes.
+  // Keep the visual celebration for every success, but space unsolicited readings.
+  const lastAutomatic = useRef(-Infinity);
   const readMessage = useEffectEvent(() => {
-    if (message && !prefs.muted && !prefs.hidden && !document.hidden)
-      voice.sayUnprompted(lines);
+    if (!message || prefs.muted || prefs.hidden || document.hidden) return;
+    if (!message.asked) {
+      if (
+        prefs.quiet ||
+        performance.now() - lastAutomatic.current < GUIDE_TIMING.quietGapMs
+      )
+        return;
+      lastAutomatic.current = performance.now();
+    }
+    voice.sayUnprompted(lines);
   });
   useEffect(() => {
     readMessage();
@@ -414,11 +428,19 @@ function GuideDock({
             {(message.asked || speaking) && (
               <NarrationTools
                 voice={voice}
-                tipsFor={message.audience === 'young' ? '1–3' : '4–6'}
+                tipsFor={
+                  lessonBand(task?.gradeLevel) ??
+                  (message.audience === 'young' ? '1–3' : '4–6')
+                }
               />
             )}
             {message.asked && (
               <NextIdeas key={message.id} support={task?.support} />
+            )}
+            {voice.failed && (
+              <p role="status">
+                Audio unavailable. You can still read the text or try again.
+              </p>
             )}
             <div className="tg-actions">
               {message.offerClue && (
@@ -431,7 +453,7 @@ function GuideDock({
                   {message.clueLabel}
                 </button>
               )}
-              {voice.available(lines) && (
+              {(speaking || voice.available(lines)) && (
                 <button
                   type="button"
                   className={

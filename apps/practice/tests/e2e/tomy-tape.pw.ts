@@ -9,6 +9,14 @@ const toggle = (page: Page, muted: boolean) =>
     exact: true,
   });
 
+// Exercise a returning learner's saved opt-in without overwriting a later mute.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('studytomy:guide') === null)
+      localStorage.setItem('studytomy:guide', JSON.stringify({ muted: false }));
+  });
+});
+
 test('the flat mute tape covers the mouth, stays on after reload and removes without motion', async ({
   page,
 }, testInfo) => {

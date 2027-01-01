@@ -2,6 +2,14 @@ import { expect, test } from '@playwright/test';
 import { idleHelpLine } from '../../lib/guide/copy';
 import { clipUrl } from '@studytomy/tomy/voice';
 
+// Exercise a returning learner's saved opt-in without overwriting a later mute.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('studytomy:guide') === null)
+      localStorage.setItem('studytomy:guide', JSON.stringify({ muted: false }));
+  });
+});
+
 test('Tomy plays a recording on tap, remembers mute and lets a learner replay', async ({
   page,
 }) => {

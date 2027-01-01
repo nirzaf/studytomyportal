@@ -123,6 +123,7 @@ export function EndingPractice({
   solved,
   sound,
   active,
+  gradeLevel,
   onBack,
 }: {
   game: GameDefinition;
@@ -133,6 +134,7 @@ export function EndingPractice({
   solved: Setup;
   sound: boolean;
   active: boolean;
+  gradeLevel?: number;
   onBack: () => void;
 }) {
   const ending = game.ending;
@@ -157,6 +159,7 @@ export function EndingPractice({
         ? {
             key: `${game.id}:ending`,
             kind: 'game' as const,
+            gradeLevel,
             audience: audienceForGame(game.id),
             action: game.testLabel,
             solved: done,
@@ -170,6 +173,7 @@ export function EndingPractice({
         : null,
     [
       active,
+      gradeLevel,
       step,
       game.id,
       game.testLabel,

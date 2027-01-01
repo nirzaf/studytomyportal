@@ -12,7 +12,7 @@ export const GUIDE_PREFS_KEY = 'studytomy:guide';
 export const defaultPrefs: GuidePrefs = {
   quiet: false,
   hidden: false,
-  muted: false,
+  muted: true,
 };
 
 export function decodePrefs(raw: string | null): GuidePrefs {
@@ -24,7 +24,7 @@ export function decodePrefs(raw: string | null): GuidePrefs {
     return {
       quiet: quiet === true,
       hidden: hidden === true,
-      muted: muted === true,
+      muted: muted !== false,
     };
   } catch {
     return defaultPrefs;

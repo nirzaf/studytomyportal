@@ -423,3 +423,135 @@ test('the SVG mouth follows decoded speech and restores the tape on stop',async(
   await expect(figure).toHaveAttribute('data-muted','true');
   await expect(lips).toHaveCSS('transform','none');
 });
+
+test('keyboard focus stays inside the guide when study tips load and close', async ({page, portal, browserName}) => {
+  // macOS WebKit uses Option-Tab to include buttons in keyboard navigation.
+  const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+  await portal.open();
+  const {avatar, button, panel, dock} = companion(page);
+  await avatar.press('Enter');
+  await panel.getByText('Voice settings').press('Enter');
+  const toggle = button('Study tips');
+  await toggle.press('Enter');
+  const band = panel.getByLabel('Study tips for');
+  await expect(band).toBeVisible();
+  await expect(toggle).toBeFocused();
+  await page.keyboard.press(tab);
+  await expect(band).toBeFocused();
+  await page.keyboard.press(tab);
+  await expect(button('Show a tip')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(panel.locator('details.tg-reading [role=status]')).not.toBeEmpty();
+  await page.keyboard.press(tab);
+  await expect(button('Read this tip')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(dock).toHaveAttribute('data-speaking','true');
+  await toggle.press('Enter');
+  await expect(band).toBeHidden();
+  await expect(dock).toHaveAttribute('data-speaking','false');
+  await page.keyboard.press('Escape');
+  await expect(avatar).toBeFocused();
+});
+
+test('replay reads the current challenge reaction and explanation without exposing a choice in the URL', async ({page, portal}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    const start = AudioBufferSourceNode.prototype.start;
+    const starts: number[] = [];
+    AudioBufferSourceNode.prototype.start = function(when, offset, duration) {
+      starts.push(offset ?? 0);
+      document.body.dataset.tomyOffsets = JSON.stringify(starts);
+      start.call(this, when, offset, duration);
+    };
+  });
+  await portal.open();
+  const {avatar, button, panel, dock} = companion(page);
+  const offsets = async (): Promise<number[]> => JSON.parse(await page.locator('body').getAttribute('data-tomy-offsets') ?? '[]');
+  await avatar.click();
+  await button('Quick challenge').click();
+  await button('Maths').click();
+  await button('2 over 5').click();
+  await expect(panel.getByRole('status')).toContainText('Try again.');
+  await button('Read to me').click();
+  await expect.poll(async () => (await offsets()).length, { timeout: 10000 }).toBe(2);
+  const [encouragement, explanation] = await offsets();
+  await button('5 over 6').click();
+  await expect(dock).toHaveAttribute('data-speaking','false');
+  await button('Read to me').click();
+  await expect.poll(async () => (await offsets()).length, { timeout: 10000 }).toBe(4);
+  const current = await offsets();
+  expect(current[2]).not.toBe(encouragement);
+  expect(current[3]).not.toBe(explanation);
+  await button('Next question').click();
+  await expect(dock).toHaveAttribute('data-speaking','false');
+  await button('3 over 4').click();
+  await button('Review missed questions').click();
+  await expect(panel).toContainText('Try again · 1 of 1');
+  const files = portal.requests.filter(u => u.pathname.endsWith('.mp3'));
+  expect(files.map(u => u.pathname)).toEqual([expect.stringMatching(/^\/tomy-replies-[0-9a-f]{16}-v1\.mp3$/), '/tomy-check-v1.mp3']);
+  expect(files.every(u => u.origin === new URL(page.url()).origin && !u.search)).toBe(true);
+});
+
+test('recording a local audio stream interrupts playback and holds it until capture ends', async ({page, portal}) => {
+  await portal.open();
+  const {avatar, button, dock} = companion(page);
+  await avatar.click();
+  await button('Read to me').click();
+  await expect(dock).toHaveAttribute('data-speaking','true');
+  // Keep the MediaRecorder input inside this test. Never request a person's microphone.
+  const capture = await page.evaluateHandle(async () => {
+    const context = new AudioContext();
+    await context.resume();
+    const stream = context.createMediaStreamDestination();
+    const source = context.createOscillator();
+    source.connect(stream);
+    source.start();
+    const recorder = new MediaRecorder(stream.stream);
+    const active = new Promise<void>(resolve => recorder.onstart = () => resolve());
+    let bytes = 0;
+    recorder.ondataavailable = event => { bytes += event.data.size; };
+    window.dispatchEvent(new CustomEvent('studytomy:microphone', {detail:true}));
+    recorder.start();
+    await active;
+    const startTime = context.currentTime;
+    return async () => {
+      // Ensure enough real input has reached the encoder even on a fast runner.
+      while (context.currentTime - startTime < 0.3) {
+        await new Promise(requestAnimationFrame);
+      }
+      const done = new Promise<void>(resolve => recorder.onstop = () => resolve());
+      recorder.stop();
+      await done;
+      source.stop();
+      stream.stream.getTracks().forEach(track => track.stop());
+      await context.close();
+      window.dispatchEvent(new CustomEvent('studytomy:microphone', {detail:false}));
+      return bytes;
+    };
+  });
+  await expect(dock).toHaveAttribute('data-speaking','false');
+  await button('Read to me').click();
+  await expect(button('Stop')).toHaveCount(0);
+  await expect(dock).toHaveAttribute('data-speaking','false');
+  expect(await capture.evaluate(stop => stop())).toBeGreaterThan(0);
+  await capture.dispose();
+  await button('Read to me').click();
+  await expect(dock).toHaveAttribute('data-speaking','true');
+  await button('Stop').click();
+});
+
+test('an unavailable reaction never suppresses the original recorded explanation', async ({ page, portal }) => {
+  await page.route('**/tomy-replies-*.mp3', route => route.fulfill({status: 503}));
+  await portal.open();
+  const {avatar, button, dock, panel} = companion(page);
+  await avatar.click();
+  await button('Quick challenge').click();
+  await button('Maths').click();
+  await button('2 over 5').click();
+  await button('Read to me').click();
+  await expect.poll(() => portal.requests.some(url => url.pathname === '/tomy-check-v1.mp3')).toBe(true);
+  await expect(dock).toHaveAttribute('data-speaking', 'true');
+  await expect(panel.getByRole('status')).toContainText('Try again.');
+  await button('Stop').click();
+  await expect(dock).toHaveAttribute('data-speaking', 'false');
+});

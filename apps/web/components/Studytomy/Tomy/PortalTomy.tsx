@@ -1,6 +1,5 @@
 'use client'
 
-import { getAuthenticatedSessionIdentity } from '@/lib/auth/sessionScope'
 import { useRouter, usePathname } from 'next/navigation'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -22,8 +21,6 @@ export default function PortalTomy({ orgslug }: { orgslug: string }) {
   if (!org || session?.status !== 'authenticated' || isWhiteLabelPlan(plan) ||
       isMultiOrgModeEnabled() || !isLearnerPage(pathname)) return null
 
-  const user = session.data?.user
-  const identity = getAuthenticatedSessionIdentity(user?.id ?? user?.user_uuid, session.data)
   const actions = [
     { label: 'My progress', href: getUriWithOrg(orgslug, '/trail') },
     ...items.filter(item => !item.external && ['courses', 'paths', 'library', 'playgrounds'].includes(item.key)),
@@ -31,5 +28,5 @@ export default function PortalTomy({ orgslug }: { orgslug: string }) {
     label, run: () => router.push(href),
   }))
 
-  return <Tomy key={JSON.stringify([identity, orgslug])} routeKey={pathname} area="portal" topic="Finding a lesson" clue="portal" actions={actions} />
+  return <Tomy key={orgslug} routeKey={pathname} area="portal" topic="Finding a lesson" clue="portal" actions={actions} />
 }

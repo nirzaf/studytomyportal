@@ -278,7 +278,11 @@ export function LessonViewer({
               key={block.id}
               fallback={<LearningState state="loading" />}
             >
-              <GamePlayer gameId={block.gameId} active={mode === 'watch'} />
+              <GamePlayer
+                gameId={block.gameId}
+                gradeLevel={data.gradeLevel}
+                active={mode === 'watch'}
+              />
             </Suspense>
           ))}
           {data.videos.map((block) => (

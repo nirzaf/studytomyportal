@@ -58,7 +58,7 @@ export default function App({ Component, pageProps }: AppProps) {
         <Footer />
         <WhatsAppButton />
         {['/about', '/contact', '/terms'].includes(router.pathname) && (
-          <Tomy area="website" topic="Getting started" clue="website" actions={[
+          <Tomy area="website" routeKey={router.pathname} topic="Getting started" clue="website" actions={[
             { label: 'Explore the previews', run: () => void router.push('/#try-studytomy') },
             { label: 'Try the floating lab', run: () => void router.push('/#labs') },
             { label: 'Compare plans', run: () => void router.push('/#plans') },

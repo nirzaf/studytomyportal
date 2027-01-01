@@ -281,7 +281,7 @@ test('the guide settings survive bad storage', () => {
   assert.deepEqual(decodePrefs('{"quiet":true,"hidden":"yes"}'), {
     quiet: true,
     hidden: false,
-    muted: false,
+    muted: true,
   });
   const memory = new Map<string, string>();
   const storage = {
