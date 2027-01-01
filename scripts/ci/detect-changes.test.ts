@@ -1,5 +1,5 @@
 import { describe,expect,test } from 'bun:test'
-import { classify,declaredGraph,parseDiff,compare,lastDeployed,requiredJobsPassed,compactPlan } from './detect-changes'
+import { classify,declaredGraph,parseDiff,compare,compareRelease,includeUnreleased,lastDeployed,requiredJobsPassed,compactPlan } from './detect-changes'
 const graph=declaredGraph()
 graph.get('tomy')!.add('website').add('web').add('practice')
 graph.get('ui')!.add('tomy')
@@ -47,7 +47,6 @@ test('last verified target revision catches unreleased source changes on later d
   const { tmpdir }=await import('node:os')
   const { join }=await import('node:path')
   const { execFileSync }=await import('node:child_process')
-  const { includeUnreleased }=await import('./detect-changes')
   const cwd=mkdtempSync(join(tmpdir(),'studytomy-release-catchup-'))
   const git=(...args:string[])=>execFileSync('git',args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim()
   const commit=(file:string)=>{mkdirSync(join(cwd,file,'..'),{recursive:true});writeFileSync(join(cwd,file),file);git('add','.');git('-c','user.name=Test','-c','user.email=test@example.invalid','commit','-qm','fixture');return git('rev-parse','HEAD')}
@@ -69,6 +68,19 @@ test('last verified target revision catches unreleased source changes on later d
     expect(unknown.deploys).toEqual([])
     expect(Object.values(unknown.required).every(Boolean)).toBe(true)
     expect(unknown.releases?.practice.verified).toBe(false)
+    // A successful Git tree lookup is insufficient if classification
+    // cannot identify an actual changed input. Retain the path evidence,
+    // require full validation, and never report such a release unchanged.
+    const bad=commit('unrecognised.runtime.config')
+    const unresolved=includeUnreleased(classify([],graph),cwd,graph,bad,{website:live(bad),web:live(bad),practice:live(head),'practice-worker':live(bad)})
+    expect(unresolved.releases?.practice.verified).toBe(false)
+    expect(unresolved.releases?.practice.changed).toBe(false)
+    expect(unresolved.releases?.practice.reason).toContain('Unknown changed input: unrecognised.runtime.config')
+    expect(unresolved.releaseChanges?.practice).toContainEqual({status:'A',paths:['unrecognised.runtime.config']})
+    expect(unresolved.deploys).toEqual([])
+    expect(unresolved.reliable).toBe(false)
+    expect(Object.values(unresolved.required).every(Boolean)).toBe(true)
+    expect(unresolved.websiteBuild&&unresolved.websiteBrowser&&unresolved.practiceBuild).toBe(true)
   } finally {rmSync(cwd,{recursive:true,force:true})}
 })
 
@@ -105,4 +117,78 @@ test('Practice design-test and formatting configuration changes never trigger a 
     expect(p.website).toBe(false)
     expect(p.deploys).toEqual([])
   }
+})
+
+// Full cloned Git history is intentional: these actual source identities
+// are the independently verified pre-cutover live deployment baseline,
+// imported tree, and normal merged #93 main. A fabricated fixture alone
+// could miss the layout bug that passed the original initial import tests.
+const mergedMigration='dca063f9b1d666f7b725fef84ee82c840a7c8bc4'
+const standalonePractice='65b20b32e52732688c3027d31166df0cd77f2edf'
+const standaloneRollback='71b3ec862bb13b701a4043b42ff9f11634bc4a9b'
+const oldPortal='4749b66bdae04eb9869f4059e05c787c79c639b9'
+const liveSource=(revision:string)=>({revision,verified:true,method:'live' as const,reason:'independently identified test receipt'})
+
+test('actual merged #93: raw legacy root diff is unclassifiable rather than unchanged',()=>{
+  const plain=compare(process.cwd(),standalonePractice,mergedMigration)
+  expect(plain.reliable).toBe(true)
+  // The exact formerly silently skipped range includes >9,000 mixed-layout
+  // changes. Give this historical rename-detection fixture its own finite
+  // budget; do not count repeated comparison work inside other cases.
+  expect(classify(plain.changes,graph,plain.reliable,plain.reason).reliable).toBe(false)
+},15_000)
+
+test('actual merged #93: first Practice + Worker release uses the verified standalone layout and full new workspace inputs',()=>{
+  for(const target of ['practice','practice-worker'] as const) {
+    const corrected=compareRelease(process.cwd(),standalonePractice,mergedMigration,target)
+    expect(corrected.reliable).toBe(true)
+    expect(corrected.reason).toContain('Verified legacy Practice layout')
+    expect(corrected.changes).toContainEqual({status:'D',paths:['apps/practice/components/guide/tomy-art.ts']})
+    expect(corrected.changes).toContainEqual({status:'R100',paths:['apps/practice/test-results/practice-objective-results.json','apps/practice/docs/evidence/practice-objective-results.json']})
+    expect(corrected.changes).toContainEqual({status:'A',paths:['packages/tomy/tomy-art.ts']})
+    expect(corrected.changes).toContainEqual({status:'A',paths:['bun.lock']})
+    const selection=classify(corrected.changes,graph,corrected.reliable,corrected.reason)
+    expect(selection.reliable).toBe(true)
+    expect(selection.deploys).toContain('practice')
+  }
+  const bases={website:liveSource(oldPortal),web:liveSource(oldPortal),practice:liveSource(standalonePractice),'practice-worker':liveSource(standalonePractice)}
+  const main=includeUnreleased(classify([],graph),process.cwd(),graph,mergedMigration,bases)
+  expect(main.deploys).toEqual(['website','web','practice'])
+  expect(main.releases?.practice.verified).toBe(true)
+  expect(main.releases?.practice.changed).toBe(true)
+  expect(main.releases?.['practice-worker'].verified).toBe(true)
+  expect(main.releases?.['practice-worker'].changed).toBe(true)
+  expect(main.practice&&main.practiceBuild).toBe(true)
+})
+
+test('actual history: verified older Practice rollback and re-publish select independently; already deployed exact monorepo stays idle',()=>{
+  const same=liveSource(mergedMigration)
+  const bases={website:same,web:same,practice:same,'practice-worker':same}
+  const current=includeUnreleased(classify([],graph),process.cwd(),graph,mergedMigration,bases)
+  expect(current.deploys).toEqual([])
+  expect(current.releases?.practice.verified).toBe(true)
+  expect(current.releases?.practice.changed).toBe(false)
+  expect(current.releases?.['practice-worker'].changed).toBe(false)
+  const pending=includeUnreleased(classify([],graph),process.cwd(),graph,mergedMigration,{...bases,'practice-worker':liveSource(standaloneRollback)})
+  expect(pending.releases?.practice.changed).toBe(false)
+  expect(pending.releases?.['practice-worker'].verified).toBe(true)
+  expect(pending.releases?.['practice-worker'].changed).toBe(true)
+  expect(pending.deploys).toEqual(['practice'])
+  expect(pending.practiceBuild).toBe(true)
+  const restored=includeUnreleased(classify([],graph),process.cwd(),graph,mergedMigration,{...bases,practice:liveSource(standaloneRollback)})
+  expect(restored.releases?.practice.changed).toBe(true)
+  expect(restored.releases?.['practice-worker'].changed).toBe(false)
+})
+
+test('a real but unrelated historical root cannot impersonate the legacy Practice layout',()=>{
+  const unknown=compareRelease(process.cwd(),oldPortal,mergedMigration,'practice')
+  expect(unknown.reliable).toBe(false)
+  expect(unknown.reason).toContain('Could not prove the legacy Practice')
+  expect(compareRelease(process.cwd(),standalonePractice,standalonePractice,'practice').reliable).toBe(false)
+  const same=liveSource(mergedMigration)
+  const held=includeUnreleased(classify([],graph),process.cwd(),graph,mergedMigration,{website:same,web:same,practice:liveSource(oldPortal),'practice-worker':same})
+  expect(held.releases?.practice.verified).toBe(false)
+  expect(held.releases?.practice.changed).toBe(false)
+  expect(held.deploys).toEqual([])
+  expect(Object.values(held.required).every(Boolean)).toBe(true)
 })

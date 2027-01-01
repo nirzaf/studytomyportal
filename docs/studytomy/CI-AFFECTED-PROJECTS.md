@@ -263,3 +263,97 @@ passed, wall139s. The final complete green runs and future legitimate
 affected-only changes will provide the remaining comparable timings;
 do not treat a failing run or a modeled single-app selection as
 an observed performance improvement.
+
+### Real first-cutover legacy-layout correction
+
+The normal #93 merge `dca063f9b1d666f7b725fef84ee82c840a7c8bc4`
+preserved the complete reviewed tree and both repository histories. Its
+actual main detector run 53145379819 (job 164572271115) independently
+verified the old live Practice/Worker revision `65b20b32...`, but incorrectly
+reported both `changed: false`. Direct whole-root comparison reported 9,516
+entries across the two historical layouts; Git resolved the objects but the
+classifier properly rejected unknown old root paths, such as
+`tests/e2e/accessibility.pw.ts`. The aggregate had incorrectly checked only
+Git comparison reliability. Keep both new deployment switches off until the
+corrected exact main gates and controlled cutover are proven.
+
+The authoritative release selector now requires **both** Git comparison
+and actual classification reliability. An unverified classification forces
+all gates and blocks that deployment target, keeping the detailed path
+evidence. The explicitly verified historic Practice layout is normalised
+only when its previous revision belongs to the imported source ancestry,
+the exact two-parent import and byte-identical old Practice tree agree,
+and both actual Practice manifests identify the same application. The
+old real root tree is compared to the candidate's `apps/practice` subtree;
+both paths of every rename and deletion are retained. Actual newly
+introduced root workspace/shared build inputs and all changes since the
+verified full-history import are included. Subsequent monorepo releases
+return to normal exact Git comparisons; a verified rollback to a former
+standalone revision selects the affected target again. Unknown/unproven
+legacy layouts never receive guessed path mappings or release approval. One
+plan now reuses the same exact Git revision/layout assessment for targets
+with matching baselines without conflating their verified live receipts;
+the actual large mixed-layout raw rejection has its own bounded regression.
+The complete detector/release/artifact suite passed 34 tests, 170 assertions
+in 3.06s locally after reducing redundant history comparisons.
+
+### Post-merge Portal API shutdown race
+
+The exact merged-main Portal CI 53145379832, Test API job
+164572407064, failed the existing `TestConsumer.test_stop_requeues_in_flight_refs`
+assertion (`activity:5` was missing) despite an earlier green PR. A controlled
+real-thread/FakeRedis reproduction using the unchanged dca queue proved two
+actual loss interleavings: (1) a pending off-thread poll starts its Redis
+claim after shutdown requeues the running result, and steals the ref and
+transcription flag; (2) a distinct ref was already removed by the worker,
+but cancellation abandoned its result before the consumer spawned work.
+Both reproduced deterministically; ordinary repetitions alone could pass.
+
+The consumer now separately owns/shields its claim task until the synchronous
+handoff to the spawned task, or collects the real completed claim on stop.
+Stop cancels its poller before returning work, maintains cancellation-safe
+shared shutdown, tracks each spawned task from creation, waits for actual
+unfinished child cancellation, combines original upload permissions by ref,
+and preserves any newer debounced due time with Redis `ZADD NX`. Completed
+work is not returned merely because shutdown began. The existing Redis
+client connect timeout (2s), socket timeout (5s) and bounded five-candidate
+claim are retained. This is
+a graceful shutdown handoff correction, not a new crash-recovery queue or a
+claim that an unavailable Redis service can persist work.
+
+Retain the original functional test and exercise both real-thread interleavings
+with explicit barriers, a canceled shutdown waiter, same-ref independent
+tasks/OR permissions and preservation of a newer debounce. A hermetic local
+run of the exact queue and test methods (real asyncio, thread, ContentRef and
+FakeRedis, only unavailable unused ORM/provider and pytest plumbing stubbed)
+passed 49 cases including 31 instances of the original formerly flaky
+shutdown test. An independent source-digest-verified hermetic run passed 41
+additional cases: both original controlled loss interleavings, committed
+barrier/cancellation/debounce methods, 30 original repeats, shared cleanup
+with repeated waiter cancellation and a controlled pre-claim socket timeout.
+Full Python3.14 hosted API/real integration gates remain required.
+
+### Real WebKit Momentum guide playback evidence
+
+The merged-main WebKit shard 1, Website run 53145379770/job 164572843592,
+retained the sole guide failure (58 other cases passed). Its exact trace
+proves no erroneous model or stalled clock: the native default playback was
+0.5×; the first real watch took 23.447s; the second advanced through 0.50,
+1.50, 2.50, 3.15 and the terminal 3.17 simulated seconds (19/6 before display
+rounding). Its correct visible result (1 m/s common velocity, 6 kg m/s total
+momentum, 6 J kinetic energy transferred) appeared ~68.329 real seconds into
+the previous 70s budget; the deliberately delayed 1.2s result-settling
+transition and slow browser tick left the guide at step 8 when that budget
+expired. 243 actual clock observations and all 30 HTTP resources confirm
+progress, not a fabricated or incorrect learning result.
+
+Rather than manipulating the clock or growing this bound again, the complete
+3D guide uses the existing real accessible **Playback speed** slider: verify
+its default 0.5×, send trusted native End, verify actual 2× selection, then
+perform all eight genuine guide steps and replay, assert the first elastic
+result (−1 and +2 m/s) before replacing it, and the second exact inelastic
+feedback plus terminal 3.17s. The separately retained default-speed diagram
+case now explicitly verifies real timer advancement at 0.5× and still
+requires the existing exact conservation/kinetic-loss result. Existing
+70s journey/90s whole-case bound, all native input, learning and replay
+assertions remain. No application/RunClock/physics/playback default changed.

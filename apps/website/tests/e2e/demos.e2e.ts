@@ -114,8 +114,16 @@ test.describe('virtual labs', () => {
   test('momentum: runs to the end, reports conservation and keeps the run to compare', async ({ portal }) => {
     await portal.open();
     await portal.useDiagram();
+    // Exercise the unchanged default speed and real visible experiment
+    // clock independently of the full guide's supported 2× demonstration.
+    const speed = portal.stage.getByRole('slider', { name: /^Playback speed(?:\s|$)/ });
+    await expect(speed).toHaveValue('0.5');
     await portal.button('Stick together').click();
+    const timer = portal.stage.locator('p').filter({ hasText: /^Time \d+\.\d+ s$/ });
+    await expect(timer).toHaveText('Time 0.00 s');
     await portal.button('Start').click();
+    await expect.poll(async () => Number((await timer.textContent())?.match(/Time (\d+\.\d+) s/)?.[1] ?? NaN),
+      { timeout: 5000 }).toBeGreaterThan(0);
     await expect(portal.stage).toContainText('The carts stuck and moved together at 2 m/s. Total momentum stayed at 10 kg m/s, but 15 J', { timeout: 15_000 });
     await expect(portal.stage.getByRole('table')).toBeVisible();
     await expect(portal.stage.getByRole('link', { name: 'Open Studytomy Portal' })).toBeVisible();

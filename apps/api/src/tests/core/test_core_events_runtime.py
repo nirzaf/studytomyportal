@@ -213,6 +213,8 @@ async def test_events_startup_shutdown_and_reconcile(monkeypatch):
     monkeypatch.setattr(core_events, "auto_install", auto_install)
     monkeypatch.setattr(core_events, "_reconcile_packs", reconcile_packs)
     monkeypatch.setattr(core_events, "run_ee_startup", run_ee_startup)
+    # Only fake the lifecycle timers. Queue shutdown needs real asyncio tasks.
+    monkeypatch.setattr(core_events, "asyncio", SimpleNamespace(**vars(asyncio)))
     monkeypatch.setattr(core_events.asyncio, "create_task", fake_create_task)
     monkeypatch.setattr(
         "src.services.courses.migration.migration_service.cleanup_old_temp_migrations",

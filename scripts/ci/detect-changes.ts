@@ -53,6 +53,70 @@ export function compare(cwd: string, before: unknown, after: unknown, pullReques
   }
 }
 
+/** Explicit, history-preserving layout boundary for the former standalone
+ * Practice repository. These exact Git objects were audited at the original
+ * import; no arbitrary root paths, unauthenticated revision, or unknown Git
+ * history may be guessed into an application release. Older verified legacy
+ * rollback revisions must descend in this same imported source lineage. */
+const legacyPracticeHead = '65b20b32e52732688c3027d31166df0cd77f2edf'
+const legacyPracticeImport = 'ca93f8e8b863ba20b64579e0a8d85089e871c680'
+const legacyPortalHead = '4749b66bdae04eb9869f4059e05c787c79c639b9'
+
+function gitObjectType(cwd:string,ref:string,path:string) {
+  try { return git(['cat-file','-t',`${ref}:${path}`],cwd).trim() } catch { return null }
+}
+
+/** Deployment comparisons use the actual live source identity, not the PR
+ * merge base. At the one recognised old Practice root -> monorepo boundary,
+ * compare real application trees and both sides of every rename/deletion;
+ * retain subsequent monorepo changes and real newly introduced workspace
+ * build inputs (not invented path aliases). After release, normal Git tree
+ * comparisons resume. */
+export function compareRelease(cwd:string,before:unknown,after:unknown,target:ReleaseTarget) {
+  const ordinary=()=>compare(cwd,before,after)
+  if ((target!=='practice'&&target!=='practice-worker')||!sha(before)||!sha(after)) return ordinary()
+  const previousManifest=gitObjectType(cwd,before,'apps/practice/package.json')
+  const candidateManifest=gitObjectType(cwd,after,'apps/practice/package.json')
+  if(previousManifest==='blob') {
+    if(candidateManifest!=='blob') return {reliable:false,changes:[] as Changes,reason:'Candidate Practice workspace manifest is missing'}
+    return ordinary()
+  }
+  // Ordinary non-Practice fixture/candidate history remains a normal diff;
+  // a candidate with the relocated app requires provable legacy lineage.
+  if(candidateManifest!=='blob') {
+    try {
+      if(JSON.parse(git(['show',`${before}:package.json`],cwd)).name==='practice-studytomy')
+        return {reliable:false,changes:[] as Changes,reason:'Candidate Practice workspace manifest is missing'}
+    } catch { /* ordinary Git comparison still checks object availability */ }
+    return ordinary()
+  }
+  try {
+    git(['merge-base','--is-ancestor',before,legacyPracticeHead],cwd)
+    git(['merge-base','--is-ancestor',legacyPracticeImport,after],cwd)
+    const parents=git(['show','-s','--format=%P',legacyPracticeImport],cwd).trim()
+    if(parents!==`${legacyPortalHead} ${legacyPracticeHead}`) throw Error('Import ancestry mismatch')
+    const imported=git(['rev-parse',`${legacyPracticeImport}:apps/practice`],cwd).trim()
+    const original=git(['rev-parse',`${legacyPracticeHead}^{tree}`],cwd).trim()
+    if(imported!==original) throw Error('Imported Practice tree differs from independently identified source')
+    const oldPackage=JSON.parse(git(['show',`${before}:package.json`],cwd))
+    const newPackage=JSON.parse(git(['show',`${after}:apps/practice/package.json`],cwd))
+    if(oldPackage.name!=='practice-studytomy'||newPackage.name!=='practice-studytomy') throw Error('Practice manifest identity mismatch')
+    const normalized=parseDiff(git(['diff','--name-status','-z','--find-renames',`${before}^{tree}`,`${after}:apps/practice`,'--'],cwd))
+      .map(change=>({...change,paths:change.paths.map(path=>`apps/practice/${path}`)}))
+    // These are existing tracked source files of the new independently
+    // built workspace; they did not exist *as workspace inputs* in the
+    // standalone artifact. Their dependencies are classified normally.
+    const workspaceInputs=git(['ls-tree','-r','--name-only','-z',after,'--',...rootInputs,'packages/tomy','packages/ui'],cwd)
+      .split('\0').filter(Boolean).map(path=>({status:'A',paths:[path]}))
+    const subsequent=compare(cwd,legacyPracticeImport,after)
+    if(!subsequent.reliable) throw Error('Monorepo layout comparison unavailable')
+    const changes=[...new Map([...normalized,...workspaceInputs,...subsequent.changes].map(c=>[JSON.stringify(c),c])).values()]
+    return {reliable:true,changes,reason:`Verified legacy Practice layout ${before} -> apps/practice with tracked workspace inputs and changes since ${legacyPracticeImport}`}
+  } catch {
+    return {reliable:false,changes:[] as Changes,reason:'Could not prove the legacy Practice source/layout comparison against the imported history'}
+  }
+}
+
 function edge(graph:Graph,from:Project,to:Project) {
   if(from!==to) graph.get(from)!.add(to)
 }
@@ -189,15 +253,28 @@ export function includeUnreleased(eventPlan:ReturnType<typeof classify>, cwd:str
   const releases={} as Record<ReleaseTarget,ReleasePlan>
   const plan:MainPlan={...eventPlan, required:{...eventPlan.required}, deploys:[], affected:[...eventPlan.affected], production:[...eventPlan.production],releases,releaseChanges:{}}
   let uncertain=false
+  // Independently identified releases can reference the same Git revision
+  // in the same source layout. Reuse the exact tree/classification result
+  // within this one candidate plan, not the target's live evidence/receipt.
+  const assessed=new Map<string,{comparison:ReturnType<typeof compareRelease>;selection:ReturnType<typeof classify>}>()
   for(const target of releaseTargets) {
     const base=bases[target]
-    const comparison=base?.verified?compare(cwd,base.revision,after):{reliable:false,changes:[] as Changes,reason:base?.reason??'No current deployment evidence'}
-    const selection=classify(comparison.changes,graph,comparison.reliable,comparison.reason)
+    const layout=target==='practice'||target==='practice-worker'?'practice':'monorepo'
+    const cacheKey=base?.verified&&sha(base.revision)?`${layout}:${base.revision}`:null
+    const cached=cacheKey?assessed.get(cacheKey):undefined
+    const comparison=cached?.comparison??(base?.verified?compareRelease(cwd,base.revision,after,target):{reliable:false,changes:[] as Changes,reason:base?.reason??'No current deployment evidence'})
+    const selection=cached?.selection??classify(comparison.changes,graph,comparison.reliable,comparison.reason)
+    if(cacheKey&&!cached) assessed.set(cacheKey,{comparison,selection})
     const application=target==='practice-worker'?'practice':target
-    const changed=comparison.reliable && selection.deploys.includes(application)
-    releases[target]={...base,verified:!!base?.verified&&comparison.reliable,changed,reason:comparison.reliable?base.reason:comparison.reason}
-    if(!comparison.reliable){uncertain=true;continue}
-    plan.releaseChanges![target]=comparison.changes
+    // The Git objects can be valid while path/dependency classification
+    // remains unknown. Such a target is unverified, NOT an unchanged release.
+    const reliable=!!base?.verified&&comparison.reliable&&selection.reliable
+    const changed=reliable&&selection.deploys.includes(application)
+    const reason=!comparison.reliable?comparison.reason:!selection.reliable?selection.reason
+      :`${base.reason}; ${comparison.reason}`
+    releases[target]={...base,verified:reliable,changed,reason}
+    if(comparison.reliable) plan.releaseChanges![target]=comparison.changes
+    if(!reliable){uncertain=true;continue}
     if(!changed) continue
     if(!plan.deploys.includes(application))plan.deploys.push(application)
     if(application==='website') { plan.website=true;plan.websiteBuild=true;plan.websiteBrowser=true }
