@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { test } from 'bun:test';
 import { games } from '@/lib/games/index';
 import type { GameId } from '@/lib/games/ids';
-import { model as lantern } from './lantern-arcade';
-import { model as windseed } from './windseed-park';
-import { model as courtyard } from './courtyard-press';
-import { model as robot } from './robot-games';
-import { model as floating } from './floating-gallery';
-import { model as moon } from './moon-dial';
+import { model as lantern } from '@studytomy/game-player/scenes/lantern-arcade.tsx';
+import { model as windseed } from '@studytomy/game-player/scenes/windseed-park.tsx';
+import { model as courtyard } from '@studytomy/game-player/scenes/courtyard-press.tsx';
+import { model as robot } from '@studytomy/game-player/scenes/robot-games.tsx';
+import { model as floating } from '@studytomy/game-player/scenes/floating-gallery.tsx';
+import { model as moon } from '@studytomy/game-player/scenes/moon-dial.tsx';
 
 const MODELS = {
   'lantern-arcade': lantern,

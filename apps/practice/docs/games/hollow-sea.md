@@ -1,6 +1,6 @@
 # The Hollow Sea
 
-Generated from `lib/games/hollow-sea.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/hollow-sea.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { test } from 'bun:test';
 import { games } from '@/lib/games/index';
 import type { GameId } from '@/lib/games/ids';
-import { model as sugarwing } from './sugarwing-studio';
-import { model as city } from './city-in-a-drop';
-import { model as graffiti } from './rain-graffiti-club';
-import { model as foundry } from './verb-foundry';
-import { model as doors } from './tomorrow-has-two-doors';
-import { model as derby } from './ten-shirt-derby';
-import { model as menagerie } from './brass-menagerie';
-import { model as shells } from './echo-shells';
+import { model as sugarwing } from '@studytomy/game-player/scenes/sugarwing-studio.tsx';
+import { model as city } from '@studytomy/game-player/scenes/city-in-a-drop.tsx';
+import { model as graffiti } from '@studytomy/game-player/scenes/rain-graffiti-club.tsx';
+import { model as foundry } from '@studytomy/game-player/scenes/verb-foundry.tsx';
+import { model as doors } from '@studytomy/game-player/scenes/tomorrow-has-two-doors.tsx';
+import { model as derby } from '@studytomy/game-player/scenes/ten-shirt-derby.tsx';
+import { model as menagerie } from '@studytomy/game-player/scenes/brass-menagerie.tsx';
+import { model as shells } from '@studytomy/game-player/scenes/echo-shells.tsx';
 
 const MODELS = {
   'sugarwing-studio': sugarwing,

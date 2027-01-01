@@ -1,6 +1,6 @@
 # Kites of Wind Point
 
-Generated from `lib/games/kites-of-wind-point.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/kites-of-wind-point.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

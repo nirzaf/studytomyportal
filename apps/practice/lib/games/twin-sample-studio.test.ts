@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { allLevels } from './engine';
-import { twinSampleStudio as game } from './twin-sample-studio';
+import { twinSampleStudio as game } from '@studytomy/game-engine/twin-sample-studio';
 import { everySetup } from '../../tests/game-settings';
 
 // Independent predictions for the particular prepared samples in this game.

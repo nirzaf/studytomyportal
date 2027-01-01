@@ -1,6 +1,6 @@
 # The Rainbow Lunchbox
 
-Generated from `lib/games/rainbow-lunchbox.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/rainbow-lunchbox.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

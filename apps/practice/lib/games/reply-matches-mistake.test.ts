@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { angleArchitects } from './angle-architects';
-import { courtyardPress } from './courtyard-press';
+import { angleArchitects } from '@studytomy/game-engine/angle-architects';
+import { courtyardPress } from '@studytomy/game-engine/courtyard-press';
 import { levelById } from './engine';
-import { healthyHabits } from './healthy-habits';
-import { sugarwingStudio } from './sugarwing-studio';
-import { toyParade } from './toy-parade';
-import { travellingWorkshop } from './travelling-workshop';
+import { healthyHabits } from '@studytomy/game-engine/healthy-habits';
+import { sugarwingStudio } from '@studytomy/game-engine/sugarwing-studio';
+import { toyParade } from '@studytomy/game-engine/toy-parade';
+import { travellingWorkshop } from '@studytomy/game-engine/travelling-workshop';
 import type { GameDefinition, Setup } from './types';
 
 /** The reply to a level's own answer with some settings changed. */

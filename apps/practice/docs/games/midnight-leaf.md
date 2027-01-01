@@ -1,6 +1,6 @@
 # The Midnight Leaf
 
-Generated from `lib/games/midnight-leaf.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/midnight-leaf.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

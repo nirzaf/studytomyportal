@@ -4,7 +4,7 @@ import { games } from '.';
 import { allLevels } from './engine';
 import type { GameId } from './ids';
 import type { Setup } from './types';
-import { shortHandAngle } from './workshop-measures';
+import { shortHandAngle } from '@studytomy/game-engine/workshop-measures';
 
 /** Judges a setup, with any control left out taken from the solution. */
 function judge(id: GameId, levelId: string, change: Setup) {

@@ -1,6 +1,6 @@
 # The Invisible Seats
 
-Generated from `lib/games/invisible-seats.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/invisible-seats.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

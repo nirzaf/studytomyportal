@@ -4,14 +4,14 @@ import type { GameId } from '@/lib/games/ids';
 import type { Setup } from '@/lib/games/types';
 import type { Session } from '@/lib/games/engine';
 import { allLevels } from '@/lib/games/engine';
-import { landing } from '@/lib/games/enthalpy-hotel';
+import { landing } from '@studytomy/game-engine/enthalpy-hotel';
 import { everySetup } from '@/tests/game-settings';
-import { textWidth } from '../scene-kit';
-import { CREATURES } from '@/lib/games/key-keepers';
-import { doorCondition } from '@/lib/games/tomorrow-has-two-doors';
-import { loadGame } from '../load';
-import { CreaturePicture } from './creatures';
-import { DOOR_SKETCHES } from './door-sketches';
+import { textWidth } from '@studytomy/game-player/scene-kit';
+import { CREATURES } from '@studytomy/game-engine/key-keepers';
+import { doorCondition } from '@studytomy/game-engine/tomorrow-has-two-doors';
+import { loadGame } from '@studytomy/game-player/load';
+import { CreaturePicture } from '@studytomy/game-player/scenes/creatures.tsx';
+import { DOOR_SKETCHES } from '@studytomy/game-player/scenes/door-sketches.ts';
 
 /** Draws one level of a game with some of its settings changed. */
 async function draw(

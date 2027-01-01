@@ -1,6 +1,6 @@
 # The Rain Graffiti Club
 
-Generated from `lib/games/rain-graffiti-club.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/rain-graffiti-club.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

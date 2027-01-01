@@ -1,6 +1,6 @@
 # The Colour of Ash
 
-Generated from `lib/games/colour-of-ash.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/colour-of-ash.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

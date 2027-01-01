@@ -1,13 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import { everySetup } from '../../tests/game-settings';
-import { clueLanterns, lanternControls } from './clue-lanterns';
+import {
+  clueLanterns,
+  lanternControls,
+} from '@studytomy/game-engine/clue-lanterns';
 import { allLevels, levelById } from './engine';
-import { punctuationPost } from './punctuation-post';
-import { sentenceForge } from './sentence-forge';
-import { spellingHarbour } from './spelling-harbour';
-import { storyBridge } from './story-bridge';
+import { punctuationPost } from '@studytomy/game-engine/punctuation-post';
+import { sentenceForge } from '@studytomy/game-engine/sentence-forge';
+import { spellingHarbour } from '@studytomy/game-engine/spelling-harbour';
+import { storyBridge } from '@studytomy/game-engine/story-bridge';
 import type { GameDefinition } from './types';
-import { wordGarden } from './word-garden';
+import { wordGarden } from '@studytomy/game-engine/word-garden';
 
 /** Every option a learner can pick on a level, as control and label. */
 function options(game: GameDefinition, id: string, key: string) {

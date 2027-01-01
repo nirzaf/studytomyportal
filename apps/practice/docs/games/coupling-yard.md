@@ -1,6 +1,6 @@
 # The Coupling Yard
 
-Generated from `lib/games/coupling-yard.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/coupling-yard.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

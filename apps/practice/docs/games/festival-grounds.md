@@ -1,6 +1,6 @@
 # Festival Grounds
 
-Generated from `lib/games/festival-grounds.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/festival-grounds.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

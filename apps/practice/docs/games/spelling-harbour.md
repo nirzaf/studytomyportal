@@ -1,6 +1,6 @@
 # The Spelling Harbour
 
-Generated from `lib/games/spelling-harbour.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/spelling-harbour.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

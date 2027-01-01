@@ -4,21 +4,24 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { allLevels } from '@/lib/games/engine';
 import { games } from '@/lib/games/index';
-import { launchDisplacement, ravineData } from '@/lib/games/neon-ravine';
-import { deliveredEnergy } from '@/lib/games/last-green-roof';
-import { commentary, driftData } from '@/lib/games/tandem-drift';
-import { minuteData, stripText } from '@/lib/games/borrowed-minute';
+import {
+  launchDisplacement,
+  ravineData,
+} from '@studytomy/game-engine/neon-ravine';
+import { deliveredEnergy } from '@studytomy/game-engine/last-green-roof';
+import { commentary, driftData } from '@studytomy/game-engine/tandem-drift';
+import { minuteData, stripText } from '@studytomy/game-engine/borrowed-minute';
 import type { Level, Setup } from '@/lib/games/types';
-import type { SceneProps } from '../scene-kit';
-import * as hollow from './hollow-sea';
-import * as harbour from './afterimage-harbour';
-import * as foldaway from './foldaway-sky';
-import * as minute from './borrowed-minute';
-import * as tandem from './tandem-drift';
-import * as parcel from './parcel-zero';
-import * as neon from './neon-ravine';
-import * as hush from './hush-line';
-import * as roof from './last-green-roof';
+import type { SceneProps } from '@studytomy/game-player/scene-kit';
+import * as hollow from '@studytomy/game-player/scenes/hollow-sea.tsx';
+import * as harbour from '@studytomy/game-player/scenes/afterimage-harbour.tsx';
+import * as foldaway from '@studytomy/game-player/scenes/foldaway-sky.tsx';
+import * as minute from '@studytomy/game-player/scenes/borrowed-minute.tsx';
+import * as tandem from '@studytomy/game-player/scenes/tandem-drift.tsx';
+import * as parcel from '@studytomy/game-player/scenes/parcel-zero.tsx';
+import * as neon from '@studytomy/game-player/scenes/neon-ravine.tsx';
+import * as hush from '@studytomy/game-player/scenes/hush-line.tsx';
+import * as roof from '@studytomy/game-player/scenes/last-green-roof.tsx';
 const scenes = {
   'hollow-sea': hollow,
   'afterimage-harbour': harbour,

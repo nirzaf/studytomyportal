@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { join } from 'node:path';
-import { digitLiftDepot as game } from '../../lib/games/digit-lift-depot';
+import { digitLiftDepot as game } from '@studytomy/game-engine/digit-lift-depot';
 import { arrange } from '../arrange-game';
 for (const width of [320, 390, 768, 1024, 1440]) {
   test(

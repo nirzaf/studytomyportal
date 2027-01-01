@@ -10,13 +10,13 @@ import {
 import { successLine } from '@/lib/games/ending';
 import { LearningButton, LearningCallout, LearningCard } from '../primitives';
 import { useTomyVoice } from '../../guide/tomy-voice';
-import type { LoadedGame } from './load';
+import type { LoadedGame } from '@studytomy/game-player/load';
 import {
   ControlInput,
   SceneFigure,
   inputsReady,
   type View3D,
-} from './player-parts';
+} from '@studytomy/game-player/player-parts';
 import { playTrial } from './sound';
 
 /** A replaced result panel is a new reading position, not a journey over

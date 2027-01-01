@@ -1,6 +1,6 @@
 # The Library Data Desk
 
-Generated from `lib/games/library-data-desk.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/library-data-desk.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test';
-import { fitWords, wrapWords } from './print-texture';
+import {
+  fitWords,
+  wrapWords,
+} from '@studytomy/game-player/three-d/print-texture.ts';
 
 const each = (line: string, size = 10) => line.length * size;
 

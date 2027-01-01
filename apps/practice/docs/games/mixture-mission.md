@@ -1,6 +1,6 @@
 # Mixture Mission: The Coastal Science Lab
 
-Generated from `lib/games/mixture-mission.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/mixture-mission.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

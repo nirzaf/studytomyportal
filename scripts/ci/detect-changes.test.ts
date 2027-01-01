@@ -194,7 +194,7 @@ test('a real but unrelated historical root cannot impersonate the legacy Practic
 })
 
 test('shared games and learning contracts reach both game hosts', () => {
-  for (const path of ['packages/game-engine/index.ts', 'packages/game-engine/plank-bridge.ts', 'packages/learning-types/index.ts']) {
+  for (const path of ['packages/game-engine/index.ts', 'packages/game-engine/plank-bridge.ts', 'packages/game-player/scenes/skykeepers.tsx', 'packages/game-player/covers/plank-bridge.webp', 'packages/learning-types/index.ts']) {
     const affected = plan(path)
     expect(affected.deploys).toEqual(['web', 'practice'])
     expect(affected.required['test-e2e-studytomy-browser']).toBe(true)

@@ -1,6 +1,6 @@
 # Digby’s Sunny Patch
 
-Generated from `lib/games/sunny-patch.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/sunny-patch.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

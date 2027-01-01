@@ -1,6 +1,6 @@
 # The Weather Workshop
 
-Generated from `lib/games/weather-workshop.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/weather-workshop.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
-import { gardenOfDiscovery } from '../games/garden-of-discovery';
+import { gardenOfDiscovery } from '@studytomy/game-engine/garden-of-discovery';
 import { fileLearningRepository } from './files';
 import { scorePractice } from './scoring';
 import { projectLessonViewer } from './viewer';

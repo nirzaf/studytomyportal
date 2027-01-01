@@ -30,6 +30,7 @@ class DeploymentNotes(unittest.TestCase):
                 self.assertIn("Shared game engine and learning types", body)
                 for call in run.call_args_list:
                     self.assertIn("packages/game-engine", call.args)
+                    self.assertIn("packages/game-player", call.args)
                     self.assertIn("packages/learning-types", call.args)
         for target in ("website", "practice-worker"):
             self.assertTrue(set(notes.GAMES).isdisjoint(notes.TARGETS[target][2]))

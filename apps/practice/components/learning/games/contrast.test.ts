@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { contrast, deepen } from './contrast';
+import { contrast, deepen } from '@studytomy/game-player/contrast.ts';
 
 test('contrast matches the published ends of the scale', () => {
   expect(contrast('#000', '#ffffff')).toBeCloseTo(21, 5);

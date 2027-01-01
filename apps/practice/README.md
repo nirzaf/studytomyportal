@@ -58,16 +58,16 @@ These are records of earlier work and are not updated: the original [Maths speci
 
 TanStack Start, React 19, TypeScript, Vite 8 and Tailwind CSS 4, with inline SVG for lessons, models and games. The site runs on Bun on a Hostinger VPS, a Cloudflare Worker provides narration, and an optional records service uses PostgreSQL and DuckDB.
 
-| Folder                      | Contents                                             |
-| --------------------------- | ---------------------------------------------------- |
-| `content/`                  | Game lessons as JSON                                 |
-| `lib/games/`                | Game rules, scoring and saved results                |
-| `components/learning/`      | Games pages, lesson viewer, game player and drawings |
-| `lib/curriculum/`           | The 48 Year 5 Maths lessons and assessments          |
-| `lib/practice/`             | Question generators and marking                      |
-| `components/manipulatives/` | Interactive SVG models                               |
-| `src/routes/`               | Pages                                                |
-| `records/`                  | Online progress service                              |
+| Folder                      | Contents                                          |
+| --------------------------- | ------------------------------------------------- |
+| `content/`                  | Game lessons as JSON                              |
+| `lib/games/`                | Game adapters, tests and saved results            |
+| `components/learning/`      | Game pages, lesson viewer, progress and narration |
+| `lib/curriculum/`           | The 48 Year 5 Maths lessons and assessments       |
+| `lib/practice/`             | Question generators and marking                   |
+| `components/manipulatives/` | Interactive SVG models                            |
+| `src/routes/`               | Pages                                             |
+| `records/`                  | Online progress service                           |
 
 ## Requirements
 
@@ -75,6 +75,8 @@ TanStack Start, React 19, TypeScript, Vite 8 and Tailwind CSS 4, with inline SVG
 - Node.js (`>= 22.18.0`) must also be installed. `@cloudflare/vite-plugin` and the `cf` CLI load `cloudflare.config.ts` with Node module hooks and refuse to run on Bun, so do not add `--bun` to the `dev`, `build`, `deploy` or `cf-typegen` scripts. Playwright also runs on Node.
 
 ## Development
+
+All 113 games use the same rules and interactive scenes as the [Studytomy Portal playground](https://lms.studytomy.com/games). The shared packages live in `packages/game-engine`, `packages/game-player` and `packages/learning-types`. Keep new scenes in the shared player, with a literal lazy import for each game. Run `bun run --cwd apps/practice games:specs` from the root to refresh the game guides and Portal catalogue. Saves and rewards still belong to Practice Ground.
 
 Start from the monorepo root. The root lockfile covers Practice and the shared packages.
 

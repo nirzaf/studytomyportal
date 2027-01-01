@@ -2,10 +2,10 @@ import { expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { GAME_IDS } from '@/lib/games/ids';
 import { allLevels } from '@/lib/games/engine';
-import { equation } from '@/lib/games/meridian-relay';
+import { equation } from '@studytomy/game-engine/meridian-relay';
 import type { Setup } from '@/lib/games/types';
 import { agree, logBase, minus, power } from '@/lib/games/words';
-import { loadGame } from '../load';
+import { loadGame } from '@studytomy/game-player/load';
 
 test('one of something is never written as many', () => {
   expect(agree('1 rows with 2 trees')).toBe('1 row with 2 trees');

@@ -1,6 +1,6 @@
 # The Lantern Arcade
 
-Generated from `lib/games/lantern-arcade.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/lantern-arcade.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

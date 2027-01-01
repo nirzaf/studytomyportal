@@ -1,6 +1,6 @@
 # The Garden of Discovery
 
-Generated from `lib/games/garden-of-discovery.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/garden-of-discovery.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

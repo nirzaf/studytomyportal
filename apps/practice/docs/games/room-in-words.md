@@ -1,6 +1,6 @@
 # A Room in Words
 
-Generated from `lib/games/room-in-words.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/room-in-words.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

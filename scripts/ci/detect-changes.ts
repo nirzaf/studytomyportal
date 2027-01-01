@@ -11,7 +11,7 @@ const fields: [string, Project][] = [
   ['apps/website/', 'website'], ['apps/web/', 'web'], ['apps/practice/', 'practice'],
   ['apps/api/', 'api'], ['apps/collab/', 'collab'], ['apps/cli/', 'cli'],
   ['apps/e2e/', 'e2e'], ['apps/labs/', 'lab'], ['packages/tomy/', 'tomy'],
-  ['packages/game-engine/', 'games'], ['packages/learning-types/', 'games'],
+  ['packages/game-player/', 'games'], ['packages/game-engine/', 'games'], ['packages/learning-types/', 'games'],
   ['packages/ui/', 'ui'], ['packages/api-sdk/', 'sdk'], ['packages/', 'packages'],
   ['docs/', 'docs'], ['scripts/', 'automation'], ['deploy/', 'automation'],
   ['.github/', 'automation'], ['docker/', 'web'],
@@ -107,7 +107,7 @@ export function compareRelease(cwd:string,before:unknown,after:unknown,target:Re
     // These are existing tracked source files of the new independently
     // built workspace; they did not exist *as workspace inputs* in the
     // standalone artifact. Their dependencies are classified normally.
-    const workspaceInputs=git(['ls-tree','-r','--name-only','-z',after,'--',...rootInputs,'packages/tomy','packages/ui','packages/game-engine','packages/learning-types'],cwd)
+    const workspaceInputs=git(['ls-tree','-r','--name-only','-z',after,'--',...rootInputs,'packages/tomy','packages/ui','packages/game-engine','packages/game-player','packages/learning-types'],cwd)
       .split('\0').filter(Boolean).map(path=>({status:'A',paths:[path]}))
     const subsequent=compare(cwd,legacyPracticeImport,after)
     if(!subsequent.reliable) throw Error('Monorepo layout comparison unavailable')

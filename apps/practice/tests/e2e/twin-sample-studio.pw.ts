@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { join } from 'node:path';
-import { twinSampleStudio as game } from '../../lib/games/twin-sample-studio';
+import { twinSampleStudio as game } from '@studytomy/game-engine/twin-sample-studio';
 import { arrange } from '../arrange-game';
 
 for (const width of [320, 390, 768, 1024, 1440]) {

@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { allLevels } from '@/lib/games/engine';
-import { chainOf, meadowWeb } from '@/lib/games/meadow-web';
-import { Scene } from './meadow-web';
+import { chainOf, meadowWeb } from '@studytomy/game-engine/meadow-web';
+import { Scene } from '@studytomy/game-player/scenes/meadow-web.tsx';
 
 test('Food-chain arrows connect organisms and sunlight reaches only a tested producer', () => {
   for (const level of allLevels(meadowWeb).filter((l) => l.mode === 'chain')) {

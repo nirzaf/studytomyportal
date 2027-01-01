@@ -24,13 +24,17 @@ import {
   type PracticeAction,
 } from '@/lib/games/ending';
 import type { GameDefinition, Level, Setup } from '@/lib/games/types';
-import type { Model3D } from '@/lib/three-d/model';
+import type { Model3D } from '@studytomy/game-player/three-d/model.ts';
 import { audienceForGame } from '@/lib/guide/copy';
 import { useGuideTask } from '../../guide/guide-provider';
 import { LearningButton, LearningCallout, LearningCard } from '../primitives';
 import { GuidePicture } from './guides';
-import { ControlInput, SceneFigure, type View3D } from './player-parts';
-import type { ModelProps, SceneProps } from './scene-kit';
+import {
+  ControlInput,
+  SceneFigure,
+  type View3D,
+} from '@studytomy/game-player/player-parts';
+import type { ModelProps, SceneProps } from '@studytomy/game-player/scene-kit';
 import { playNote, playTone } from './sound';
 
 const ignore = () => {};

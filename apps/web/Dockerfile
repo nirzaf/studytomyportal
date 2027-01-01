@@ -10,6 +10,7 @@ COPY scripts/portal-standalone.mjs /tmp/portal-standalone.mjs
 COPY packages/tomy ./.studytomy-shared/tomy
 COPY packages/ui ./.studytomy-shared/ui
 COPY packages/game-engine ./.studytomy-shared/game-engine
+COPY packages/game-player ./.studytomy-shared/game-player
 COPY packages/learning-types ./.studytomy-shared/learning-types
 RUN bun /tmp/portal-standalone.mjs /app/package.json && bun install --frozen-lockfile
 

@@ -1,6 +1,6 @@
 # Hana’s Healthy Habits
 
-Generated from `lib/games/healthy-habits.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/healthy-habits.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

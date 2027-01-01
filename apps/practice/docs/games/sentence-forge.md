@@ -1,6 +1,6 @@
 # The Sentence Forge
 
-Generated from `lib/games/sentence-forge.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/sentence-forge.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 

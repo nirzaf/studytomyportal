@@ -1,7 +1,7 @@
 import type { GameId } from '../../lib/games/ids';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { loadGame } from '../../components/learning/games/load';
+import { loadGame } from '@studytomy/game-player/load';
 import { allLevels } from '../../lib/games/engine';
 
 // Render the same SVG components with Bun. Playwright transforms imported

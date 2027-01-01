@@ -1,6 +1,6 @@
 # The Undo Machine
 
-Generated from `lib/games/undo-machine.ts` by `bun run games:specs`. Edit the game definition, not this file.
+Generated from `../../packages/game-engine/undo-machine.ts` by `bun run games:specs`. Edit the game definition, not this file.
 
 ## Concept
 
