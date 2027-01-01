@@ -67,7 +67,10 @@ export function useTomyPosition(
     const measure = () => {
       const width = document.documentElement.clientWidth;
       const height = window.innerHeight;
-      const size = button.offsetWidth;
+      // Prefer the untransformed layout size during animation. A visible
+      // button may still have a valid rendered box in an embedded document or
+      // before offset layout has been populated; preserve keyboard movement.
+      const size = button.offsetWidth || button.getBoundingClientRect().width;
       if (
         !size ||
         (width === previous?.width &&
@@ -115,7 +118,8 @@ export function useTomyPosition(
     const flights = (dock.getAnimations?.({ subtree: true }) ?? [])
       .filter((a) => a.id === TRAVEL_ID && a.playState === 'running');
     for (const flight of flights) flight.pause();
-    const { left, top } = dock.getBoundingClientRect();
+    const dockBox = dock.getBoundingClientRect();
+    const { left, top } = dockBox.width > 0 ? dockBox : button.getBoundingClientRect();
     grab.current = {
       pointer: event.pointerId,
       start: { x: event.clientX, y: event.clientY },
@@ -173,7 +177,8 @@ export function useTomyPosition(
     if (event.key === 'Home') return remember(null);
     const dock = event.currentTarget.parentElement ?? event.currentTarget;
     // Step from where Tomy is heading, not from mid-hop.
-    const box = dock.getBoundingClientRect();
+    const dockBox = dock.getBoundingClientRect();
+    const box = dockBox.width > 0 ? dockBox : event.currentTarget.getBoundingClientRect();
     const hop = readTranslate(dock);
     const left = box.left - hop.x,
       top = box.top - hop.y;
