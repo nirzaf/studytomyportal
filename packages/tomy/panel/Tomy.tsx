@@ -326,6 +326,7 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
             <button type="button" aria-pressed={!auto} aria-label={auto ? 'Mute Tomy' : 'Unmute Tomy'} title="Toggle automatic speech" onClick={() => {
               const next = !auto
               if (!next) voice.silence()
+              else voice.unlock() // start the browser output in the actual user gesture
               setAuto(next)
               try { storePrefs(localStorage, { ...loadPrefs(localStorage), muted: !next }) } catch { /* memory only */ }
             }}>

@@ -17,9 +17,13 @@ interface Reading {
   paused: boolean;
   change?: Promise<void>;
   follow?: () => void;
+  syncPlayback?: () => void;
 }
 const speeds = [0.75, 1, 1.25, 1.5];
 const speakingEvent = 'studytomy:reading';
+/** A missing audio device or rejected activation must never leave the caller
+ * indefinitely in a requested-but-not-playing state. User pauses are separate. */
+export const AUDIO_START_LIMIT_MS = 2500;
 
 export function useNarrator(enableWorker: boolean) {
   // A reading can be stopped while it is still downloading or decoding.
@@ -121,6 +125,7 @@ export function useNarrator(enableWorker: boolean) {
     setPaused(current.paused);
     if (current.paused) stopEffect();
     current.follow?.();
+    current.syncPlayback?.();
     if (current.native) {
       const synth = window.speechSynthesis;
       try {
@@ -136,7 +141,10 @@ export function useNarrator(enableWorker: boolean) {
         current.change = change;
         void change.catch(() => {
           // A pause can fail after resume or after another hint starts.
-          if (reader.current === current && current.change === change) stop();
+          if (reader.current === current && current.change === change) {
+            stop();
+            setFailed(true);
+          }
         });
       }
     }
@@ -186,20 +194,40 @@ export function useNarrator(enableWorker: boolean) {
         utterance.voice = voice;
         utterance.lang = voice.lang;
         utterance.rate = 0.9 * rate;
+        let started = false;
+        let startTimer: ReturnType<typeof setTimeout> | undefined;
+        const clearStart = () => {
+          clearTimeout(startTimer);
+          startTimer = undefined;
+        };
+        current.syncPlayback = () => {
+          clearStart();
+          if (signal.aborted || current.paused || started) return;
+          startTimer = setTimeout(() => {
+            if (signal.aborted || current.paused || started) return;
+            try { synth.cancel(); } catch { /* No usable local output. */ }
+            end(true);
+          }, AUDIO_START_LIMIT_MS);
+        };
         utterance.onstart = () => {
+          started = true;
+          clearStart();
           if (!signal.aborted) setPlaying(true);
         };
         utterance.onboundary = (e) => {
           if (!signal.aborted && !current.paused && highlight)
             setWord((text.slice(0, e.charIndex).match(/\S+/g) ?? []).length);
         };
-        utterance.onend = () => end();
-        utterance.onerror = () => end(true);
+        utterance.onend = () => { clearStart(); end(); };
+        utterance.onerror = () => { clearStart(); end(true); };
         signal.addEventListener('abort', () => {
+          clearStart();
+          current.syncPlayback = undefined;
           utterance.onstart = utterance.onboundary = utterance.onend = utterance.onerror = null;
         }, { once: true });
         try {
           synth.speak(utterance);
+          current.syncPlayback?.();
         } catch {
           end(true);
         }
@@ -258,33 +286,58 @@ export function useNarrator(enableWorker: boolean) {
               );
           };
         }
-        const syncPlayback = () => {
-          if (signal.aborted) return;
-          setPlaying(output.state === 'running');
-          current.follow?.();
-        };
-        output.addEventListener('statechange', syncPlayback);
-        syncPlayback();
-        return new Promise<void>((resolve) => {
-          const cancel = () => {
-            source.stop();
-            cleanup();
+        return new Promise<void>((resolve, reject) => {
+          let settled = false;
+          let started = false;
+          let startTimer: ReturnType<typeof setTimeout> | undefined;
+          const clearStart = () => {
+            clearTimeout(startTimer);
+            startTimer = undefined;
           };
-          const cleanup = () => {
+          const cleanup = (error?: Error, stopSource = false) => {
+            if (settled) return;
+            settled = true;
             signal.removeEventListener('abort', cancel);
             output.removeEventListener('statechange', syncPlayback);
             clearTimeout(timer);
+            clearStart();
             current.follow = undefined;
+            current.syncPlayback = undefined;
             meter.current = null;
             setPlaying(false);
             source.onended = null;
+            if (stopSource) {
+              try { source.stop(); } catch { /* Already finished. */ }
+            }
             source.disconnect();
             analyser.disconnect();
-            offset += count;
-            resolve();
+            // Only fall back to local speech if no recording audio was heard.
+            if (!error || started) offset += count;
+            if (error) reject(error);
+            else resolve();
           };
-          source.onended = cleanup;
+          const cancel = () => cleanup(undefined, true);
+          const syncPlayback = () => {
+            if (signal.aborted || settled) return;
+            const running = output.state === 'running';
+            started ||= running;
+            setPlaying(running);
+            current.follow?.();
+            if (running || current.paused) {
+              clearStart();
+            } else if (startTimer === undefined) {
+              startTimer = setTimeout(() => {
+                startTimer = undefined;
+                if (!signal.aborted && !current.paused && output.state !== 'running')
+                  cleanup(Error('Audio output did not start'), true);
+              }, AUDIO_START_LIMIT_MS);
+            }
+          };
+          current.syncPlayback = syncPlayback;
+          source.onended = () => cleanup();
           signal.addEventListener('abort', cancel, { once: true });
+          output.addEventListener('statechange', syncPlayback);
+          syncPlayback();
         });
       }
       try {

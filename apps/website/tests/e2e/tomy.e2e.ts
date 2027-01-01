@@ -152,12 +152,35 @@ test('Tomy respects cookie choices and follows the sample sailing lesson', async
   await expect(page.locator('[data-guide-hand="lesson-next"]')).toBeAttached();
 });
 
-test('losing the character’s graphics context leaves the controls usable', async ({ page, portal }) => {
+test('losing the character’s graphics context leaves the controls usable', async ({ page, portal }, testInfo) => {
   await portal.open();
   const { dock, avatar, button } = companion(page);
+  // Use the renderer's actual WebGL1 capability, not a browser-name skip.
+  const supported = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl', {
+      alpha: true, premultipliedAlpha: true, antialias: false,
+      depth: false, stencil: false, powerPreference: 'low-power',
+    });
+    if (!gl) return false;
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return true;
+  });
   await avatar.click();
-  await dock.locator('canvas').evaluate(el => el.dispatchEvent(new Event('webglcontextlost', { cancelable: true })));
+  if (supported) {
+    await expect(dock.locator('.tg-figure')).toHaveAttribute('data-ready', 'true');
+    await dock.locator('canvas').evaluate(element => {
+      const canvas = element as HTMLCanvasElement;
+      const lose = canvas.getContext('webgl')?.getExtension('WEBGL_lose_context');
+      if (lose) lose.loseContext();
+      else canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
+    });
+    testInfo.annotations.push({ type: 'graphics', description: 'Actual supported WebGL renderer exercised context-loss recovery.' });
+  } else {
+    testInfo.annotations.push({ type: 'graphics', description: 'Actual WebGL1 unavailable; exercised the genuine SVG fallback.' });
+  }
   await expect(dock.locator('.tg-svg')).toBeVisible();
+  await expect(dock.locator('canvas')).toHaveCount(0);
   await button('Quick challenge').click();
   await button('Science').click();
   await button('Give me a clue').click();
