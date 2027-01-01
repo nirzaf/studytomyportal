@@ -4,7 +4,7 @@ import { type ReactNode, useCallback, useEffect, useEffectEvent, useId, useLayou
 import { createPortal } from 'react-dom'
 import { ArrowLeft, ChevronRight, Lightbulb, ListChecks, Minus, RotateCcw, Square, Volume2, VolumeX, X } from 'lucide-react'
 import Figure from './Figure'
-import { placement } from './position'
+import { placement, relativePosition, type Position } from './position'
 import { useTomyPosition } from '../tomy-position'
 import { pickTrick, TRICK_MS, type Reaction, type Trick } from '../reaction'
 import { clues, welcome } from './lines'
@@ -16,7 +16,7 @@ import styles from './Tomy.module.css'
 
 import { useIdleTime } from '../clearance'
 import { GUIDE_PREFS_KEY, loadPrefs, storePrefs } from '../prefs'
-import { useTomyTravel } from '../tomy-travel'
+import { readTranslate, useTomyTravel } from '../tomy-travel'
 import { usePanelClearance } from '../panel-clearance'
 import { register, expression, moods, type Action as TomyAction } from '../core'
 export type { TomyAction }
@@ -52,6 +52,9 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
   const dock = useRef<HTMLElement>(null)
   const body = useRef<HTMLSpanElement>(null)
   const [open, setOpen] = useState(false)
+  // A learner can tap a moving, manually pinned Tomy too. Keep that panel at
+  // the presented position, without rewriting their chosen keyboard/drag pin.
+  const [interactionPosition, setInteractionPosition] = useState<Position | null>(null)
   const host = open ? register({
     platform: area === 'website' ? 'website' : 'portal', page: area,
     role: area === 'lesson' || area === 'portal' ? 'learner' : 'visitor',
@@ -91,7 +94,10 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
   const previous = useRef<Trick>(undefined)
   const position = useTomyPosition(avatar, disabled, false)
   const idleMs = useIdleTime(!disabled && !open && !small && !position.held)
-  const offset = usePanelClearance(avatar, open || disabled || position.held, !!position.pinned && !position.dragging)
+  const { offset, freeze } = usePanelClearance(avatar, open || disabled || position.held, !!position.pinned && !position.dragging)
+  useLayoutEffect(() => {
+    if (!open || position.dragging) setInteractionPosition(null)
+  }, [open, position.dragging])
   const { release } = position
   const voice = useVoice(voiceWorker)
   const { speaking, say, stop, mouth, failed, react } = voice
@@ -195,6 +201,17 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
   }, [reaction])
 
   function toggle() {
+    setInteractionPosition(null)
+    if (!open) {
+      if (!position.pinned) freeze()
+      else if (dock.current && position.view) {
+        const motion = readTranslate(dock.current)
+        if (motion.x || motion.y) {
+          const box = dock.current.getBoundingClientRect()
+          setInteractionPosition(relativePosition(box.left, box.top, position.view))
+        }
+      }
+    }
     respond()
     setPassage(null)
     setSmall(false)
@@ -216,14 +233,19 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
   const pinned = position.pinned
   // The anchor and its bubble share a single coordinate system. Opening an
   // automatically displaced avatar must neither move it nor create a user pin.
-  const anchor = pinned ?? (open && offset && position.view ? placement(offset.point, position.view) : null)
+  const interaction = open && !position.dragging && interactionPosition && position.view
+    ? placement(interactionPosition, position.view) : null
+  const anchor = interaction ?? pinned ?? (open && offset && position.view ? placement(offset.point, position.view) : null)
   const dockStyle = anchor?.dock ?? (offset ? { transform: `translate(${offset.x}px, ${offset.y}px)` } : undefined)
   const restDir = position.view && pinned && pinned.dock.left > position.view.width / 2 ? -1 : 1
   const travel = useTomyTravel(dock, body, avatar, {
-    spot: `${pinned?.dock.left ?? offset?.x ?? 0},${pinned?.dock.top ?? offset?.y ?? 0}@${position.view?.width}x${position.view?.height}`,
+    spot: `${interaction?.dock.left ?? pinned?.dock.left ?? offset?.x ?? 0},${interaction?.dock.top ?? pinned?.dock.top ?? offset?.y ?? 0}@${position.view?.width}x${position.view?.height}`,
     off: disabled || small,
-    suspended: position.held || open,
-    instant: calm,
+    // A pointerdown pauses the existing flight in useTomyPosition; cancelling
+    // it here would teleport out from under a real touch before click fires.
+    // Only a committed drag cancels travel. Opening captures its visible spot.
+    suspended: position.dragging,
+    instant: calm || open,
     reduced: calm,
     dir: restDir,
   })
@@ -241,6 +263,10 @@ function Companion({ area, topic, clue, actions, tools, busy, restricted, intro,
         title="Tomy · Drag or use arrow keys to move. Home resets position."
         data-trick={calm ? undefined : reaction?.trick}
         {...(small ? {} : position.controls)}
+        onKeyDown={small ? undefined : event => {
+          position.controls.onKeyDown(event)
+          if (event.defaultPrevented) setInteractionPosition(null)
+        }}
         onClick={event => { if (small || event.detail === 0 || !position.wasDragged()) toggle() }}>
         <span className="tg-body" ref={body}>
           <Figure active={!calm && !small} mood={mood} reaction={reaction} mouth={mouth}

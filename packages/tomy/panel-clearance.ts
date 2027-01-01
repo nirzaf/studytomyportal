@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState, type RefObject } from 'react';
 import { relativePosition, type Position } from './position';
 import { clearance, protect } from './clearance';
+import { readTranslate } from './tomy-travel';
 
 type Box = Pick<DOMRectReadOnly, 'left' | 'top' | 'width' | 'height'>;
 
@@ -97,5 +98,27 @@ export function usePanelClearance(
       window.removeEventListener('scroll', scroll, true);
     };
   }, [ref, suspended, pinned]);
-  return pinned ? null : offset;
+  // An automatic journey can be grabbed and tapped before landing. Commit
+  // its *presented* translation as a transient automatic clearance, not a
+  // user pin, before opening the panel cancels the flight. Resting offsets
+  // are unchanged, and ordinary clearance resumes when the panel closes.
+  const freeze = () => {
+    const dock = ref.current?.parentElement;
+    const win = dock?.ownerDocument.defaultView;
+    if (!dock || !win || pinned) return;
+    const motion = readTranslate(dock);
+    if (!motion.x && !motion.y) return;
+    const box = dock.getBoundingClientRect();
+    const size = dock.offsetWidth || box.width;
+    if (!size) return;
+    const x = (offset?.x ?? 0) + motion.x;
+    const y = (offset?.y ?? 0) + motion.y;
+    const point = relativePosition(box.left, box.top, {
+      width: dock.ownerDocument.documentElement.clientWidth,
+      height: win.innerHeight,
+      size,
+    });
+    setOffset({ x, y, point });
+  };
+  return { offset: pinned ? null : offset, freeze };
 }

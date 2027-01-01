@@ -9,18 +9,50 @@ test('Tomy holds a clear position through scroll bursts and opening a clue', asy
   const avatar = dock.locator(':scope > button');
   await expect(avatar).toBeVisible();
   await page.evaluate(() => document.fonts.ready.then(() => true));
-  await avatar.evaluate(el => {
+  await avatar.click({ trial: true });
+  await dock.evaluate(async el => {
+    await Promise.allSettled(el.getAnimations({ subtree: true }).filter(a => a.id === 'tg-travel').map(a => a.finished));
+  });
+  // The new shared runtime walks to the clear spot. Measure the actual
+  // presented frames rather than mistaking that journey for an opening jump.
+  const journey = await avatar.evaluate(async el => {
     const box = el.getBoundingClientRect();
     const input = document.createElement('input');
     input.id = 'tomy-obstacle';
     Object.assign(input.style, { position: 'fixed', top: box.y + 'px', left: box.x + 'px',
       width: box.width + 'px', height: box.height + 'px' });
+    const frames = [{ x: box.x, y: box.y, visible: true }];
     document.body.append(input);
+    const start = performance.now();
+    let seen = false, quiet = 0;
+    do {
+      await new Promise(requestAnimationFrame);
+      const at = el.getBoundingClientRect();
+      const dock = el.parentElement!;
+      const moving = dock.getAnimations({ subtree: true }).some(a => a.id === 'tg-travel');
+      seen ||= moving;
+      quiet = moving ? 0 : quiet + 1;
+      frames.push({ x: at.x, y: at.y, visible: el.isConnected && at.width > 0 &&
+        at.height > 0 && Number(getComputedStyle(dock).opacity) > 0.9 });
+    } while ((!seen || quiet < 3) && performance.now() - start < 6000);
+    return { frames, seen, settled: quiet >= 3 };
   });
+  expect(journey.seen && journey.settled).toBe(true);
+  const { frames } = journey;
+  expect(frames.every(frame => frame.visible)).toBe(true);
+  expect(new Set(frames.map(frame => `${Math.round(frame.x)},${Math.round(frame.y)}`)).size).toBeGreaterThan(6);
+  const first = frames[0], last = frames.at(-1)!;
+  const distance = Math.hypot(last.x - first.x, last.y - first.y);
+  expect(distance).toBeGreaterThan(10);
+  expect(Math.max(...frames.slice(1).map((frame, i) =>
+    Math.hypot(frame.x - frames[i].x, frame.y - frames[i].y)))).toBeLessThan(distance * 0.35);
   await expect.poll(() => avatar.evaluate(el => {
     const a = el.getBoundingClientRect(), b = document.querySelector('#tomy-obstacle')!.getBoundingClientRect();
     return a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
   })).toBe(true);
+  // Retain exact original open/close box equality at the real landed
+  // position, independently of the smooth journey verified above.
+  await avatar.click({ trial: true });
   const clear = await avatar.boundingBox();
   await avatar.click();
   await expect(dock.getByRole('region')).toBeVisible();
@@ -41,6 +73,64 @@ test('Tomy holds a clear position through scroll bursts and opening a clue', asy
   });
   expect(samples).toBe(1);
   await page.screenshot({ path: testInfo.outputPath('tomy-website-scroll-clearance.png') });
+});
+
+test('a trusted touch on Tomy during an avoidance walk freezes the visible tap target and opens help', async ({ page, portal, browserName }, testInfo) => {
+  test.skip(browserName !== 'chromium', 'Trusted mid-flight touch input via Chromium DevTools');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await portal.open();
+  const dock = page.locator('aside[data-area="website"]');
+  const avatar = dock.locator(':scope > button');
+  await avatar.click({ trial: true });
+  await dock.evaluate(async el => {
+    await Promise.allSettled(el.getAnimations({ subtree: true }).filter(a => a.id === 'tg-travel').map(a => a.finished));
+  });
+  await avatar.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    const obstacle = document.createElement('input');
+    obstacle.id = 'tomy-moving-touch-obstacle';
+    Object.assign(obstacle.style, { position: 'fixed', top: box.y + 'px', left: box.x + 'px',
+      width: box.width + 'px', height: box.height + 'px' });
+    document.addEventListener('pointerdown', event => {
+      const at = el.getBoundingClientRect();
+      const moving = el.parentElement!.getAnimations({ subtree: true }).some(a => a.id === 'tg-travel');
+      // Capture the browser's own trusted pointer, before React handles it.
+      el.setAttribute('data-press-proof', JSON.stringify({
+        x: at.x, y: at.y, moving, trusted: event.isTrusted,
+        hit: event.target instanceof Node && el.contains(event.target),
+      }));
+    }, { once: true, capture: true });
+    document.body.append(obstacle);
+  });
+  const aim = await page.waitForFunction(() => {
+    const avatar = document.querySelector('aside[data-area="website"] > button')!;
+    const box = avatar.getBoundingClientRect();
+    const wall = document.querySelector('#tomy-moving-touch-obstacle')!.getBoundingClientRect();
+    const moving = avatar.parentElement!.getAnimations({ subtree: true }).some(a => a.id === 'tg-travel');
+    const x = box.x + box.width / 2, y = box.y + box.height / 2;
+    const hit = document.elementFromPoint(x, y);
+    const clear = box.right <= wall.left || box.left >= wall.right || box.bottom <= wall.top || box.top >= wall.bottom;
+    return moving && clear && hit && avatar.contains(hit) ? { x, y } : null;
+  });
+  const point = await aim.jsonValue() as { x: number; y: number };
+  const session = await page.context().newCDPSession(page);
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+  const press = JSON.parse((await avatar.getAttribute('data-press-proof'))!);
+  expect(press).toMatchObject({ moving: true, trusted: true, hit: true });
+  await page.evaluate(async () => {
+    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+  });
+  const held = (await avatar.boundingBox())!;
+  expect(Math.hypot(held.x - press.x, held.y - press.y)).toBeLessThanOrEqual(1);
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect(dock.getByRole('region')).toBeVisible();
+  const opened = (await avatar.boundingBox())!;
+  expect(Math.hypot(opened.x - press.x, opened.y - press.y)).toBeLessThanOrEqual(1);
+  await expect(dock).toHaveAttribute('data-pinned', 'false');
+  await page.screenshot({ path: testInfo.outputPath('tomy-website-mid-flight-touch.png') });
+  await page.keyboard.press('Escape');
+  await expect(dock.getByRole('region')).toHaveCount(0);
 });
 
 test('Tomy keeps a manual pin across cancelled touch drags, scrolling and rotation', async ({ page, portal, browserName }) => {

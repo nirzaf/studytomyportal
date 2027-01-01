@@ -329,10 +329,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tg-svg-tape { transition: none; }
+  /* A host may deliberately shorten all transitions with an !important
+     reduced-motion rule. The mute accessibility cue must change instantly. */
+  .tg-svg-tape { transition: none !important; }
   .tg-figure, .tg-svg *, .tg-svg-body, .tg-svg-eyes {
     animation: none !important;
   }
 }
 
-.tg-figure[data-still='true'] .tg-svg *, .tg-figure[data-still='true'] .tg-svg-tape { animation: none !important; transition: none; }
+.tg-figure[data-still='true'] .tg-svg *, .tg-figure[data-still='true'] .tg-svg-tape { animation: none !important; transition: none !important; }
