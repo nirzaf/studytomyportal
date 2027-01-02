@@ -7,6 +7,9 @@ Install this file separately; preserve the existing four-file manual receiver.
 """
 from __future__ import annotations
 
+import base64
+import hashlib
+import io
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -15,6 +18,9 @@ import stat
 import subprocess
 import sys
 import time
+import zipfile
+from urllib.error import HTTPError
+from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 REPOSITORY = "nirzaf/studytomyportal"
@@ -27,6 +33,8 @@ HASH = r"[0-9a-f]{64}"
 NUMBER = r"[1-9][0-9]{0,15}"
 MAX_FILES = 300  # GitHub compare reports at most 300 files; refuse at the cap.
 MAX_API_BYTES = 8 * 1024 * 1024
+MAX_TEXT_BYTES = 256 * 1024
+MAX_RECEIPT_BYTES = 4096
 WORKFLOW = ".github/workflows/deploy-portal.yml"
 CHECKS = {
     ".github/workflows/ci-build.yml": ("Full regression",),
@@ -62,6 +70,7 @@ SOURCE_SUFFIXES = {
     ".wav", ".glb", ".gltf",
 }
 PUBLIC_SUFFIXES = SOURCE_SUFFIXES - {".ts", ".tsx", ".json", ".md", ".css", ".scss"}
+TEXT_SUFFIXES = {".ts", ".tsx", ".css", ".scss", ".json", ".md", ".svg", ".gltf"}
 # Deliberately conservative: an ambiguous path is a manual release, not an
 # exception to be guessed by the agent. All backend and server-route code is
 # outside the allowlist. A sensitive name even inside a UI tree is manual.
@@ -71,6 +80,37 @@ SENSITIVE = re.compile(
     r"workflow|deploy|rollback|backup|config|middleware|proxy|policy|"
     r"(?:^|[/_.-])(?:package|lock|license|server|api)(?:$|[/_.-])|service[-_]?worker|"
     r"(?:^|[/_.-])roles?(?:$|[/_.-])", re.IGNORECASE,
+)
+# Even within an allowed presentation path, authentication/permission logic,
+# network or server execution, credentials, HTML injection and security-bearing
+# dependencies are not routine. This is a high-signal lexical check of both
+# exact complete blobs, not a claim that arbitrary program semantics can be
+# proved by a path or regular expression.
+RISKY_TEXT = re.compile(
+    r"\b(?:authenticate|authenticated|authentication|authorization|authorize|authorized|"
+    r"isAuthenticated|isAuthorized|getSession|useSession|requireSession|signIn|signOut|useAuth|getAuth|"
+    r"requireAuth|requirePermission|hasPermission|checkPermission|isAdmin|hasRole|requireRole|"
+    r"currentUser|currentAccount|userId|accountId|useCurrentUser|requireUser|requireLogin|isOwner|isStaff|isTeacher|canEdit|canManage|"
+    r"access[_-]?token|refresh[_-]?token|api[_-]?key|password|credential|clientSecret|"
+    r"jwt|csrf|cors|oauth|bearer|LH_access|LH_refresh|"
+    r"fetch|axios|XMLHttpRequest|WebSocket|sendBeacon|eval|dangerouslySetInnerHTML|"
+    r"innerHTML|outerHTML|insertAdjacentHTML)\b|"
+    r"\b(?:user|account|profile)\s*\?*\.\s*(?:role|roles|permissions?)\b|"
+    r"\b(?:permission|role)\s*(?:===|==|!==|!=)|"
+    r"\b(?:process|import\.meta)\s*\.\s*env\b|"
+    r"\bdocument\s*\.\s*cookie\b|\bnavigator\s*\.\s*credentials\b|\bnew\s+Function\b|"
+    r"""['"]use server['"]|javascript\s*:|data\s*:\s*text/html|"""
+    r"\b(?:localStorage|sessionStorage)\s*\.\s*(?:getItem|setItem|removeItem)\s*"
+    r"""\(\s*['"][^'"]*(?:token|auth|session|password|credential|account|profile|record|permission|role)|"""
+    r"<\s*(?:script|foreignObject)\b",
+    re.IGNORECASE,
+)
+IMPORT_PATH = re.compile(r"""(?:\bfrom\s*|\bimport\s*(?:\(\s*)?|\brequire\s*\(\s*)['"]([^'"]+)['"]""")
+RISKY_IMPORT = re.compile(
+    r"auth|token|session|permission|credential|security|billing|payment|migration|"
+    r"schema|middleware|server-only|next/(?:server|headers)|node:|child_process|"
+    r"^(?:fs|http|https|net|tls)$|(?:^|[/_.-])(?:api|roles?|server)(?:$|[/_.-])",
+    re.IGNORECASE,
 )
 SAFE_ENV = {
     "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
@@ -120,13 +160,38 @@ def routine_files(files):
             return False
         if old is not None and not routine_path(old):
             return False
-        # Deleting, renaming or replacing test suites is not a routine release.
-        if status in {"removed", "renamed", "copied"} and any(
-            re.search(r"(?:^|/)tests?/|\.(?:test|spec|pw|e2e)\.", p)
+        # An existing test may not be removed, replaced, renamed, copied or
+        # modified in the automatic path. Adding a new ordinary test is allowed.
+        if status != "added" and any(
+            re.search(r"(?:^|/)(?:tests?|__tests__)/|\.(?:test|spec|pw|e2e)\.", p)
             for p in (name, old) if isinstance(p, str)
         ):
             return False
     return True
+
+
+def text_safe(path, content):
+    if PurePosixPath(path).suffix.lower() not in TEXT_SUFFIXES:
+        return True
+    if len(content) > MAX_TEXT_BYTES:
+        return False
+    try:
+        text = content.decode("utf-8")
+    except UnicodeError:
+        return False
+    if "\0" in text or RISKY_TEXT.search(text):
+        return False
+    if any(RISKY_IMPORT.search(value) for value in IMPORT_PATH.findall(text)):
+        return False
+    if path.lower().endswith(".svg") and (
+        re.search(r"""\son[a-z]+\s*=|(?:xlink:)?href\s*=\s*['"](?:https?:|//)""", text, re.IGNORECASE)
+    ):
+        return False
+    return True
+
+
+def blob_hash(content):
+    return hashlib.sha1(b"blob " + str(len(content)).encode("ascii") + b"\0" + content).hexdigest()
 
 
 def git(*args):
@@ -163,20 +228,34 @@ def classify_local(previous, revision, trusted):
             return False
         if local_manifest(revision)["paths"] != local_manifest(trusted)["paths"]:
             return False
-        records = git("diff", "--raw", "-z", "--find-renames", previous, revision).decode().split("\0")
+        records = git("diff", "--raw", "-z", "--no-abbrev", "--find-renames", previous, revision).decode().split("\0")
         require(records.pop() == "", "Incomplete Git diff")
         files = []
         while records:
             header, name = records.pop(0), records.pop(0)
-            oldmode, newmode, _, _, code = header.removeprefix(":").split()
+            oldmode, newmode, oldsha, newsha, code = header.removeprefix(":").split()
             if oldmode not in {"000000", "100644"} or newmode not in {"000000", "100644"}:
                 return False
             if re.fullmatch(r"[RC][0-9]{1,3}", code):
-                files.append({"status": "renamed" if code[0] == "R" else "copied",
-                              "filename": records.pop(0), "previous_filename": name})
+                candidate = records.pop(0)
+                file = {"status": "renamed" if code[0] == "R" else "copied",
+                        "filename": candidate, "previous_filename": name}
             else:
-                files.append({"status": {"A": "added", "M": "modified", "D": "removed"}.get(code),
-                              "filename": name})
+                candidate = name
+                file = {"status": {"A": "added", "M": "modified", "D": "removed"}.get(code),
+                        "filename": candidate}
+            if not routine_files([file]):
+                return False
+            for mode, digest, path in [(oldmode, oldsha, name), (newmode, newsha, candidate)]:
+                if mode == "000000" or PurePosixPath(path).suffix.lower() not in TEXT_SUFFIXES:
+                    continue
+                require(re.fullmatch(SHA, digest), "Invalid changed Git blob")
+                if int(git("cat-file", "-s", digest)) > MAX_TEXT_BYTES:
+                    return False
+                content = git("cat-file", "blob", digest)
+                if blob_hash(content) != digest or not text_safe(path, content):
+                    return False
+            files.append(file)
         return routine_files(files)
     except (Refused, OSError, subprocess.SubprocessError, ValueError, IndexError, UnicodeError):
         return False
@@ -196,12 +275,7 @@ class GitHub:
 
     def get(self, endpoint):
         require(endpoint.startswith("/") and not endpoint.startswith("//"), "Invalid GitHub request")
-        request = Request(API + endpoint, headers={
-            "Authorization": "Bearer " + self.token,
-            "Accept": "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "studytomy-automatic-release",
-        })
+        request = self.request(endpoint)
         try:
             with build_opener(ProxyHandler({}), NoRedirect()).open(request, timeout=15) as response:
                 data = response.read(MAX_API_BYTES + 1)
@@ -210,6 +284,48 @@ class GitHub:
         except (OSError, ValueError):
             # Do not include exception strings, response bodies or request headers.
             raise Refused("GitHub evidence unavailable or invalid") from None
+
+    def request(self, endpoint):
+        require(endpoint.startswith("/") and not endpoint.startswith("//"), "Invalid GitHub request")
+        return Request(API + endpoint, headers={
+            "Authorization": "Bearer " + self.token,
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "studytomy-automatic-release",
+        })
+
+    def download_artifact(self, artifact_id):
+        require(id_number(artifact_id), "Invalid artifact identifier")
+        opener = build_opener(ProxyHandler({}), NoRedirect())
+        request = self.request(f"/actions/artifacts/{artifact_id}/zip")
+        try:
+            with opener.open(request, timeout=15):
+                raise Refused("Expected GitHub artifact storage redirect")
+        except HTTPError as error:
+            # Documented GitHub artifact redirect response. Never follow it
+            # with the authorization header or log the signed storage URL.
+            location = error.headers.get("Location", "")
+            code = error.code
+            error.close()
+            require(code == 302, "GitHub artifact download unavailable")
+        except OSError:
+            raise Refused("GitHub artifact download unavailable") from None
+        target = urlsplit(location)
+        host = target.hostname or ""
+        require(target.scheme == "https" and not target.username and not target.password
+                and target.port in (None, 443) and not target.fragment
+                and (host == "results-receiver.actions.githubusercontent.com"
+                     or host.endswith(".blob.core.windows.net")),
+                "Artifact storage destination is not an official HTTPS host")
+        unsigned = Request(location, headers={"User-Agent": "studytomy-automatic-release",
+                                              "Accept": "application/zip"})
+        try:
+            with opener.open(unsigned, timeout=15) as response:
+                data = response.read(MAX_RECEIPT_BYTES + 1)
+        except OSError:
+            raise Refused("Artifact bytes unavailable") from None
+        require(len(data) <= MAX_RECEIPT_BYTES, "Artifact receipt is oversized")
+        return data
 
 
 def current_main(api, revision):
@@ -259,11 +375,12 @@ def validate_manifest(manifest):
 
 
 class GitTrees:
-    """Read exact Git tree identities/modes, never untrusted source contents."""
+    """Read exact Git tree IDs/modes and bounded source blobs without execution."""
     def __init__(self, api):
         self.api = api
         self.cache = {}
         self.roots = {}
+        self.blobs = {}
 
     def root(self, revision):
         if revision not in self.roots:
@@ -295,6 +412,19 @@ class GitTrees:
                     and re.fullmatch(SHA, item.get("sha", "")), "Git path is not a tree")
             digest = item["sha"]
         raise Refused("Invalid Git path")
+
+    def text_blob(self, digest):
+        if digest not in self.blobs:
+            require(len(self.blobs) < MAX_FILES * 2, "Too many changed text blobs")
+            item = self.api.get("/git/blobs/" + digest)
+            require(item.get("sha") == digest and item.get("encoding") == "base64"
+                    and isinstance(item.get("size"), int) and 0 <= item["size"] <= MAX_TEXT_BYTES
+                    and isinstance(item.get("content"), str), "Changed Git blob is unavailable or oversized")
+            data = base64.b64decode("".join(item["content"].split()), validate=True)
+            require(len(data) == item["size"] and blob_hash(data) == digest,
+                    "Changed Git blob bytes do not match their identity")
+            self.blobs[digest] = data
+        return self.blobs[digest]
 
 
 def ancestor_comparison(api, previous, revision):
@@ -332,6 +462,9 @@ def verify_comparison(api, previous, revision, trees):
             require(item["mode"] == "100644" and item["type"] == "blob"
                     and re.fullmatch(SHA, item["sha"]),
                     "Routine change is not a regular nonexecutable source file")
+            if PurePosixPath(path).suffix.lower() in TEXT_SUFFIXES:
+                require(text_safe(path, trees.text_blob(item["sha"])),
+                        "Source contains sensitive behavior or unverifiable text; manual review required")
 
 
 def id_number(value):
@@ -360,6 +493,7 @@ def verify_checks(api, revision):
     runs = data.get("workflow_runs")
     require(isinstance(runs, list) and data.get("total_count") == len(runs) <= 100,
             "Current validation evidence incomplete")
+    selected = {}
     for path, names in CHECKS.items():
         matches = [run for run in runs if run.get("path") == path]
         if not matches:
@@ -375,6 +509,38 @@ def verify_checks(api, revision):
         jobs = jobs_for(api, run["id"], run["run_attempt"])
         for name in names:
             succeeded(jobs, name)
+        selected[path] = run
+    return selected
+
+
+def verified_artifact_json(api, run_id, revision, name, filename, max_file_bytes):
+    data = api.get(f"/actions/runs/{run_id}/artifacts?name={name}")
+    artifacts = data.get("artifacts")
+    require(data.get("total_count") == 1 and isinstance(artifacts, list) and len(artifacts) == 1,
+            "Exact immutable receipt is missing or ambiguous")
+    artifact = artifacts[0]
+    require(artifact.get("name") == name and artifact.get("expired") is False
+            and id_number(artifact.get("id"))
+            and 0 < artifact.get("size_in_bytes", 0) <= MAX_RECEIPT_BYTES
+            and re.fullmatch("sha256:" + HASH, artifact.get("digest", ""))
+            and artifact.get("workflow_run", {}).get("id") == run_id
+            and artifact.get("workflow_run", {}).get("head_sha") == revision,
+            "Receipt identity is not verified")
+    raw = api.download_artifact(artifact["id"])
+    require(len(raw) == artifact["size_in_bytes"]
+            and "sha256:" + hashlib.sha256(raw).hexdigest() == artifact["digest"],
+            "Receipt archive bytes do not match immutable receipt metadata")
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            entries = archive.infolist()
+            require(len(entries) == 1 and entries[0].filename == filename
+                    and not entries[0].is_dir() and entries[0].file_size <= max_file_bytes
+                    and not entries[0].flag_bits & 1
+                    and (entries[0].external_attr >> 16) & 0o170000 in {0, stat.S_IFREG},
+                    "Receipt archive contains unexpected content")
+            return json.loads(archive.read(entries[0]))
+    except (zipfile.BadZipFile, OSError, ValueError, RuntimeError):
+        raise Refused("Receipt archive cannot be verified") from None
 
 
 def verify_build(api, run_id, attempt, revision, digest):
@@ -399,21 +565,30 @@ def verify_build(api, run_id, attempt, revision, digest):
         "Deploy to lms.studytomy.com", "Reconnect to lms.studytomy.com on a fresh runner",
     } and j.get("status") == "in_progress"]
     require(len(active) == 1, "No unique active Portal publish job")
-    name = f"portal-image-{run_id}-{attempt}-{digest}"
-    data = api.get(f"/actions/runs/{run_id}/artifacts?name={name}")
-    artifacts = data.get("artifacts")
-    require(data.get("total_count") == 1 and isinstance(artifacts, list) and len(artifacts) == 1,
-            "Exact immutable image receipt is missing or ambiguous")
-    artifact = artifacts[0]
-    require(artifact.get("name") == name and artifact.get("expired") is False
-            and 0 < artifact.get("size_in_bytes", 0) <= 4096
-            and re.fullmatch("sha256:" + HASH, artifact.get("digest", ""))
-            and artifact.get("workflow_run", {}).get("id") == run_id
-            and artifact.get("workflow_run", {}).get("head_sha") == revision,
-            "Image receipt identity is not verified")
-    # The trusted immutable workflow writes the pushed digest into the name of
-    # a unique v4+ immutable artifact. Server matches that name & metadata.
-    # No signed download redirects/token forwarding or archive extraction needed.
+    receipt = verified_artifact_json(
+        api, run_id, revision, f"portal-image-{run_id}-{attempt}-{digest}",
+        "portal-image-receipt.json", 1024,
+    )
+    require(receipt == {"source": revision, "image": f"{IMAGE_REPO}@sha256:{digest}",
+                        "run": str(run_id), "attempt": str(attempt)},
+            "Image receipt does not bind the exact source, run, attempt and image")
+
+
+def check_policy(api, revision, manifest):
+    """Actual read-only runner diagnostic; never sends a receiver command."""
+    current_main(api, revision)
+    verify_governance(api)
+    verify_trust(api, revision, manifest, GitTrees(api))
+    runs = verify_checks(api, revision)
+    practice = runs[".github/workflows/practice.yml"]
+    plan = verified_artifact_json(
+        api, practice["id"], revision,
+        f"affected-plan-{practice['id']}-{practice['run_attempt']}",
+        "studytomy-affected-plan.json", 128 * 1024,
+    )
+    require(isinstance(plan, dict) and plan.get("reliable") is True,
+            "Current main affected-plan evidence is invalid")
+    current_main(api, revision)
 
 
 def guarded_command(command):
@@ -493,6 +668,11 @@ def main():
         return 0
     if len(args) == 2 and args[0] == "--manifest":
         print(json.dumps(local_manifest(args[1]), indent=2))
+        return 0
+    if len(args) == 2 and args[0] == "--check-policy":
+        require(re.fullmatch(SHA, args[1]), "Invalid current revision")
+        check_policy(GitHub(os.environ.get("GH_TOKEN")), args[1], local_manifest(args[1]))
+        print("Read-only automatic Portal policy evidence verified; no publication attempted.")
         return 0
     if len(args) == 2 and args[0] == "--wait-ci":
         require(re.fullmatch(SHA, args[1]), "Invalid current revision")

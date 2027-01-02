@@ -85,20 +85,33 @@ The default is still manual review. Opt-in classification in
 [`automatic_release.py`](../../deploy/portal/automatic_release.py) allows
 only named presentation and shared game/TOMY paths with ordinary source or
 asset extensions. Both sides of renames are checked. Type changes, executable
-files, excluded paths, deleted/renamed tests, ambiguous history, and comparisons
-at GitHub's 300-file cap stay manual. Backend, auth/session/permissions, schema,
-migration, dependency, workflow, deployment, credential, security, and unknown
-changes are not routine. This path list is not a substitute for reviewing
-security-relevant edits or testing every affected app.
+files, excluded paths, modification/removal/rename/copy of existing tests,
+ambiguous history, and comparisons at GitHub's 300-file cap stay manual. New
+ordinary regression tests can be added through the routine path. Backend,
+auth/session/permissions, schema, migration, dependency, workflow, deployment,
+credential, security, and unknown changes are not routine. The policy examines
+both complete old and new text blobs (bounded size, checked against their Git
+object identities) for high-signal security, authentication, permission,
+server/API/network, unsafe HTML, credential and sensitive-import behavior
+even in an innocently named UI file. Missing, oversized or invalid text is
+manual. This is conservative lexical evidence, not proof of the semantics of
+every program: obfuscated or indirect security-sensitive behavior may not be
+recognizable. Review the PR diff; keep a sensitive or uncertain change on the
+protected manual route. Do not weaken or hide an existing test to pass a gate.
 
 The automatic receiver independently checks the current protected main, the
 active approved rule, exact Git tree/ancestor evidence, five successful
 current-main check jobs, current trusted Deploy Portal push workflow,
 successful image build and immutable digest-bound receipt, and unique active
-publication job. It uses the job's existing short-lived package-reader token
-with repository Actions/Contents read-only permission for GitHub metadata. It
-does not get an admin token, access another repository, use user credentials,
-follow redirects, or make GitHub writes. Only the exact verified publish
+publication job. The receipt's original bounded ZIP must match its immutable
+SHA-256 and byte count and contain the single exact source/run/attempt/image
+JSON; ZIP integrity is verified without extraction. The server uses the job's
+existing short-lived package-reader token with repository Actions/Contents
+read-only permission for GitHub metadata. It accepts only the documented HTTPS
+artifact storage redirect to the exact results receiver or Azure Blob storage
+domain and makes a separate credential-free request without forwarding the
+token or following further redirects. It does not get an admin token, access
+another repository, use user credentials or make GitHub writes. Only the exact verified publish
 command reaches the unchanged manual receiver, which still checks the running
 predecessor/image, migration guard, backup, host lock, two rollback points,
 health, and source identity. If any uncommented approved migration is present
@@ -113,8 +126,15 @@ never accepted by the automatic SSH identity.
    verify the actual running revision and both verified recovery points. Do
    not create another SSH login or copy the existing deployment private key.
 2. After the policy PR passes every required check, review the exact resulting
-   main commit and generate the trusted tree manifest from an isolated clean
-   checkout of that exact revision:
+   main commit. Run **Deploy Portal** from that main with **Verify current-main
+   automatic policy and receipt API only** selected (not Authenticate SSH).
+   This read-only runner diagnostic verifies the same active branch rules,
+   exact Git tree pins, five real current-main checks, and the exact immutable
+   affected-plan ZIP digest/bytes using the actual limited Actions token and
+   official storage redirect. It performs no SSH, environment-secret access,
+   image build, publication or approval; all deployment jobs are skipped.
+   Only after the diagnostic passes, generate the trusted tree manifest from
+   an isolated clean checkout of that exact reviewed revision:
    `python3 -B deploy/portal/automatic_release.py --manifest <full-reviewed-main-sha>`.
    Save the JSON privately, compare the exact Git object identities, and
    atomically install it as root-owned
@@ -147,7 +167,9 @@ never accepted by the automatic SSH identity.
    genuinely routine affected release can use automatic publication. Changes
    to the pinned workflow, deployment, API, scripts or infrastructure tree
    require explicit review and a deliberate trusted-manifest refresh before
-   automation is used again. Do not relax the classifier for convenience.
+   automation is used again. Switch off automation and confirm no active
+   publish before modifying any installed trusted tooling, manifest, migration
+   approvals or key. Do not relax the classifier for convenience.
 7. Verify the public source header, health, receipt and two recovery points
    after each real release. If evidence is missing, stale or fails, no
    automatic publication occurs. Turn off only

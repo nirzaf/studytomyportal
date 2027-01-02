@@ -190,6 +190,7 @@ test('auto mode is opt-in, push-only, uses reviewed classification and waits for
       python3() {
         if [[ "$3" == --classify ]]; then echo "$CLASSIFICATION"; return 0; fi
         if [[ "$3" == --wait-ci ]]; then echo "actual aggregate check"; return "$CHECK_STATUS"; fi
+        if [[ "$3" == --check-policy ]]; then echo "read-only policy and receipt proof"; return "$CHECK_STATUS"; fi
         return 1
       }
     `
@@ -220,7 +221,25 @@ test('auto mode is opt-in, push-only, uses reviewed classification and waits for
     const red = runGate({ CHECK_STATUS: '1' })
     expect(red.status).not.toBe(0)
     expect(red.output).not.toContain('automatic=true')
-    const receipt = workflow('deploy-portal').jobs.build.steps.find(step => step.name === 'Retain immutable automatic image receipt')
+    const diagnostic = runGate({
+      EVENT: 'workflow_dispatch', CHECK_AUTO_POLICY: 'true', ENABLED: '',
+    })
+    expect(diagnostic).toMatchObject({ status: 0, output: 'mode=skip\n' })
+    expect(diagnostic.log).toContain('read-only policy and receipt proof')
+    expect(diagnostic.log).not.toContain('actual aggregate check')
+    for (const change of [
+      { EVENT: 'push' }, { CHECK_SSH: 'true' }, { REF: 'refs/heads/another' },
+      { REPO: 'another/repo' }, { CHECK_STATUS: '1' },
+    ]) {
+      const failure = runGate({ EVENT: 'workflow_dispatch', CHECK_AUTO_POLICY: 'true', ...change })
+      expect(failure.status).not.toBe(0)
+      expect(failure.output).toBe('')
+    }
+    const flow = workflow('deploy-portal')
+    expect(flow.jobs.gate.permissions).toEqual({ actions: 'read', contents: 'read' })
+    expect(flow.jobs.gate.environment).toBeUndefined()
+    expect(flow.jobs.build.if).toBe("needs.gate.outputs.deploy == 'true'")
+    const receipt = flow.jobs.build.steps.find(step => step.name === 'Retain immutable automatic image receipt')
     expect(receipt?.if).toBe("needs.gate.outputs.automatic == 'true'")
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })

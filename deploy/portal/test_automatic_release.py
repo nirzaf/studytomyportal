@@ -1,4 +1,5 @@
 """Hermetic policy tests. No real SSH, API token, registry or production DB."""
+import base64
 import copy
 import hashlib
 import io
@@ -8,6 +9,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+import zipfile
+from urllib.error import HTTPError
 from unittest.mock import patch
 
 import automatic_release as policy
@@ -44,9 +47,8 @@ class Fixture:
                 "sha": ident("trusted:" + path),
             }
         for rev in (OLD, NEW):
-            self.add_tree(rev, {**self.manifest["paths"], SAFE: {
-                "mode": "100644", "type": "blob", "sha": ident("source:" + rev),
-            }})
+            source = f"export const size = {1 if rev == OLD else 2};".encode()
+            self.set_source(rev, source)
         self.rows["/branches/main"] = {"name": "main", "protected": True, "commit": {"sha": NEW}}
         self.rows["/rules/branches/main"] = [
             {"type": kind, "ruleset_id": policy.RULESET_ID, "ruleset_source": policy.REPOSITORY,
@@ -97,10 +99,56 @@ class Fixture:
         ]}
         name = f"portal-image-{RUN}-{ATTEMPT}-{IMAGE}"
         self.artifacts = f"/actions/runs/{RUN}/artifacts?name={name}"
+        self.make_receipt()
+
+    def set_source(self, rev, content):
+        sha = policy.blob_hash(content)
+        self.rows["/git/blobs/" + sha] = {
+            "sha": sha, "encoding": "base64", "size": len(content),
+            "content": base64.b64encode(content).decode(),
+        }
+        self.add_tree(rev, {**self.manifest["paths"], SAFE: {
+            "mode": "100644", "type": "blob", "sha": sha,
+        }})
+
+    def make_receipt(self, receipt=None, filename="portal-image-receipt.json"):
+        expected = {"source": NEW, "image": f"{policy.IMAGE_REPO}@sha256:{IMAGE}",
+                    "run": str(RUN), "attempt": str(ATTEMPT)}
+        output = io.BytesIO()
+        with zipfile.ZipFile(output, "w") as archive:
+            archive.writestr(filename, json.dumps(expected if receipt is None else receipt))
+        self.receipt = output.getvalue()
+        name = f"portal-image-{RUN}-{ATTEMPT}-{IMAGE}"
         self.rows[self.artifacts] = {"total_count": 1, "artifacts": [{
-            "name": name, "expired": False, "size_in_bytes": 420, "digest": "sha256:" + "e" * 64,
+            "id": 123, "name": name, "expired": False, "size_in_bytes": len(self.receipt),
+            "digest": "sha256:" + hashlib.sha256(self.receipt).hexdigest(),
             "workflow_run": {"id": RUN, "head_sha": NEW},
         }]}
+
+    def make_plan(self, document=None):
+        run = next(row for row in self.rows[self.runs]["workflow_runs"]
+                   if row["path"] == ".github/workflows/practice.yml")
+        name = f"affected-plan-{run['id']}-{run['run_attempt']}"
+        output = io.BytesIO()
+        with zipfile.ZipFile(output, "w") as archive:
+            archive.writestr("studytomy-affected-plan.json",
+                             json.dumps({"reliable": True} if document is None else document))
+        self.plan = output.getvalue()
+        self.plan_endpoint = f"/actions/runs/{run['id']}/artifacts?name={name}"
+        self.rows[self.plan_endpoint] = {"total_count": 1, "artifacts": [{
+            "id": 124, "name": name, "expired": False, "size_in_bytes": len(self.plan),
+            "digest": "sha256:" + hashlib.sha256(self.plan).hexdigest(),
+            "workflow_run": {"id": run["id"], "head_sha": NEW},
+        }]}
+
+    def download_artifact(self, artifact_id):
+        if artifact_id == 123:
+            self.calls.append("download immutable proof")
+            return self.receipt
+        if artifact_id == 124:
+            self.calls.append("download plan proof")
+            return self.plan
+        raise policy.Refused("Unconfigured fake artifact")
 
     def add_tree(self, rev, files):
         root = {}
@@ -161,7 +209,14 @@ class PolicyTests(unittest.TestCase):
                                                 "previous_filename": "apps/api/migrations/evil.py"}]))
         self.assertFalse(policy.routine_files([{"filename": SAFE, "status": "renamed"}]))
         self.assertFalse(policy.routine_files([{"filename": SAFE, "status": "changed"}]))
-        self.assertFalse(policy.routine_files([{"filename": "apps/website/tests/e2e/guide.e2e.ts", "status": "removed"}]))
+        for status in ("removed", "modified", "renamed", "copied"):
+            self.assertFalse(policy.routine_files([{
+                "filename": "apps/website/tests/e2e/guide.e2e.ts", "status": status,
+                "previous_filename": "apps/website/tests/e2e/old.e2e.ts",
+            }]))
+        self.assertTrue(policy.routine_files([{
+            "filename": "apps/website/tests/e2e/new.e2e.ts", "status": "added",
+        }]))
         self.assertFalse(policy.routine_files([{"filename": SAFE, "status": "modified"}] * 300))
 
     def test_full_trusted_gate_returns_only_existing_receive_command(self):
@@ -170,6 +225,7 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(fixture.calls[-1], "/branches/main")
         self.assertEqual(fixture.calls.count("/branches/main"), 2)
         self.assertIn(fixture.artifacts, fixture.calls)
+        self.assertIn("download immutable proof", fixture.calls)
 
     def test_reject_nonpublish_or_malformed_inputs_before_credential_access(self):
         for text in ("", "whoami", f"rollback previous {TOOL}", PUBLISH, "check",
@@ -259,6 +315,10 @@ class PolicyTests(unittest.TestCase):
             lambda f: f.rows[f.artifacts]["artifacts"][0].update(expired=True),
             lambda f: f.rows[f.artifacts]["artifacts"][0].update(size_in_bytes=1000000),
             lambda f: f.rows[f.artifacts]["artifacts"][0].update(digest="invalid"),
+            lambda f: f.rows[f.artifacts]["artifacts"][0].update(digest="sha256:" + "e" * 64),
+            lambda f: setattr(f, "receipt", f.receipt[:-1] + b"X"),
+            lambda f: f.make_receipt(receipt={"source": OLD, "image": "different", "run": str(RUN), "attempt": "1"}),
+            lambda f: f.make_receipt(filename="../portal-image-receipt.json"),
             lambda f: f.rows[f.artifacts]["artifacts"][0].update(name="other-image"),
             lambda f: f.rows[f.artifacts]["artifacts"][0]["workflow_run"].update(head_sha=OLD),
         ])
@@ -267,6 +327,94 @@ class PolicyTests(unittest.TestCase):
         fixture = Fixture()
         fixture.rows[fixture.jobs]["jobs"][2]["name"] = "Reconnect to lms.studytomy.com on a fresh runner"
         self.assertEqual(fixture.verify(), PUBLISH)
+
+    def test_innocuous_filename_cannot_hide_high_signal_sensitive_source(self):
+        examples = [
+            b'import { useAuth } from "../../lib/auth"; export const Avatar = () => useAuth();',
+            b'export const allowed = user.role === "admin";',
+            b'export const access = hasPermission(user, "read");',
+            b'export const Avatar = () => fetch("/api/auth/refresh");',
+            b'export function draw() { document.cookie = "session=evil"; }',
+            b'export const x = sessionStorage.getItem("access-token");',
+            b'export const x = process.env.SECRET;', b'"use server"; export const x = 1;',
+            b'export const y = useSession();', b'export const html = eval("source");',
+            b'import fs from "node:fs";', b'export const html = {dangerouslySetInnerHTML: {}};',
+        ]
+        for content in examples:
+            with self.subTest(source=content), self.assertRaises(policy.Refused):
+                fixture = Fixture()
+                fixture.set_source(NEW, content)
+                fixture.verify()
+        # Removing high-signal behavior is still a sensitive source change,
+        # because the old complete blob is also inspected.
+        fixture = Fixture()
+        fixture.set_source(OLD, b'export const old = requirePermission("read");')
+        with self.assertRaises(policy.Refused):
+            fixture.verify()
+        fixture = Fixture()
+        self.assertTrue(policy.text_safe(SAFE, b'const x = sessionStorage.getItem("tomy-position");'))
+        self.assertTrue(policy.text_safe("apps/web/public/mascot.svg", b'<svg xmlns="http://www.w3.org/2000/svg"/>'))
+        self.assertFalse(policy.text_safe("apps/web/public/mascot.svg", b'<svg onload="evil()"/>'))
+
+    def test_changed_text_blob_hash_size_and_encoding_must_verify(self):
+        def tamper(f):
+            sha = policy.blob_hash(b"export const size = 2;")
+            f.rows["/git/blobs/" + sha]["content"] = base64.b64encode(b"untrusted data").decode()
+
+        self.refuses_each([
+            tamper,
+            lambda f: f.set_source(NEW, b"x" * (policy.MAX_TEXT_BYTES + 1)),
+            lambda f: f.set_source(NEW, b"\xff"),
+        ])
+
+    def test_artifact_storage_redirect_never_forwards_runner_token(self):
+        class RedirectFixture:
+            def __init__(self, location):
+                self.location = location
+                self.requests = []
+
+            def open(self, request, timeout):
+                self.requests.append(request)
+                if len(self.requests) == 1:
+                    raise HTTPError(request.full_url, 302, "redirect",
+                                    {"Location": self.location}, io.BytesIO())
+                return io.BytesIO(b"archive bytes")
+
+        # Only the GitHub REST API receives authorization. The documented
+        # artifact storage HTTPS redirect gets a fresh request without it.
+        provider = RedirectFixture("https://resultsstore.blob.core.windows.net/signed?secret=fake")
+        with patch.object(policy, "build_opener", return_value=provider):
+            self.assertEqual(policy.GitHub(TOKEN).download_artifact(123), b"archive bytes")
+        self.assertTrue(provider.requests[0].full_url.startswith(policy.API))
+        self.assertEqual(provider.requests[0].get_header("Authorization"), "Bearer " + TOKEN)
+        self.assertIsNone(provider.requests[1].get_header("Authorization"))
+        for location in ["https://example.invalid/artifact", "http://resultsstore.blob.core.windows.net/receipt",
+                         "https://resultsstore.blob.core.windows.net.evil.invalid/receipt",
+                         "https://credentials@resultsstore.blob.core.windows.net/receipt"]:
+            provider = RedirectFixture(location)
+            with patch.object(policy, "build_opener", return_value=provider), self.assertRaises(policy.Refused):
+                policy.GitHub(TOKEN).download_artifact(123)
+            self.assertEqual(len(provider.requests), 1)
+
+    def test_diagnostic_uses_same_exact_readonly_policy_and_plan_only(self):
+        fixture = Fixture()
+        fixture.make_plan()
+        with patch.object(policy.subprocess, "run") as execute:
+            policy.check_policy(fixture, NEW, fixture.manifest)
+            execute.assert_not_called()
+        self.assertIn("download plan proof", fixture.calls)
+        self.assertNotIn("download immutable proof", fixture.calls)
+        self.assertNotIn(fixture.run, fixture.calls)
+        for invalid in ({"reliable": False}, []):
+            fixture = Fixture()
+            fixture.make_plan(invalid)
+            with self.assertRaises(policy.Refused):
+                policy.check_policy(fixture, NEW, fixture.manifest)
+        fixture = Fixture()
+        fixture.make_plan()
+        fixture.rows[fixture.plan_endpoint]["artifacts"][0]["digest"] = "sha256:" + "f" * 64
+        with self.assertRaises(policy.Refused):
+            policy.check_policy(fixture, NEW, fixture.manifest)
 
     def test_main_rechecked_after_evidence(self):
         fixture = Fixture()
@@ -334,9 +482,18 @@ class PolicyTests(unittest.TestCase):
                 write(SAFE, "routine")
                 routine = commit()
                 self.assertTrue(policy.classify_local(baseline, routine, baseline))
+                write("apps/website/tests/e2e/new.e2e.ts", "test ordinary new assertion")
+                new_test = commit()
+                self.assertTrue(policy.classify_local(routine, new_test, baseline))
+                write("apps/website/tests/e2e/new.e2e.ts", "changed existing assertion")
+                replacement = commit()
+                self.assertFalse(policy.classify_local(new_test, replacement, baseline))
+                write(SAFE, 'const x = fetch("/api/auth/refresh")')
+                hidden = commit()
+                self.assertFalse(policy.classify_local(replacement, hidden, baseline))
                 write("apps/web/app/api/auth/route.ts", "sensitive")
                 sensitive = commit()
-                self.assertFalse(policy.classify_local(routine, sensitive, baseline))
+                self.assertFalse(policy.classify_local(hidden, sensitive, baseline))
                 write("scripts/fixture", "unreviewed trust change")
                 trust = commit()
                 self.assertFalse(policy.classify_local(sensitive, trust, baseline))

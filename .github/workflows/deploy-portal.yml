@@ -15,6 +15,10 @@ on:
         description: Authenticate SSH only, without building or publishing
         type: boolean
         default: false
+      check_auto_policy:
+        description: Verify current-main automatic policy and receipt API only; no SSH or publication
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -54,6 +58,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           CHECK_SSH: ${{ inputs.check_ssh }}
+          CHECK_AUTO_POLICY: ${{ inputs.check_auto_policy }}
           EVENT: ${{ github.event_name }}
           REF: ${{ github.ref }}
           RUN_SHA: ${{ github.sha }}
@@ -70,6 +75,17 @@ jobs:
             echo "mode=skip" >> "$GITHUB_OUTPUT"
             exit 0
           }
+
+          if [ "${CHECK_AUTO_POLICY:-}" = true ]; then
+            if [ "$EVENT" != workflow_dispatch ] || [ "$REF" != refs/heads/main ] || [ "$REPO" != nirzaf/studytomyportal ] || [ "$CHECK_SSH" = true ]; then
+              echo "::error::The read-only automatic policy diagnostic requires main and cannot be combined with SSH."
+              exit 1
+            fi
+            python3 -B deploy/portal/automatic_release.py --check-policy "$RUN_SHA"
+            echo "### Read-only automatic Portal policy evidence verified; no publication attempted" >> "$GITHUB_STEP_SUMMARY"
+            echo "mode=skip" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
 
           if [ "$ENABLED" != "true" ]; then
             skip "Portal deploys are switched off. Set the repository variable STUDYTOMY_PORTAL_DEPLOY_ENABLED to true after following docs/studytomy/DEPLOYMENT.md."
