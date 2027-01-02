@@ -15,16 +15,13 @@ import {
   fitSize,
   wasTested,
   type SceneProps,
-  type ModelProps,
 } from '../scene-kit';
-import { bench, grip, useTrial } from './physics-kit';
-import type { Model3D } from '../three-d/model';
+import { grip, useTrial } from './physics-kit';
 
 const pale = '#e9f5ec',
   mint = '#90e5d5',
   amber = '#ffd17c',
-  dark = '#15384a',
-  metal = '#7ea7a9';
+  dark = '#15384a';
 const left = '#82dded',
   right = '#ffbd73';
 function Harbour({ id, title }: { id: string; title: string }) {
@@ -240,8 +237,11 @@ function WeightStage(props: SceneProps & { id: string; frame: number }) {
       <g data-proposed-arrow={String(setup.arrow)}>
         <Arrow from={[159, 141]} to={marker} color={amber} />
       </g>
+      <Label x={85} y={104} size={10} fill={amber}>
+        {'Proposed arrow'}
+      </Label>
       <Label x={137} y={198} size={11} fill={pale}>
-        {'Proposed gravity arrow'}
+        {'Payload blocks'}
       </Label>
       {[1, 2, 3].map((i) => (
         <g
@@ -280,21 +280,19 @@ function WeightStage(props: SceneProps & { id: string; frame: number }) {
         stroke="#8fa9a0"
         strokeWidth="2"
       />
+      {/* As on a real newton meter, zero is at the top and the pointer
+          moves down as the spring stretches. */}
       {[0, 2, 4, 6].map((v) => (
         <g key={v}>
-          <path
-            d={`M321 ${174 - v * 13}h17`}
-            stroke="#224450"
-            strokeWidth="2"
-          />
-          <Label x={348} y={177 - v * 13} size={12} fill={dark}>
+          <path d={`M321 ${96 + v * 13}h17`} stroke="#224450" strokeWidth="2" />
+          <Label x={348} y={99 + v * 13} size={12} fill={dark}>
             {String(v)}
           </Label>
         </g>
       ))}
       <path
         data-scale-reading={n}
-        d={`M307 ${174 - n * 13}h17l-6-5m6 5l-6 5`}
+        d={`M307 ${96 + n * 13}h17l-6-5m6 5l-6 5`}
         stroke="#dc632c"
         strokeWidth="3.2"
         fill="none"
@@ -756,202 +754,4 @@ export function Scene(props: SceneProps) {
       />
     </>
   );
-}
-
-export function model({ level, setup, outcome }: ModelProps): Model3D {
-  const b = bench();
-  const panel = (x: number, label: string) => {
-    b.box(x, 0.12, 0, 2.95, 0.24, 1.95, '#21495a', { rough: 0.4 });
-    b.box(x, 0.27, 0, 2.8, 0.12, 1.8, '#457b7e', { rough: 0.45 });
-    b.box(x, 0.38, 0.88, 2.72, 0.17, 0.09, '#173b49', {
-      print: { text: label, ink: pale, letters: 0.13 },
-    });
-    for (const dx of [-1.29, 1.29])
-      for (const z of [-0.8, 0.78])
-        b.disc(x + dx, 0.34, z, 0.1, 0.06, 0.1, amber, { metal: true });
-  };
-  const compareBay = (cx: number, s: Setup, label: string) => {
-    panel(cx, label);
-    if (level.mode === 'flow') {
-      b.box(cx, 0.46, -0.7, 2.4, 0.16, 0.13, '#a9c2c0', { metal: true });
-      b.box(cx, 0.46, 0.65, 2.4, 0.16, 0.13, '#a9c2c0', { metal: true });
-      const c = s.medium === 'water' ? '#2596a7' : '#b8d9de';
-      b.box(cx, 0.39, 0, 2.45, 0.08, 1.24, c, { rough: 0.15 });
-      // The three side profiles share a 0.65-unit circular frontal diameter.
-      // Their geometric comparison must not inadvertently vary frontal area.
-      if (s.shape === 'blunt')
-        b.disc(cx, 0.73, 0, 0.65, 1.42, 0.65, '#f4af55', {
-          turn: [0, 0, 90],
-          metal: true,
-          rough: 0.3,
-        });
-      else if (s.shape === 'capsule')
-        b.pill(cx, 0.73, 0, 0.65, 1.42, 0.65, '#e9a248', {
-          turn: [0, 0, 90],
-          metal: true,
-          rough: 0.3,
-        });
-      else {
-        b.cone(cx - 0.36, 0.73, 0, 0.65, 0.73, 0.65, '#e5a257', {
-          turn: [0, 0, 90],
-          metal: true,
-        });
-        b.pill(cx + 0.28, 0.73, 0, 0.65, 0.8, 0.65, '#edbc68', {
-          turn: [0, 0, 90],
-          metal: true,
-        });
-      }
-      b.box(cx, 0.58, -0.75, 2.51, 0.22, 0.05, '#173b49', {
-        print: { text: `${s.medium} / ${s.speed}`, ink: pale, letters: 0.11 },
-      });
-    } else if (level.mode === 'grip') {
-      b.box(
-        cx,
-        0.42,
-        0,
-        2.4,
-        0.14,
-        1.28,
-        s.ground === 'wet' ? '#62b9c5' : '#bcc1af',
-        { rough: 0.48 },
-      );
-      b.box(cx, 0.68, 0, 1.66, 0.3, 0.74, '#ddaa67', { rough: 0.43 });
-      b.pill(cx - 0.4, 0.91, 0, 0.75, 0.8, 0.68, '#ffc477', {
-        turn: [0, 0, 90],
-        rough: 0.4,
-      });
-      b.box(cx, 0.52, 0, 1.65, 0.13, 0.74, '#244553');
-      if (s.sole === 'grooved')
-        for (let i = 0; i < 7; i++)
-          b.box(cx - 0.7 + i * 0.23, 0.5, 0, 0.1, 0.05, 0.73, '#9db7ae');
-      b.box(cx, 0.58, -0.75, 2.51, 0.22, 0.05, '#173b49', {
-        print: { text: `${s.sole} / ${s.ground}`, ink: pale, letters: 0.11 },
-      });
-    } else {
-      b.box(
-        cx,
-        0.49,
-        0,
-        2.42,
-        0.17,
-        1.18,
-        s.surface === 'oil' ? '#d6b76a' : '#b7c9bf',
-        { rough: s.surface === 'rough' ? 0.82 : 0.15 },
-      );
-      if (s.surface === 'rough')
-        for (let i = 0; i < 8; i++)
-          b.box(cx - 0.95 + i * 0.28, 0.6, 0, 0.07, 0.04, 1, '#365868');
-      b.disc(cx, 0.97, 0, 0.8, 0.29, 0.8, '#395667', {
-        turn: [90, 0, 0],
-        metal: true,
-        rough: 0.4,
-      });
-      b.disc(cx, 0.97, 0.16, 0.45, 0.08, 0.45, '#d3b96f', {
-        turn: [90, 0, 0],
-        metal: true,
-      });
-      b.box(cx, 0.53, -0.74, 2.51, 0.22, 0.05, '#173b49', {
-        print: {
-          text: `${s.surface} / ${s.pressure}`,
-          ink: pale,
-          letters: 0.11,
-        },
-      });
-    }
-  };
-  if (level.mode === 'weight') {
-    panel(-1.5, 'Payload gantry');
-    panel(1.5, 'Model spring scale');
-    for (const x of [-2.55, -0.45])
-      b.box(x, 1.07, 0, 0.09, 1.5, 0.13, '#8fb1ac', { metal: true });
-    b.box(-1.5, 1.81, 0, 2.24, 0.09, 0.15, amber, { metal: true });
-    b.rod(-1.5, 1.76, -1.5, 1.34, 0.14, 0.045, '#c6ded5');
-    for (let i = 0; i < Number(setup.payload); i++)
-      b.box(-1.5, 1.27 - i * 0.13, 0.14, 0.65, 0.12, 0.49, '#eba64f', {
-        metal: true,
-      });
-    b.box(1.5, 1.05, 0, 0.78, 1.42, 0.16, '#e6e9d8', { rough: 0.35 });
-    for (const v of [0, 2, 4, 6])
-      b.box(1.49, 0.54 + v * 0.17, 0.1, 0.55, 0.035, 0.03, dark, {
-        print: { text: String(v), letters: 0.09 },
-      });
-    b.box(1.5, 0.54 + weight(setup) * 0.17, 0.15, 0.7, 0.045, 0.04, '#dc632c');
-    b.box(2.13, 0.95, 0.15, 0.44, 0.35, 0.06, dark, {
-      print: { text: `${weight(setup)} N`, ink: amber, letters: 0.12 },
-    });
-  } else if (level.mode === 'vector') {
-    b.box(0, 0.12, 0, 6, 0.24, 1.8, '#21495a', { rough: 0.4 });
-    for (const z of [-0.55, 0.55])
-      b.box(0, 0.31, z, 5.8, 0.08, 0.08, metal, { metal: true });
-    for (let i = 0; i < 14; i++)
-      b.box(-2.7 + i * 0.42, 0.27, 0, 0.12, 0.06, 1.25, '#4d777c');
-    b.box(0, 0.61, 0, 1.1, 0.25, 0.73, '#edae5b', { metal: true });
-    for (const x of [-0.4, 0.4])
-      for (const z of [-0.39, 0.39])
-        b.disc(x, 0.41, z, 0.32, 0.12, 0.32, '#223f4f', { turn: [90, 0, 0] });
-    const arrow = (n: number, dir: number, col: string) => {
-      if (!n) return;
-      const x1 = dir * 0.6,
-        x2 = x1 + dir * n * 0.31;
-      b.rod(x1, 1.25, x2, 1.25, 0.2, 0.065, col);
-      b.rod(x2, 1.25, x2 - dir * 0.18, 1.36, 0.2, 0.055, col);
-      b.rod(x2, 1.25, x2 - dir * 0.18, 1.14, 0.2, 0.055, col);
-    };
-    arrow(Number(setup.left), -1, left);
-    arrow(Number(setup.right), 1, right);
-    b.box(0, 0.68, 0.85, 5.3, 0.22, 0.08, dark, {
-      print: {
-        text: `Left ${setup.left} N / Right ${setup.right} N`,
-        ink: pale,
-        letters: 0.14,
-      },
-    });
-  } else {
-    compareBay(-1.52, reference(level), 'Reference');
-    compareBay(1.52, setup, 'Your test');
-  }
-  if (level.mode === 'weight') {
-    const bits =
-      setup.arrow === 'down'
-        ? [-1.03, 1.21, -1.03, 0.75]
-        : setup.arrow === 'up'
-          ? [-1.03, 0.75, -1.03, 1.21]
-          : [-1.05, 1.12, -0.58, 1.12];
-    b.rod(bits[0], bits[1], bits[2], bits[3], 0.5, 0.045, amber);
-    const angle = Math.atan2(bits[3] - bits[1], bits[2] - bits[0]);
-    for (const sign of [-1, 1])
-      b.rod(
-        bits[2],
-        bits[3],
-        bits[2] - 0.14 * Math.cos(angle + sign * 0.5),
-        bits[3] - 0.14 * Math.sin(angle + sign * 0.5),
-        0.5,
-        0.035,
-        amber,
-      );
-    b.box(-1.5, 0.5, 0.94, 2.6, 0.13, 0.06, dark, {
-      print: {
-        text: `Proposed ${setup.arrow} / unit ${setup.unit}`,
-        ink: pale,
-        letters: 0.1,
-      },
-    });
-  }
-  if (wasTested(outcome))
-    b.box(0, 0.27, 1.14, 5.5, 0.16, 0.06, dark, {
-      print: { text: observation(level, setup), ink: mint, letters: 0.1 },
-    });
-  return {
-    solids: b.solids,
-    focus: [0, 0.5, 0],
-    distance: 7.5,
-    lighting: 'studio',
-    sky: '#133149',
-    horizon: '#427879',
-    lamps: [
-      { at: [-2.6, 3, 1.8], color: '#92eadd', power: 2, reach: 8 },
-      { at: [2.6, 2.8, -1.4], color: '#ffd17c', power: 2.2, reach: 8 },
-    ],
-    shadowSpan: 4,
-  };
 }
