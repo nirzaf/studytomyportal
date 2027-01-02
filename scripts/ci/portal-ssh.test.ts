@@ -27,7 +27,7 @@ case " $* " in
     if [ -n "$CONNECT_ERROR" ]; then echo "$CONNECT_ERROR" >&2; exit 255; fi ;;
   *" -O check "*) exit "$CHECK_STATUS" ;;
   *" -O exit "*) exit 0 ;;
-  *" publish "*)
+  *" publish "*|*" publish-auto "*)
     test "$(cat)" = fixture || exit 91
     if [ -n "$REMOTE_ERROR" ]; then echo "$REMOTE_ERROR" >&2; exit 255; fi ;;
   *) exit 92 ;;
@@ -36,7 +36,7 @@ esac
     const result = Bun.spawnSync(['bash', 'scripts/ci/portal-ssh.sh'], {
       cwd: root, env: {
         PATH: dir + ':' + process.env.PATH, TMPDIR: dir, GITHUB_OUTPUT: file('output'),
-        GITHUB_JOB: 'deploy', GITHUB_SHA: sha, GITHUB_REPOSITORY: 'nirzaf/studytomyportal',
+        GITHUB_JOB: 'deploy', GITHUB_RUN_ID: '12345', GITHUB_RUN_ATTEMPT: '1', GITHUB_SHA: sha, GITHUB_REPOSITORY: 'nirzaf/studytomyportal',
         SSH_HOST: 'fixture.invalid', SSH_USER: 'fixture', SSH_PORT: '22',
         SSH_PRIVATE_KEY: 'test-key', SSH_KNOWN_HOSTS: 'test-pin', CHECK_STATUS: '0', TIP: sha,
         MODE: 'publish', IMAGE: 'ghcr.io/nirzaf/studytomyportal@sha256:' + 'b'.repeat(64),
@@ -47,7 +47,7 @@ esac
     const calls = readFileSync(file('calls'), 'utf8')
     expect(calls).not.toContain('test-key')
     return { status: result.exitCode, output: readFileSync(file('output'), 'utf8'), calls,
-      sends: calls.match(/ publish /g)?.length ?? 0 }
+      sends: calls.match(/ publish(?:-auto)? /g)?.length ?? 0 }
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
@@ -98,7 +98,11 @@ test('both runner pools use the same protected steps and notes require public ve
   expect(recovery['runs-on']).toBe('ubuntu-latest')
   expect(recovery.if).toContain("needs.deploy.outputs.handoff == 'true'")
   expect(recovery.if).toContain("needs.deploy.result == 'success'")
-  expect(primary.environment).toMatchObject({ name: 'production' })
+  expect(primary.environment).toMatchObject({
+    name: "${{ needs.gate.outputs.automatic == 'true' && 'production-auto' || 'production' }}",
+  })
+  expect(workflow('rollback-portal').jobs.rollback.environment).toMatchObject({ name: 'production' })
+  expect(primary.permissions).toEqual({ contents: 'read', packages: 'read', actions: 'read' })
   expect(recovery.environment).toEqual(primary.environment)
   expect(recovery.permissions).toEqual(primary.permissions)
   expect(recovery.steps).toEqual(primary.steps)
@@ -140,7 +144,7 @@ test('only a manual SSH check can proceed during an HTTPS outage and still requi
     }
     const probe = gate('workflow_dispatch', 'true')
     expect(probe.status).toBe(0)
-    expect(probe.output).toBe('mode=check\nsha=' + sha + '\n')
+    expect(probe.output).toBe('automatic=false\nmode=check\nsha=' + sha + '\n')
     expect(probe.log).toContain('CI Build passed')
     expect(probe.log).toContain('Repository security checks passed')
     expect(gate('workflow_dispatch', 'true', 'failure').status).not.toBe(0)
@@ -149,4 +153,93 @@ test('only a manual SSH check can proceed during an HTTPS outage and still requi
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('automatic key sends only one bound publish-auto command, never diagnostics or rollback', () => {
+  const auto = run({ AUTOMATIC: 'true', GITHUB_RUN_ATTEMPT: '2' })
+  expect(auto).toMatchObject({ status: 0, output: 'published=true\n', sends: 1 })
+  expect(auto.calls).toContain('publish-auto 12345 2 ghcr.io/nirzaf/studytomyportal@sha256:')
+  expect(auto.calls).not.toContain('rollback')
+  expect(run({ AUTOMATIC: 'false' }).calls).toContain(' publish ghcr.io/')
+  for (const input of [
+    { AUTOMATIC: 'true', MODE: 'check' },
+    { AUTOMATIC: 'true', GITHUB_RUN_ID: '' },
+    { AUTOMATIC: 'true', GITHUB_RUN_ATTEMPT: '0' },
+    { AUTOMATIC: 'true', GITHUB_RUN_ID: '1;anything' },
+    { AUTOMATIC: 'unknown' },
+  ]) expect(run(input)).toMatchObject({ sends: 0, output: '' })
+  expect(run({ AUTOMATIC: 'true', CONNECT_ERROR: timeout })).toMatchObject({
+    sends: 0, output: 'handoff=true\n',
+  })
+  expect(run({ AUTOMATIC: 'true', GITHUB_JOB: 'deploy-recovery' })).toMatchObject({
+    sends: 1, output: 'published=true\n',
+  })
+})
+
+test('auto mode is opt-in, push-only, uses reviewed classification and waits for all CI; sensitive/manual stays reviewed', () => {
+  const script = workflow('deploy-portal').jobs.gate.steps.find(step => step.id === 'decide')!.run!
+  const dir = mkdtempSync(join(tmpdir(), 'portal-auto-gate-'))
+  try {
+    const output = join(dir, 'output'), summary = join(dir, 'summary')
+    const fixture = `
+      gh() {
+        if [[ "$2" == */commits/main ]]; then echo "$RUN_SHA"; else echo "completed/success"; fi
+      }
+      bun() { echo '{"revision":"${'c'.repeat(40)}","identity":"${'c'.repeat(40)}"}'; }
+      bash() { if [[ "$1" == scripts/deploy-changed.sh ]]; then echo true; else return 1; fi; }
+      python3() {
+        if [[ "$3" == --classify ]]; then echo "$CLASSIFICATION"; return 0; fi
+        if [[ "$3" == --wait-ci ]]; then echo "actual aggregate check"; return "$CHECK_STATUS"; fi
+        if [[ "$3" == --check-policy ]]; then echo "read-only policy and receipt proof"; return "$CHECK_STATUS"; fi
+        return 1
+      }
+    `
+    const runGate = (overrides: Record<string, string> = {}) => {
+      writeFileSync(output, '')
+      const result = Bun.spawnSync(['bash', '-c', fixture + script], { cwd: root, env: {
+        ENABLED: 'true', REF: 'refs/heads/main', REPO: 'nirzaf/studytomyportal',
+        RUN_SHA: sha, EVENT: 'push', CHECK_SSH: 'false', AUTO_ENABLED: 'true',
+        AUTO_TRUST_REVISION: sha, CLASSIFICATION: 'true', CHECK_STATUS: '0',
+        GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: summary, PATH: process.env.PATH,
+        ...overrides,
+      } })
+      return { status: result.exitCode, output: readFileSync(output, 'utf8'),
+        log: result.stdout.toString() }
+    }
+    const auto = runGate()
+    expect(auto.status).toBe(0)
+    expect(auto.output).toContain('automatic=true\n')
+    expect(auto.log).toContain('actual aggregate check')
+    for (const change of [
+      { AUTO_ENABLED: '' }, { CLASSIFICATION: 'false' }, { EVENT: 'workflow_dispatch' },
+    ]) {
+      const result = runGate(change)
+      expect(result.status).toBe(0)
+      expect(result.output).toContain('automatic=false\n')
+      expect(result.log).not.toContain('actual aggregate check')
+    }
+    const red = runGate({ CHECK_STATUS: '1' })
+    expect(red.status).not.toBe(0)
+    expect(red.output).not.toContain('automatic=true')
+    const diagnostic = runGate({
+      EVENT: 'workflow_dispatch', CHECK_AUTO_POLICY: 'true', ENABLED: '',
+    })
+    expect(diagnostic).toMatchObject({ status: 0, output: 'mode=skip\n' })
+    expect(diagnostic.log).toContain('read-only policy and receipt proof')
+    expect(diagnostic.log).not.toContain('actual aggregate check')
+    for (const change of [
+      { EVENT: 'push' }, { CHECK_SSH: 'true' }, { REF: 'refs/heads/another' },
+      { REPO: 'another/repo' }, { CHECK_STATUS: '1' },
+    ]) {
+      const failure = runGate({ EVENT: 'workflow_dispatch', CHECK_AUTO_POLICY: 'true', ...change })
+      expect(failure.status).not.toBe(0)
+      expect(failure.output).toBe('')
+    }
+    const flow = workflow('deploy-portal')
+    expect(flow.jobs.gate.permissions).toEqual({ actions: 'read', contents: 'read' })
+    expect(flow.jobs.gate.environment).toBeUndefined()
+    expect(flow.jobs.build.if).toBe("needs.gate.outputs.deploy == 'true'")
+    const receipt = flow.jobs.build.steps.find(step => step.name === 'Retain immutable automatic image receipt')
+    expect(receipt?.if).toBe("needs.gate.outputs.automatic == 'true'")
+  } finally { rmSync(dir, { recursive: true, force: true }) }
 })

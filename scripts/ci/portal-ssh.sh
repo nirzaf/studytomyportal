@@ -12,6 +12,8 @@ for setting in SSH_HOST SSH_USER SSH_PRIVATE_KEY SSH_KNOWN_HOSTS SSH_PORT; do
   fi
 done
 [[ "$MODE" == check || "$MODE" == publish ]]
+AUTOMATIC=${AUTOMATIC:-false}
+[[ "$AUTOMATIC" == false || ( "$AUTOMATIC" == true && "$MODE" == publish ) ]]
 [[ "$GITHUB_SHA" =~ ^[a-f0-9]{40}$ && "$SSH_PORT" =~ ^[0-9]+$ ]]
 if [[ "$MODE" == publish ]]; then
   : "${GH_TOKEN:?Missing publish token}"
@@ -19,6 +21,10 @@ if [[ "$MODE" == publish ]]; then
   [[ "$IMAGE" =~ ^ghcr\.io/nirzaf/studytomyportal@sha256:[a-f0-9]{64}$ ]]
   [[ "$EXPECTED_PREVIOUS" =~ ^[a-f0-9]{40}$ && "$PREVIOUS_IDENTITY" =~ ^([a-f0-9]{40}|sha256:[a-f0-9]{64})$ && "$tooling" =~ ^[a-f0-9]{64}$ ]]
   remote="publish $IMAGE $GITHUB_SHA $EXPECTED_PREVIOUS $PREVIOUS_IDENTITY $tooling"
+  if [[ "$AUTOMATIC" == true ]]; then
+    [[ "${GITHUB_RUN_ID:-}" =~ ^[1-9][0-9]{0,15}$ && "${GITHUB_RUN_ATTEMPT:-}" =~ ^[1-9][0-9]{0,15}$ ]]
+    remote="publish-auto $GITHUB_RUN_ID $GITHUB_RUN_ATTEMPT $IMAGE $GITHUB_SHA $EXPECTED_PREVIOUS $PREVIOUS_IDENTITY $tooling"
+  fi
 fi
 
 dir=$(mktemp -d)
