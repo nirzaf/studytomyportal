@@ -1,6 +1,6 @@
 # Studytomy deployment
 
-Each site has an independent enable switch. Only the owner should enable a site after completing the setup below. A merge to `main` does not authorize a production migration; the migration allowlist and the environment reviewer are the two approvals.
+Each site has an independent enable switch. Only the owner should enable a site after completing the setup below. A merge to `main` does not authorize a production migration; the migration allowlist and the required `production` reviewer are the two approvals. The optional automatic Portal path cannot apply pending migrations.
 
 ## What runs
 
@@ -49,7 +49,7 @@ The workflow validates the site archive and Cloudflare bundle separately. Build 
 
 1. **Gate** — skips with a warning unless the repository variable `STUDYTOMY_PORTAL_DEPLOY_ENABLED` is `true`. Skips if a newer commit has reached `main`. Fails if either check workflow did not pass for the exact commit.
 2. **Build** — builds the combined image from the root [`Dockerfile`](../../Dockerfile) with `LEARNHOUSE_PUBLIC=true`, smoke-tests it, and pushes `ghcr.io/nirzaf/studytomyportal:sha-<commit>`. The deploy uses the image digest, not the tag.
-3. **Approval** — the deploy job uses the `production` environment, so a required reviewer approves the run in GitHub before any secret is released or the server is contacted.
+3. **Approval** — the existing `production` environment requires the owner reviewer for manual dispatches, SSH diagnostics, unknown or sensitive changes. Only an owner-enabled, independently verified routine push can use the distinct `production-auto` environment. The automatic gate waits for all five exact main CI and security aggregate checks and retains an immutable image receipt from the successful image build.
 4. **Server** — the pinned SSH key invokes only root-owned [`receive.py`](../../deploy/portal/receive.py), which accepts the exact designated repository image digest, candidate SHA, current verified source/image identity and installed tooling digest. No arbitrary SSH command or script upload is permitted. It calls the installed reviewed [`deploy.sh`](../../deploy/portal/deploy.sh):
    1. **Preflight**: verify actual `studytomy` Compose project, `/opt/studytomy`, service `portal`, ordered original `compose.yaml` and `compose.override.yaml`, current OCI source/image identity, health and two distinct retained rollback image receipts under the server lock.
    2. **Pull** the new image with a throwaway registry login (the job's own short-lived token; nothing is stored on the server).
@@ -64,12 +64,101 @@ Nothing changes on the server before the guard and the backup succeed. A missing
 
 The VPS jobs let OpenSSH try the TCP connection up to three times with a 15-second timeout per attempt. Keepalives detect a lost connection during a transfer. The website, Practice and rollback jobs send their data or command once.
 
-For Studytomy Portal, the image build stays on x64. The [SSH step](../../scripts/ci/portal-ssh.sh) starts on an Arm64 runner and authenticates the pinned host without starting the receiver. If the TCP connection times out, is refused or has no route, the workflow hands off **once** to a fresh x64 runner. Both jobs use the protected `production` environment. GitHub may require another review. The second job uses the same image digest, candidate and predecessor. The workflow rechecks the tip of `main` before sending the command over the authenticated connection.
+For Studytomy Portal, the image build stays on x64. The [SSH step](../../scripts/ci/portal-ssh.sh) starts on an Arm64 runner and authenticates the pinned host without starting the receiver. If the TCP connection times out, is refused or has no route, the workflow hands off **once** to a fresh x64 runner. Both jobs use the same selected environment. GitHub may require another review for `production`; `production-auto` is independently checked by the restricted automatic receiver. The automatic receipt binds the originating run and attempt: do not rerun only a failed auto publish against an image built in a different attempt. Revalidate the complete current main release, or use the normal reviewed manual dispatch. The second job uses the same image digest, candidate and predecessor. The workflow rechecks the tip of `main` before sending the command over the authenticated connection.
 
 - To test connectivity, run **Deploy Portal** from `main` with **Authenticate SSH only** selected. This diagnostic works even if the public HTTPS endpoint is unavailable. The normal CI, security and environment checks apply. Look for `Authenticated the pinned Portal SSH connection`. This check sends no remote command and produces no image or release notes.
 - A real release always requires a verified live revision. Each public revision request has a 15-second deadline and gets one fresh request only on a transport timeout. A missing or invalid identity still blocks publication.
 - A key mismatch, failed authentication or invalid configuration stops the run. Verify the environment settings against the trusted server record. Keep host-key checking enabled.
 - If both runners cannot connect, check SSH availability and routing. If the connection fails after the command may have started, check the public revision and server history before taking action. Exit 255 alone cannot establish whether the receiver ran. Only a publicly verified deployment can publish release notes.
+
+### Optional routine-only automatic Portal release
+
+The owner-approved branch rules require PRs to `main`, strict up-to-date
+passing checks from the GitHub Actions app (ID 15368), no branch deletion or
+force push, and no bypass actors. The stable required contexts are
+`Full regression`, `Practice regression`, `website`,
+`Secret history and source scan` and `Dependency vulnerability scan`.
+The aggregate jobs accept only plan-proven unaffected skips. Do not replace
+these checks with conditional child jobs, weaken the plan, or force a release.
+
+The default is still manual review. Opt-in classification in
+[`automatic_release.py`](../../deploy/portal/automatic_release.py) allows
+only named presentation and shared game/TOMY paths with ordinary source or
+asset extensions. Both sides of renames are checked. Type changes, executable
+files, excluded paths, deleted/renamed tests, ambiguous history, and comparisons
+at GitHub's 300-file cap stay manual. Backend, auth/session/permissions, schema,
+migration, dependency, workflow, deployment, credential, security, and unknown
+changes are not routine. This path list is not a substitute for reviewing
+security-relevant edits or testing every affected app.
+
+The automatic receiver independently checks the current protected main, the
+active approved rule, exact Git tree/ancestor evidence, five successful
+current-main check jobs, current trusted Deploy Portal push workflow,
+successful image build and immutable digest-bound receipt, and unique active
+publication job. It uses the job's existing short-lived package-reader token
+with repository Actions/Contents read-only permission for GitHub metadata. It
+does not get an admin token, access another repository, use user credentials,
+follow redirects, or make GitHub writes. Only the exact verified publish
+command reaches the unchanged manual receiver, which still checks the running
+predecessor/image, migration guard, backup, host lock, two rollback points,
+health, and source identity. If any uncommented approved migration is present
+in the installed allowlist, auto publish refuses; the empty allowlist ensures
+the existing migration guard rejects *every* pending migration. Rollback is
+never accepted by the automatic SSH identity.
+
+**One-time owner-approved setup and review**
+
+1. Keep `production`, its reviewer, manually authorized rollback, existing
+   dedicated key, and deployment/rollback tooling untouched. Independently
+   verify the actual running revision and both verified recovery points. Do
+   not create another SSH login or copy the existing deployment private key.
+2. After the policy PR passes every required check, review the exact resulting
+   main commit and generate the trusted tree manifest from an isolated clean
+   checkout of that exact revision:
+   `python3 -B deploy/portal/automatic_release.py --manifest <full-reviewed-main-sha>`.
+   Save the JSON privately, compare the exact Git object identities, and
+   atomically install it as root-owned
+   `/opt/studytomy-deploy/automatic-release-trust.json`. Install the reviewed
+   `automatic_release.py` beside it, owned by root, not linked and not
+   group/other writable. Do not replace the existing four-file receiver,
+   migration allowlist, Compose files or rollback metadata.
+3. Explicitly authorize a **new** dedicated restricted SSH key whose only
+   forced command is
+   `restrict,command="/usr/bin/python3 -I /opt/studytomy-deploy/automatic_release.py"`.
+   Preserve every prior authorized key and pinned host key. Verify malformed
+   commands, manual rollback and shell actions fail without opening a
+   command or changing the live deployment. The automatic receiver verifies
+   actual trusted main/workflow evidence before any publication.
+4. Create the distinct `production-auto` environment, main branch only,
+   with no manual reviewer. Store its own new key and the verified LMS host,
+   user and known-host entry as the existing four `STUDYTOMY_SSH_*` names
+   **within that environment only**. Do not print, share or commit any secret.
+   Keep the original `production` reviewer and secrets unchanged. Disable
+   admin protection-rule bypass for the new environment. Verify exact main
+   rule and secret names, not values.
+5. Set `STUDYTOMY_PORTAL_AUTO_TRUST_REVISION` to the exact reviewed manifest
+   revision. Only after verifying the restricted key, policy tests and
+   actual repository protection may the owner set
+   `STUDYTOMY_PORTAL_AUTO_DEPLOY_ENABLED=true`. Until then all deployments
+   use `production`. Changing these variables alone does not deploy.
+6. The first release comparing across a sensitive policy change is manual
+   (even if no product runtime changed in the policy PR). Review and publish
+   that release through the original protected environment. Thereafter a
+   genuinely routine affected release can use automatic publication. Changes
+   to the pinned workflow, deployment, API, scripts or infrastructure tree
+   require explicit review and a deliberate trusted-manifest refresh before
+   automation is used again. Do not relax the classifier for convenience.
+7. Verify the public source header, health, receipt and two recovery points
+   after each real release. If evidence is missing, stale or fails, no
+   automatic publication occurs. Turn off only
+   `STUDYTOMY_PORTAL_AUTO_DEPLOY_ENABLED` to restore normal manual review;
+   retain the original production credentials and rollback protection.
+
+The server guard can read the active GitHub branch rule, but GitHub does not
+expose the bypass-actor list to a read-only token; the owner independently
+verifies it is empty when configuring/reviewing the rule. The guard requires
+actual exact successful checks even if someone subsequently changes bypass
+settings. No broader token is needed for that metadata.
 
 ### Website deploy, step by step
 
@@ -144,7 +233,7 @@ See the [staging runbook](../../docker/staging/README.md) for the existing VM re
 
 ## Approving migrations
 
-Production migrations stay blocked until their business decisions are approved; see [Migration and rollback](MIGRATION-AND-ROLLBACK.md) and [Local-only development](../../LOCAL-ONLY.md) for D-04, D-12, D-13, D-14 and D-15. When the guard stops a deploy, its log lists each pending revision with its description. After the covering decision is approved, add that revision ID to `deploy/portal/approved-migrations.txt` with a comment naming the decision, approver and date, and push to `main`. The next run applies it, after the backup, through the API's normal startup migration path.
+Production migrations stay blocked until their business decisions are approved; see [Migration and rollback](MIGRATION-AND-ROLLBACK.md) and [Local-only development](../../LOCAL-ONLY.md) for D-04, D-12, D-13, D-14 and D-15. When the guard stops a deploy, its log lists each pending revision with its description. After the covering decision is approved, add that revision ID to `deploy/portal/approved-migrations.txt` with a comment naming the decision, approver and date, and merge through the required checked PR into `main`. The reviewed manual run applies it, after the backup, through the API's normal startup migration path.
 
 ## Rolling back
 

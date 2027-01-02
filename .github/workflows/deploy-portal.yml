@@ -1,9 +1,10 @@
 name: Deploy Portal
 
 # Deploys main to lms.studytomy.com after "CI Build" and "Repository security
-# checks" pass for the same commit. The deploy job runs in the "production"
-# environment, so a required reviewer approves each run before anything reaches
-# the server. Setup, secrets and rollback: docs/studytomy/DEPLOYMENT.md.
+# checks" pass for the same commit. Routine push releases may use a distinct
+# restricted automatic receiver only after every aggregate CI/security check
+# passes; sensitive and manual operations retain the production reviewer.
+# Setup, secrets and rollback: docs/studytomy/DEPLOYMENT.md.
 
 on:
   push:
@@ -37,6 +38,7 @@ jobs:
       sha: ${{ steps.decide.outputs.sha }}
       previous: ${{ steps.decide.outputs.previous }}
       previous_identity: ${{ steps.decide.outputs.previous_identity }}
+      automatic: ${{ steps.decide.outputs.automatic }}
     steps:
       - name: Check out complete history for the verified release comparison
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -56,6 +58,8 @@ jobs:
           REF: ${{ github.ref }}
           RUN_SHA: ${{ github.sha }}
           ENABLED: ${{ vars.STUDYTOMY_PORTAL_DEPLOY_ENABLED }}
+          AUTO_ENABLED: ${{ vars.STUDYTOMY_PORTAL_AUTO_DEPLOY_ENABLED }}
+          AUTO_TRUST_REVISION: ${{ vars.STUDYTOMY_PORTAL_AUTO_TRUST_REVISION }}
         shell: bash
         run: |
           set -euo pipefail
@@ -120,8 +124,26 @@ jobs:
             done
           done
 
-          echo "mode=$mode" >> "$GITHUB_OUTPUT"
-          echo "sha=$RUN_SHA" >> "$GITHUB_OUTPUT"
+          # Manual dispatch, diagnosis, unknown changes and sensitive release
+          # infrastructure changes retain the original production approval.
+          # Auto classification is opt-in and the server independently checks
+          # all facts again before invoking the unchanged receiver.
+          automatic=false
+          if [ "$mode" = publish ] && [ "$EVENT" = push ] && [ "${AUTO_ENABLED:-}" = true ]; then
+            automatic=$(python3 -B deploy/portal/automatic_release.py --classify "$previous" "$RUN_SHA" "${AUTO_TRUST_REVISION:-}")
+            if [ "$automatic" = true ]; then
+              python3 -B deploy/portal/automatic_release.py --wait-ci "$RUN_SHA"
+              echo "Routine release: all exact aggregate CI and security checks passed."
+            else
+              echo "Sensitive or uncertain release: required production review retained."
+            fi
+          fi
+          [[ "$automatic" = true || "$automatic" = false ]]
+          {
+            echo "automatic=$automatic"
+            echo "mode=$mode"
+            echo "sha=$RUN_SHA"
+          } >> "$GITHUB_OUTPUT"
 
   build:
     name: Build and publish the Portal image
@@ -181,8 +203,29 @@ jobs:
           digests=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$IMAGE_TAG")
           digest=$(grep -m1 "^${repo}@sha256:" <<<"$digests")
           docker logout ghcr.io
+          [[ "$digest" =~ ^ghcr\.io/nirzaf/studytomyportal@sha256:[a-f0-9]{64}$ ]]
           echo "image=$digest" >> "$GITHUB_OUTPUT"
+          echo "digest=${digest##*:}" >> "$GITHUB_OUTPUT"
           echo "Published \`$digest\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record immutable automatic image receipt
+        if: needs.gate.outputs.automatic == 'true'
+        env:
+          SHA: ${{ needs.gate.outputs.sha }}
+          IMAGE: ${{ steps.push.outputs.image }}
+        run: |
+          set -euo pipefail
+          jq -cn --arg source "$SHA" --arg image "$IMAGE" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" \
+            '{source:$source,image:$image,run:$run,attempt:$attempt}' > "$RUNNER_TEMP/portal-image-receipt.json"
+
+      - name: Retain immutable automatic image receipt
+        if: needs.gate.outputs.automatic == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: portal-image-${{ github.run_id }}-${{ github.run_attempt }}-${{ steps.push.outputs.digest }}
+          path: ${{ runner.temp }}/portal-image-receipt.json
+          retention-days: 14
+          if-no-files-found: error
 
   deploy:
     name: ${{ needs.gate.outputs.mode == 'check' && 'Check SSH for lms.studytomy.com' || 'Deploy to lms.studytomy.com' }}
@@ -194,10 +237,11 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 45
     environment: &portal-environment
-      name: production
+      name: ${{ needs.gate.outputs.automatic == 'true' && 'production-auto' || 'production' }}
       url: https://lms.studytomy.com
     permissions: &portal-permissions
       contents: read
+      actions: read
       packages: read
     outputs: &portal-outputs
       handoff: ${{ steps.transport.outputs.handoff }}
@@ -222,6 +266,7 @@ jobs:
           SSH_KNOWN_HOSTS: ${{ secrets.STUDYTOMY_SSH_KNOWN_HOSTS }}
           SSH_PORT: ${{ vars.STUDYTOMY_SSH_PORT || '22' }}
           MODE: ${{ needs.gate.outputs.mode }}
+          AUTOMATIC: ${{ needs.gate.outputs.automatic }}
           IMAGE: ${{ needs.build.outputs.image }}
           GH_TOKEN: ${{ needs.gate.outputs.mode == 'publish' && github.token || '' }}
           EXPECTED_PREVIOUS: ${{ needs.gate.outputs.previous }}
@@ -251,7 +296,7 @@ jobs:
           echo "revision=$SHA" >> "$GITHUB_OUTPUT"
           echo "verified_at=$(date -u +%FT%TZ)" >> "$GITHUB_OUTPUT"
 
-  # A second protected job gets a fresh runner only when SSH could not
+  # A second job using the same environment gets a fresh runner only when SSH could not
   # connect. A failed command, verification or environment review stops here.
   deploy-recovery:
     name: Reconnect to lms.studytomy.com on a fresh runner
