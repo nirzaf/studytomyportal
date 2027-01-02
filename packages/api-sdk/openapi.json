@@ -19792,6 +19792,420 @@
         }
       }
     },
+    "/api/v1/practice/guest-session": {
+      "post": {
+        "tags": [
+          "practice-telemetry"
+        ],
+        "summary": "Issue Guest Session",
+        "operationId": "api_issue_practice_guest_session",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/GuestSessionRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestSessionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/practice/events:batch": {
+      "post": {
+        "tags": [
+          "practice-telemetry"
+        ],
+        "summary": "Ingest Events Batch",
+        "operationId": "api_ingest_practice_events_batch",
+        "parameters": [
+          {
+            "name": "X-Practice-Guest-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Practice-Guest-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PracticeBatchIngestRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeBatchIngestResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/practice/claim-guest": {
+      "post": {
+        "tags": [
+          "practice-telemetry"
+        ],
+        "summary": "Claim Guest",
+        "operationId": "api_claim_guest_practice",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestClaimRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestClaimResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/practice/me/summary": {
+      "get": {
+        "tags": [
+          "practice-telemetry"
+        ],
+        "summary": "Get My Summary",
+        "operationId": "api_get_my_practice_summary",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentMasterySummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/practice/me/history": {
+      "get": {
+        "tags": [
+          "practice-telemetry"
+        ],
+        "summary": "Get My History",
+        "operationId": "api_get_my_practice_history",
+        "parameters": [
+          {
+            "name": "gameId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gameid"
+            }
+          },
+          {
+            "name": "objectiveId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Objectiveid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeHistoryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/practice/orgs/{org_uuid}/learners/{learner_user_id}/summary": {
+      "get": {
+        "tags": [
+          "practice-telemetry"
+        ],
+        "summary": "Get Learner Summary",
+        "operationId": "api_get_learner_practice_summary",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "learner_user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Learner User Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentMasterySummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/practice/orgs/{org_uuid}/learners/{learner_user_id}/history": {
+      "get": {
+        "tags": [
+          "practice-telemetry"
+        ],
+        "summary": "Get Learner History",
+        "operationId": "api_get_learner_practice_history",
+        "parameters": [
+          {
+            "name": "org_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Org Uuid"
+            }
+          },
+          {
+            "name": "learner_user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Learner User Id"
+            }
+          },
+          {
+            "name": "gameId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gameid"
+            }
+          },
+          {
+            "name": "objectiveId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Objectiveid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeHistoryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/users/profile": {
       "get": {
         "tags": [
@@ -66391,6 +66805,114 @@
         ],
         "title": "GroundedQuizSources"
       },
+      "GuestClaimRequest": {
+        "properties": {
+          "schemaVersion": {
+            "type": "integer",
+            "title": "Schemaversion"
+          },
+          "guestSessionId": {
+            "type": "string",
+            "title": "Guestsessionid"
+          },
+          "guestToken": {
+            "type": "string",
+            "title": "Guesttoken"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "guestSessionId",
+          "guestToken"
+        ],
+        "title": "GuestClaimRequest"
+      },
+      "GuestClaimResponse": {
+        "properties": {
+          "schemaVersion": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schemaversion",
+            "default": 1
+          },
+          "guestSessionId": {
+            "type": "string",
+            "title": "Guestsessionid"
+          },
+          "claimedSessions": {
+            "type": "integer",
+            "title": "Claimedsessions"
+          },
+          "claimedAttempts": {
+            "type": "integer",
+            "title": "Claimedattempts"
+          },
+          "recomputedObjectives": {
+            "type": "integer",
+            "title": "Recomputedobjectives"
+          }
+        },
+        "type": "object",
+        "required": [
+          "guestSessionId",
+          "claimedSessions",
+          "claimedAttempts",
+          "recomputedObjectives"
+        ],
+        "title": "GuestClaimResponse"
+      },
+      "GuestSessionRequest": {
+        "properties": {
+          "schemaVersion": {
+            "type": "integer",
+            "title": "Schemaversion",
+            "default": 1
+          },
+          "guestSessionId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guestsessionid"
+          }
+        },
+        "type": "object",
+        "title": "GuestSessionRequest"
+      },
+      "GuestSessionResponse": {
+        "properties": {
+          "schemaVersion": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schemaversion",
+            "default": 1
+          },
+          "guestSessionId": {
+            "type": "string",
+            "title": "Guestsessionid"
+          },
+          "guestToken": {
+            "type": "string",
+            "title": "Guesttoken"
+          },
+          "expiresAt": {
+            "type": "string",
+            "title": "Expiresat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "guestSessionId",
+          "guestToken",
+          "expiresAt"
+        ],
+        "title": "GuestSessionResponse"
+      },
       "GuestSupportIssue": {
         "properties": {
           "email": {
@@ -70788,6 +71310,93 @@
         ],
         "title": "NumberResponse"
       },
+      "ObjectiveMasteryItem": {
+        "properties": {
+          "objectiveId": {
+            "type": "string",
+            "title": "Objectiveid"
+          },
+          "curriculumId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Curriculumid"
+          },
+          "syllabusCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Syllabuscode"
+          },
+          "chapterId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapterid"
+          },
+          "attemptsCount": {
+            "type": "integer",
+            "title": "Attemptscount"
+          },
+          "bestScore": {
+            "type": "number",
+            "title": "Bestscore"
+          },
+          "bestMaxScore": {
+            "type": "number",
+            "title": "Bestmaxscore"
+          },
+          "rollingAccuracy": {
+            "type": "number",
+            "title": "Rollingaccuracy"
+          },
+          "streak": {
+            "type": "integer",
+            "title": "Streak"
+          },
+          "masteryLevel": {
+            "type": "string",
+            "enum": [
+              "novice",
+              "developing",
+              "proficient",
+              "mastered"
+            ],
+            "title": "Masterylevel"
+          },
+          "lastPracticedAt": {
+            "type": "string",
+            "title": "Lastpracticedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "objectiveId",
+          "attemptsCount",
+          "bestScore",
+          "bestMaxScore",
+          "rollingAccuracy",
+          "streak",
+          "masteryLevel",
+          "lastPracticedAt"
+        ],
+        "title": "ObjectiveMasteryItem"
+      },
       "ObservedError": {
         "properties": {
           "code": {
@@ -74890,6 +75499,274 @@
           "action"
         ],
         "title": "PracticeAction"
+      },
+      "PracticeBatchIngestRequest": {
+        "properties": {
+          "schemaVersion": {
+            "type": "integer",
+            "title": "Schemaversion"
+          },
+          "events": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Events"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "events"
+        ],
+        "title": "PracticeBatchIngestRequest",
+        "description": "Per-event validation happens inside the service so one bad item never rejects valid siblings."
+      },
+      "PracticeBatchIngestResponse": {
+        "properties": {
+          "schemaVersion": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schemaversion",
+            "default": 1
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/PracticeEventIngestResult"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "acceptedCount": {
+            "type": "integer",
+            "title": "Acceptedcount"
+          },
+          "duplicateCount": {
+            "type": "integer",
+            "title": "Duplicatecount"
+          },
+          "rejectedCount": {
+            "type": "integer",
+            "title": "Rejectedcount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "results",
+          "acceptedCount",
+          "duplicateCount",
+          "rejectedCount"
+        ],
+        "title": "PracticeBatchIngestResponse"
+      },
+      "PracticeEventIngestResult": {
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "title": "Eventid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "duplicate",
+              "rejected"
+            ],
+            "title": "Status"
+          },
+          "errorCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "INVALID_SCHEMA_VERSION",
+                  "INVALID_EVENT_ID",
+                  "INVALID_SESSION_ID",
+                  "INVALID_ACTOR",
+                  "INVALID_ANCHOR",
+                  "INVALID_SCORE",
+                  "INVALID_ACCURACY",
+                  "INVALID_DURATION",
+                  "INVALID_COUNTS",
+                  "INVALID_TIMESTAMP",
+                  "FUTURE_TIMESTAMP",
+                  "INVALID_METADATA",
+                  "UNAUTHORIZED_ACTOR"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errorcode"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "eventId",
+          "status"
+        ],
+        "title": "PracticeEventIngestResult"
+      },
+      "PracticeHistoryItem": {
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "title": "Eventid"
+          },
+          "sessionId": {
+            "type": "string",
+            "title": "Sessionid"
+          },
+          "gameId": {
+            "type": "string",
+            "title": "Gameid"
+          },
+          "objectiveId": {
+            "type": "string",
+            "title": "Objectiveid"
+          },
+          "curriculumId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Curriculumid"
+          },
+          "syllabusCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Syllabuscode"
+          },
+          "chapterId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapterid"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "maxScore": {
+            "type": "number",
+            "title": "Maxscore"
+          },
+          "accuracy": {
+            "type": "number",
+            "title": "Accuracy"
+          },
+          "durationMs": {
+            "type": "integer",
+            "title": "Durationms"
+          },
+          "hintsUsed": {
+            "type": "integer",
+            "title": "Hintsused"
+          },
+          "attemptsCount": {
+            "type": "integer",
+            "title": "Attemptscount"
+          },
+          "completed": {
+            "type": "boolean",
+            "title": "Completed"
+          },
+          "clientOccurredAt": {
+            "type": "string",
+            "title": "Clientoccurredat"
+          },
+          "receivedAt": {
+            "type": "string",
+            "title": "Receivedat"
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Metadata"
+          }
+        },
+        "type": "object",
+        "required": [
+          "eventId",
+          "sessionId",
+          "gameId",
+          "objectiveId",
+          "score",
+          "maxScore",
+          "accuracy",
+          "durationMs",
+          "hintsUsed",
+          "attemptsCount",
+          "completed",
+          "clientOccurredAt",
+          "receivedAt"
+        ],
+        "title": "PracticeHistoryItem"
+      },
+      "PracticeHistoryResponse": {
+        "properties": {
+          "schemaVersion": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schemaversion",
+            "default": 1
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PracticeHistoryItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "PracticeHistoryResponse"
       },
       "PracticeRetentionHoldCommand": {
         "properties": {
@@ -80512,6 +81389,64 @@
         },
         "type": "object",
         "title": "StorageOrgConfig"
+      },
+      "StudentMasterySummary": {
+        "properties": {
+          "schemaVersion": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schemaversion",
+            "default": 1
+          },
+          "userId": {
+            "type": "integer",
+            "title": "Userid"
+          },
+          "totalAttempts": {
+            "type": "integer",
+            "title": "Totalattempts"
+          },
+          "completedAttempts": {
+            "type": "integer",
+            "title": "Completedattempts"
+          },
+          "totalDurationMs": {
+            "type": "integer",
+            "title": "Totaldurationms"
+          },
+          "averageAccuracy": {
+            "type": "number",
+            "title": "Averageaccuracy"
+          },
+          "objectives": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectiveMasteryItem"
+            },
+            "type": "array",
+            "title": "Objectives"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "userId",
+          "totalAttempts",
+          "completedAttempts",
+          "totalDurationMs",
+          "averageAccuracy",
+          "objectives"
+        ],
+        "title": "StudentMasterySummary"
       },
       "StudyCardQuiz": {
         "properties": {

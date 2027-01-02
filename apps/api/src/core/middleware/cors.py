@@ -32,10 +32,13 @@ def _single_tenancy_origin_regex(config) -> str:
     (with or without a ``www.`` prefix, any scheme/port), plus localhost as a
     fallback so local/dev flows keep working.
     """
+    import os
+
     hosts = set()
     for cfg_value in (
         config.hosting_config.frontend_domain,
         config.hosting_config.domain,
+        os.getenv("PRACTICE_ORIGIN", ""),
     ):
         host = _host_from(cfg_value)
         # Exclude only the loopback hosts themselves (added separately below).

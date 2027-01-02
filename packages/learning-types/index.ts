@@ -259,3 +259,5 @@ export type Action =
   | { readonly type: 'hint' }
   | { readonly type: 'next' }
   | { readonly type: 'bonus' };
+
+export * from './telemetry';

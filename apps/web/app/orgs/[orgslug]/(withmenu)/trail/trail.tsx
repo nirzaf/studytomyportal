@@ -23,6 +23,7 @@ import { useTrackView, AnalyticsEvent } from '@services/analytics'
 import { Button } from '@components/ui/button'
 import { getUriWithOrg } from '@services/config/config'
 import { getLearnerTrailViewState } from '@/lib/trail/trailViewState'
+import PracticeMasteryCard from '@components/Studytomy/Practice/PracticeMasteryCard'
 
 function Trail(params: any) {
   const { t } = useTranslation()
@@ -228,6 +229,7 @@ function Trail(params: any) {
         )}
       </div>
 
+      {isAuthenticated && <PracticeMasteryCard accessToken={access_token} />}
       <UserPaths orgslug={orgslug} />
       <UserCertificates orgslug={orgslug} />
     </GeneralWrapperStyled>

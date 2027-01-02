@@ -1,4 +1,5 @@
 import { tab } from '@/lib/progress/tab';
+import { enqueueGameSaveTelemetry } from '@/lib/progress/telemetry-outbox';
 import type { GameId } from './ids';
 import type { GameDefinition } from './types';
 import { earnedBadges, sessionXp, skillStatus, type Session } from './engine';
@@ -74,11 +75,11 @@ export function loadSave(game: GameDefinition): GameSave {
   }
 }
 
-/** Returns false when the browser will not store anything. */
 export function storeSave(id: GameId, save: GameSave): boolean {
   try {
     const stored = tab.setItem(key(id), JSON.stringify(save));
     window.dispatchEvent(new Event('studytomy-progress-write'));
+    enqueueGameSaveTelemetry(id, save);
     return stored;
   } catch {
     return false;
