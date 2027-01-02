@@ -468,6 +468,9 @@ test('the slash key starts a search, and unknown filters are ignored', async ({
 }) => {
   await page.goto('/games?subject=cooking&year=99&syllabus=none');
   await expect(plays(page)).toHaveCount(GAME_IDS.length);
+  // The server-rendered list is complete before the page hydrates; the “/”
+  // listener exists only after hydration, so wait for it before pressing.
+  await expect(page.locator('[data-learning-ready]')).toBeVisible();
   await page.getByRole('heading', { level: 1 }).focus();
   await page.keyboard.press('/');
   const box = page.getByRole('searchbox', { name: 'Search games' });

@@ -11,10 +11,8 @@ import {
   relation,
   observation,
 } from '@studytomy/game-engine/slipstream-station';
-import {
-  Scene,
-  model,
-} from '@studytomy/game-player/scenes/slipstream-station.tsx';
+import { Scene } from '@studytomy/game-player/scenes/slipstream-station.tsx';
+import { model } from '@studytomy/game-player/scenes/models/slipstream-station.ts';
 import type { Setup, Level } from './types';
 
 const cases = [...allLevels(game), game.design!];
@@ -226,12 +224,10 @@ test('Flow direction markers cannot imply measured drag magnitude; optional bodi
   );
   expect(markup.match(/data-magnitude="not-to-scale"/g)?.length).toBe(2);
   expect(markup.match(/Drag direction/g)?.length).toBe(2);
-  const candidateColors = ['#f4af55', '#e9a248', '#e5a257', '#edbc68'];
   for (const shape of ['blunt', 'capsule', 'tapered'] as const) {
     const m = model({ level: l, setup: { ...s, shape }, outcome: 'solved' });
-    const bodies = m.solids.filter((solid) =>
-      candidateColors.includes(solid.color),
-    );
+    // Every body solid, in the reference and the test tunnel alike.
+    const bodies = m.solids.filter((solid) => solid.id?.startsWith('body-'));
     expect(bodies.length).toBe(shape === 'tapered' ? 3 : 2);
     for (const body of bodies) {
       expect(body.size[0]).toBe(0.65);
