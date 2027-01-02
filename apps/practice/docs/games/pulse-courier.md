@@ -4,11 +4,11 @@ Generated from `../../packages/game-engine/pulse-courier.ts` by `bun run games:s
 
 ## Concept
 
-- **Genre:** Circulation routing and data investigation
-- **Setting:** A futuristic dispatch station that models two connected circulation loops and records a fictional pulse.
+- **Genre:** Circulation routing, breath lab and data investigation
+- **Setting:** A futuristic dispatch station that models two connected circulation loops, a breath lab with a body map, and a fictional pulse recorder.
 - **Player role:** Circulation investigator
 - **Guide:** Pipette, a small monitoring robot with a glowing heart badge
-- **Mission:** Restore the circulation routes and explain a simulated change in pulse.
+- **Mission:** Restore the circulation routes, sort breathing from respiration, and explain a simulated change in pulse.
 - **Victory:** complete all 8 levels. There is no way to lose and no timer.
 
 ## Story introduction
@@ -17,18 +17,21 @@ Generated from `../../packages/game-engine/pulse-courier.ts` by `bun run games:s
 >
 > Follow the two loops from the heart to the lungs and to working muscles. Blood does not disappear or stop after making a delivery.
 >
+> In the breath lab, look inside a sample of air and find where breathing and respiration happen. They are two different things.
+>
 > Then investigate recordings from an imaginary character. Compare the beat counts in equal time windows; you do not need to exercise or share health information.
 
 ## Educational mapping
 
-| Skill                      | Learning objective                                                                                                                       | Mechanic                                                                  | Evidence                                                                                                  |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Route blood and deliveries | Explain how blood pumped by the heart travels in vessels, collects oxygen in the lungs and carries oxygen and nutrients to body tissues. | Send each dispatch to the correct destination and choose its role.        | Identifies where blood travels and what is exchanged or delivered.                                        |
-| Compare pulse recordings   | Compare pulse rates using beats per minute and explain why active muscles need an increased blood supply.                                | Choose a counting window, convert counts into a rate and select a reason. | Correctly interprets the synthetic counts in either time window and explains the activity-related change. |
+| Skill                      | Learning objective                                                                                                                                                                     | Mechanic                                                                                                          | Evidence                                                                                                                        |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Route blood and deliveries | Explain how blood pumped by the heart travels in vessels, collects oxygen in the lungs and carries oxygen and nutrients to body tissues.                                               | Send each dispatch to the correct destination and choose its role.                                                | Identifies where blood travels and what is exchanged or delivered.                                                              |
+| Breathing and respiration  | Locate the lungs in the chest, describe air as a mixture of gases that includes oxygen, and tell breathing (air moving in and out of the lungs) from respiration (cells using oxygen). | Set the oxygen particles in a 100-particle air sample, and place breathing and respiration markers on a body map. | Sets the oxygen share of air, names nitrogen as its main gas, and places each process where it happens with what happens there. |
+| Compare pulse recordings   | Compare pulse rates using beats per minute and explain why active muscles need an increased blood supply.                                                                              | Choose a counting window, convert counts into a rate and select a reason.                                         | Correctly interprets the synthetic counts in either time window and explains the activity-related change.                       |
 
 ## Scene
 
-A stylised circulation schematic preserves the actual double route. A separate dashed proposed route can be wrong; it never redraws the real circulation loop. Synthetic counts use equivalent 15- and 30-second windows. No personal data, exercise instructions or diagnostic claims.
+A stylised circulation schematic preserves the actual double route. A separate dashed proposed route can be wrong; it never redraws the real circulation loop. The breath scope shows 100 particles in rounded, approximate proportions for dry air; the real mixture appears only after a test. The body map is a simplified diagram, not an anatomical drawing. Synthetic counts use equivalent 15- and 30-second windows. No personal data, exercise instructions or diagnostic claims.
 
 ## Levels
 
@@ -57,30 +60,55 @@ Tutorial (stage 2). Skill: Route blood and deliveries. ID: `pc-lungs`.
 
 **Another way to picture it:** Imagine a delivery route with the heart as the pump. Each trip has a destination and a job.
 
-### Return to the pump
+### The breath scope
 
-Guided exploration (stage 3). Skill: Route blood and deliveries. ID: `pc-return`.
+Guided exploration (stage 3). Skill: Breathing and respiration. ID: `pc-air`.
 
-**Pipette says:** Blood has picked up oxygen in the lungs.
+**Pipette says:** The breath scope holds a sample of the air we breathe in, drawn as 100 particles.
 
-**Player instruction:** Choose where the blood goes next and what that movement does.
+**Player instruction:** Set how many of the 100 particles are oxygen, and name the most common gas in air.
 
-- **Next destination:** Lungs / Body muscles / Heart
-- **Dispatch job:** Pick up oxygen / Deliver oxygen and nutrients / Carry blood back to the pump
+- **Oxygen particles:** 0 of 100 / 16 of 100 / 21 of 100 / 100 of 100
+- **Most common gas:** Nitrogen / Oxygen / Carbon dioxide
 
-**Starting setup:** Next destination: Lungs; Dispatch job: Pick up oxygen
+**Starting setup:** Oxygen particles: 100 of 100; Most common gas: Oxygen
 
-**A correct setup:** Next destination: Heart; Dispatch job: Carry blood back to the pump
+**A correct setup:** Oxygen particles: 21 of 100; Most common gas: Nitrogen
 
-**When it works:** Route complete. Blood returns to the heart, ready for the next part of its journey.
+**When it works:** Air is a mixture: about 78 of every 100 particles are nitrogen and about 21 are oxygen.
 
 **Hints, one at a time:**
 
-1. Find the start marker. Blood follows a circuit through the heart, lungs and the rest of the body.
-2. After visiting the lungs or body, blood returns to the heart.
-3. Select Heart, then carry blood back to the pump.
+1. Air is a mixture of gases. Oxygen is one of them, but not the largest part.
+2. About a fifth of the air we breathe in is oxygen. Most of it is nitrogen.
+3. Choose 21 of 100 for oxygen, and nitrogen as the most common gas.
 
-**Another way to picture it:** Imagine a delivery route with the heart as the pump. Each trip has a destination and a job.
+**Another way to picture it:** Picture 100 marbles in a jar: most are one colour, nitrogen, and about one in five is another, oxygen.
+
+### The breathing marker
+
+Challenge (stage 4). Skill: Breathing and respiration. ID: `pc-breathing`.
+
+**Pipette says:** The body map needs a marker for breathing.
+
+**Player instruction:** Place the breathing marker and choose what happens there.
+
+- **Place the marker:** Chest / Abdomen / Leg muscle
+- **What happens there:** Air moves in and out / Cells use oxygen to release energy / Blood is pumped onwards
+
+**Starting setup:** Place the marker: Abdomen; What happens there: Blood is pumped onwards
+
+**A correct setup:** Place the marker: Chest; What happens there: Air moves in and out
+
+**When it works:** Breathing moves air in and out of the lungs, which are in the chest.
+
+**Hints, one at a time:**
+
+1. Breathing moves air in and out of the lungs. Respiration is what cells do with oxygen.
+2. The lungs sit in the chest, inside the rib cage.
+3. Place the marker on the chest and choose air moving in and out.
+
+**Another way to picture it:** Breathing is the air moving in and out. Respiration is the cells using the oxygen that blood brings.
 
 ### A busy muscle
 
@@ -158,57 +186,30 @@ Problem-solving mission (stage 5). Skill: Route blood and deliveries. ID: `pc-us
 
 **Another way to picture it:** Imagine a delivery route with the heart as the pump. Each trip has a destination and a job.
 
-### The fair comparison
+### The respiration marker
 
-Problem-solving mission (stage 5). Skill: Compare pulse recordings. ID: `pc-same-time`.
+Advanced mission (stage 6). Skill: Breathing and respiration. ID: `pc-respire`.
 
-**Pipette says:** Compare two recordings from the same imaginary character, resting and just after movement. The data are invented for this investigation, not health advice.
+**Pipette says:** The courier is running, and the leg muscles need extra energy. Respiration is not another word for breathing.
 
-**Player instruction:** Choose a counting window. Read the counts, calculate the active rate in beats per minute, and explain the change.
+**Player instruction:** Place the respiration marker where the extra oxygen for running is used, and choose what happens there.
 
-- **Recording window:** 15 seconds / 30 seconds
-- **Active pulse rate:** 60 bpm / 80 bpm / 120 bpm / 240 bpm
-- **Why does it change?:** Working muscles need more oxygen and nutrients / Lungs pump blood faster / Blood does not carry nutrients
+- **Place the marker:** Chest / Abdomen / Leg muscle
+- **What happens there:** Air moves in and out / Cells use oxygen to release energy / Blood is pumped onwards
 
-**Starting setup:** Recording window: 15 seconds; Active pulse rate: 80 bpm; Why does it change?: Lungs pump blood faster
+**Starting setup:** Place the marker: Chest; What happens there: Air moves in and out
 
-**A correct setup:** Recording window: 15 seconds; Active pulse rate: 120 bpm; Why does it change?: Working muscles need more oxygen and nutrients
+**A correct setup:** Place the marker: Leg muscle; What happens there: Cells use oxygen to release energy
 
-**When it works:** Both recordings use a fair counting window. The active rate is 120 beats per minute; the heart is supplying working muscles.
-
-**Hints, one at a time:**
-
-1. Both samples use the same length of time. Compare their beat counts.
-2. For 15 seconds multiply the count by four; for 30 seconds multiply it by two.
-3. The active rate is 120 beats per minute. During movement, muscles need more oxygen and nutrients.
-
-**Another way to picture it:** Four lots of 15 seconds make one minute. Two lots of 30 seconds make one minute.
-
-### A fresh recording
-
-Advanced mission (stage 6). Skill: Compare pulse recordings. ID: `pc-fresh-record`.
-
-**Pipette says:** Compare two recordings from the same imaginary character, resting and just after movement. The data are invented for this investigation, not health advice.
-
-**Player instruction:** Choose a counting window. Read the counts, calculate the active rate in beats per minute, and explain the change.
-
-- **Recording window:** 15 seconds / 30 seconds
-- **Active pulse rate:** 56 bpm / 68 bpm / 112 bpm / 224 bpm
-- **Why does it change?:** Working muscles need more oxygen and nutrients / Lungs pump blood faster / Blood does not carry nutrients
-
-**Starting setup:** Recording window: 15 seconds; Active pulse rate: 68 bpm; Why does it change?: Lungs pump blood faster
-
-**A correct setup:** Recording window: 15 seconds; Active pulse rate: 112 bpm; Why does it change?: Working muscles need more oxygen and nutrients
-
-**When it works:** Both recordings use a fair counting window. The active rate is 112 beats per minute; the heart is supplying working muscles.
+**When it works:** Respiration happens in cells, here in a muscle: they use oxygen to release energy from food.
 
 **Hints, one at a time:**
 
-1. Both samples use the same length of time. Compare their beat counts.
-2. For 15 seconds multiply the count by four; for 30 seconds multiply it by two.
-3. The active rate is 112 beats per minute. During movement, muscles need more oxygen and nutrients.
+1. Breathing moves air in and out of the lungs. Respiration is what cells do with oxygen.
+2. Cells in every organ respire. A working leg muscle is a busy example.
+3. Place the marker on the leg muscle and choose cells using oxygen to release energy.
 
-**Another way to picture it:** Four lots of 15 seconds make one minute. Two lots of 30 seconds make one minute.
+**Another way to picture it:** Breathing is the air moving in and out. Respiration is the cells using the oxygen that blood brings.
 
 ### The dispatch report
 
@@ -291,6 +292,31 @@ Challenge (stage 4). Skill: Compare pulse recordings. ID: `pc-rate-review`.
 
 **Another way to picture it:** Four lots of 15 seconds make one minute. Two lots of 30 seconds make one minute.
 
+### A breath out
+
+Challenge (stage 4). Skill: Breathing and respiration. ID: `pc-breath-review`.
+
+**Pipette says:** The breath scope now holds a sample of air breathed out, drawn as 100 particles.
+
+**Player instruction:** Set how many of the 100 particles are oxygen in air breathed out, and name its most common gas.
+
+- **Oxygen particles:** 0 of 100 / 16 of 100 / 21 of 100 / 100 of 100
+- **Most common gas:** Nitrogen / Oxygen / Carbon dioxide
+
+**Starting setup:** Oxygen particles: 100 of 100; Most common gas: Oxygen
+
+**A correct setup:** Oxygen particles: 16 of 100; Most common gas: Nitrogen
+
+**When it works:** Air breathed out still holds oxygen, about 16 of every 100 particles, with more carbon dioxide than before.
+
+**Hints, one at a time:**
+
+1. Air is a mixture of gases. Oxygen is one of them, but not the largest part.
+2. The body takes some oxygen from the air, not all of it. Air breathed out is still mostly nitrogen.
+3. Choose 16 of 100 for oxygen, and nitrogen as the most common gas.
+
+**Another way to picture it:** Picture 100 marbles in a jar: most are one colour, nitrogen, and about one in five is another, oxygen.
+
 ## Bonus mission
 
 Unlocked when every skill is secure.
@@ -363,6 +389,12 @@ Unscored design challenge. Skill: Compare pulse recordings. ID: `pc-design`.
 - `cargo`: The destination fits, but the job does not. Check where oxygen enters blood, where nutrients and oxygen are delivered, and where blood returns.
 - `rate`: Compare the count with the length of the recording window. Convert to a full minute.
 - `reason`: The rate changes because active muscles need a greater supply of oxygen and nutrients. The heart pumps blood; the lungs do not pump blood.
+- `pure`: Air is not pure oxygen. It is a mixture of gases, and most of it is nitrogen.
+- `mixture`: Carbon dioxide is only a small part of air. The most common gas in air is nitrogen.
+- `exhaled`: The body takes some of the oxygen from each breath, not all of it. Air breathed out still contains oxygen.
+- `amount`: Check the oxygen count. In air breathed in, about one particle in five is oxygen; breathed out, a little less.
+- `place`: Breathing happens in the lungs, in the chest. Respiration happens in cells all over the body, and the extra oxygen for running is used by the working leg muscle.
+- `process`: The place fits, but what happens there does not. Breathing moves air in and out; respiration is cells using oxygen to release energy.
 
 ## Rewards and recap
 
@@ -372,5 +404,7 @@ Unscored design challenge. Skill: Compare pulse recordings. ID: `pc-design`.
 - One dispatch stamp is collected for each level.
 
 - The heart pumps blood around the body in blood vessels.
+- The lungs, in the chest, are for breathing. Air is a mixture of gases; most is nitrogen, and about a fifth is oxygen.
+- Breathing moves air in and out of the lungs. Respiration is different: cells use oxygen to release energy.
 - Blood collects oxygen in the lungs and supplies oxygen and nutrients to body tissues.
 - In these recordings, active muscles need more oxygen and nutrients. The heart beats faster. Compare pulse using beats per minute.
