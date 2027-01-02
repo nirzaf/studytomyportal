@@ -86,13 +86,19 @@ const info = (code: string): [string, string, string] => {
       'skykeepers',
       'Solar-system, rotation, shadows and model-history tasks; guidance breadth incomplete.',
     ];
-  if (['7.1', '7.2', '7.3', '7.4', '7.5', '7.8'].includes(code))
+  if (code.startsWith('7.'))
     return [
       'source-linked subset; independent review pending',
       'pulse-courier',
       code === '7.2'
         ? 'Water transport explained/assessed in lesson; only oxygen/nutrients in dispatch game.'
-        : 'Original circulation route and pulse-evidence lesson and tests; detailed respiratory-system coverage excluded.',
+        : code === '7.6'
+          ? 'Breath-lab body map places breathing in the chest lungs; simplified diagram, not anatomical.'
+          : code === '7.7'
+            ? 'Breath scope: 100 particles in rounded approximate proportions for air breathed in and out; water vapour left out.'
+            : code === '7.9'
+              ? 'Body map separates breathing (air in and out of the lungs) from respiration (cells using oxygen, shown in a working muscle).'
+              : 'Original circulation route and pulse-evidence lesson and tests.',
     ];
   // Inspected existing game and lesson evidence for Year 6 topics which
   // already have some content in an earlier catalogue year. Preserve those

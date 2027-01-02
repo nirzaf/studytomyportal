@@ -5,7 +5,7 @@ import { arrange } from '../arrange-game';
 
 for (const width of [320, 390, 768, 1024, 1440]) {
   test(
-    'Year 6 guest routes blood and compares pulse recordings at ' +
+    'Year 6 guest routes blood, reads the breath lab and compares pulse recordings at ' +
       width +
       'px',
     async ({ page }, info) => {
@@ -63,12 +63,37 @@ for (const width of [320, 390, 768, 1024, 1440]) {
       };
       await capture('circulation');
       await next.press('Enter');
-      for (const l of game.levels.slice(1, 3)) {
-        await arrange(v, game, l, l.solution);
-        await check.press('Enter');
-        await next.press('Enter');
-      }
-      const l = game.levels[3];
+      // Breath scope: the start setting claims air is pure oxygen.
+      const air = game.levels[1];
+      await check.press('Enter');
+      await expect(
+        v.getByText(game.misconceptions.pure, { exact: true }),
+      ).toBeVisible();
+      await arrange(v, game, air, air.solution);
+      await check.press('Enter');
+      await expect(caption).toContainText(
+        'Model sample: about 78 nitrogen, 21 oxygen and 1 other.',
+      );
+      await capture('air-scope');
+      await next.press('Enter');
+      // Body map: the start setting puts breathing in the abdomen.
+      const map = game.levels[2];
+      await check.press('Enter');
+      await expect(
+        v.getByText(game.misconceptions.place, { exact: true }),
+      ).toBeVisible();
+      await arrange(v, game, map, map.solution);
+      await check.press('Enter');
+      await expect(caption).toContainText(
+        'Air flows in and out of the lungs in the chest.',
+      );
+      await capture('body-map');
+      await next.press('Enter');
+      const muscles = game.levels[3];
+      await arrange(v, game, muscles, muscles.solution);
+      await check.press('Enter');
+      await next.press('Enter');
+      const l = game.levels[4];
       await expect(caption).toContainText(
         'Resting count: 18 beats. Active count: 27 beats.',
       );

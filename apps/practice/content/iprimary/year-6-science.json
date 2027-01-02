@@ -21,10 +21,10 @@
       "lessons": [
         {
           "id": "y6-pulse-courier",
-          "title": "The heart, blood and circulation",
+          "title": "The heart, lungs and circulation",
           "order": 1,
-          "contentVersion": 1,
-          "assessmentVersion": 1,
+          "contentVersion": 2,
+          "assessmentVersion": 2,
           "mapping": "needs_review",
           "board": "edexcel-iprimary",
           "boards": ["edexcel-iprimary"],
@@ -32,9 +32,19 @@
           "gradeLevel": 6,
           "strand": "biology",
           "canonicalTopicId": "circulation-pulse-rates",
-          "objectiveCodes": ["7.1", "7.2", "7.3", "7.4", "7.5", "7.8"],
+          "objectiveCodes": [
+            "7.1",
+            "7.2",
+            "7.3",
+            "7.4",
+            "7.5",
+            "7.6",
+            "7.7",
+            "7.8",
+            "7.9"
+          ],
           "curriculumRef": {
-            "objectiveCode": "7.1, 7.2, 7.3, 7.4, 7.5, 7.8",
+            "objectiveCode": "7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9",
             "sourceEdition": "Pearson International Award in Primary Science, JSC11, Issue 2, November 2024",
             "sourceLocator": "Printed p. 12, topic 7; source URL under docs/board-scope.md."
           },
@@ -50,6 +60,10 @@
             {
               "id": "pulse",
               "text": "Convert a pulse count into beats per minute, and explain why active muscles need more oxygen and nutrients."
+            },
+            {
+              "id": "breathing",
+              "text": "Locate the lungs in the chest, describe air as a mixture of gases that includes oxygen, and tell breathing apart from respiration."
             }
           ],
           "narration": {
@@ -77,7 +91,7 @@
               "kind": "game",
               "title": "Pulse Courier: The Living Loop",
               "gameId": "pulse-courier",
-              "summary": "Follow two connected routes in the circulation map. Compare fictional pulse counts from rest and after movement, using the same length of time."
+              "summary": "Follow two connected routes in the circulation map, look inside air breathed in and out, and place breathing and respiration on a body map. Compare fictional pulse counts from rest and after movement, using the same length of time."
             },
             {
               "id": "read",
@@ -86,7 +100,7 @@
               "paragraphs": [
                 "The heart pumps blood through blood vessels. Blood leaving the heart travels to the lungs, picks up oxygen and returns to the heart. Another route takes oxygen-rich blood from the heart to other organs, including muscles, and returns blood to the heart.",
                 "Blood also carries water and nutrients. Working muscles need increased supplies of oxygen and nutrients, so the heart normally beats faster during activity. Only compare counts over the same period, or convert each one into beats per minute.",
-                "The lungs bring air into the body; they do not pump blood. Breathing moves air in and out of the lungs. Respiration happens in cells, releasing energy from food. This game focuses on circulation and pulse, not all respiratory-system objectives."
+                "The lungs, in the chest, are the organs of breathing; they do not pump blood. Air is a mixture of gases: about 78 of every 100 particles are nitrogen and about 21 are oxygen. Breathing moves air in and out of the lungs. Respiration is different: it happens in cells all over the body, which use oxygen to release energy from food. Air breathed out still contains oxygen, a little less than before, and more carbon dioxide."
               ]
             },
             {
@@ -133,6 +147,16 @@
                   "id": "nutrients",
                   "term": "Nutrients",
                   "definition": "Substances our bodies use for energy, growth and repair."
+                },
+                {
+                  "id": "breathing",
+                  "term": "Breathing",
+                  "definition": "Moving air in and out of the lungs."
+                },
+                {
+                  "id": "respiration",
+                  "term": "Respiration",
+                  "definition": "The process in cells that uses oxygen to release energy from food."
                 }
               ]
             },
@@ -296,6 +320,84 @@
                       "label": "Working muscles need more oxygen and nutrients"
                     }
                   ]
+                },
+                {
+                  "id": "pc-q7",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "7.6",
+                  "prompt": "Where in the body are the lungs?",
+                  "hint": "The lungs are protected by the rib cage.",
+                  "workedSolution": "The lungs are in the chest, inside the rib cage, and are used for breathing.",
+                  "correctFeedback": "The lungs are in the chest, inside the rib cage, and are used for breathing.",
+                  "answerId": "option-2",
+                  "options": [
+                    {
+                      "id": "option-1",
+                      "label": "In the abdomen, next to the stomach",
+                      "feedback": "The lungs are protected by the rib cage."
+                    },
+                    {
+                      "id": "option-2",
+                      "label": "In the chest"
+                    },
+                    {
+                      "id": "option-3",
+                      "label": "In the legs",
+                      "feedback": "The lungs are protected by the rib cage."
+                    }
+                  ]
+                },
+                {
+                  "id": "pc-q8",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "7.7",
+                  "prompt": "Which describes the air we breathe in?",
+                  "hint": "Oxygen is only one part of air.",
+                  "workedSolution": "Air is a mixture of gases. About 21 of every 100 particles are oxygen; most of the rest are nitrogen.",
+                  "correctFeedback": "Air is a mixture of gases. About 21 of every 100 particles are oxygen; most of the rest are nitrogen.",
+                  "answerId": "option-3",
+                  "options": [
+                    {
+                      "id": "option-1",
+                      "label": "It is pure oxygen",
+                      "feedback": "Oxygen is only one part of air."
+                    },
+                    {
+                      "id": "option-2",
+                      "label": "It is mostly carbon dioxide",
+                      "feedback": "Oxygen is only one part of air."
+                    },
+                    {
+                      "id": "option-3",
+                      "label": "It is a mixture of gases, including oxygen"
+                    }
+                  ]
+                },
+                {
+                  "id": "pc-q9",
+                  "kind": "multiple_choice",
+                  "objectiveCode": "7.9",
+                  "prompt": "What is the difference between breathing and respiration?",
+                  "hint": "Breathing is about air; respiration happens in cells.",
+                  "workedSolution": "Breathing moves air in and out of the lungs. Respiration is cells using oxygen to release energy.",
+                  "correctFeedback": "Breathing moves air in and out of the lungs. Respiration is cells using oxygen to release energy.",
+                  "answerId": "option-1",
+                  "options": [
+                    {
+                      "id": "option-1",
+                      "label": "Breathing moves air in and out of the lungs; respiration is cells using oxygen to release energy"
+                    },
+                    {
+                      "id": "option-2",
+                      "label": "They are two words for the same thing",
+                      "feedback": "Breathing is about air; respiration happens in cells."
+                    },
+                    {
+                      "id": "option-3",
+                      "label": "Respiration only happens in the lungs",
+                      "feedback": "Breathing is about air; respiration happens in cells."
+                    }
+                  ]
                 }
               ]
             }
@@ -306,7 +408,10 @@
             "pc-q3",
             "pc-q4",
             "pc-q5",
-            "pc-q6"
+            "pc-q6",
+            "pc-q7",
+            "pc-q8",
+            "pc-q9"
           ]
         }
       ]
