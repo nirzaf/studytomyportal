@@ -129,17 +129,71 @@ test.describe('playground', () => {
       // clock so the 380ms catch-up cannot finish between these real, trusted
       // pointer actions. Never send synthetic or forced control clicks.
       await page.clock.pauseAt(await page.evaluate(() => Date.now() + 400));
+      type Aim = { x: number; y: number; width: number; height: number; scrollX: number; scrollY: number; hit: boolean };
+      type Input = { type: string; trusted: boolean; hit: boolean };
+      type ProofWindow = Window & { quizInputProof?: { rows: Input[]; dispose: () => void } };
+      const stableAim = async (control: Locator): Promise<Aim> => {
+        let previous: Aim | null = null, latest: Aim | null = null, steady = 0;
+        // The guide's native compositor smooth scroll is independent of the
+        // paused JavaScript clock. Sample real wall-time geometry rather than
+        // assuming runFor(24) has settled the scroll. Keep the guide catch-up
+        // clock paused throughout; this is not a retry of a learner action.
+        await expect.poll(async () => {
+          const aim = await control.evaluate(el => {
+            const box = el.getBoundingClientRect();
+            const x = box.left + box.width / 2, y = box.top + box.height / 2;
+            const hit = document.elementFromPoint(x, y);
+            return { x, y, width: box.width, height: box.height, scrollX, scrollY, hit: !!hit && el.contains(hit) };
+          });
+          const before = previous;
+          const stable = !!before && before.hit && aim.hit &&
+            (['x', 'y', 'width', 'height', 'scrollX', 'scrollY'] as const)
+              .every(key => Math.abs(aim[key] - before[key]) <= 0.01);
+          steady = stable ? steady + 1 : 0;
+          previous = aim;
+          if (steady >= 3) latest = aim;
+          return steady;
+        }, { timeout: 1_500, intervals: [20, 24, 32, 32] }).toBeGreaterThanOrEqual(3);
+        if (!latest) throw Error('No settled, actual learner-control hit target');
+        return latest;
+      };
       const clickWhileWaiting = async (control: Locator) => {
         await control.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
         await page.clock.runFor(24);
-        const aim = await control.evaluate(el => {
-          const box = el.getBoundingClientRect();
-          const x = box.left + box.width / 2, y = box.top + box.height / 2;
-          const hit = document.elementFromPoint(x, y);
-          return { x, y, hit: !!hit && el.contains(hit) };
-        });
+        const before = await stableAim(control);
+        await page.mouse.move(before.x, before.y);
+        // Real pointer motion can change hover/scroll geometry too.
+        const aim = await stableAim(control);
         expect(aim.hit, 'The actual learner control must be hit-testable').toBe(true);
-        await page.mouse.click(aim.x, aim.y);
+        await control.evaluate(el => {
+          const rows: Input[] = [];
+          const record = (event: Event) => rows.push({
+            type: event.type, trusted: event.isTrusted,
+            hit: event.target instanceof Node && el.contains(event.target),
+          });
+          const types = ['pointerdown', 'pointerup', 'click'];
+          for (const type of types) document.addEventListener(type, record, { capture: true, once: true });
+          (window as ProofWindow).quizInputProof = {
+            rows, dispose: () => {
+              for (const type of types) document.removeEventListener(type, record, true);
+            },
+          };
+        });
+        let receipt: Input[] = [];
+        try {
+          await page.mouse.click(aim.x, aim.y);
+        } finally {
+          receipt = await page.evaluate(() => {
+            const w = window as ProofWindow;
+            const proof = w.quizInputProof;
+            proof?.dispose();
+            delete w.quizInputProof;
+            return proof?.rows ?? [];
+          });
+        }
+        expect(receipt, 'The trusted input must actually reach the intended learner control').toEqual(
+          ['pointerdown', 'pointerup', 'click'].map(type => ({ type, trusted: true, hit: true })),
+        );
         await page.clock.runFor(24);
       };
       try {

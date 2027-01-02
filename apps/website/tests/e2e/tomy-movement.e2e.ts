@@ -387,18 +387,18 @@ test('a manual grab takes over from a walkthrough drag and restores pointer capt
   await expect(page.locator('[data-guide-hand="comma"]')).toBeVisible();
   await comma.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await expect(comma).toBeInViewport({ ratio: 0.95 });
-  // Floating guide controls deliberately change with the actual viewport;
-  // locator.click() (even a trial) scrolls them into view and can change the
-  // operation under the pointer from Perform to Bring. A real visitor would
-  // wait until the scroll settles and click at the button they can see.
-  const stableRemote = () => page.evaluate(async () => {
-    const limit = performance.now() + 8000;
-    let previous = '', consecutive = 0;
-    do {
-      const target = document.querySelector('[data-guide="comma"]');
-      const button = document.querySelector<HTMLButtonElement>(
-        '.guide-remote button[aria-label="Do this step for me"], .guide-remote button[aria-label="Go to this step"]');
-      if (target && button) {
+  // Native scroll and the remote's CSS transform keep moving in real time
+  // even when page.clock is paused or fast-forwarded. Sample the actual
+  // rendered hit target, not just nine simulated requestAnimationFrames.
+  type Aim = { x: number; y: number; label: string; geometry: string };
+  const stableRemote = async (timeout = 8_000): Promise<Aim> => {
+    let previous = '', consecutive = 0, latest: Aim | null = null;
+    await expect.poll(async () => {
+      const aim = await page.evaluate(() => {
+        const target = document.querySelector('[data-guide="comma"]');
+        const button = document.querySelector<HTMLButtonElement>(
+          '.guide-remote button[aria-label="Do this step for me"], .guide-remote button[aria-label="Go to this step"]');
+        if (!target || !button) return null;
         const box = button.getBoundingClientRect(), targetBox = target.getBoundingClientRect();
         const x = box.left + box.width / 2, y = box.top + box.height / 2;
         const label = button.getAttribute('aria-label')!;
@@ -407,17 +407,65 @@ test('a manual grab takes over from a walkthrough drag and restores pointer capt
           box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight &&
           targetBox.top >= 0 && targetBox.bottom <= innerHeight &&
           hit !== null && button.contains(hit) && !button.disabled && button.getAttribute('aria-disabled') !== 'true';
-        const geometry = [scrollX, scrollY, box.x, box.y, box.width, box.height, targetBox.x, targetBox.y]
+        if (!visible || button.closest('.guide-remote')?.getAnimations().some(animation =>
+          animation.pending || animation.playState === 'running')) return null;
+        const geometry = [scrollX, scrollY, box.x, box.y, box.width, box.height,
+          targetBox.x, targetBox.y, targetBox.width, targetBox.height]
           .map(number => Math.round(number * 100) / 100).join(',');
-        const snapshot = `${label}:${geometry}`;
-        consecutive = visible ? (previous === snapshot ? consecutive + 1 : 1) : 0;
-        previous = snapshot;
-        if (consecutive >= 9) return { x, y, label };
-      } else consecutive = 0;
-      await new Promise(requestAnimationFrame);
-    } while (performance.now() < limit);
-    throw Error('The actual guide button and target did not become stable and hittable');
-  });
+        return { x, y, label, geometry };
+      });
+      const snapshot = aim ? `${aim.label}:${aim.geometry}` : '';
+      consecutive = aim ? (previous === snapshot ? consecutive + 1 : 1) : 0;
+      previous = snapshot;
+      if (consecutive >= 9) latest = aim;
+      return consecutive;
+    }, { timeout, intervals: [20, 24, 32, 32] }).toBeGreaterThanOrEqual(9);
+    if (!latest) throw Error('The actual guide button and target did not become stable and hittable');
+    return latest;
+  };
+  const aimRemote = async (timeout = 8_000) => {
+    const aim = await stableRemote(timeout);
+    await page.mouse.move(aim.x, aim.y);
+    return stableRemote(Math.min(timeout, 1_500));
+  };
+  type Input = { type: string; trusted: boolean; hit: boolean };
+  type ProofWindow = Window & { remoteInputProof?: { rows: Input[]; dispose: () => void } };
+  const clickRemote = async (aim: Aim) => {
+    await page.evaluate(label => {
+      const button = Array.from(document.querySelectorAll<HTMLButtonElement>('.guide-remote button'))
+        .find(el => el.getAttribute('aria-label') === label);
+      if (!button) throw Error('The intended guide control disappeared');
+      const rows: Input[] = [];
+      const record = (event: Event) => {
+        if (event.isTrusted) rows.push({
+          type: event.type, trusted: event.isTrusted,
+          hit: event.target instanceof Node && button.contains(event.target) && button.getAttribute('aria-label') === label,
+        });
+      };
+      const types = ['pointerdown', 'pointerup', 'click'];
+      for (const type of types) window.addEventListener(type, record, true);
+      (window as ProofWindow).remoteInputProof = {
+        rows, dispose: () => {
+          for (const type of types) window.removeEventListener(type, record, true);
+        },
+      };
+    }, aim.label);
+    let receipt: Input[] = [];
+    try {
+      await page.mouse.click(aim.x, aim.y);
+    } finally {
+      receipt = await page.evaluate(() => {
+        const w = window as ProofWindow;
+        const proof = w.remoteInputProof;
+        proof?.dispose();
+        delete w.remoteInputProof;
+        return proof?.rows ?? [];
+      });
+    }
+    expect(receipt, 'The trusted input must reach the intended guide control').toEqual(
+      ['pointerdown', 'pointerup', 'click'].map(type => ({ type, trusted: true, hit: true })),
+    );
+  };
 
   await comma.evaluate(el => {
     const proof = { started: false, captured: false, cancelled: false, completed: false, realHit: false };
@@ -438,9 +486,9 @@ test('a manual grab takes over from a walkthrough drag and restores pointer capt
       proof.realHit = event.target instanceof Element && !!event.target.closest('aside[data-area="website"] > button');
     }, true);
   });
-  let aim = await stableRemote();
+  let aim = await aimRemote();
   if (aim.label === 'Go to this step') {
-    await page.mouse.click(aim.x, aim.y);
+    await clickRemote(aim);
     aim = await stableRemote();
   }
   expect(aim.label).toBe('Do this step for me');
@@ -451,15 +499,9 @@ test('a manual grab takes over from a walkthrough drag and restores pointer capt
   // and the real guide must have installed its capture and sent pointerdown.
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 2000));
   try {
-    const realAim = await page.evaluate(() => {
-      const button = document.querySelector<HTMLButtonElement>('.guide-remote button[aria-label="Do this step for me"]');
-      if (!button || button.getAttribute('aria-disabled') === 'true') return null;
-      const box = button.getBoundingClientRect(), x = box.x + box.width / 2, y = box.y + box.height / 2;
-      const hit = document.elementFromPoint(x, y);
-      return hit && button.contains(hit) ? { x, y } : null;
-    });
-    expect(realAim).not.toBeNull();
-    await page.mouse.click(realAim!.x, realAim!.y);
+    const realAim = await aimRemote(1_500);
+    expect(realAim.label).toBe('Do this step for me');
+    await clickRemote(realAim);
     const point = await page.evaluate(() => {
       const proof = (window as Window & { guideDragProof?: { started: boolean; captured: boolean; completed: boolean } }).guideDragProof;
       const avatar = document.querySelector('aside[data-area="website"] > button')!;
