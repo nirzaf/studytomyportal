@@ -77,6 +77,7 @@ Generated from tracked Markdown and MDX. Each link points to its canonical file.
 | [apps/practice/docs/board-scope.md](../../apps/practice/docs/board-scope.md) | Public-source board scope — 31 December 2026 | Current | — | Maintain |
 | [apps/practice/docs/ci-browser-scheduling.md](../../apps/practice/docs/ci-browser-scheduling.md) | CI browser scheduling improvement | Current | — | Maintain |
 | [apps/practice/docs/curriculum-gap-audit.md](../../apps/practice/docs/curriculum-gap-audit.md) | Curriculum gap register | Current | — | Maintain |
+| [apps/practice/docs/game-mastery-tracker.md](../../apps/practice/docs/game-mastery-tracker.md) | Game mastery tracker | Current | — | Maintain |
 | [apps/practice/docs/game-quality.md](../../apps/practice/docs/game-quality.md) | Learning game quality review | Current | — | Maintain |
 | [apps/practice/docs/games/README.md](../../apps/practice/docs/games/README.md) | Learning games | Current | — | Maintain |
 | [apps/practice/docs/games/afterimage-harbour.md](../../apps/practice/docs/games/afterimage-harbour.md) | Afterimage Harbour | Current | — | Maintain |

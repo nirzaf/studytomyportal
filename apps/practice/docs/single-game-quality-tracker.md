@@ -1,5 +1,7 @@
 # Single-game mastery register — 31 December 2026
 
+From 2 January 2027 the one-game-at-a-time loop logs each cycle in the [game mastery tracker](game-mastery-tracker.md).
+
 ## Phase 0: locked baseline
 
 Baseline `f3714bd3aa7eb3dd450e82432d56d44e1e294715`: 111 existing game/lesson pairs. The [inventory](../records/single-game-quality-tracker.csv) is derived from the existing read-only `bun scripts/game-inventory.ts` output; each linked [generated specification](games) records every level, controls, reachable setups, accepted answers, hints and misconceptions. The full inventory command also provides simulation description and linked assessment prompts/answers. Existing rows are **QUEUED**, not signed off under this stricter new gate. One missing game alone is **IN PROGRESS [LOCKED]**. The active lock is normally held until every gate has evidence and independent educational review gaps are resolved. After the exact Aurora technical release was verified live, the owner expressly authorised sequential advancement while its independent review remains pending. This exception is not educator approval or a complete-catalogue sign-off. No other game is changed by this work.
