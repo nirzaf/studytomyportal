@@ -10,6 +10,7 @@ import type {
 import { canonicalJson } from '../practice/seed';
 import { progressChanged } from './changes';
 import { deriveAllObjectives } from './mastery';
+import { enqueueAttemptTelemetry } from './telemetry-outbox';
 import {
   createEmptyProgressState,
   MAX_STORAGE_BYTES,
@@ -277,6 +278,7 @@ export function recordAttempt(
           JSON.stringify(attempt),
         );
         progressChanged();
+        enqueueAttemptTelemetry(attempt);
       }
     } catch {
       // Continue with memory update and report unsaved mode below

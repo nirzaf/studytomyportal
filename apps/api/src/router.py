@@ -52,6 +52,7 @@ from src.routers.studytomy import support as studytomy_support_router
 from src.routers.studytomy import grounding as studytomy_grounding_router
 from src.routers.studytomy import syllabus as studytomy_syllabus_router
 from src.routers.studytomy import adaptive as studytomy_adaptive_router
+from src.routers.studytomy import practice_telemetry as studytomy_practice_router
 from src.core.ee_hooks import register_ee_routers
 from src.core.deployment_mode import get_deployment_mode
 from src.core.events.database import get_db_session
@@ -131,6 +132,11 @@ v1_router.include_router(
     studytomy_adaptive_router.router,
     prefix="/studytomy/adaptive",
     tags=["studytomy-adaptive"],
+)
+v1_router.include_router(
+    studytomy_practice_router.router,
+    prefix="/practice",
+    tags=["practice-telemetry"],
 )
 
 # Helper dependency to reject API token access (still admits AnonymousUser;

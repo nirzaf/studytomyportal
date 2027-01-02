@@ -12,9 +12,11 @@ import { useProgress } from '@/hooks/use-progress';
 import { createTab, tab } from '@/lib/progress/tab';
 import { collectRecords } from '@/lib/progress/records';
 import { EPOCH_KEY } from '@/lib/progress/store';
+import { practiceTelemetryOutbox } from '@/lib/progress/telemetry-outbox';
 export function RecordSync() {
   useEffect(() => {
-    if (!import.meta.env.VITE_PRACTICE_RECORDS) return;
+    const detachOutbox = practiceTelemetryOutbox.attachLifecycleListeners();
+    if (!import.meta.env.VITE_PRACTICE_RECORDS) return detachOutbox;
     let timer: number | undefined;
     const refresh = () => {
       if (!document.hidden) void sync();
@@ -36,6 +38,7 @@ export function RecordSync() {
     window.addEventListener('online', refresh);
     window.addEventListener('pageshow', show);
     return () => {
+      detachOutbox();
       clearTimeout(timer);
       clearInterval(interval);
       window.removeEventListener(progressEvent, change);

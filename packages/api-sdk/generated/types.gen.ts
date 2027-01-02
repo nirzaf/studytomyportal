@@ -8959,6 +8959,86 @@ export type GroundedQuizSources = {
 };
 
 /**
+ * GuestClaimRequest
+ */
+export type GuestClaimRequest = {
+    /**
+     * Schemaversion
+     */
+    schemaVersion: number;
+    /**
+     * Guestsessionid
+     */
+    guestSessionId: string;
+    /**
+     * Guesttoken
+     */
+    guestToken: string;
+};
+
+/**
+ * GuestClaimResponse
+ */
+export type GuestClaimResponse = {
+    /**
+     * Schemaversion
+     */
+    schemaVersion?: 1;
+    /**
+     * Guestsessionid
+     */
+    guestSessionId: string;
+    /**
+     * Claimedsessions
+     */
+    claimedSessions: number;
+    /**
+     * Claimedattempts
+     */
+    claimedAttempts: number;
+    /**
+     * Recomputedobjectives
+     */
+    recomputedObjectives: number;
+};
+
+/**
+ * GuestSessionRequest
+ */
+export type GuestSessionRequest = {
+    /**
+     * Schemaversion
+     */
+    schemaVersion?: number;
+    /**
+     * Guestsessionid
+     */
+    guestSessionId?: string | null;
+};
+
+/**
+ * GuestSessionResponse
+ */
+export type GuestSessionResponse = {
+    /**
+     * Schemaversion
+     */
+    schemaVersion?: 1;
+    /**
+     * Guestsessionid
+     */
+    guestSessionId: string;
+    /**
+     * Guesttoken
+     */
+    guestToken: string;
+    /**
+     * Expiresat
+     */
+    expiresAt: string;
+};
+
+/**
  * GuestSupportIssue
  */
 export type GuestSupportIssue = {
@@ -11560,6 +11640,56 @@ export type NumberResponse = {
 };
 
 /**
+ * ObjectiveMasteryItem
+ */
+export type ObjectiveMasteryItem = {
+    /**
+     * Objectiveid
+     */
+    objectiveId: string;
+    /**
+     * Curriculumid
+     */
+    curriculumId?: string | null;
+    /**
+     * Syllabuscode
+     */
+    syllabusCode?: string | null;
+    /**
+     * Chapterid
+     */
+    chapterId?: string | null;
+    /**
+     * Attemptscount
+     */
+    attemptsCount: number;
+    /**
+     * Bestscore
+     */
+    bestScore: number;
+    /**
+     * Bestmaxscore
+     */
+    bestMaxScore: number;
+    /**
+     * Rollingaccuracy
+     */
+    rollingAccuracy: number;
+    /**
+     * Streak
+     */
+    streak: number;
+    /**
+     * Masterylevel
+     */
+    masteryLevel: 'novice' | 'developing' | 'proficient' | 'mastered';
+    /**
+     * Lastpracticedat
+     */
+    lastPracticedAt: string;
+};
+
+/**
  * ObservedError
  */
 export type ObservedError = {
@@ -13807,6 +13937,174 @@ export type PracticeAction = {
      * Action
      */
     action: 'request_hint' | 'retry_practice' | 'next_question';
+};
+
+/**
+ * PracticeBatchIngestRequest
+ *
+ * Per-event validation happens inside the service so one bad item never rejects valid siblings.
+ */
+export type PracticeBatchIngestRequest = {
+    /**
+     * Schemaversion
+     */
+    schemaVersion: number;
+    /**
+     * Events
+     */
+    events: Array<{
+        [key: string]: unknown;
+    }>;
+};
+
+/**
+ * PracticeBatchIngestResponse
+ */
+export type PracticeBatchIngestResponse = {
+    /**
+     * Schemaversion
+     */
+    schemaVersion?: 1;
+    /**
+     * Results
+     */
+    results: Array<PracticeEventIngestResult>;
+    /**
+     * Acceptedcount
+     */
+    acceptedCount: number;
+    /**
+     * Duplicatecount
+     */
+    duplicateCount: number;
+    /**
+     * Rejectedcount
+     */
+    rejectedCount: number;
+};
+
+/**
+ * PracticeEventIngestResult
+ */
+export type PracticeEventIngestResult = {
+    /**
+     * Eventid
+     */
+    eventId: string;
+    /**
+     * Status
+     */
+    status: 'accepted' | 'duplicate' | 'rejected';
+    /**
+     * Errorcode
+     */
+    errorCode?: 'INVALID_SCHEMA_VERSION' | 'INVALID_EVENT_ID' | 'INVALID_SESSION_ID' | 'INVALID_ACTOR' | 'INVALID_ANCHOR' | 'INVALID_SCORE' | 'INVALID_ACCURACY' | 'INVALID_DURATION' | 'INVALID_COUNTS' | 'INVALID_TIMESTAMP' | 'FUTURE_TIMESTAMP' | 'INVALID_METADATA' | 'UNAUTHORIZED_ACTOR' | null;
+    /**
+     * Message
+     */
+    message?: string | null;
+};
+
+/**
+ * PracticeHistoryItem
+ */
+export type PracticeHistoryItem = {
+    /**
+     * Eventid
+     */
+    eventId: string;
+    /**
+     * Sessionid
+     */
+    sessionId: string;
+    /**
+     * Gameid
+     */
+    gameId: string;
+    /**
+     * Objectiveid
+     */
+    objectiveId: string;
+    /**
+     * Curriculumid
+     */
+    curriculumId?: string | null;
+    /**
+     * Syllabuscode
+     */
+    syllabusCode?: string | null;
+    /**
+     * Chapterid
+     */
+    chapterId?: string | null;
+    /**
+     * Score
+     */
+    score: number;
+    /**
+     * Maxscore
+     */
+    maxScore: number;
+    /**
+     * Accuracy
+     */
+    accuracy: number;
+    /**
+     * Durationms
+     */
+    durationMs: number;
+    /**
+     * Hintsused
+     */
+    hintsUsed: number;
+    /**
+     * Attemptscount
+     */
+    attemptsCount: number;
+    /**
+     * Completed
+     */
+    completed: boolean;
+    /**
+     * Clientoccurredat
+     */
+    clientOccurredAt: string;
+    /**
+     * Receivedat
+     */
+    receivedAt: string;
+    /**
+     * Metadata
+     */
+    metadata?: {
+        [key: string]: unknown;
+    };
+};
+
+/**
+ * PracticeHistoryResponse
+ */
+export type PracticeHistoryResponse = {
+    /**
+     * Schemaversion
+     */
+    schemaVersion?: 1;
+    /**
+     * Items
+     */
+    items: Array<PracticeHistoryItem>;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Limit
+     */
+    limit: number;
+    /**
+     * Offset
+     */
+    offset: number;
 };
 
 /**
@@ -17152,6 +17450,44 @@ export type StorageOrgConfig = {
      * Limit
      */
     limit?: number;
+};
+
+/**
+ * StudentMasterySummary
+ */
+export type StudentMasterySummary = {
+    /**
+     * Schemaversion
+     */
+    schemaVersion?: 1;
+    /**
+     * Userid
+     */
+    userId: number;
+    /**
+     * Totalattempts
+     */
+    totalAttempts: number;
+    /**
+     * Completedattempts
+     */
+    completedAttempts: number;
+    /**
+     * Totaldurationms
+     */
+    totalDurationMs: number;
+    /**
+     * Averageaccuracy
+     */
+    averageAccuracy: number;
+    /**
+     * Objectives
+     */
+    objectives: Array<ObjectiveMasteryItem>;
+    /**
+     * Updatedat
+     */
+    updatedAt?: string | null;
 };
 
 /**
@@ -33184,6 +33520,233 @@ export type ApiReadTopicTimelineApiV1StudytomyAdaptiveOrgsOrgUuidStaffLearnersLe
 };
 
 export type ApiReadTopicTimelineApiV1StudytomyAdaptiveOrgsOrgUuidStaffLearnersLearnerUuidTopicCheckGetResponse = ApiReadTopicTimelineApiV1StudytomyAdaptiveOrgsOrgUuidStaffLearnersLearnerUuidTopicCheckGetResponses[keyof ApiReadTopicTimelineApiV1StudytomyAdaptiveOrgsOrgUuidStaffLearnersLearnerUuidTopicCheckGetResponses];
+
+export type ApiIssuePracticeGuestSessionData = {
+    /**
+     * Payload
+     */
+    body?: GuestSessionRequest | null;
+    path?: never;
+    query?: never;
+    url: '/api/v1/practice/guest-session';
+};
+
+export type ApiIssuePracticeGuestSessionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ApiIssuePracticeGuestSessionError = ApiIssuePracticeGuestSessionErrors[keyof ApiIssuePracticeGuestSessionErrors];
+
+export type ApiIssuePracticeGuestSessionResponses = {
+    /**
+     * Successful Response
+     */
+    200: GuestSessionResponse;
+};
+
+export type ApiIssuePracticeGuestSessionResponse = ApiIssuePracticeGuestSessionResponses[keyof ApiIssuePracticeGuestSessionResponses];
+
+export type ApiIngestPracticeEventsBatchData = {
+    body: PracticeBatchIngestRequest;
+    headers?: {
+        /**
+         * X-Practice-Guest-Token
+         */
+        'X-Practice-Guest-Token'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/practice/events:batch';
+};
+
+export type ApiIngestPracticeEventsBatchErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ApiIngestPracticeEventsBatchError = ApiIngestPracticeEventsBatchErrors[keyof ApiIngestPracticeEventsBatchErrors];
+
+export type ApiIngestPracticeEventsBatchResponses = {
+    /**
+     * Successful Response
+     */
+    200: PracticeBatchIngestResponse;
+};
+
+export type ApiIngestPracticeEventsBatchResponse = ApiIngestPracticeEventsBatchResponses[keyof ApiIngestPracticeEventsBatchResponses];
+
+export type ApiClaimGuestPracticeData = {
+    body: GuestClaimRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/practice/claim-guest';
+};
+
+export type ApiClaimGuestPracticeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ApiClaimGuestPracticeError = ApiClaimGuestPracticeErrors[keyof ApiClaimGuestPracticeErrors];
+
+export type ApiClaimGuestPracticeResponses = {
+    /**
+     * Successful Response
+     */
+    200: GuestClaimResponse;
+};
+
+export type ApiClaimGuestPracticeResponse = ApiClaimGuestPracticeResponses[keyof ApiClaimGuestPracticeResponses];
+
+export type ApiGetMyPracticeSummaryData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/practice/me/summary';
+};
+
+export type ApiGetMyPracticeSummaryResponses = {
+    /**
+     * Successful Response
+     */
+    200: StudentMasterySummary;
+};
+
+export type ApiGetMyPracticeSummaryResponse = ApiGetMyPracticeSummaryResponses[keyof ApiGetMyPracticeSummaryResponses];
+
+export type ApiGetMyPracticeHistoryData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Gameid
+         */
+        gameId?: string | null;
+        /**
+         * Objectiveid
+         */
+        objectiveId?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Offset
+         */
+        offset?: number;
+    };
+    url: '/api/v1/practice/me/history';
+};
+
+export type ApiGetMyPracticeHistoryErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ApiGetMyPracticeHistoryError = ApiGetMyPracticeHistoryErrors[keyof ApiGetMyPracticeHistoryErrors];
+
+export type ApiGetMyPracticeHistoryResponses = {
+    /**
+     * Successful Response
+     */
+    200: PracticeHistoryResponse;
+};
+
+export type ApiGetMyPracticeHistoryResponse = ApiGetMyPracticeHistoryResponses[keyof ApiGetMyPracticeHistoryResponses];
+
+export type ApiGetLearnerPracticeSummaryData = {
+    body?: never;
+    path: {
+        /**
+         * Org Uuid
+         */
+        org_uuid: string;
+        /**
+         * Learner User Id
+         */
+        learner_user_id: number;
+    };
+    query?: never;
+    url: '/api/v1/practice/orgs/{org_uuid}/learners/{learner_user_id}/summary';
+};
+
+export type ApiGetLearnerPracticeSummaryErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ApiGetLearnerPracticeSummaryError = ApiGetLearnerPracticeSummaryErrors[keyof ApiGetLearnerPracticeSummaryErrors];
+
+export type ApiGetLearnerPracticeSummaryResponses = {
+    /**
+     * Successful Response
+     */
+    200: StudentMasterySummary;
+};
+
+export type ApiGetLearnerPracticeSummaryResponse = ApiGetLearnerPracticeSummaryResponses[keyof ApiGetLearnerPracticeSummaryResponses];
+
+export type ApiGetLearnerPracticeHistoryData = {
+    body?: never;
+    path: {
+        /**
+         * Org Uuid
+         */
+        org_uuid: string;
+        /**
+         * Learner User Id
+         */
+        learner_user_id: number;
+    };
+    query?: {
+        /**
+         * Gameid
+         */
+        gameId?: string | null;
+        /**
+         * Objectiveid
+         */
+        objectiveId?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Offset
+         */
+        offset?: number;
+    };
+    url: '/api/v1/practice/orgs/{org_uuid}/learners/{learner_user_id}/history';
+};
+
+export type ApiGetLearnerPracticeHistoryErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ApiGetLearnerPracticeHistoryError = ApiGetLearnerPracticeHistoryErrors[keyof ApiGetLearnerPracticeHistoryErrors];
+
+export type ApiGetLearnerPracticeHistoryResponses = {
+    /**
+     * Successful Response
+     */
+    200: PracticeHistoryResponse;
+};
+
+export type ApiGetLearnerPracticeHistoryResponse = ApiGetLearnerPracticeHistoryResponses[keyof ApiGetLearnerPracticeHistoryResponses];
 
 export type ApiGetCurrentUserApiV1UsersProfileGetData = {
     body?: never;

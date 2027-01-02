@@ -98,7 +98,10 @@ class CSRFProtectionMiddleware(BaseHTTPMiddleware):
     def __init__(self, app):
         super().__init__(app)
         config = get_learnhouse_config()
-        self.allowed_origins = config.hosting_config.allowed_origins
+        practice_origin = os.getenv("PRACTICE_ORIGIN", "").strip().rstrip("/")
+        self.allowed_origins = list(config.hosting_config.allowed_origins)
+        if practice_origin and practice_origin not in self.allowed_origins:
+            self.allowed_origins.append(practice_origin)
         # Shares the catch-all guard with CORS: a pattern that admits any
         # origin is treated as unset rather than disabling the check.
         self.allowed_regexp = effective_allowed_regexp(config)
